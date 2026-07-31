@@ -1,0 +1,68 @@
+<!--<div class="p-col-12" style="text-align: right">
+    <button pButton label="View History" class="blue-btn" *ngIf='featureToggleService.isVisible("AUDIT.VIEW_HISTORY")'  (click)="viewHistory()"></button>
+</div>-->
+<p-table
+  *ngIf="transitionSnapshot.statusGroup != null && transitionSnapshot.statusGroup.status.length > 0"
+  [columns]="transitionSnapshot.statusGroup?.status"
+  class="scrollable-table"
+  [value]="transitionSnapshot.statusGroup?.status"
+  scrollHeight="350px"
+>
+  <ng-template let-columns pTemplate="header">
+    <tr>
+      <th></th>
+      <th *ngFor="let col of columns">
+        <div align="center">
+          {{ col.label }}
+        </div>
+      </th>
+    </tr>
+  </ng-template>
+  <ng-template let-columns="columns" let-r="rowIndex" let-state pTemplate="body">
+    <tr>
+      <td>{{ state['label'] }}</td>
+      <td *ngFor="let col of columns; let c = index">
+        <div *ngIf="c !== r" align="center">
+          <p-checkbox
+            [(ngModel)]="adjacencyMatrix[r][c]['active']"
+            (onChange)="handleCheckboxChange(r, c, $event)"
+            binary="true"
+            [disabled]="adjacencyMatrix[r][c]['id'] != null && isWorkflowOverwriteMode"
+            [readonly]="data?.readOnly"
+          ></p-checkbox>
+          <button
+            [disabled]="adjacencyMatrix[r][c]['id'] != null && isWorkflowOverwriteMode"
+            *ngIf="adjacencyMatrix[r][c]['active'] === true"
+            [pTooltip]="adjacencyMatrix[r][c]['checklistName']"
+            pButton
+            class="icon-btn blue-border-btn"
+            [icon]="adjacencyMatrix[r][c]['hasChecklist'] == true ? 'fas fa-clipboard-check' : 'fas fa-plus'"
+            (click)="openChecklistSelection(r, c)"
+          ></button>
+        </div>
+      </td>
+    </tr>
+  </ng-template>
+</p-table>
+<div
+  *ngIf="transitionSnapshot.statusGroup == null || transitionSnapshot.statusGroup?.status.length == 0"
+  class="p-col-12"
+>
+  <div class="section-not-found">
+    {{ 'STATUS.NO_DEAL_STATUS_FOUND' | translate }}
+  </div>
+</div>
+<p-footer class="p-col-12 footer-dialog" align="right">
+  <button
+    type="button"
+    pButton
+    (click)="cancel()"
+    label="{{ 'BUTTON.CANCEL' | translate }}"
+    class="gray-btn ui-button-secondary"
+  ></button>
+  <button type="button" pButton (click)="save()" label="{{ 'BUTTON.SAVE' | translate }}" class="orange-btn"></button>
+</p-footer>
+<p-toast></p-toast>
+
+<!--<button (click)="log(transitionSnapshot)"> transitionSnapshot </button>-->
+<!--<button (click)="log(adjacencyMatrix)"> Matrix </button>-->

@@ -1,0 +1,16 @@
+<form name="moreInformationResuestForm" novalidate>
+	<div class="modal-header">
+		<h5 class="modal-title">More information request</h5>
+		<i class="fa fa-times-circle close-btn" aria-hidden="true" ng-click="cancel()"></i>
+	</div>
+	<div class="modal-body">
+		<div class="form-group form-inline form-elements">	
+			<label class="label-width-modal control-label">{{content.type}}</label>
+			<textarea name="actionComment" class="form-control area-width scroll-style" placeholder="{{content.content}}" ng-model="comment" ></textarea>  
+		</div>
+	</div>
+	<div class="modal-footer">
+	 	<button class="btn btn-default"  ng-click="cancel()" >Cancel</button>
+		<button ng-disabled="!comment" class="btn btn-complete" ng-click="save()">{{content.btnCnt}}</button>
+	</div>	
+</form>

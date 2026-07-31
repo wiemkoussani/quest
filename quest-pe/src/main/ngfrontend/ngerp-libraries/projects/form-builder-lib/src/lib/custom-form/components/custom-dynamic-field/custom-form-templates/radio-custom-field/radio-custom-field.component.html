@@ -1,0 +1,24 @@
+<div class="radio-btn-container">
+  <ng-container *ngFor="let option of fieldInfo.options">
+    <p-radioButton
+      [(ngModel)]="selectedOption"
+      (click)="sendData(option)"
+      [label]="lang === 'fr' ? option.frenchOptionName : option.optionName"
+      [value]="option"
+      [disabled]="isDisabled"
+      name="{{ fieldInfo.id }}"
+      class="radio-btn"
+    ></p-radioButton>
+  </ng-container>
+</div>
+
+<div
+  *ngIf="
+    submitted &&
+    (selectedOption === null || selectedOption === undefined) &&
+    (fieldInfo.required || isMandatoryOverview)
+  "
+  class="msg"
+>
+  You have to pick an option!
+</div>

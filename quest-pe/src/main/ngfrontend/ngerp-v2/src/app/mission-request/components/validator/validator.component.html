@@ -1,0 +1,71 @@
+<p-toast></p-toast>
+<div [ngClass]="{ hidden: data.request == null }">
+  <form #validatorForm="ngForm">
+    <p-fieldset
+      class="p-col-6 pull-left contact-fieldset details-fieldset"
+      legend="{{ 'MISSION_REQUEST.REQUEST_VALIDATOR' | translate }}"
+    >
+      <label class="control-label required">{{ 'MISSION_REQUEST.CHOOSE' | translate }}</label>
+      <p-autoComplete
+        [dropdown]="true"
+        [minLength]="1"
+        [(ngModel)]="missionReq.validator"
+        name="validator"
+        #validator="ngModel"
+        field="name"
+        #searchDirective="searchDirective"
+        search-directive
+        [suggestions]="searchDirective.searchResults"
+        (completeMethod)="searchDirective.asyncSearch($event, searchService.foundUsers, convertToName)"
+        [forceSelection]="true"
+        required
+      >
+      </p-autoComplete>
+    </p-fieldset>
+  </form>
+  <p-footer>
+    <button type="button" pButton (click)="cancel()" label="Cancel" class="gray-btn"></button>
+    <button
+      type="button"
+      pButton
+      (click)="save(missionReq.validator, missionReq.validator != null)"
+      label="Ok"
+      class="orange-btn"
+    ></button>
+  </p-footer>
+</div>
+<div [ngClass]="{ hidden: data.expense == null }">
+  <form #validatorForm="ngForm">
+    <p-fieldset
+      class="p-col-6 pull-left contact-fieldset details-fieldset"
+      legend="{{ 'MISSION_REQUEST.EXPENSE_VALIDATOR' | translate }}"
+    >
+      <label class="control-label required">{{ 'MISSION_REQUEST.CHOOSE' | translate }}</label>
+      <p-autoComplete
+        [dropdown]="true"
+        [minLength]="1"
+        [(ngModel)]="expense.validator"
+        name="validator"
+        #validator="ngModel"
+        field="name"
+        #searchDirective="searchDirective"
+        search-directive
+        [suggestions]="searchDirective.searchResults"
+        (completeMethod)="searchDirective.asyncSearch($event, searchService.foundUsers, convertToName)"
+        [forceSelection]="true"
+        required
+      >
+      </p-autoComplete>
+    </p-fieldset>
+    <p-footer>
+      <button type="button" pButton (click)="cancel()" label="Cancel" class="gray-btn"></button>
+      <button
+        type="button"
+        pButton
+        (click)="save(expense.validator, expense.validator != null)"
+        label="Ok"
+        class="orange-btn"
+      ></button>
+    </p-footer>
+  </form>
+</div>

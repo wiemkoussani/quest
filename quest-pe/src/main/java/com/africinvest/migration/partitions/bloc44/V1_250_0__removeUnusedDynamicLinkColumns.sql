@@ -1,0 +1,10 @@
+DELIMITER //
+CREATE PROCEDURE emptyMigration()
+BEGIN
+END //
+DELIMITER ;
+
+
+
+
+    

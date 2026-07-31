@@ -1,0 +1,365 @@
+<div class="p-grid">
+  <!-- <div class="p-col-4 sm-12 lg-3 no-padding esg-form"> -->
+  <div class="p-col-4 sm-12">
+    <p-fieldset legend="ESG factsheet">
+      <div class="p-grid">
+        <div class="form-group sm-6">
+          <label class="control-label ui-g-5">Project/Company</label>
+          <div class="ui-g-7">
+            <label class="value-label">{{ esg.companyName }}</label>
+          </div>
+        </div>
+        <div class="form-group sm-6">
+          <label class="control-label ui-g-5">Country</label>
+          <div class="ui-g-7">
+            <label class="value-label">{{ esg.country }}</label>
+          </div>
+        </div>
+        <div class="form-group sm-6">
+          <label class="control-label ui-g-5">Town</label>
+          <div class="ui-g-7">
+            <label class="value-label">{{ esg.town }}</label>
+          </div>
+        </div>
+        <div class="form-group sm-6" *featureToggle="'INVESTOR_PORTAL.ESG.KM_FROM_CAPITAL'">
+          <label class="control-label ui-g-5">Km from capital</label>
+          <div class="ui-g-7">
+            <label class="value-label">{{ esg.kmFromCapital | numberFormat }}</label>
+          </div>
+        </div>
+        <div class="form-group sm-6">
+          <label class="control-label ui-g-5">Investment date</label>
+          <div class="ui-g-7">
+            <label class="value-label">{{ esg.investmentDate | date : 'dd/MM/yy' }}</label>
+          </div>
+        </div>
+        <div class="form-group sm-6">
+          <label class="control-label ui-g-5">Sector (GICS)</label>
+          <div class="ui-g-7">
+            <label class="value-label">{{ esg.sector }}</label>
+          </div>
+        </div>
+        <div class="form-group sm-6">
+          <label class="control-label ui-g-5">{{ 'INVESTOR_PORTAL.ESG.POSITION_IN_FUND' | translate }}</label>
+          <div class="ui-g-7">
+            <label class="value-label">{{ esg.posInFund }}</label>
+          </div>
+        </div>
+        <div class="form-group sm-6">
+          <label class="control-label ui-g-5">Contacts</label>
+          <div class="ui-g-7">
+            <label class="value-label">{{ esg.contacts }}</label>
+          </div>
+        </div>
+        <div class="form-group sm-6">
+          <label class="control-label ui-g-5">Environmental category</label>
+          <div class="ui-g-7">
+            <label class="value-label">{{ esg.envCategory }}</label>
+          </div>
+        </div>
+        <div class="form-group sm-6" *featureToggle="'INVESTOR_PORTAL.ESG_WINDOW.DATE_ACTION_PLAN'">
+          <label class="control-label ui-g-5">Date of action plan</label>
+          <div class="ui-g-7">
+            <label class="value-label">{{ esg.actionDate | date : 'dd/MM/yy' }}</label>
+          </div>
+        </div>
+      </div>
+      <div class="p-grid" *featureToggle="'INVESTOR_PORTAL.ESG_WINDOW.REGION_SITE'">
+        <div class="p-grid">
+          <h4>Region/Site</h4>
+          <div class="form-group sm-6">
+            <label class="control-label ui-g-5">Primary active market</label>
+            <div class="ui-g-7">
+              <label class="value-label">{{ esg.country ? esg.country : '-' }}</label>
+            </div>
+          </div>
+          <div class="form-group sm-6">
+            <label class="control-label ui-g-5">Other active market</label>
+            <div class="ui-g-7">
+              <label class="value-label">{{ esg.otherPrimaryMarket ? esg.otherPrimaryMarket : '-' }}</label>
+            </div>
+          </div>
+          <div class="form-group sm-6">
+            <label class="control-label ui-g-5">Headquarter city</label>
+            <div class="ui-g-7">
+              <label class="value-label">{{ esg.town ? esg.town : '-' }}</label>
+            </div>
+          </div>
+        </div>
+
+        <p-table #it [value]="esg.sitesLocation" [scrollable]="true" scrollHeight="110px">
+          <ng-template pTemplate="header" let-columns>
+            <tr>
+              <th>Site location</th>
+              <th>Km from capital</th>
+            </tr>
+          </ng-template>
+          <ng-template pTemplate="body" let-site let-index="rowIndex">
+            <tr>
+              <td>
+                {{ site.siteLocation }}
+              </td>
+              <td>
+                {{ site.kmFromCapital | number }}
+              </td>
+            </tr>
+          </ng-template>
+          <ng-template pTemplate="emptymessage" let-columns>
+            <tr class="no-record-found">
+              <td [attr.colspan]="2">No records found</td>
+            </tr>
+          </ng-template>
+        </p-table>
+      </div>
+      <div class="p-grid">
+        <h4>Applicable performance standards</h4>
+        <div class="p-col-12 APS">
+          <div *ngIf="esg.socialAndEnvirAssess" class="ps">
+            <div class="APS-1 icon"></div>
+
+            <span>PS1 : Social and environmental assessment and management systems</span>
+          </div>
+          <div *ngIf="esg.labAndworkCond" class="ps">
+            <div class="APS-2 icon"></div>
+            <span>PS2 : Labor and working conditions</span>
+          </div>
+          <div *ngIf="esg.pollPrevent" class="ps">
+            <div class="APS-3 icon"></div>
+            <span> PS3 : Pollution prevention and abatement</span>
+          </div>
+          <div *ngIf="esg.commHealthSafeSec" class="ps">
+            <div class="APS-4 icon"></div>
+            <span> PS4 : Community health, safety and security</span>
+          </div>
+
+          <div *ngIf="esg.landAquiAndInvolReset" class="ps">
+            <div class="APS-5 icon"></div>
+
+            <span>PS5 : land acquisition and involuntary resettlement</span>
+          </div>
+
+          <div *ngIf="esg.bioConvAndSustNatResMan" class="ps">
+            <div class="APS-6 icon"></div>
+            <span> PS6 : Biodiversity conversations and sustainable natural resource management</span>
+          </div>
+
+          <div *ngIf="esg.indigenousPeoples" class="ps">
+            <div class="APS-7 icon"></div>
+            <span> PS7 : Indegenous peoples</span>
+          </div>
+
+          <div *ngIf="esg.culturalHeritage" class="ps">
+            <div class="APS-8 icon"></div>
+            <span> PS8 : Cultural heritage</span>
+          </div>
+        </div>
+      </div>
+      <div class="p-grid">
+        <h4>Applicable sustainable development goals</h4>
+        <div class="p-col-12 ASD">
+          <div *ngIf="esg.noPoverty" class="ps">
+            <div class="ASD-1 icon"></div>
+            <span> No Poverty</span>
+          </div>
+
+          <div *ngIf="esg.goodHealthandWellBeingforPeople" class="ps">
+            <div class="ASD-2 icon"></div>
+            <span> Good Health and Well-Being for people</span>
+          </div>
+
+          <div *ngIf="esg.genderEquality" class="ps">
+            <div class="ASD-3 icon"></div>
+            <span> Gender Equality</span>
+          </div>
+
+          <div *ngIf="esg.affordableAndCleanEnergy" class="ps">
+            <div class="ASD-4 icon"></div>
+            <span> Affordable and Clean Energy</span>
+          </div>
+
+          <div *ngIf="esg.industryInnovationandInfrastructure" class="ps">
+            <div class="ASD-5 icon"></div>
+            <span> Industry, Innovation and Infrastructure</span>
+          </div>
+
+          <div *ngIf="esg.sustainableCitiesandCommunities" class="ps">
+            <div class="ASD-6 icon"></div>
+            <span> Sustainable Cities and Communities</span>
+          </div>
+
+          <div *ngIf="esg.climateAction" class="ps">
+            <div class="ASD-7 icon"></div>
+            <span> Climate Action</span>
+          </div>
+
+          <div *ngIf="esg.lifeOnLand" class="ps">
+            <div class="ASD-8 icon"></div>
+            <span> Life on Land</span>
+          </div>
+
+          <div *ngIf="esg.partnershipsfortheGoals" class="ps">
+            <div class="ASD-9 icon"></div>
+            <span> Partnerships for the Goals</span>
+          </div>
+
+          <div *ngIf="esg.zeroHunger" class="ps">
+            <div class="ASD-10 icon"></div>
+            <span> Zero Hunger</span>
+          </div>
+
+          <div *ngIf="esg.qualityEducation" class="ps">
+            <div class="ASD-11 icon"></div>
+            <span> Quality Education</span>
+          </div>
+
+          <div *ngIf="esg.cleanWaterandSanitation" class="ps">
+            <div class="ASD-12 icon"></div>
+            <span> Clean Water and Sanitation</span>
+          </div>
+
+          <div *ngIf="esg.decentWorkandEconomicGrowth" class="ps">
+            <div class="ASD-13 icon"></div>
+            <span> Decent Work and Economic Growth</span>
+          </div>
+
+          <div *ngIf="esg.reducedInequalities" class="ps">
+            <div class="ASD-14 icon"></div>
+            <span> Reduced Inequalities</span>
+          </div>
+
+          <div *ngIf="esg.responsibleConsumptionandProduction" class="ps">
+            <div class="ASD-15 icon"></div>
+            <span> Responsible Consumption and Production </span>
+          </div>
+          <div *ngIf="esg.lifeBelowWater" class="ps">
+            <div class="ASD-16 icon"></div>
+            <span> Life Below Water</span>
+          </div>
+          <div *ngIf="esg.peaceJusticeandStrongInstitutions" class="ps">
+            <div class="ASD-17 icon"></div>
+            <span> Peace, Justice and Strong Institutions</span>
+          </div>
+        </div>
+      </div>
+    </p-fieldset>
+  </div>
+  <!-- <div class="p-col-8 sm-12 lg-9 no-padding"> -->
+  <div class="p-col-8 sm-12">
+    <div class="p-grid">
+      <!-- <div class="p-col-12 sm-6 lg-4"> -->
+      <p-tabView styleClass="fieldset-tab">
+        <p-tabPanel header="Enhancement/Improvement">
+          <p-table [value]="esg.enhancements">
+            <ng-template pTemplate="header">
+              <tr>
+                <th>Enhancement</th>
+                <th>Year</th>
+                <th>Description</th>
+                <th>Completion date</th>
+              </tr>
+            </ng-template>
+            <ng-template pTemplate="body" let-enhanc>
+              <tr>
+                <td>{{ enhanc.enhancement }}</td>
+                <td>{{ enhanc.year }}</td>
+                <td>
+                  <div [froalaView]="enhanc.description"></div>
+                </td>
+                <td>{{ enhanc.completionDate }}</td>
+              </tr>
+            </ng-template>
+            <ng-template pTemplate="emptymessage">
+              <tr>
+                <td [attr.colspan]="4" style="text-align: center">No records found</td>
+              </tr>
+            </ng-template>
+          </p-table>
+        </p-tabPanel>
+        <p-tabPanel header="ESG visits history">
+          <p-table [value]="esg.visitHistory">
+            <ng-template pTemplate="header">
+              <tr>
+                <th>Date</th>
+                <th style="overflow: hidden">Visits/Questionnaire</th>
+                <th>Made by</th>
+                <th style="overflow: hidden">Due diligence/Monitoring</th>
+              </tr>
+            </ng-template>
+            <ng-template pTemplate="body" let-visit>
+              <tr>
+                <td>{{ visit.date | date : 'dd/MM/yy' }}</td>
+                <td>{{ visit.visits }}</td>
+                <td>{{ visit.madeBy }}</td>
+                <td>{{ visit.dueDiligence }}</td>
+              </tr>
+            </ng-template>
+            <ng-template pTemplate="emptymessage">
+              <tr>
+                <td [attr.colspan]="4" style="text-align: center">No records found</td>
+              </tr>
+            </ng-template>
+          </p-table>
+        </p-tabPanel>
+        <p-tabPanel header="Certifications">
+          <p-table [value]="esg.certifications">
+            <ng-template pTemplate="header">
+              <tr>
+                <th>Name</th>
+                <th>Year</th>
+                <th>Future Year</th>
+              </tr>
+            </ng-template>
+            <ng-template pTemplate="body" let-certif>
+              <tr>
+                <td>{{ certif.name }}</td>
+                <td>{{ certif.planned ? null : certif.year }}</td>
+                <td>{{ certif.planned ? certif.futureYear : null }}</td>
+              </tr>
+            </ng-template>
+            <ng-template pTemplate="emptymessage">
+              <tr>
+                <td [attr.colspan]="3" style="text-align: center">No records found</td>
+              </tr>
+            </ng-template>
+          </p-table>
+        </p-tabPanel>
+        <p-tabPanel header="Action plans">
+          <p-table
+            #actionsTable
+            [value]="esg.actionPlans"
+            [paginator]="true"
+            [totalRecords]="totalRecords"
+            [rows]="nbOfRows"
+            (onPage)="onPageChange($event)"
+          >
+            <ng-template pTemplate="header">
+              <tr>
+                <th>Performance standard</th>
+                <th>Corrective action</th>
+                <th *featureToggle="'INVESTOR_PORTAL.ESG_ACTION_PLAN_DIALOG.PROGRESS'">%Progress</th>
+                <th *featureToggle="'INVESTOR_PORTAL.ESG_ACTION_PLAN_DIALOG.COMMENT'">Comment</th>
+              </tr>
+            </ng-template>
+            <ng-template pTemplate="body" let-action>
+              <tr>
+                <td>{{ action.performanceStandard }}</td>
+                <td><div [froalaView]="action.correctiveAction"></div></td>
+                <td *featureToggle="'INVESTOR_PORTAL.ESG_ACTION_PLAN_DIALOG.PROGRESS'">
+                  {{ action.progress }}
+                </td>
+                <td *featureToggle="'INVESTOR_PORTAL.ESG_ACTION_PLAN_DIALOG.COMMENT'">
+                  <div [froalaView]="action.comment"></div>
+                </td>
+              </tr>
+            </ng-template>
+            <ng-template pTemplate="emptymessage">
+              <tr>
+                <td [attr.colspan]="4" style="text-align: center">No records found</td>
+              </tr>
+            </ng-template>
+          </p-table>
+        </p-tabPanel>
+      </p-tabView>
+    </div>
+  </div>
+</div>

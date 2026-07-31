@@ -1,0 +1,47 @@
+<div class="p-grid">
+  <div class="form-group p-col-12">
+    <label class="control-label required">{{ 'TABLE.ACCIDENT_TYPE' | translate }}</label>
+    <input
+      pInputText
+      #AccidentType
+      input-validation
+      (invalidInput)="AccidentType.invalid = $event"
+      name="accidentType"
+      #accidentType="ngModel"
+      [(ngModel)]="accident.indicator.accidentType"
+      type="text"
+      required
+      [ngClass]="{ 'isInvalid-autocomplete': accidentType.invalid && (accidentType.dirty || submittedAccident) }"
+    />
+    <div *ngIf="accidentType.invalid && (accidentType.dirty || submittedAccident)" class="msg">
+      {{ 'REQUIRED.REQUIRED_TYPE' | translate }}
+    </div>
+  </div>
+  <div class="form-group p-col-12">
+    <label class="control-label">{{ 'TABLE.NUMBER_ACCIDENTS' | translate }}</label>
+    <input
+      (number)="accident.numberOfAccident = $event"
+      [stringToNumber]="accident.numberOfAccident != null ? accident.numberOfAccident.toString(10) : '0'"
+      number-format
+      (keydown)="onDelete($event)"
+      pInputText
+      type="text"
+      name="numAccident"
+    />
+  </div>
+  <div class="form-group p-col-12">
+    <label class="control-label">{{ 'TABLE.COMMENT' | translate }} </label>
+    <div #FRComment (invalidPlainText)="FRComment.invalid = $event" froala-directive [(text)]="accident.comment"></div>
+  </div>
+</div>
+<p-footer>
+  <button type="button" pButton label="{{ 'BUTTON.CANCEL' | translate }}" (click)="cancel()" class="gray-btn"></button>
+  <button
+    type="submit"
+    pButton
+    (click)="save(AccidentType.invalid || FRComment.invalid)"
+    label="{{ 'BUTTON.SAVE' | translate }}"
+    class="orange-btn"
+  ></button>
+</p-footer>
+<p-toast></p-toast>

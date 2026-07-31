@@ -1,0 +1,74 @@
+<div class="header-component p-grid">
+  <div class="p-col-4">
+    <label class="component-title">Template Matching List</label>
+  </div>
+  <div align="right" class="p-col-8">
+    <button
+      (click)="addMatching()"
+      [disabled]="false"
+      class="orange-btn"
+      label="Match Templates"
+      pButton
+      type="button"
+    ></button>
+  </div>
+</div>
+
+<p-table
+  #table
+  [value]="matchingList"
+  [totalRecords]="totalRecords"
+  [paginator]="true"
+  [rows]="20"
+  [scrollable]="true"
+  scrollHeight="21.875rem"
+  [responsive]="true"
+  styleClass="table-style"
+>
+  <ng-template pTemplate="header" let-columns>
+    <tr>
+      <th>
+        First Template
+        <p-sortIcon [field]="'shortName'"></p-sortIcon>
+      </th>
+      <th>
+        Second Template
+        <p-sortIcon [field]="'category'"></p-sortIcon>
+      </th>
+      <th>
+        Description
+        <p-sortIcon [field]="'status'"></p-sortIcon>
+      </th>
+      <th class="tab-col-2btn"></th>
+    </tr>
+  </ng-template>
+  <ng-template pTemplate="body" let-matching>
+    <tr (dblclick)="editMatching(matching)">
+      <!--      <td>-->
+      <!--        <div multiple-values-grid-column [valuesGridColumns]="metric.companies"></div>-->
+      <!--      </td>-->
+      <td>
+        {{ matching.firstTemplate.name }}
+      </td>
+      <td>
+        {{ matching.secondTemplate.name }}
+      </td>
+      <td></td>
+
+      <td class="tab-col-2btn">
+        <button pButton icon="fa fa-pencil" class="icon-btn blue-border-btn" (click)="editMatching(matching)"></button>
+        <button
+          pButton
+          icon="fa fa-trash"
+          class="icon-btn gray-border-btn"
+          (click)="deleteMetric(matching.id)"
+        ></button>
+      </td>
+    </tr>
+  </ng-template>
+  <ng-template pTemplate="emptymessage" let-columns>
+    <tr class="no-record-found">
+      <td [attr.colspan]="4">No records found</td>
+    </tr>
+  </ng-template>
+</p-table>

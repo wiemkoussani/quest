@@ -1,0 +1,191 @@
+<page-loader show-loader="loaderPage"></page-loader>
+<scroll-top></scroll-top>
+<form name="dealForm" novalidate>
+	<div class="deal-management">
+			<div class="header-navigation">
+			<div notifybar class="notif-comp"></div>
+				<ul class="header-navigation_menu">
+					<li du-smooth-scroll="generalInformation" du-scrollspy offset="{{scrollToOffset}}" ng-click="scrollToContainer();"duration="700">General information</li>
+				   	<li du-smooth-scroll="profitLoss" du-scrollspy offset="{{scrollToOffset}}" ng-click="scrollToContainer();"duration="700">Profit & Loss</li>
+				   	<li du-smooth-scroll="balanceSheet" du-scrollspy offset="{{scrollToOffset}}" ng-click="scrollToContainer();"duration="700">Balance Sheet</li>
+				</ul>
+			</div>
+					<accordion id="generalInformation" title="General information" class="main-accordion">
+						<div class="form-inline clearfx">
+							<div class="form-group col-md-6 no-padding-right">
+						  		<label class="label-form label-width control-label">Date</label>
+						  		<input type="text" class="form-control date-contact text-width-date" uib-datepicker-popup="dd/MM/yyyy" ui-mask="99/99/9999" model-view-value="true" show-button-bar="false" datepicker-options="{showWeeks:false}" ng-model="financialToSave.date" popup-placement="bottom-left" name="date" is-open="opened1" />
+						        <span class="input-group-btn">
+						      	  <button type="button" class="btn btn-default btn-icon" ng-click="opened1 = !opened1">
+						      	  	<i class="glyphicon glyphicon-calendar"></i>
+						      	  </button>
+						        </span>
+							</div>
+							<div class="form-group col-md-6 no-padding-right cmbx-comp">
+					           <label class="label-form label-width control-label">Currency</label>
+					             <ui-select ng-model="financialToSave.currency" theme="selectize"
+						            title="Currency" name="currency" ui-select-open-on-focus>
+				                      	<ui-select-match placeholder="Currency" ng-click="$select.clear($event)" >{{$select.selected.name}
+				                      		                        <a title="Clear" id="cancel" class="fa fa-times clear-button" ng-click="$select.clear($event);"></a></ui-select-match>
+				                      	}</ui-select-match>
+					                    <ui-select-choices
+					                   	repeat="currency in spvParameters.currencies | filter: $select.search">
+				                       	<span ng-bind-html="currency.name | highlight: $select.search"></span>
+					                    </ui-select-choices> </ui-select>
+				            </div>
+					  </div>
+					  <div class="form-inline clearfx pg-upload-file" >					
+						 	<div class="form-group col-md-6 no-padding-right">
+						  		<label class="label-width label-form control-label">Document</label>
+								<span class="btn input-file">
+									<input type="file" name="activityDocuments" id="file" class="inputfile" multiple ng-model="filesToUpload[0].name"/>
+									<label for="file"><i class="fa fa-download" aria-hidden="true"></i> Choose a file ...</label> 
+									<button class="btn btn-default btn-upload" ng-disabled="filesToUpload.length==0" ng-click="uploadFiles()"><i  class="fa fa-upload btn-upload" aria-hidden="true"></i></button>		
+								</span>
+								
+								<!-- files to upload  -->
+								<div class="progress-file" ng-repeat="file in filesToUpload">
+										<span>{{file.name}}</span>
+						                <i ng-click="removeFromUploader(file)" class="fa fa-trash delete-file" aria-hidden="true"></i>
+					             		<progress value="{{file.loaded}}" max="{{file.size}}"></progress>
+						                <div class="file-size">
+						                	<span>{{file.humanSize}}</span>
+						                </div>
+					             </div>
+					             
+								 <!-- files to attached  -->
+								 <div class="progress-file" ng-repeat="file in financialToSave.documents">
+									<div class="form-group">
+					             		<span class="doc-title">{{file.name}}</span>					
+					             		<div class="pull-right doc-actions">
+						             		<i class="fa fa-trash delete-file" aria-hidden="true" ng-click="deleteDocument(file.id)"></i>
+						             		<a ng-href="/africinvest-erp/rest/erp/files/download/{{file.id}}">
+						             			<i class="fa fa-download download-file" aria-hidden="true"></i>
+						             		</a>
+					             		</div>
+					             	</div>
+					             </div>
+						 	</div>
+						</div>
+					</accordion>
+					
+					<accordion id="profitLoss" title="Profit & Loss " class="main-accordion">
+					              <div class="form-inline clearfx">
+										<div class="form-group col-md-6 no-padding-right">
+									  		<label class="label-form label-width control-label ng-binding">Dividends revenues</label>
+									  		<input ng-model = "financialToSave.dividendRevenue" class="form-control text-width" number-input type="text"  placeholder="Dividends revenues" name="DividendsRevenues"/>  
+									 	</div>
+										
+										<div class="form-group col-md-6 no-padding-right">
+											<label class="label-form label-width control-label">Interest revenues</label>
+											<input ng-model = "financialToSave.interestRevenue" class="form-control text-width" number-input type="text"  placeholder="Interest revenues" name="InterestRevenues"/>			
+									 	</div>
+								  </div>
+								  <div class="form-inline clearfx legal-representative">
+										<div class="form-group col-md-6 no-padding-right">
+									  		<label class="label-form label-width control-label">{{"Realized/ unrealized capital gain"| limitTo:20}}<i
+					                                    class="fa fa-ellipsis-h more-information"
+					                                       uib-tooltip="Realized/ unrealized capital gain"
+				     	                                      tooltip-placement="top-right" tooltip-trigger="'mouseenter'"
+				      	                                          aria-hidden="true"></i></label>
+								  		<input ng-model = "financialToSave.realizedUnrealizedCapitalGain" class="form-control text-width" number-input type="text" placeholder="Realized/ unrealized capital gain" name="Realized/UnrealizedCapitalGain"/>  
+								        </div>	
+								  </div>
+								  <div class="form-inline clearfx legal-representative">
+										<div class="form-group col-md-6 no-padding-right">
+									  		<label class="label-form label-width control-label ng-binding">Financial cost</label>
+									  		<input ng-model = "financialToSave.financialCost" class="form-control text-width" number-input type="text" placeholder="Finance cost" name="FinancialCost"/>  
+									 	</div>
+										
+										<div class="form-group col-md-6 no-padding-right">
+											<label class="label-form label-width control-label">Professional fees</label>
+											<input ng-model = "financialToSave.professionalFees" class="form-control text-width" number-input type="text" placeholder="ProfessionalFees" name="ProfessionalFees"/>			
+									 	</div>
+								  </div>
+								  <div class="form-inline clearfx ">
+										<div class="form-group col-md-6 no-padding-right">
+									  		<label class="label-form label-width control-label">Net income</label>
+								  		<input ng-model = "financialToSave.netIncome" class="form-control text-width" number-input type="text" placeholder="Net income" name="NetIncome"/>  
+								  </div>
+								  </div>						
+					</accordion>
+					<accordion id="balanceSheet" title="Balance Sheet" class="main-accordion">
+					              <div class="form-inline clearfx ">
+										<div class="form-group col-md-6 no-padding-right">
+									  		<label class="label-form label-width control-label ng-binding">Investments in Equity</label>
+									  		<input ng-model = "financialToSave.investmentInEquity" class="form-control text-width" number-input type="text" placeholder="Investments in Equity" name="InvestmentsInEquity"/>  
+									 	</div>
+										
+										<div class="form-group col-md-6 no-padding-right">
+											<label class="label-form label-width control-label">Investments in Debt</label>
+											<input ng-model = "financialToSave.investmentInDebt" class="form-control text-width" number-input type="text" placeholder="Investments in Debt" name="InvestmentsInDebt"/>			
+									 	</div>
+								  </div>
+								  <div class="form-inline clearfx ">
+										<div class="form-group col-md-6 no-padding-right">
+									  		<label class="label-form label-width control-label ng-binding">Receivables</label>
+									  		<input ng-model = "financialToSave.receivables" class="form-control text-width" number-input type="text" placeholder="Receivables" name="Receivables"/>  									 	</div>
+										
+										<div class="form-group col-md-6 no-padding-right">
+											<label class="label-form label-width control-label">Cash & Cash Equivalents</label>
+											<input ng-model = "financialToSave.cashAndCashEquivalent" class="form-control text-width" number-input type="text" placeholder="Cash & Cash Equivalents" name="CashCashEquivalents"/>			
+									 	</div>
+								  </div>
+								  <div class="form-inline clearfx legal-representative legal-representative">
+										<div class="form-group col-md-6 no-padding-right">
+									  		<label class="label-form label-width control-label ng-binding">Total Assets</label>
+									  		<input ng-model = "financialToSave.totalAsset" class="form-control text-width" number-input type="text" placeholder="Total Assets" name="TotalAssets"/>  
+									 	</div>
+										
+									
+								   </div>
+								   <div class="form-inline clearfx ">
+										<div class="form-group col-md-6 no-padding-right">
+									  		<label class="label-form label-width control-label ng-binding">Capital</label>
+									  		<input ng-model = "financialToSave.capital" class="form-control text-width" number-input type="text" placeholder="Capital" name="Capital"/>  
+									 	</div>
+										
+										<div class="form-group col-md-6 no-padding-right">
+											<label class="label-form label-width control-label">Reserves</label>
+											<input ng-model = "financialToSave.reserves" class="form-control text-width" number-input type="text" placeholder="Reserves" name="Reserves"/>			
+									 	</div>
+								    </div>
+								    <div class="form-inline clearfx ">
+										<div class="form-group col-md-6 no-padding-right">
+									  		<label class="label-form label-width control-label ng-binding">Total Shareholders Funds</label>
+									  		<input ng-model = "financialToSave.totalShareholdersFunds" class="form-control text-width" number-input type="text" placeholder="Total Shareholders Funds" name="TotalShareholdersFunds"/>  
+									 	</div>
+										
+										<div class="form-group col-md-6 no-padding-right">
+											<label class="label-form label-width control-label">Debt</label>
+											<input ng-model = "financialToSave.debt" class="form-control text-width" number-input type="text" placeholder="Debt" name="Debt"/>			
+									 	</div>
+								    </div>
+								    <div class="form-inline clearfx ">
+										<div class="form-group col-md-6 no-padding-right">
+									  		<label class="label-form label-width control-label ng-binding">Other liabilities</label>
+									  		<input ng-model = "financialToSave.otherLiabilities" class="form-control text-width" number-input type="text" placeholder="Other liabilities" name="OtherLiabilities"/>  
+									 	</div>
+										
+										<div class="form-group col-md-6 no-padding-right">
+											<label class="label-form label-width control-label">{{"Total Shareholders funds and liabilities"| limitTo:20}}<i
+					                                    class="fa fa-ellipsis-h more-information"
+					                                       uib-tooltip="Total Shareholders funds and liabilities"
+				     	                                      tooltip-placement="top-right" tooltip-trigger="'mouseenter'"
+				      	                                          aria-hidden="true"></i></label>
+											<input ng-model = "financialToSave.totalShareholdersFundsAndLiabilities" class="form-control text-width" number-input type="text" placeholder="Total Shareholders funds and liabilities" name="TotalShareholdersFundsAndLiabilities"/>			
+									 	</div>
+								     </div>
+					</accordion>
+					
+	<div class="footer-add-contact" ng-class="{'full-footer':state}">
+		<div class="form-group pull-right">
+			<input type="button" class="btn btn-default btn-form btn-cancel"
+				value="Cancel" ng-click="cancel()" /> <input
+				ng-disabled="fundForm.$invalid || spvToSave.regionDescription.length > 7000 || row.description.length > 7000"
+				type="button" class="btn btn-default btn-form btn-save"
+				ng-click="save()" value="Save" />
+		</div>
+	</div>
+	</div>
+	</form>

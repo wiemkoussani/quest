@@ -1,0 +1,15 @@
+<p class="Select-sector">{{ 'COMPANY.SELECT_PREDOMINANT_SECTOR' | translate }}</p>
+<div class="radios-container" *ngFor="let sector of sectors; let i = index">
+  <p-radioButton
+    [(ngModel)]="tempSelectedOptionSector"
+    [value]="sector.id"
+    name="radioOptions"
+    (onClick)="handleRadioClick()"
+  ></p-radioButton>
+  <label>{{ sector.name }}</label>
+</div>
+
+<p-footer class="p-col-12 footer-dialog">
+  <button type="button" pButton (click)="cancel()" label="{{ 'BUTTON.CANCEL' | translate }}" class="gray-btn"></button>
+  <button type="button" pButton (click)="submit()" label="{{ 'BUTTON.SAVE' | translate }}" class="orange-btn"></button>
+</p-footer>

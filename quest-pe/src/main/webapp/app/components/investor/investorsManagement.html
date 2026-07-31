@@ -1,0 +1,123 @@
+<div class="container-fluid height-all">
+	<div class="row">
+		<div class="header-view">
+			<h4 class="header-view_title"> {{title}}</h4>
+		</div>
+		<div class="content-view height-all deal-container">
+			<div class="breadcrumbs-container">
+				<ul class="breadcrumbs-menu-main">
+					<li class="item-breadcumbs">
+				    	<svg class="home-breadcrumbs" ng-click="openSubMenu('principalMenu')" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:svg="http://www.w3.org/2000/svg" xmlns="http://www.w3.org/2000/svg" xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" fill="#000000" version="1.1" x="0px" y="0px" viewBox="0 0 100 100">
+							<g transform="translate(0,-952.36218)"><path style="text-indent:0;text-transform:none;direction:ltr;block-progression:tb;baseline-shift:baseline;color:#000000;enable-background:accumulate;" d="m 49.994492,961.78371 c -0.61421,0.011 -1.23798,0.22983 -1.84375,0.625 l -38.000001,30 c -0.9761601,0.96925 -1.6623901,3.05625 -0.6562501,4.34375 1.0061301,1.28751 3.1221901,1.46026 4.3437501,0.375 l 36.156251,-28.53125 36.15625,28.53125 c 1.22156,1.08526 3.38223,0.94616 4.34375,-0.375 0.84367,-1.15924 0.63613,-3.37746 -0.65625,-4.34375 l -38,-30 c -0.62489,-0.43912 -1.22954,-0.63599 -1.84375,-0.625 z m -24,29.28125 -6,4.75 0,28.96874 a 3.0003,3.0003 0 0 0 3,3 l 19,0 a 3.0003,3.0003 0 0 0 3,-3 l 0,-17 10,0 0,17 a 3.0003,3.0003 0 0 0 3,3 l 19,0 a 3.0003,3.0003 0 0 0 3,-3 l 0,-28.96874 -6,-4.75 0,30.71874 -13,0 0,-17 a 3.0003,3.0003 0 0 0 -3,-3 l -16,0 a 3.0003,3.0003 0 0 0 -3,3 l 0,17 -13,0 0,-30.71874 z" fill="#000000" fill-opacity="1" stroke="none" marker="none" visibility="visible" display="inline" overflow="visible"></path></g></svg>
+				    </li>
+				    <li class="item-breadcumbs" ng-if="profileMenu">
+				    	<i class="fa fa-angle-right" aria-hidden="true"></i>
+				    	<span class="label-breadcrumbs" ng-click="openSubMenu('profile')">Profile</span>
+				    </li>
+   				</ul>
+   				
+   				<!-- Principal Menu -->
+   				<div class="breadcrumbs-menu-container">
+    				<ul class="breadcrumbs-menu" ng-if="principalMenu">
+						<li class="item-style" ui-sref="profile({id:investorId})" ng-click="openView('Profile');openSubMenu('profile')" ng-class="{'active-submenu':profileMenu}">
+							<i class="fa fa-user" aria-hidden="true"></i>
+						 	<span>Profile</span>
+						</li>
+						<li class="item-style" ui-sref="profileFundsSummary({id:investorId})" ng-click="openView('Summary');openSubMenu('funds')" ng-class="{'active-submenu':fundsMenu,'disable-element-li':disabled}" >
+							<i class="fa fa-bell" aria-hidden="true"></i>
+						 	<span>Funds</span>
+						</li>
+						<li  class="item-style" ui-sref="profileFundRaisingOpportunities({id:investorId})" ng-click="openView('Fund Raising Opportunities');openSubMenu('fundRaising')" ng-class="{'active-submenu':fundRaisingMenu,'disable-element-li':disabled}">
+							<i class="fa fa-money" aria-hidden="true"></i>
+							<span>Fund Raising</span>
+						</li>
+						<li class="item-style" ui-sref="profileAllContacts({id:investorId})" ng-click="openView('All Contacts');openSubMenu('contacts')" ng-class="{'active-submenu':contactsMenu,'disable-element-li':disabled}">
+							<i class="fa fa-briefcase" aria-hidden="true"></i>
+							<span>Contacts</span>
+						</li>
+						<li class="item-style" ui-sref="investorActivities({id:investorId})" ng-click="openView('Activities')" ng-class="{'selected-view':isActive('Activities'),'disable-element-li':disabled}">
+<!-- 							<a class="default-link" href="../investor/investorsIndex.html#/investorManagement/investorActivities?id={{investorId}}">							 -->
+								<i class="fa fa-briefcase" aria-hidden="true"></i>
+								<span>Activities</span>
+<!-- 							</a> -->
+						</li>
+  					</ul>
+
+
+  					<!-- Profile -->
+    				<ul class="breadcrumbs-menu submenu" ng-if="profileMenu">
+    					<li class="item-style" ui-sref="profile({id:investorId})" ng-click="openView('Profile')" ng-class="{'selected-view':isActive('Profile')}">
+<!-- 							<a class="default-link" href="../investor/investorsIndex.html#/investorManagement/editProfile/main?id={{investorId}}">							 -->
+								<i class="fa fa-handshake-o" aria-hidden="true"></i>
+								<span>Main</span>
+<!-- 							</a> -->
+						</li>
+						<li class="item-style" ui-sref="profileKyc({id:investorId})" ng-click="openView('KYC')" ng-class="{'selected-view':isActive('KYC'),'disable-element-li':disabled}">
+<!-- 							<a class="default-link" href="../investor/investorsIndex.html#/investorManagement/profile/kyc?id={{investorId}}">							 -->
+								<i class="fa fa-handshake-o" aria-hidden="true"></i>
+								<span>KYC</span>
+<!-- 							</a> -->
+						</li>
+						<li class="item-style" ui-sref="profileKycDocuments({id:investorId})" ng-click="openView('KYC Documents')" ng-class="{'selected-view':isActive('KYC Documents'),'disable-element-li':disabled}">
+<!-- 							<a class="default-link" href="../investor/investorsIndex.html#/investorManagement/profile/KycDocuments?id={{investorId}}">							 -->
+								<i class="fa fa-handshake-o" aria-hidden="true"></i>
+								<span>KYC Documents</span>								
+<!-- 							</a> -->
+						</li>
+  					</ul>
+  					
+  					<!-- Funds -->
+  					<ul class="breadcrumbs-menu submenu" ng-if="fundsMenu">
+    					<li class="item-style" ui-sref="profileFundsSummary({id:investorId})" ng-click="openView('Summary')" ng-class="{'selected-view':isActive('Summary')}">
+<!-- 							<a class="default-link" href="../investor/investorsIndex.html#/investorManagement/funds/summary?id={{investorId}}">							 -->
+								<i class="fa fa-clone" aria-hidden="true"></i>
+								<span>Summary</span>
+<!-- 							</a> -->
+						</li>
+						<li class="item-style" ui-sref="profileFundsVehicles({id:investorId})" ng-click="openView('Vehicles')" ng-class="{'selected-view':isActive('Vehicles')}">
+<!-- 							<a class="default-link" href="../investor/investorsIndex.html#/investorManagement/funds/vehicles?id={{investorId}}" >							 -->
+								<i class="fa fa-list-alt" aria-hidden="true"></i>
+								<span>Vehicles</span>
+<!-- 							</a> -->
+						</li>
+						<li class="item-style" ui-sref="profileFundsBankAccounts({id:investorId})" ng-click="openView('Bank accounts')" ng-class="{'selected-view':isActive('Bank accounts')}">
+<!-- 							<a class="default-link" href="../investor/investorsIndex.html#/investorManagement/funds/bankAccounts?id={{investorId}}"> -->
+								<i class="fa fa-university" aria-hidden="true"></i>
+								<span>Bank accounts</span>								
+<!-- 							</a> -->
+						</li>
+  					</ul>
+  					
+  					<ul class="breadcrumbs-menu submenu" ng-if="contactsMenu">
+    					<li class="item-style" ui-sref="profileAllContacts({id:investorId})" ng-click="openView('All Contacts')" ng-class="{'selected-view':isActive('All Contacts')}">
+<!-- 							<a class="default-link" href="../investor/investorsIndex.html#/investorManagement/contacts/allContacts?id={{investorId}}">							 -->
+								<i class="fa fa-clone" aria-hidden="true"></i>
+								<span>All contacts</span>
+<!-- 							</a> -->
+						</li>
+						<li class="item-style" ui-sref="profileRelationPerfunds({id:investorId})" ng-click="openView('Relation per funds')" ng-class="{'selected-view':isActive('Relation per funds')}">
+<!-- 							<a class="default-link" href="../investor/investorsIndex.html#/investorManagement/contacts/relationPerFunds?id={{investorId}}">							 -->
+								<i class="fa fa-list-alt" aria-hidden="true"></i>
+								<span>Relation per funds</span>
+<!-- 							</a> -->
+						</li>
+  					</ul>
+  					
+  					<ul class="breadcrumbs-menu submenu" ng-if="fundRaisingMenu">
+						<li class="item-style" ui-sref="profileFundRaisingOpportunities({id:investorId})" ng-click="openView('Fund Raising Opportunities')" ng-class="{'selected-view':isActive('Fund Raising Opportunities')}">
+<!-- 							<a class="default-link" href="../investor/investorsIndex.html#/investorManagement/fundRaising/fundRaisingOpportunities?id={{investorId}}">							 -->
+								<i class="fa fa-list-alt" aria-hidden="true"></i>
+								<span>Opportunities</span>
+<!-- 							</a> -->
+						</li>
+<!--     					<li class="item-style" ui-sref="profileFundRaisingActivities({id:investorId})" ng-click="openView('Fund Raising Activities')" ng-class="{'selected-view':isActive('Fund Raising Activities')}"> -->
+<!-- 								<i class="fa fa-clone" aria-hidden="true"></i> -->
+<!-- 								<span>Activities</span> -->
+<!-- 						</li> -->
+  					</ul>
+    		</div>
+		 </div>
+		<div ui-view></div>
+	</div>
+</div>
+</div>

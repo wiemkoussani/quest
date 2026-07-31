@@ -1,0 +1,122 @@
+<ngx-loading-bar [includeSpinner]="false"></ngx-loading-bar>
+
+<header>
+  <div class="p-grid h-main-menu">
+    <div class="p-col-1">
+      <a class="logo">
+        <!-- <img class="logo-new" src="assets/img/logo.png"> -->
+        <img class="img-logo" [src]="logoUrl" />
+      </a>
+    </div>
+    <div class="search-container p-col-3">
+      <div class="p-inputgroup main-search">
+        <custom-autoComplete
+          [(ngModel)]="text"
+          [suggestions]="filteredCompanies"
+          [fundSuggestions]="filteredFunds"
+          (completeMethod)="search($event)"
+          (selectMethod)="showSearchItem($event)"
+          (onSelect)="showSearchItem($event)"
+          [dropdown]="true"
+          placeholder="Search"
+          [disabled]="unavailablePortal"
+        ></custom-autoComplete>
+        <span class="p-inputgroup-addon">
+          <i class="fa fa-search"></i>
+        </span>
+      </div>
+    </div>
+    <div class="p-col-5">
+      <p-menubar class="userManagement" [model]="items"></p-menubar>
+    </div>
+    <div class="p-col-3" align="center">
+      <div class="p-grid right-auth">
+        <div class="p-col-10 no-padding username">
+          <div class="p-grid centred-items">
+            <div class="p-col-2 logout" (click)="openChat(); markMessagesAsSeen()">
+              <a class="conversation-button" title="Chat">
+                <img class="conversation-icon" src="assets/img/conversation-icon.png" />
+              </a>
+              <span *ngIf="countUnreadConversations > 0" class="conversation-notif">{{
+                countUnreadConversations
+              }}</span>
+            </div>
+            <div class="p-col-10">
+              <button class="username" type="button" (click)="menu.toggle($event)">
+                <span>{{ user }} </span>
+                <span class="ui-submenu-icon pi pi-fw pi-caret-down"></span>
+              </button>
+              <p-menu styleClass="user-menu" #menu [popup]="true" [model]="userItems"> </p-menu>
+            </div>
+          </div>
+        </div>
+        <div class="p-col-2 logout" (click)="logout()">
+          <a class="pi pi-sign-out logout-btn" title="Logout">
+            <!-- <img src="assets/img/logout.png" /> -->
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</header>
+<aside>
+  <ul class="list-unstyled aside-menu-bar">
+    <li>
+      <a (click)="show('dashboard')">
+        <img class="side-bar-icon-1" src="assets/img/navbar/dashboard.png" />
+        <p>Dashboard</p>
+      </a>
+    </li>
+    <li>
+      <a (click)="show('fund')">
+        <img class="side-bar-icon" src="assets/img/navbar/fund.png" />
+        <p>Funds</p>
+      </a>
+    </li>
+    <li>
+      <a (click)="show('portfolio')">
+        <img class="side-bar-icon" src="assets/img/navbar/portfolio.png" />
+        <p>Portfolio</p>
+      </a>
+    </li>
+  </ul>
+  <div class="drop-desktop-section">
+    <p-selectButton
+      [options]="getDesktops()"
+      [(ngModel)]="selectedDesktop"
+      (onChange)="changeDesktop()"
+      (dragover)="allowDrop($event)"
+      (drop)="drop($event)"
+    ></p-selectButton>
+  </div>
+</aside>
+<div *ngIf="unavailablePortal">
+  <div class="container-fluid page-not-found p-col-12">
+    <div class="row text-not-found">
+      <img class="img-logo big-width" [src]="featureToggleService.getCssClass('img-logo')" />
+      <div class="col-lg-8 col-md-8 col-sm-10 col-xs-11">
+        <div class="small-title-section">
+          <h1 class="title1-femqui">We are updating data....The Investor Portal will be available soon.</h1>
+          <h4 class="title2-femqui">For more details please contact your investor contact manager.</h4>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<div #component></div>
+<footer>
+  <div class="minimize-window-section" *ngIf="displayMinimizedWindowsList()">
+    <p-carousel [value]="getMinimizedWindows()" [numVisible]="8" [numScroll]="8">
+      <ng-template let-window pTemplate="item">
+        <button
+          class="minimize-btn"
+          pButton
+          type="button"
+          (click)="displayMinimizedWindow(window)"
+          label="{{ window.title }}"
+        ></button>
+      </ng-template>
+    </p-carousel>
+  </div>
+</footer>
+<p-toast key="notificationKey" styleClass="pop-up"></p-toast>

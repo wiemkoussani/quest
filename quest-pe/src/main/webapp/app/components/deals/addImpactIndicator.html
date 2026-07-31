@@ -1,0 +1,24 @@
+<form name="companyForm" novalidate>
+	<div class="modal-header">
+		<h5 class="modal-title">Add Impact Indicator </h5>
+		<i class="fa fa-times-circle close-btn" aria-hidden="true" ng-click="cancel()"></i>
+	</div>
+	<div class="modal-body">
+	
+		<div class="form-group form-inline form-elements company-col ">	
+			<label class="label-width-modal control-label">Indicator<span class="required">*</span></label>
+			<input name="companyName" ng-class="{'error-input':companyForm.companyName.$invalid && !companyForm.companyName.$pristine}" class="form-control" type="text" placeholder="Indicator Name" ng-model="indicator.indicator.name" required/> 
+			<i class="fa fa-exclamation-triangle icon-red" ng-if="companyForm.companyName.$invalid && !companyForm.companyName.$pristine" aria-hidden="true"></i>
+			<span class="required msg-error"  ng-show="companyForm.companyName.$invalid && !companyForm.companyName.$pristine">Company name is required</span> 
+		</div>
+		
+		<div class="form-group form-inline form-elements comp-select no-margin-bottom">	
+			<label class="label-width-modal control-label">Value</label>
+			<input name="companyName" ng-class="{'error-input':companyForm.companyName.$invalid && !companyForm.companyName.$pristine}" class="form-control" number-input type="text"  placeholder="Value" ng-model="indicator.value"/> 
+		</div>
+	</div>
+	<div class="modal-footer">
+	 	<button type="button" class="btn btn-default"  ng-click="cancel()" >Cancel</button>
+		<button type="submit" ng-disabled="companyForm.$invalid" class="btn btn-complete" ng-click="save()">Save</button>
+	</div>
+</form>

@@ -1,0 +1,24 @@
+<label class="control-label">{{ 'ACCESS_RIGHTS.AVAILABLE_ROLES' | translate }}</label>
+<div class="p-inputgroup">
+  <span class="p-inputgroup-addon"><i class="fas fa-search"></i></span>
+  <p-autoComplete
+    #authRole="ngModel"
+    #searchDirective="searchDirective"
+    search-directive
+    (completeMethod)="searchDirective.syncSearch($event, data.availableRoles, 'roleDto')"
+    [(ngModel)]="selectedRoles"
+    [dropdown]="true"
+    [forceSelection]="true"
+    [minLength]="1"
+    [multiple]="true"
+    [size]="15"
+    [suggestions]="searchDirective.searchResults"
+    field="roleDto"
+    name="authRole"
+  >
+  </p-autoComplete>
+</div>
+<p-footer class="p-col-12 footer-dialog">
+  <button type="button" pButton (click)="cancel()" label="{{ 'BUTTON.CANCEL' | translate }}" class="gray-btn"></button>
+  <button type="button" pButton (click)="save()" label="{{ 'BUTTON.SAVE' | translate }}" class="orange-btn"></button>
+</p-footer>

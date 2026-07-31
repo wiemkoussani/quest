@@ -1,0 +1,27 @@
+package com.africinvest.erp.domain.grantManagement;
+
+
+import com.africinvest.erp.domain.parameter.Parameter;
+import lombok.Getter;
+import lombok.Setter;
+
+import jakarta.persistence.Entity;
+import jakarta.persistence.ManyToOne;
+
+@Entity
+@Getter
+@Setter
+public class EconomicSectors extends FtiGrant {
+
+  private Double investmentAmount;
+
+  private Double benefitPercentage;
+
+  private Double premiumToBeVerified;
+
+  @ManyToOne
+  private Parameter category;
+
+
+
+}

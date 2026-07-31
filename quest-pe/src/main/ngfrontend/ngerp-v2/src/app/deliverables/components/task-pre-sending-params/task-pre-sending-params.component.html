@@ -1,0 +1,42 @@
+<div id="taskPreSendingSection" class="p-grid">
+  <!--  <div class="form-group p-col-12">-->
+  <!--  <p-checkbox  name="invitation" binary="true" [(ngModel)]="task.preSendingResponsiblesChecked" class="ui-checkbox checkbox"-->
+  <!--               label="Include responsibles associated to template's categories"></p-checkbox>-->
+  <!--  </div>-->
+  <div class="form-group p-col-12" #searchDirective="searchDirective" search-directive>
+    <label class="control-label required"
+      >{{ 'DELIVRABLES.PRE_SENDING_TASKS_VALIDATORS' | translate
+      }}<i
+        class="fas fa-question-circle tip"
+        pTooltip="{{ 'DELIVRABLES.PRE_SENDING_VALIDATORS_APPROVE_THE_DISPATCHING' | translate }}"
+      ></i
+    ></label>
+    <!-- <div class="p-inputgroup">
+              <p-autoComplete
+                #IncludedUsers="ngModel"
+                name="includedUsersBefore"
+                [(ngModel)]="task.includedUsersBeforeSending"
+                [suggestions]="searchDirective.searchResults"
+                field="name"
+                [forceSelection]="true"
+                (completeMethod)="searchDirective.asyncSearch($event, searchService.searchUsers)"
+                [minLength]="1"
+                (onClear)="task.includedUsersBeforeSending = null"
+                [multiple]="true"
+                [ngClass]="{ 'isInvalid-autocomplete': !validCombination(task.sentToUsers, task.includedUsers) && submitted }"
+                required
+              >
+              </p-autoComplete>
+            </div> -->
+    <custom-search-auto-complete
+      [searchMethod]="searchService.searchUsers"
+      [coverter]="searchService.groupUsers"
+      [(model)]="task.includedUsersBeforeSending"
+      (clearEvent)="clearIncludedUsersBeforeSending()"
+      [isValid]="validCombination(task.sentToUsers, task.includedUsers)"
+      [submitted]="submitted"
+      [isMultipleSelection]="true"
+    >
+    </custom-search-auto-complete>
+  </div>
+</div>

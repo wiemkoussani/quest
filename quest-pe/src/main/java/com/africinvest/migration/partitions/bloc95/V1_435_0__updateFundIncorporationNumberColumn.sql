@@ -1,0 +1,1 @@
+ALTER TABLE fund MODIFY COLUMN incorporationNumber VARCHAR(255);

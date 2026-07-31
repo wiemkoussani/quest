@@ -1,0 +1,204 @@
+<div class="p-col-12">
+  <div *ngIf="done" class="p-grid">
+    <div class="p-col-6">
+      <h2>OldContact</h2>
+      <div class="p-grid">
+        <div class="p-col-4">
+          <label>First name</label>
+        </div>
+        <div class="p-col-4">{{ oldContact.firstName }}</div>
+        <div class="p-col-4">
+          <p-radioButton
+            name="group1"
+            [value]="oldContact.firstName"
+            [(ngModel)]="mergeContact.firstName"
+          ></p-radioButton>
+        </div>
+      </div>
+    </div>
+    <div class="p-col-6">
+      <h2>conflictedContact</h2>
+      <div class="p-grid">
+        <div class="p-col-4">First name</div>
+        <div class="p-col-4">{{ conflectedContact.firstName }}</div>
+        <div class="p-col-4">
+          <p-radioButton
+            name="group1"
+            [value]="conflectedContact.firstName"
+            [(ngModel)]="mergeContact.conflictedFirstName"
+          ></p-radioButton>
+        </div>
+      </div>
+    </div>
+    <div class="p-col-6">
+      <div class="p-grid">
+        <div class="p-col-4">
+          <label>Last name</label>
+        </div>
+        <div class="p-col-4">{{ oldContact.lastName }}</div>
+        <div class="p-col-4">
+          <p-radioButton
+            name="group2"
+            [value]="oldContact.lastName"
+            [(ngModel)]="mergeContact.lastName"
+          ></p-radioButton>
+        </div>
+      </div>
+    </div>
+    <div class="p-col-6">
+      <div class="p-grid">
+        <div class="p-col-4">Last name</div>
+        <div class="p-col-4">{{ conflectedContact.lastName }}</div>
+        <div class="p-col-4">
+          <p-radioButton
+            name="group2"
+            [value]="conflectedContact.lastName"
+            [(ngModel)]="mergeContact.conflictedLastName"
+          ></p-radioButton>
+        </div>
+      </div>
+    </div>
+    <div class="p-col-6">
+      <div class="p-grid">
+        <div class="p-col-4">
+          <label>EmployedBy </label>
+        </div>
+        <div class="p-col-4">{{ oldContact.employedBy.name }}</div>
+        <div class="p-col-4">
+          <p-radioButton
+            name="group3"
+            [value]="oldContact.employedBy.name"
+            [(ngModel)]="mergeContact.employee"
+          ></p-radioButton>
+        </div>
+      </div>
+    </div>
+    <div class="p-col-6">
+      <div class="p-grid">
+        <div class="p-col-4">EmployedBy</div>
+        <div class="p-col-4">{{ conflectedContact.employee.name }}</div>
+        <div class="p-col-4">
+          <p-radioButton
+            name="group3"
+            [value]="conflectedContact.employee.name"
+            [(ngModel)]="mergeContact.conflictedEmployee"
+          ></p-radioButton>
+        </div>
+      </div>
+    </div>
+    <div class="p-col-6">
+      <div class="p-grid">
+        <div class="p-col-4">
+          <label>JobTitle</label>
+        </div>
+        <div class="p-col-4">{{ oldContact.jobTitle }}</div>
+        <div class="p-col-4">
+          <p-radioButton
+            name="group4"
+            [value]="oldContact.jobTitle"
+            [(ngModel)]="mergeContact.jobTitle"
+          ></p-radioButton>
+        </div>
+      </div>
+    </div>
+    <div class="p-col-6">
+      <div class="p-grid">
+        <div class="p-col-4">JobTitle</div>
+        <div class="p-col-4">{{ conflectedContact.jobTitle }}</div>
+        <div class="p-col-4">
+          <p-radioButton
+            name="group4"
+            [value]="conflectedContact.jobTitle"
+            [(ngModel)]="mergeContact.conflictedJobTitle"
+          ></p-radioButton>
+        </div>
+      </div>
+    </div>
+    <div class="p-col-6">
+      <div class="p-grid">
+        <div class="p-col-4">
+          <label>Address</label>
+        </div>
+        <div class="p-col-4">{{ oldContact.address }}</div>
+        <div class="p-col-4">
+          <p-radioButton name="group5" [value]="oldContact.address" [(ngModel)]="mergeContact.address"></p-radioButton>
+        </div>
+      </div>
+    </div>
+    <div class="p-col-6">
+      <div class="p-grid">
+        <div class="p-col-4">Address</div>
+        <div class="p-col-4">{{ conflectedContact.address }}</div>
+        <div class="p-col-4">
+          <p-radioButton
+            name="group5"
+            [value]="conflectedContact.address"
+            [(ngModel)]="mergeContact.conflictedAddress"
+          ></p-radioButton>
+        </div>
+      </div>
+    </div>
+    <div class="p-col-6">
+      <div class="p-grid">
+        <div class="p-col-4">
+          <label>MainMail</label>
+        </div>
+        <div class="p-col-4">{{ oldContact.mainMail }}</div>
+        <div class="p-col-4">
+          <p-radioButton
+            name="group6"
+            [value]="oldContact.mainMail"
+            [(ngModel)]="mergeContact.mainMail"
+          ></p-radioButton>
+        </div>
+      </div>
+    </div>
+    <div class="p-col-6">
+      <div class="p-grid">
+        <div class="p-col-4">MainMail</div>
+        <div class="p-col-4">{{ conflectedContact.email }}</div>
+        <div class="p-col-4">
+          <p-radioButton
+            name="group6"
+            [value]="conflectedContact.email"
+            [(ngModel)]="mergeContact.conflictedMainMail"
+          ></p-radioButton>
+        </div>
+      </div>
+    </div>
+    <div class="p-col-6">
+      <div class="p-grid">
+        <div class="p-col-4">
+          <label>MainPhone</label>
+        </div>
+        <div class="p-col-4">{{ oldContact.mainPhone }}</div>
+        <div class="p-col-4">
+          <p-radioButton name="group7" [value]="oldContact.mainPhone" [(ngModel)]="mergeContact.phone"></p-radioButton>
+        </div>
+      </div>
+    </div>
+    <div class="p-col-6">
+      <div class="p-grid">
+        <div class="p-col-4">MainPhone</div>
+        <div class="p-col-4">{{ conflectedContact.phone }}</div>
+        <div class="p-col-4">
+          <p-radioButton
+            name="group7"
+            [value]="conflectedContact.phone"
+            [(ngModel)]="mergeContact.conflictedPhone"
+          ></p-radioButton>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<p-footer class="p-col-12 footer-dialog" align="right">
+  <button type="button" pButton (click)="cancel()" label="Cancel" class="gray-btn ui-button-secondary"></button>
+  <button
+    type="button"
+    pButton
+    (click)="saveContact(oldContact.id, conflectedContact.id)"
+    label="Save"
+    class="orange-btn"
+  ></button>
+</p-footer>

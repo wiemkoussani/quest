@@ -1,0 +1,62 @@
+<div class="header-component p-grid">
+  <div class="p-col-12" align="right">
+    <p-inputSwitch [(ngModel)]="portfolioHistory.forcedIndicators" name="forcedIndicators"></p-inputSwitch>
+    <button
+      pButton
+      type="button"
+      class="orange-btn"
+      label="Add History"
+      (click)="addHistory()"
+      [disabled]="!portfolioHistory.forcedIndicators"
+    ></button>
+  </div>
+  <p-table
+    #HistoryTable
+    [value]="portfolioColumnName"
+    [scrollable]="true"
+    scrollHeight="550px"
+    [paginator]="false"
+    [totalRecords]="totalHistories"
+    [rows]="portfolioColumnName.length"
+    (onPage)="onPageChange($event)"
+  >
+    <ng-template pTemplate="header">
+      <tr>
+        <th></th>
+        <th *ngFor="let history of portfolioHistory.simulationsHistory; let i = index">
+          {{ history.calculationDate | date : 'dd/MM/yyyy' }}
+          <span>
+            <i class="fas fa-pencil-alt" (click)="editHistory(history, i)"></i>
+            <i class="fas fa-times" (click)="removeHistory(history, i)"></i>
+          </span>
+        </th>
+      </tr>
+    </ng-template>
+    <ng-template pTemplate="body" let-index="rowIndex" let-field>
+      <tr [class]="portfolioColumnName[index].style">
+        <td class="td" [class]="portfolioColumnName[index].style">
+          <b>{{ portfolioColumnName[index].header }}</b>
+        </td>
+        <td *ngFor="let history of portfolioHistory.simulationsHistory" [class]="portfolioColumnName[index].style">
+          <ng-container *ngIf="!portfolioColumnName[index].isTitle">
+            <ng-container *ngIf="portfolioColumnName[index].isDate">
+              {{ getFieldValueFromObjectPath(history, field.field) | date : 'dd/MM/yyyy' }}
+            </ng-container>
+            <ng-container *ngIf="!portfolioColumnName[index].isDate">
+              {{
+                portfolioColumnName[index].skipFormatting
+                  ? getFieldValueFromObjectPath(history, field.field)
+                  : (getFieldValueFromObjectPath(history, field.field) | numberFormat)
+              }}
+            </ng-container>
+          </ng-container>
+        </td>
+      </tr>
+      <tr></tr
+    ></ng-template>
+  </p-table>
+  <p-footer>
+    <button type="button" pButton (click)="cancel()" label="Cancel" class="gray-btn"></button>
+    <button type="button" pButton (click)="save()" label="Save" class="orange-btn"></button>
+  </p-footer>
+</div>

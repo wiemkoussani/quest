@@ -1,0 +1,92 @@
+<div class="header-component p-grid">
+  <div class="p-col-4">
+    <label class="component-title"> {{ 'COMPANY.COMPANIES_LIST' | translate }}</label>
+  </div>
+  <div align="right" class="p-col-8">
+    <button
+      (click)="addCompany()"
+      class="orange-btn"
+      label="{{ 'COMPANY.ADD_NEW_COMPANY' | translate }}"
+      pButton
+      type="button"
+    ></button>
+  </div>
+</div>
+<div class="section-not-found" *ngIf="dataNotFound">No Companies list found</div>
+<p-table
+  #Table
+  *ngIf="companiesList.length != 0"
+  [value]="companiesList"
+  [responsive]="true"
+  [scrollable]="true"
+  styleClass="p-mt-6"
+  [rows]="20"
+  [paginator]="false"
+  scrollHeight="650px"
+  [totalRecords]="totalRecords"
+  id="allTasks"
+>
+  <ng-template pTemplate="header">
+    <tr>
+      <th>
+        {{ 'COMPANY.NAME' | translate }}
+      </th>
+      <th>
+        {{ 'COMPANY.SHORT_NAME' | translate }}
+      </th>
+      <th>
+        {{ 'TABLE.COUNTRY' | translate }}
+      </th>
+      <th>
+        {{ 'CONTACTS.CATEGORY' | translate }}
+      </th>
+      <th class="tab-col-2btn">
+        <p></p>
+      </th>
+    </tr>
+  </ng-template>
+  <ng-template pTemplate="body" let-company>
+    <tr (dblclick)="showCompanyDetails(company)">
+      <td>{{ company.name }}</td>
+      <td>{{ company.shortName }}</td>
+      <td>{{ company.fullAddress?.country?.name }}</td>
+      <td>
+        <span class="badge badge-pill badge-warning" *ngIf="company.statusOpportunity === 'REVALIDATION'">{{
+          'COMPANY_PORTAL.DEALS_TABLE.REVALIDATION' | translate
+        }}</span>
+        <span class="badge badge-pill in-progress" *ngIf="company.statusOpportunity === 'NOT_ANSWERED'">{{
+          'PIPELINE.INVESTMENT_OPPORTUNITIES_HISTORY.STATUS_NOT_ANSWERED' | translate
+        }}</span>
+        <span class="badge badge-pill badge-danger" *ngIf="company.statusOpportunity === 'REJECTED'">{{
+          'PIPELINE.INVESTMENT_OPPORTUNITIES_HISTORY.STATUS_REJECTED' | translate
+        }}</span>
+        <span class="badge badge-pill badge-success" *ngIf="company.statusOpportunity === 'VALIDATED'">{{
+          'PIPELINE.INVESTMENT_OPPORTUNITIES_HISTORY.STATUS_VALIDATED' | translate
+        }}</span>
+      </td>
+
+      <td class="tab-col-2btn">
+        <button class="icon-btn blue-border-btn" (click)="showCompanyDetails(company)" id="showTask">
+          <i
+            class="fas"
+            [ngClass]="{
+              'fa-eye': company.statusOpportunity != 'REVALIDATION',
+              ' fa-edit': company.statusOpportunity == 'REVALIDATION'
+            }"
+          >
+          </i>
+        </button>
+        <button
+          pButton
+          icon="fa fas fa-history"
+          class="icon-btn blue-border-btn"
+          (click)="showCompanyStatusHistory(company.id)"
+          id="showHistory"
+        ></button>
+      </td>
+    </tr>
+  </ng-template>
+</p-table>
+<div>
+  <p-paginator (onPageChange)="onPageChange($event)" [rows]="20" [totalRecords]="totalRecords"></p-paginator>
+</div>

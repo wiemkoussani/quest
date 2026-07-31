@@ -1,0 +1,53 @@
+<p-toast></p-toast>
+<form #LoanForm="ngForm">
+  <div id="valuationDetailsSection" class="p-grid">
+    <div class="form-group p-col-12">
+      <label class="required control-label">Valuation date</label>
+      <p-calendar
+        #ValuationDate="ngModel"
+        [required]="true"
+        name="ValuationDate"
+        [(ngModel)]="valuationDate"
+        [showIcon]="true"
+        dateFormat="dd/mm/yy"
+        [ngClass]="{ 'isInvalid-autocomplete': (submitted || ValuationDate.dirty) && ValuationDate.invalid }"
+        (onInput)="onValuationDateChange()"
+        (onSelect)="onValuationDateChange()"
+      ></p-calendar>
+      <div *ngIf="ValuationDate.invalid && (submitted || ValuationDate.dirty)" class="msg">
+        Valuation date is required
+      </div>
+    </div>
+    <div class="form-group p-col-12">
+      <label class="control-label">Amount</label>
+      <input
+        (number)="amount = $event"
+        [stringToNumber]="amount != null ? amount.toString(10) : ''"
+        number-format
+        pInputText
+        type="text"
+        disabled="true"
+      />
+    </div>
+  </div>
+</form>
+<p-footer id="valuationFooterActions" class="p-col-12 footer-dialog">
+  <button type="button" pButton (click)="cancel()" label="Cancel" class="gray-btn"></button>
+  <button
+    type="button"
+    *ngIf="canGenerateInvestmentCashflow()"
+    pButton
+    (click)="generateInvestmentCashflow()"
+    label="Generate Investment Cashflow"
+    class="orange-btn"
+  ></button>
+  <button
+    type="button"
+    *ngIf="canGenerateInvestorCashflow()"
+    pButton
+    (click)="generateInvestorCashflow()"
+    label="Generate Investor Cashflow"
+    class="orange-btn"
+  ></button>
+  <button type="button" pButton (click)="valuate()" label="Valuate" class="orange-btn"></button>
+</p-footer>

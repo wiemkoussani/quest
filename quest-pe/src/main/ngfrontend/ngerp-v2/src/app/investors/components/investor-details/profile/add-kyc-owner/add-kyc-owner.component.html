@@ -1,0 +1,77 @@
+<form #addForm="ngForm">
+  <div id="beneficialOwnerIdentityGroup" class="form-group p-gird">
+    <label class="control-label required">{{ 'INVESTORS.NAME' | translate }}</label>
+    <app-search-auto-complete
+      [searchableEntities]="searchingList"
+      [(model)]="newOwner.name"
+      [searchMethod]=""
+      [isFieldRequired]="true"
+      name="coInvestor.name"
+      [requireMessage]="'INVESTORS.NAME_REQUIRED' | translate"
+    >
+    </app-search-auto-complete>
+  </div>
+  <div id="beneficialOwnerDetailsGroup">
+    <div class="form-group p-grid">
+      <label class="control-label">{{ 'INVESTORS.OWNED' | translate }}</label>
+      <input
+        pInputText
+        type="number"
+        [max]="remainingPercentage"
+        min="0"
+        name="newOwnerPerc"
+        [ngClass]="{ isInvalid: !percentageValid }"
+        [(ngModel)]="newOwner.owned"
+        #newOwnerPerc
+        (ngModelChange)="validatePercentage($event)"
+        [disabled]="data.isReadOnlyAccessRights"
+      />
+      <div [hidden]="percentageValid" class="msg">
+        {{ 'INVESTORS.PERCENTAGE' | translate }}
+      </div>
+    </div>
+    <div class="form-group p-grid">
+      <label class="control-label required">{{ 'INVESTORS.US_PERSON' | translate }}</label>
+      <div class="p-grid margin-left-2">
+        <p-radioButton
+          name="usPersonTrue"
+          (onClick)="usPersonValid = true"
+          [value]="true"
+          label="{{ 'INVESTORS.YES' | translate }}"
+          [(ngModel)]="newOwner.usPerson"
+          [disabled]="data.isReadOnlyAccessRights"
+        ></p-radioButton>
+        <p-radioButton
+          name="usPersonFalse"
+          (onClick)="usPersonValid = true"
+          [value]="false"
+          label="{{ 'INVESTORS.NO' | translate }}"
+          [(ngModel)]="newOwner.usPerson"
+          [disabled]="data.isReadOnlyAccessRights"
+        ></p-radioButton>
+      </div>
+      <div *ngIf="!usPersonValid && submitted" class="msg">
+        {{ 'INVESTORS.US_PERSON_REQUIRED' | translate }}
+      </div>
+    </div>
+  </div>
+  <p-footer id="beneficialOwnerActionsSection">
+    <!-- <button
+                                      type="button"
+                                      pButton
+                                      pRipple
+                                      label="{{ 'BUTTON.CANCEL' | translate }}"
+                                      (click)="displayAdd = false; resetAll(); addForm.resetForm()"
+                                      class="gray-btn"
+                                    ></button> -->
+    <button
+      *ngIf="!data.isReadOnlyAccessRights"
+      type="submit"
+      pButton
+      pRipple
+      (click)="onSubmit()"
+      label="{{ 'BUTTON.SAVE' | translate }}"
+      class="orange-btn"
+    ></button>
+  </p-footer>
+</form>

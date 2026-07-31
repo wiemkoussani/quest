@@ -1,0 +1,50 @@
+<div class="p-grid">
+  <div class="p-col-12">
+    <h4 class="notif-title">{{ 'ALERT.ALERTS.TODAY' | translate }} {{ date | date : 'dd/MM/yyyy' }}</h4>
+  </div>
+  <p-toolbar>
+    <div class="ui-toolbar-group-left">
+      <p-selectButton [options]="types" [(ngModel)]="selectedType"></p-selectButton>
+    </div>
+    <div class="ui-toolbar-group-right">
+      <p-selectButton [options]="typeGroup" [(ngModel)]="selectedTypeGroup"></p-selectButton>
+    </div>
+  </p-toolbar>
+</div>
+<!-- <p-fieldset legend="Import"> -->
+
+<div class="p-grid notif-section">
+  <table class="static-table notif-table">
+    <tbody *ngIf="list?.length > 0">
+      <tr *ngFor="let elt of list" #target (dblclick)="notificationService.openQuestion(elt)">
+        <!-- <td>
+          <i class="fa notif-icon" [ngClass]="{'fa-exclamation-triangle warning':elt.type.toLowerCase() == 'warning','fa-exclamation danger':elt.type.toLowerCase() == 'danger', 'fa-bell-o success':elt.type.toLowerCase() == 'success'}"></i>
+        </td> -->
+        <td>
+          <h5 class="title">{{ elt.title }}</h5>
+          <!-- <p>{{elt.description}}</p> -->
+          <p [innerHtml]="elt.description"></p>
+        </td>
+        <td class="tab-col-btn">
+          <button pButton class="icon-btn gray-border-btn" (click)="delete(elt)" icon="pi pi-trash"></button>
+        </td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+<!-- </p-fieldset> -->
+<!-- <p-fieldset legend="Affinity">
+<div class="p-grid notif-section"  *ngIf="failedTaskList?.length > 0">
+  <table class="static-table notif-table">
+    <tbody>
+      <tr *ngFor="let elt of failedTaskList">
+        <td>
+            <h4 class="title">{{elt.relatedTo}} ({{elt.fieldName}} )</h4>
+            <p>{{elt.reasonOfFailure}}</p>
+        </td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+</p-fieldset> -->
+<p-toast></p-toast>

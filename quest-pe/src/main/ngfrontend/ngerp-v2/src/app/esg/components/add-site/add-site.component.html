@@ -1,0 +1,72 @@
+<!-- <div class="p-grid">
+  <div class="form-group p-col-6">
+      <label class="control-label ">Site location</label>
+      <input #Site input-validation (invalidInput)="Site.invalid = $event" type="text"
+          pInputText [(ngModel)]="site.siteLocation">
+  </div>
+</div>
+<div class="p-grid">
+  <div class="form-group p-col-6">
+      <label class="control-label ">Km from capital</label>
+      <input #SiteKm input-validation (invalidInput)="SiteKm.invalid = $event" type="text"
+          pInputText [(ngModel)]="site.kmFromCapital">
+  </div>
+</div> -->
+
+<form #addForm="ngForm">
+  <div class="p-grid">
+    <div class="form-groupe p-col-12">
+      <label class="control-label">Site location</label>
+      <input
+        #Site
+        name="siteLocation"
+        #siteLocation="ngModel"
+        input-validation
+        (invalidInput)="Site.invalid = $event"
+        type="text"
+        pInputText
+        [(ngModel)]="site.siteLocation"
+        [ngClass]="{ isInvalid: submitted && siteLocation.dirty }"
+        required
+      />
+      <div *ngIf="submitted && (siteLocation.dirty || siteLocation.invalid)" class="msg">Site is required</div>
+    </div>
+
+    <div class="form-group p-col-12" *ngIf="featureToggleService.isVisible('ESG.KM_FROM_CAPITAL')">
+      <label class="control-label">Km from capital</label>
+      <input
+        #SiteKm
+        input-validation
+        (invalidInput)="SiteKm.invalid = $event"
+        type="number"
+        pInputText
+        [(ngModel)]="site.kmFromCapital"
+        name="kmFromCapital"
+      />
+    </div>
+
+    <div class="form-group p-col-12" *ngIf="featureToggleService.isVisible('ESG.SITE_CATEGORY')">
+      <label class="control-label">{{ 'ESG.SITE_CATEGORY' | translate }}</label>
+      <p-autoComplete
+        #SearchDirective="searchDirective"
+        search-directive
+        #SiteCategory
+        name="siteCategory"
+        [(ngModel)]="site.siteCategory"
+        [suggestions]="SearchDirective.searchResults"
+        field="value"
+        [forceSelection]="true"
+        (completeMethod)="SearchDirective.syncSearch($event, data.parameters, 'value')"
+        [minLength]="1"
+        [dropdown]="true"
+        (onClear)="site.siteCategory = null"
+      >
+      </p-autoComplete>
+    </div>
+  </div>
+</form>
+
+<p-footer>
+  <button label="cancel" class="gray-btn" type="button" pButton (click)="cancel()"></button>
+  <button label="save" class="orange-btn" type="button" pButton (click)="save(Site.invalid)"></button>
+</p-footer>

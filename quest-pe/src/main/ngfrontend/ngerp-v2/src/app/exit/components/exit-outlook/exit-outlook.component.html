@@ -1,0 +1,436 @@
+<div id="exitOutlookSection">
+  <form #exitForm="ngForm" novalidate>
+    <div class="scroll">
+      <div id="exitScenarioSection">
+        <app-form-renderer
+          [entityId]="getDealId()"
+          (isValidOutput)="validCustomFields = $event"
+          (outputValue)="exitOutlook.submittedCustomFields = $event"
+          [data]="exitOutlook.submittedCustomFields"
+          [customForm]="customForm"
+          [autoLoad]="false"
+          [submitted]="submitted"
+          class="p-col-12"
+          fieldsLayout="p-col-6"
+          fieldsetsLayout="p-col-12"
+        >
+        </app-form-renderer>
+      </div>
+      <div [ngClass]="{ hide: featureToggleService.isApplicable('EXIT_OUTLOOK_MODE.INSTRUMENT_TABLE') }" class="p-grid">
+        <div class="p-col-6 sm-12" id="">
+          <div class="p-grid" id="">
+            <div class="form-group p-col-6">
+              <div class="p-grid btn-inline-input">
+                <div class="p-col-2 no-padding">
+                  <p-inputSwitch
+                    (click)="handleChange()"
+                    [(ngModel)]="exitOutlook.active"
+                    name="actvie"
+                  ></p-inputSwitch>
+                </div>
+                <label class="control-label p-col-10">Active</label>
+              </div>
+              <div *ngIf="submitted && (exitOutlook.active == false || exitOutlook.active == null)" class="msg">
+                {{ 'REQUIRED.REQUIRED_ACTIVE' | translate }}
+              </div>
+            </div>
+            <div class="form-group p-col-6">
+              <label class="control-label">{{ 'EXIT_OUTLOOK.DATE_START_PROCESS' | translate }}</label>
+              <p-calendar
+                [(ngModel)]="exitOutlook.startProcessDate"
+                [disabled]="disabled"
+                [showIcon]="true"
+                dateFormat="dd/mm/yy"
+                name="invDate"
+              ></p-calendar>
+            </div>
+          </div>
+          <div class="p-grid">
+            <div class="form-group p-col-6">
+              <label [ngClass]="{ required: !disabled }" class="control-label">{{
+                'EXIT_OUTLOOK.EXIT_YEAR' | translate
+              }}</label>
+              <p-autoComplete
+                #searchDirective="searchDirective"
+                #selectedExitOutlook="ngModel"
+                (completeMethod)="searchDirective.syncSearch($event, years, 'label')"
+                (onClear)="exitOutlook.year = null"
+                (onClear)="selectedYear = null"
+                [(ngModel)]="selectedYear"
+                [disabled]="disabled"
+                [dropdown]="true"
+                [forceSelection]="true"
+                [minLength]="1"
+                [ngClass]="{
+                  'isInvalid-autocomplete': (submitted || selectedExitOutlook.dirty) && selectedExitOutlook.invalid
+                }"
+                [required]="true"
+                [suggestions]="searchDirective.searchResults"
+                field="label"
+                name="Year"
+                search-directive
+              >
+              </p-autoComplete>
+              <div *ngIf="selectedExitOutlook.invalid && (submitted || selectedExitOutlook.dirty)" class="msg">
+                {{ 'REQUIRED.REQUIRED_YEAR' | translate }}
+              </div>
+            </div>
+            <div class="form-group p-col-6">
+              <label class="control-label">{{ 'EXIT_OUTLOOK.EXPECTED_EXIT_QUARTER' | translate }}</label>
+              <p-autoComplete
+                (completeMethod)="searchDirective.syncSearch($event, quarters, 'label')"
+                (onClear)="selectedQuarter = null"
+                [(ngModel)]="selectedQuarter"
+                [disabled]="disabled"
+                [dropdown]="true"
+                [forceSelection]="true"
+                [minLength]="1"
+                [size]="30"
+                [suggestions]="searchDirective.searchResults"
+                field="label"
+                name="quarter"
+              >
+              </p-autoComplete>
+            </div>
+          </div>
+          <div class="p-grid">
+            <div class="form-group p-col-6">
+              <label class="control-label">{{ 'EXIT_OUTLOOK.EXPECTED_EXIT_1' | translate }} </label>
+              <p-autoComplete
+                (completeMethod)="searchDirective.syncSearch($event, exitTypes, 'value')"
+                (onClear)="exitOutlook.expectedExitsOne = null"
+                [(ngModel)]="exitOutlook.expectedExitsOne"
+                [disabled]="disabled"
+                [dropdown]="true"
+                [forceSelection]="true"
+                [minLength]="1"
+                [multiple]="true"
+                [size]="30"
+                [suggestions]="searchDirective.searchResults"
+                field="value"
+                name="existType"
+              >
+              </p-autoComplete>
+            </div>
+            <div class="form-group p-col-6">
+              <label class="control-label">{{ 'EXIT_OUTLOOK.EXPECTED_EXIT_2' | translate }}</label>
+              <p-autoComplete
+                (completeMethod)="searchDirective.syncSearch($event, exitTypes, 'value')"
+                (onClear)="exitOutlook.expectedExitsTwo = null"
+                [(ngModel)]="exitOutlook.expectedExitsTwo"
+                [disabled]="disabled"
+                [dropdown]="true"
+                [forceSelection]="true"
+                [minLength]="1"
+                [multiple]="true"
+                [size]="30"
+                [suggestions]="searchDirective.searchResults"
+                field="value"
+                name="type2"
+              >
+              </p-autoComplete>
+            </div>
+          </div>
+          <div class="p-grid">
+            <div [hidden]="!featureToggleService.isVisible('EXIT_OUTLOOK.EXPECTED_EXIT_3')" class="form-group p-col-12">
+              <label class="control-label">{{ 'EXIT_OUTLOOK.EXPECTED_EXIT_3' | translate }}</label>
+              <input
+                #Type="ngModel"
+                (invalidInput)="Type.invalid = $event"
+                [(ngModel)]="exitOutlook.expectedExitThree"
+                input-validation
+                name="type"
+                pInputText
+                size="30"
+                type="text"
+              />
+            </div>
+            <div
+              [hidden]="!featureToggleService.isVisible('EXIT_OUTLOOK.POTENTIAL_ACQUIRERS')"
+              class="form-group p-col-12"
+            >
+              <label class="control-label">{{ 'EXIT_OUTLOOK.POTENTIAL_ACQUIRERS' | translate }} </label>
+              <input
+                #Potential2="ngModel"
+                (invalidInput)="Potential2.invalid = $event"
+                [(ngModel)]="exitOutlook.potential"
+                [disabled]="disabled"
+                input-validation
+                name="potential2"
+                pInputText
+                type="text"
+              />
+            </div>
+            <div class="form-group p-col-12">
+              <label class="control-label">{{ 'EXIT_OUTLOOK.WHAT_HAS_BEEN_DONE' | translate }}</label>
+              <div class="froala-max-width">
+                <div
+                  #FRDone1
+                  (invalidPlainText)="FRDone1.invalid = $event"
+                  [(text)]="exitOutlook.done"
+                  [data]="data?.readOnly"
+                  class="p-grid"
+                  froala-directive
+                ></div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="p-col-6 sm-12">
+          <div class="form-group p-col-12">
+            <label class="control-label">{{ 'EXIT_OUTLOOK.NEXT_STEPS' | translate }}</label>
+            <form (ngSubmit)="onSubmit()">
+              <div class="p-inputgroup">
+                <input
+                  [(ngModel)]="action"
+                  [disabled]="disabled"
+                  class="form-control"
+                  name="action"
+                  pInputText
+                  type="text"
+                />
+                <button
+                  *ngIf="!testEdit"
+                  class="icon-btn blue-border-btn"
+                  icon="pi pi-plus"
+                  pButton
+                  type="submit"
+                ></button>
+                <button
+                  *ngIf="testEdit"
+                  class="icon-btn blue-border-btn"
+                  icon="pi pi-check"
+                  pButton
+                  type="submit"
+                ></button>
+              </div>
+              <div *ngIf="submittedNextStep" class="msg">
+                {{ 'EXIT_OUTLOOK.NEXT_STEPS_EXISTS' | translate }}
+              </div>
+            </form>
+            <table id="" *ngIf="list?.length > 0" class="static-table next-step-tab">
+              <thead>
+                <th>
+                  <p-checkbox
+                    (onChange)="selectAll($event)"
+                    [(ngModel)]="checked"
+                    binary="true"
+                    name="chEvent"
+                  ></p-checkbox>
+                </th>
+                <th>{{ 'EXIT_OUTLOOK.ALL' | translate }}</th>
+                <th>
+                  <button
+                    (click)="multipleDelete()"
+                    *ngIf="selectedValues?.length > 0"
+                    class="icon-btn gray-border-btn"
+                    icon="pi pi-trash"
+                    pButton
+                  ></button>
+                </th>
+              </thead>
+              <tbody>
+                <tr *ngFor="let elt of list; let idx = index">
+                  <td>
+                    <p-checkbox
+                      (onChange)="toggleVisibility($event, elt)"
+                      [(ngModel)]="selectedValues"
+                      name="act"
+                      value="{{ elt.action }}"
+                    ></p-checkbox>
+                  </td>
+                  <td>
+                    <span [ngClass]="{ checked: elt.done }" class="checkbox-modal">{{ elt.action }}</span>
+                  </td>
+                  <td class="td-flex">
+                    <button
+                      (click)="edit(elt)"
+                      class="icon-btn blue-border-btn button-edit"
+                      icon="pi pi-pencil"
+                      pButton
+                    ></button>
+                    <button (click)="delete(elt)" class="icon-btn blue-border-btn" icon="pi pi-trash" pButton></button>
+                  </td>
+                </tr>
+              </tbody>
+              <tfoot>
+                <td colspan="2" class="td">
+                  {{ 'EXIT_OUTLOOK.SELECTED' | translate }}:{{ selectedValues.length }}/{{ list.length }}
+                </td>
+                <td>
+                  <span>{{ 'EXIT_OUTLOOK.CLEAR' | translate }} :{{ selectedValues.length }}</span>
+                </td>
+              </tfoot>
+            </table>
+          </div>
+        </div>
+      </div>
+      <div id="exitStrategySection" *ngIf="featureToggleService.isApplicable('EXIT_OUTLOOK_MODE.INSTRUMENT_TABLE')">
+        <div class="p-grid">
+          <div align="right" class="p-col-12">
+            <button
+              id="exitAddButtonSection"
+              (click)="addExpectedExitOutlook()"
+              class="orange-btn"
+              label="Add"
+              pButton
+              pRipple
+            ></button>
+          </div>
+        </div>
+        <s-table
+          (onTableColumnVisibilityChange)="updateExitVisibility($event)"
+          (onEdit)="editExpectedExitOutlook($event.entity, $event.index)"
+          [sTableConfig]="sTableConfig"
+          [tableColumns]="tableColumns"
+          [elements]="exitOutlook.expectedExitOutlookList"
+        >
+          <ng-template qTemplate="expectedExits" let-elt>
+            <div [valuesGridColumns]="elt.expectedExits" multiple-values-grid-column></div>
+          </ng-template>
+
+          <ng-template qTemplate="startProcessDate" let-elt>
+            <td>{{ elt.startProcessDate | date : 'dd/MM/yyyy' }}</td>
+          </ng-template>
+          <ng-template qTemplate="exitMultiples" let-elt>
+            <div *ngIf="elt.exitMultiples != undefined" [froalaView]="elt.exitMultiples" class="note-td"></div>
+          </ng-template>
+
+          <ng-template appTableButtons let-elt let-index="index">
+            <button
+              (click)="editExpectedExitOutlook(elt, index)"
+              class="icon-btn blue-border-btn"
+              icon="fa fa-pencil"
+              pButton
+            ></button>
+            <button
+              (click)="deleteExpectedExitOutlook(index)"
+              class="icon-btn gray-border-btn"
+              icon="fa fa-trash"
+              pButton
+            ></button>
+          </ng-template>
+        </s-table>
+        <div [hidden]="!featureToggleService.isVisible('EXIT_OUTLOOK.POTENTIAL_ACQUIRERS')" class="form-group p-col-12">
+          <label class="control-label">{{ 'EXIT_OUTLOOK.POTENTIAL_ACQUIRERS' | translate }} </label>
+          <input
+            #Potential1="ngModel"
+            (invalidInput)="Potential1.invalid = $event"
+            [(ngModel)]="exitOutlook.potential"
+            input-validation
+            name="potential1"
+            pInputText
+            type="text"
+          />
+        </div>
+        <div class="form-group p-col-12">
+          <label class="control-label">{{ 'EXIT_OUTLOOK.WHAT_HAS_BEEN_DONE' | translate }}</label>
+          <div class="froala-max-width">
+            <div
+              #FRDone2
+              (invalidPlainText)="FRDone2.invalid = $event"
+              [(text)]="exitOutlook.done"
+              [data]="data?.readOnly"
+              class="p-grid"
+              froala-directive
+            ></div>
+          </div>
+        </div>
+
+        <div class="form-group p-col-12">
+          <label class="control-label">{{ 'EXIT_OUTLOOK.NEXT_STEPS' | translate }}</label>
+          <form (ngSubmit)="onSubmit()">
+            <div class="p-inputgroup">
+              <input [(ngModel)]="action" class="form-control" name="action" pInputText type="text" />
+              <button
+                *ngIf="!testEdit"
+                class="icon-btn blue-border-btn"
+                icon="pi pi-plus"
+                pButton
+                type="submit"
+              ></button>
+              <button
+                *ngIf="testEdit"
+                class="icon-btn blue-border-btn"
+                icon="pi pi-check"
+                pButton
+                type="submit"
+              ></button>
+            </div>
+            <div *ngIf="submittedNextStep" class="msg">
+              {{ 'EXIT_OUTLOOK.NEXT_STEPS_EXISTS' | translate }}
+            </div>
+          </form>
+          <table *ngIf="list?.length > 0" class="static-table next-step-tab">
+            <thead>
+              <th>
+                <p-checkbox
+                  (onChange)="selectAll($event)"
+                  [(ngModel)]="checked"
+                  binary="true"
+                  name="chEvent"
+                ></p-checkbox>
+              </th>
+              <th>{{ 'EXIT_OUTLOOK.ALL' | translate }}</th>
+              <th>
+                <button
+                  (click)="multipleDelete()"
+                  *ngIf="selectedValues?.length > 0"
+                  class="icon-btn gray-border-btn"
+                  icon="pi pi-trash"
+                  pButton
+                ></button>
+              </th>
+            </thead>
+            <tbody>
+              <tr *ngFor="let elt of list; let idx = index">
+                <td>
+                  <p-checkbox
+                    (onChange)="toggleVisibility($event, elt)"
+                    [(ngModel)]="selectedValues"
+                    name="act"
+                    value="{{ elt.action }}"
+                  ></p-checkbox>
+                </td>
+                <td>
+                  <span [ngClass]="{ checked: elt.done }" class="checkbox-modal">{{ elt.action }}</span>
+                </td>
+                <td class="td-flex">
+                  <button
+                    (click)="edit(elt)"
+                    class="icon-btn blue-border-btn button-edit"
+                    icon="pi pi-pencil"
+                    pButton
+                  ></button>
+                  <button (click)="delete(elt)" class="icon-btn blue-border-btn" icon="pi pi-trash" pButton></button>
+                </td>
+              </tr>
+            </tbody>
+            <tfoot>
+              <td colspan="2" class="td">
+                {{ 'EXIT_OUTLOOK.SELECTED' | translate }}:{{ selectedValues.length }}/{{ list.length }}
+              </td>
+              <td>
+                <span>{{ 'EXIT_OUTLOOK.CLEAR' | translate }} :{{ selectedValues.length }}</span>
+              </td>
+            </tfoot>
+          </table>
+        </div>
+      </div>
+    </div>
+  </form>
+  <p-footer id="exitFooterSection" *ngIf="hasUpdateAccessOperation()">
+    <button class="gray-btn" label="{{ 'BUTTON.CANCEL' | translate }}" pButton pRipple type="button"></button>
+    <button
+      (click)="
+        save(Potential1?.invalid || Potential2?.invalid || FRDone1?.invalid || FRDone2?.invalid || Type?.invalid)
+      "
+      class="orange-btn"
+      label="{{ 'BUTTON.SAVE' | translate }}"
+      pButton
+      pRipple
+      type="button"
+    ></button>
+  </p-footer>
+</div>
+<p-toast></p-toast>

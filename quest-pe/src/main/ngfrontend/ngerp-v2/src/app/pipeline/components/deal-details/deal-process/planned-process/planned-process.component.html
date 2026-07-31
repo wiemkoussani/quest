@@ -1,0 +1,174 @@
+<div class="container" id="plannedProcessesWelcome">
+    <!--  <q-table [value]="processList" [tableUtil]="tableUtil" (onEdit)="editProcess($event.entity)"-->
+    <!--    (td)="tableDirective = $event">-->
+
+    <!--    <ng-template qTemplate="processInstance" let-process>{{process.instance}}</ng-template>-->
+    <!--    <ng-template qTemplate="state" let-process>{{process.state}}</ng-template>-->
+    <!--    <ng-template qTemplate="start" let-process>{{process.start}}</ng-template>-->
+    <!--    <ng-template qTemplate="view" let-process>{{process.view}}</ng-template>-->
+
+    <!--    <ng-template qTemplate="controlButtons" let-process>-->
+
+    <!--      <td class="tab-col-2btn" align="right">-->
+    <!--        <button pButton type="button" icon="pi pi-pencil" class="icon-btn blue-border-btn"-->
+    <!--          (click)="editProcess(process)"></button>-->
+    <!--        <button pButton type="button" icon="pi pi-trash" class="icon-btn gray-border-btn"-->
+    <!--          (click)="remove(process,index)"></button>-->
+    <!--      </td>-->
+    <!--    </ng-template>-->
+    <!--  </q-table>-->
+
+    <p-table #dt [columns]="cols" [value]="processInstanceList" class="scrollable-table" id="allstandworkflow">
+        <ng-template let-columns pTemplate="header">
+            <tr>
+                <th *ngFor="let col of columns" [pSortableColumn]="col.field">
+                    {{ col.header }}
+                    <p-sortIcon [field]="'col.field'"></p-sortIcon>
+                </th>
+                <th>
+                    {{ 'DEAL.CURRENT_STEP' | translate }}
+                </th>
+                <th>Operations</th>
+                <th class="tab-col-2btn">
+                    {{ 'DEAL.VIEW' | translate }}
+                </th>
+            </tr>
+        </ng-template>
+        <ng-template let-process pTemplate="body">
+            <tr>
+                <td>
+                    {{ process.processDefinition.name }}
+                </td>
+                <td>
+          <span [ngClass]="getStateClass(process.state)" class="badge badge-pill badge-info">{{
+                  enumToReadable(process.state)
+              }}</span>
+                </td>
+                <td>
+                    <div *ngIf="process.state === 'IN_PROGRESS' || process.state === 'PAUSED'">
+            <span *ngFor="let currentstep of process.currentSteps" tooltipPosition="top">
+              {{ currentstep.stepName }}</span
+            >
+                    </div>
+                </td>
+                <td>
+          <span
+                  (click)="pauseProcessInstance(process)"
+                  *ngIf="process.state === 'IN_PROGRESS' && !data?.isReadOnlyAccessRights"
+                  class="operation-btn"
+                  id="pauseProcess"
+                  pTooltip="Pause"
+          >
+            <i class="fas fa-pause"></i
+            ></span>
+                    <span (click)="resumeProcessInstance(process)"
+                          *ngIf="process.state === 'PAUSED' && !data?.isReadOnlyAccessRights"
+                          class="operation-btn"
+                          id="pauseProcess"
+                          pTooltip="{{ 'WORKFLOW.RESUME' | translate }}"
+                    >
+            <i class="fas fa-play"></i
+            ></span>
+                    <span
+                            (click)="killProcessInstance(process)"
+                            *ngIf="process.state !== 'DEAD' && process.state !== 'FINISHED' && !data?.isReadOnlyAccessRights"
+                            class="operation-btn"
+                            id="stopProcess"
+                            pTooltip="Stop"
+                    >
+            <i class="fas fa-square"></i
+            ></span>
+                </td>
+                <td align="right" class="tab-col-2btn">
+                    <button
+                            (click)="editProcess(process)"
+                            class="icon-btn blue-border-btn"
+                            icon="pi pi-tag"
+                            id="workflowmanagementPlannedProcess"
+                            pButton
+                            pTooltip="{{ 'PROCESS_DEFINITION_DETAIL.PROCESS' | translate }} {{
+              'PROCESS_DEFINITION_DETAIL.OVERVIEW' | translate
+            }}"
+                            type="button"
+                    ></button>
+                    <button
+                            (click)="op.toggle($event); previewProcess(process)"
+                            class="icon-btn blue-border-btn"
+                            icon="pi pi-eye"
+                            id="summary"
+                            pButton
+                            pTooltip="{{ 'WORKFLOW.SUMMARY' | translate }}"
+                            type="button"
+                    ></button>
+                    <!--<button pButton icon="fa fa-file" class="gray-border-btn icon-btn"
+                                                                              *ngIf='featureToggleService.isVisible("AUDIT.VIEW_HISTORY")' (click)="viewHistory(process)"  pTooltip="history"></button>!-->
+                </td>
+            </tr>
+        </ng-template>
+        <ng-template let-columns pTemplate="emptymessage">
+            <tr class="no-record-found">
+                <td [attr.colspan]="columns.length">
+                    {{ 'TABLE.NO_RECORDS_FOUND' | translate }}
+                </td>
+            </tr>
+        </ng-template>
+    </p-table>
+    <p-overlayPanel #op styleClass="panel-deal no-padding">
+        <div class="titlePanel">
+            <label>{{ 'WORKFLOW.STEPS_DOCUMENTS_STATE' | translate }}</label>
+        </div>
+        <div class="form-group size-item scroll">
+            <ng-container *ngFor="let reachedStep of selectedProcessInstance.reachedStepList; let i = index">
+                <div class="step-block">
+                    <span class="icon-container-1">Step {{ i + 1 }} - </span> {{ reachedStep.stepName | limitTo : 100 }}
+                    <i *ngIf="reachedStep.stepName.length > 100" [pTooltip]="reachedStep.stepName"
+                       class="fas fa-ellipsis-h"></i>
+                    <span
+                    ><button
+                            [icon]="responseIconList(reachedStep.state)"
+                            [ngClass]="responseClassMap(reachedStep.state)"
+                            [pTooltip]="reachedStep.state"
+                            class="icon-btn icon-state"
+                            pButton
+                    ></button
+                    ></span>
+                    <div>
+                        <ng-container *ngFor="let reachedArtifact of reachedStep.reachedArtifactList; let j = index">
+                            <span class="icon-container-2">Document {{ rankToLetter(j + 1) }}.</span>
+                            {{ reachedArtifact.artifactName | limitTo : 100 }}
+                            <i
+                                    *ngIf="reachedArtifact.artifactName.length > 100"
+                                    [pTooltip]="reachedArtifact.artifactName"
+                                    class="fas fa-ellipsis-h"
+                            ></i>
+                            <span
+                            ><button
+                                    [icon]="responseIconList(reachedArtifact.state)"
+                                    [ngClass]="responseClassMap(reachedArtifact.state)"
+                                    [pTooltip]="reachedArtifact.state"
+                                    class="icon-btn icon-state"
+                                    pButton
+                            ></button
+                            ></span>
+                            <br/>
+                        </ng-container>
+                    </div>
+                </div>
+            </ng-container>
+            <ng-container *ngFor="let step of processStepList; let i = index">
+                <div class="step-block n2">
+                    <span class="span-bolder">Step {{ i + selectedProcessInstance.reachedStepList.length + 1 }}
+                        - </span>
+                    {{ step.label }} <br/>
+                    <div class="step-block n2">
+                        <ng-container *ngFor="let artifact of step.artifacts; let j = index">
+                            <span class="span-bolder">Document {{ rankToLetter(j + 1) }}.</span>
+                            {{ artifact.label }} <br/>
+                        </ng-container>
+                    </div>
+                </div>
+            </ng-container>
+        </div>
+    </p-overlayPanel>
+</div>
+<p-toast></p-toast>

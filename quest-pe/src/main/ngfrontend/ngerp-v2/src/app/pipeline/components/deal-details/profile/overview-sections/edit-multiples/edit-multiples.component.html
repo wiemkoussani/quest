@@ -1,0 +1,61 @@
+<form #Multiples="ngForm">
+  <div class="scroll">
+    <app-overview-fields
+      [keys]="data.keys"
+      [overviewFieldsState]="data.overviewFieldsState"
+      [submitted]="submitted"
+      [multiples]="multiples"
+      (multiplesUpdated)="updateMultiples($event)"
+      (invalidMultiplesSave)="invalidMultiplesSave = $event"
+      [data]="{ parameters: parameters }"
+    ></app-overview-fields>
+    <div *ngFor="let customIndicator of dealvaluationAtEntry; let index = index" class="p-col-6">
+      <label class="control-label">{{ customIndicator.label }}</label>
+      <input
+        (keydown)="onDelete($event)"
+        (number)="customIndicator.value = $event"
+        [stringToNumber]="customIndicator.value != null ? customIndicator.value.toString(10) : ''"
+        name="indicator-{{ index }}"
+        number-format
+        pInputText
+        type="text"
+      />
+    </div>
+    <app-form-renderer
+      [entityId]="this.dealId"
+      (isValidOutput)="validCustomValuation = $event"
+      (outputValue)="multiples.customValuationAtEntry = $event"
+      [data]="multiples?.customValuationAtEntry"
+      [statusConfig]="customValuationAtEntryConfig"
+      [submitted]="submitted"
+      [customTabViewId]="data?.customTabView?.id"
+      [customFormModuleName]="'DEAL'"
+      [customSectionName]="data?.customSectionName"
+      fieldsLayout="form-group p-col-6"
+      isStatic="true"
+      staticFieldsetHTML_ID="Deal: valuationAtEntry"
+      [relatedToEntity]="data?.relatedToEntity"
+      class="form-renderer"
+    >
+    </app-form-renderer>
+  </div>
+</form>
+
+<p-footer>
+  <button
+    (click)="cancel()"
+    class="gray-btn"
+    *ngIf="data.hasUpdateAccess"
+    label="{{ 'BUTTON.CANCEL' | translate }}"
+    pButton
+    type="button"
+  ></button>
+  <button
+    (click)="save()"
+    *ngIf="data.hasUpdateAccess"
+    class="orange-btn"
+    label="{{ 'BUTTON.SAVE' | translate }}"
+    pButton
+    type="button"
+  ></button>
+</p-footer>

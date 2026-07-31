@@ -1,0 +1,111 @@
+<p-toast></p-toast>
+<div id="fundLiberationWelcome">
+  <div class="header-component p-grid">
+    <div class="p-col-4">
+      <label class="component-title">{{ 'FUND.FUND_ITEMS.LIBERATION' | translate }}</label>
+    </div>
+  </div>
+
+  <div class="p-col-12 no-padding">
+    <p-toolbar>
+      <div id="liberationControls" class="p-toolbar-group-right">
+        <p-speedDial
+          id="liberationOptions"
+          class="speedDial-container"
+          [model]="items"
+          direction="left"
+          pTooltip="Other Options"
+          tooltipPosition="top"
+          showIcon="pi pi-ellipsis-v"
+          hideIcon="pi pi-times"
+        ></p-speedDial>
+        <p-calendar
+          #calendar
+          id="calendarFund"
+          styleClass="global-calendar"
+          [(ngModel)]="filterDate"
+          [showIcon]="true"
+          dateFormat="dd/mm/yy"
+        ></p-calendar>
+        <button
+          pButton
+          type="button"
+          title="run"
+          label="{{ 'BUTTON.RUN' | translate }}"
+          [disabled]="filterDate == null"
+          (click)="run()"
+          class="run-btn"
+        ></button>
+        <span
+          class="operation-btn"
+          [pTooltip]="'LIBERATION.DISABLE_AUTOMATIC_GENERATION' | translate"
+          *ngIf="!data?.isGlobal && (fund.autoUpdateSubFunds == null || fund?.autoUpdateSubFunds)"
+          (click)="toggleAutoUpdateSubFunds()"
+        >
+          <i class="fas fa-pause"></i>
+        </span>
+        <span
+          (click)="toggleAutoUpdateSubFunds()"
+          class="operation-btn"
+          *ngIf="!data?.isGlobal && fund?.autoUpdateSubFunds == false"
+          [pTooltip]="'LIBERATION.ENABLE_AUTOMATIC_GENERATION' | translate"
+        >
+          <i class="fas fa-play"></i
+        ></span>
+      </div>
+    </p-toolbar>
+    <q-table
+      [tableUtil]="tableUtil"
+      (onPageLoad)="calculateTotals($event)"
+      (td)="tableDirective = $event"
+      id="allLiberations"
+    >
+      <ng-template qTemplate="header">
+        <tr>
+          <ng-container *ngIf="tableDirective">
+            <ng-container *ngFor="let headerConfig of liberationHeaderConfigs">
+              <th *ngIf="isHeaderVisible(headerConfig)" class="center" [attr.colspan]="colspanNumber(headerConfig)">
+                {{ headerConfig.content | translate }}
+              </th>
+            </ng-container>
+          </ng-container>
+
+          <th class="headerTab tab-col-2btn" colspan="1"></th>
+        </tr>
+      </ng-template>
+      <ng-container *ngFor="let liberationTemplate of liberationTemplates">
+        <ng-template
+          *ngIf="liberationTemplate.dtoField != null"
+          let-liberation
+          qTemplate="{{ liberationTemplate.template }}"
+        >
+          {{ ContentUtil.getTransformedValue(liberationTemplate, liberation) }}
+        </ng-template>
+      </ng-container>
+
+      <ng-template qTemplate="footer">
+        <tr>
+          <ng-container *ngIf="tableDirective">
+            <ng-container *ngFor="let tableColumn of tableDirective.tableColumns">
+              <th *ngIf="isEmptyFooterVisible(tableColumn) && !tableColumn.toggledInvisible"></th>
+              <th
+                tooltipPosition="bottom"
+                pTooltip="{{ getToolTipTransformedValue(tableColumn, totalSubFundIndicators) }}"
+                *ngIf="isFooterSpecialVisible(tableColumn) && !tableColumn.toggledInvisible"
+              >
+                {{ getFieldTransformedValue(tableColumn, totalSubFundIndicators) }}
+              </th>
+            </ng-container>
+          </ng-container>
+          <th class="tab-col-2btn"></th>
+        </tr>
+      </ng-template>
+    </q-table>
+    <app-waiting-state
+      [disappearAfterWithMilliSecond]="5000"
+      [waiting]="waitingForExport"
+      [operation]="Operations.EXPORTING"
+      [Item]="'Sub-Fund.csv'"
+    ></app-waiting-state>
+  </div>
+</div>

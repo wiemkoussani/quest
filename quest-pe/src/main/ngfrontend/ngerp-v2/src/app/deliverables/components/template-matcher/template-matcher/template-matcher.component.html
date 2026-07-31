@@ -1,0 +1,104 @@
+<form #form="ngForm">
+  <div class="p-grid">
+    <div class="p-col-5">
+      <label class="control-label required"> {{ 'BUTTON.FIRST_TEMPLATE' | translate }} </label>
+      <div class="auto-complete-header">
+        <p-autoComplete
+          [(ngModel)]="firstTemplate"
+          name="firstTemplate"
+          #search="searchDirective"
+          search-directive
+          (onSelect)="setTemplateInstance(firstTemplate.id, 'first')"
+          (onClear)="templateMatching.firstTemplate = null"
+          [forceSelection]="true"
+          field="name"
+          [suggestions]="search.searchResults"
+          (completeMethod)="search.syncSearch($event, templates, 'name')"
+          [size]="15"
+          [minLength]="1"
+          [dropdown]="true"
+          required
+        >
+        </p-autoComplete>
+      </div>
+    </div>
+    <div class="p-col-2"></div>
+    <div class="p-col-5">
+      <label class="control-label required"> {{ 'BUTTON.SECOND_TEMPLATE' | translate }} </label>
+      <div class="auto-complete-header">
+        <p-autoComplete
+          [(ngModel)]="secondTemplate"
+          name="secondTemplate"
+          [forceSelection]="true"
+          field="name"
+          (onSelect)="setTemplateInstance(secondTemplate.id, 'second')"
+          (onClear)="templateMatching.secondTemplate = null"
+          [suggestions]="search.searchResults"
+          (completeMethod)="search.syncSearch($event, templates, 'name')"
+          [size]="15"
+          [minLength]="1"
+          [dropdown]="true"
+          required
+        >
+        </p-autoComplete>
+      </div>
+    </div>
+    <div class="p-grid p-col-12">
+      <div *ngIf="firstTemplate?.id != undefined" class="p-col-5">
+        <!--                <h3>{{firstTemplate.name}}</h3>-->
+        <p-fieldset class="p-col-12" *ngFor="let fieldset of firstTemplateSchema?.components" [legend]="fieldset.label">
+          <span
+            class="metric-tag"
+            pDraggable="firstList"
+            *ngFor="let metric of fieldset.components"
+            (onDragStart)="dragStart($event, metric)"
+            (onDragEnd)="dragEnd()"
+          >
+            {{ metric.label }}
+          </span>
+        </p-fieldset>
+      </div>
+      <div class="p-col-4" *ngIf="firstTemplate == undefined"></div>
+      <div class="p-col-2" *ngIf="firstTemplate?.id != undefined || secondTemplate?.id != undefined">
+        <div class="p-grid metric-slot" *ngFor="let matching of metricMatchingList; let i = index">
+          <div class="p-col-6 mtch-matc-1" pDroppable="firstList" (onDrop)="dropMetric(i, 'first')">
+            {{ matching.firstMetricKey?.label }}
+          </div>
+          <div class="p-col-6 mtch-matc-2" pDroppable="secondList" (onDrop)="dropMetric(i, 'second')">
+            {{ matching.secondMetricKey?.label }}
+          </div>
+        </div>
+      </div>
+      <div class="p-col-5" *ngIf="secondTemplate?.id != undefined">
+        <p-fieldset
+          class="p-col-12"
+          *ngFor="let fieldset of secondTemplateSchema?.components"
+          [legend]="fieldset.label"
+        >
+          <span
+            class="metric-tag"
+            pDraggable="secondList"
+            *ngFor="let metric of fieldset.components"
+            (onDragStart)="dragStart($event, metric)"
+            (onDragEnd)="dragEnd()"
+          >
+            {{ metric.label }}
+          </span>
+        </p-fieldset>
+      </div>
+      <div class="p-col-4" *ngIf="secondTemplate == undefined"></div>
+    </div>
+  </div>
+  <div class="p-col-12 footer-dialog">
+    <button
+      type="button"
+      pButton
+      label="{{ 'BUTTON.CANCEL' | translate }}"
+      class="gray-btn"
+      (click)="cancel()"
+    ></button>
+    <button type="submit" pButton label="{{ 'BUTTON.SAVE' | translate }}" class="orange-btn" (click)="save()"></button>
+  </div>
+</form>
+
+<p-toast></p-toast>

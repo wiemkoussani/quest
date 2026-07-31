@@ -1,0 +1,210 @@
+@import "dark-text-editor.component.css";
+
+.froala-editor {
+  position: relative;
+}
+
+.froala-editor .view-more-input {
+  background-color: #edf1f4;
+  color: #3299cd;
+  height: 26px;
+  width: 26px;
+  margin: 0;
+}
+
+/*-- FROALA STYLE --*/
+::ng-deep span.fr-counter {
+  display: none;
+}
+
+::ng-deep .fr-box {
+  position: relative;
+  width: 100%;
+}
+
+::ng-deep .fr-toolbar .fr-command.fr-btn.fr-dropdown::after,
+::ng-deep .fr-popup .fr-command.fr-btn.fr-dropdown::after {
+  border-top: 4px solid #39c;
+}
+
+::ng-deep .fr-toolbar .fr-command.fr-btn,
+::ng-deep .fr-popup .fr-command.fr-btn {
+  color: #39c;
+}
+
+::ng-deep .froala-editor.p-inputgroup .fr-box.fr-basic .fr-element {
+  min-height: 24px !important;
+  max-height: none;
+  overflow: hidden;
+  word-break: break-all;
+  white-space: pre-wrap;
+  transition: height 0.2s ease;
+  font-size: 14px; /* Default font size */
+  display: flex;
+  align-items: center;
+}
+
+::ng-deep .fr-element.fr-view p {
+  line-height: 1.8;
+  margin: 0;
+}
+
+::ng-deep .fr-box.fr-basic .fr-element {
+  padding: 4px 5px;
+  box-sizing: border-box;
+  overflow-x: hidden;
+  background: #e5ecf1;
+  border-color: #e5ecf1;
+  color: #848484;
+}
+
+::ng-deep .fr-toolbar.fr-top {
+  box-shadow: none;
+}
+
+::ng-deep .fr-box.fr-basic.fr-top .fr-wrapper {
+  border-top: 0;
+  border-radius: 0 0 2px 2px;
+  -moz-border-radius: 0 0 2px 2px;
+  -webkit-border-radius: 0 0 2px 2px;
+  -moz-background-clip: padding;
+  -webkit-background-clip: padding-box;
+  background-clip: padding-box;
+  box-shadow: none;
+  border: 1px solid #e7eef3;
+}
+
+::ng-deep .fr-toolbar {
+  background: #eef4f8;
+  font-family: OpenSans Regular;
+  box-shadow: none;
+  text-align: left;
+  border: 0;
+  border-top: 0;
+}
+
+::ng-deep .fr-view {
+  width: 100%;
+}
+
+::ng-deep .fr-toolbar {
+  border-top: none;
+}
+
+::ng-deep text-editor > div > div > div.fr-wrapper.show-placeholder > span {
+  z-index: 2;
+}
+
+::ng-deep .fr-element.fr-view {
+  height: auto;
+}
+
+::ng-deep .fr-box.fr-basic .fr-element:focus {
+  overflow: hidden;
+}
+
+::ng-deep .fr-second-toolbar {
+  display: none;
+}
+
+/* Responsive breakpoints */
+
+/* For screens 1440px and below */
+@media all and (max-width: 1440px) {
+  .froala-editor .view-more-input {
+    height: 1.1rem;
+    width: 1.1rem;
+  }
+
+  ::ng-deep .froala-editor.p-inputgroup .fr-box.fr-basic .fr-element {
+    min-height: 1rem !important;
+    height: .9375rem !important;
+    font-size: 13px; /* Slightly smaller font */
+  }
+
+  ::ng-deep .fr-box.fr-basic .fr-element {
+    padding: .125rem .3125rem;
+  }
+}
+
+/* For screens 1366px and below (common laptop resolution) */
+@media all and (max-width: 1366px) {
+  ::ng-deep .froala-editor.p-inputgroup .fr-box.fr-basic .fr-element {
+    font-size: 12px;
+  }
+
+  ::ng-deep .fr-element.fr-view p {
+    line-height: 1.6;
+    font-size: 0.6rem;
+  }
+}
+
+/* For screens 1280px and below (your specific case) */
+@media all and (max-width: 1280px) {
+  ::ng-deep .fr-toolbar .fr-command.fr-btn svg {
+    font-size: 8px;
+    width: 15px;
+    margin: 0;
+  }
+
+  .froala-editor .view-more-input {
+    height: 1.4rem;
+    width: 1rem;
+  }
+
+  ::ng-deep .froala-editor.p-inputgroup .fr-box.fr-basic .fr-element {
+    min-height: 1.25rem !important;
+    height: 1.25rem !important;
+    font-size: 11px; /* Smaller font for 1280px screens */
+    padding: 0.2rem 0.25rem;
+    line-height: 1.2 !important;
+    display: flex;
+    align-items: center;
+  }
+
+  ::ng-deep .fr-box.fr-basic .fr-element {
+    padding: 0.2rem 0.25rem;
+  }
+
+  ::ng-deep .fr-element.fr-view p {
+    line-height: 1.2 !important;
+    margin: 0 !important;
+    display: flex;
+    align-items: center;
+    min-height: inherit;
+    font-size: 0.6rem;
+
+  }
+
+  ::ng-deep .fr-toolbar {
+    font-size: 11px;
+  }
+
+  ::ng-deep .fr-toolbar .fr-command.fr-btn {
+    padding: 2px 4px;
+    font-size: 10px;
+  }
+}
+
+/* For very small screens */
+@media all and (max-width: 1024px) {
+  ::ng-deep .froala-editor.p-inputgroup .fr-box.fr-basic .fr-element {
+    font-size: 10px;
+    min-height: 0.75rem !important;
+    height: 0.75rem !important;
+  }
+
+  .froala-editor .view-more-input {
+    height: 0.9rem;
+    width: 0.9rem;
+  }
+}
+
+/* Hide Froala branding */
+a[href="https://www.froala.com/wysiwyg-editor?k=u"] {
+  display: none !important;
+}
+
+p[data-f-id="pbf"] {
+  display: none !important;
+}

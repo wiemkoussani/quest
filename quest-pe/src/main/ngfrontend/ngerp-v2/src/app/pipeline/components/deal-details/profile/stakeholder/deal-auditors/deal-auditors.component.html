@@ -1,0 +1,40 @@
+<div class="form-group p-col-12">
+  <label class="control-label">{{ 'COMPANY.AUDITORS' | translate }}</label>
+  <app-search-auto-complete
+    [searchableEntities]="companyContactSearchEntities"
+    [(model)]="governanceView.auditorsList"
+    isMultipleSelection="true"
+  >
+  </app-search-auto-complete>
+  <!-- <div class="p-grid">
+        <div class="p-col-10">
+            <div class="p-inputgroup">
+                <span class="p-inputgroup-addon"><i class="fas fa-search"></i></span>
+                <p-autoComplete
+                        name="type"
+                        [(ngModel)]="governanceView.auditorsList"
+                        #searchDirective='searchDirective'
+                        search-directive
+                        [suggestions]="searchDirective.searchResults"
+                        field="name"
+                        [forceSelection]="true"
+                        multiple="true"
+                        (completeMethod)="searchDirective.asyncSearch($event,searchService.getCompaniesOtherCompaniesContacts)"
+                        [minLength]="1"
+                        (onClear)="governanceView.auditorsList = []"
+                ></p-autoComplete>
+            </div>
+        </div>
+        <div class="p-col-2">
+            <button  pTooltip="{{ 'CONTACTS.ADD_OTHER_COMPANY' | translate }}" tooltipPosition="top" type="button"  pButton icon="far fa-building"
+                     class="icon-btn blue-border-btn" contact-otherCompany-window-display
+                     [dataInput]="windowDisplayConfig.OTHER_COMPANY_MULTIPLE_CONFIG" [(entity)]="governanceView.auditorsList"></button>
+        </div>
+    </div> -->
+</div>
+
+<p-footer>
+  <button label="{{ 'BUTTON.CANCEL' | translate }}" class="gray-btn" type="button" pButton (click)="cancel()"></button>
+
+  <button label="{{ 'BUTTON.SAVE' | translate }}" class="orange-btn" type="button" pButton (click)="save()"></button>
+</p-footer>

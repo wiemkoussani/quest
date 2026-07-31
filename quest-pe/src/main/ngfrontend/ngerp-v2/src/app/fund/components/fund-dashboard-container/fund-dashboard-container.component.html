@@ -1,0 +1,21 @@
+<div>
+  <p-tabView id="fundTabs" (onChange)="executeCommand(itemsMenu[$event.index])">
+    <ng-container *ngFor="let item of itemsMenu; let i = index">
+      <p-tabPanel *ngIf="item.visible" [disabled]="item.disabled" [selected]="i === 0">
+        <ng-template pTemplate="header">
+          <i class="{{ item.icon }} home-icon"></i>
+          <span class="menu-title">{{ item.label }}</span>
+          <i
+            class="fa fa-pencil p-ml-2 transparent-border-btn"
+            *ngIf="item.label !== undefined && item.label.length > 0"
+          ></i>
+        </ng-template>
+      </p-tabPanel>
+    </ng-container>
+  </p-tabView>
+  <div #Container style="width: 100%"></div>
+</div>
+
+<div class="p-grid">
+  <div #Container style="width: 100%"></div>
+</div>

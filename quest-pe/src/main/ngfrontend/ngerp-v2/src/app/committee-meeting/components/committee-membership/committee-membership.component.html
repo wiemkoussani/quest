@@ -1,0 +1,72 @@
+<div class="p-col-12 view-History-container">
+  <button
+    id="viewHistoryBtn"
+    pButton
+    pRipple
+    label="View History"
+    class="blue-btn"
+    *ngIf="featureToggleService.isVisible('AUDIT.VIEW_HISTORY')"
+    (click)="viewHistory()"
+  ></button>
+</div>
+<p-table id="committeeMembersTable" #UsersTable [value]="committeeMemberships" class="scrollable-table">
+  <ng-template pTemplate="header">
+    <tr>
+      <th>{{ 'TABLE.USER' | translate }}</th>
+      <th>{{ 'TABLE.PERMANENT' | translate }}</th>
+      <th>{{ 'TABLE.VOTING' | translate }}</th>
+      <th>{{ 'TABLE.COMMITTEE_TITLE' | translate }}</th>
+    </tr>
+  </ng-template>
+  <ng-template pTemplate="body" let-member>
+    <tr>
+      <td>{{ getCompleteUsername(member.user) }}</td>
+      <td>
+        <p-checkbox [(ngModel)]="member.permanent" binary="true" (onChange)="onPermanentCheck(member)"></p-checkbox>
+      </td>
+      <td>
+        <p-checkbox [(ngModel)]="member.voting" binary="true" [disabled]="member.votingDisabled"></p-checkbox>
+      </td>
+      <td class="td">
+        <div>
+          <p-autoComplete
+            #searchDirective="searchDirective"
+            appendTo="body"
+            search-directive
+            #exCommittee="ngModel"
+            name="exCommittee"
+            [(ngModel)]="member.exCommitteeTitle"
+            [suggestions]="searchDirective.searchResults"
+            field="value"
+            [forceSelection]="true"
+            (completeMethod)="searchDirective.syncSearch($event, executiveCommittees, 'value')"
+            [minLength]="1"
+            [dropdown]="true"
+            (onClear)="member.exCommiteeTitle = null"
+          ></p-autoComplete>
+        </div>
+      </td>
+    </tr>
+  </ng-template>
+</p-table>
+
+<p-footer class="p-col-12 footer-dialog">
+  <button
+    type="button"
+    pButton
+    pRipple
+    (click)="cancel()"
+    label="{{ 'BUTTON.CANCEL' | translate }}"
+    class="gray-btn"
+  ></button>
+  <button
+    id="saveMembers"
+    type="button"
+    pButton
+    pRipple
+    (click)="save()"
+    label="{{ 'BUTTON.SAVE' | translate }}"
+    class="orange-btn"
+  ></button>
+</p-footer>
+<p-toast></p-toast>

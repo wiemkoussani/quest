@@ -1,0 +1,110 @@
+<div class="p-grid">
+  <div class="p-col-12" align="right">
+    <button
+      pButton
+      type="button"
+      label="{{ 'USER_MANAGER.ADD_USER' | translate }}"
+      class="orange-btn"
+      (click)="add()"
+      id="addUserCompanyPortal"
+    ></button>
+  </div>
+</div>
+<div>
+  <p-table
+    id="companyPortalList"
+    #CompanyTable
+    [columns]="cols"
+    [value]="companies"
+    class="scrollable-table"
+    [paginator]="true"
+    [rows]="10"
+    [totalRecords]="companies.length"
+    (onPage)="onPageChange($event)"
+  >
+    <ng-template pTemplate="caption">
+      <div class="table-search-container">
+        <input
+          type="text"
+          pInputText
+          size="50"
+          [(ngModel)]="filterWord"
+          placeholder="{{ 'TABLE.SEARCH' | translate }}"
+          (keyup)="filterDataPage()"
+          class="table-search"
+        />
+      </div>
+    </ng-template>
+    <ng-template pTemplate="header" let-columns>
+      <tr>
+        <th class="tab-col-user-img">Image</th>
+        <th *ngFor="let col of columns" [pSortableColumn]="col.field">
+          {{ col.header }}
+          <p-sortIcon
+            [field]="col.field"
+            ariaLabel="Activate to sort"
+            ariaLabelDesc="Activate to sort in descending order"
+            ariaLabelAsc="Activate to sort in ascending order"
+          ></p-sortIcon>
+        </th>
+        <th class="enabled-user-col">{{ 'USER_MANAGER.ENABLED' | translate }}</th>
+        <th class="tab-col-2btn"></th>
+      </tr>
+    </ng-template>
+    <ng-template pTemplate="body" let-rowData let-columns="columns">
+      <tr (dblclick)="edit(rowData)">
+        <td class="tab-col-user-img">
+          <img
+            width="32"
+            height="32"
+            class="user-img"
+            [src]="(rowData['imageDto'] | async) || 'assets/img/user.png'"
+            alt="Image"
+          />
+        </td>
+        <td *ngFor="let col of columns">
+          {{ rowData[col.field] }}
+        </td>
+        <td class="enabled-user-col">
+          <p-inputSwitch
+            id="companyPortalEnabled"
+            class="wide-switch full-width-switch"
+            [ngModel]="!rowData.locked"
+            (ngModelChange)="rowData.locked = $event"
+          ></p-inputSwitch>
+        </td>
+        <td [ngClass]="featureToggleService.isVisible('AUDIT.VIEW_HISTORY') ? 'tab-col-3btn' : 'tab-col-2btn'">
+          <div id="companyPortalActions">
+            <button pButton class="icon-btn blue-border-btn" icon="fa fa-pencil" (click)="edit(rowData)"></button>
+
+            <button
+              pButton
+              class="icon-btn blue-border-btn"
+              (click)="showPanel($event, op)"
+              icon="fas fa fa-ellipsis-h"
+              pTooltip="More options"
+            ></button>
+
+            <p-overlayPanel #op class="panel-deal no-padding panel-snap" [ngStyle]="{ width: '400px' }">
+              <div
+                *ngIf="featureToggleService.isVisible('AUDIT.VIEW_HISTORY')"
+                (click)="viewUserHistory(rowData)"
+                class="more-buttons-container"
+                id="auditCompany"
+              >
+                <button class="blue-border-btn icon-btn More-buttons" icon="pi pi-file" pButton type="button"></button>
+                <span class="More-buttons-text">Audit</span>
+              </div>
+              <div (click)="delete(rowData)" class="more-buttons-container" id="deleteCompanyPortal">
+                <button class="icon-btn blue-border-btn More-buttons" icon="pi pi-trash" pButton type="button"></button>
+
+                <span class="More-buttons-text">Delete</span>
+              </div>
+            </p-overlayPanel>
+          </div>
+        </td>
+      </tr>
+    </ng-template>
+  </p-table>
+</div>
+<p-toast></p-toast>

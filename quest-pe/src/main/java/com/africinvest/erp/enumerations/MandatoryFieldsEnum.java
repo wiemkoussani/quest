@@ -1,0 +1,30 @@
+package com.africinvest.erp.enumerations;
+
+public enum MandatoryFieldsEnum {
+  AboutCompany_name, AboutCompany_shortName, AboutCompany_alias, AboutCompany_parentGroup, AboutCompany_monitoringCategory,
+  AboutDeal_Dynmic, AboutDeal_currency, AboutDeal_operationType, AboutDeal_investmentType, AboutDeal_investmentEntity,
+  AboutDeal_investmentSize, AboutDeal_cashInAmount, AboutDeal_cashOutAmount, AboutDeal_hotDeal, AboutDeal_subStatus,
+  AboutDeal_quality, AboutDeal_investmentThesis, AboutDeal_sourcingContext, AboutDeal_useOfFunds, AboutDeal_identifiedRisk,
+  AboutDeal_soughtTransaction, AboutDeal_descriptionApprovedTransaction, AboutDeal_icApproval, AboutDeal_icApprovalDate,
+  AboutDeal_eqLcy, AboutDeal_quasiEqLcy, AboutDeal_eqFcy, AboutDeal_quasiEqFcy, AboutDeal_asOfDate,
+  AboutDeal_financialsCurrency, AboutDeal_premoneyEval, AboutDeal_postmoneyEval, AboutDeal_sales, AboutDeal_ebitda,
+  AboutDeal_netIncome, AboutDeal_netEquity, AboutDeal_netDebt, AboutDeal_totalAssets, AboutDeal_salaries,
+  AboutDeal_numberOfEmployees, AboutDeal_turnover, AboutDeal_multipleEbitda, AboutDeal_priceEarning,
+  AboutDeal_priceToBook, AboutDeal_comments, AboutDeal_documents, AboutDeal_dealLead, AboutDeal_sourceType,
+  AboutDeal_sellers, AboutDeal_sourceName, AboutDeal_dealOwners, AboutDeal_spv, AboutDeal_dropboxLink,
+  AboutCompany_office, AboutCompany_country, AboutCompany_address, AboutCompany_countriesOfOperations,
+  AboutCompany_website, AboutCompany_auditors, AboutCompany_eAndgCategory, AboutCompany_legalFiles,
+  AboutCompany_legalForm, AboutCompany_sectors, AboutCompany_financialESGSector, AboutCompany_africinvestSector,
+  AboutCompany_businessDescription, AboutCompany_asOfYear, AboutCompany_companyCurrency, AboutCompany_turnover,
+  AboutCompany_numberOfEmployees, AboutCompany_totalAssets, AboutCompany_ebitda, AboutCompany_netIncome,
+  AboutCompany_netDebt, AboutCompany_equity, AboutCompany_shareholdingText, AboutCompany_identificationYear,
+  AboutCompany_dateOfStartOfActivity, AboutCompany_incorporationDate, AboutDeal_potentialFollowOnInvestment,
+  AboutDeal_initialTicket, AboutDeal_associate, DEAL_DYNAMIC_MAIN_TERMS, COMPANY_DYNAMIC_KEY_DATES, AboutCompany_logo,
+  AboutCompany_businessModelType, AboutCompany_description, AboutCompany_stakeholders,
+
+  AboutCompany_city, AboutCompany_state, AboutCompany_zipcode, AboutDeal_impactThesis, AboutCompany_mainContacts, AboutCompany_tags,
+  AboutDeal_singleInvestment, AboutDeal_allocationCriteria, AboutDeal_investmentRange, AboutDeal_revenue, AboutDeal_initialTicketLcy, AboutDeal_investmentSizeLcy,
+  Custom_Key_Figures, Custom_Valuation_At_Entry, Custom_Other_Deal_Info, Custom_DealOverviews, AboutDeal_countriesOfOperations, AboutCompany_anticipatedOwnership,
+  AboutCompany_femaleLed, AboutCompany_youthLed, AboutDeal_kpis, AboutCompany_treeSectors, AboutCompany_dropDownSectors, AboutCompany_phone, AboutDeal_exchangeRate, AboutCompany_closingDate, DEAL_DYNAMIC_IC_APPROVAL,
+  AboutDeal_dealSources, AboutDeal_comment, Custom_CompanyOverviews, AboutCompany_uniqueIdentifier, AboutCompany_rib, AboutCompany_governorate, AboutCompany_delegation
+}

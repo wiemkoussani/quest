@@ -1,0 +1,1100 @@
+<project xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xmlns="http://maven.apache.org/POM/4.0.0"
+    xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <artifactId>africinvest-erp</artifactId>
+
+    <build>
+        <finalName>${project.artifactId}</finalName>
+        <plugins>
+            <plugin>
+                <artifactId>spring-boot-maven-plugin</artifactId>
+                <executions>
+                    <execution>
+                        <goals>
+                            <goal>repackage</goal>
+                        </goals>
+                    </execution>
+                    <execution>
+                        <goals>
+                            <goal>build-info</goal>
+                        </goals>
+                        <id>build-info</id>
+                    </execution>
+                </executions>
+                <groupId>org.springframework.boot</groupId>
+            </plugin>
+            <plugin>
+                <artifactId>maven-site-plugin</artifactId>
+                <groupId>org.apache.maven.plugins</groupId>
+                <version>3.21.0</version>
+            </plugin>
+            <plugin>
+                <artifactId>maven-compiler-plugin</artifactId>
+                <configuration>
+                    <annotationProcessorPaths>
+                        <path>
+                            <artifactId>mapstruct-processor</artifactId>
+                            <groupId>org.mapstruct</groupId>
+                            <version>1.6.3</version>
+                        </path>
+                        <path>
+                            <artifactId>lombok</artifactId>
+                            <groupId>org.projectlombok</groupId>
+                            <version>1.18.42</version>
+                        </path>
+                        <path>
+                            <artifactId>lombok-mapstruct-binding</artifactId>
+                            <groupId>org.projectlombok</groupId>
+                            <version>0.2.0</version>
+                        </path>
+                    </annotationProcessorPaths>
+                    <release>${java.version}</release>
+                </configuration>
+                <groupId>org.apache.maven.plugins</groupId>
+            </plugin>
+
+            <!--openrewrite-->
+            <!--            <plugin>-->
+            <!--                <artifactId>rewrite-maven-plugin</artifactId>-->
+            <!--                <configuration>-->
+            <!--                    <activeRecipes>-->
+            <!--                        <recipe>org.openrewrite.java.spring.boot3.UpgradeSpringBoot_3_5</recipe>-->
+            <!--                    </activeRecipes>-->
+            <!--                    <exportDatatables>true</exportDatatables>-->
+            <!--                </configuration>-->
+            <!--                <dependencies>-->
+            <!--                    <dependency>-->
+            <!--                        <artifactId>rewrite-spring</artifactId>-->
+            <!--                        <groupId>org.openrewrite.recipe</groupId>-->
+            <!--                        <version>6.21.0</version>-->
+            <!--                    </dependency>-->
+            <!--                </dependencies>-->
+            <!--                <groupId>org.openrewrite.maven</groupId>-->
+            <!--                <version>6.27.1</version>-->
+            <!--            </plugin>-->
+
+            <plugin>
+                <artifactId>flyway-maven-plugin</artifactId>
+                <groupId>org.flywaydb</groupId>
+            </plugin>
+            <plugin>
+                <artifactId>git-commit-id-plugin</artifactId>
+                <configuration>
+                    <dateFormat>yyyy-MM-dd'T'HH:mm:ssZ</dateFormat>
+                    <generateGitPropertiesFile>true</generateGitPropertiesFile>
+                    <generateGitPropertiesFilename>${project.build.outputDirectory}/git.properties
+                    </generateGitPropertiesFilename>
+                    <offline>true</offline>
+                    <verbose>true</verbose>
+                </configuration>
+                <executions>
+                    <execution>
+                        <goals>
+                            <goal>revision</goal>
+                        </goals>
+                    </execution>
+                </executions>
+                <groupId>pl.project13.maven</groupId>
+            </plugin>
+            <plugin>
+                <artifactId>exec-maven-plugin</artifactId>
+                <executions>
+                    <execution>
+                        <configuration>
+                            <arguments>
+                                <argument>generate_git_info.sh</argument>
+                            </arguments>
+                            <executable>bash</executable>
+                            <workingDirectory>${project.basedir}</workingDirectory>
+                        </configuration>
+                        <goals>
+                            <goal>exec</goal>
+                        </goals>
+                        <id>generate-git-info</id>
+                        <phase>generate-resources</phase>
+                    </execution>
+                </executions>
+                <groupId>org.codehaus.mojo</groupId>
+                <version>3.5.1</version>
+            </plugin>
+            <plugin>
+                <artifactId>maven-dependency-plugin</artifactId>
+                <executions>
+                    <execution>
+                        <configuration>
+                            <ignoreAllNonTestScoped>true</ignoreAllNonTestScoped>
+                            <ignoreNonCompile>true</ignoreNonCompile>
+                        </configuration>
+                        <goals>
+                            <goal>analyze</goal>
+                        </goals>
+                    </execution>
+                </executions>
+                <groupId>org.apache.maven.plugins</groupId>
+            </plugin>
+        </plugins>
+        <resources>
+
+
+            <resource>
+                <directory>src/main/resources</directory>
+                <filtering>true</filtering>
+            </resource>
+            <resource>
+                <directory>src/main/java/com/africinvest/migration/manual</directory>
+                <includes>
+                    <include>**/*.sh</include>
+                </includes>
+                <targetPath>scripts</targetPath>
+            </resource>
+            <resource>
+                <directory>src/main/ngfrontend/output</directory>
+            </resource>
+            <resource>
+                <directory>src/main/java</directory>
+            </resource>
+            <resource>
+                <directory>src/main/resources</directory>
+            </resource>
+            <resource>
+                <directory>src/main/webapp/</directory>
+            </resource>
+            <resource>
+                <directory>src/main/java/resources</directory>
+            </resource>
+        </resources>
+    </build>
+    <dependencies>
+        <!-- Spring Boot Starters -->
+
+        <dependency>
+            <artifactId>spring-boot-starter-validation</artifactId>
+            <groupId>org.springframework.boot</groupId>
+        </dependency>
+
+        <dependency>
+            <artifactId>spring-boot-starter</artifactId>
+            <groupId>org.springframework.boot</groupId>
+        </dependency>
+
+        <dependency>
+            <artifactId>spring-boot-starter-web</artifactId>
+            <groupId>org.springframework.boot</groupId>
+        </dependency>
+
+        <dependency>
+            <artifactId>spring-boot-starter-data-jpa</artifactId>
+            <groupId>org.springframework.boot</groupId>
+        </dependency>
+
+        <dependency>
+            <artifactId>spring-boot-starter-jdbc</artifactId>
+            <groupId>org.springframework.boot</groupId>
+        </dependency>
+
+        <dependency>
+            <artifactId>spring-boot-starter-security</artifactId>
+            <groupId>org.springframework.boot</groupId>
+        </dependency>
+
+        <dependency>
+            <artifactId>spring-boot-starter-freemarker</artifactId>
+            <groupId>org.springframework.boot</groupId>
+        </dependency>
+
+        <dependency>
+            <artifactId>spring-boot-starter-mail</artifactId>
+            <groupId>org.springframework.boot</groupId>
+        </dependency>
+
+        <!-- Spring Devtools -->
+        <dependency>
+            <artifactId>spring-boot-devtools</artifactId>
+            <groupId>org.springframework.boot</groupId>
+            <optional>true</optional>
+        </dependency>
+
+        <dependency>
+            <artifactId>spring-boot-starter-actuator</artifactId>
+            <groupId>org.springframework.boot</groupId>
+        </dependency>
+
+        <dependency>
+            <artifactId>spring-boot-admin-starter-client</artifactId>
+            <groupId>de.codecentric</groupId>
+            <version>3.5.6</version>
+        </dependency>
+
+        <!-- Servlet + JSP + JSTL + taglibs -->
+        <dependency>
+            <artifactId>jakarta.servlet-api</artifactId>
+            <groupId>jakarta.servlet</groupId>
+            <scope>provided</scope>
+        </dependency>
+
+        <dependency>
+            <artifactId>jakarta.servlet.jsp-api</artifactId>
+            <groupId>jakarta.servlet.jsp</groupId>
+            <scope>provided</scope>
+            <version>3.1.1</version>
+        </dependency>
+
+        <dependency>
+            <artifactId>jakarta.servlet.jsp.jstl-api</artifactId>
+            <groupId>jakarta.servlet.jsp.jstl</groupId>
+        </dependency>
+
+        <dependency>
+            <artifactId>jakarta.servlet.jsp.jstl</artifactId>
+            <groupId>org.glassfish.web</groupId>
+        </dependency>
+
+        <dependency>
+            <artifactId>taglibs-standard-impl</artifactId>
+            <groupId>org.apache.taglibs</groupId>
+            <scope>runtime</scope>
+            <version>1.2.5</version>
+        </dependency>
+
+        <!-- Velocity -->
+        <dependency>
+            <artifactId>spring-velocity-support</artifactId>
+            <groupId>org.apache.velocity</groupId>
+            <version>2.4.1</version>
+        </dependency>
+
+        <!-- Jackson Parser -->
+
+        <dependency>
+            <artifactId>jackson-databind</artifactId>
+            <groupId>com.fasterxml.jackson.core</groupId>
+        </dependency>
+
+        <dependency>
+            <artifactId>jackson-annotations</artifactId>
+            <groupId>com.fasterxml.jackson.core</groupId>
+        </dependency>
+
+        <!-- JWT Handler dependency -->
+        <dependency>
+            <artifactId>java-jwt</artifactId>
+            <groupId>com.auth0</groupId>
+            <version>4.5.0</version>
+        </dependency>
+
+        <dependency>
+            <artifactId>spring-context-support</artifactId>
+            <groupId>org.springframework</groupId>
+        </dependency>
+
+        <dependency>
+            <artifactId>spring-test</artifactId>
+            <groupId>org.springframework</groupId>
+            <scope>test</scope>
+        </dependency>
+
+        <dependency>
+            <artifactId>spring-boot-starter-test</artifactId>
+            <groupId>org.springframework.boot</groupId>
+            <scope>test</scope>
+        </dependency>
+
+        <dependency>
+            <artifactId>spring-oxm</artifactId>
+            <groupId>org.springframework</groupId>
+        </dependency>
+
+        <dependency>
+            <artifactId>spring-data-envers</artifactId>
+            <groupId>org.springframework.data</groupId>
+        </dependency>
+
+        <!-- Hibernate dependencies -->
+        <dependency>
+            <artifactId>hibernate-core</artifactId>
+            <groupId>org.hibernate.orm</groupId>
+        </dependency>
+
+        <dependency>
+            <artifactId>hibernate-envers</artifactId>
+            <groupId>org.hibernate.orm</groupId>
+        </dependency>
+
+        <dependency>
+            <artifactId>jaxb1-impl</artifactId>
+            <groupId>com.sun.xml.bind</groupId>
+            <version>2.2.5-5</version>
+        </dependency>
+
+        <!-- MySql connector -->
+        <dependency>
+            <artifactId>mysql-connector-j</artifactId>
+            <groupId>com.mysql</groupId>
+        </dependency>
+
+        <!-- Joda Time -->
+        <dependency>
+            <artifactId>joda-time</artifactId>
+            <groupId>joda-time</groupId>
+            <version>2.14.0</version>
+        </dependency>
+
+        <!-- File upload -->
+        <dependency>
+            <artifactId>commons-fileupload2-jakarta-servlet6</artifactId>
+            <groupId>org.apache.commons</groupId>
+            <version>2.0.0-M4</version>
+        </dependency>
+
+        <dependency>
+            <artifactId>assertj-core</artifactId>
+            <groupId>org.assertj</groupId>
+            <scope>test</scope>
+        </dependency>
+
+        <dependency>
+            <artifactId>mockito-core</artifactId>
+            <groupId>org.mockito</groupId>
+            <scope>test</scope>
+        </dependency>
+
+        <!-- other dependencies -->
+        <dependency>
+            <artifactId>cglib-nodep</artifactId>
+            <groupId>cglib</groupId>
+            <scope>compile</scope>
+            <version>3.3.0</version>
+        </dependency>
+
+        <!-- apache commons -->
+
+        <dependency>
+            <artifactId>commons-lang3</artifactId>
+            <groupId>org.apache.commons</groupId>
+            <version>3.20.0</version>
+        </dependency>
+
+        <dependency>
+            <artifactId>commons-collections4</artifactId>
+            <groupId>org.apache.commons</groupId>
+            <version>4.5.0</version>
+        </dependency>
+
+        <dependency>
+            <artifactId>commons-io</artifactId>
+            <groupId>commons-io</groupId>
+            <version>2.21.0</version>
+        </dependency>
+
+        <dependency>
+            <artifactId>commons-jexl3</artifactId>
+            <groupId>org.apache.commons</groupId>
+            <version>3.6.1</version>
+        </dependency>
+
+        <dependency>
+            <artifactId>commons-text</artifactId>
+            <groupId>org.apache.commons</groupId>
+            <version>1.15.0</version>
+        </dependency>
+
+        <!-- to upload file -->
+        <dependency>
+            <artifactId>commons-beanutils</artifactId>
+            <exclusions>
+                <exclusion>
+                    <artifactId>commons-collections</artifactId>
+                    <groupId>commons-collections</groupId>
+                </exclusion>
+            </exclusions>
+            <groupId>commons-beanutils</groupId>
+            <version>1.11.0</version>
+        </dependency>
+
+        <dependency>
+            <artifactId>commons-digester3</artifactId>
+            <groupId>org.apache.commons</groupId>
+            <version>3.2</version>
+        </dependency>
+
+        <dependency>
+            <artifactId>commons-csv</artifactId>
+            <groupId>org.apache.commons</groupId>
+            <version>1.14.1</version>
+        </dependency>
+
+        <dependency>
+            <artifactId>velocity-engine-core</artifactId>
+            <groupId>org.apache.velocity</groupId>
+            <version>2.4.1</version>
+        </dependency>
+
+        <dependency>
+            <artifactId>javassist</artifactId>
+            <groupId>org.javassist</groupId>
+            <version>3.30.2-GA</version>
+        </dependency>
+
+        <dependency>
+            <artifactId>micrometer-registry-prometheus</artifactId>
+            <groupId>io.micrometer</groupId>
+        </dependency>
+
+        <!-- https://mvnrepository.com/artifact/org.apache.poi/poi -->
+        <dependency>
+            <artifactId>poi</artifactId>
+            <groupId>org.apache.poi</groupId>
+            <version>3.17</version>
+        </dependency>
+
+        <dependency>
+            <artifactId>poi-scratchpad</artifactId>
+            <groupId>org.apache.poi</groupId>
+            <version>3.17</version>
+        </dependency>
+
+        <dependency>
+            <artifactId>poi-ooxml</artifactId>
+            <groupId>org.apache.poi</groupId>
+            <version>3.17</version>
+        </dependency>
+
+        <!-- https://mvnrepository.com/artifact/org.mnode.ical4j/ical4j -->
+        <dependency>
+            <artifactId>ical4j</artifactId>
+            <groupId>org.mnode.ical4j</groupId>
+            <version>3.2.19</version>
+        </dependency>
+
+        <!-- https://mvnrepository.com/artifact/org.jsoup/jsoup -->
+        <dependency>
+            <artifactId>jsoup</artifactId>
+            <groupId>org.jsoup</groupId>
+            <version>1.21.2</version>
+        </dependency>
+
+        <!-- always needed -->
+        <dependency>
+            <artifactId>kernel</artifactId>
+            <groupId>com.itextpdf</groupId>
+            <version>${itextpdf.version}</version>
+        </dependency>
+
+        <dependency>
+            <artifactId>io</artifactId>
+            <groupId>com.itextpdf</groupId>
+            <version>${itextpdf.version}</version>
+        </dependency>
+
+        <dependency>
+            <artifactId>layout</artifactId>
+            <groupId>com.itextpdf</groupId>
+            <version>${itextpdf.version}</version>
+        </dependency>
+
+        <dependency>
+            <artifactId>forms</artifactId>
+            <groupId>com.itextpdf</groupId>
+            <version>${itextpdf.version}</version>
+        </dependency>
+
+        <dependency>
+            <artifactId>pdfa</artifactId>
+            <groupId>com.itextpdf</groupId>
+            <version>${itextpdf.version}</version>
+        </dependency>
+
+        <dependency>
+            <artifactId>sign</artifactId>
+            <groupId>com.itextpdf</groupId>
+            <version>${itextpdf.version}</version>
+        </dependency>
+
+        <dependency>
+            <artifactId>barcodes</artifactId>
+            <groupId>com.itextpdf</groupId>
+            <version>${itextpdf.version}</version>
+        </dependency>
+
+        <dependency>
+            <artifactId>font-asian</artifactId>
+            <groupId>com.itextpdf</groupId>
+            <version>${itextpdf.version}</version>
+        </dependency>
+
+        <dependency>
+            <artifactId>hyph</artifactId>
+            <groupId>com.itextpdf</groupId>
+            <version>${itextpdf.version}</version>
+        </dependency>
+        <dependency>
+            <artifactId>javamelody-core</artifactId>
+            <groupId>net.bull.javamelody</groupId>
+            <version>1.99.3</version>
+        </dependency>
+
+        <!-- https://mvnrepository.com/artifact/com.itextpdf/itext7-core -->
+        <dependency>
+            <artifactId>itext-core</artifactId>
+            <groupId>com.itextpdf</groupId>
+            <type>pom</type>
+            <version>${itextpdf.version}</version>
+        </dependency>
+
+        <dependency>
+            <artifactId>springdoc-openapi-starter-webmvc-ui</artifactId>
+            <groupId>org.springdoc</groupId>
+            <version>2.8.15</version>
+        </dependency>
+
+        <dependency>
+            <artifactId>classmate</artifactId>
+            <groupId>com.fasterxml</groupId>
+        </dependency>
+
+        <dependency>
+            <artifactId>json-smart</artifactId>
+            <groupId>net.minidev</groupId>
+            <version>2.6.0</version>
+        </dependency>
+
+        <dependency>
+            <artifactId>json</artifactId>
+            <groupId>org.json</groupId>
+            <version>20250517</version>
+        </dependency>
+
+        <dependency>
+            <artifactId>javers-core</artifactId>
+            <groupId>org.javers</groupId>
+            <version>6.14.0</version>
+        </dependency>
+
+        <dependency>
+            <artifactId>flyway-core</artifactId>
+            <groupId>org.flywaydb</groupId>
+        </dependency>
+
+        <dependency>
+            <artifactId>flyway-mysql</artifactId>
+            <groupId>org.flywaydb</groupId>
+        </dependency>
+
+        <dependency>
+            <artifactId>lombok</artifactId>
+            <groupId>org.projectlombok</groupId>
+            <scope>provided</scope>
+        </dependency>
+
+        <dependency>
+            <artifactId>opencsv</artifactId>
+            <groupId>com.opencsv</groupId>
+            <version>5.12.0</version>
+        </dependency>
+
+        <dependency>
+            <artifactId>jOpenDocument</artifactId>
+            <groupId>org.jopendocument</groupId>
+            <version>1.3</version>
+        </dependency>
+
+        <dependency>
+            <artifactId>json-simple</artifactId>
+            <exclusions>
+                <exclusion>
+                    <artifactId>junit</artifactId>
+                    <groupId>junit</groupId>
+                </exclusion>
+            </exclusions>
+            <groupId>com.googlecode.json-simple</groupId>
+            <version>1.1.1</version>
+        </dependency>
+
+        <dependency>
+            <artifactId>itextpdf</artifactId>
+            <groupId>com.itextpdf</groupId>
+            <version>5.5.13.4</version>
+        </dependency>
+
+        <dependency>
+            <artifactId>reflections</artifactId>
+            <groupId>org.reflections</groupId>
+            <version>0.10.2</version>
+        </dependency>
+
+        <dependency>
+            <artifactId>org.eclipse.jgit</artifactId>
+            <groupId>org.eclipse.jgit</groupId>
+            <scope>compile</scope>
+            <version>7.5.0.202512021534-r</version>
+        </dependency>
+
+        <dependency>
+            <artifactId>spring-boot-starter-websocket</artifactId>
+            <groupId>org.springframework.boot</groupId>
+        </dependency>
+
+        <!--MapStruct-->
+        <dependency>
+            <artifactId>mapstruct</artifactId>
+            <groupId>org.mapstruct</groupId>
+            <version>1.6.3</version>
+        </dependency>
+
+        <dependency>
+            <artifactId>lombok-mapstruct-binding</artifactId>
+            <groupId>org.projectlombok</groupId>
+            <version>0.2.0</version>
+        </dependency>
+
+        <!-- Azure API client dependencies -->
+        <dependency>
+            <artifactId>spring-cloud-azure-starter</artifactId>
+            <groupId>com.azure.spring</groupId>
+            <version>6.1.0</version>
+        </dependency>
+
+        <dependency>
+            <artifactId>microsoft-graph</artifactId>
+            <groupId>com.microsoft.graph</groupId>
+            <version>5.80.0</version>
+        </dependency>
+
+        <dependency>
+            <artifactId>microsoft-graph-core</artifactId>
+            <groupId>com.microsoft.graph</groupId>
+            <version>2.0.21</version>
+        </dependency>
+
+        <dependency>
+            <artifactId>oauth2-oidc-sdk</artifactId>
+            <groupId>com.nimbusds</groupId>
+            <scope>runtime</scope>
+            <version>11.28</version>
+        </dependency>
+
+        <!-- Spring batch dependency -->
+        <dependency>
+            <artifactId>spring-boot-starter-batch</artifactId>
+            <groupId>org.springframework.boot</groupId>
+        </dependency>
+
+        <!-- jakarta mail dependency -->
+        <dependency>
+            <artifactId>jakarta.mail-api</artifactId>
+            <groupId>jakarta.mail</groupId>
+        </dependency>
+
+        <!-- Jwt dependency -->
+        <dependency>
+            <artifactId>jjwt-api</artifactId>
+            <groupId>io.jsonwebtoken</groupId>
+            <version>0.12.7</version>
+        </dependency>
+
+        <dependency>
+            <artifactId>jjwt-impl</artifactId>
+            <groupId>io.jsonwebtoken</groupId>
+            <scope>runtime</scope>
+            <version>0.12.7</version>
+        </dependency>
+
+        <dependency>
+            <artifactId>jjwt-jackson</artifactId>
+            <groupId>io.jsonwebtoken</groupId>
+            <scope>runtime</scope>
+            <version>0.12.7</version>
+        </dependency>
+
+        <!-- quartz dependency -->
+        <dependency>
+            <artifactId>quartz</artifactId>
+            <groupId>org.quartz-scheduler</groupId>
+        </dependency>
+
+        <dependency>
+            <artifactId>flying-saucer-pdf</artifactId>
+            <groupId>org.xhtmlrenderer</groupId>
+            <version>9.13.3</version> <!-- Use the latest version available -->
+        </dependency>
+
+        <dependency>
+            <groupId>com.itextpdf</groupId>
+            <artifactId>html2pdf</artifactId>
+            <version>${html2pdf.version}</version>
+        </dependency>
+
+        <dependency>
+            <artifactId>jtokkit</artifactId>
+            <groupId>com.knuddels</groupId>
+            <version>1.1.0</version>
+        </dependency>
+
+        <!-- graylog apprender-->
+        <dependency>
+            <artifactId>logback-gelf</artifactId>
+            <groupId>de.siegmar</groupId>
+            <version>2.2.0</version>
+        </dependency>
+
+        <!--aspect logger json layout -->
+        <dependency>
+            <artifactId>jackson-core</artifactId>
+            <groupId>com.fasterxml.jackson.core</groupId>
+        </dependency>
+
+        <!--google Api -->
+        <dependency>
+            <artifactId>google-oauth-client-jetty</artifactId>
+            <groupId>com.google.oauth-client</groupId>
+            <version>1.39.0</version>
+        </dependency>
+
+        <dependency>
+            <artifactId>google-api-services-people</artifactId>
+            <groupId>com.google.apis</groupId>
+            <version>v1-rev20250513-2.0.0</version>
+        </dependency>
+
+        <dependency>
+            <artifactId>google-api-client</artifactId>
+            <groupId>com.google.api-client</groupId>
+            <version>1.35.2</version>
+        </dependency>
+
+        <!-- Google OAuth2 client library -->
+        <dependency>
+            <artifactId>google-auth-library-oauth2-http</artifactId>
+            <groupId>com.google.auth</groupId>
+            <version>1.39.1</version>
+        </dependency>
+
+        <!-- Google API client dependencies -->
+        <dependency>
+            <artifactId>google-api-services-calendar</artifactId>
+            <groupId>com.google.apis</groupId>
+            <version>v3-rev20250404-2.0.0</version>
+        </dependency>
+
+        <dependency>
+            <artifactId>guava</artifactId>
+            <groupId>com.google.guava</groupId>
+            <version>33.4.8-jre</version>
+        </dependency>
+
+        <!-- Google HTTP client library -->
+        <dependency>
+            <artifactId>google-http-client</artifactId>
+            <groupId>com.google.http-client</groupId>
+            <version>1.47.1</version>
+        </dependency>
+
+        <!-- Google HTTP client for Jackson library -->
+        <dependency>
+            <artifactId>google-http-client-jackson2</artifactId>
+            <groupId>com.google.http-client</groupId>
+            <version>1.47.1</version>
+        </dependency>
+
+        <dependency>
+            <artifactId>google-api-services-admin-directory</artifactId>
+            <groupId>com.google.apis</groupId>
+            <version>directory_v1-rev20250804-2.0.0</version>
+        </dependency>
+
+        <!-- Google Drive Related -->
+        <dependency>
+            <artifactId>google-api-services-drive</artifactId>
+            <groupId>com.google.apis</groupId>
+            <version>v3-rev20250829-2.0.0</version>
+        </dependency>
+
+        <!-- PDF -->
+        <dependency>
+            <artifactId>openhtmltopdf-pdfbox</artifactId>
+            <groupId>com.openhtmltopdf</groupId>
+            <version>1.0.10</version>
+        </dependency>
+
+        <dependency>
+            <artifactId>pdfbox</artifactId>
+            <groupId>org.apache.pdfbox</groupId>
+            <version>2.0.34</version>
+        </dependency>
+
+        <!-- blazebit -->
+        <dependency>
+            <artifactId>blaze-persistence-integration-hibernate-6.2</artifactId>
+            <groupId>com.blazebit</groupId>
+            <scope>runtime</scope>
+            <version>${blazebit.version}</version>
+        </dependency>
+
+        <dependency>
+            <artifactId>blaze-persistence-entity-view-api-jakarta</artifactId>
+            <groupId>com.blazebit</groupId>
+            <version>${blazebit.version}</version>
+        </dependency>
+
+        <dependency>
+            <artifactId>blaze-persistence-entity-view-impl-jakarta</artifactId>
+            <groupId>com.blazebit</groupId>
+            <scope>runtime</scope>
+            <version>${blazebit.version}</version>
+        </dependency>
+
+        <dependency>
+            <artifactId>blaze-persistence-core-api-jakarta</artifactId>
+            <groupId>com.blazebit</groupId>
+            <version>${blazebit.version}</version>
+        </dependency>
+
+        <dependency>
+            <artifactId>blaze-persistence-core-impl-jakarta</artifactId>
+            <groupId>com.blazebit</groupId>
+            <scope>runtime</scope>
+            <version>${blazebit.version}</version>
+        </dependency>
+
+        <dependency>
+            <artifactId>blaze-persistence-integration-spring-data-3.3</artifactId>
+            <groupId>com.blazebit</groupId>
+            <version>${blazebit.version}</version>
+        </dependency>
+
+        <dependency>
+            <artifactId>spring-webflux</artifactId>
+            <groupId>org.springframework</groupId>
+        </dependency>
+
+        <dependency>
+            <artifactId>reactor-netty</artifactId>
+            <groupId>io.projectreactor.netty</groupId>
+        </dependency>
+
+        <!--overriding dependencies for security reasons-->
+        <dependency>
+            <artifactId>snakeyaml</artifactId>
+            <groupId>org.yaml</groupId>
+            <version>2.5</version>
+        </dependency>
+
+        <dependency>
+            <artifactId>xmlbeans</artifactId>
+            <groupId>org.apache.xmlbeans</groupId>
+            <version>3.1.0</version>
+        </dependency>
+
+        <dependency>
+            <artifactId>cxf-rt-transports-http</artifactId>
+            <groupId>org.apache.cxf</groupId>
+            <version>3.6.8</version>
+        </dependency>
+
+        <dependency>
+            <artifactId>cxf-rt-rs-client</artifactId>
+            <groupId>org.apache.cxf</groupId>
+            <version>3.6.8</version>
+        </dependency>
+
+        <dependency>
+            <artifactId>cxf-core</artifactId>
+            <groupId>org.apache.cxf</groupId>
+            <version>3.6.8</version>
+        </dependency>
+
+        <!-- https://mvnrepository.com/artifact/com.github.ua-parser/uap-java -->
+        <dependency>
+            <artifactId>uap-java</artifactId>
+            <groupId>com.github.ua-parser</groupId>
+            <version>1.6.1</version>
+        </dependency>
+
+        <dependency>
+            <artifactId>spring-boot-starter-oauth2-client</artifactId>
+            <groupId>org.springframework.boot</groupId>
+        </dependency>
+
+        <dependency>
+            <groupId>net.objecthunter</groupId>
+            <artifactId>exp4j</artifactId>
+            <version>0.4.8</version>
+        </dependency>
+
+        <dependency>
+            <artifactId>okta-sdk-api</artifactId>
+            <exclusions>
+                <exclusion>
+                    <artifactId>*</artifactId>
+                    <groupId>org.bouncycastle</groupId>
+                </exclusion>
+            </exclusions>
+            <groupId>com.okta.sdk</groupId>
+            <version>8.0.0</version>
+        </dependency>
+        <dependency>
+            <artifactId>okta-sdk-impl</artifactId>
+            <exclusions>
+                <exclusion>
+                    <artifactId>*</artifactId>
+                    <groupId>org.bouncycastle</groupId>
+                </exclusion>
+            </exclusions>
+            <groupId>com.okta.sdk</groupId>
+            <scope>runtime</scope>
+            <version>8.0.0</version>
+        </dependency>
+        <dependency>
+            <artifactId>okta-sdk-httpclient</artifactId>
+            <exclusions>
+                <exclusion>
+                    <artifactId>*</artifactId>
+                    <groupId>org.bouncycastle</groupId>
+                </exclusion>
+            </exclusions>
+            <groupId>com.okta.sdk</groupId>
+            <scope>runtime</scope>
+            <version>8.0.0</version>
+        </dependency>
+        <dependency>
+            <artifactId>google-genai</artifactId>
+            <groupId>com.google.genai</groupId>
+            <version>1.0.0</version>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.ai</groupId>
+            <artifactId>spring-ai-starter-model-ollama</artifactId>
+        </dependency>
+
+        <dependency>
+            <groupId>org.springframework.ai</groupId>
+            <artifactId>spring-ai-starter-model-openai</artifactId>
+        </dependency>
+
+        <dependency>
+            <groupId>org.springframework.ai</groupId>
+            <artifactId>spring-ai-starter-vector-store-pgvector</artifactId>
+        </dependency>
+
+        <dependency>
+            <groupId>org.springframework.ai</groupId>
+            <artifactId>spring-ai-rag</artifactId>
+        </dependency>
+
+        <dependency>
+            <groupId>org.postgresql</groupId>
+            <artifactId>postgresql</artifactId>
+            <scope>runtime</scope>
+        </dependency>
+
+        <!-- Rome RSS/Atom Feed Parser -->
+        <dependency>
+            <groupId>com.rometools</groupId>
+            <artifactId>rome</artifactId>
+            <version>2.1.0</version>
+        </dependency>
+
+        <!-- ── LangChain4j ──────────────────────────────────────────────── -->
+        <dependency>
+            <groupId>dev.langchain4j</groupId>
+            <artifactId>langchain4j</artifactId>
+            <version>${langchain4j.version}</version>
+        </dependency>
+
+        <dependency>
+            <groupId>dev.langchain4j</groupId>
+            <artifactId>langchain4j-open-ai</artifactId>
+            <version>${langchain4j.version}</version>
+        </dependency>
+
+        <dependency>
+            <groupId>dev.langchain4j</groupId>
+            <artifactId>langchain4j-spring-boot-starter</artifactId>
+            <version>${langchain4j-spring.version}</version>
+        </dependency>
+
+    </dependencies>
+
+    <dependencyManagement>
+        <dependencies>
+            <dependency>
+                <artifactId>spring-cloud-azure-dependencies</artifactId>
+                <groupId>com.azure.spring</groupId>
+                <scope>import</scope>
+                <type>pom</type>
+                <version>${spring-cloud-azure.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>org.springframework.ai</groupId>
+                <artifactId>spring-ai-bom</artifactId>
+                <version>${spring-ai.version}</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
+
+        </dependencies>
+    </dependencyManagement>
+
+
+    <description>AfricInvest Information System</description>
+    <groupId>AfricInvest</groupId>
+    <modelVersion>4.0.0</modelVersion>
+    <name>AfricInvest jar</name>
+    <packaging>jar</packaging>
+
+    <!-- Spring Boot Starter Parent -->
+    <parent>
+        <artifactId>spring-boot-starter-parent</artifactId>
+        <groupId>org.springframework.boot</groupId>
+        <version>3.5.10</version>
+    </parent>
+
+    <properties>
+        <blazebit.version>1.6.17</blazebit.version>
+        <flyway.version>8.5.13</flyway.version>
+        <itextpdf.version>8.0.5</itextpdf.version>
+        <html2pdf.version>5.0.5</html2pdf.version>
+        <jackson.version>2.14.3</jackson.version>
+        <java.version>17</java.version>
+        <org.springboot.version>3.5.10</org.springboot.version>
+        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+        <spring-cloud-azure.version>5.18.0</spring-cloud-azure.version>
+        <swagger.version>3.0.0</swagger.version>
+        <spring-ai.version>1.1.2</spring-ai.version>
+        <langchain4j.version>1.0.0</langchain4j.version>
+        <langchain4j-spring.version>1.0.0-beta5</langchain4j-spring.version>
+
+    </properties>
+    <reporting>
+        <plugins>
+            <plugin>
+                <artifactId>maven-project-info-reports-plugin</artifactId>
+                <groupId>org.apache.maven.plugins</groupId>
+                <reportSets>
+                    <reportSet>
+                        <reports>
+                            <report>index</report>
+                            <report>licenses</report>
+                            <report>dependency-info</report>
+                        </reports>
+                    </reportSet>
+                </reportSets>
+                <!--        <version>3.1.0</version>-->
+            </plugin>
+            <plugin>
+                <artifactId>maven-pmd-plugin</artifactId>
+                <configuration>
+                    <!-- <rulesets> -->
+                    <!-- <ruleset>/rulesets/java/braces.xml</ruleset> -->
+                    <!-- <ruleset>/rulesets/java/naming.xml</ruleset> -->
+                    <!-- <ruleset>/usr/pmd/rulesets/strings.xml</ruleset> -->
+                    <!-- <ruleset>http://localhost/design.xml</ruleset> -->
+                    <!-- </rulesets> -->
+                </configuration>
+                <groupId>org.apache.maven.plugins</groupId>
+                <!--        <version>3.11.0</version>-->
+            </plugin>
+        </plugins>
+    </reporting>
+    <version>0.0.1-SNAPSHOT</version>
+</project>

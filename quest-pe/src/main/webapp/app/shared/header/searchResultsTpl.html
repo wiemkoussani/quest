@@ -1,0 +1,100 @@
+<div class="search-group-results" ng-if="keyword !== ''">
+	
+	<!-- Contacts -->
+	<span class="group-title" ng-if="searchResults.CONTACT.length > 0">Contacts</span>
+    <div class="searched-item"  ng-repeat="contact in searchResults.CONTACT">
+		<ul ng-mousedown="contactDetails(contact)">
+			<li class="item-result">
+				<i class="fa fa-search" aria-hidden="true"></i>
+			</li>
+			<li class="item-result-description">
+				{{contact.firstName +" " + contact.lastName}} 
+			</li>
+		</ul>
+	</div>
+	
+	<!-- Investors -->
+	<span class="group-title" ng-if="searchResults.INVESTOR.length > 0" >Investors</span>
+    <div class="searched-item"  ng-repeat="investor in searchResults.INVESTOR">
+		<ul ng-mousedown="investorDetails(investor)">
+			<li class="item-result">
+				<i class="fa fa-search" aria-hidden="true"></i>
+			</li>
+			<li class="item-result-description">
+				{{investor.shortName}} 
+			</li>
+		</ul>
+	</div>
+	
+	<!-- Funds -->
+	<span class="group-title" ng-if="searchResults.FUND.length > 0">Funds</span>
+    <div class="searched-item"  ng-repeat="fund in searchResults.FUND">
+		<ul ng-mousedown="fundDetails(fund)">
+			<li class="item-result">
+				<i class="fa fa-search" aria-hidden="true"></i>
+			</li>
+			<li class="item-result-description">
+				{{fund.name}} 
+			</li>
+		</ul>
+	</div>
+	
+	<!-- FundRaisings -->
+	<span class="group-title" ng-if="searchResults.FUND_RAISING.length > 0">Fund Raisings</span>
+    <div class="searched-item"  ng-repeat="fund in searchResults.FUND_RAISING">
+		<ul ng-mousedown="fundRaisingDetails(fund)">
+			<li class="item-result">
+				<i class="fa fa-search" aria-hidden="true"></i>
+			</li>
+			<li class="item-result-description">
+				{{ fund.fund.name}} ({{fund.investor.shortName}})
+			</li>
+		</ul>
+	</div>
+	
+	<!-- Company -->
+	<span class="group-title" ng-if="searchResults.COMPANY.length > 0" >Deals</span>
+    <div class="searched-item"  ng-repeat="company in searchResults.COMPANY">
+		<ul ng-mousedown="aboutTheDeal(company)">
+			<li class="item-result">
+				<i class="fa fa-search" aria-hidden="true"></i>
+			</li>
+			<li class="item-result-description">
+				{{company.companyName}}  ({{company.fundShortName}})
+			</li>
+		</ul>
+	</div>
+	
+	<!-- Users -->
+	<span class="group-title" ng-if="searchResults.AIUSER.length > 0">Users</span>
+    <div class="searched-item"  ng-repeat="user in searchResults.AIUSER">
+		<ul>
+			<li class="item-result">
+				<i class="fa fa-search" aria-hidden="true"></i>
+			</li>
+			<li class="item-result-description">
+				{{user.firstName +" " + user.lastName}} 
+			</li>
+		</ul>
+	</div>
+	
+	<!-- Others company -->
+	<span class="group-title" ng-if="searchResults.OTHER_COMPANY.length > 0">Others company</span>
+    <div class="searched-item"  ng-repeat="company in searchResults.OTHER_COMPANY">
+		<ul>
+			<li class="item-result">
+				<i class="fa fa-search" aria-hidden="true"></i>
+			</li>
+			<li class="item-result-description">
+				{{company.name}} 
+			</li>
+		</ul>
+	</div>
+	
+</div>
+<div class="search-bar"  ng-if="keyword !== ''" ng-mousedown="search()">
+	<span class="view-all">
+		<i class="fa fa-search" aria-hidden="true"></i>
+	</span>
+	<span class="view-all-text" >View all related search '{{keyword?keyword:'global search'}}'  </span>
+</div>

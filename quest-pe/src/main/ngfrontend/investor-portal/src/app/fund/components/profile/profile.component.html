@@ -1,0 +1,332 @@
+<div class="ui-g-12 no-padding scroll">
+  <div class="ui-g-8 no-padding">
+    <p-fieldset legend="Main information">
+      <div class="ui-g-6">
+        <div class="form-group">
+          <label class="control-label ui-g-5">Fund full name</label>
+          <div class="ui-g-7">
+            <label class="value-label">{{ profile.FundFullName }}</label>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="control-label ui-g-5">Fund short name</label>
+          <div class="ui-g-7">
+            <label class="value-label">{{ profile.FundShortName }}</label>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="control-label ui-g-5">Total commitment</label>
+          <div class="ui-g-7">
+            <label class="value-label">{{ profile.TotalCommitment | numberFormat }}</label>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="control-label ui-g-5">Region</label>
+          <div class="ui-g-7 region-section">
+            <label *ngFor="let reg of profile.Region; let i = index"
+              >{{ reg.name }}<span *ngIf="i != profile.Region.length - 1">,</span></label
+            >
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="control-label ui-g-5">Fund juridiction</label>
+          <div class="ui-g-7">
+            <label class="value-label">{{ profile.FundJuridiction }}</label>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="control-label ui-g-5">legal form</label>
+          <div class="ui-g-7">
+            <label class="value-label">{{ profile.LegalForm }}</label>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="control-label ui-g-5">Incorporation Number</label>
+          <div class="ui-g-7">
+            <label class="value-label">{{ profile.IncorporationNumber }}</label>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="control-label ui-g-5">Legal representatives</label>
+          <div class="ui-g-7">
+            <label class="value-label" *ngFor="let rep of profile.LegalRepresentative">{{ rep.name }}</label>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="control-label ui-g-5">Management company</label>
+          <div class="ui-g-7">
+            <label class="value-label" *ngFor="let company of profile.MgtCompany">{{ company.name }}</label>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="control-label ui-g-5">Fund Type</label>
+          <div class="ui-g-7">
+            <label class="value-label">{{ profile.FundType }}</label>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="control-label ui-g-5">Fund Status</label>
+          <div class="ui-g-7">
+            <label class="value-label">{{ profile.FundStatus }}</label>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="control-label ui-g-5">Currency</label>
+          <div class="ui-g-7">
+            <label class="value-label">{{ profile.Currency }}</label>
+          </div>
+        </div>
+      </div>
+      <div class="ui-g-6 no-padding">
+        <div class="form-group">
+          <label class="control-label ui-g-5">Full address</label>
+          <div class="ui-g-7 long-text">
+            <label class="value-label">{{ profile.FullAddress }}</label>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="control-label ui-g-5">Region description</label>
+          <div class="ui-g-7 long-text">
+            <label [froalaView]="profile.RegionDescription"></label>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="control-label ui-g-5">Description legal form</label>
+          <div class="ui-g-7 long-text">
+            <label>{{ profile.DescriptionLegalForm }}</label>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="control-label ui-g-5">Auditor</label>
+          <div class="ui-g-7">
+            <label class="value-label">{{ profile.Auditor }}</label>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="control-label ui-g-5">Adminstrator</label>
+          <div class="ui-g-7">
+            <label class="value-label">{{ profile.Administrator }}</label>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="control-label ui-g-5">Legal counsel</label>
+          <div class="ui-g-7">
+            <label class="value-label">{{ profile.LegalCouncel }}</label>
+          </div>
+        </div>
+      </div>
+      <div class="ui-g-12">
+        <custom-steps [model]="items" [readonly]="false" [activeIndex]="-1"></custom-steps>
+      </div>
+    </p-fieldset>
+    <p-fieldset legend="Fees">
+      <div class="ui-g-6 no-padding">
+        <div class="form-group">
+          <label class="control-label ui-g-5">{{
+            'INVESTOR_PORTAL.FUND_PROFILE.MANEGEMENT_FEES_COMMITMENT_PERIOD' | translate
+          }}</label>
+          <div class="ui-g-7">
+            <label class="value-label">{{ profile.ManagmentFees }}</label>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="control-label ui-g-5">{{
+            'INVESTOR_PORTAL.FUND_PROFILE.MANEGEMENT_FEES_POST_COMMITMENT_PERIOD' | translate
+          }}</label>
+          <div class="ui-g-7">
+            <label class="value-label">{{ profile.MgtFeesPostCommitmentPeriod }}</label>
+          </div>
+        </div>
+        <!--               <div class="form-group">
+                  <label class="control-label ui-g-5">Period</label>
+                  <div class="ui-g-7">
+
+                    <label class="value-label"></label>
+                </div>
+                </div> -->
+        <div class="form-group">
+          <label class="control-label ui-g-5">Cap. on Fund Expenses</label>
+          <div class="ui-g-7">
+            <label class="value-label">{{ profile.CapOnFundExpenses }}</label>
+          </div>
+        </div>
+      </div>
+      <div class="ui-g-6 no-padding">
+        <div class="form-group">
+          <label class="control-label ui-g-5">Cap. on Broken Deal Fees</label>
+          <div class="ui-g-7">
+            <label class="value-label">{{ profile.CapOnBrokenDealFees }}</label>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="control-label ui-g-5">Hurdle Rate (%)</label>
+          <div class="ui-g-7">
+            <label class="value-label">{{ profile.HurdleRate }}</label>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="control-label ui-g-5">LP/GP split (%)</label>
+          <div class="ui-g-7">
+            <label class="value-label">{{ profile.LP_LG_Split }}</label>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="control-label ui-g-5">Carried Interrest</label>
+          <div class="ui-g-7">
+            <label class="value-label">{{ profile.CarriedInterrest }}</label>
+          </div>
+        </div>
+      </div>
+    </p-fieldset>
+  </div>
+  <div class="ui-g-4 no-padding">
+    <p-fieldset legend="Term and Legals">
+      <div class="form-group">
+        <label class="control-label ui-g-5">Key persons</label>
+        <div class="ui-g-7">
+          <label class="value-label" *ngFor="let kp of profile.KeyPerson; let i = index"
+            >{{ kp.name }}
+            <span *ngIf="i != profile.KeyPerson.length - 1">, </span>
+          </label>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="control-label ui-g-5">IC composition</label>
+        <div class="ui-g-7">
+          <label class="value-label" *ngFor="let ic of profile.IcComposition; let i = index"
+            >{{ ic.name }}
+            <span *ngIf="i != profile.IcComposition.length - 1">, </span>
+          </label>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="control-label ui-g-5">AC composition</label>
+        <div class="ui-g-7">
+          <label class="value-label" *ngFor="let ac of profile.AcComposition; let i = index"
+            >{{ ac.name }}
+            <span *ngIf="i != profile.AcComposition.length - 1">, </span>
+          </label>
+        </div>
+      </div>
+      <div class="form-group Term">
+        <p-accordion [multiple]="true">
+          <p-accordionTab
+            header="Time Commitment"
+            [disabled]="true"
+            *ngIf="profile.TimeCommitment == null; else TimeCommitment"
+          >
+          </p-accordionTab>
+          <ng-template #TimeCommitment>
+            <p-accordionTab header="Time Commitment" [selected]="false">
+              <div [froalaView]="profile.TimeCommitment"></div>
+            </p-accordionTab>
+          </ng-template>
+
+          <p-accordionTab
+            header="Investment range"
+            [disabled]="true"
+            *ngIf="profile.InvestmentRange == null; else InvestmentRange"
+          >
+          </p-accordionTab>
+          <ng-template #InvestmentRange>
+            <p-accordionTab header="Investment range" [selected]="false">
+              <div [froalaView]="profile.InvestmentRange"></div>
+            </p-accordionTab>
+          </ng-template>
+
+          <p-accordionTab
+            header="Target companies profile"
+            [disabled]="true"
+            *ngIf="profile.TargetCompaniesProfit == null; else TargetCompanies"
+          >
+          </p-accordionTab>
+          <ng-template #TargetCompanies>
+            <p-accordionTab header="Target companies profile" [selected]="false">
+              <div [froalaView]="profile.TargetCompaniesProfit"></div>
+            </p-accordionTab>
+          </ng-template>
+
+          <p-accordionTab
+            header="Risk management"
+            [disabled]="true"
+            *ngIf="profile.RiskManagement == null; else RiskManagement"
+          >
+          </p-accordionTab>
+          <ng-template #RiskManagement>
+            <p-accordionTab header="Risk management" [selected]="false">
+              <div [froalaView]="profile.RiskManagement"></div>
+            </p-accordionTab>
+          </ng-template>
+
+          <p-accordionTab
+            header="Co-investment policy"
+            [disabled]="true"
+            *ngIf="profile.CoInvestmentPolicy == null; else CoInvestment"
+          >
+          </p-accordionTab>
+          <ng-template #CoInvestment>
+            <p-accordionTab header="Co-investment policy" [selected]="false">
+              <div [froalaView]="profile.CoInvestmentPolicy"></div>
+            </p-accordionTab>
+          </ng-template>
+
+          <p-accordionTab
+            header="Cross investment policy"
+            [disabled]="true"
+            *ngIf="profile.CrossInvestmentPolicy == null; else CrossInvestment"
+          >
+          </p-accordionTab>
+          <ng-template #CrossInvestment>
+            <p-accordionTab header="Cross investment policy" [selected]="false">
+              <div [froalaView]="profile.CrossInvestmentPolicy"></div>
+            </p-accordionTab>
+          </ng-template>
+
+          <p-accordionTab
+            header="Other activities"
+            [disabled]="true"
+            *ngIf="profile.OtherActivities == null; else Other"
+          >
+          </p-accordionTab>
+          <ng-template #Other>
+            <p-accordionTab header="Other activities" [selected]="false">
+              <div [froalaView]="profile.OtherActivities"></div>
+            </p-accordionTab>
+          </ng-template>
+
+          <p-accordionTab
+            header="Follow-on funds"
+            [disabled]="true"
+            *ngIf="profile.FollowOnFund == null; else FollowOn"
+          >
+          </p-accordionTab>
+          <ng-template #FollowOn>
+            <p-accordionTab header="Follow-on funds" [selected]="false">
+              <div [froalaView]="profile.FollowOnFund"></div>
+            </p-accordionTab>
+          </ng-template>
+
+          <p-accordionTab
+            header="Fund expenses"
+            [disabled]="true"
+            *ngIf="profile.FundExpences == null; else FundExpenses"
+          >
+          </p-accordionTab>
+          <ng-template #FundExpenses>
+            <p-accordionTab header="Fund expenses" [selected]="false">
+              <div [froalaView]="profile.FundExpences"></div>
+            </p-accordionTab>
+          </ng-template>
+
+          <p-accordionTab header="Observation" [disabled]="true" *ngIf="profile.Observation == null; else Observation">
+          </p-accordionTab>
+          <ng-template #Observation>
+            <p-accordionTab header="Observation" [selected]="false">
+              <div [froalaView]="profile.Observation"></div>
+            </p-accordionTab>
+          </ng-template>
+        </p-accordion>
+      </div>
+    </p-fieldset>
+  </div>
+</div>

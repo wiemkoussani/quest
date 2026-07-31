@@ -1,0 +1,18 @@
+<div class="overlay-panel">
+  <div class="ui-inputgroup">
+    <!-- <input #chip type="text" [(ngModel)]="filter" (ngModelChange)="pannel.show($event,chip);search();show=true;" pInputText /> -->
+    <p-chips id="chp" #chip (keydown)="onChange($event)" [(ngModel)]="models" (onRemove)="removeChip($event)"></p-chips>
+    <p-button *ngIf="!show" icon="pi pi-caret-down" (click)="show = true; pannel.toggle($event, chip)"></p-button>
+    <p-button *ngIf="show" icon="pi pi-times" (click)="show = false; pannel.toggle($event, chip)"></p-button>
+    <ng-template #test></ng-template>
+  </div>
+
+  <p-overlayPanel appendTo="test" [dismissable]="false" #pannel>
+    <p-tree [style]="{ width: '100%' }" [value]="tree">
+      <ng-template let-node pTemplate="default">
+        <p-checkbox [(ngModel)]="node.selectable" binary="true" (onChange)="change($event, node)"></p-checkbox>
+        <span>{{ node.label }}</span>
+      </ng-template>
+    </p-tree>
+  </p-overlayPanel>
+</div>

@@ -1,0 +1,52 @@
+<p-fieldset class="p-col-12" legend="Process Step Information">
+  <div class="p-grid">
+    <div class="p-col-12">
+      <label class="control-label">Deal Name</label>
+      <span> {{ taskDetails?.deal }}</span>
+    </div>
+    <div class="p-col-5">
+      <label class="control-label">Process Name</label>
+      <span> {{ taskDetails?.process }}</span>
+    </div>
+    <div class="p-col-7">
+      <label class="control-label">Process Description</label>
+      <span> {{ taskDetails?.processDescription }}</span>
+    </div>
+    <div class="p-col-5">
+      <label class="control-label">Step Name</label>
+      <span>
+        {{ taskDetails?.stepName }} ( {{ taskDetails?.currentStepRank }} / {{ taskDetails?.totalProcessStep }} )</span
+      >
+    </div>
+    <div class="p-col-7">
+      <label class="control-label">Step Description</label>
+      <span> {{ taskDetails?.stepDescription }}</span>
+    </div>
+  </div>
+  <!--  {{taskDetails | json}}-->
+</p-fieldset>
+<p-fieldset>
+  <div class="p-grid">
+    <div class="p-col-6">
+      <div>
+        <label class="control-label">Old Document</label>
+        <div class="form-group">
+          <div document-upload [documents]="toBeObsolete" [isMultiple]="true" [isReadOnly]="true"></div>
+        </div>
+      </div>
+    </div>
+    <div class="p-col-6">
+      <div>
+        <label class="control-label">Will be replaced by</label>
+        <div class="form-group">
+          <div document-upload [documents]="recentVersionList" [isMultiple]="true" [isReadOnly]="true"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</p-fieldset>
+<p-footer *ngIf="footerShown">
+  <button type="button" pButton (click)="cancel()" label="Cancel" class="gray-btn ui-button-secondary"></button>
+  <button type="button" pButton (click)="reject()" label="Reject" class="red-border-btn"></button>
+  <button type="button" pButton (click)="validate()" label="Validate" class="orange-btn"></button>
+</p-footer>

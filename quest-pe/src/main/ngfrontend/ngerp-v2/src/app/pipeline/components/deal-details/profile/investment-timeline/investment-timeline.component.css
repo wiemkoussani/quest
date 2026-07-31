@@ -1,0 +1,36 @@
+.centred-timeline {
+    display: flex;
+    justify-content: center;
+}
+
+
+.scroll {
+    max-height: 55vh;
+    height: 55vh;
+    width: 100%;
+    overflow-y: auto;
+}
+
+@media all and (max-width: 1024px) {
+    .scroll {
+        max-height: 41vh;
+    }
+}
+
+@media all and (max-width: 1440px) {
+    .scroll {
+        max-height: 42vh;
+    }
+
+    .p-dialog-maximized :host ::ng-deep .scroll {
+        max-height: 47vh;
+    }
+
+    :host ::ng-deep custom-steps.timeline .vertical-item .icon-container {
+        bottom: -1rem !important;
+    }
+}
+
+:host ::ng-deep .p-fieldset .p-fieldset-legend {
+    display: none !important;
+}

@@ -1,0 +1,85 @@
+<p-fieldset legend="Information">
+  <div class="p-grid">
+    <div class="p-col-7">
+      <label class="control-label required"> Form Title </label>
+      <input
+        #title="ngModel"
+        required
+        [class.isInvalid]="(title.invalid && title.touched) || (invalidForm && !title.dirty)"
+        class="CDinput"
+        type="text"
+        pInputText
+        [(ngModel)]="form.label"
+        [disabled]="readOnly"
+      />
+      <small
+        *ngIf="
+          (title.invalid && title.dirty) ||
+          (title.invalid && title.touched) ||
+          (invalidForm && !title.dirty && title.invalid)
+        "
+        class="msg"
+        >Title is required</small
+      >
+    </div>
+    <div class="p-col-12">
+      <label class="control-label">Description</label>
+      <div froala-directive [disableFroala]="readOnly" class="p-grid" [(text)]="form.description"></div>
+    </div>
+  </div>
+</p-fieldset>
+<div class="p-grid">
+  <div class="p-col-6 sm-12">
+    <p-fieldset legend="Assignee">
+      <div class="p-col-12">
+        <label class="control-label required">Assigned To</label>
+        <div class="p-grid container">
+          <div *ngFor="let assignee of form.assignees" class="p-col-4 icon-container">
+            <i class="fas fa-user-edit"></i> {{ assignee.label }}
+          </div>
+          <div class="p-col-12 icon-container-2" (click)="openAddUploaderWindow()" *ngIf="!readOnly">
+            <i class="fas fa-plus-circle"></i> Add Assignee
+          </div>
+          <small *ngIf="form.assignees.length == 0 && saveIsClicked && !readOnly" class="msg"
+            >At least one assignee is required</small
+          >
+        </div>
+      </div>
+    </p-fieldset>
+  </div>
+  <div class="p-col-6 sm-12">
+    <p-fieldset legend="form Validation">
+      <div class="p-col-12">
+        <label class="control-label">{{ 'PROCESS_BUILDER.REPONSIBLE_FOR_VALIDATION' | translate }}</label>
+        <div class="p-grid container">
+          <div *ngFor="let validator of form.validators" class="p-col-4 icon-container">
+            <i class="fas fa-user-check"></i> {{ validator.label }}
+          </div>
+          <div class="p-col-12 icon-container-2" (click)="openAddValidatorWindow()" *ngIf="!readOnly">
+            <i class="fas fa-plus-circle"></i> Add responsible for validation
+          </div>
+        </div>
+      </div>
+      <div *ngIf="form.validators.length > 0 && !readOnly" class="form-group p-col-12">
+        <label class="control-label">{{ 'PROCESS_BUILDER.REQUIRED_VALIDATION' | translate }}</label>
+        <div class="p-grid">
+          <div class="p-col-6">
+            <p-slider
+              styleClass="slider-style"
+              [(ngModel)]="form.requiredValidations"
+              [min]="1"
+              [max]="this.form.validators.length"
+              [step]="1"
+            ></p-slider>
+          </div>
+          <div class="p-col-6">
+            <span class="icon-span">
+              <i class="fas fa-check-double"></i> {{ form.requiredValidations }} of {{ this.form.validators.length }}
+              {{ form.requiredValidations == 1 ? 'validation' : 'validations' }}</span
+            >
+          </div>
+        </div>
+      </div>
+    </p-fieldset>
+  </div>
+</div>

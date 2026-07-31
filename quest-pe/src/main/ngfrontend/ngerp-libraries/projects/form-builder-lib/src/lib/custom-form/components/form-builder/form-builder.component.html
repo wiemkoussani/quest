@@ -1,0 +1,234 @@
+<div class="p-grid form-builder-container">
+  <!--FORM BUILDING BLOCKS SECTION-->
+  <div class="p-col-3">
+    <p-fieldset legend="Form items">
+      <div class="p-grid form-building-blocks-section">
+        <!--MODULES SCOPES DROPDOWN-->
+        <div class="modules-selection-block" id="listItems">
+          <p-dropdown
+            [options]="parentModules"
+            [(ngModel)]="pickedParentModule"
+            (onChange)="updateSubModulesList()"
+            optionLabel="label"
+          >
+          </p-dropdown>
+          <p-dropdown
+            [options]="subModules"
+            [(ngModel)]="pickedSubModule"
+            (onChange)="selectSubModule()"
+            optionLabel="label"
+          >
+          </p-dropdown>
+        </div>
+
+        <!--DRAGGABLE FORM INPUTS-->
+        <div class="form-items-section" id="form-items-section">
+          <div class="p-col-12 no-padding">
+            <label class="control-label">New Fields: </label>
+          </div>
+
+          <div
+            class="example-list scroll"
+            cdkDropList
+            cdkDropListSortingDisabled
+            #fieldTypeList="cdkDropList"
+            [cdkDropListData]="fieldTypes"
+            [cdkDropListConnectedTo]="LIST_FIELDSET_HTML_IDS"
+          >
+            <ng-container *ngFor="let fieldType of fieldTypes">
+              <div
+                class="example-box"
+                [cdkDragDisabled]="fileAndSearchDisabled && (fieldType === 'search' || fieldType === 'file')"
+                cdkDrag
+              >
+                <span class="example-box-span1" [ngClass]="fieldType | iconByFieldTypePipe"></span>
+                <span class="example-box-span2">{{ fieldType | iconByFieldTypePipe : true }}</span>
+                <i
+                  *ngIf="fileAndSearchDisabled && (fieldType === 'search' || fieldType === 'file')"
+                  [pTooltip]="'This field is disabled in this Module'"
+                  class="pi pi-exclamation-triangle"
+                ></i>
+              </div>
+            </ng-container>
+          </div>
+        </div>
+
+        <!--ADD NEW SECTION BUTTON-->
+        <div
+          class="new-section-btn"
+          [pTooltip]="addSectionDisabled ? 'Adding sections is disabled in this Module' : null"
+        >
+          <button
+            pButton
+            type="button"
+            label="New Section"
+            class="p-button-lg"
+            icon="pi pi-plus"
+            iconPos="left"
+            [disabled]="addSectionDisabled"
+            (click)="addFieldset()"
+            id="addSection"
+          ></button>
+        </div>
+      </div>
+    </p-fieldset>
+  </div>
+
+  <!--FORM BUILDER SECTION-->
+  <div class="p-col-9">
+    <p-fieldset [legend]="pickedSubModule.label">
+      <div *ngIf="formLoaded" class="p-col-12 p-grid scroll-2 fieldsets-container">
+        <p-fieldset
+          *ngFor="let fieldset of customForm.fieldSets; let fieldSetIndex = index"
+          class="p-col-6 sm-12 custom-field-set"
+          toggleable="true"
+          legend="{{ fieldset.fieldsetName }}"
+          cdkDropList
+          id="{{ fieldset.htmlId }}"
+          [cdkDropListData]="fieldset.fields"
+          [cdkDropListConnectedTo]="LIST_FIELDSET_HTML_IDS"
+          (cdkDropListDropped)="dropField(fieldset.htmlId, $event)"
+        >
+          <div class="update-field-icon cog" *ngIf="!fieldset.staticFieldset">
+            <button
+              class="update-btn"
+              pButton
+              type="button"
+              icon="pi pi-cog"
+              (click)="updateFieldset(fieldset)"
+            ></button>
+          </div>
+          <div class="update-field-icon" *ngIf="!fieldset.staticFieldset">
+            <button
+              class="visibilty-icon"
+              pButton
+              type="button"
+              icon="pi pi-eye"
+              (click)="openRuleVisbilityWindow(fieldset)"
+            ></button>
+          </div>
+
+          <div *ngFor="let field of fieldset.fields; let fieldIndex = index">
+            <div class="field-details" cdkDrag id="field-details">
+              <div cdkDragHandle>
+                <div class="field-details-icon">
+                  <span class="field-details-icon-span1" [ngClass]="field.fieldType | iconByFieldTypePipe"></span>
+                  <span>
+                    <span class="field-details-icon-span2">
+                      {{ field.fieldType | iconByFieldTypePipe : true }}
+                    </span>
+                    <span class="msg" *ngIf="field.required">*</span>
+                  </span>
+                </div>
+              </div>
+              <!--<div class="divider"></div>-->
+
+              <div class="field-details-section">
+                <input
+                  class="field-name-input"
+                  type="text"
+                  size="30"
+                  #field_name_input="ngModel"
+                  placeholder="Field Name"
+                  pInputText
+                  [(ngModel)]="field.fieldName"
+                  required
+                />
+
+                <div *ngIf="field_name_input.invalid && submitted" class="msg">
+                  <div *ngIf="field_name_input.errors?.['required']">*Field name is required.</div>
+                </div>
+                <div *ngIf="field.fieldName !== '' && field.fieldName.trim() === '' && submitted" class="msg">
+                  *Whitespaces not allowed!
+                </div>
+                <div
+                  *ngIf="
+                    field.fieldType === 'dropdown' || field.fieldType === 'multi_select' || field.fieldType === 'radio'
+                  "
+                >
+                  <div class="msg" *ngIf="(field.options === null || field.options.length === 0) && submitted">
+                    *This field requires options!
+                  </div>
+                </div>
+                <div *ngIf="field.fieldType === 'search'">
+                  <div class="msg" *ngIf="!field.relatedTo && submitted">
+                    *Search fields should be associated with a module!
+                  </div>
+                </div>
+                <div *ngIf="field.fieldType === 'data_table'">
+                  <div class="msg" *ngIf="field.subFields.length < 1 && submitted">
+                    *Data Table should have at least 1 column!
+                  </div>
+                </div>
+              </div>
+              <!--<div class="divider"></div>-->
+
+              <div class="buttons-container">
+                <button
+                  pButton
+                  type="button"
+                  icon="fa fa-pencil"
+                  class="icon-btn blue-border-btn"
+                  (click)="openSettingWindow(field, fieldSetIndex, fieldIndex)"
+                  id="openSettingWindow"
+                ></button>
+                <button
+                  pButton
+                  type="button"
+                  icon="fa fa-trash"
+                  class="icon-btn gray-border-btn"
+                  (click)="deleteField(field)"
+                  id="deleteField"
+                ></button>
+                <button
+                  pButton
+                  type="button"
+                  icon="pi pi-eye"
+                  class="icon-btn gray-border-btn"
+                  (click)="openRuleVisbilityWindow(field)"
+                  id="openRuleVisbilityWindow"
+                ></button>
+              </div>
+            </div>
+          </div>
+
+          <!--<div *ngIf="!fieldset.staticFieldset" style="float: right">
+                        <button pButton type="button" icon="pi pi-cog" (click)="updateFieldset(fieldset)"></button>
+                    </div>-->
+          <div *ngIf="fieldset.staticFieldset" class="p-button-secondary-container">
+            <button pButton type="button" disabled class="p-button-secondary" icon="pi pi-lock"></button>
+          </div>
+        </p-fieldset>
+      </div>
+      <p-toast position="center" key="emptyFieldError"></p-toast>
+      <p-toast key="customFormSaved"></p-toast>
+    </p-fieldset>
+  </div>
+
+  <p-footer class="footer-dialog revision">
+    <!--TODO: add a button that shows a preview of the custom fields -->
+    <!--<button type="button" pButton label='Preview'
+                class="blue-btn pull-left"></button>-->
+    <button
+      type="button"
+      pButton
+      label="Reset Changes"
+      (click)="resetChanges()"
+      class="blue-btn pull-left"
+      iconPos="left"
+      id="Reset"
+    >
+      <script src="assets/icons/lordicon.js"></script>
+      <lord-icon
+        src="assets/icons/rsbokaso.json"
+        trigger="hover"
+        target="button"
+        colors="primary:#ffffff"
+        class="reset-icon"
+      >
+      </lord-icon>
+    </button>
+    <button type="button" pButton label="Cancel" (click)="cancel()" class="gray-btn"></button>
+    <button type="button" pButton label="Save" (click)="saveCustomForm()" class="orange-btn"></button>
+  </p-footer>
+</div>

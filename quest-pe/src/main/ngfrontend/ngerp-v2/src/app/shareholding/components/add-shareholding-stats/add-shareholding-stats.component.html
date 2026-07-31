@@ -1,0 +1,102 @@
+<form id="shareholdingMainSection" name="form" (ngSubmit)="onSubmit()">
+  <div class="form-group p-grid" *featureToggle="'SHAREHOLDER.SHARE_CAPITAL'">
+    <label class="control-label"> Share Capital</label>
+    <input
+      pInputText
+      number-format
+      (number)="shareholdingStats.shareCapital = $event"
+      [stringToNumber]="shareholdingStats.shareCapital != null ? shareholdingStats.shareCapital.toString(10) : ''"
+      type="text"
+      name="shareCapital"
+    />
+    <!-- <input type="number" [(ngModel)]="shareholdingStats.shareCapital" #name="ngModel" name="shareCapital"  size="30" pInputText >   -->
+  </div>
+  <div class="form-group p-grid" *featureToggle="'SHAREHOLDER.TOTAL_NUMBER_SHARES'">
+    <label class="control-label"> Total Number of Shares</label>
+    <!-- <input type="number" [(ngModel)]="shareholdingStats.totalNbOfShares" #name="ngModel" name="totalNb" size="30" pInputText > -->
+    <input
+      pInputText
+      number-format
+      (number)="shareholdingStats.totalNbOfShares = $event"
+      [stringToNumber]="shareholdingStats.totalNbOfShares != null ? shareholdingStats.totalNbOfShares.toString(10) : ''"
+      type="text"
+      name="totalNb"
+    />
+  </div>
+  <div class="form-group p-grid" *featureToggle="'SHAREHOLDER.NOMINAL_VALUE_IN_LCY'">
+    <label class="control-label">Nominal Value in Lcy</label>
+    <input
+      pInputText
+      number-format
+      (number)="shareholdingStats.nominalValue = $event"
+      [stringToNumber]="shareholdingStats.nominalValue != null ? shareholdingStats.nominalValue.toString(10) : ''"
+      type="text"
+      name="nominalValue"
+    />
+    <!-- <input type="number" [(ngModel)]="shareholdingStats.nominalValue"  #name="ngModel" name="nominalValue" size="30" pInputText  > -->
+  </div>
+  <div class="form-group p-grid" *featureToggle="'SHAREHOLDER.REMAINING_NUMBER_SHARE'">
+    <label class="control-label">Remaining number of shares</label>
+    <input
+      pInputText
+      number-format
+      (number)="shareholdingStats.remainingNumberOfshares = $event"
+      [stringToNumber]="
+        shareholdingStats.remainingNumberOfshares != null ? shareholdingStats.remainingNumberOfshares.toString(10) : ''
+      "
+      type="text"
+      name="remainingNumberOfshares"
+      [disabled]="true"
+    />
+    <!-- <input type="number" [(ngModel)]="shareholdingStats.remainingNumberOfshares"  #name="ngModel" name="remainingNumberOfshares" size="30" pInputText  [disabled]="true"> -->
+  </div>
+
+  <div class="form-group p-grid" *featureToggle="'SHAREHOLDER.NUMER_BOARD_SEATS'">
+    <label class="control-label">Number of board seats</label>
+    <input
+      pInputText
+      number-format
+      (number)="shareholdingStats.numberOfBoardSeats = $event"
+      [stringToNumber]="
+        shareholdingStats.numberOfBoardSeats != null ? shareholdingStats.numberOfBoardSeats.toString(10) : ''
+      "
+      type="text"
+      name="numberOfBoardSeats"
+    />
+    <!-- <input type="number" [(ngModel)]="shareholdingStats.remainingNumberOfshares"  #name="ngModel" name="remainingNumberOfshares" size="30" pInputText  [disabled]="true"> -->
+  </div>
+
+  <div class="form-group p-grid" *featureToggle="'SHAREHOLDER.EQUITY_CAPITAL_BOARD_DIRECTORS'">
+    <label class="control-label">Ekuity Capital at the board of directors</label>
+    <input
+      pInputText
+      number-format
+      (number)="shareholdingStats.ekuityCapitalAtTheBoardOfDirectors = $event"
+      [stringToNumber]="
+        shareholdingStats.ekuityCapitalAtTheBoardOfDirectors != null
+          ? shareholdingStats.ekuityCapitalAtTheBoardOfDirectors.toString(10)
+          : ''
+      "
+      type="text"
+      name="ekuityCapitalAtTheBoardOfDirectors"
+    />
+    <!-- <input type="number" [(ngModel)]="shareholdingStats.remainingNumberOfshares"  #name="ngModel" name="remainingNumberOfshares" size="30" pInputText  [disabled]="true"> -->
+  </div>
+  <div class="form-group p-grid" *featureToggle="'SHAREHOLDER.EQUITY_CAPITAL_IN_COMPANY'">
+    <label class="control-label">% shareholding (ekuity capital in company)</label>
+    <input
+      pInputText
+      number-format
+      (number)="shareholdingStats.shareholding = $event"
+      [stringToNumber]="shareholdingStats.shareholding != null ? shareholdingStats.shareholding.toString(10) : ''"
+      type="text"
+      name="shareholding"
+    />
+    <!-- <input type="number" [(ngModel)]="shareholdingStats.remainingNumberOfshares"  #name="ngModel" name="remainingNumberOfshares" size="30" pInputText  [disabled]="true"> -->
+  </div>
+
+  <p-footer>
+    <button type="button" pButton (click)="cancel()" label="Cancel" class="gray-btn"></button>
+    <button id="saveShareholding" pButton pButton type="submit" label="Save" class="orange-btn"></button>
+  </p-footer>
+</form>

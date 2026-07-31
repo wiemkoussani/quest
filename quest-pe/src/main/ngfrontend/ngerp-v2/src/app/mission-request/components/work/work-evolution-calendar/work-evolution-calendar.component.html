@@ -1,0 +1,65 @@
+<div class="header-component p-grid">
+  <div align="right" class="p-col-12" *ngIf="allowEdit">
+    <button class="btn-add" label="{{ 'WORK.TO_DO' | translate }}" pButton type="button" (click)="add()"></button>
+    <!--<button  class="btn-add" label= '{{"WORK.TO_LIST" | translate}}'  pButton type="button" (click)="toList()" ></button>-->
+  </div>
+</div>
+
+<p-tabView (onChange)="onTabChange($event)">
+  <p-tabPanel header="Tasks Calendar">
+    <div class="scroll">
+      <div #MissionCalendar></div>
+    </div>
+  </p-tabPanel>
+  <p-tabPanel header="Tasks List">
+    <div class="scroll">
+      <div class="p-col-12 no-padding">
+        <div class="section-not-found" *ngIf="workList.length == 0">{{ 'WORK.NO_WORK' | translate }}</div>
+        <p-table
+          [value]="workList"
+          *ngIf="workList.length !== 0"
+          class="scrollable-table"
+          [paginator]="true"
+          [rows]="7"
+          [totalRecords]="workList.length"
+          (onPage)="onPageChange($event)"
+        >
+          <ng-template pTemplate="header">
+            <tr>
+              <th>{{ 'WORK.LABEL' | translate }}</th>
+              <th>{{ 'WORK.DESCRIPTION' | translate }}</th>
+              <th>{{ 'WORK.START_TIME' | translate }}</th>
+              <th>{{ 'WORK.END_TIME' | translate }}</th>
+              <th></th>
+            </tr>
+          </ng-template>
+          <ng-template pTemplate="body" let-work>
+            <tr>
+              <td>{{ work.label }}</td>
+              <td>{{ work.description }}</td>
+              <td>{{ work.startDate | date : 'dd/MM/yyyy' }}</td>
+              <td>{{ work.endDate | date : 'dd/MM/yyyy' }}</td>
+              <td align="right" *ngIf="!data.validation">
+                <button
+                  pButton
+                  type="button"
+                  [icon]="allowEdit ? 'pi pi-pencil' : 'pi pi-info'"
+                  (click)="edit(work)"
+                  class="icon-btn blue-border-btn"
+                ></button>
+                <button
+                  pButton
+                  *ngIf="allowEdit"
+                  type="button"
+                  icon="pi pi-trash"
+                  (click)="remove(work)"
+                  class="icon-btn gray-border-btn"
+                ></button>
+              </td>
+            </tr>
+          </ng-template>
+        </p-table>
+      </div>
+    </div>
+  </p-tabPanel>
+</p-tabView>

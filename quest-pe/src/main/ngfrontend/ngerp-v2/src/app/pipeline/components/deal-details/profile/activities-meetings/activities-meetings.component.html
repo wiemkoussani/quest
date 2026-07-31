@@ -1,0 +1,64 @@
+<p-accordion id="activitiesSection" styleClass="accordion-header-btn" [multiple]="false">
+  <p-accordionTab id="companyGovernanceMeetingsAccordion" *ngFor="let category of meetingCategories; let i = index">
+    <p-header>
+      <div class="p-grid">
+        <div class="p-col-8 accordion-header-title">
+          {{ category.label }}
+        </div>
+        <div class="p-col-4 no-padding" align="right">
+          <button
+            id="addGovernanceMeetingButton"
+            *ngIf="hasUpdateAccessOperation() && !data?.readOnly && !data.isReadOnlyAccessRights"
+            pButton
+            class="orange-border-btn icon-btn"
+            icon="pi pi-plus"
+            (click)="add('Gov_Meeting', i); $event.stopPropagation()"
+          ></button>
+        </div>
+      </div>
+    </p-header>
+    <div #GovernanceMeetings></div>
+  </p-accordionTab>
+  <p-accordionTab id="companyActionsNextStepsAccordion">
+    <p-header>
+      <div class="p-grid">
+        <div class="p-col-8 accordion-header-title">
+          {{ 'COMPANY.ACTIONS_NEXT_STEPS' | translate }}
+        </div>
+        <div *ngIf="hasUpdateAccessOperation()" class="p-col-4 no-padding" align="right">
+          <button
+            pButton
+            class="orange-border-btn icon-btn"
+            icon="pi pi-plus"
+            *ngIf="!data?.readOnly && !data.isReadOnlyAccessRights"
+            (click)="add('Action'); $event.stopPropagation()"
+          ></button>
+        </div>
+      </div>
+    </p-header>
+    <div #Actions></div>
+  </p-accordionTab>
+  <p-accordionTab id="companyActivitiesAccordion">
+    <p-header>
+      <div class="p-grid">
+        <div class="p-col-8 accordion-header-title">
+          {{ 'COMPONENT_NAME.ACTIVITIES' | translate }}
+        </div>
+        <div
+          class="p-col-4 no-padding"
+          align="right"
+          *ngIf="!data?.readOnly && !data?.isReadOnlyAccessRights && hasPermission('addActivity')"
+        >
+          <button
+            *ngIf="hasUpdateAccessOperation()"
+            pButton
+            class="orange-border-btn icon-btn"
+            icon="pi pi-plus"
+            (click)="add('Activity'); $event.stopPr0opagation()"
+          ></button>
+        </div>
+      </div>
+    </p-header>
+    <div #Activities></div>
+  </p-accordionTab>
+</p-accordion>

@@ -1,0 +1,70 @@
+<div class="header-component p-grid">
+  <div class="p-grid p-col-12" align="left"></div>
+  <div class="p-grid p-col-12">
+    <div class="p-col-4">
+      <label class="component-title">{{ 'OTHER_ADDRESSES.LIST' | translate }}</label>
+    </div>
+    <div align="right" class="p-col-8" *ngIf="!data?.readOnly">
+      <button (click)="add()" class="btn-add" pButton type="button">{{ 'OTHER_ADDRESSES.ADD' | translate }}</button>
+    </div>
+  </div>
+</div>
+
+<div class="p-col-12 no-padding">
+  <s-table
+    (onTableColumnVisibilityChange)="updateVisibility($event)"
+    (onEdit)="edit($event.entity)"
+    [sTableConfig]="sTableConfig"
+    [tableColumns]="tableColumns"
+    [elements]="addresses"
+  >
+    <ng-template appTableButtons let-address>
+      <td
+        [ngClass]="featureToggleService.isVisible('DEAl.VIEW_HISTORY') ? 'tab-col-3btn' : 'tab-col-2btn'"
+        align="right"
+      >
+        <button
+          pButton
+          type="button"
+          icon="pi pi-pencil"
+          class="icon-btn blue-border-btn"
+          *ngIf="!data?.readOnly"
+          (click)="edit(address)"
+        ></button>
+        <button
+          pButton
+          type="button"
+          icon="pi pi-trash"
+          class="icon-btn gray-border-btn"
+          *ngIf="!data?.readOnly"
+          #globalDeleteDirective="globalDeleteDirective"
+          global-delete
+          (click)="remove(address)"
+          entityId="{{ address.id }}"
+          operation="removeContact"
+          entityName="{{ address.address }}"
+          type="address"
+        ></button>
+        <button
+          pButton
+          icon="fa fa-file"
+          class="gray-border-btn icon-btn"
+          *ngIf="featureToggleService.isVisible('DEAl.VIEW_HISTORY')"
+          (click)="viewHistory(address)"
+        ></button>
+      </td>
+    </ng-template>
+  </s-table>
+</div>
+<p-footer class="footer-dialog" *ngIf="!data?.readOnly">
+  <button
+    type="button"
+    pButton
+    (click)="cancel()"
+    label="{{ 'BUTTON.CANCEL' | translate }}"
+    class="gray-btn ui-button-secondary"
+  ></button>
+  <button type="button" pButton (click)="save()" label="{{ 'BUTTON.SAVE' | translate }}" class="orange-btn"></button>
+</p-footer>
+
+<p-toast></p-toast>

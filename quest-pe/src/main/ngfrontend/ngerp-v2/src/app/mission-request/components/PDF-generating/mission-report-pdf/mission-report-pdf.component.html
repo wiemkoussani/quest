@@ -1,0 +1,63 @@
+<p-footer class="p-col-12 footer-dialog">
+  <button type="button" pButton (click)="cancel()" label="Cancel" class="gray-btn"></button>
+  <button type="button" pButton (click)="printMissionDocument()" label="Export" class="orange-btn"></button>
+</p-footer>
+<div #content class="container">
+  <div class="p-grid container">
+    <div class="p-col-10">
+      <div class="header">
+        <h1 class="title">Mission <span>Details Report</span></h1>
+      </div>
+    </div>
+    <div class="p-col-2">
+      <img
+        src="https://quest-snapshot.aderivatives.com/quest-pe/v2/auth/assets/img/logo.auth.png"
+        alt="Quest Logo"
+        width="50px"
+      /><br />
+      <h2 class="-mr-3">Quest</h2>
+    </div>
+  </div>
+  <hr class="hr-colored" />
+
+  <div class="p-grid infos">
+    <div class="p-col-7">
+      <p><span class="info-title">Mission name: </span>{{ data.label }}</p>
+      <p><span class="info-title">Departure: </span> {{ data.departure.name }}</p>
+      <p><span class="info-title">Destination: </span>{{ data.destination.name }}</p>
+    </div>
+    <div class="p-col-5">
+      <p><span class="info-title">Start date: </span>{{ data.startDate | date : 'dd/MM/yyyy' }}</p>
+      <p><span class="info-title">End date: </span>{{ data.endDate | date : 'dd/MM/yyyy' }}</p>
+    </div>
+  </div>
+  <div>
+    <h3>Description</h3>
+    <div [innerHTML]="data.description"></div>
+    <h3>Objective</h3>
+    <div [innerHTML]="data.objective"></div>
+    <h3>Visited places:</h3>
+    <ul *ngFor="let place of data.placesToVisit">
+      <li class="ml-8">{{ place.name }}</li>
+    </ul>
+    <h3>Feedback</h3>
+    <div [innerHTML]="data.feedback"></div>
+    <div class="p-grid centered">
+      <div class="p-col-5 frame budget">
+        <td>
+          Budget<br /><br />
+          <p class="amount">{{ calculateSumBudgetInEuro() }} &euro;</p>
+        </td>
+      </div>
+      <div class="p-col-2"></div>
+      <div class="p-col-5 frame expense">
+        <td>
+          Expenses<br /><br />
+          <p class="amount">{{ calculateSumExpensesInEuro() }} &euro;</p>
+        </td>
+      </div>
+    </div>
+    <br />
+    <hr class="hr-colored" />
+  </div>
+</div>

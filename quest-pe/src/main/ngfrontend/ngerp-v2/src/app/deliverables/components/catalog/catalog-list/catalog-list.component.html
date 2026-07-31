@@ -1,0 +1,214 @@
+<p-toast></p-toast>
+
+<div class="header-component p-grid">
+  <div class="p-col-6">
+    <label class="component-title">{{ 'DELIVRABLES.METRIC_LIST' | translate }}</label>
+  </div>
+
+  <div class="p-col-6" align="right">
+    <button
+      pButton
+      class="orange-btn"
+      type="button"
+      (click)="addSection()"
+      label="{{ 'DELIVRABLES.ADD_SECTION' | translate }}"
+      *ngIf="data.isEditable"
+      id="metricsatalogAddSectionButton"
+    ></button>
+  </div>
+</div>
+<div class="search-space-container">
+  <input
+    type="text"
+    pInputText
+    size="50"
+    [(ngModel)]="filterWord"
+    placeholder="Search"
+    (keyup)="filterDataPage()"
+    class="search-space"
+    id="search"
+  />
+</div>
+<br />
+<div *ngIf="isLoading" class="spinner-container"><i class="pi pi-spin pi-spinner"></i></div>
+<!-- carousel style-->
+<p-carousel *ngIf="!isLoading" [value]="catalog" [numVisible]="3" [numScroll]="4" id="metricsCatalogCarousel">
+  <ng-template let-section pTemplate="item">
+    <div class="catalog-tree p-align-baseline" *ngIf="!data.isEditable">
+      <p-tree
+        *ngIf="!data.isEditable"
+        [value]="section"
+        selectionMode="checkbox"
+        [(selection)]="selectedMetricsNode"
+        (onNodeSelect)="onSelect($event)"
+        [metaKeySelection]="false"
+      ></p-tree>
+    </div>
+    <div id="metricsCatalogSectionCard" class="catalog-tree-table p-align-baseline" *ngIf="data.isEditable">
+      <p-treeTable [value]="section" [scrollable]="true" scrollHeight="21.875rem" *ngIf="data.isEditable">
+        <ng-template pTemplate="header">
+          <tr>
+            <th id="metricsCatalogSectionHeader" colspan="2" class="th">{{ section[0].label }}</th>
+            <th id="metricsCatalogSectionActions" class="tab-col-3btn sectionThButton">
+              <span
+                ><button
+                  pButton
+                  type="button"
+                  icon="fa fa-pencil"
+                  class="icon-btn blue-border-btn"
+                  (click)="editSection(section[0])"
+                  id="editSection"
+                ></button
+              ></span>
+              <span
+                ><button
+                  pButton
+                  type="button"
+                  icon="fa fa-trash"
+                  (click)="deleteSection(section[0])"
+                  class="icon-btn gray-border-btn"
+                  id="deleteSection"
+                ></button
+              ></span>
+            </th>
+          </tr>
+        </ng-template>
+        <ng-template pTemplate="body" let-rowNode let-rowData="rowData">
+          <tr
+            (click)="log(rowNode)"
+            [ngClass]="{
+              'level-0': rowNode.level == 0,
+              'level-1': rowNode.level == 1,
+              'odd-row': rowNode.node.data?.index % 2 == 0 && rowNode.level > 1
+            }"
+            [ngClass]="{ 'row-level-less-than-2': rowNode.level < 2, 'row-level-more-than-2': rowNode.level > 2 }"
+          >
+            <td>
+              <p-treeTableToggler [rowNode]="rowNode"></p-treeTableToggler>
+              <span
+                *ngIf="!rowData.showEdit"
+                (mouseenter)="setDefinition(rowData.entity); toggle($event)"
+                (mouseleave)="op.hide()"
+              >
+                {{ rowData.entity.name }}
+              </span>
+              <span *ngIf="rowData.showEdit">
+                <input
+                  #EditValue
+                  input-validation
+                  (invalidInput)="EditValue.invalid = $event"
+                  id="input"
+                  class="edit-input"
+                  type="text"
+                  size="20"
+                  pInputText
+                  [(ngModel)]="rowData.editedLabel"
+                />
+              </span>
+            </td>
+            <div id="metricsCatalogRowActions">
+              <td class="tab-col-btn" align="center">
+                <div *ngIf="!rowData.showEdit">
+                  <button
+                    pButton
+                    type="button"
+                    *ngIf="rowNode.level < 2"
+                    icon="pi pi-plus"
+                    class="icon-btn orange-btn no-margin"
+                    (click)="addNode(rowNode)"
+                    id="addSubsection"
+                  ></button>
+                </div>
+              </td>
+              <td
+                [ngClass]="featureToggleService.isVisible('DELIVRABLES.VIEW_HISTORY') ? 'tab-col-3btn' : 'tab-col-2btn'"
+                align="center"
+              >
+                <div *ngIf="!rowData.showEdit">
+                  <button
+                    pButton
+                    type="button"
+                    icon="fa fa-pencil"
+                    class="icon-btn blue-border-btn"
+                    (click)="editNode(rowNode)"
+                    id="editSubsection"
+                  ></button>
+                  <button
+                    pButton
+                    type="button"
+                    icon="fa fa-trash"
+                    (click)="deleteNode(rowNode)"
+                    class="icon-btn gray-border-btn"
+                    id="deleteSubsection"
+                  ></button>
+                  <button
+                    *ngIf="featureToggleService.isVisible('DELIVRABLES.VIEW_HISTORY') && rowNode.level >= 2"
+                    pButton
+                    type="button"
+                    icon="pi pi-file"
+                    class="ui-button-secondary"
+                    (click)="viewHistory(rowNode)"
+                    class="gray-border-btn icon-btn"
+                  ></button>
+                </div>
+                <div *ngIf="rowData.showEdit">
+                  <button
+                    pButton
+                    icon="pi pi-times"
+                    class="icon-btn gray-border-btn"
+                    (click)="rowData.showEdit = false"
+                  ></button>
+                  <button
+                    pButton
+                    class="icon-btn blue-border-btn"
+                    icon="fa fa-check"
+                    (click)="saveNode(rowNode)"
+                  ></button>
+                </div>
+              </td>
+            </div>
+          </tr>
+        </ng-template>
+      </p-treeTable>
+    </div>
+  </ng-template>
+</p-carousel>
+<p-footer *ngIf="!isLoading" id="metricsCatalogFooterActions">
+  <button
+    type="button"
+    pButton
+    (click)="cancel()"
+    label="{{ 'BUTTON.CANCEL' | translate }}"
+    class="gray-btn"
+    *ngIf="data.isEditable"
+  ></button>
+  <button
+    type="button"
+    pButton
+    (click)="save()"
+    label="{{ 'BUTTON.SAVE' | translate }}"
+    class="orange-btn"
+    *ngIf="data.isEditable"
+  ></button>
+  <button
+    type="button"
+    pButton
+    (click)="validateSelection()"
+    label="Validate"
+    class="orange-btn"
+    *ngIf="!data.isEditable"
+  ></button>
+</p-footer>
+
+<p-overlayPanel #op id="metricsCatalogDefinitionPanel" class="panel-deal no-padding" styleClass="panel-deal">
+  <div>
+    <div class="titlePanel">
+      <label>Definition </label>
+    </div>
+    <div *ngIf="definitions && definitions[0] && definitions[0]?.definition !== ''">
+      <div class="definition">
+        {{ definitions[0].definition }}
+      </div>
+    </div>
+  </div>
+</p-overlayPanel>

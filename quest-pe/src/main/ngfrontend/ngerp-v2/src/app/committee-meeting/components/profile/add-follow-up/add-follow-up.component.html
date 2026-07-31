@@ -1,0 +1,438 @@
+<form id="followUpForm" class="container" #CommitteeForm="ngForm">
+  <div class="p-grid">
+    <div
+      id="followUpTopic"
+      class="form-group p-col-6"
+      *ngIf="featureToggleService.isApplicable('COMMITEE_AGENDA_MODE.TOPICS')"
+    >
+      <label class="required control-label">{{ 'COMMITTEE.TOPIC' | translate }}</label>
+      <div class="p-inputgroup">
+        <p-autoComplete
+          #searchDirective="searchDirective"
+          search-directive
+          #topic="ngModel"
+          name="topic"
+          [(ngModel)]="followUp.committeeTopic"
+          [suggestions]="searchDirective.searchResults"
+          field="topic"
+          [forceSelection]="true"
+          [required]="true"
+          (completeMethod)="searchDirective.syncSearch($event, topics, 'topic')"
+          [minLength]="1"
+          [dropdown]="true"
+          (onClear)="followUp.committeeTopic = null"
+          [ngClass]="{ 'isInvalid-autocomplete': (submitted || topic.dirty) && topic.invalid }"
+          [disabled]="isEditMode"
+        >
+        </p-autoComplete>
+        <button
+          [disabled]="isEditMode"
+          *ngIf="!data?.isReadOnlyAccessRights && !data?.readOnly"
+          type="button"
+          pTooltip="Add Topic"
+          tooltipPosition="top"
+          class="icon-btn blue-border-btn"
+          pButton
+          icon="fa fa-tasks"
+          (click)="addNewTopic()"
+        ></button>
+      </div>
+      <div *ngIf="topic.invalid && (submitted || topic.dirty)" class="msg">
+        {{ 'REQUIRED.REQUIRED_TOPIC' | translate }}
+      </div>
+    </div>
+    <div
+      id="followUpDeal"
+      class="form-group p-col-6"
+      *ngIf="featureToggleService.isApplicable('COMMITEE_AGENDA_MODE.DEAL_FOLLOWUPS')"
+    >
+      <label class="required control-label">{{ 'COMMITTEE.DEAL' | translate }}</label>
+      <div class="ui-inputgroup">
+        <p-autoComplete
+          #searchDirective="searchDirective"
+          search-directive
+          #DealTopic="ngModel"
+          name="deal"
+          [(ngModel)]="followUp.committeeTopic.deal"
+          [suggestions]="searchDirective.searchResults"
+          field="dealName"
+          [forceSelection]="true"
+          [multiple]="false"
+          (completeMethod)="searchDirective.syncSearch($event, deals, 'dealName')"
+          [minLength]="1"
+          (ngModelChange)="checkCommitteeTopicDealExistence($event)"
+          [required]="true"
+          [dropdown]="true"
+          (onClear)="followUp.committeeTopic.deal = null"
+          [disabled]="data?.readOnly || data?.isReadOnlyAccessRights"
+          [ngClass]="{ 'isInvalid-autocomplete': (submitted || DealTopic.dirty) && DealTopic.invalid }"
+        >
+        </p-autoComplete>
+
+        <div *ngIf="duplicateDeal" class="msg">Deal already exists</div>
+      </div>
+      <div *ngIf="DealTopic.invalid && (submitted || DealTopic.dirty)" class="msg">
+        {{ 'REQUIRED.REQUIRED_DEAL' | translate }}
+      </div>
+    </div>
+    <div
+      id="followUpDecision"
+      class="form-group p-col-6"
+      [hidden]="!featureToggleService.isVisible('COMMITTEE.COMMITTEE_DECISION')"
+    >
+      <label class="control-label">{{ 'COMMITTEE.COMMITTEE_DECISION' | translate }}</label>
+      <p-autoComplete
+        search-directive
+        #decision="ngModel"
+        [required]="true"
+        name="decision"
+        #searchDirective="searchDirective"
+        [(ngModel)]="followUp.committeeDecision"
+        [suggestions]="searchDirective.searchResults"
+        field="value"
+        [forceSelection]="true"
+        (completeMethod)="searchDirective.syncSearch($event, parameters.committeeDecisions, 'value')"
+        [minLength]="1"
+        (onSelect)="changeDecision($event)"
+        [disabled]="data?.readOnly || data?.isReadOnlyAccessRights"
+        [dropdown]="true"
+        (onClear)="followUp.committeeDecision = null"
+      ></p-autoComplete>
+    </div>
+    <div
+      class="form-group p-col-6"
+      [hidden]="
+        !(
+          featureToggleService.isVisible('COMMITTEE.COMMITTEE_DECISION') &&
+          followUp.committeeDecision != null &&
+          followUp.committeeDecision.rejected
+        )
+      "
+    >
+      <label class="control-label">{{ 'COMMITTEE.MAIN_REASON' | translate }}</label>
+      <p-autoComplete
+        search-directive
+        #mainReason="ngModel"
+        [required]="true"
+        name="mainReason"
+        #searchDirective="searchDirective"
+        [(ngModel)]="followUp.mainReasons"
+        [suggestions]="searchDirective.searchResults"
+        field="value"
+        [forceSelection]="true"
+        (completeMethod)="searchDirective.syncSearch($event, parameters.mainReasons, 'value')"
+        [minLength]="1"
+        [dropdown]="true"
+        (onClear)="followUp.mainReasons = null"
+        [multiple]="true"
+      ></p-autoComplete>
+    </div>
+
+    <div
+      class="form-group p-col-6"
+      [hidden]="
+        !(
+          featureToggleService.isVisible('COMMITTEE.COMMITTEE_DECISION') &&
+          followUp.committeeDecision != null &&
+          followUp.committeeDecision.rejected
+        )
+      "
+    >
+      <label class="control-label">{{ 'COMMITTEE.DETAILED_REASON' | translate }}</label>
+      <div
+        #DetailedReason
+        class="p-grid"
+        froala-directive
+        (invalidPlainText)="DetailedReason.invalid = $event"
+        [(text)]="followUp.detailedReason"
+        name="discussion"
+      ></div>
+    </div>
+
+    <div class="form-group p-col-6" [hidden]="featureToggleService.isVisible('COMMITTEE.RELATED_TO')">
+      <label class="control-label">{{ 'COMMITTEE.RELATED_TO' | translate }}</label>
+      <!-- <p-autoComplete
+                                                                    #searchDirective="searchDirective"
+                                                                    search-directive
+                                                                    #RelatedTo="ngModel"
+                                                                    name="relatedTo"
+                                                                    [disabled]="data?.readOnly || data?.isReadOnlyAccessRights"
+                                                                    [(ngModel)]="followUp.committeeTopic.relatedTo"
+                                                                    [suggestions]="searchDirective.searchResults"
+                                                                    field="name"
+                                                                    [forceSelection]="true"
+                                                                    (completeMethod)="searchDirective.asyncSearch($event, searchService.searchCompanies)"
+                                                                    [minLength]="1"
+                                                                    (onClear)="followUp.committeeTopic.relatedTo = null"
+                                                                  ></p-autoComplete> -->
+      <custom-search-auto-complete
+        [searchMethod]="searchService.searchCompanies"
+        [coverter]="searchService.groupCompanies"
+        [(model)]="followUp.committeeTopic.relatedTo"
+        [isMultipleSelection]="false"
+        [isDisabled]="data?.readOnly || data?.isReadOnlyAccessRights"
+        (clearEvent)="followUp.committeeTopic.relatedTo = null"
+      >
+      </custom-search-auto-complete>
+    </div>
+    <div id="followUpDiscussion" class="form-group p-col-6">
+      <label class="control-label">{{ 'COMMITTEE.DISCUSSION' | translate }}</label>
+      <div
+        #Discussion
+        class="p-grid"
+        froala-directive
+        [disableFroala]="data?.isReadOnlyAccessRights || data?.readOnly"
+        (invalidPlainText)="Discussion.invalid = $event"
+        p
+        [(text)]="followUp.discussion"
+        name="discussion"
+      ></div>
+    </div>
+  </div>
+
+  <p-fieldset id="followUpActionsSection">
+    <p-header
+      >{{ 'COMMITTEE.DECISION' | translate }}
+      <button
+        *ngIf="!data?.isReadOnlyAccessRights && !data?.readOnly"
+        pButton
+        type="button"
+        class="orange-border-btn icon-btn"
+        (click)="addAction()"
+        icon="pi pi-plus"
+      ></button>
+    </p-header>
+    <div class="form-group p-col-12">
+      <div class="section-not-found" *ngIf="followUp.committeeTopic?.actionsFollowUp?.length == 0">
+        {{ 'COMMITTEE.NO_RECORDS_ADDED' | translate }}
+      </div>
+      <div [hidden]="followUp.committeeTopic?.actionsFollowUp?.length == 0" class="p-col-12">
+        <p-table
+          #ct
+          [value]="followUp.committeeTopic?.actionsFollowUp"
+          [columns]="actionColumns"
+          class="scrollable-table"
+        >
+          <ng-template pTemplate="header">
+            <tr>
+              <th *ngFor="let col of actionColumns" [pSortableColumn]="col.field">
+                {{ col.header }}
+                <p-sortIcon
+                  [field]="col.field"
+                  ariaLabel="Activate to sort"
+                  ariaLabelDesc="Activate to sort in descending order"
+                  ariaLabelAsc="Activate to sort in ascending order"
+                >
+                </p-sortIcon>
+              </th>
+              <th class="tab-col-2btn"></th>
+            </tr>
+          </ng-template>
+          <ng-template pTemplate="body" let-action let-index="rowIndex">
+            <tr>
+              <td>
+                <div *ngIf="action.action != undefined" [froalaView]="action.action" class="truncate-text"></div>
+              </td>
+              <td>
+                <div class="participant-col" multiple-values-grid-column [valuesGridColumns]="action.owners"></div>
+              </td>
+              <td *ngIf="featureToggleService.isVisible('TABLE.INITIAL_DEADLINE')">
+                {{ action.initialDate | date : 'dd/MM/yyyy' }}
+              </td>
+              <td *ngIf="featureToggleService.isVisible('TABLE.UPDATED_DEADLINE')">
+                {{ action.updatedDate | date : 'dd/MM/yyyy' }}
+              </td>
+              <td *ngIf="featureToggleService.isVisible('COMMITTEE.REMINDER_BEFORE_N_DAY')">
+                <button
+                  pButton
+                  [disabled]="action.owners?.length == 0"
+                  icon="fa fa-envelope"
+                  class="icon-btn blue-border-btn"
+                  (click)="sendAlertToOwner(action)"
+                  pTooltip="Send alert to owner"
+                  tooltipPosition="top"
+                ></button>
+              </td>
+              <td>
+                <div *ngIf="action.comment != undefined" [froalaView]="action.comment" class="truncate-text"></div>
+              </td>
+              <td *ngIf="featureToggleService.isVisible('TABLE.STATUS')">{{ action.status }}</td>
+              <td [ngClass]="featureToggleService.isVisible('AUDIT.VIEW_HISTORY') ? 'tab-col-2btn' : 'tab-col-btn'">
+                <button
+                  pButton
+                  *ngIf="!data?.readOnly && !data?.isReadOnlyAccessRights"
+                  type="button"
+                  icon="pi pi-pencil"
+                  (click)="addAction(action, index)"
+                  class="icon-btn blue-border-btn"
+                ></button>
+                <button
+                  pButton
+                  type="button"
+                  icon="pi pi-trash"
+                  [disabled]="data?.isReadOnlyAccessRights || data?.readOnly"
+                  (click)="removeAction(index)"
+                  class="icon-btn blue-border-btn"
+                ></button>
+                <button
+                  *ngIf="featureToggleService.isVisible('COMMITTEE.VIEW_HISTORY')"
+                  pButton
+                  type="button"
+                  icon="pi pi-file"
+                  class="ui-button-secondary"
+                  (click)="viewHistory(action)"
+                  class="gray-border-btn icon-btn"
+                ></button>
+              </td>
+            </tr>
+          </ng-template>
+        </p-table>
+      </div>
+    </div>
+  </p-fieldset>
+  <p-fieldset
+    id="followUpConditionsSection"
+    *ngIf="featureToggleService.isApplicable('COMMITEE_AGENDA_MODE.DEAL_FOLLOWUPS')"
+  >
+    <p-header
+      >{{ 'COMMITTEE.CONDITION_PRECEDENT' | translate }}
+      <button
+        *ngIf="!data?.isReadOnlyAccessRights && !data?.readOnly"
+        pButton
+        type="button"
+        class="orange-border-btn icon-btn"
+        (click)="addCP()"
+        icon="pi pi-plus"
+      ></button>
+    </p-header>
+    <div class="form-group p-col-12">
+      <div class="section-not-found" *ngIf="followUp.committeeTopic?.conditionsFollowUp?.length == 0">
+        {{ 'COMMITTEE.NO_RECORDS_ADDED' | translate }}
+      </div>
+      <div [hidden]="followUp.committeeTopic?.conditionsFollowUp?.length == 0" class="p-col-12">
+        <p-table
+          #ctt
+          [value]="followUp.committeeTopic?.conditionsFollowUp"
+          [columns]="actionColumns"
+          class="scrollable-table"
+        >
+          <ng-template pTemplate="header">
+            <tr>
+              <th *ngFor="let col of conditionColumns" [pSortableColumn]="col.field">
+                {{ col.header }}
+                <p-sortIcon
+                  [field]="col.field"
+                  ariaLabel="Activate to sort"
+                  ariaLabelDesc="Activate to sort in descending order"
+                  ariaLabelAsc="Activate to sort in ascending order"
+                >
+                </p-sortIcon>
+              </th>
+              <th class="tab-col-2btn"></th>
+            </tr>
+          </ng-template>
+          <ng-template pTemplate="body" let-condition let-rIndex="rowIndex">
+            <tr>
+              <td>
+                <div
+                  *ngIf="condition.condition != undefined"
+                  [froalaView]="condition.condition"
+                  class="truncate-text"
+                ></div>
+              </td>
+              <td>
+                <div class="participant-col" multiple-values-grid-column [valuesGridColumns]="condition.owners"></div>
+              </td>
+              <td>
+                <div
+                  *ngIf="condition.comment != undefined"
+                  [froalaView]="condition.comment"
+                  class="truncate-text"
+                ></div>
+              </td>
+              <td>{{ condition.status?.value }}</td>
+              <td [ngClass]="featureToggleService.isVisible('COMITTEE.VIEW_HISTORY') ? 'tab-col-2btn' : 'tab-col-btn'">
+                <button
+                  pButton
+                  *ngIf="!data?.readOnly && !data?.isReadOnlyAccessRights"
+                  type="button"
+                  icon="pi pi-pencil"
+                  (click)="addCP(condition, rIndex)"
+                  class="icon-btn blue-border-btn"
+                ></button>
+                <button
+                  pButton
+                  type="button"
+                  icon="pi pi-trash"
+                  [disabled]="data?.isReadOnlyAccessRights || data?.readOnly"
+                  (click)="removeCP(rIndex)"
+                  class="icon-btn blue-border-btn"
+                ></button>
+                <button
+                  *ngIf="featureToggleService.isVisible('COMITTEE.VIEW_HISTORY')"
+                  pButton
+                  type="button"
+                  icon="pi pi-file"
+                  class="ui-button-secondary"
+                  (click)="viewHistory(condition)"
+                  class="gray-border-btn icon-btn"
+                ></button>
+              </td>
+            </tr>
+          </ng-template>
+        </p-table>
+      </div>
+    </div>
+  </p-fieldset>
+
+  <div id="followUpDocuments" class="form-group p-grid">
+    <label
+      class="{{
+        featureToggleService.isApplicable('COMMITEE_AGENDA_MODE.DEAL_FOLLOWUPS') ? 'required' : ''
+      }} control-label"
+      >Documents</label
+    >
+    <div
+      class="p-col-12"
+      [ngClass]="{
+        'isInvalid-autocomplete':
+          featureToggleService.isApplicable('COMMITEE_AGENDA_MODE.DEAL_FOLLOWUPS') && isDocumentsEmpty() && submitted
+      }"
+    >
+      <div
+        #docUpload="DocumentUpload"
+        document-upload
+        [isReadOnly]="data?.readOnly || data?.isReadOnlyAccessRights"
+        [documents]="followUp.attachement"
+        (onUploadFinished)="uploadFinishedEvent($event, docUpload)"
+        (onDocumentsChange)="uploadFinishedEvent($event, docUpload)"
+      ></div>
+    </div>
+    <div
+      *ngIf="
+        featureToggleService.isApplicable('COMMITEE_AGENDA_MODE.DEAL_FOLLOWUPS') && isDocumentsEmpty() && submitted
+      "
+      class="msg"
+    >
+      {{ 'REQUIRED.REQUIRED_DOCUMENT' | translate }}
+    </div>
+  </div>
+</form>
+<p-footer id="followUpFooter" class="p-col-12 footer-dialog">
+  <button
+    *ngIf="!data?.readOnly && !data?.isReadOnlyAccessRights"
+    type="button"
+    pButton
+    (click)="cancel()"
+    label="{{ 'BUTTON.CANCEL' | translate }}"
+    class="gray-btn"
+  ></button>
+  <button
+    *ngIf="!data?.readOnly && !data?.isReadOnlyAccessRights"
+    type="button"
+    pButton
+    (click)="save()"
+    label="{{ 'BUTTON.SAVE' | translate }}"
+    class="orange-btn"
+  ></button>
+</p-footer>

@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<link rel="shortcut icon" href="../../../rest/resources/assets/img/favicon.ico" />
+<link rel="stylesheet" type="text/css" href="../../../rest/resources/assets/bower_components/normalize-css/normalize.css">
+<link rel="stylesheet" type="text/css" href="../../../rest/resources/assets/bower_components/bootstrap/dist/css/bootstrap.min.css" />
+<link rel="stylesheet" type="text/css" href="../../../rest/resources/assets/bower_components/components-font-awesome/css/font-awesome.min.css" />
+<link rel="stylesheet" type="text/css" href="../../../rest/resources/assets/bower_components/angular/angular-csp.css">
+
+<!-- CSS LIBRARIES JS -->
+<link rel="stylesheet" type="text/css" href="../../../rest/resources/assets/libs/ui-grid/ui-grid.min.css">
+<link rel="stylesheet" type="text/css" href="../../../rest/resources/assets/libs/angular-notify/angular-notify-flat.min.css" />
+<link rel="stylesheet" type="text/css" href="https://fonts.googleapis.com/icon?family=Material+Icons" />
+
+<link rel="stylesheet" type="text/css" href="../../../rest/resources/assets/bower_components/angular-ui-select/dist/select.css" />
+<link rel="stylesheet" type="text/css" href="https://cdnjs.cloudflare.com/ajax/libs/select2/3.5.4/select2.css" />    
+<link rel="stylesheet" type="text/css" href="https://cdnjs.cloudflare.com/ajax/libs/selectize.js/0.8.5/css/selectize.default.css" />
+
+<!-- CSS GENERALS -->    
+<link rel="stylesheet" type="text/css" href="../../../rest/resources/assets/css/fonts.css" />
+<link rel="stylesheet" type="text/css" href="../../../rest/resources/assets/css/homeLayout.css" />
+<link rel="stylesheet" type="text/css" href="../../../rest/resources/assets/css/components.css">
+<link rel="stylesheet" type="text/css" href="../../../rest/resources/assets/css/forms.css">
+
+<!-- CSS VIEWS -->
+<link rel="stylesheet" type="text/css" href="../../../rest/resources/assets/css/userManagement/userManagement.css"> 
+<link rel="stylesheet" type="text/css" href="../../../rest/resources/assets/css/userManagement/profile.css">
+<link rel="stylesheet" type="text/css" href="../../../rest/resources/assets/css/crm/addContact.css"/>
+
+<!-- CSS DIRECTIVES -->
+<!-- <link rel="stylesheet" type="text/css" href="../../../rest/resources/app/shared/autocomplete/autocomplete.css"> -->
+<link rel="stylesheet" type="text/css" href="../../../rest/resources/app/shared/accordion/accordion.css">
+<link rel="stylesheet" type="text/css" href="../../../rest/resources/app/shared/customGrid/customGrid.css">
+ 
+<title>AfricInvest Intranet</title>
+</head>
+<body ng-app="africinvestUserManagementApp" ng-cloak ng-controller="appUserManagementController" class="background-app">
+
+  <!-------------------------------------------------  MAIN LAYOUT ------------------------------------------------->
+  <div class="main-content-layout">
+      <!------------------------------------------------- LEFT MENU ------------------------------------------------->
+      <div class="sidebar-col"  sidebar-directive="state" id="sidebar">
+      	<div class="logo-container clearfx" ng-class="{'collapse-logo-container':state}">
+	        <a href="../crm/crmIndex.html#/dashboard" ng-class="{'collapse-brand':state}">
+	          <img alt="Brand" class="logo-img" src="../../resources/assets/img/logo_img.png">
+<!-- 	          <img alt="Brand" class="logo-text" src="../../assets/img/logo_text_blanc.png" ng-show="!state"> -->
+	        </a>
+	    </div>
+      	<div ng-include="'../../resources/app/shared/sidebar/sidebar.html'"></div>
+      </div>
+      <!-- Content -->
+      <div class="content-layout" ng-class="{'fluid-content':state}">      
+		<header collapse-sidebar="toggleSideBar()"></header>
+      	<div ui-view></div>
+      </div>
+  </div>
+
+
+
+<!-- 	This is the crm index -->
+	<script type="text/javascript" src="../../../rest/resources/assets/bower_components/jquery/dist/jquery.min.js"></script>
+	<script type="text/javascript" src="../../../rest/resources/assets/bower_components/angular/angular.min.js"></script>
+	<script type="text/javascript" src="../../../rest/resources/assets/bower_components/bootstrap/dist/js/bootstrap.min.js"></script>
+	<script type="text/javascript" src="../../../rest/resources/assets/bower_components/angular-cookies/angular-cookies.js"></script>
+	<script type="text/javascript" src="../../../rest/resources/assets/bower_components/angular-animate/angular-animate.min.js"></script>
+	<script type="text/javascript" src="../../../rest/resources/assets/bower_components/angular-resource/angular-resource.min.js"></script>
+	<script type="text/javascript" src="../../../rest/resources/assets/bower_components/angular-route/angular-route.min.js"></script>
+	<script type="text/javascript" src="../../../rest/resources/assets/bower_components/angular-sanitize/angular-sanitize.js"></script>
+	<script type="text/javascript" src="../../../rest/resources/assets/bower_components/angular-ui-router/release/angular-ui-router.min.js"></script>
+	<script type="text/javascript" src="../../../rest/resources/assets/bower_components/jquery-ui/jquery-ui.min.js"></script>
+	<script type="text/javascript" src="../../../rest/resources/assets/bower_components/angular-bootstrap/ui-bootstrap-tpls.min.js"></script>
+	<script type="text/javascript" src="../../../rest/resources/assets/bower_components/angular-ui-mask/dist/mask.min.js"></script>
+	
+	<!-- uiGrid -->
+	<script src="../../../rest/resources/assets/libs/ui-grid/vfs_fonts.js"></script>
+	<script type="text/javascript" src="../../../rest/resources/assets/bower_components/angular-ui-grid/ui-grid.min.js"></script>	
+	<!-- msg Service -->
+	<script type="text/javascript" src="../../../rest/resources/assets/libs/angular-notify/angular-notify.min.js"></script>
+	<!-- ui-select -->
+	<script type="text/javascript" src="../../../rest/resources/assets/bower_components/angular-ui-select/dist/select.js"></script>
+	<!-- autocomplete -->
+	<script type="text/javascript" src="../../../rest/resources/assets/libs/autocomplete/angucomplete-alt.min.js"></script> 
+	
+	<!-- src js -->
+	
+	<!-- crmApp.js  -->
+	<script src="userManagementApp.js"></script>	
+	<!-- Controllers -->
+	<script src="userListController.js"></script>	
+	<script src="addUserController.js"></script>
+	<script src="roleListController.js"></script>
+	<script src="addRoleController.js"></script>
+	<script src="profileController.js"></script>
+	<script src="userRoleController.js"></script>
+	<script src="updateRoleController.js"></script>
+	<script src="alertUserListController.js"></script>
+	<script src="investorPortalListController.js"></script>
+	<script src="companyPortalListController.js"></script>
+	<script src="addInvestorController.js"></script>
+	<script src="addCompanyController.js"></script>
+	<script src="AfricinvestEntity.js"></script>
+	<script src="addRoleWarningController.js"></script>
+	<script src="alertUserListController.js"></script>
+	
+	<!-- Factories -->
+	<script src="UserManagementResources.js"></script>
+	<script src="User.js"></script>
+	<script src="Role.js"></script>
+	<script src="../search/SearchResources.js"></script>
+	<script src="../search/GlobalSearch.js"></script>
+	<script src="../notification/NotificationResources.js"></script>
+	<script src="../notification/Notification.js"></script>
+	
+
+	<!-- Directives  -->
+	<script type="text/javascript" src="../../../rest/resources/app/shared/notification/notificationService.js"></script>
+	<script type="text/javascript" src="../../../rest/resources/app/shared/sidebar/sidebar.js"></script>
+	<script type="text/javascript" src="../../../rest/resources/app/shared/accordion/accordion.js"></script>
+	<script type="text/javascript" src="../../../rest/resources/app/shared/customGrid/customGrid.js"></script>
+	<script type="text/javascript" src="../../../rest/resources/app/shared/customGrid/customGridService.js"></script>
+	<script type="text/javascript" src="../../../rest/resources/app/shared/uiSelectOpenOnFocus/uiSelectOpenOnFocus.js"></script>
+	<script type="text/javascript" src="../../../rest/resources/app/shared/uiSelectCloseOnTab/uiSelectCloseOnTab.js"></script>
+	<script type="text/javascript" src="../../../rest/resources/app/shared/pageLoader/pageLoader.js"></script>
+	<script type="text/javascript" src="../../../rest/resources/app/shared/header/searchResultDirective.js"></script>
+	<script type="text/javascript" src="../../../rest/resources/app/shared/header/headerDirective.js"></script>
+	<script type="text/javascript" src="../../../rest/resources/app/shared/scrollTopComponent/scrollTop.js"></script>
+		
+		
+	<!-- Services -->
+	<script type="text/javascript" src="../../../rest/resources/app/shared/redirection/RedirectionFactory.js"></script>
+	
+</body>
+</html>

@@ -1,0 +1,25 @@
+<div>
+  <div class="post-date-container">
+    <!--<span *ngIf="post.repliedTo != null"> @{{post.repliedTo.firstName}} {{post.repliedTo.lastName}} </span> -->
+    <p class="post-date">{{ post.date | date : 'd/M/yy, h:mm a' }}</p>
+  </div>
+  <div>
+    <p class="p-1" [ngClass]="{ 'comment-background': type === 'comment', 'other-background': type !== 'comment' }">
+      <i class="fas fa-user-circle"></i> {{ post.userDto.firstName }} {{ post.userDto.lastName }}
+    </p>
+    <p class="p-2" [ngClass]="{ 'comment-background': type === 'comment', 'other-background': type !== 'comment' }">
+      <span *ngIf="post.repliedTo != null && post.userDto.id != post.repliedTo.id" class="p-2-span">
+        &#64;{{ post.repliedTo.firstName }} {{ post.repliedTo.lastName }} </span
+      >{{ post.content }}
+    </p>
+  </div>
+  <div class="CDinput-container" *ngIf="display">
+    <input [(ngModel)]="requestComment" class="CDinput" type="text" pInputText placeholder="reply" />
+  </div>
+  <div class="revision">
+    <div class="rply-snd-container" *ngIf="!display">
+      <span class="rply-snd-container-span" (click)="openReply(post.id)">Reply</span>
+    </div>
+    <div *ngIf="display" (keyup.enter)="saveReply(post.id)" (click)="saveReply(post.id)">Send</div>
+  </div>
+</div>

@@ -1,0 +1,29 @@
+<div class="form-groupe p-col-12">
+  <label class="control-label">label='{{ 'DELIVRABLES.GROUP_TITLE' | translate }}'</label>
+  <input
+    #ref
+    name="siteLocation"
+    #groupTitleModel="ngModel"
+    input-validation
+    (invalidInput)="ref.invalid = $event"
+    type="text"
+    pInputText
+    [(ngModel)]="title"
+    [ngClass]="{ isInvalid: submitted && groupTitleModel.dirty }"
+    required
+  />
+  <div *ngIf="submitted && (groupTitleModel.dirty || groupTitleModel.invalid)" class="msg">
+    {{ 'DELIVRABLES.GROUP_TITLE' | translate }}
+  </div>
+</div>
+
+<p-footer>
+  <button type="button" pButton (click)="cancel()" label="{{ 'BUTTON.CANCEL' | translate }}" class="gray-btn"></button>
+  <button
+    type="submit"
+    pButton
+    (click)="save(ref.invalid)"
+    label="{{ 'BUTTON.SAVE' | translate }}"
+    class="orange-btn"
+  ></button>
+</p-footer>

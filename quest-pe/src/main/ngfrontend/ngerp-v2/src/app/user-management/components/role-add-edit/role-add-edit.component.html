@@ -1,0 +1,1183 @@
+<div id="formaddrole">
+  <p-fieldset legend="Info" class="p-col-12">
+    <div class="p-grid">
+      <div class="p-col-6">
+        <label class="control-label p-col-4 required">{{ 'USER_MANAGER.ROLE_NAME' | translate }}</label>
+        <input
+          #RoleName
+          name="roleName"
+          #roleName="ngModel"
+          input-validation
+          (invalidInput)="RoleName.invalid = $event"
+          type="text"
+          pInputText
+          [(ngModel)]="role.roleDto"
+          (ngModelChange)="validateRoleName()"
+        />
+        <div *ngIf="alreadyExists" class="msg">
+          {{ 'USER_MANAGER.ROLE_NAME_EXIST' | translate }}
+        </div>
+        <div *ngIf="(submitted || roleName.dirty) && roleName.invalid" class="msg">
+          {{ 'USER_MANAGER.REQUIRED_ROLE_NAME' | translate }}
+        </div>
+      </div>
+      <div class="p-col-6">
+        <label class="control-label p-col-4">Type</label>
+        <p-autoComplete
+          [required]="true"
+          name="type"
+          #searchDirective="searchDirective"
+          search-directive
+          #selectedType="ngModel"
+          [(ngModel)]="role.roleObj"
+          [suggestions]="searchDirective.searchResults"
+          field="label"
+          [forceSelection]="true"
+          (completeMethod)="searchDirective.syncSearch($event, roleTypes, 'label')"
+          [size]="30"
+          [minLength]="1"
+          [ngClass]="{ 'isInvalid-autocomplete': (submitted || selectedType.dirty) && selectedType.invalid }"
+          [dropdown]="true"
+          (onClear)="role.roleObj = null"
+          (onSelect)="handleTypeChange()"
+          disabled="true"
+        >
+        </p-autoComplete>
+      </div>
+      <div *ngIf="isDynamic()" class="p-col-6">
+        <label class="control-label p-col-4"
+          >{{ 'USER_MANAGER.OFFICE_IN_CHARGE' | translate }} <span class="double-star">**</span></label
+        >
+        <p-autoComplete
+          #office="ngModel"
+          (completeMethod)="searchDirective.syncSearch($event, params.offices, 'officeName')"
+          [(ngModel)]="role.offices"
+          [dropdown]="true"
+          [readonly]="data.readOnly"
+          [forceSelection]="true"
+          [minLength]="1"
+          [multiple]="true"
+          [size]="15"
+          [suggestions]="searchDirective.searchResults"
+          field="officeName"
+          name="office"
+        >
+        </p-autoComplete>
+      </div>
+      <div *ngIf="isDynamic()" class="p-col-6">
+        <label class="control-label p-col-4"
+          >{{ 'USER_MANAGER.ROLES' | translate }} <span class="double-star">**</span></label
+        >
+        <p-autoComplete
+          #staticRole="ngModel"
+          (completeMethod)="searchDirective.syncSearch($event, params.staticRoles, 'roleDto')"
+          [(ngModel)]="role.staticRoles"
+          [dropdown]="true"
+          [readonly]="data.readOnly"
+          [forceSelection]="true"
+          [minLength]="1"
+          [multiple]="true"
+          [size]="15"
+          [suggestions]="searchDirective.searchResults"
+          field="roleDto"
+          name="staticRole"
+        >
+        </p-autoComplete>
+      </div>
+      <div *ngIf="isDynamic()" class="p-col-6">
+        <label class="control-label p-col-4">Position <span class="double-star">**</span></label>
+        <p-autoComplete
+          #position="ngModel"
+          (completeMethod)="searchDirective.syncSearch($event, params.positions, 'value')"
+          [(ngModel)]="role.positions"
+          [dropdown]="true"
+          [readonly]="data.readOnly"
+          [forceSelection]="true"
+          [minLength]="1"
+          [multiple]="true"
+          [size]="15"
+          [suggestions]="searchDirective.searchResults"
+          field="value"
+          name="pos"
+        >
+        </p-autoComplete>
+      </div>
+      <div *ngIf="isDynamic()" class="p-col-6">
+        <label class="control-label p-col-4"
+          >{{ 'USER_MANAGER.TEAM' | translate }} <span class="double-star">**</span></label
+        >
+        <p-autoComplete
+          [required]="true"
+          name="team"
+          #searchDirective="searchDirective"
+          search-directive
+          #selectedTeam="ngModel"
+          [(ngModel)]="role.team"
+          [suggestions]="searchDirective.searchResults"
+          field="label"
+          [forceSelection]="true"
+          (completeMethod)="searchDirective.syncSearch($event, teamOptions, 'label')"
+          [size]="30"
+          [minLength]="1"
+          [readonly]="data.readOnly"
+          [dropdown]="true"
+          (onClear)="onClearTeam()"
+          (onSelect)="handleTeamChange()"
+        >
+        </p-autoComplete>
+      </div>
+      <div *ngIf="isFundTeam()" class="p-col-6">
+        <label class="control-label p-col-4">{{ 'USER_MANAGER.FUNDS' | translate }}</label>
+        <p-autoComplete
+          #fund="ngModel"
+          (completeMethod)="searchDirective.syncSearch($event, params.funds, 'shortName')"
+          [(ngModel)]="role.funds"
+          [dropdown]="true"
+          [forceSelection]="true"
+          [readonly]="data.readOnly"
+          [minLength]="1"
+          [multiple]="true"
+          [size]="15"
+          [suggestions]="searchDirective.searchResults"
+          field="shortName"
+          name="fund"
+          (onClear)="role.funds = null"
+        >
+        </p-autoComplete>
+      </div>
+      <div *ngIf="isDealTeam()" class="p-col-6">
+        <label class="control-label p-col-4">{{ 'USER_MANAGER.DEALS' | translate }}</label>
+        <p-autoComplete
+          #deal="ngModel"
+          (completeMethod)="searchDirective.syncSearch($event, params.deals, 'fullName')"
+          [(ngModel)]="role.deals"
+          [dropdown]="true"
+          [readonly]="data.readOnly"
+          [forceSelection]="true"
+          [minLength]="1"
+          [multiple]="true"
+          [size]="15"
+          [suggestions]="searchDirective.searchResults"
+          field="fullName"
+          name="deal"
+          (onClear)="role.deals = null"
+        >
+        </p-autoComplete>
+      </div>
+      <div *ngIf="isDynamic() && !data.readOnly" class="p-col-12 double-star">
+        ** : <b> {{ 'USER_MANAGER.MESSAGE' | translate }}</b>
+      </div>
+    </div>
+  </p-fieldset>
+
+  <div class="p-grid scroll">
+    <div class="role-check-section p-col-12">
+      <div *ngIf="!isDynamic()" class="p-grid">
+        <p-fieldset legend="{{ 'LEGEND.PORTFOLIO' | translate }}" class="p-col-4">
+          <div class="p-grid">
+            <p-checkbox
+              [(ngModel)]="operationList"
+              value="showPortfolioModule"
+              label="{{ 'USER_MANAGER.SHOW_MODULE' | translate }}"
+              (onChange)="handleModuleOperations($event, 'portfolio', 'showPortfolioModule')"
+              [disabled]="data.readOnly"
+            ></p-checkbox>
+          </div>
+          <div class="p-grid">
+            <p-checkbox
+              [(ngModel)]="operationList"
+              value="addActionPlan"
+              label="{{ 'USER_MANAGER.ADD_ACTION' | translate }}"
+              [disabled]="!operationList.includes('showPortfolioModule') || data.readOnly"
+            ></p-checkbox>
+          </div>
+          <div class="p-grid">
+            <p-checkbox
+              [(ngModel)]="operationList"
+              value="editActionPlan"
+              label="{{ 'USER_MANAGER.EDIT_ACTION' | translate }}"
+              [disabled]="!operationList.includes('showPortfolioModule') || data.readOnly"
+            ></p-checkbox>
+          </div>
+          <div class="p-grid">
+            <p-checkbox
+              [(ngModel)]="operationList"
+              value="addAlert"
+              label="{{ 'USER_MANAGER.ADD_ALERT' | translate }}"
+              [disabled]="!operationList.includes('showPortfolioModule') || data.readOnly"
+            ></p-checkbox>
+          </div>
+          <div class="p-grid">
+            <p-checkbox
+              [(ngModel)]="operationList"
+              value="editAlert"
+              label="{{ 'USER_MANAGER.EDIT_ALERT' | translate }}"
+              [disabled]="!operationList.includes('showPortfolioModule') || data.readOnly"
+            ></p-checkbox>
+          </div>
+          <div class="p-grid">
+            <p-checkbox
+              [(ngModel)]="operationList"
+              value="addReceivable"
+              label="{{ 'USER_MANAGER.ADD_RECEIVABLE' | translate }}"
+              [disabled]="!operationList.includes('showPortfolioModule') || data.readOnly"
+            ></p-checkbox>
+          </div>
+          <div class="p-grid">
+            <p-checkbox
+              [(ngModel)]="operationList"
+              value="editReceivable"
+              label="{{ 'USER_MANAGER.EDIT_RECEIVABLE' | translate }}"
+              [disabled]="!operationList.includes('showPortfolioModule') || data.readOnly"
+            ></p-checkbox>
+          </div>
+          <div class="p-grid">
+            <p-checkbox
+              [(ngModel)]="operationList"
+              value="importPortfolioCompaniesFromExcel"
+              label="{{ 'USER_MANAGER.IMPORT_PORTFOLIO' | translate }}"
+              [disabled]="!operationList.includes('showPortfolioModule') || data.readOnly"
+            ></p-checkbox>
+          </div>
+          <div class="p-grid">
+            <p-checkbox
+              [(ngModel)]="operationList"
+              value="exportActionPlansToExcel"
+              label="{{ 'USER_MANAGER.EXPORT_ACTION' | translate }}"
+              [disabled]="!operationList.includes('showPortfolioModule') || data.readOnly"
+            ></p-checkbox>
+          </div>
+          <div class="p-grid">
+            <p-checkbox
+              [(ngModel)]="operationList"
+              value="editPortfolioCompanies"
+              label="{{ 'USER_MANAGER.EDIT_PORTFOLIO' | translate }}"
+              [disabled]="!operationList.includes('showPortfolioModule') || data.readOnly"
+            ></p-checkbox>
+          </div>
+          <div class="p-grid">
+            <p-checkbox
+              [(ngModel)]="operationList"
+              value="addPortfolioValuation"
+              label="{{ 'USER_MANAGER.ADD_COMPANY_VALUTATION' | translate }}"
+              [disabled]="!operationList.includes('showPortfolioModule') || data.readOnly"
+            ></p-checkbox>
+          </div>
+          <div class="p-grid">
+            <p-checkbox
+              [(ngModel)]="operationList"
+              value="editPortfolioValuation"
+              label="{{ 'USER_MANAGER.EDIT_COMPANY_VALUTATION' | translate }}"
+              [disabled]="!operationList.includes('showPortfolioModule') || data.readOnly"
+            ></p-checkbox>
+          </div>
+          <div class="p-grid">
+            <p-checkbox
+              [(ngModel)]="operationList"
+              value="removePortfolioValuation"
+              label="{{ 'USER_MANAGER.REMOVE_PORTFOLIO_VALUATION' | translate }}"
+              [disabled]="!operationList.includes('showPortfolioModule') || data.readOnly"
+            ></p-checkbox>
+          </div>
+          <div class="p-grid">
+            <p-checkbox
+              [(ngModel)]="operationList"
+              value="exportPortfolioValuationToExcel"
+              label="{{ 'USER_MANAGER.EXPORT_VALUATION' | translate }}"
+              [disabled]="!operationList.includes('showPortfolioModule') || data.readOnly"
+            ></p-checkbox>
+          </div>
+          <div class="p-grid">
+            <p-checkbox
+              [(ngModel)]="operationList"
+              value="importPortfolioValuationToExcel"
+              label="{{ 'USER_MANAGER.IMPORT_VALUATION' | translate }}"
+              [disabled]="!operationList.includes('showPortfolioModule') || data.readOnly"
+            ></p-checkbox>
+          </div>
+        </p-fieldset>
+        <div class="p-col-4">
+          <p-fieldset legend="{{ 'LEGEND.INVESTOR' | translate }}">
+            <div class="p-grid">
+              <p-checkbox
+                [(ngModel)]="operationList"
+                value="showInvestorModule"
+                label="{{ 'USER_MANAGER.SHOW_MODULE' | translate }}"
+                (onChange)="handleModuleOperations($event, 'investor', 'showInvestorModule')"
+                [disabled]="data.readOnly"
+              ></p-checkbox>
+            </div>
+            <div class="p-grid">
+              <p-checkbox
+                [(ngModel)]="operationList"
+                value="exportInvestorsToExcel"
+                label="{{ 'USER_MANAGER.EXPORT_INVESTOR' | translate }}"
+                [disabled]="!operationList.includes('showInvestorModule') || data.readOnly"
+              ></p-checkbox>
+            </div>
+            <div class="p-grid">
+              <p-checkbox
+                [(ngModel)]="operationList"
+                value="addInvestor"
+                label="{{ 'USER_MANAGER.ADD_INVESTOR' | translate }}"
+                [disabled]="!operationList.includes('showInvestorModule') || data.readOnly"
+              ></p-checkbox>
+            </div>
+            <div class="p-grid">
+              <p-checkbox
+                [(ngModel)]="operationList"
+                value="editInvestor"
+                label="{{ 'USER_MANAGER.EDIT_INVESTOR' | translate }}"
+                [disabled]="!operationList.includes('showInvestorModule') || data.readOnly"
+              ></p-checkbox>
+            </div>
+            <div class="p-grid">
+              <p-checkbox
+                [(ngModel)]="operationList"
+                value="importInvestorsFromExcel"
+                label="{{ 'USER_MANAGER.IMPORT_INVESTOR' | translate }}"
+                [disabled]="!operationList.includes('showInvestorModule') || data.readOnly"
+              ></p-checkbox>
+            </div>
+            <div class="p-grid">
+              <p-checkbox
+                [(ngModel)]="operationList"
+                value="removeInvestor"
+                label="{{ 'USER_MANAGER.REMOVE_INVESTOR' | translate }}"
+                [disabled]="!operationList.includes('showInvestorModule') || data.readOnly"
+              ></p-checkbox>
+            </div>
+          </p-fieldset>
+          <p-fieldset legend="{{ 'LEGEND.CALENDAR' | translate }}">
+            <div class="p-grid">
+              <p-checkbox
+                [(ngModel)]="operationList"
+                [disabled]="data?.readOnly"
+                value="showCalendarModule"
+                label="{{ 'USER_MANAGER.SHOW_MODULE' | translate }}"
+              ></p-checkbox>
+            </div>
+          </p-fieldset>
+        </div>
+        <p-fieldset legend="{{ 'LEGEND.FUNDS' | translate }}" class="p-col-4">
+          <div class="p-grid">
+            <p-checkbox
+              [(ngModel)]="operationList"
+              value="showFundModule"
+              label="{{ 'USER_MANAGER.SHOW_MODULE' | translate }}"
+              (onChange)="handleModuleOperations($event, 'fund', 'showFundModule')"
+              [disabled]="data.readOnly"
+            ></p-checkbox>
+          </div>
+          <div class="p-grid">
+            <p-checkbox
+              [(ngModel)]="operationList"
+              value="exportFundPortfolioToExcel"
+              label="{{ 'USER_MANAGER.EXPORT_FUND_PORTFOLIO' | translate }}"
+              [disabled]="!operationList.includes('showFundModule') || data.readOnly"
+            ></p-checkbox>
+          </div>
+          <div class="p-grid">
+            <p-checkbox
+              [(ngModel)]="operationList"
+              value="addFund"
+              label="{{ 'USER_MANAGER.ADD_FUND' | translate }}"
+              [disabled]="!operationList.includes('showFundModule') || data.readOnly"
+            ></p-checkbox>
+          </div>
+          <div class="p-grid">
+            <p-checkbox
+              [(ngModel)]="operationList"
+              value="editFund"
+              label="{{ 'USER_MANAGER.EDIT_FUND' | translate }}"
+              [disabled]="!operationList.includes('showFundModule') || data.readOnly"
+            ></p-checkbox>
+          </div>
+          <div class="p-grid">
+            <p-checkbox
+              [(ngModel)]="operationList"
+              value="removeFund"
+              label="{{ 'USER_MANAGER.ROMOVE_FUND' | translate }}"
+              [disabled]="!operationList.includes('showFundModule') || data.readOnly"
+            ></p-checkbox>
+          </div>
+          <div class="p-grid">
+            <p-checkbox
+              [(ngModel)]="operationList"
+              value="addFundCashflow"
+              label="{{ 'USER_MANAGER.ADD_CASHFLOW' | translate }}"
+              [disabled]="!operationList.includes('showFundModule') || data.readOnly"
+            ></p-checkbox>
+          </div>
+          <div class="p-grid">
+            <p-checkbox
+              [(ngModel)]="operationList"
+              value="editFundCashflow"
+              label="{{ 'USER_MANAGER.EDIT_CASHFLOW' | translate }}"
+              [disabled]="!operationList.includes('showFundModule') || data.readOnly"
+            ></p-checkbox>
+          </div>
+          <div class="p-grid">
+            <p-checkbox
+              [(ngModel)]="operationList"
+              value="removeFundCashflow"
+              label="{{ 'USER_MANAGER.ROMOVE_FUND_CASHFLOW' | translate }}"
+              [disabled]="!operationList.includes('showFundModule') || data.readOnly"
+            ></p-checkbox>
+          </div>
+          <div class="p-grid">
+            <p-checkbox
+              [(ngModel)]="operationList"
+              value="exportFundCashflowToExcel"
+              label="{{ 'USER_MANAGER.EXPORT_FUND_CASHFLOW' | translate }}"
+              [disabled]="!operationList.includes('showFundModule') || data.readOnly"
+            ></p-checkbox>
+          </div>
+          <div class="p-grid">
+            <p-checkbox
+              [(ngModel)]="operationList"
+              value="importFundCashflowToExcel"
+              label="{{ 'USER_MANAGER.IMPORT_FUND_CASHFLOW' | translate }}"
+              [disabled]="!operationList.includes('showFundModule') || data.readOnly"
+            ></p-checkbox>
+          </div>
+          <div class="p-grid">
+            <p-checkbox
+              [(ngModel)]="operationList"
+              value="addCapitalCall"
+              label="{{ 'USER_MANAGER.ADD_CAPITAL_CALL' | translate }}"
+              [disabled]="!operationList.includes('showFundModule') || data.readOnly"
+            ></p-checkbox>
+          </div>
+          <div class="p-grid">
+            <p-checkbox
+              [(ngModel)]="operationList"
+              value="editCapitalCall"
+              label="{{ 'USER_MANAGER.EDIT_CAPITAL_CALL' | translate }}"
+              [disabled]="!operationList.includes('showFundModule') || data.readOnly"
+            ></p-checkbox>
+          </div>
+          <div class="p-grid">
+            <p-checkbox
+              [(ngModel)]="operationList"
+              value="removeCapitalCall"
+              label="{{ 'USER_MANAGER.REMOVE_CAPITAL_CALL' | translate }}"
+              [disabled]="!operationList.includes('showFundModule') || data.readOnly"
+            ></p-checkbox>
+          </div>
+          <div class="p-grid">
+            <p-checkbox
+              [(ngModel)]="operationList"
+              value="importCapitalCall"
+              label="{{ 'USER_MANAGER.IMPORT_CAPITAL_CALL' | translate }}"
+              [disabled]="!operationList.includes('showFundModule') || data.readOnly"
+            ></p-checkbox>
+          </div>
+          <div class="p-grid">
+            <p-checkbox
+              [(ngModel)]="operationList"
+              value="exportCapitalCall"
+              label="{{ 'USER_MANAGER.EXPORT_CAPITAL_CALL' | translate }}"
+              [disabled]="!operationList.includes('showFundModule') || data.readOnly"
+            ></p-checkbox>
+          </div>
+          <div class="p-grid">
+            <p-checkbox
+              [(ngModel)]="operationList"
+              value="importFunds"
+              label="{{ 'USER_MANAGER.IMPORT_FUND' | translate }}"
+              [disabled]="!operationList.includes('showFundModule') || data.readOnly"
+            ></p-checkbox>
+          </div>
+          <div class="p-grid">
+            <p-checkbox
+              [(ngModel)]="operationList"
+              value="exportFunds"
+              label="{{ 'USER_MANAGER.EXPORT_FUND' | translate }}"
+              [disabled]="!operationList.includes('showFundModule') || data.readOnly"
+            ></p-checkbox>
+          </div>
+        </p-fieldset>
+      </div>
+      <div *ngIf="!isDynamic()" class="p-grid">
+        <div class="p-col-4">
+          <p-fieldset legend="Pipeline">
+            <div class="p-grid">
+              <p-checkbox
+                [(ngModel)]="operationList"
+                value="showPipelineModule"
+                label="{{ 'USER_MANAGER.SHOW_MODULE' | translate }}"
+                (onChange)="handleModuleOperations($event, 'pipeline', 'showPipelineModule')"
+                [disabled]="data.readOnly"
+              ></p-checkbox>
+            </div>
+            <div class="p-grid">
+              <p-checkbox
+                [(ngModel)]="operationList"
+                value="addDeal"
+                label="{{ 'USER_MANAGER.ADD_DEAL' | translate }}"
+                [disabled]="!operationList.includes('showPipelineModule') || data.readOnly"
+              ></p-checkbox>
+            </div>
+            <div class="p-grid">
+              <p-checkbox
+                [(ngModel)]="operationList"
+                value="editDeal"
+                label="{{ 'USER_MANAGER.EDIT_DEAL' | translate }}"
+                [disabled]="!operationList.includes('showPipelineModule') || data.readOnly"
+              ></p-checkbox>
+            </div>
+            <div class="p-grid">
+              <p-checkbox
+                [(ngModel)]="operationList"
+                value="removeDeal"
+                label="{{ 'USER_MANAGER.REMOVE_DEALS' | translate }}"
+                [disabled]="!operationList.includes('showPipelineModule') || data.readOnly"
+              ></p-checkbox>
+            </div>
+            <div class="p-grid">
+              <p-checkbox
+                [(ngModel)]="operationList"
+                value="exportDealsToExcel"
+                label="{{ 'USER_MANAGER.EXPORT_DEALS' | translate }}"
+                [disabled]="!operationList.includes('showPipelineModule') || data.readOnly"
+              ></p-checkbox>
+            </div>
+            <div class="p-grid">
+              <p-checkbox
+                [(ngModel)]="operationList"
+                value="importDeals"
+                label="{{ 'USER_MANAGER.IMPORT_DEALS' | translate }}"
+                [disabled]="!operationList.includes('showPipelineModule') || data.readOnly"
+              ></p-checkbox>
+            </div>
+          </p-fieldset>
+          <p-fieldset legend="{{ 'LEGEND.OUTLOOK_PLUGIN' | translate }}">
+            <div class="p-grid">
+              <p-checkbox
+                [(ngModel)]="operationList"
+                value="showOutlookModule"
+                label="{{ 'USER_MANAGER.SHOW_MODULE' | translate }}"
+                [disabled]="data?.readOnly"
+              ></p-checkbox>
+            </div>
+          </p-fieldset>
+        </div>
+        <div class="p-col-4">
+          <p-fieldset legend="{{ 'LEGEND.FUNDRAISING' | translate }}">
+            <div class="p-grid">
+              <p-checkbox
+                [(ngModel)]="operationList"
+                value="showFundRaisingModule"
+                label="{{ 'USER_MANAGER.SHOW_MODULE' | translate }}"
+                (onChange)="handleModuleOperations($event, 'fundRaising', 'showFundRaisingModule')"
+                [disabled]="data?.readOnly"
+              ></p-checkbox>
+            </div>
+            <div class="p-grid">
+              <p-checkbox
+                [(ngModel)]="operationList"
+                value="addFundRaising"
+                label="{{ 'USER_MANAGER.ADD_FUNDRAISING' | translate }}"
+                [disabled]="!operationList.includes('showFundRaisingModule') || data?.readOnly"
+              ></p-checkbox>
+            </div>
+            <div class="p-grid">
+              <p-checkbox
+                [(ngModel)]="operationList"
+                value="editFundRaising"
+                label="{{ 'USER_MANAGER.EDIT_FUNDRAISING' | translate }}"
+                [disabled]="!operationList.includes('showFundRaisingModule') || data?.readOnly"
+              ></p-checkbox>
+            </div>
+            <div class="p-grid">
+              <p-checkbox
+                [(ngModel)]="operationList"
+                value="addEvent"
+                label="{{ 'USER_MANAGER.ADD_EVENT' | translate }}"
+                [disabled]="!operationList.includes('showFundRaisingModule') || data?.readOnly"
+              ></p-checkbox>
+            </div>
+            <div class="p-grid">
+              <p-checkbox
+                [(ngModel)]="operationList"
+                value="removeFundRaising"
+                label="{{ 'USER_MANAGER.REMOVE_FUNDRAISING' | translate }}"
+                [disabled]="!operationList.includes('showFundRaisingModule') || data?.readOnly"
+              ></p-checkbox>
+            </div>
+            <div class="p-grid">
+              <p-checkbox
+                [(ngModel)]="operationList"
+                value="exportFundRaisingToExcel"
+                label="{{ 'USER_MANAGER.EXPORT_FUNDRAISING' | translate }}"
+                [disabled]="!operationList.includes('showFundRaisingModule') || data?.readOnly"
+              ></p-checkbox>
+            </div>
+            <div class="p-grid">
+              <p-checkbox
+                [(ngModel)]="operationList"
+                value="removeEvent"
+                label="{{ 'USER_MANAGER.REMOVE_EVENT' | translate }}"
+                [disabled]="!operationList.includes('showFundRaisingModule') || data?.readOnly"
+              ></p-checkbox>
+            </div>
+          </p-fieldset>
+        </div>
+        <p-fieldset legend="Contacts" class="p-col-4">
+          <div class="p-grid">
+            <p-checkbox
+              [(ngModel)]="operationList"
+              value="showContactModule"
+              label="{{ 'USER_MANAGER.SHOW_MODULE' | translate }}"
+              (onChange)="handleModuleOperations($event, 'contact', 'showContactModule')"
+              [disabled]="data?.readOnly"
+            ></p-checkbox>
+          </div>
+          <div class="p-grid">
+            <p-checkbox
+              [(ngModel)]="operationList"
+              value="addContact"
+              label="{{ 'USER_MANAGER.ADD_CONTACT' | translate }}"
+              [disabled]="!operationList.includes('showContactModule') || data?.readOnly"
+            ></p-checkbox>
+          </div>
+          <div class="p-grid">
+            <p-checkbox
+              [(ngModel)]="operationList"
+              value="editContact"
+              label="{{ 'USER_MANAGER.EDIT_CONTACT' | translate }}"
+              [disabled]="!operationList.includes('showContactModule') || data?.readOnly"
+            ></p-checkbox>
+          </div>
+          <div class="p-grid">
+            <p-checkbox
+              [(ngModel)]="operationList"
+              value="addActivity"
+              label="{{ 'USER_MANAGER.ADD_ACTIVITY' | translate }}"
+              [disabled]="!operationList.includes('showContactModule') || data?.readOnly"
+            ></p-checkbox>
+          </div>
+          <div class="p-grid">
+            <p-checkbox
+              [(ngModel)]="operationList"
+              value="editActivity"
+              label="{{ 'USER_MANAGER.EDIT_ACTIVITY' | translate }}"
+              [disabled]="!operationList.includes('showContactModule') || data?.readOnly"
+            ></p-checkbox>
+          </div>
+          <div class="p-grid">
+            <p-checkbox
+              [(ngModel)]="operationList"
+              value="removeContact"
+              label="{{ 'USER_MANAGER.REMOVE_CONTACT' | translate }}"
+              [disabled]="!operationList.includes('showContactModule') || data?.readOnly"
+            ></p-checkbox>
+          </div>
+          <div class="p-grid">
+            <p-checkbox
+              [(ngModel)]="operationList"
+              value="importContactsFromExcel"
+              label="{{ 'USER_MANAGER.IMPORT_CONTACTS_FROM_EXCEL' | translate }}"
+              [disabled]="!operationList.includes('showContactModule') || data?.readOnly"
+            ></p-checkbox>
+          </div>
+          <div class="p-grid">
+            <p-checkbox
+              [(ngModel)]="operationList"
+              value="exportContactsToExcel"
+              label="{{ 'USER_MANAGER.EXPORT_CONTACT_FROM_EXCEL' | translate }}"
+              [disabled]="!operationList.includes('showContactModule') || data?.readOnly"
+            ></p-checkbox>
+          </div>
+          <div class="p-grid">
+            <p-checkbox
+              [(ngModel)]="operationList"
+              value="removeActivity"
+              label="{{ 'USER_MANAGER.REMOVE_ACTIVITY' | translate }}"
+              [disabled]="!operationList.includes('showContactModule') || data?.readOnly"
+            ></p-checkbox>
+          </div>
+          <div class="p-grid">
+            <p-checkbox
+              [(ngModel)]="operationList"
+              value="showPrivateEmail"
+              label="{{ 'USER_MANAGER.SHOW_PRIVATE_EMAIL' | translate }}"
+              [disabled]="!operationList.includes('showContactModule') || data.readOnly"
+              (onChange)="initWhitelist($event, 'Email', 'showPrivateEmail')"
+            ></p-checkbox>
+            <i
+              *ngIf="operationList.includes('showPrivateEmail') && !data.readOnly"
+              class="fa fa-pencil-square-o whiteList"
+              aria-hidden="true"
+              title="Manage exceptions"
+              (click)="manageBlackList('Email')"
+            ></i>
+          </div>
+          <div class="p-grid">
+            <p-checkbox
+              [(ngModel)]="operationList"
+              value="showPrivatePhone"
+              label="{{ 'USER_MANAGER.SHOW_PRIVATE_PHONE' | translate }}"
+              [disabled]="!operationList.includes('showContactModule') || data.readOnly"
+              (onChange)="initWhitelist($event, 'Phone', 'showPrivatePhone')"
+            ></p-checkbox>
+            <i
+              *ngIf="operationList.includes('showPrivatePhone') && !data.readOnly"
+              class="fa fa-pencil-square-o whiteList"
+              aria-hidden="true"
+              title="Manage exceptions"
+              (click)="manageBlackList('Phone')"
+            ></i>
+          </div>
+          <div class="p-grid">
+            <p-checkbox
+              [(ngModel)]="operationList"
+              value="showPrivateDocument"
+              label="{{ 'USER_MANAGER.SHOW_PRIVATE_DOCUMENTS' | translate }}"
+              [disabled]="!operationList.includes('showContactModule') || data.readOnly"
+              (onChange)="initWhitelist($event, 'Document', 'showPrivateDocument')"
+            ></p-checkbox>
+            <i
+              *ngIf="operationList.includes('showPrivateDocument') && !data.readOnly"
+              class="fa fa-pencil-square-o whiteList"
+              aria-hidden="true"
+              title="Manage exceptions"
+              (click)="manageBlackList('Document')"
+            ></i>
+          </div>
+        </p-fieldset>
+        <p-fieldset legend="{{ 'LEGEND.COMMITEE' | translate }}" class="p-col-4" *featureToggle="'LEGEND.COMMITEE'">
+          <div class="p-grid">
+            <p-checkbox
+              [(ngModel)]="operationList"
+              value="showCommitteeModule"
+              label="{{ 'USER_MANAGER.SHOW_MODULE' | translate }}"
+              (onChange)="handleModuleOperations($event, 'committee', 'showCommitteeModule')"
+              [disabled]="data?.readOnly"
+            ></p-checkbox>
+          </div>
+          <div class="p-grid">
+            <p-checkbox
+              [(ngModel)]="operationList"
+              value="showCommitteeFollowUpTopic"
+              label="{{ 'USER_MANAGER.SHOW_FOLLOW_UP' | translate }}"
+              [disabled]="!operationList.includes('showCommitteeModule') || data.readOnly"
+            ></p-checkbox>
+          </div>
+          <div class="p-grid" *ngFor="let op of committeeOperations">
+            <p-checkbox
+              [(ngModel)]="operationList"
+              value="{{ op.operation }}"
+              [label]="op.membership ? op.label + ' Membership' : op.label"
+              [disabled]="!operationList.includes('showCommitteeModule') || data.readOnly"
+            ></p-checkbox>
+          </div>
+        </p-fieldset>
+
+        <p-fieldset legend="{{ 'LEGEND.COMPANY' | translate }}" class="p-col-4">
+          <div class="p-grid">
+            <p-checkbox
+              [(ngModel)]="operationList"
+              value="showCompanyModule"
+              label="{{ 'USER_MANAGER.SHOW_MODULE' | translate }}"
+              (onChange)="handleModuleOperations($event, 'company', 'showCompanyModule')"
+              [disabled]="data?.readOnly"
+            ></p-checkbox>
+          </div>
+          <div class="p-grid">
+            <p-checkbox
+              [(ngModel)]="operationList"
+              value="addCompany"
+              label="{{ 'USER_MANAGER.ADD_COMPANY_2' | translate }}"
+              [disabled]="!operationList.includes('showCompanyModule') || data.readOnly"
+            ></p-checkbox>
+          </div>
+          <div class="p-grid">
+            <p-checkbox
+              [(ngModel)]="operationList"
+              value="editCompany"
+              label="{{ 'USER_MANAGER.EDIT_COMPANY' | translate }}"
+              [disabled]="!operationList.includes('showCompanyModule') || data.readOnly"
+            ></p-checkbox>
+          </div>
+          <div class="p-grid">
+            <p-checkbox
+              [(ngModel)]="operationList"
+              value="removeCompany"
+              label="{{ 'USER_MANAGER.REMOVE_COMPANY' | translate }}"
+              [disabled]="!operationList.includes('showCompanyModule') || data.readOnly"
+            ></p-checkbox>
+          </div>
+          <div class="p-grid">
+            <p-checkbox
+              [(ngModel)]="operationList"
+              value="exportCompanyToExcel"
+              label="{{ 'USER_MANAGER.EXPORT_COMPANY_TO_EXCEL' | translate }}"
+              [disabled]="!operationList.includes('showCompanyModule') || data.readOnly"
+            ></p-checkbox>
+          </div>
+          <div class="p-grid">
+            <p-checkbox
+              [(ngModel)]="operationList"
+              value="importCompanyToExcel"
+              label="{{ 'USER_MANAGER.IMPORT_COMPANY_FROM_EXCEL' | translate }}"
+              [disabled]="!operationList.includes('showCompanyModule') || data.readOnly"
+            ></p-checkbox>
+          </div>
+        </p-fieldset>
+
+        <p-fieldset legend="{{ 'LEGEND.DELIVERABLE' | translate }}" class="p-col-4">
+          <div class="p-grid">
+            <p-checkbox
+              [(ngModel)]="operationList"
+              value="showModuleDeliverable"
+              label="{{ 'USER_MANAGER.SHOW_MODULE' | translate }}"
+              (onChange)="handleModuleOperations($event, 'deliverable', 'showModuleDeliverable')"
+              [disabled]="data?.readOnly"
+            ></p-checkbox>
+          </div>
+          <div class="p-grid">
+            <p-checkbox
+              [(ngModel)]="operationList"
+              value="addTask"
+              label="{{ 'USER_MANAGER.ADD_TASK_2' | translate }}"
+              [disabled]="!operationList.includes('showModuleDeliverable') || data?.readOnly"
+            ></p-checkbox>
+          </div>
+          <div class="p-grid">
+            <p-checkbox
+              [(ngModel)]="operationList"
+              value="editTask"
+              label="{{ 'USER_MANAGER.EDIT_TASK' | translate }}"
+              [disabled]="!operationList.includes('showModuleDeliverable') || data?.readOnly"
+            ></p-checkbox>
+          </div>
+          <div class="p-grid">
+            <p-checkbox
+              [(ngModel)]="operationList"
+              value="removeTask"
+              label="{{ 'USER_MANAGER.REMOVE_TASK' | translate }}"
+              [disabled]="!operationList.includes('showModuleDeliverable') || data?.readOnly"
+            ></p-checkbox>
+          </div>
+          <div class="p-grid">
+            <p-checkbox
+              [(ngModel)]="operationList"
+              value="addMetrics"
+              label="{{ 'USER_MANAGER.ADD_METRICS_2' | translate }}"
+              [disabled]="!operationList.includes('showModuleDeliverable') || data?.readOnly"
+            ></p-checkbox>
+          </div>
+          <div class="p-grid">
+            <p-checkbox
+              [(ngModel)]="operationList"
+              value="editMetrics"
+              label="{{ 'USER_MANAGER.EDIT_METRICS' | translate }}"
+              [disabled]="!operationList.includes('showModuleDeliverable') || data?.readOnly"
+            ></p-checkbox>
+          </div>
+          <div class="p-grid">
+            <p-checkbox
+              [(ngModel)]="operationList"
+              value="removeMetrics"
+              label="{{ 'USER_MANAGER.REMOVE_METRICS' | translate }}"
+              [disabled]="!operationList.includes('showModuleDeliverable') || data?.readOnly"
+            ></p-checkbox>
+          </div>
+          <div class="p-grid">
+            <p-checkbox
+              [(ngModel)]="operationList"
+              value="exportMetrics"
+              label="{{ 'USER_MANAGER.EXPORT_METRICS_TO_EXCEL' | translate }}"
+              [disabled]="!operationList.includes('showModuleDeliverable') || data?.readOnly"
+            ></p-checkbox>
+          </div>
+          <div class="p-grid">
+            <p-checkbox
+              [(ngModel)]="operationList"
+              value="importMetric"
+              label="{{ 'USER_MANAGER.IMPORT_METRICS_FROM_EXCEL' | translate }}"
+              [disabled]="!operationList.includes('showModuleDeliverable') || data?.readOnly"
+            ></p-checkbox>
+          </div>
+          <div class="p-grid">
+            <p-checkbox
+              [(ngModel)]="operationList"
+              value="manageConfiguration"
+              label="{{ 'USER_MANAGER.MANAGE_CONFIGURATION' | translate }}"
+              [disabled]="!operationList.includes('showModuleDeliverable') || data?.readOnly"
+            ></p-checkbox>
+          </div>
+          <div class="p-grid" *ngFor="let op of metricOperations">
+            <p-checkbox
+              [(ngModel)]="operationList"
+              value="{{ op.operation }}"
+              label="{{ 'USER_MANAGER.ENABLE_DISABLE_METRICS' | translate }} {{ op.label }}"
+              [disabled]="!operationList.includes('showModuleDeliverable') || data.readOnly"
+            ></p-checkbox>
+          </div>
+        </p-fieldset>
+
+        <p-fieldset legend="{{ 'LEGEND.COMPLIANCE' | translate }}" class="p-col-4">
+          <div class="p-grid">
+            <p-checkbox
+              [(ngModel)]="operationList"
+              value="showCompliance"
+              label="{{ 'USER_MANAGER.SHOW_MODULE' | translate }}"
+              (onChange)="handleModuleOperations($event, 'compliance', 'showCompliance')"
+              [disabled]="data?.readOnly"
+            ></p-checkbox>
+          </div>
+          <div class="p-grid">
+            <p-checkbox
+              [(ngModel)]="operationList"
+              value="addRule"
+              label="{{ 'USER_MANAGER.ADD_RULE_2' | translate }}"
+              [disabled]="!operationList.includes('showCompliance') || data.readOnly"
+            ></p-checkbox>
+          </div>
+          <div class="p-grid">
+            <p-checkbox
+              [(ngModel)]="operationList"
+              value="editRule"
+              label="{{ 'USER_MANAGER.EDIT_RULE' | translate }}"
+              [disabled]="!operationList.includes('showCompliance') || data.readOnly"
+            ></p-checkbox>
+          </div>
+          <div class="p-grid">
+            <p-checkbox
+              [(ngModel)]="operationList"
+              value="removeRule"
+              label="{{ 'USER_MANAGER.REMOVE_RULE' | translate }}"
+              [disabled]="!operationList.includes('showCompliance') || data.readOnly"
+            ></p-checkbox>
+          </div>
+          <div class="p-grid">
+            <p-checkbox
+              [(ngModel)]="operationList"
+              value="addComplianceAlert"
+              label="{{ 'USER_MANAGER.ADD_COMPLIANCE_ALERT_2' | translate }}"
+              [disabled]="!operationList.includes('showCompliance') || data.readOnly"
+            ></p-checkbox>
+          </div>
+          <div class="p-grid">
+            <p-checkbox
+              [(ngModel)]="operationList"
+              value="editComplianceAlert"
+              label="{{ 'USER_MANAGER.EDIT_COMPLIANCE_ALERT' | translate }}"
+              [disabled]="!operationList.includes('showCompliance') || data.readOnly"
+            ></p-checkbox>
+          </div>
+          <div class="p-grid">
+            <p-checkbox
+              [(ngModel)]="operationList"
+              value="removeComplianceAlert"
+              label="{{ 'USER_MANAGER.REMOVE_COMPLIANCE_ALERT' | translate }}"
+              [disabled]="!operationList.includes('showCompliance') || data.readOnly"
+            ></p-checkbox>
+          </div>
+          <div class="p-grid">
+            <p-checkbox
+              [(ngModel)]="operationList"
+              value="applyAccessRights"
+              label="{{ 'USER_MANAGER.APPLY_ACCESS_RIGHTS' | translate }}"
+              [disabled]="!operationList.includes('showCompliance') || data.readOnly"
+            ></p-checkbox>
+          </div>
+        </p-fieldset>
+      </div>
+      <div *ngIf="!isDynamic()" class="p-grid">
+        <p-fieldset legend="Administration" class="p-col-12">
+          <div class="p-grid">
+            <div class="p-col-4">
+              <div class="p-grid">
+                <p-checkbox
+                  [(ngModel)]="operationList"
+                  value="showAdministrationModule"
+                  label="{{ 'USER_MANAGER.SHOW_ADMINISTRATION' | translate }}"
+                  (onChange)="handleModuleOperations($event, 'administration', 'showAdministrationModule')"
+                  [disabled]="data?.readOnly"
+                ></p-checkbox>
+              </div>
+            </div>
+            <div class="p-col-4">
+              <div class="p-grid">
+                <p-checkbox
+                  [(ngModel)]="operationList"
+                  value="showUserManagementModule"
+                  label="{{ 'USER_MANAGER.SHOW_USER_MANAGEMENT' | translate }}"
+                  [disabled]="!operationList.includes('showAdministrationModule') || data?.readOnly"
+                  (onChange)="handleModuleOperations($event, 'userManagement', 'showUserManagementModule')"
+                ></p-checkbox>
+              </div>
+              <div class="p-grid">
+                <p-checkbox
+                  [(ngModel)]="operationList"
+                  value="addUser"
+                  label="{{ 'USER_MANAGER.ADD_USER' | translate }}"
+                  [disabled]="!operationList.includes('showUserManagementModule') || data?.readOnly"
+                ></p-checkbox>
+              </div>
+              <div class="p-grid">
+                <p-checkbox
+                  [(ngModel)]="operationList"
+                  value="updateProfile"
+                  label="{{ 'USER_MANAGER.UPDATE_PROFILE' | translate }}"
+                  [disabled]="!operationList.includes('showUserManagementModule') || data?.readOnly"
+                ></p-checkbox>
+              </div>
+              <div class="p-grid">
+                <p-checkbox
+                  [(ngModel)]="operationList"
+                  value="addRole"
+                  label="{{ 'USER_MANAGER.ADD_ROLE' | translate }}"
+                  [disabled]="!operationList.includes('showUserManagementModule') || data?.readOnly"
+                ></p-checkbox>
+              </div>
+              <div class="p-grid">
+                <p-checkbox
+                  [(ngModel)]="operationList"
+                  value="addPortalCompany"
+                  label="{{ 'USER_MANAGER.ADD_PORTAL_COMPANY' | translate }}"
+                  [disabled]="!operationList.includes('showUserManagementModule') || data?.readOnly"
+                ></p-checkbox>
+              </div>
+              <div class="p-grid">
+                <p-checkbox
+                  [(ngModel)]="operationList"
+                  value="removeUser"
+                  label="{{ 'USER_MANAGER.REMOVE_USER' | translate }}"
+                  [disabled]="!operationList.includes('showUserManagementModule') || data?.readOnly"
+                ></p-checkbox>
+              </div>
+              <div class="p-grid">
+                <p-checkbox
+                  [(ngModel)]="operationList"
+                  value="removeRole"
+                  label="{{ 'USER_MANAGER.REMOVE_ROLE' | translate }}"
+                  [disabled]="!operationList.includes('showUserManagementModule') || data?.readOnly"
+                ></p-checkbox>
+              </div>
+              <div class="p-grid">
+                <p-checkbox
+                  [(ngModel)]="operationList"
+                  value="addPortalInvestor"
+                  label="{{ 'USER_MANAGER.ADD_PORTAL_INVESTOR' | translate }}"
+                  [disabled]="!operationList.includes('showUserManagementModule') || data?.readOnly"
+                ></p-checkbox>
+              </div>
+              <div class="p-grid">
+                <p-checkbox
+                  [(ngModel)]="operationList"
+                  value="editRole"
+                  label="{{ 'USER_MANAGER.EDIT_ROLE' | translate }}"
+                  [disabled]="!operationList.includes('showUserManagementModule') || data?.readOnly"
+                ></p-checkbox>
+              </div>
+            </div>
+            <div class="p-col-4">
+              <div class="p-grid">
+                <p-checkbox
+                  [(ngModel)]="operationList"
+                  value="showParametersModule"
+                  label="{{ 'USER_MANAGER.SHOW_PARAMETERS' | translate }}"
+                  [disabled]="!operationList.includes('showAdministrationModule') || data?.readOnly"
+                  (onChange)="handleModuleOperations($event, 'parameter', 'showParametersModule')"
+                ></p-checkbox>
+              </div>
+              <div class="p-grid">
+                <p-checkbox
+                  [(ngModel)]="operationList"
+                  value="addParameters"
+                  label="{{ 'USER_MANAGER.ADD_PARAMETRES' | translate }}"
+                  [disabled]="!operationList.includes('showParametersModule') || data?.readOnly"
+                ></p-checkbox>
+              </div>
+              <div class="p-grid">
+                <p-checkbox
+                  [(ngModel)]="operationList"
+                  value="editParameters"
+                  label="{{ 'USER_MANAGER.EDIT_PARAMETERS' | translate }}"
+                  [disabled]="!operationList.includes('showParametersModule') || data?.readOnly"
+                ></p-checkbox>
+              </div>
+              <div class="p-grid">
+                <p-checkbox
+                  [(ngModel)]="operationList"
+                  value="removeParameters"
+                  label="{{ 'USER_MANAGER.REMOVE_PARAMETERS' | translate }}"
+                  [disabled]="!operationList.includes('showParametersModule') || data?.readOnly"
+                ></p-checkbox>
+              </div>
+              <div class="p-grid">
+                <p-checkbox
+                  [(ngModel)]="operationList"
+                  value="manageAccessRights"
+                  label="{{ 'USER_MANAGER.MANAGE_ACCESS_RIGHTS' | translate }}"
+                  [disabled]="!operationList.includes('showCompliance') || data.readOnly"
+                ></p-checkbox>
+              </div>
+            </div>
+          </div>
+        </p-fieldset>
+      </div>
+      <div *ngIf="!isDynamic()" class="p-grid">
+        <p-fieldset legend="{{ 'LEGEND.SUPER_PRIVILEGE' | translate }}" class="p-col-4">
+          <div class="p-grid">
+            <p-checkbox
+              [(ngModel)]="operationList"
+              value="ownerUpdateSuperPrivilege"
+              label="{{ 'USER_MANAGER.OWNER_PRIVILEGE' | translate }}"
+              [disabled]="data?.readOnly"
+            ></p-checkbox>
+          </div>
+          <div class="p-grid">
+            <p-checkbox
+              [(ngModel)]="operationList"
+              value="addFollowUp"
+              label="{{ 'USER_MANAGER.ADD_FOLLOW_UP_2' | translate }}"
+              [disabled]="!operationList.includes('showContactModule') || data.readOnly"
+            ></p-checkbox>
+          </div>
+          <div class="p-grid">
+            <p-checkbox
+              [(ngModel)]="operationList"
+              value="editFollowUp"
+              label="{{ 'USER_MANAGER.EDIT_FOLLOW_UP' | translate }}"
+              [disabled]="!operationList.includes('showContactModule') || data.readOnly"
+            ></p-checkbox>
+          </div>
+          <div class="p-grid">
+            <p-checkbox
+              [(ngModel)]="operationList"
+              value="deleteFollowUp"
+              label="{{ 'USER_MANAGER.DELETE_FOLLOW_UP' | translate }}"
+              [disabled]="!operationList.includes('showContactModule') || data.readOnly"
+            ></p-checkbox>
+          </div>
+        </p-fieldset>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="p-grid footer-div">
+  <div class="p-col-12" align="right">
+    <button
+      pButton
+      type="button"
+      label="{{ 'BUTTON.CANCEL' | translate }}"
+      class="gray-btn"
+      (click)="cancel()"
+    ></button>
+    <button
+      pButton
+      type="button"
+      label="{{ 'BUTTON.SAVE' | translate }}"
+      class="orange-btn"
+      [disabled]="invalidSave()"
+      (click)="save(RoleName.invalid)"
+      id="saverole"
+    ></button>
+  </div>
+</div>

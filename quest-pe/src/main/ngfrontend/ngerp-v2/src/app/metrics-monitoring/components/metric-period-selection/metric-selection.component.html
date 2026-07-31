@@ -1,0 +1,20 @@
+<p-fieldset id="metricSelectionSection" legend="Metrics">
+  <div id="metricTreeContainer" class="tree-container">
+    <p-tree
+      styleClass="tree"
+      [value]="params.metricsByTemplateTree"
+      [(selection)]="selectedMetrics"
+      selectionMode="checkbox"
+      [propagateSelectionDown]="true"
+      [propagateSelectionUp]="true"
+    >
+    </p-tree>
+  </div>
+  <!--    <div class="p-col-5">-->
+  <!--      <app-period-list [metricList]="selectedMetrics"></app-period-list>-->
+  <!--    </div>-->
+</p-fieldset>
+<p-footer id="metricSelectionActions">
+  <button type="button" pButton (click)="cancel()" label="Cancel" class="gray-btn"></button>
+  <button type="submit" pButton (click)="save()" label="Save" class="orange-btn"></button>
+</p-footer>

@@ -1,0 +1,125 @@
+<p-fieldset legend="Information">
+  <div class="p-grid">
+    <div class="p-col-7">
+      <label class="control-label required"> {{ 'PROCESS_BUILDER.DOC_TITLE' | translate }} </label>
+      <input
+        #title="ngModel"
+        required
+        [class.isInvalid]="(title.invalid && title.touched) || (invalidForm && !title.dirty)"
+        class="CDinput"
+        type="text"
+        pInputText
+        [(ngModel)]="artifact.label"
+      />
+      <small
+        *ngIf="
+          (title.invalid && title.dirty) ||
+          (title.invalid && title.touched) ||
+          (invalidForm && !title.dirty && title.invalid)
+        "
+        class="msg"
+        >Title is required</small
+      >
+    </div>
+    <div class="p-offset-2 p-col-1">
+      <label class="control-label">{{ 'PROCESS_BUILDER.REQUIRED' | translate }}</label>
+      <br />
+      <p-inputSwitch [(ngModel)]="artifact.required"></p-inputSwitch>
+    </div>
+    <div class="p-col-12">
+      <label class="control-label">Description</label>
+      <div froala-directive class="p-grid" [(text)]="artifact.description"></div>
+    </div>
+  </div>
+</p-fieldset>
+<p-fieldset legend="Artifact Upload">
+  <div class="p-col-12">
+    <label class="control-label required">{{ 'PROCESS_BUILDER.RESPONSABLE_FOR_UPLOAD' | translate }}</label>
+    <div class="p-grid container">
+      <div *ngFor="let uploader of artifact.uploaders" class="p-col-4 icon-container">
+        <i class="fas fa-user-edit"></i> {{ uploader.label }}
+      </div>
+      <div class="p-col-12 icon-container-2" (click)="openAddUploaderWindow()">
+        <i class="fas fa-plus-circle"></i> Add responsible for upload
+      </div>
+      <small *ngIf="artifact.uploaders.length == 0 && saveIsClicked" class="msg"
+        >At least one uploader is required</small
+      >
+    </div>
+  </div>
+</p-fieldset>
+<p-fieldset legend="Artifact Validation">
+  <div class="p-col-12">
+    <label class="control-label">{{ 'PROCESS_BUILDER.REPONSIBLE_FOR_VALIDATION' | translate }}</label>
+    <div class="p-grid container">
+      <div *ngFor="let validator of artifact.validators" class="p-col-4 icon-container">
+        <i class="fas fa-user-check"></i> {{ validator.label }}
+      </div>
+      <div class="p-col-12 icon-container-2" (click)="openAddValidatorWindow()">
+        <i class="fas fa-plus-circle"></i> Add responsible for validation
+      </div>
+    </div>
+  </div>
+  <div *ngIf="artifact.validators.length > 0" class="form-group p-col-12">
+    <label class="control-label">{{ 'PROCESS_BUILDER.REQUIRED_VALIDATION' | translate }}</label>
+    <div class="p-grid">
+      <div class="p-col-6">
+        <p-slider
+          styleClass="slider-style"
+          [(ngModel)]="artifact.requiredValidations"
+          [min]="1"
+          [max]="this.artifact.validators.length"
+          [step]="1"
+        ></p-slider>
+      </div>
+      <div class="p-col-6">
+        <span class="icon-span">
+          <i class="fas fa-check-double"></i> {{ artifact.requiredValidations }} of
+          {{ this.artifact.validators.length }}
+          {{ artifact.requiredValidations == 1 ? 'validation' : 'validations' }}</span
+        >
+      </div>
+    </div>
+  </div>
+</p-fieldset>
+<p-fieldset legend="File Update">
+  <div class="p-col-12">
+    <div class="control-label-container">
+      <label class="control-label">{{
+        'PROCESS_BUILDER.UPDATING_FILES_REQUIRES_VALIDATION_BY_SUPER_ADMIN' | translate
+      }}</label>
+    </div>
+    <div>
+      <p-radioButton
+        [(ngModel)]="artifact.superAdminsIncludedAsValidators"
+        [value]="true"
+        inputId="preopt1"
+        label="{{ 'PROCESS_BUILDER.YES' | translate }}"
+        name="isSuperAdminIncluded"
+      ></p-radioButton>
+      <p-radioButton
+        [(ngModel)]="artifact.superAdminsIncludedAsValidators"
+        [value]="false"
+        inputId="preopt2"
+        label="{{ 'PROCESS_BUILDER.NO' | translate }}"
+        name="isSuperAdminIncluded"
+      ></p-radioButton>
+    </div>
+  </div>
+</p-fieldset>
+<p-footer>
+  <button
+    type="button"
+    pButton
+    (click)="cancel()"
+    label="{{ 'BUTTON.CANCEL' | translate }}"
+    class="gray-btn ui-button-secondary"
+  ></button>
+  <button
+    type="button"
+    pButton
+    (click)="save(title.valid, artifact.uploaders.length)"
+    label="{{ 'BUTTON.SAVE' | translate }}"
+    class="orange-btn"
+  ></button>
+</p-footer>

@@ -1,0 +1,116 @@
+<label class="label-title">{{ 'EXTERNAL_CALENDAR.PICK_PROVIDER' | translate }}</label>
+
+<div class="p-grid margin-top-nine">
+  <div class="form-group p-col-8 margin-top">
+    <p-dropdown
+      name="calendarProvider"
+      [options]="onlineMeetingTools"
+      [(ngModel)]="calendarAPIProvider"
+      (onChange)="chooseCalendarProvider($event)"
+    >
+      <ng-template let-item pTemplate="selectedItem">
+        <img src="{{ item.img }}" class="item-img" />
+        <span class="item-label">{{ item.label }}</span>
+      </ng-template>
+      <ng-template let-item pTemplate="item">
+        <div class="p-helper-clearfix">
+          <img src="{{ item.img }}" />
+          <div class="meeting-txt">{{ item.label }}</div>
+        </div>
+      </ng-template>
+    </p-dropdown>
+  </div>
+  <div class="form-group p-col-4 margin-top">
+    <button
+      type="button"
+      pButton
+      pRipple
+      (click)="AddExternalCalendar()"
+      label="Add External Calendar"
+      class="orange-btn"
+      id="save"
+    ></button>
+  </div>
+</div>
+<label class="label-title">{{ 'EXTERNAL_CALENDAR.ACCOUNT_LIST' | translate }}</label>
+<q-table
+  [value]="configurationsList"
+  [tableUtil]="tableUtil"
+  [showSearchBar]="false"
+  (td)="tableDirective = $event"
+  id="allConfigutaitons"
+>
+  <ng-template qTemplate="name" let-item>{{ item?.name }}</ng-template>
+  <ng-template qTemplate="provider" let-item>
+    {{ item?.provider }}
+  </ng-template>
+  <ng-template qTemplate="creationDate" let-item>
+    {{ item?.creationDate | date : 'dd/MM/yyyy HH:mm:ss' }}
+  </ng-template>
+  <!----------------- Configurations Table------------------->
+  <ng-template qTemplate="controlButtons" let-item>
+    <td class="tab-col-3btn">
+      <button
+        pButton
+        type="button"
+        icon="fa fa-pencil"
+        class="icon-btn blue-border-btn"
+        (click)="editExternalAccount(item)"
+        id="editExternalAccount"
+      ></button>
+      <button
+        pButton
+        class="icon-btn blue-border-btn"
+        (click)="deleteExternalAccount(item)"
+        icon="pi pi-trash"
+        pTooltip="More options"
+      ></button>
+    </td>
+  </ng-template>
+</q-table>
+
+<!----------------- Picked Calendars Table------------------->
+<label class="label-title">{{ 'EXTERNAL_CALENDAR.PICKED_CALENDARS_LIST' | translate }}</label>
+<q-table
+  [value]="calendarsList"
+  [tableUtil]="tableUtil2"
+  [showSearchBar]="false"
+  (td)="tableDirective2 = $event"
+  id="allPickedCalendars"
+>
+  <ng-template qTemplate="name" let-item>{{ item?.name }}</ng-template>
+  <ng-template qTemplate="provider" let-item>
+    {{ item?.provider }}
+  </ng-template>
+  <ng-template qTemplate="creationDate" let-item>
+    {{ item?.creationDate | date : 'dd/MM/yyyy HH:mm:ss' }}
+  </ng-template>
+  <ng-template qTemplate="description" let-item>
+    {{ item?.description }}
+  </ng-template>
+  <ng-template qTemplate="specificCalendarName" let-item>
+    {{ item?.specificCalendarName }}
+  </ng-template>
+  <ng-template qTemplate="thirdPartyConfiguration.name" let-item>
+    {{ item?.thirdPartyConfiguration?.name }}
+  </ng-template>
+  <ng-template qTemplate="controlButtons" let-item>
+    <td class="tab-col-3btn">
+      <button
+        pButton
+        type="button"
+        icon="fa fa-pencil"
+        class="icon-btn blue-border-btn"
+        (click)="editExternalCalendar(item)"
+        id="editExternalCalendar"
+      ></button>
+      <button
+        pButton
+        class="icon-btn blue-border-btn"
+        (click)="deleteExternalCalendar(item)"
+        icon="pi pi-trash"
+        pTooltip="More options"
+      ></button>
+    </td>
+  </ng-template>
+</q-table>

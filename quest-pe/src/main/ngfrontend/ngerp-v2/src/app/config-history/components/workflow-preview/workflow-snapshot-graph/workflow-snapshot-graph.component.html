@@ -1,0 +1,218 @@
+<p-toolbar>
+  <div class="ui-toolbar-group-right">
+    <div class="pull-left">
+      <button
+        pButton
+        icon="fas fa-long-arrow-alt-right"
+        Class="icon-btn icon-30 blue-border-icon"
+        pTooltip="Change transitions's curve"
+        (click)="changeLinksCurve()"
+      ></button>
+      <button
+        pButton
+        icon="fas fa-expand"
+        Class="icon-btn icon-30 blue-border-icon"
+        pTooltip="Center the workflow diagram"
+        (click)="fitGraph()"
+      ></button>
+      <button
+        pButton
+        icon="fas fa-sync-alt"
+        Class="icon-btn icon-30 blue-border-icon"
+        pTooltip="Reset (show all transitions)"
+        (click)="resetGraph()"
+      ></button>
+    </div>
+    <button
+      pButton
+      label="Filter"
+      icon="pi pi-filter"
+      Class="blue-border-btn filter-btn"
+      iconPos="right"
+      (click)="toggleSearch()"
+    ></button>
+  </div>
+</p-toolbar>
+<div class="p-grid filter-section" [ngClass]="{ hiddenSearch: displaySearch == false }">
+  <div class="p-col-12 no-padding">
+    <div class="p-grid">
+      <div class="form-group p-col-4">
+        <label class="control-label"> <i class="fas fa-star-of-life label-icon"></i> Mandatory fields: </label>
+        <div class="p-grid radio-btn-container">
+          <div class="p-col-12">
+            <p-radioButton
+              name="mandatoryFieldsFilter"
+              [value]="'positiveOnly'"
+              [(ngModel)]="mandatoryFieldsFilter"
+              label="Show transitions having mandatory fields only"
+            ></p-radioButton>
+          </div>
+          <div class="p-col-12">
+            <p-radioButton
+              name="mandatoryFieldsFilter"
+              [value]="'negativeOnly'"
+              [(ngModel)]="mandatoryFieldsFilter"
+              label="Show transitions without mandatory fields only"
+            ></p-radioButton>
+          </div>
+          <div class="p-col-12">
+            <p-radioButton
+              name="mandatoryFieldsFilter"
+              [value]="'both'"
+              [(ngModel)]="mandatoryFieldsFilter"
+              label="Show both transitions"
+            ></p-radioButton>
+          </div>
+        </div>
+      </div>
+
+      <div class="form-group p-col-4">
+        <label class="control-label"><i class="fas fa-user-check label-icon"></i> Validators: </label>
+        <div class="p-grid radio-btn-container">
+          <div class="p-col-12">
+            <p-radioButton
+              name="ValidatorsFilter"
+              [value]="'positiveOnly'"
+              [(ngModel)]="validatorsFilter"
+              label="Show transitions having validators only"
+            ></p-radioButton>
+          </div>
+          <div class="p-col-12">
+            <p-radioButton
+              name="ValidatorsFilter"
+              [value]="'negativeOnly'"
+              [(ngModel)]="validatorsFilter"
+              label="Show transitions without validators only"
+            ></p-radioButton>
+          </div>
+          <div class="p-col-12">
+            <p-radioButton
+              name="ValidatorsFilter"
+              [value]="'both'"
+              [(ngModel)]="validatorsFilter"
+              label="Show both transitions"
+            ></p-radioButton>
+          </div>
+        </div>
+      </div>
+
+      <div class="form-group p-col-4">
+        <label class="control-label"><i class="fas fa-clipboard-check label-icon"></i> Checklist: </label>
+        <div class="p-grid radio-btn-container">
+          <div class="p-col-12">
+            <p-radioButton
+              name="checklistFilter"
+              [value]="'positiveOnly'"
+              [(ngModel)]="checklistFilter"
+              label="Show transitions having a checklist only"
+            ></p-radioButton>
+          </div>
+          <div class="p-col-12">
+            <p-radioButton
+              name="checklistFilter"
+              [value]="'negativeOnly'"
+              [(ngModel)]="checklistFilter"
+              label="Show transitions without a checklist only"
+            ></p-radioButton>
+          </div>
+          <div class="p-col-12">
+            <p-radioButton
+              name="checklistFilter"
+              [value]="'both'"
+              [(ngModel)]="checklistFilter"
+              label="Show both transitions"
+            ></p-radioButton>
+          </div>
+        </div>
+      </div>
+
+      <div class="form-group p-offset-10 p-col-2 btn-inline-input">
+        <button (click)="resetGraph()" class="gray-btn" type="button" pButton label="Reset"></button>
+        <button (click)="filterTransitions()" type="submit" pButton class="orange-btn" label="Filter"></button>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="p-grid">
+  <!--  <div *ngIf="this.selectedTransition != null" class="p-col-12">-->
+  <!--    <div class="p-grid">-->
+  <!--      <div class="p-col-4">-->
+  <!--        <app-validators-badge [validators]="this.selectedTransition.validators"></app-validators-badge>-->
+  <!--      </div>-->
+  <!--      <div class="p-col-4">-->
+  <!--        <app-checklist-badge [checklistInstance]="this.selectedTransition.checklistInstance"></app-checklist-badge>-->
+  <!--      </div>-->
+  <!--      <div class="p-col-4">-->
+  <!--        <app-mandatory-fields-badge [mandatoryFields]="this.selectedTransition.mandatoryFields"></app-mandatory-fields-badge>-->
+  <!--      </div>-->
+  <!--    </div>-->
+  <!--  </div>-->
+  <!--  <div *ngIf="this.selectedTransition == null" class="p-col-12" style="padding: 20px">-->
+  <!--    <div class="scroll" align="center" style="padding: 20px; height: 110px; border: 1px solid #3299cd; border-radius: 10px; background-color: #edf0f2">-->
+  <!--      <span style="color: #3299cd; text-transform: uppercase; font-weight: bolder"> Please select any transition item from the workflow diagram below</span>-->
+  <!--    </div>-->
+  <!--  </div>-->
+  <div class="p-col-12">
+    <div class="graph-container">
+      <ngx-graph
+        [links]="ngxGraphConfig.links"
+        [nodes]="ngxGraphConfig.nodes"
+        [layout]="ngxGraphConfig.layout"
+        [draggingEnabled]="true"
+        [autoCenter]="true"
+        [zoomToFit$]="zoomToFit$"
+        [curve]="curveOptions[selectedCurve]"
+        [center$]="center$"
+      >
+        <ng-template #defsTemplate>
+          <svg>
+            <marker id="arrow" viewBox="0 -5 10 10" refX="8" refY="0" markerWidth="4" markerHeight="4" orient="auto">
+              <path d="M0,-5L10,0L0,5" class="arrow-head"></path>
+            </marker>
+          </svg>
+        </ng-template>
+
+        <ng-template #nodeTemplate let-node>
+          <svg class="node">
+            <rect
+              class="rect"
+              [attr.width]="node.dimension.width"
+              [attr.height]="node.dimension.height"
+              [attr.fill]="'#3399CC'"
+            />
+            <text
+              alignment-baseline="central"
+              [attr.x]="10"
+              [attr.y]="node.dimension.height / 2"
+              class="text-style"
+              [attr.fill]="'#FFF'"
+            >
+              {{ node.label }}
+            </text>
+          </svg>
+        </ng-template>
+
+        <ng-template #linkTemplate let-link>
+          <svg class="edge" (click)="logTransition(link)">
+            <path
+              [class.selectedLine]="selectedTransition != null && link.data.id == selectedTransition.id"
+              class="line"
+              stroke-width="3"
+              marker-end="url(#arrow)"
+            ></path>
+            <text class="edge-label" text-anchor="middle">
+              <textPath
+                class="text-path"
+                [attr.href]="'#' + link.id"
+                [style.dominant-baseline]="link.dominantBaseline"
+                startOffset="50%"
+              >
+                {{ link.label }}
+              </textPath>
+            </text>
+          </svg>
+        </ng-template>
+      </ngx-graph>
+    </div>
+  </div>
+</div>

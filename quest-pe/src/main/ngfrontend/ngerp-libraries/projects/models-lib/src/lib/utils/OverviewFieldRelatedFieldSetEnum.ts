@@ -1,0 +1,22 @@
+export enum OverviewFieldRelatedFieldSetEnum {
+  COMPANY_MAIN_INFORMATION = 'Company main information',
+  COMPANY_REGION = 'Company region',
+  COMPANY_INTERNAL_CONTACTS = 'COMPANY.LEGENDS.6',
+  COMPANY_OTHER_INFORMATION = 'Company other information',
+  COMPANY_ACTIVITY = 'Company activity',
+  COMPANY_MAIN_FINANCIALS = 'Company main financials',
+  COMPANY_SHAREHOLDING = 'Company shareholding',
+  COMPANY_DATES = 'Company Key dates',
+  IC_APPROVAL = 'Ic approval',
+  DEAL_PROFILE = 'Deal profile',
+  DEAL_KEY_FIGURES = 'Deal key figures',
+  MAIN_TERMS = 'Deal main terms',
+  DEAL_MULTIPLES_AT_ENTRY = 'Valuation at entry', // hot fix for iandp (temporary)//'Deal multiples at entry',
+  DEAL_IC_APPROVAL = 'Ic approval',
+  DEAL_OTHER_INFORMATION = 'Deal other information',
+  DEAL_CASH_IN_OUT = 'Deal Cash-in/Cash-out',
+  //OTHERS = 'Others'
+  CUSTOM_DEAL_OVERVIEWS_FIELDSETS = 'Custom Fields',
+  CUSTOM_COMPANY_OVERVIEWS_FIELDSETS = 'Custom Fields',
+  COMPANY_MAIN_TERMS = 'Main terms',
+}

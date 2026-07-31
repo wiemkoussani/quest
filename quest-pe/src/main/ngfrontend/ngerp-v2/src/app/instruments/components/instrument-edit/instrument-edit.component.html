@@ -1,0 +1,704 @@
+<p-tabView  id="instrumentEditFormat">
+  <p-tabPanel header="Profile">
+    <div id="instrumentProfileTab" >
+      <form #InstrumentEditForm="ngForm">
+        <div class="p-grid">
+          <div class="form-group p-col-4">
+            <label class="required control-label">{{ 'INSTRUMENT.NAME' | translate }}</label>
+            <input
+              #Name
+              #name="ngModel"
+              (invalidInput)="Name.invalid = $event"
+              [(ngModel)]="instrumentBaseName"
+              [ngClass]="{ isInvalid: (submitted || name.dirty) && name.invalid }"
+              class="CDinput"
+              input-validation
+              name="name"
+              pInputText
+              required
+              type="text"
+            />
+            <div *ngIf="name.invalid && (submitted || name.dirty)" class="msg">
+              {{ 'INSTRUMENT.REQUIRED_NAME' | translate }}
+            </div>
+          </div>
+          <div class="form-group p-col-4">
+            <label class="required control-label">{{ 'INSTRUMENT.INSTRUMENT_TYPE' | translate }}</label>
+            <p-autoComplete
+              #searchDirective="searchDirective"
+              search-directive
+              #instrumentType="ngModel"
+              name="instrumentType"
+              [(ngModel)]="selectedInstrumentLabel"
+              [suggestions]="searchDirective.searchResults"
+              field="label"
+              [forceSelection]="true"
+              (completeMethod)="searchDirective.syncSearch($event, instrumentTypes, 'label')"
+              [minLength]="1"
+              [dropdown]="true"
+              [disabled]="true"
+              (onClear)="clearInstrumentType()"
+              (onSelect)="onInstrumentTypeSelect($event)"
+            >
+            </p-autoComplete>
+            <div *ngIf="instrumentType.invalid && (submitted || instrumentType.dirty)" class="msg">
+              {{ 'INSTRUMENT.REQUIRED_TYPE' | translate }}
+            </div>
+          </div>
+          <div class="form-group p-col-4" *ngIf="featureToggleService.isVisible('INSTRUMENT.CURRENCY')">
+            <label class="control-label">{{ 'INSTRUMENT.CURRENCY' | translate }}</label>
+
+            <div>
+              <p-autoComplete
+                #currency="ngModel"
+                [required]="true"
+                name="Currency"
+                [(ngModel)]="instrument.currency"
+                #searchDirective="searchDirective"
+                search-directive
+                [suggestions]="searchDirective.searchResults"
+                field="name"
+                (completeMethod)="searchDirective.syncSearch($event, currencyParameters, 'name')"
+                [dropdown]="true"
+                [size]="30"
+                [minLength]="1"
+                appendTo="body"
+                [disabled]="hasRelatedCashflows"
+              >
+              </p-autoComplete>
+            </div>
+          </div>
+        </div>
+
+        <div class="p-grid">
+          <div class="form-group p-col-4">
+            <label class="control-label required">{{ 'FEES.COMPANY' | translate }}</label>
+            <input
+              #Company
+              #company="ngModel"
+              (invalidInput)="Company.invalid = $event"
+              [ngModel]="instrument?.company?.name"
+              [ngClass]="{
+                isInvalid: (submitted || company.dirty) && !isValidCompany()
+              }"
+              class="CDinput"
+              input-validation
+              name="companyName"
+              pInputText
+              [disabled]="true"
+              type="text"
+              [required]="true"
+            />
+          </div>
+          <div *ngIf="!isValidCompany() && (Company.dirty || submitted)" class="msg">
+            {{ 'REQUIRED.REQUIRED_COMPANY' | translate }}
+          </div>
+
+          <div class="form-group p-col-4">
+            <label class="control-label">{{ 'INSTRUMENT.COMPANY_CURRENCY' | translate }}</label>
+            <input
+              #CompanyCurrency
+              #companyCurrency="ngModel"
+              (invalidInput)="CompanyCurrency.invalid = $event"
+              [ngModel]="instrument?.companyCurrency?.name"
+              (change)="updateCompanyCurrency($event)"
+              [ngClass]="{
+                isInvalid: (submitted || companyCurrency.dirty) && companyCurrency.invalid
+              }"
+              class="CDinput"
+              input-validation
+              name="companyCurrency"
+              pInputText
+              [disabled]="true"
+              type="text"
+            />
+          </div>
+
+          <div class="form-group p-col-4" *ngIf="featureToggleService.isVisible('INSTRUMENT.SHORT_CODE')">
+            <label class="control-label">{{ 'INSTRUMENT.SHORT_CODE' | translate }}</label>
+            <input
+              #ShortCode
+              #shortCode="ngModel"
+              (invalidInput)="ShortCode.invalid = $event"
+              [(ngModel)]="instrument.shortCode"
+              [ngClass]="{
+                isInvalid: (submitted || shortCode.dirty) && shortCode.invalid
+              }"
+              class="CDinput"
+              input-validation
+              name="shortCode"
+              pInputText
+              type="text"
+            />
+          </div>
+        </div>
+
+        <div class="p-grid">
+          <div class="form-group p-col-4" *ngIf="featureToggleService.isVisible('INSTRUMENT.ISSUE_DATE')">
+            <label class="control-label">{{ 'INSTRUMENT.ISSUE_DATE' | translate }}</label>
+            <p-calendar
+              [(ngModel)]="instrument.issueDate"
+              dateFormat="dd/mm/yy"
+              name="issueDate"
+              showIcon="true"
+              inputId="issueDate"
+            ></p-calendar>
+          </div>
+
+          <div class="form-group p-col-4" *ngIf="featureToggleService.isVisible('INSTRUMENT.COMMENTS')">
+            <label class="control-label">{{ 'INSTRUMENT.COMMENTS' | translate }}</label>
+            <input
+              #Comment
+              #comment="ngModel"
+              (invalidInput)="Comment.invalid = $event"
+              [(ngModel)]="instrument.comment"
+              [ngClass]="{
+                isInvalid: (submitted || comment.dirty) && comment.invalid
+              }"
+              class="CDinput"
+              input-validation
+              name="comment"
+              pInputText
+              type="text"
+            />
+          </div>
+        </div>
+
+        <div class="form-group" id="addocument" *ngIf="featureToggleService.isVisible('INSTRUMENT.DOCUMENTS')">
+          <label class="control-label">{{ 'INSTRUMENT.DOCUMENTS' | translate }}</label>
+          <div
+            document-upload
+            [documents]="instrument.documents"
+            (onUploadFinished)="uploadFinishedEvent($event)"
+            (onDocumentsChange)="uploadFinishedEvent($event)"
+          ></div>
+        </div>
+      </form>
+    </div>
+  </p-tabPanel>
+  <p-tabPanel
+    [header]="
+      (isGrantInstrument() || isOffBalanceSheetInstrument()
+        ? 'INSTRUMENT.PANEL.CHARACTERISTICS'
+        : 'INSTRUMENT.PANEL.STANDARD_CHARACTERISTICS'
+      ) | translate
+    "
+    *ngIf="featureToggleService.isVisible('INSTRUMENT.PANEL.STANDARD_CHARACTERISTICS')"
+  >
+    <div  id="instrumentStandardTab">
+      <p-accordion styleClass="accordion-header-btn" [multiple]="false">
+        <p-accordionTab
+          *ngIf="
+            (isActionInstrument() && featureToggleService.isVisible('INSTRUMENT.STANDARD.ACTION.NOMINAL_VALUE')) ||
+            (isObligationInstrument() &&
+              featureToggleService.isVisible('INSTRUMENT.STANDARD.OBLIGATION.NOMINAL_VALUE')) ||
+            (isBondInstrument() && featureToggleService.isVisible('INSTRUMENT.STANDARD.BOND.NOMINAL_VALUE'))
+          "
+        >
+          <p-header>
+            <div class="p-grid">
+              <div class="p-col-8 accordion-header-title">
+                {{ 'INSTRUMENT.NOMINAL_VALUE.NAME' | translate }}
+              </div>
+              <div class="p-col-4 no-padding" align="right" *ngIf="!data?.readOnly && !data?.isReadOnlyAccessRights">
+                <button
+                  pButton
+                  class="orange-border-btn icon-btn"
+                  icon="pi pi-plus"
+                  (click)="addNominalValue()"
+                ></button>
+              </div>
+            </div>
+          </p-header>
+          <div>
+            <div class="section-not-found" *ngIf="instrument.nominalValues.length === 0">
+              {{ 'TABLE.NO_RECORDS_FOUND' | translate }}
+            </div>
+            <s-table
+              *ngIf="instrument.nominalValues.length !== 0"
+              [sTableConfig]="sTableConfig"
+              [tableColumns]="nominalValueTableColumns"
+              [elements]="instrument.nominalValues"
+            >
+              <ng-template let-nominalValue qTemplate="fromDate">
+                <td>{{ nominalValue.fromDate | date : 'dd/MM/yyyy' }}</td>
+              </ng-template>
+              <ng-template let-nominalValue qTemplate="toDate">
+                <td>{{ nominalValue.toDate | date : 'dd/MM/yyyy' }}</td>
+              </ng-template>
+
+              <ng-template appTableButtons let-nominalValue let-index="index">
+                <button
+                  (click)="updateNominalValue(nominalValue, index)"
+                  class="icon-btn blue-border-btn"
+                  icon="fa fa-pencil"
+                  pButton
+                ></button>
+                <button
+                  *ngIf="!data?.readOnly && !data?.isReadOnlyAccessRights"
+                  (click)="OnDeleteNominalValue(index)"
+                  class="icon-btn gray-border-btn"
+                  icon="fa fa-trash"
+                  pButton
+                ></button>
+              </ng-template>
+            </s-table>
+          </div>
+        </p-accordionTab>
+
+        <p-accordionTab
+          *ngIf="isActionInstrument() && featureToggleService.isVisible('INSTRUMENT.STANDARD.ACTION_VOTING_RIGHTS')"
+        >
+          <p-header>
+            <div class="p-grid">
+              <div class="p-col-8 accordion-header-title">
+                {{ 'INSTRUMENT.VOTING_RIGHTS.NAME' | translate }}
+              </div>
+              <div class="p-col-4 no-padding" align="right" *ngIf="!data?.readOnly && !data?.isReadOnlyAccessRights">
+                <button
+                  pButton
+                  class="orange-border-btn icon-btn"
+                  icon="pi pi-plus"
+                  (click)="addVotingRight()"
+                  id="addVotingRight"
+                ></button>
+              </div>
+            </div>
+          </p-header>
+          <div>
+            <div class="section-not-found" *ngIf="instrument.votingRights.length === 0">
+              {{ 'TABLE.NO_RECORDS_FOUND' | translate }}
+            </div>
+            <s-table
+              *ngIf="instrument.votingRights.length !== 0"
+              [sTableConfig]="sTableConfig"
+              [tableColumns]="votingRightsTableColumns"
+              [elements]="instrument.votingRights"
+            >
+              <ng-template let-votingRight qTemplate="fromDate">
+                <td>{{ votingRight.fromDate | date : 'dd/MM/yyyy' }}</td>
+              </ng-template>
+              <ng-template let-votingRight qTemplate="toDate">
+                <td>{{ votingRight.toDate | date : 'dd/MM/yyyy' }}</td>
+              </ng-template>
+
+              <ng-template appTableButtons let-votingRight let-index="index">
+                <button
+                  (click)="updateVotingRights(votingRight, index)"
+                  class="icon-btn blue-border-btn"
+                  icon="fa fa-pencil"
+                  pButton
+                ></button>
+                <button
+                  *ngIf="!data?.readOnly && !data?.isReadOnlyAccessRights"
+                  (click)="OnDeleteVotingRights(index)"
+                  class="icon-btn gray-border-btn"
+                  icon="fa fa-trash"
+                  pButton
+                ></button>
+              </ng-template>
+            </s-table>
+          </div>
+        </p-accordionTab>
+
+        <p-accordionTab *ngIf="isActionInstrument() && featureToggleService.isVisible('INSTRUMENT.STANDARD.OPTIONS')">
+          <p-header>
+            <div class="p-grid">
+              <div class="p-col-8 accordion-header-title">
+                {{ 'INSTRUMENT.OPTIONS.NAME' | translate }}
+              </div>
+              <div class="p-col-4 no-padding" align="right" *ngIf="!data?.readOnly && !data?.isReadOnlyAccessRights">
+                <button
+                  pButton
+                  class="orange-border-btn icon-btn"
+                  icon="pi pi-plus"
+                  (click)="addOption()"
+                  id="addOption"
+                ></button>
+              </div>
+            </div>
+          </p-header>
+          <div>
+            <div class="section-not-found" *ngIf="instrument.options.length === 0">
+              {{ 'TABLE.NO_RECORDS_FOUND' | translate }}
+            </div>
+            <s-table
+              *ngIf="instrument.options.length !== 0"
+              [sTableConfig]="sTableConfig"
+              [tableColumns]="optionsTableColumns"
+              [elements]="instrument.options"
+            >
+              <ng-template let-option qTemplate="calculationFormula">
+                <td [innerHTML]="option.calculationFormula"></td>
+              </ng-template>
+              <ng-template let-option qTemplate="fromDate">
+                <td>{{ option.fromDate | date : 'dd/MM/yyyy' }}</td>
+              </ng-template>
+              <ng-template let-option qTemplate="toDate">
+                <td>{{ option.toDate | date : 'dd/MM/yyyy' }}</td>
+              </ng-template>
+
+              <ng-template appTableButtons let-option let-index="index">
+                <button
+                  (click)="updateOption(option, index)"
+                  class="icon-btn blue-border-btn"
+                  icon="fa fa-pencil"
+                  pButton
+                ></button>
+                <button
+                  *ngIf="!data?.readOnly && !data?.isReadOnlyAccessRights"
+                  (click)="OnDeleteOption(index)"
+                  class="icon-btn gray-border-btn"
+                  icon="fa fa-trash"
+                  pButton
+                ></button>
+              </ng-template>
+            </s-table>
+          </div>
+        </p-accordionTab>
+
+        <p-accordionTab
+          *ngIf="
+            (isObligationInstrument() &&
+              featureToggleService.isVisible('INSTRUMENT.STANDARD.OBLIGATION.INTEREST_DUE_DATE')) ||
+            (isLoanInstrument() && featureToggleService.isVisible('INSTRUMENT.STANDARD.LOAN.INTEREST_DUE_DATE'))
+          "
+        >
+          <p-header id="interestDueDate">
+            <div class="p-grid">
+              <div class="p-col-8 accordion-header-title">
+                {{ 'INSTRUMENT.INTEREST_DUE_DATE.NAME' | translate }}
+              </div>
+              <div class="p-col-4 no-padding" align="right" *ngIf="!data?.readOnly && !data?.isReadOnlyAccessRights">
+                <button
+                  pButton
+                  class="orange-border-btn icon-btn"
+                  icon="pi pi-plus"
+                  (click)="addInterestDueDate()"
+                  id="addInterestDueDate"
+                ></button>
+              </div>
+            </div>
+          </p-header>
+          <div>
+            <div class="section-not-found" *ngIf="instrument.interestDueDates.length === 0">
+              {{ 'TABLE.NO_RECORDS_FOUND' | translate }}
+            </div>
+            <s-table
+              *ngIf="instrument.interestDueDates.length !== 0"
+              [sTableConfig]="sTableConfig"
+              [tableColumns]="interestDueDatesTableColumns"
+              [elements]="instrument.interestDueDates"
+            >
+              <ng-template let-interestDueDate qTemplate="fromDate">
+                <td>{{ interestDueDate.fromDate | date : 'dd/MM/yyyy' }}</td>
+              </ng-template>
+              <ng-template let-interestDueDate qTemplate="toDate">
+                <td>{{ interestDueDate.toDate | date : 'dd/MM/yyyy' }}</td>
+              </ng-template>
+
+              <ng-template appTableButtons let-interestDueDate let-index="index">
+                <button
+                  (click)="updateInterestDueDate(interestDueDate, index)"
+                  class="icon-btn blue-border-btn"
+                  icon="fa fa-pencil"
+                  pButton
+                ></button>
+                <button
+                  *ngIf="!data?.readOnly && !data?.isReadOnlyAccessRights"
+                  (click)="OnDeleteInterestDueDate(index)"
+                  class="icon-btn gray-border-btn"
+                  icon="fa fa-trash"
+                  pButton
+                ></button>
+              </ng-template>
+            </s-table>
+          </div>
+        </p-accordionTab>
+
+        <p-accordionTab
+          *ngIf="
+            (isObligationInstrument() &&
+              featureToggleService.isVisible('INSTRUMENT.STANDARD.OBLIGATION.REPAYMENT_DATES')) ||
+            (isLoanInstrument() && featureToggleService.isVisible('INSTRUMENT.STANDARD.LOAN.REPAYMENT_DATES'))
+          "
+        >
+          <p-header id="repaymentDates">
+            <div class="p-grid">
+              <div class="p-col-8 accordion-header-title">
+                {{ 'INSTRUMENT.REPAYMENT_DATES.NAME' | translate }}
+              </div>
+              <div class="p-col-4 no-padding" align="right" *ngIf="!data?.readOnly && !data?.isReadOnlyAccessRights">
+                <button
+                  pButton
+                  class="orange-border-btn icon-btn"
+                  icon="pi pi-plus"
+                  (click)="addRepaymentDate()"
+                  id="addRepaymentDate"
+                ></button>
+              </div>
+            </div>
+          </p-header>
+          <div>
+            <div class="section-not-found" *ngIf="instrument.repaymentDates.length === 0">
+              {{ 'TABLE.NO_RECORDS_FOUND' | translate }}
+            </div>
+            <s-table
+              *ngIf="instrument.repaymentDates.length !== 0"
+              [sTableConfig]="sTableConfig"
+              [tableColumns]="repaymentDatesTableColumns"
+              [elements]="instrument.repaymentDates"
+            >
+              <ng-template let-repaymentDate qTemplate="fromDate">
+                <td>{{ repaymentDate.fromDate | date : 'dd/MM/yyyy' }}</td>
+              </ng-template>
+              <ng-template let-repaymentDate qTemplate="toDate">
+                <td>{{ repaymentDate.toDate | date : 'dd/MM/yyyy' }}</td>
+              </ng-template>
+              <ng-template let-repaymentDate qTemplate="gracePeriodFromDate">
+                <td>
+                  {{ repaymentDate.gracePeriodFromDate | date : 'dd/MM/yyyy' }}
+                </td>
+              </ng-template>
+              <ng-template let-repaymentDate qTemplate="gracePeriodToDate">
+                <td>
+                  {{ repaymentDate.gracePeriodToDate | date : 'dd/MM/yyyy' }}
+                </td>
+              </ng-template>
+
+              <ng-template appTableButtons let-repaymentDate let-index="index">
+                <button
+                  (click)="updateRepaymentDate(repaymentDate, index)"
+                  class="icon-btn blue-border-btn"
+                  icon="fa fa-pencil"
+                  pButton
+                ></button>
+                <button
+                  *ngIf="!data?.readOnly && !data?.isReadOnlyAccessRights"
+                  (click)="OnDeleteRepaymentDates(index)"
+                  class="icon-btn gray-border-btn"
+                  icon="fa fa-trash"
+                  pButton
+                ></button>
+              </ng-template>
+            </s-table>
+          </div>
+        </p-accordionTab>
+
+        <p-accordionTab
+          *ngIf="isBondInstrument() && featureToggleService.isVisible('INSTRUMENT.STANDARD.CONVERSION_TERMS')"
+        >
+          <p-header>
+            <div class="p-grid">
+              <div class="p-col-8 accordion-header-title" id="conversionTerms">
+                {{ 'INSTRUMENT.CONVERSION_TERMS.NAME' | translate }}
+              </div>
+            </div>
+          </p-header>
+          <div>
+            <app-conversion-terms
+              [instrumentType]="data.type"
+              [(conversionTerms)]="instrument.conversionTerms"
+            ></app-conversion-terms>
+          </div>
+        </p-accordionTab>
+
+        <p-accordionTab
+          *ngIf="
+            isInvestVehiculeActionInstrument() && featureToggleService.isVisible('INSTRUMENT.STANDARD.INSTRUMENT_TERMS')
+          "
+        >
+          <p-header>
+            <div class="p-grid">
+              <div class="p-col-8 accordion-header-title" id="instrumentTerms">
+                {{ 'INSTRUMENT.INSTRUMENT_TERMS.NAME' | translate }}
+              </div>
+            </div>
+          </p-header>
+          <div>
+            <app-instrument-terms [(instrumentTerm)]="instrument.instrumentTerm"></app-instrument-terms>
+          </div>
+        </p-accordionTab>
+
+        <p-accordionTab
+          *ngIf="
+            isInvestVehiculeActionInstrument() &&
+            featureToggleService.isVisible('INSTRUMENT.STANDARD.INVEST_VEHICULE_VOTING_RIGHTS')
+          "
+        >
+          <p-header>
+            <div class="p-grid">
+              <div class="p-col-8 accordion-header-title" id="investVehicleVotingRights">
+                {{ 'INSTRUMENT.VOTING_RIGHTS.NAME' | translate }}
+              </div>
+              <div class="p-col-4 no-padding" align="right" *ngIf="!data?.readOnly && !data?.isReadOnlyAccessRights">
+                <button
+                  pButton
+                  class="orange-border-btn icon-btn"
+                  icon="pi pi-plus"
+                  (click)="addInvestVehiculeVotingRight()"
+                  id="addInvestVehicleVotingRights"
+                ></button>
+              </div>
+            </div>
+          </p-header>
+          <div>
+            <div class="section-not-found" *ngIf="instrument.investVehicleVotingRights.length === 0">
+              {{ 'TABLE.NO_RECORDS_FOUND' | translate }}
+            </div>
+            <s-table
+              *ngIf="instrument.investVehicleVotingRights.length !== 0"
+              [sTableConfig]="sTableConfig"
+              [tableColumns]="investVehicleVotingRightTableColumns"
+              [elements]="instrument.investVehicleVotingRights"
+            >
+              <ng-template appTableButtons let-investVehicleVotingRight let-index="index">
+                <button
+                  (click)="updateInvestVehiculeVotingRight(investVehicleVotingRight, index)"
+                  class="icon-btn blue-border-btn"
+                  icon="fa fa-pencil"
+                  pButton
+                ></button>
+                <button
+                  *ngIf="!data?.readOnly && !data?.isReadOnlyAccessRights"
+                  (click)="OnDeleteInvestVehiculeVotingRight(index)"
+                  class="icon-btn gray-border-btn"
+                  icon="fa fa-trash"
+                  pButton
+                ></button>
+              </ng-template>
+            </s-table>
+          </div>
+        </p-accordionTab>
+
+        <p-accordionTab
+          *ngIf="
+            isInvestVehiculeActionInstrument() &&
+            featureToggleService.isVisible('INSTRUMENT.STANDARD.SPECIAL_RIGHTS_AND_TERMS')
+          "
+        >
+          <p-header>
+            <div class="p-grid">
+              <div class="p-col-8 accordion-header-title" id="specialRightsAndTerms">
+                {{ 'INSTRUMENT.SPECIAL_RIGHTS_AND_TERMS.NAME' | translate }}
+              </div>
+              <div class="p-col-4 no-padding" align="right" *ngIf="!data?.readOnly && !data?.isReadOnlyAccessRights">
+                <button
+                  pButton
+                  class="orange-border-btn icon-btn"
+                  icon="pi pi-plus"
+                  (click)="addSpecialRightsAndTerm()"
+                  id="addSpecialRightsAndTerms"
+                ></button>
+              </div>
+            </div>
+          </p-header>
+          <div>
+            <div class="section-not-found" *ngIf="instrument.specialRightsAndTerms.length === 0">
+              {{ 'TABLE.NO_RECORDS_FOUND' | translate }}
+            </div>
+            <s-table
+              *ngIf="instrument.specialRightsAndTerms.length !== 0"
+              [sTableConfig]="sTableConfig"
+              [tableColumns]="specialRightsAndTermsTableColumns"
+              [elements]="instrument.specialRightsAndTerms"
+            >
+              <ng-template let-specialRightsAndTerm qTemplate="specialRightComment">
+                <td [innerHTML]="specialRightsAndTerm.specialRightComment"></td>
+              </ng-template>
+              <ng-template let-specialRightsAndTerm qTemplate="specialTermComment">
+                <td [innerHTML]="specialRightsAndTerm.specialTermComment"></td>
+              </ng-template>
+              <ng-template appTableButtons let-specialRightsAndTerm let-index="index">
+                <button
+                  (click)="updateSpecialRightsAndTerm(specialRightsAndTerm, index)"
+                  class="icon-btn blue-border-btn"
+                  icon="fa fa-pencil"
+                  pButton
+                ></button>
+                <button
+                  *ngIf="!data?.readOnly && !data?.isReadOnlyAccessRights"
+                  (click)="OnDeleteSpecialRightsAndTerm(index)"
+                  class="icon-btn gray-border-btn"
+                  icon="fa fa-trash"
+                  pButton
+                ></button>
+              </ng-template>
+            </s-table>
+          </div>
+        </p-accordionTab>
+
+        <p-accordionTab
+          *ngIf="isGrantInstrument() && featureToggleService.isVisible('INSTRUMENT.STANDARD.GRANT_CHARACTERISTICS')"
+        >
+          <p-header>
+            <div class="p-grid">
+              <div class="p-col-8 accordion-header-title" id="grantCharacteristics">
+                {{ 'INSTRUMENT.GRANT_CHARACTERISTICS.NAME' | translate }}
+              </div>
+            </div>
+          </p-header>
+          <div>
+            <app-grant-characteristics
+              [(grantCharacteristics)]="instrument.grantCharacteristics"
+            ></app-grant-characteristics>
+          </div>
+        </p-accordionTab>
+
+        <p-accordionTab
+          *ngIf="
+            (isGrantInstrument() && featureToggleService.isVisible('INSTRUMENT.STANDARD.GRANT.OTHER_INFO')) ||
+            (isOffBalanceSheetInstrument() &&
+              featureToggleService.isVisible('INSTRUMENT.STANDARD.OFF_BALANCE_SHEET.OTHER_INFO'))
+          "
+        >
+          <p-header>
+            <div class="p-grid">
+              <div class="p-col-8 accordion-header-title" id="otherInfo">
+                {{ 'INSTRUMENT.OTHER_INFO.NAME' | translate }}
+              </div>
+            </div>
+          </p-header>
+          <div>
+            <div class="p-grid" froala-directive [(text)]="instrument.otherInfo.description"></div>
+          </div>
+        </p-accordionTab>
+      </p-accordion>
+    </div>
+  </p-tabPanel>
+  <p-tabPanel
+    header="{{ 'INSTRUMENT.PANEL.SPECIFIC_CHARACTERISTICS' | translate }}"
+    *ngIf="
+      featureToggleService.isVisible('INSTRUMENT.PANEL.SPECIFIC_CHARACTERISTICS') &&
+      !isGrantInstrument() &&
+      !isOffBalanceSheetInstrument()
+    "
+  >
+    <div  id="instrumentSpecificTab">
+      <app-specific-characteristics [instrumentInfo]="instrument"></app-specific-characteristics>
+    </div>
+  </p-tabPanel>
+</p-tabView>
+
+<p-footer
+  id="instrumentEditFooter"
+  *ngIf="!data?.isReadOnlyAccessRights && !data?.readOnly"
+  class="p-col-12 footer-dialog"
+>
+  <button
+    type="button"
+    pButton
+    pRipple
+    (click)="cancel()"
+    label="{{ 'BUTTON.CANCEL' | translate }}"
+    class="gray-btn"
+  ></button>
+  <button
+    type="button"
+    pButton
+    pRipple
+    (click)="saveInstrument()"
+    label="{{ 'BUTTON.SAVE' | translate }}"
+    class="orange-btn"
+  ></button>
+</p-footer>

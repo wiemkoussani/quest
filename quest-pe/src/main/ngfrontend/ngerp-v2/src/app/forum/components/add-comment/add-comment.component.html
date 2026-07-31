@@ -1,0 +1,27 @@
+<form>
+  <div class="p-grid">
+    <div class="form-group p-col-12">
+      <label class="control-label">Contenu</label>
+      <div>
+        <textarea id="froala-editor" [(froalaModel)]="comment.content" [froalaEditor]="froalaOptions"> </textarea>
+      </div>
+      <div [documents]="documents" [isMultiple]="false" document-upload class="document-upload"></div>
+    </div>
+  </div>
+  <p-footer>
+    <button
+      pButton
+      class="gray-btn"
+      label="{{ 'BUTTON.CANCEL' | translate }}"
+      (click)="cancel()"
+      type="button"
+    ></button>
+    <button
+      pButton
+      class="btn-add orange-btn"
+      label="{{ 'BUTTON.SAVE' | translate }}"
+      (click)="saveComment()"
+      type="submit"
+    ></button>
+  </p-footer>
+</form>

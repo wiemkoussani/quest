@@ -1,0 +1,329 @@
+<p-fieldset legend="Operation Type/Date">
+  <form name="form" #operationForm="ngForm" id="formevent">
+    <div class="p-grid">
+      <div class="form-group p-col-6">
+        <label class="control-label required">{{ 'COMPANY.EVENT.EVENT_TYPE' | translate }}</label>
+        <div class="ui-inputgroup">
+          <p-autoComplete
+            (onSelect)="initLabel()"
+            #opType="ngModel"
+            name="opType"
+            [(ngModel)]="operationType"
+            [required]="true"
+            [ngClass]="{ 'isInvalid-autocomplete': (submitted || opType.dirty) && opType.invalid }"
+            #searchDirective="searchDirective"
+            search-directive
+            [suggestions]="searchDirective.searchResults"
+            field="name"
+            (completeMethod)="searchName($event)"
+            [forceSelection]="true"
+            (onClear)="clearItem('Shareholder')"
+            [dropdown]="true"
+            [size]="30"
+            [minLength]="1"
+          >
+          </p-autoComplete>
+        </div>
+        <div *ngIf="opType.invalid && (submitted || opType.dirty)" class="msg">
+          {{ 'REQUIRED.REQUIRED_LABEL' | translate }}
+        </div>
+      </div>
+      <div class="form-group p-col-6">
+        <label class="control-label required">{{ 'COMPANY.EVENT.EVENT_LABEL' | translate }}</label>
+        <input
+          #label="ngModel"
+          name="label"
+          [(ngModel)]="operationLabel"
+          input-validation
+          (invalidInput)="label.invalid = $event"
+          class="CDinput"
+          [ngClass]="{ isInvalid: (submitted || label.dirty) && label.invalid }"
+          required
+        />
+        <div *ngIf="label.invalid && (submitted || label.dirty)" class="msg">
+          {{ 'REQUIRED.REQUIRED_TYPE' | translate }}
+        </div>
+      </div>
+      <div class="form-group p-col-6">
+        <label class="control-label required">{{ 'COMPANY.EVENT.EVENT_DATE' | translate }}</label>
+        <p-calendar
+          #sDate="ngModel"
+          name="sDate"
+          [(ngModel)]="operationDate"
+          [showIcon]="true"
+          dateFormat="dd/mm/yy"
+          [required]="true"
+          [ngClass]="{ 'isInvalid-autocomplete': (submitted || sDate.dirty) && sDate.invalid }"
+        ></p-calendar>
+        <div *ngIf="sDate.invalid && (submitted || sDate.dirty)" class="msg">
+          {{ 'REQUIRED.REQUIRED_DATE' | translate }}
+        </div>
+      </div>
+      <div class="form-group p-col-6">
+        <label class="control-label">{{ 'COMPANY.EVENT.COMMENT' | translate }}</label>
+        <div
+          #FRComment
+          (invalidPlainText)="FRComment.invalid = $event"
+          froala-directive
+          [(text)]="operationComment"
+        ></div>
+      </div>
+      <div class="form-group p-col-6">
+        <label class="control-label">{{ 'COMPANY.EVENT.AMOUNT' | translate }}</label>
+        <input
+          pInputText
+          number-format
+          (number)="amount = $event"
+          [stringToNumber]="amount != null ? amount.toString(10) : ''"
+          (keydown)="onDelete($event)"
+          (blur)="onAmountChange()"
+          type="text"
+          name="sharesCount"
+        />
+      </div>
+      <div class="form-group p-col-6">
+        <label class="control-label">{{ 'COMPANY.EVENT.CAPITAL_STOCK' | translate }}</label>
+        <input
+          pInputText
+          number-format
+          (number)="capitalStock = $event"
+          [stringToNumber]="capitalStock != null ? capitalStock.toString(10) : ''"
+          (keydown)="onDelete($event)"
+          type="text"
+          name="capStock"
+        />
+      </div>
+    </div>
+  </form>
+</p-fieldset>
+<p-fieldset *ngIf="operationType != undefined" legend="{{ 'COMPANY.EVENT.PARAMETERS' | translate }}">
+  <div class="scroll">
+    <ng-container *ngIf="operationType.name === 'Shares transfer'">
+      <div class="p-grid form-container">
+        <div class="form-group p-col-6">
+          <label class="control-label required">{{ 'COMPANY.EVENT.FROM' | translate }}</label>
+          <div class="ui-inputgroup">
+            <p-autoComplete
+              #shreholder="ngModel"
+              name="shareholder"
+              [(ngModel)]="transferForm"
+              [required]="true"
+              #searchDirective="searchDirective"
+              search-directive
+              [suggestions]="searchDirective.searchResults"
+              field="name"
+              (completeMethod)="searchDirective.syncSearch($event, shareholders, 'name')"
+              [forceSelection]="true"
+              (onClear)="clearItem('Shareholder')"
+              [dropdown]="true"
+              [size]="30"
+              [minLength]="1"
+              (onSelect)="verifyReceiver()"
+            >
+            </p-autoComplete>
+          </div>
+        </div>
+        <div class="form-group p-col-6">
+          <label class="control-label required">{{ 'COMPANY.EVENT.TO' | translate }}</label>
+          <div class="ui-inputgroup">
+            <p-autoComplete
+              #shreholder="ngModel"
+              name="shareholder"
+              [(ngModel)]="transferTo"
+              [required]="true"
+              #searchDirective="searchDirective"
+              search-directive
+              [suggestions]="searchDirective.searchResults"
+              field="name"
+              (completeMethod)="searchDirective.syncSearch($event, removeSender(shareholders), 'name')"
+              [forceSelection]="true"
+              (onClear)="clearItem('Shareholder')"
+              [dropdown]="true"
+              [size]="30"
+              [minLength]="1"
+            >
+            </p-autoComplete>
+          </div>
+        </div>
+        <div class="form-group p-col-6">
+          <label class="control-label required">{{ 'COMPANY.EVENT.NUMBER_SHARES' | translate }}</label>
+          <input
+            pInputText
+            number-format
+            (number)="transferSharesCount = $event"
+            [stringToNumber]="shareholder.sharesCount != null ? shareholder.sharesCount.toString(10) : ''"
+            (keydown)="onDelete($event)"
+            type="text"
+            name="sharesCount"
+          />
+        </div>
+      </div>
+    </ng-container>
+    <ng-container *ngIf="operationType.name === 'Existing structure'">
+      <div class="p-grid">
+        <ng-container *ngFor="let sh of shareholders">
+          <div class="p-col-6 shrhold-info">
+            {{ sh.shareholderInfo.name }}
+          </div>
+          <div class="form-group p-col-6">
+            <label *ngIf="data.eventsNumber === 0" class="control-label required">{{
+              'COMPANY.EVENT.NUMBER_SHARES' | translate
+            }}</label>
+            <label *ngIf="data.eventsNumber !== 0" class="control-label">{{
+              'COMPANY.EVENT.NUMBER_SHARES' | translate
+            }}</label>
+            <input
+              pInputText
+              number-format
+              (number)="sh.sharesCount = $event"
+              [stringToNumber]="sh.sharesCount != null ? sh.sharesCount.toString(10) : ''"
+              (keydown)="onDelete($event)"
+              type="text"
+              name="sharesCount"
+            />
+          </div>
+        </ng-container>
+      </div>
+    </ng-container>
+    <ng-container *ngIf="operationType.name === 'Capital decrease'">
+      <div class="p-grid">
+        <ng-container *ngFor="let sh of shareholders">
+          <div class="p-col-6">
+            {{ sh.shareholderInfo.name }}
+          </div>
+          <div class="form-group p-col-6">
+            <label class="control-label">{{ 'COMPANY.EVENT.CASHOUT' | translate }}</label>
+            <input
+              pInputText
+              number-format
+              (number)="sh.sharesCount = $event"
+              [stringToNumber]="sh.sharesCount != null ? sh.sharesCount.toString(10) : ''"
+              (keydown)="onDelete($event)"
+              type="text"
+              name="sharesCount"
+            />
+          </div>
+        </ng-container>
+      </div>
+    </ng-container>
+    <ng-container *ngIf="operationType.name === 'Shares split'">
+      <div class="p-grid">
+        <div class="form-group p-col-6">
+          <label class="control-label required">{{ 'COMPANY.EVENT.SPLIT_COEFFICIENT' | translate }}</label>
+          <input
+            pInputText
+            number-format
+            (number)="splitCoeff = $event"
+            [stringToNumber]="splitCoeff != null ? splitCoeff.toString(10) : ''"
+            (keydown)="onDelete($event)"
+            type="text"
+            name="hold"
+          />
+        </div>
+      </div>
+    </ng-container>
+    <ng-container
+      *ngIf="
+        operationType.name === 'Capital increase - Conversion' ||
+        operationType.name === 'Capital increase – New Money' ||
+        operationType.name === 'Capital increase – Reserves'
+      "
+    >
+      <div class="p-grid">
+        <div class="form-group p-col-6">
+          <label class="control-label">{{ 'COMPANY.EVENT.PRICE_SHARE_LCY' | translate }}</label>
+          <input
+            pInputText
+            number-format
+            (number)="conversionPrice = $event"
+            [stringToNumber]="conversionPrice != null ? conversionPrice.toString(10) : ''"
+            decimalPlace="7"
+            (keydown)="onDelete($event)"
+            (blur)="onConversionPriceChange()"
+            type="text"
+            name="hold"
+          />
+        </div>
+        <div class="form-group p-col-6">
+          <label class="control-label">{{ 'COMPANY.EVENT.SHARES_ISSUED' | translate }}</label>
+          <input
+            pInputText
+            number-format
+            (number)="conversionShareIssued = $event"
+            [stringToNumber]="conversionShareIssued != null ? conversionShareIssued.toString(10) : ''"
+            (keydown)="onDelete($event)"
+            (blur)="onConversionShareIssuedChange()"
+            type="text"
+          />
+        </div>
+        <ng-container *ngFor="let sh of shareholders">
+          <div class="p-col-4 shrhold-info-2">
+            {{ sh.shareholderInfo.name }}
+          </div>
+          <div class="form-group p-col-4">
+            <label class="control-label">{{ 'COMPANY.EVENT.NUMBER_SHARES' | translate }}</label>
+            <input
+              pInputText
+              number-format
+              (number)="sh.sharesCount = $event"
+              [stringToNumber]="sh.sharesCount != null ? sh.sharesCount.toString(10) : ''"
+              (keydown)="onDelete($event)"
+              (keyup)="calculateShareholderAmount(sh)"
+              type="text"
+            />
+          </div>
+          <div class="form-group p-col-4">
+            <label class="control-label">{{ 'COMPANY.EVENT.AMOUNT' | translate }}</label>
+            <input
+              pInputText
+              number-format
+              (number)="sh.amount = $event"
+              [stringToNumber]="sh.amount != null ? sh.amount.toString(10) : ''"
+              (keydown)="onDelete($event)"
+              (keyup)="calculateShareholderShares(sh)"
+              (change)="checkDivisibilityShareholder(sh)"
+              type="text"
+            />
+          </div>
+        </ng-container>
+        <div class="p-col-4 total">Total</div>
+        <div class="form-group p-col-4">
+          <label class="control-label">{{ 'COMPANY.EVENT.NUMBER_SHARES' | translate }}</label>
+          <input
+            pInputText
+            number-format
+            (number)="conversionTotalSharesSpent = $event"
+            [stringToNumber]="conversionTotalSharesSpent != null ? conversionTotalSharesSpent.toString(10) : ''"
+            (keydown)="onDelete($event)"
+            type="text"
+            [disabled]="true"
+          />
+        </div>
+        <div class="form-group p-col-4">
+          <label class="control-label">{{ 'COMPANY.EVENT.AMOUNT' | translate }}</label>
+          <input
+            pInputText
+            number-format
+            (number)="conversionTotalAmountSpent = $event"
+            [stringToNumber]="conversionTotalAmountSpent != null ? conversionTotalAmountSpent.toString(10) : ''"
+            (keydown)="onDelete($event)"
+            type="text"
+            [disabled]="true"
+          />
+        </div>
+      </div>
+    </ng-container>
+  </div>
+</p-fieldset>
+<p-footer>
+  <button type="button" pButton (click)="cancel()" label="{{ 'BUTTON.CANCEL' | translate }}" class="gray-btn"></button>
+  <button
+    type="button"
+    pButton
+    (click)="save()"
+    label="{{ 'BUTTON.SAVE' | translate }}"
+    class="orange-btn"
+    id="saveevent"
+  ></button>
+</p-footer>
+<p-toast></p-toast>

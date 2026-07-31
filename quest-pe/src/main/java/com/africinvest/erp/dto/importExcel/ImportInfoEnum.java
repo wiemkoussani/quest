@@ -1,0 +1,5 @@
+package com.africinvest.erp.dto.importExcel;
+
+public enum ImportInfoEnum {
+  TEMPLATE_NAME, MAX_ROWS, TEMPLATE_HEADERS_ROW, IMPORT_NAME, TEMPLATE_TYPE, SHEET_NAME, MERGED_REGION_SIZE, CUSTOM_FIELD_SCOPE
+}

@@ -1,0 +1,49 @@
+<form #statusForm="ngForm">
+  <div class="p-grid form-group">
+    <label class="control-label required">Status label</label>
+    <input
+      type="text"
+      #statusLabel="ngModel"
+      [(ngModel)]="label"
+      (ngModelChange)="valuechange($event)"
+      class="CDinput"
+      pInputText
+      name="name"
+      required
+      [ngClass]="{ isInvalid: (statusLabel.dirty && statusLabel.invalid) || statusExist }"
+    />
+    <div *ngIf="statusLabel.invalid && statusLabel.dirty" class="msg">Status label is required</div>
+    <div *ngIf="statusExist" class="msg">Status already exist</div>
+  </div>
+  <div class="p-grid form-group">
+    <label class="control-label"> Type : </label>
+    <p-dropdown
+      #statusType
+      placeholder="{{ 'STATUS.CHOOSE' | translate }}"
+      [options]="concreteStatusList"
+      [(ngModel)]="this.status.relatedConcreteStatus"
+      required
+      name="type"
+    ></p-dropdown>
+
+    <div *ngIf="statusType.invalid && statusType.dirty" class="msg">Status type is required</div>
+  </div>
+
+  <div class="p-grid form-group">
+    <label class="control-label">Status color</label
+    ><i class="fa fa-refresh refresh-color" title="Reset Color" (click)="setDefaultStatusColor()"></i>
+    <div class="p-col-12">
+      <p-colorPicker class="status-color" name="statusColor" [(ngModel)]="statusColor"></p-colorPicker>
+    </div>
+  </div>
+</form>
+<p-footer>
+  <button type="button" pButton (click)="cancel()" label="Cancel" class="gray-btn"></button>
+  <button
+    type="button"
+    pButton
+    (click)="saveStatus(statusLabel.invalid || statusType.invalid)"
+    label="Save"
+    class="orange-btn"
+  ></button>
+</p-footer>

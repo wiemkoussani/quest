@@ -1,0 +1,56 @@
+<div class="home">
+  <div class="home__header">
+    <h1 class="home__title">
+      <span class="home__title-main">Your Report</span>
+      <span class="home__title-sub">By Quest</span>
+    </h1>
+    <button type="button" class="home__new-btn" (click)="onNewReport()">
+      + New Report
+    </button>
+  </div>
+
+  <div class="home__recent">
+    <span class="home__recent-label">Recent</span>
+    <span class="home__recent-line"></span>
+  </div>
+
+  <div class="home__loading" *ngIf="loading">Loading your reports…</div>
+
+  <div class="home__cards" *ngIf="!loading && recent.length > 0">
+    <div
+      class="home__card"
+      *ngFor="let report of recent"
+      (click)="onOpen(report)"
+      title="Open “{{ report.title }}” to edit and export"
+    >
+      <button
+        type="button"
+        class="home__card-delete"
+        (click)="onDelete(report, $event)"
+        title="Delete this report"
+      >
+        ✕
+      </button>
+      <div class="home__card-preview">
+        <iframe
+          *ngIf="previews.get(report.id) as preview"
+          class="home__card-thumb"
+          [srcdoc]="preview"
+          sandbox="allow-same-origin"
+          scrolling="no"
+          tabindex="-1"
+          aria-hidden="true"
+        ></iframe>
+        <div class="home__card-thumb-placeholder" *ngIf="!previews.get(report.id)"></div>
+      </div>
+      <div class="home__card-meta">
+        <div class="home__card-title">{{ report.title }}</div>
+        <div class="home__card-date">Edited {{ formatDate(report.updatedAt) }}</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="home__empty" *ngIf="!loading && recent.length === 0">
+    No reports yet, click the button above to start your first project
+  </div>
+</div>

@@ -1,0 +1,265 @@
+<form name="changingStatusFieldsForm" novalidate>
+	<div class="modal-header">
+		<h5 class="modal-title">Additional information needed</h5>
+		<i class="fa fa-times-circle close-btn" aria-hidden="true" ng-click="cancel()"></i>
+	</div>
+	<div class="modal-body">		
+		<accordion id="modal-new-company" title="About company" ng-show="status === 'IN_PORTFOLIO' || status ==='SCREENING_COMMITTEE'" class="main-accordion no-margin-top no-margin-bottom">
+			<div class="form-inline clearfx">					 
+				<div ng-show="validation.company.sectors.length==0 && status ==='SCREENING_COMMITTEE'" class="form-group col-md-6 no-padding-right mdl-tree cmbx-comp  comp-select">
+					<label class="label-form label-width control-label">Sector (GICS)<span class="required">*</span></label>
+					<tree-sector-component show-percentage="showPercentage" show-last-level-sector="showLastLevelSector"  sectors="companyAndDealParameters.sectors" model="companyAndDeal.company.sectors" is-required="!validation.company.sectors && status ==='SCREENING_COMMITTEE'"></tree-sector-component>
+				</div>
+				<div ng-show="!validation.company.eAndgCategory && status ==='SCREENING_COMMITTEE'" class="form-group col-md-6 no-padding-right cmbx-comp">
+					<label class="label-form label-width control-label">E&G Category </label><!-- <span class="required">*</span> -->
+					<ui-select ng-model="companyAndDeal.company.eAndgCategory" theme="selectize" title="Sector" name="eAndgCategory" ui-select-open-on-focus ng-required="!validation.company.eAndgCategory && status ==='SCREENING_COMMITTEE'">
+				    	<ui-select-match placeholder="E&G Category">{{$select.selected.value}}
+                        <a title="Clear" id="cancel" class="fa fa-times clear-button" ng-click="$select.clear($event);"></a></ui-select-match>
+				    	</ui-select-match>
+				    	<ui-select-choices repeat="sector in companyAndDealParameters.eAndsCategories | filter: {value: $select.search}">
+				      		<span>{{sector.value}}</span>
+				    	</ui-select-choices>
+	  				</ui-select>
+					<span class="required msg-error" ng-show="changingStatusFieldsForm.eAndgCategory.$invalid && !changingStatusFieldsForm.eAndgCategory.$pristine">E&G Category is required</span> 
+				</div>
+			</div>
+			<div class="form-inline clearfx">					 
+				<div  ng-show="!validation.company.currency && status ==='SCREENING_COMMITTEE'" class="form-group col-md-6 no-padding-right cmbx-comp">
+					<label class="label-form label-width control-label">Currency</label>				 <!-- <span class="required">*</span> -->
+					<ui-select ng-model="companyAndDeal.company.currency" theme="selectize" title="Office in charge" name="currency" ui-select-open-on-focus ng-required="!validation.company.currency && status ==='SCREENING_COMMITTEE'">
+				    	<ui-select-match placeholder="Currency" ng-click="$select.clear($event)">{{$select.selected.name}}
+	                        <a title="Clear" id="cancel" class="fa fa-times clear-button" ng-click="$select.clear($event);"></a></ui-select-match>
+				    	</ui-select-match>
+				    	<ui-select-choices repeat="office in companyAndDealParameters.currencies | filter: {name: $select.search}">
+				      		<span>{{office.name}}</span>
+				    	</ui-select-choices>
+	  				</ui-select>
+					<span class="required msg-error" ng-show="changingStatusFieldsForm.currency.$invalid && !changingStatusFieldsForm.currency.$pristine">Currency is required</span> 
+				</div>
+				<div  ng-show="!validation.company.asOfDate && status ==='SCREENING_COMMITTEE'" class="form-group col-md-6 no-padding-right modal-input-date">
+					<label class="label-form label-width control-label">As Of Date</label>				 <!-- <span class="required">*</span> -->
+					<input ng-class="{'error-input':changingStatusFieldsForm.asOfDate.$invalid && !changingStatusFieldsForm.asOfDate.$pristine}" name="asOfDate" type="text"  class="form-control" uib-datepicker-popup="dd/MM/yyyy" ui-mask="99/99/9999" model-view-value="true" show-button-bar="false" datepicker-options="{showWeeks:false}" ng-model="companyAndDeal.company.asOfDate" is-open="opened" ng-required="!validation.company.asOfDate && status ==='SCREENING_COMMITTEE'"/>
+					<span class="input-group-btn">
+						<button type="button" ng-class="{'error-input':changingStatusFieldsForm.asOfDate.$invalid && !changingStatusFieldsForm.asOfDate.$pristine}" class="btn btn-default calender" ng-click="opened = !opened"><i class="glyphicon glyphicon-calendar"></i></button>
+					</span>
+					<i class="fa fa-exclamation-triangle form-new-deal icon-red" ng-if="changingStatusFieldsForm.asOfDate.$invalid && !changingStatusFieldsForm.asOfDate.$pristine" aria-hidden="true"></i>
+					<span class="required msg-error" ng-show="changingStatusFieldsForm.asOfDate.$invalid && !changingStatusFieldsForm.asOfDate.$pristine">As Of Date is required</span> 
+				</div>
+			</div>
+			<div class="form-inline clearfx">					 
+				<div  ng-show="!validation.company.turnover && status ==='SCREENING_COMMITTEE'" class="form-group col-md-6 no-padding-right">
+					<label class="label-form label-width control-label">Turnover<i
+					class="fa fa-ellipsis-h more-information"
+					uib-tooltip=" Turnover / Net Banking Income / Gross Premiums"
+					tooltip-placement="top-right" tooltip-trigger="'mouseenter'"
+					aria-hidden="true"></i></label><!-- <span class="required">*</span> -->
+					<input class="form-control text-width-deal" number-input  ng-class="{'error-input':changingStatusFieldsForm.turnover.$invalid && !changingStatusFieldsForm.turnover.$pristine}"  ng-model="companyAndDeal.company.turnover" type="text" placeholder="Turnover" name="turnover" ng-required="!validation.company.turnover && status ==='SCREENING_COMMITTEE'"/>
+					<i class="fa fa-exclamation-triangle icon-red" ng-if="changingStatusFieldsForm.turnover.$invalid && !changingStatusFieldsForm.turnover.$pristine" aria-hidden="true"></i>
+	  				<span class="required msg-error" ng-show="changingStatusFieldsForm.turnover.$invalid && !changingStatusFieldsForm.turnover.$pristine">Turnover is required</span> 
+				</div>
+			</div>
+			<div class="form-inline clearfx">					 
+				<div  ng-show="!validation.company.legalForm && status ==='IN_PORTFOLIO'" class="form-group col-md-6 no-padding-right cmbx-comp">
+					<label class="label-form label-width control-label">Legal Form</label>	<!-- <span class="required">*</span> -->			 
+					<ui-select ng-model="companyAndDeal.company.legalForm" theme="selectize" title="Office in charge" name="legalForm" ui-select-open-on-focus ng-required="!validation.company.legalForm && status ==='IN_PORTFOLIO'">
+				    	<ui-select-match placeholder="Legal Form" ng-click="$select.clear($event)">{{$select.selected.value}}
+				    	              <a title="Clear" id="cancel" class="fa fa-times clear-button" ng-click="$select.clear($event);"></a></ui-select-match>
+				    	</ui-select-match>
+				    	<ui-select-choices repeat="office in companyAndDealParameters.legalForms | filter: {value: $select.search}">
+				      		<span>{{office.value}}</span>
+				    	</ui-select-choices>
+	  				</ui-select>
+					<span class="required msg-error" ng-show="changingStatusFieldsForm.legalForm.$invalid && !changingStatusFieldsForm.legalForm.$pristine">Legal Form is required</span> 
+				</div>
+				<div  ng-show="!validation.company.website && status ==='IN_PORTFOLIO'" class="form-group col-md-6 no-padding-right">
+					<label class="label-form label-width control-label">Web Site</label><!-- <span class="required">*</span> -->
+					<input class="form-control text-width-deal" ng-class="{'error-input':changingStatusFieldsForm.WebSite.$invalid && !changingStatusFieldsForm.WebSite.$pristine}"  ng-model="companyAndDeal.company.website" type="text" placeholder="Web Site" name="WebSite" ng-required="!validation.company.website && status ==='IN_PORTFOLIO'"/>
+					<i class="fa fa-exclamation-triangle icon-red" ng-if="changingStatusFieldsForm.WebSite.$invalid && !changingStatusFieldsForm.WebSite.$pristine" aria-hidden="true"></i>
+	  				<span class="required msg-error" ng-show="changingStatusFieldsForm.WebSite.$invalid && !changingStatusFieldsForm.WebSite.$pristine">WebSite is required</span> 
+				</div>
+			</div>
+			<div  ng-show="!validation.company.auditors && status ==='IN_PORTFOLIO'" class="form-inline clearfx">					 
+		
+			<div class="form-group col-md-6 no-padding-right cmbx-comp no-caret">
+				  		<label class="label-form label-width control-label">Auditors </label>
+				  		<div class="content-ui-select">	
+					  		<ui-select ng-model="companyAndDeal.company.auditors"  theme="selectize" title="Auditors" name="Auditors" tab-hide-component=".ui-select-choices" custom-option='{"buttonText": "Add other company","control" : "addCompanyAndRefreshAuditors()"}' title="Auditors" ui-select-open-on-focus>
+								<ui-select-match placeholder="Auditors" ng-click="$select.clear($event)">{{$select.selected.name}}
+			                        <a title="Clear" id="cancel" class="fa fa-times clear-button" ng-click="$select.clear($event);"></a></ui-select-match>
+								</ui-select-match>
+								<ui-select-choices refresh="refreshAuditors($select.search)"  repeat="company in auditorsParameters | filter: $select.search">
+								<i class="fa " aria-hidden="true" ng-class="{'fa-briefcase':company.type == 'INVESTOR', 'fa-user' : company.type =='CONTACT',
+				    			'fa-building-o' : company.type == 'COMPANY' ,'fa fa-building' : company.type == 'OTHER_COMPANY', 'fa-money' : company.type == 'FUND'}"></i>	
+									<span ng-bind-html="company.name | highlight: $select.search"></span>
+								</ui-select-choices>
+		 					</ui-select>
+		 					<span class="spinner-load-icon" ng-show="showAuditorsSpinner">
+					  			<i class="fa fa-circle-o-notch fa-spin"></i>
+				  			</span> 
+			  			</div> 
+						<span class="required msg-error" ng-show="changingStatusFieldsForm.auditors.$invalid && !changingStatusFieldsForm.auditors.$pristine">Auditors is required</span> 
+			</div>
+			</div>
+		</accordion>
+		
+		<accordion id="modal-new-company" title="About Deal" ng-show="status != 'IN_PORTFOLIO'" class="main-accordion no-margin-top no-margin-bottom">
+<!-- 			<div class="form-inline clearfx">					  -->
+<!-- 				<div ng-show="!validation.deal.quality && status ==='SCREENING_COMMITTEE'" class="form-group col-md-6 no-padding-right cmbx-comp"> -->
+<!-- 					<label class="label-form label-width control-label">Quality<span class="required">*</span></label>				  -->
+<!-- 					<ui-select ng-model="companyAndDeal.deal.quality" theme="selectize" title="quality" name="quality" ui-select-open-on-focus ng-required="!validation.deal.quality && status ==='SCREENING_COMMITTEE'"> -->
+<!-- 				    	<ui-select-match placeholder="Quality">{{$select.selected.value}}</ui-select-match> -->
+<!-- 				    	<ui-select-choices repeat="source in companyAndDealParameters.dealQualities| filter: $select.search"> -->
+<!-- 				      		<span ng-bind-html="source.value | highlight: $select.search"></span> -->
+<!-- 				    	</ui-select-choices> -->
+<!-- 	  				</ui-select> -->
+<!-- 	  				<span class="required msg-error" ng-show="changingStatusFieldsForm.quality.$invalid && !changingStatusFieldsForm.quality.$pristine">Quality is required</span>  -->
+<!-- 				</div> -->
+<!-- 				<div ng-show="!validation.deal.currency && status ==='SCREENING_COMMITTEE'" class="form-group col-md-6 no-padding-right cmbx-comp"> -->
+<!-- 					<label class="label-form label-width control-label">Currency<span class="required">*</span></label>				  -->
+<!-- 					<ui-select ng-model="companyAndDeal.deal.currency" theme="selectize" title="Investment Type" name="currency" ui-select-open-on-focus ng-required="!validation.deal.currency && status ==='SCREENING_COMMITTEE'"> -->
+<!-- 				    	<ui-select-match placeholder="Currency">{{$select.selected.name}}</ui-select-match> -->
+<!-- 				    	<ui-select-choices repeat="source in companyAndDealParameters.currencies| filter: $select.search"> -->
+<!-- 				      		<span ng-bind-html="source.name | highlight: $select.search"></span> -->
+<!-- 				    	</ui-select-choices> -->
+<!-- 	  				</ui-select> -->
+<!-- 	  				<span class="required msg-error" ng-show="changingStatusFieldsForm.currency.$invalid && !changingStatusFieldsForm.currency.$pristine">Currency is required</span>  -->
+<!-- 				</div> -->
+<!-- 			</div> -->
+			<div class="form-inline clearfx">
+				<div ng-show="!validation.deal.sourcingContext && status ==='SCREENING_COMMITTEE'" class="form-group col-md-6 no-padding-right deal-company froala-modal">
+					<label class="label-form label-width control-label">Sourcing Context</label><!-- <span class="required">*</span> -->
+ 					<textarea froala="froalaOptions" ng-class="{'error-input':changingStatusFieldsForm.sourcingContext.$invalid && !changingStatusFieldsForm.sourcingContext.$pristine}"  placeholder="Sourcing Context" name="sourcingContext" ng-model="companyAndDeal.deal.sourcingContext" ng-required="!validation.deal.sourcingContext && status ==='SCREENING_COMMITTEE'"></textarea>
+ 					<a href ng-click="getTextEditor('sourcingContext')"><i class="fa fa-ellipsis-h text-editor dealAndCompany" aria-hidden="true"   ></i></a>
+					<span class="required msg-error" ng-if="changingStatusFieldsForm.sourcingContext.$invalid && !changingStatusFieldsForm.sourcingContext.$pristine">Sourcing Context is required</span> 
+<!-- 					<span class="required msg-error"  ng-if="companyAndDeal.company.businessDescription.length > 7000">Text too long</span> -->
+				</div>	
+							 
+				<div ng-show="!validation.deal.operationType && status ==='SCREENING_COMMITTEE'" class="form-group col-md-6 no-padding-right cmbx-comp">
+					<label  class="label-form label-width control-label">Operation Type</label>	<!-- <span class="required">*</span> -->			 
+					<ui-select ng-model="companyAndDeal.deal.operationType" theme="selectize" title="Investment Type" name="operationType" ui-select-open-on-focus ng-required="!validation.deal.operationType && status ==='SCREENING_COMMITTEE'">
+				    	<ui-select-match placeholder="Operation Type" ng-click="$select.clear($event)">{{$select.selected.value}}
+			                        <a title="Clear" id="cancel" class="fa fa-times clear-button" ng-click="$select.clear($event);"></a></ui-select-match>
+				    	</ui-select-match>
+				    	<ui-select-choices repeat="source in companyAndDealParameters.operationTypes| filter: $select.search">
+				      		<span ng-bind-html="source.value | highlight: $select.search"></span>
+				    	</ui-select-choices>
+	  				</ui-select>
+	  				<span class="required msg-error" ng-show="changingStatusFieldsForm.operationType.$invalid && !changingStatusFieldsForm.operationType.$pristine">Operation Type is required</span> 
+				</div>
+<!-- 				<div ng-show="!validation.deal.sourcingContext && status ==='SCREENING_COMMITTEE'" class="form-group col-md-6 no-padding-right"> -->
+<!-- 					<label class="label-form label-width control-label">Sourcing Context<span class="required">*</span></label>				  -->
+<!-- 					<input class="form-control text-width-deal" type="text" ng-class="{'error-input':changingStatusFieldsForm.sourcingContext.$invalid && !changingStatusFieldsForm.sourcingContext.$pristine}"  placeholder="Sourcing Context" name="sourcingContext" ng-model="companyAndDeal.deal.sourcingContext" ng-required="!validation.deal.sourcingContext && status ==='SCREENING_COMMITTEE'"/> -->
+<!-- 					<i class="fa fa-exclamation-triangle icon-red" ng-if="changingStatusFieldsForm.sourcingContext.$invalid && !changingStatusFieldsForm.sourcingContext.$pristine" aria-hidden="true"></i> -->
+<!-- 					<span class="required msg-error" ng-show="changingStatusFieldsForm.sourcingContext.$invalid && !changingStatusFieldsForm.sourcingContext.$pristine">Sourcing Context is required</span>  -->
+<!-- 				</div> -->
+			</div>
+	
+<div class="form-inline clearfx">					 
+				<div ng-show="!validation.deal.soughtTransaction && status ==='TERM_SHEET'" class="form-group col-md-6 no-padding-right deal-company froala-modal">
+					<label class="label-form label-width control-label">Sought Transaction</label><!-- <span class="required">*</span> -->
+ 					<textarea froala="froalaOptions" ng-model="companyAndDeal.deal.soughtTransaction" ng-class="{'error-input':changingStatusFieldsForm.soughtTransaction.$invalid && !changingStatusFieldsForm.soughtTransaction.$pristine}" ng-required="!validation.deal.soughtTransaction && status ==='TERM_SHEET'" ng-required="!validation.deal.useOfFunds && status ==='TERM_SHEET'"></textarea>
+ 					<a href ng-click="getTextEditor('soughtTransaction')"><i class="fa fa-ellipsis-h text-editor dealAndCompany" aria-hidden="true"   ></i></a>
+					<span class="required msg-error" ng-if="changingStatusFieldsForm.soughtTransaction.$invalid && !changingStatusFieldsForm.soughtTransaction.$pristine">Sought Transaction is required</span> 
+<!-- 					<span class="required msg-error"  ng-if="companyAndDeal.company.businessDescription.length > 7000">Text too long</span> -->
+				</div>
+				<div ng-show="!validation.deal.useOfFunds && status ==='TERM_SHEET'" class="form-group col-md-6 no-padding-right deal-company froala-modal">
+					<label class="label-form label-width control-label">Use of funds</label><!-- <span class="required">*</span> -->
+ 					<textarea froala="froalaOptions" ng-model="companyAndDeal.deal.useOfFunds"></textarea>
+ 					<a href ng-click="getTextEditor('useOfFunds')"><i class="fa fa-ellipsis-h text-editor dealAndCompany" aria-hidden="true"   ></i></a>
+					<span class="required msg-error" ng-show="changingStatusFieldsForm.useOfFunds.$invalid && !changingStatusFieldsForm.useOfFunds.$pristine">Use of funds is required</span> 
+<!-- 					<span class="required msg-error"  ng-if="companyAndDeal.company.businessDescription.length > 7000">Text too long</span> -->
+				</div>
+			</div>
+<!-- 			<div class="form-inline clearfx">					  -->
+<!-- 				<div ng-show="!validation.deal.soughtTransaction && status ==='TERM_SHEET'" class="form-group col-md-6 no-padding-right"> -->
+<!-- 					<label class="label-form label-width control-label">Sought Transaction<span class="required">*</span></label> -->
+<!-- 					<input class="form-control text-width-deal" ng-class="{'error-input':changingStatusFieldsForm.soughtTransaction.$invalid && !changingStatusFieldsForm.soughtTransaction.$pristine}"  ng-model="companyAndDeal.deal.soughtTransaction" type="text" placeholder="Sought Transaction" name="soughtTransaction" ng-required="!validation.deal.soughtTransaction && status ==='TERM_SHEET'"/> -->
+<!-- 					<i class="fa fa-exclamation-triangle icon-red" ng-if="changingStatusFieldsForm.soughtTransaction.$invalid && !changingStatusFieldsForm.soughtTransaction.$pristine" aria-hidden="true"></i> -->
+<!-- 	  				<span class="required msg-error" ng-show="changingStatusFieldsForm.soughtTransaction.$invalid && !changingStatusFieldsForm.soughtTransaction.$pristine">Sought Transaction is required</span>  -->
+<!-- 				</div> -->
+<!-- 				<div ng-show="!validation.deal.useOfFunds && status ==='TERM_SHEET'" class="form-group col-md-6 no-padding-right"> -->
+<!-- 					<label class="label-form label-width control-label">User of fund<span class="required">*</span></label> -->
+<!-- 					<input class="form-control text-width-deal" ng-class="{'error-input':changingStatusFieldsForm.useOfFunds.$invalid && !changingStatusFieldsForm.useOfFunds.$pristine}"  ng-model="companyAndDeal.deal.useOfFunds" type="text" placeholder="User of fund" name="useOfFunds" ng-required="!validation.deal.useOfFunds && status ==='TERM_SHEET'"/> -->
+<!-- 					<i class="fa fa-exclamation-triangle icon-red" ng-if="changingStatusFieldsForm.useOfFunds.$invalid && !changingStatusFieldsForm.useOfFunds.$pristine" aria-hidden="true"></i> -->
+<!-- 	  				<span class="required msg-error" ng-show="changingStatusFieldsForm.useOfFunds.$invalid && !changingStatusFieldsForm.useOfFunds.$pristine">User of fund is required</span>  -->
+<!-- 				</div> -->
+<!-- 			</div> -->
+			<div class="form-inline clearfx">					 
+				<div ng-show="!validation.deal.hotDeal && status ==='DUE_DILIGENCE'" class="form-group col-md-6 no-padding-right cmbx-comp">
+					<label class="label-form label-width control-label">Hot Deal</label>				 
+					<ui-select ng-model="companyAndDeal.deal.hotDeal" theme="selectize" title="Office in charge" name="hotDeal" ui-select-open-on-focus><!--  ng-required="!validation.deal.hotDeal && status ==='DUE_DILIGENCE'"> -->
+				    	<ui-select-match placeholder="Hot Deal" ng-click="$select.clear($event)">{{$select.selected.value}}
+		                        <a title="Clear" id="cancel" class="fa fa-times clear-button" ng-click="$select.clear($event);"></a></ui-select-match>
+				    	</ui-select-match>
+				    	<ui-select-choices repeat="office in companyAndDealParameters.hotDeal | filter: {value: $select.search}">
+				      		<span>{{office.value}}</span>
+				    	</ui-select-choices>
+	  				</ui-select>
+					<span class="required msg-error" ng-show="changingStatusFieldsForm.hotDeal.$invalid && !changingStatusFieldsForm.hotDeal.$pristine">Hot Deal is required</span> 
+				</div>
+			</div>
+			<div class="form-inline clearfx">					 
+				<div ng-show="!validation.deal.icApproval && status ==='SIGNING'" class="form-group col-md-6 no-padding-right cmbx-comp">
+					<label class="label-form label-width control-label">IC Approval</label>	<!-- <span class="required">*</span> -->			 
+					<span class="toggle-container">
+			  			<input type="checkbox" class="tgl tgl-light" id="icApprovalCheck" ng-model="companyAndDeal.deal.icApproval" ><!-- ng-required="!validation.deal.icApproval && status ==='SIGNING'" -->
+			  			<label class="tgl-btn toggle" for="icApprovalCheck"></label>
+			  		</span>
+				</div>
+				<div ng-show="!validation.deal.icApprovalDate && status ==='SIGNING'" class="form-group col-md-6 no-padding-right modal-input-date">
+					<label class="label-form label-width control-label">IC Approval Date</label><!-- <span class="required">*</span> -->			 
+					<input ng-class="{'error-input':changingStatusFieldsForm.icApprovalDate.$invalid && !changingStatusFieldsForm.icApprovalDate.$pristine}" name="icApprovalDate" type="text"  class="form-control" uib-datepicker-popup="dd/MM/yyyy" ui-mask="99/99/9999" model-view-value="true" show-button-bar="false" datepicker-options="{showWeeks:false}" ng-model="companyAndDeal.deal.icApprovalDate" is-open="opened" ng-required="!validation.deal.icApprovalDate && status ==='SIGNING'"/>
+					<span class="input-group-btn">
+						<button type="button" ng-class="{'error-input':changingStatusFieldsForm.icApprovalDate.$invalid && !changingStatusFieldsForm.icApprovalDate.$pristine}" class="btn btn-default calender" ng-click="opened = !opened"><i class="glyphicon glyphicon-calendar"></i></button>
+					</span>
+					<i class="fa fa-exclamation-triangle form-new-deal icon-red" ng-if="changingStatusFieldsForm.icApprovalDate.$invalid && !changingStatusFieldsForm.icApprovalDate.$pristine" aria-hidden="true"></i>
+					<span class="required msg-error" ng-show="changingStatusFieldsForm.icApprovalDate.$invalid && !changingStatusFieldsForm.icApprovalDate.$pristine">IC Approval Date is required</span> 
+				</div>
+			</div>
+			
+			<div class="form-inline clearfx">					 
+				<div ng-show="!validation.deal.eqLcy && status ==='SIGNING' && showEqLcy" class="form-group col-md-6 no-padding-right cmbx-comp">
+					<label class="label-form label-width control-label">Equity (in KLcy)</label><!-- <span class="required">*</span> -->			 
+					<input class="form-control text-width-deal" number-input ng-class="{'error-input':changingStatusFieldsForm.eqLcy.$invalid && !changingStatusFieldsForm.eqLcy.$pristine}"  ng-model="companyAndDeal.deal.eqLcy" type="text" placeholder="Equity (in KLcy)" name="eqLcy" ng-required="!validation.deal.eqLcy && status ==='SIGNING'"/>
+					<i class="fa fa-exclamation-triangle icon-red" ng-if="changingStatusFieldsForm.eqLcy.$invalid && !changingStatusFieldsForm.eqLcy.$pristine" aria-hidden="true"></i>
+	  				<span class="required msg-error" ng-show="changingStatusFieldsForm.eqLcy.$invalid && !changingStatusFieldsForm.eqLcy.$pristine">Equity (in KLcy) is required</span> 
+				</div>
+				<div ng-show="!validation.deal.eqFcy && status ==='SIGNING' && showEqFcy" class="form-group col-md-6 no-padding-right">
+					<label class="label-form label-width control-label">Equity (in KFcy)</label><!-- <span class="required">*</span> -->
+					<input class="form-control text-width-deal" number-input ng-class="{'error-input':changingStatusFieldsForm.eqFcy.$invalid && !changingStatusFieldsForm.eqFcy.$pristine}"  ng-model="companyAndDeal.deal.eqFcy" type="text" placeholder="Equity (in KFcy)" name="eqFcy" ng-required="!validation.deal.eqFcy && status ==='SIGNING'"/>
+					<i class="fa fa-exclamation-triangle icon-red" ng-if="changingStatusFieldsForm.eqFcy.$invalid && !changingStatusFieldsForm.eqFcy.$pristine" aria-hidden="true"></i>
+	  				<span class="required msg-error" ng-show="changingStatusFieldsForm.eqFcy.$invalid && !changingStatusFieldsForm.eqFcy.$pristine">Equity (in KFcy) is required</span> 
+				</div>
+			</div>
+			<div ng-show="!validation.deal.quasiEqLcy && status ==='SIGNING' && showQuasiEqLcy " class="form-inline clearfx">					 
+				<div class="form-group col-md-6 no-padding-right">
+					<label class="label-form label-width control-label">Quasi-equity (in KLcy)</label><!-- <span class="required">*</span> -->
+					<input class="form-control text-width-deal" number-input ng-class="{'error-input':changingStatusFieldsForm.quasiEqLcy.$invalid && !changingStatusFieldsForm.quasiEqLcy.$pristine}"  ng-model="companyAndDeal.deal.quasiEqLcy" type="text" placeholder="Quasi-equity (in KLcy)" name="quasiEqLcy" ng-required="!validation.deal.quasiEqLcy && status ==='SIGNING'"/>
+					<i class="fa fa-exclamation-triangle icon-red" ng-if="changingStatusFieldsForm.quasiEqLcy.$invalid && !changingStatusFieldsForm.quasiEqLcy.$pristine" aria-hidden="true"></i>
+	  				<span class="required msg-error" ng-show="changingStatusFieldsForm.quasiEqLcy.$invalid && !changingStatusFieldsForm.quasiEqLcy.$pristine">Quasi-equity (in KLcy) is required</span> 
+				</div>
+				<div ng-show="!validation.deal.quasiEqFcy && status ==='SIGNING' && showQuasiEqFcy" class="form-group col-md-6 no-padding-right">
+					<label class="label-form label-width control-label">Quasi-equity (in KFcy)</label><!-- <span class="required">*</span> -->
+					<input class="form-control text-width-deal" number-input  ng-class="{'error-input':changingStatusFieldsForm.quasiEqFcy.$invalid && !changingStatusFieldsForm.quasiEqFcy.$pristine}"  ng-model="companyAndDeal.deal.quasiEqFcy" type="text" placeholder="Quasi-equity (in KFcy)" name="quasiEqFcy" ng-required="!validation.deal.quasiEqFcy && status ==='SIGNING'"/>
+					<i class="fa fa-exclamation-triangle icon-red" ng-if="changingStatusFieldsForm.quasiEqFcy.$invalid && !changingStatusFieldsForm.quasiEqFcy.$pristine" aria-hidden="true"></i>
+	  				<span class="required msg-error" ng-show="changingStatusFieldsForm.quasiEqFcy.$invalid && !changingStatusFieldsForm.quasiEqFcy.$pristine">Quasi-equity (in KFcy) is required</span> 
+				</div>
+			</div>
+			<div class="form-inline clearfx">					 
+				<div ng-show="!validation.deal.descriptionApprovedTransaction && status ==='SIGNING'" class="form-group col-md-6 no-padding-right deal-company froala-modal">
+					<label class="label-form label-width control-label">Description Approved transaction </label><!-- <span class="required">*</span> -->
+<!-- 					<div style="overflow: auto;" ng-bind-html="companyAndDeal.company.businessDescription" ng-class="{'error-input': !isPristine && !companyAndDeal.company.issuesDescription ||companyAndDeal.company.businessDescription.length > 1000}" class="form-control textarea-comp text-width-deal" name="companyBusinessDescription" placeholder="Business Description" rows="2" ng-required="!companyAndDeal.company.issuesDescription"></div> -->
+ 					<textarea froala="froalaOptions" ng-model="companyAndDeal.deal.descriptionApprovedTransaction" ></textarea><!-- ng-required="!companyAndDeal.company.issuesDescription" -->
+ 					<a href ng-click="getTextEditor('descriptionApprovedTransaction')"><i class="fa fa-ellipsis-h text-editor dealAndCompany" aria-hidden="true"   ></i></a>
+<!--  					<i class="fa fa-ellipsis-h text-editor dealAndCompany" aria-hidden="true" ng-click="getTextEditor('businessDescription')"></i>				  -->
+					<span class="required msg-error" ng-if="isPristine && !companyAndDeal.deal.descriptionApprovedTransaction">Description Approved is required</span> 
+					<span class="required msg-error"  ng-if="companyAndDeal.deal.descriptionApprovedTransaction.length > 7000">Text too long</span>
+				</div>
+			</div>
+		</accordion>
+	</div>
+	<div class="modal-footer">
+	 	<button type="button" class="btn btn-default"  ng-click="cancel()" >Cancel</button>
+		<button type="submit" class="btn btn-complete"  ng-click="save()">Save</button><!-- ng-disabled="!changingStatusFieldsForm.$valid" -->
+	</div>
+</form>

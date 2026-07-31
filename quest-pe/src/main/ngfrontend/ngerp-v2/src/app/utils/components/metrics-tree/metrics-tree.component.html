@@ -1,0 +1,81 @@
+<div class="p-inputgroup">
+  <p-autoComplete
+    #elements
+    #SearchDirective="searchDirective"
+    search-directive
+    field="label"
+    [(ngModel)]="selectedElements"
+    [suggestions]="SearchDirective.searchResults"
+    (completeMethod)="SearchDirective.syncSearch($event, searchArray, 'label')"
+    [multiple]="true"
+    (onSelect)="updateSelectedElements(true, $event, 'auto complete')"
+    (onUnselect)="removeChip($event)"
+    (onBlur)="touched = true"
+  >
+    <ng-template let-element pTemplate="item">
+      {{ element.label }}
+    </ng-template>
+  </p-autoComplete>
+
+  <button
+    pButton
+    type="button"
+    class="edit-country"
+    *ngIf="!show && type === 'region'"
+    icon="fas fa-globe-europe"
+    (click)="show = !show; panel.toggle($event, elements)"
+  ></button>
+  <button
+    pButton
+    type="button"
+    class="edit-country"
+    *ngIf="!show && type === 'sector'"
+    icon="fas fa-industry"
+    (click)="show = !show; panel.toggle($event, elements)"
+  ></button>
+  <button
+    pButton
+    type="button"
+    class="edit-country"
+    *ngIf="!show && type === 'category'"
+    [icon]="icon"
+    (click)="show = !show; panel.toggle($event, elements)"
+  ></button>
+  <button
+    pButton
+    type="button"
+    class="edit-country"
+    *ngIf="show"
+    icon="pi pi-times"
+    (click)="show = !show; panel.toggle($event, elements)"
+  >
+    <!-- closePanel() -->
+  </button>
+  <button
+    pButton
+    type="button"
+    class="edit-country"
+    *ngIf="withInput"
+    icon="fas fa-chart-pie"
+    (click)="displayPercentageDistribution()"
+  ></button>
+</div>
+
+<p-overlayPanel styleClass="overlay-tree" [dismissable]="true" #panel appendTo="input">
+  <input
+    type="text"
+    class="searchInput searchBorder"
+    pInputText
+    placeholder="&#61442;"
+    [(ngModel)]="filter"
+    (ngModelChange)="search()"
+  />
+  <p-tree
+    styleClass="dropdown-tree"
+    [value]="treeData"
+    selectionMode="checkbox"
+    [(selection)]="selection"
+    (onNodeSelect)="onNodeSelectHandler($event)"
+    (onNodeUnselect)="onNodeUnselectHandler($event)"
+  ></p-tree>
+</p-overlayPanel>

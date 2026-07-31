@@ -1,0 +1,45 @@
+<form #FREventForm="ngForm">
+  <div class="p-grid">
+    <div class="form-group p-col-12">
+      <label class="required control-label">{{ 'USER_MANAGER.EXCLUDED_USERS' | translate }}</label>
+      <p-autoComplete
+        #searchDirective="searchDirective"
+        search-directive
+        #user="ngModel"
+        [required]="true"
+        name="user"
+        [(ngModel)]="excludedUsers"
+        [suggestions]="searchDirective.searchResults"
+        field="name"
+        [forceSelection]="true"
+        (completeMethod)="searchDirective.asyncSearch($event, searchService.searchUsers)"
+        [minLength]="1"
+        [dropdown]="true"
+        [multiple]="true"
+        class="selected-item-with-icon"
+      >
+        <ng-template let-entry pTemplate="selectedItem">
+          <span>
+            <i class="fa fa-user"></i><span>{{ entry.name }}</span></span
+          >
+        </ng-template>
+        <ng-template let-entry pTemplate="item">
+          <div class="p-grid">
+            <div class="p-col-fixed" width="25px">
+              <span class="dropdown-icon">
+                <i class="fa fa-user"></i>
+              </span>
+            </div>
+            <div class="p-col">
+              <span>{{ entry.name }}</span>
+            </div>
+          </div>
+        </ng-template></p-autoComplete
+      >
+    </div>
+  </div>
+</form>
+<p-footer class="p-col-12 footer-dialog">
+  <button type="button" pButton (click)="cancel()" label="{{ 'BUTTON.CANCEL' | translate }}" class="gray-btn"></button>
+  <button type="button" pButton (click)="save()" label="{{ 'BUTTON.SAVE' | translate }}" class="orange-btn"></button>
+</p-footer>

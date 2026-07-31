@@ -1,0 +1,34 @@
+<div #component></div>
+<div class="p-grid">
+  <div class="full-width">
+    <span class="p-tabview-title ng-star-inserted">
+      <ul class="date-list">
+        <li>{{ initDateList[0] }}</li>
+        <li *ngFor="let date of initDateList.slice(1)">
+          {{ date }}&nbsp;<i class="period-buttons fas fa-history ng-star-inserted"></i>
+        </li>
+      </ul>
+    </span>
+    <span class="p-tabview-title ng-star-inserted">
+      <ul class="date-list">
+        <li>{{ finishDateList[0] }}</li>
+        <li *ngFor="let date of secondRequestDateList">
+          {{ date }}&nbsp;<i class="period-buttons fas fa-history ng-star-inserted"></i>
+        </li>
+      </ul>
+    </span>
+    <span class="p-tabview-title ng-star-inserted">
+      {{ finishDateList[1] }}
+    </span>
+  </div>
+
+  <div>
+    <p-fieldset legend="{{ 'GRANT_PROCESS.HISTORY_OF_UNLOCK_REQUESTS' | translate }}">
+      <app-unlock-requests-history [block]="'SECOND_UNLOCK_REQUEST'"></app-unlock-requests-history>
+    </p-fieldset>
+  </div>
+
+  <div class="p-col-10 border no-padding">
+    <div #container></div>
+  </div>
+</div>

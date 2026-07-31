@@ -1,0 +1,53 @@
+<form #relationForm="ngForm" novalidate>
+  <div class="p-grid">
+    <div class="form-group p-col-12">
+      <label class="control-label required">Currency </label>
+      <p-autoComplete
+        #dsCurrency="ngModel"
+        #SearchDirective="searchDirective"
+        (completeMethod)="SearchDirective.syncSearch($event, currencies, 'name')"
+        (onClear)="attachement.currency = null"
+        [(ngModel)]="attachement.currency"
+        [dropdown]="true"
+        [forceSelection]="true"
+        [minLength]="1"
+        [ngClass]="{ 'isInvalid-autocomplete': (submitted || dsCurrency.dirty) && dsCurrency.invalid }"
+        [required]="true"
+        [size]="15"
+        [suggestions]="SearchDirective.searchResults"
+        field="name"
+        name="name"
+        search-directive
+      >
+      </p-autoComplete>
+      <div *ngIf="dsCurrency.invalid && (submitted || dsCurrency.dirty)" class="msg">Currency is required</div>
+    </div>
+
+    <div class="form-group p-col-12">
+      <label class="control-label required">Amount</label>
+      <input
+        number-format
+        required
+        #amount="ngModel"
+        [(ngModel)]="attachement.amount"
+        [stringToNumber]="attachement.amount ? attachement.amount.toString() : '0'"
+        (number)="attachement.amount = $event"
+      />
+      <div *ngIf="amount.invalid && (submitted || amount.dirty)" class="msg">Amount is required</div>
+    </div>
+    <div class="form-group p-col-12">
+      <label class="control-label">Use of Funds</label>
+      <div froala-directive [(text)]="attachement.useOfFund"></div>
+    </div>
+  </div>
+  <p-footer>
+    <button
+      (click)="pipelineService.sendCloseWindowNotification('about deal')"
+      class="gray-btn"
+      label="Cancel"
+      pButton
+      type="button"
+    ></button>
+    <button (click)="printDisbursementSheet()" class="orange-btn" label="Save" pButton type="submit"></button>
+  </p-footer>
+</form>

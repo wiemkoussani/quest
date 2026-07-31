@@ -1,0 +1,132 @@
+<!-- <p-toast [style]="{marginTop: '80px'}"></p-toast> -->
+<div class="section-not-found" *ngIf="activities.length == 0">
+  {{ 'CONTACTS.NO_ACTIVITIES_FOUND' | translate }}
+</div>
+<div [ngClass]="{ hidden: activities.length == 0 }" class="table-container">
+  <p-table
+    #dt
+    [value]="activities"
+    [columns]="cols"
+    class="scrollable-table"
+    [paginator]="true"
+    [rows]="5"
+    [totalRecords]="activities.length"
+    (onPage)="onPageChange($event)"
+    id="allActivities"
+  >
+    <!-- <ng-template pTemplate="caption">
+        <div style="text-align: right">
+          <input type="text" pInputText size="50" TableFilter [configuration]="filterConfig" placeholder="Search"  style="width:auto">
+      </div>
+      </ng-template> -->
+    <ng-template pTemplate="colgroup" let-columns>
+      <colgroup>
+        <col *ngFor="let col of columns" />
+      </colgroup>
+    </ng-template>
+    <ng-template pTemplate="header">
+      <tr>
+        <th *ngFor="let col of cols" [pSortableColumn]="col.field">
+          {{ col.header }}
+          <p-sortIcon
+            [field]="col.field"
+            ariaLabel="Activate to sort"
+            ariaLabelDesc="Activate to sort in descending order"
+            ariaLabelAsc="Activate to sort in ascending order"
+          ></p-sortIcon>
+        </th>
+        <th class="tab-col-3btn"></th>
+        <!--<th class="tab-col-2btn" *ngIf="!(missionRelated && !allowEdit)"></th>-->
+      </tr>
+    </ng-template>
+    <ng-template pTemplate="body" let-activity let-index="rowIndex">
+      <tr (dblclick)="isActivityViewable(activity) ? editActivity(activity, index) : null">
+        <td>{{ activity.introducedDate | date : 'dd/MM/yyyy' }}</td>
+        <td class="participant-col">
+          <div multiple-values-grid-column [valuesGridColumns]="activity.externalParticipants"></div>
+        </td>
+        <td class="participant-col">
+          <div multiple-values-grid-column [valuesGridColumns]="activity.internalParticipants"></div>
+        </td>
+        <td class="participant-col">
+          <div multiple-values-grid-column [valuesGridColumns]="activity.relatedTo"></div>
+        </td>
+        <!-- <td>{{activity.relatedToGrid}}</td> -->
+        <td *ngIf="activity.type == null"></td>
+        <td *ngIf="activity.type != null">{{ activity.type.value }}</td>
+        <td>{{ activity.subject }}</td>
+        <td class="note-td">
+          <div *ngIf="activity.notes != undefined" [froalaView]="activity.notes"></div>
+
+          <p-overlayPanel #tagSelect [dismissable]="true" [showCloseIcon]="true">
+            <div class="actitvity-notes" *ngIf="activity.notes != undefined" [froalaView]="activity.notes"></div>
+          </p-overlayPanel>
+        </td>
+        <td [ngClass]="featureToggleService.isVisible('AUDIT.VIEW_HISTORY') ? 'tab-col-3btn' : 'tab-col-2btn'">
+          <div id="actionsActivities">
+            <button
+              pButton
+              type="button"
+              icon="pi pi-pencil"
+              (click)="editActivity(activity, index)"
+              class="icon-btn blue-border-btn"
+              id="editactivity"
+              *ngIf="hasPermission('editActivity') && !data?.readOnly"
+            ></button>
+            <button
+              pButton
+              class="icon-btn blue-border-btn"
+              (click)="showPanel($event, op, activity)"
+              icon="fas fa fa-ellipsis-h"
+              pTooltip="More options"
+            ></button>
+
+            <p-overlayPanel #op class="panel-deal no-padding panel-snap" [ngStyle]="{ width: '400px' }">
+              <div
+                #globalDeleteDirective="globalDeleteDirective"
+                global-delete
+                *ngIf="!data?.readOnly && hasPermission('removeActivity')"
+                (click)="
+                  isActivityDeletable(activity)
+                    ? globalDeleteDirective.remove(null, activityService.removeActivity)
+                    : nope()
+                "
+                id="deleteactivity"
+                entityId="{{ activity.id }}"
+                operation="removeActivity"
+                class="gray-border-btn icon-btn"
+                entityName="{{ activity.type.value + ' ' + activity.introducedDate | date : 'dd/MM/yyyy' }}"
+                type="ativity"
+                class="more-buttons-container"
+              >
+                <button
+                  pButton
+                  type="button"
+                  icon="pi pi-trash"
+                  class="blue-border-btn icon-btn More-buttons"
+                  [disabled]="!isActivityDeletable(activity)"
+                ></button>
+                <span class="More-buttons-text">{{ 'GENERAL_BUTTONS.DELETE' | translate }}</span>
+              </div>
+              <div
+                *ngIf="featureToggleService.isVisible('AUDIT.VIEW_HISTORY')"
+                (click)="viewHistory(activity)"
+                id="auditactivity"
+                class="more-buttons-container"
+              >
+                <button class="blue-border-btn icon-btn More-buttons" icon="pi pi-file" pButton type="button"></button>
+                <span class="More-buttons-text">Audit</span>
+              </div>
+            </p-overlayPanel>
+          </div>
+        </td>
+      </tr>
+    </ng-template>
+  </p-table>
+</div>
+<p-confirmDialog #cd>
+  <p-footer>
+    <button type="button" class="gray-btn" pButton label="Cancel" (click)="cd.reject()"></button>
+    <button type="button" class="orange-btn" pButton label="Proceed" (click)="cd.accept()"></button>
+  </p-footer>
+</p-confirmDialog>

@@ -1,0 +1,117 @@
+<div id="vehiclesSection">
+  <div class="p-grid">
+    <div class="p-col-12" align="right">
+      <button
+        *ngIf="hasUpdateAccessOperation()"
+        pButton
+        pRipple
+        type="button"
+        label="{{ 'VEHICLES.ADD_VEHICLE' | translate }}"
+        class="orange-btn"
+        (click)="addVehicle()"
+        id="addVehicle"
+      ></button>
+    </div>
+    <div class="section-not-found" *ngIf="vehiclesList.length == 0">
+      {{ 'INVESTORS.NO_VEHICULES_FOUND' | translate }}
+    </div>
+    <p-table
+      #dt
+      [columns]="cols"
+      *ngIf="vehiclesList.length != 0"
+      [globalFilterFields]="['name', 'type.value']"
+      [value]="vehiclesList"
+      [totalRecords]="totalRecords"
+      (onPage)="getPage($event)"
+      [paginator]="true"
+      [rows]="20"
+      class="scrollable-table"
+      id="allVehicles"
+    >
+      <ng-template pTemplate="caption">
+        <div class="table-search-container">
+          <input
+            type="text"
+            pInputText
+            size="50"
+            [(ngModel)]="filterWord"
+            placeholder="{{ 'TABLE.SEARCH' | translate }}"
+            (keyup)="filterDataPage()"
+            class="table-search"
+          />
+        </div>
+      </ng-template>
+      <ng-template pTemplate="header" let-columns>
+        <tr>
+          <th *ngFor="let col of columns" [pSortableColumn]="col.field">
+            {{ col.header }}
+            <p-sortIcon [field]="'col.field'"></p-sortIcon>
+          </th>
+          <th *ngIf="hasUpdateAccessOperation()" class="tab-col-3btn"></th>
+        </tr>
+      </ng-template>
+      <ng-template pTemplate="body" let-vehicle>
+        <tr
+          (dblclick)="
+            !data?.readOnly && !data?.isReadOnlyAccessRights ? editDblClickEventHandler(vehicle) : null; display = true
+          "
+        >
+          <td>
+            {{ vehicle.name }}
+          </td>
+          <td>
+            {{ vehicle.type.value }}
+          </td>
+          <td
+            *ngIf="hasUpdateAccessOperation() && !data?.isReadOnlyAccessRights"
+            [ngClass]="featureToggleService.isVisible('INVESTORS.VIEW_HISTORY') ? 'tab-col-3btn' : 'tab-col-2btn'"
+          >
+            <div id="vehiclesActionButtons">
+              <button
+                pButton
+                icon="fa fa-pencil"
+                class="icon-btn blue-border-btn"
+                (click)="editInvestorVehicle(vehicle); display = true"
+                *ngIf="!data?.readOnly"
+              ></button>
+
+              <button
+                pButton
+                class="icon-btn gray-border-btn"
+                icon="fa fa-trash"
+                #globalDeleteDirective="globalDeleteDirective"
+                global-delete
+                (click)="
+                  globalDeleteDirective.remove(
+                    investorsService.verifyInvestorVehicleExistence,
+                    investorsService.removeInvestorFundVehicle
+                  )
+                "
+                entityId="{{ vehicle.id }}"
+                type="investor vehicle"
+                entityName="{{ vehicle?.name }}"
+                id="removeInvestorFundVehicle"
+              ></button>
+              <!--                    <button pButton icon="fa fa-trash" class="icon-btn gray-border-btn" *ngIf="!data?.readOnly" (click)="verifyShareholdingVehicleExistence(vehicle.id)" id="deleteVehicle"></button>-->
+              <button
+                *ngIf="featureToggleService.isVisible('AUDIT.VIEW_HISTORY')"
+                pButton
+                icon="fa fa-file"
+                (click)="viewInvestorHistory(vehicle)"
+                class="icon-btn gray-border-btn"
+              ></button>
+            </div>
+          </td>
+        </tr>
+      </ng-template>
+      <ng-template pTemplate="emptymessage" let-columns>
+        <tr class="no-record-found">
+          <td [attr.colspan]="columns.length">
+            {{ 'INVESTORS.NO_RECORDS_FOUND' | translate }}
+          </td>
+        </tr>
+      </ng-template>
+    </p-table>
+  </div>
+  <p-toast></p-toast>
+</div>

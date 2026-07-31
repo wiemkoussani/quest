@@ -1,0 +1,118 @@
+<div class="container-wrapper">
+  <aside id="chatSidebar" class="p-col-3 sm-4 no-border aside_bg scroll min-height">
+    <div id="chatUserSection" class="p-grid user_details">
+      <div class="p-col-12 user-name-img">
+        <p></p>
+        <img
+          *ngIf="currentMember != undefined && currentMember.member.image != undefined"
+          alt="profile_img"
+          class="profile_image"
+          src="{{ currentMember.member.image.blobPath }}"
+        />
+        <img
+          *ngIf="currentMember == undefined || currentMember.member.image == undefined"
+          alt="profile_img"
+          class="profile_image"
+          src="assets/img/user1.png"
+        />
+        <span *ngIf="currentMember != undefined" class="username">{{ currentMember.name | titlecase }}</span>
+      </div>
+      <div id="chatSearchBar" class="search-bar p-inputgroup">
+        <i class="pi pi-search search-icon"></i>
+        <span>
+          <div class="input-container">
+            <input
+              type="text"
+              placeholder="Enter the conversation name"
+              [(ngModel)]="searchWord"
+              (keyup)="onSearchChange()"
+            />
+          </div>
+        </span>
+      </div>
+    </div>
+
+    <div
+      id="chatConversationList"
+      *ngIf="filteredConversations.length > 0; else nouvelleConversation"
+      class="conversation-list"
+      #chatList
+      (scroll)="onScroll($event)"
+    >
+      <ul>
+        <li *ngIf="false" (click)="openChatBot()" class="conversation-item clickable">
+          <img src="assets/img/chat-bot-image.jpg" class="user-image" alt="no-usr" />
+          <div class="conversation-info">
+            <div class="conversation-name">{{ chatBotConversation.name }}</div>
+            <div *ngIf="chatBotConversation.lastMessage">
+              <div class="sending-time">{{ chatBotConversation.lastMessage.sendingTime | date : 'dd/MM/yyyy' }}</div>
+              <div class="last-message-content">
+                <span
+                  class="truncate-text"
+                  [innerHTML]="sanitizeHtml(chatBotConversation.lastMessage.content, 50)"
+                ></span>
+              </div>
+            </div>
+          </div>
+        </li>
+        <li
+          (click)="onTabChange(2, null, false, null)"
+          class="new-conversation"
+          *ngIf="CHAT_VIEW_CONFIG.NEW_CONVERSATION"
+        >
+          <i class="pi pi-plus"></i>
+          <div class="conversation-name">{{ 'CHAT.NEW_CONVERSATION' | translate }}</div>
+        </li>
+        <li
+          *ngFor="let conversation of filteredConversations"
+          (click)="onTabChange(0, conversation.conversation, conversation.conversation.group, conversation.member)"
+          class="conversation-item clickable"
+          [ngClass]="{ unread: !conversation.seen }"
+        >
+          <img
+            *ngIf="conversation.image == null && conversation.group"
+            src="assets/img/group-image.jpg"
+            class="user-image"
+            alt="no-usr"
+          />
+          <img
+            *ngIf="conversation.image == null && !conversation.group"
+            src="assets/img/user1.png"
+            class="user-image"
+            alt="no-usr"
+          />
+          <img *ngIf="conversation.image != null" [src]="conversation.image" class="user-image" alt="usr" />
+          <div class="conversation-info">
+            <div class="conversation-name" [ngClass]="{ 'bold-label': !conversation.seen }">
+              {{ conversation.label }}
+            </div>
+            <div class="sending-time">{{ conversation.lastMessage.sendingTime | date : 'dd/MM/yyyy' }}</div>
+            <div class="last-message-content" [ngClass]="{ 'bold-label': !conversation.seen }">
+              <span class="truncate-text" [innerHTML]="sanitizeHtml(conversation.lastMessage.content, 50)"></span>
+            </div>
+
+            <div *ngIf="conversation.conversation.conversationMuted" class="mute-icon">
+              <i class="pi pi-volume-off"></i>
+            </div>
+          </div>
+        </li>
+        <li *ngIf="loading" class="loading-spinner">
+          {{ 'CHAT.LOADING' | translate }}
+        </li>
+        <li *ngIf="noMoreConversations" class="end-message">
+          {{ 'CHAT.NO_MORE_CONVERSATIONS' | translate }}
+        </li>
+      </ul>
+    </div>
+
+    <ng-template #nouvelleConversation>
+      <div class="last-list-item" *ngIf="CHAT_VIEW_CONFIG.NEW_CONVERSATION" (click)="onTabChange(2, null, false, null)">
+        <i class="pi pi-plus"></i>
+        <div class="conversation-name">{{ 'CHAT.NEW_CONVERSATION' | translate }}</div>
+      </div>
+    </ng-template>
+  </aside>
+  <div class="p-col-8 sm-8 no-border no-padding">
+    <div #Container></div>
+  </div>
+</div>

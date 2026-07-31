@@ -1,0 +1,26 @@
+<div id="buildForm" class="p-grid">
+  <div class="p-grid">
+    <div class="form-group p-col-12">
+      <label class="control-label">{{ 'RELEASE_NOTES.TITLE' | translate }}</label>
+      <input #name="ngModel" [(ngModel)]="build.title" name="name" pInputText type="text" />
+    </div>
+    <div class="form-group p-col-12">
+      <label class="control-label">{{ 'RELEASE_NOTES.BUILD_TIME' | translate }}</label>
+      <input #name="ngModel" [(ngModel)]="build.buildTime" name="name" pInputText type="text" disabled />
+    </div>
+    <div id="buildDescription" class="form-group p-col-12">
+      <label class="control-label">{{ 'RELEASE_NOTES.DESCRIPTION' | translate }}</label>
+      <textarea [froalaEditor]="options" formControlName="formModel" [(froalaModel)]="build.description"></textarea>
+    </div>
+  </div>
+  <p-footer id="buildActions">
+    <button
+      type="button"
+      pButton
+      (click)="cancel()"
+      label="{{ 'BUTTON.CANCEL' | translate }}"
+      class="gray-btn"
+    ></button>
+    <button type="button" pButton (click)="save()" label="{{ 'BUTTON.SAVE' | translate }}" class="orange-btn"></button>
+  </p-footer>
+</div>

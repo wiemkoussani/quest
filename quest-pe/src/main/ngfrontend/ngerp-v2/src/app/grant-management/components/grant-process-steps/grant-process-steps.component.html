@@ -1,0 +1,20 @@
+<div class="p-grid">
+  <div class="p-col-12 sm-12">
+    <p-fieldset legend="{{ 'GRANT_PROCESS.PROCESS_STEPS' | translate }}">
+      <q-ordered-items
+        [lastReachedRank]="lastReachedRank"
+        [items]="reachedSteps"
+        [isEditMode]="false"
+        [readonly]="!idReadOnlyModeView"
+        (onItemChange)="refreshCurrentItem($event)"
+      >
+      </q-ordered-items>
+    </p-fieldset>
+  </div>
+  <div class="p-col-12" [hidden]="isTask">
+    <div #ViewSteps></div>
+    <div #ViewUnlockRequestProgess></div>
+    <div #ViewCheckDocsProgess></div>
+    <div #ViewGrantOrderValidation></div>
+  </div>
+</div>

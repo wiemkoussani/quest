@@ -1,0 +1,43 @@
+<q-table id="auditHistoryTable" [value]="revisions" [tableUtil]="tableUtil" (td)="tableDirective = $event">
+  <ng-template qTemplate="revType" let-revision>{{ revision.revisionType }}</ng-template>
+  <ng-template qTemplate="user" let-revision>
+    <span *ngIf="revision.revisionEntity?.user != null">{{
+      revision.revisionEntity?.user.firstName + ' ' + revision.revisionEntity?.user.lastName
+    }}</span>
+    <span *ngIf="revision.revisionEntity?.user == null">{{ 'AUDIT.UNKNOWN_USER' | translate }}</span>
+  </ng-template>
+  <ng-template qTemplate="revisionDate" let-revision>
+    {{ revision.revisionEntity?.revisionDate | date : 'd/M/yy, h:mm a' }}
+  </ng-template>
+
+  <ng-template qTemplate="controlButtons" let-revision>
+    <td class="tab-col-3btn">
+      <div id="auditHistoryActions">
+        <button
+          pButton
+          *ngIf="!displayDialogButton(revision)"
+          class="icon-btn blue-border-btn"
+          icon="fa fa-eye"
+          (click)="viewEntityState(revision)"
+        ></button>
+        <button
+          type="button"
+          *ngIf="displayDialogButton(revision)"
+          (click)="showPanel($event, revision, op)"
+          pButton
+          class="icon-btn blue-border-btn"
+          icon="fa fa-eye"
+          id="viewVersionBtn"
+        ></button>
+      </div>
+    </td>
+  </ng-template>
+</q-table>
+<p-overlayPanel #op styleClass="panel-deal no-padding">
+  <div class="titlePanel">
+    <label> Parameter Audit</label>
+  </div>
+  <div class="form-group size-item" tooltipPosition="bottom">
+    <label class="revision">Name : </label> {{ newValue }}
+  </div>
+</p-overlayPanel>

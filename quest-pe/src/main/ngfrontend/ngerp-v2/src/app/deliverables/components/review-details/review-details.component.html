@@ -1,0 +1,107 @@
+<form id="reviewFormSection" #ruleForm>
+  <p-fieldset legend="Review Information" *ngIf="!multipleReview">
+    <div class="p-grid">
+      <div id="reviewDate" class="form-group p-col-3">
+        <label class="control-label required">Date </label>
+        <div>
+          <p-calendar
+            #Date="ngModel"
+            [required]="true"
+            name="Date"
+            [(ngModel)]="review.date"
+            [showIcon]="true"
+            dateFormat="dd/mm/yy"
+            [ngClass]="{ 'isInvalid-autocomplete': (isSaveClicked || Date.dirty) && Date.invalid }"
+          >
+          </p-calendar>
+          <div *ngIf="Date.invalid && (isSaveClicked || Date.dirty)" class="msg">Date is required</div>
+        </div>
+      </div>
+      <div id="reviewDescription" class="form-group p-col-9">
+        <label class="control-label">Description</label>
+        <div
+          (invalidPlainText)="ref.descriptionIsInvalid = $event"
+          froala-directive
+          [(text)]="review.description"
+        ></div>
+      </div>
+    </div>
+  </p-fieldset>
+  <p-fieldset legend="Review Information" *ngIf="multipleReview">
+    <legend align="right">
+      <button
+        id="addReviewSection"
+        class="gray-btn"
+        icon="pi pi-plus"
+        type="button"
+        pButton
+        (click)="addSection()"
+      ></button>
+    </legend>
+    <div *ngFor="let review of reviewsList; let index = index">
+      <div class="p-grid">
+        <div class="form-group p-col-3">
+          <label class="control-label required">Date </label>
+          <div>
+            <p-calendar
+              #Date="ngModel"
+              [required]="true"
+              name="Date-{{ index }}"
+              [(ngModel)]="review.date"
+              [showIcon]="true"
+              dateFormat="dd/mm/yy"
+              [ngClass]="{ 'isInvalid-autocomplete': (isSaveClicked || Date.dirty) && Date.invalid }"
+            >
+            </p-calendar>
+            <div *ngIf="Date.invalid && (isSaveClicked || Date.dirty)" class="msg">Date is required</div>
+          </div>
+        </div>
+        <div class="form-group p-col-8">
+          <label class="control-label">Description</label>
+          <div
+            #description
+            (invalidPlainText)="description.invalid = $event"
+            froala-directive
+            [(text)]="review.description"
+          ></div>
+        </div>
+        <div align="right" class="form-groupe p-col-1">
+          <label class="control-label"></label>
+          <button
+            pButton
+            class="gray-btn"
+            icon="fa fa-trash"
+            class="icon-btn gray-border-btn"
+            (click)="deleteSection(index)"
+          ></button>
+        </div>
+      </div>
+    </div>
+  </p-fieldset>
+  <p-footer #ref>
+    <button
+      type="button"
+      pButton
+      (click)="cancel()"
+      label="{{ 'BUTTON.CANCEL' | translate }}"
+      class="gray-btn"
+    ></button>
+    <button
+      type="submit"
+      *ngIf="!multipleReview"
+      pButton
+      (click)="save(ref.descriptionIsInvalid)"
+      class="orange-btn"
+      label="{{ 'BUTTON.SAVE' | translate }}"
+    ></button>
+    <button
+      id="saveList"
+      label="Save List"
+      *ngIf="multipleReview"
+      class="orange-btn"
+      type="button"
+      pButton
+      (click)="saveList()"
+    ></button>
+  </p-footer>
+</form>

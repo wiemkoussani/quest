@@ -1,0 +1,256 @@
+<form #CompanyProfile="ngForm">
+  <div class="p-grid scroll">
+    <div class="p-col-12 ui-lg-6">
+      <!--Main Info-->
+      <p-fieldset legend="{{ 'COMPANY.LEGENDS.0' | translate }}" *ngIf="sectionsStatus.isMainInfoDisplayed">
+        <app-overview-fields
+          [keys]="data.mainInformationsKeys"
+          [overviewFieldsState]="data.overviewFieldsState"
+          [submitted]="submitted"
+          [overviewMainTerms]="overviewMainTerms"
+          (overviewMainTermsUpdated)="updateOverviewMainTerms($event)"
+          (invalidOverviewMainTermsSave)="invalidOverviewMainTermsSave = $event"
+          [companySize]="companySize"
+          (companySizeUpdated)="updateCompanySize($event)"
+          [multiples]="multiples"
+          (multiplesUpdated)="updateMultiples($event)"
+          (invalidMultiplesSave)="invalidMultiplesSave = $event"
+          [dealInfo]="dealInfo"
+          (dealInfoUpdated)="updateDealInfo($event)"
+          (invalidDealInfoSave)="invalidDealInfoSave = $event"
+          [cashInOut]="cashInOut"
+          (cashInOutUpdated)="updateCashInOut($event)"
+          [mainInformations]="mainInformations"
+          (mainInformationsUpdated)="updateMainInformations($event)"
+          [companyProfile]="companyProfile"
+          (companyProfileUpdated)="updateCompanyProfile($event)"
+          (invalidCompanyProfileSave)="invalidCompanyProfileSave = $event"
+          [data]="allData"
+        ></app-overview-fields>
+      </p-fieldset>
+      <!--Region-->
+      <p-fieldset legend="{{ 'COMPANY.LEGENDS.1' | translate }}" *ngIf="sectionsStatus.isRegionDisplayed">
+        <app-overview-fields
+          [keys]="data.regionKeys"
+          [overviewFieldsState]="data.overviewFieldsState"
+          [submitted]="submitted"
+          [overviewMainTerms]="overviewMainTerms"
+          (overviewMainTermsUpdated)="updateOverviewMainTerms($event)"
+          (invalidOverviewMainTermsSave)="invalidOverviewMainTermsSave = $event"
+          [companySize]="companySize"
+          (companySizeUpdated)="updateCompanySize($event)"
+          [multiples]="multiples"
+          (multiplesUpdated)="updateMultiples($event)"
+          (invalidMultiplesSave)="invalidMultiplesSave = $event"
+          [dealInfo]="dealInfo"
+          (dealInfoUpdated)="updateDealInfo($event)"
+          (invalidDealInfoSave)="invalidDealInfoSave = $event"
+          [cashInOut]="cashInOut"
+          (cashInOutUpdated)="updateCashInOut($event)"
+          [mainInformations]="mainInformations"
+          (mainInformationsUpdated)="updateMainInformations($event)"
+          [companyProfile]="companyProfile"
+          (companyProfileUpdated)="updateCompanyProfile($event)"
+          (invalidCompanyProfileSave)="invalidCompanyProfileSave = $event"
+          [data]="allData"
+        ></app-overview-fields>
+      </p-fieldset>
+      <!--Other Information-->
+      <p-fieldset legend="{{ 'COMPANY.LEGENDS.2' | translate }}" *ngIf="sectionsStatus.isOtherInfoDisplayed">
+        <app-overview-fields
+          [keys]="data.otherInformations"
+          [overviewFieldsState]="data.overviewFieldsState"
+          [submitted]="submitted"
+          [overviewMainTerms]="overviewMainTerms"
+          (overviewMainTermsUpdated)="updateOverviewMainTerms($event)"
+          (invalidOverviewMainTermsSave)="invalidOverviewMainTermsSave = $event"
+          [companySize]="companySize"
+          (companySizeUpdated)="updateCompanySize($event)"
+          [multiples]="multiples"
+          (multiplesUpdated)="updateMultiples($event)"
+          (invalidMultiplesSave)="invalidMultiplesSave = $event"
+          [dealInfo]="dealInfo"
+          (dealInfoUpdated)="updateDealInfo($event)"
+          (invalidDealInfoSave)="invalidDealInfoSave = $event"
+          [cashInOut]="cashInOut"
+          (cashInOutUpdated)="updateCashInOut($event)"
+          [mainInformations]="mainInformations"
+          (mainInformationsUpdated)="updateMainInformations($event)"
+          [companyProfile]="companyProfile"
+          (companyProfileUpdated)="updateCompanyProfile($event)"
+          (invalidCompanyProfileSave)="invalidCompanyProfileSave = $event"
+          [data]="allData"
+        ></app-overview-fields>
+
+        <div class="form-group p-col-6" *ngFor="let param of companyProfile.companyProfileparams; let i = index">
+          <label class="control-label">{{ param.otherParameter.value }}</label>
+          <input name="{{ 'name' + i }}" [(ngModel)]="param.value" pInputText type="text" />
+        </div>
+      </p-fieldset>
+      <!--Activity-->
+      <p-fieldset legend="{{ 'COMPANY.LEGENDS.3' | translate }}" *ngIf="sectionsStatus.isActivityDisplayed">
+        <app-overview-fields
+          [keys]="data.activity"
+          [overviewFieldsState]="data.overviewFieldsState"
+          [submitted]="submitted"
+          [overviewMainTerms]="overviewMainTerms"
+          (overviewMainTermsUpdated)="updateOverviewMainTerms($event)"
+          (invalidOverviewMainTermsSave)="invalidOverviewMainTermsSave = $event"
+          [companySize]="companySize"
+          (companySizeUpdated)="updateCompanySize($event)"
+          [multiples]="multiples"
+          (multiplesUpdated)="updateMultiples($event)"
+          (invalidMultiplesSave)="invalidMultiplesSave = $event"
+          [dealInfo]="dealInfo"
+          (dealInfoUpdated)="updateDealInfo($event)"
+          (invalidDealInfoSave)="invalidDealInfoSave = $event"
+          [cashInOut]="cashInOut"
+          (cashInOutUpdated)="updateCashInOut($event)"
+          [mainInformations]="mainInformations"
+          (mainInformationsUpdated)="updateMainInformations($event)"
+          [companyProfile]="companyProfile"
+          (companyProfileUpdated)="updateCompanyProfile($event)"
+          (invalidCompanyProfileSave)="invalidCompanyProfileSave = $event"
+          [data]="allData"
+        ></app-overview-fields>
+        <div
+          class="form-group p-col-6"
+          *ngIf="companyProfile.delegation != null && featureToggleService.isVisible('DEAL.REGIONAL_DEVELOPMENT')"
+        >
+          <label class="control-label">{{ 'DEAL.REGIONAL_DEVELOPMENT' | translate }}</label>
+          <div class="p-col-7 ui-inputgroup">
+            <p-radioButton
+              [disabled]="true"
+              [(ngModel)]="companyProfile.delegation.regionalDevelopmentArea"
+              [value]="true"
+              inputId="opt1"
+              label="{{ 'DEAL.YES' | translate }}"
+              name="regionalDevelopmentArea"
+            ></p-radioButton>
+            <p-radioButton
+              [disabled]="true"
+              [(ngModel)]="companyProfile.delegation.regionalDevelopmentArea"
+              [value]="false"
+              inputId="opt2"
+              label="{{ 'DEAL.NO' | translate }}"
+              name="regionalDevelopmentArea"
+            ></p-radioButton>
+          </div>
+        </div>
+      </p-fieldset>
+      <!--Dates-->
+      <p-fieldset
+        legend="{{ 'Dates' | translate }}"
+        *ngIf="sectionsStatus.isDatesDisplayed || companyKeyDates?.length !== 0"
+      >
+        <div class="p-grid" *ngIf="companyKeyDates?.length !== 0">
+          <div class="form-group p-col-6" *ngFor="let keyDate of companyKeyDates; let index = index">
+            <div class="p-grid" *ngIf="configurableKeyDatesFieldsMap.get(keyDate.companyKeyParameter.value)?.displayed">
+              <label
+                class="control-label"
+                [ngClass]="{
+                  required: configurableKeyDatesFieldsMap.get(keyDate.companyKeyParameter.value)?.mandatory
+                }"
+              >
+                {{ keyDate.companyKeyParameter.value }}</label
+              >
+              <div class="p-col-12">
+                <div *ngIf="keyDate.companyKeyParameter.yearDate">
+                  <input
+                    [(ngModel)]="keyDate.date"
+                    name="y{{ index }}"
+                    #year="ngModel"
+                    pInputText
+                    type="number"
+                    [min]="0"
+                    [ngClass]="{
+                      'isInvalid-autocomplete':
+                        configurableKeyDatesFieldsMap.get(keyDate.companyKeyParameter.value).mandatory &&
+                        (submitted || year.dirty) &&
+                        year.invalid
+                    }"
+                    [required]="configurableKeyDatesFieldsMap.get(keyDate.companyKeyParameter.value).mandatory"
+                  />
+                  <div
+                    *ngIf="
+                      configurableKeyDatesFieldsMap.get(keyDate.companyKeyParameter.value).mandatory &&
+                      (submitted || year.dirty) &&
+                      year.invalid
+                    "
+                    class="msg"
+                  >
+                    {{ keyDate.companyKeyParameter.value }} {{ 'REQUIRED.IS_REQUIRED' | translate }}
+                  </div>
+                </div>
+                <div *ngIf="!keyDate.companyKeyParameter.yearDate">
+                  <p-calendar
+                    [(ngModel)]="keyDate.date"
+                    [showIcon]="true"
+                    #yearDate="ngModel"
+                    name="y{{ index }}"
+                    dateFormat="dd/mm/yy"
+                    [ngClass]="{
+                      'isInvalid-autocomplete':
+                        configurableKeyDatesFieldsMap.get(keyDate.companyKeyParameter.value).mandatory &&
+                        (submitted || yearDate.dirty) &&
+                        yearDate.invalid
+                    }"
+                    [required]="configurableKeyDatesFieldsMap.get(keyDate.companyKeyParameter.value).mandatory"
+                  >
+                  </p-calendar>
+                  <div
+                    *ngIf="
+                      configurableKeyDatesFieldsMap.get(keyDate.companyKeyParameter.value).mandatory &&
+                      (submitted || yearDate.dirty) &&
+                      yearDate.invalid
+                    "
+                    class="msg"
+                  >
+                    {{ keyDate.companyKeyParameter.value }} {{ 'REQUIRED.IS_REQUIRED' | translate }}
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <app-overview-fields
+          [keys]="data.dates"
+          [overviewFieldsState]="data.overviewFieldsState"
+          [submitted]="submitted"
+          [overviewMainTerms]="overviewMainTerms"
+          (overviewMainTermsUpdated)="updateOverviewMainTerms($event)"
+          (invalidOverviewMainTermsSave)="invalidOverviewMainTermsSave = $event"
+          [companySize]="companySize"
+          (companySizeUpdated)="updateCompanySize($event)"
+          [multiples]="multiples"
+          (multiplesUpdated)="updateMultiples($event)"
+          (invalidMultiplesSave)="invalidMultiplesSave = $event"
+          [dealInfo]="dealInfo"
+          (dealInfoUpdated)="updateDealInfo($event)"
+          (invalidDealInfoSave)="invalidDealInfoSave = $event"
+          [cashInOut]="cashInOut"
+          (cashInOutUpdated)="updateCashInOut($event)"
+          [mainInformations]="mainInformations"
+          (mainInformationsUpdated)="updateMainInformations($event)"
+          [companyProfile]="companyProfile"
+          (companyProfileUpdated)="updateCompanyProfile($event)"
+          (invalidCompanyProfileSave)="invalidCompanyProfileSave = $event"
+          [data]="allData"
+        ></app-overview-fields>
+      </p-fieldset>
+    </div>
+  </div>
+</form>
+
+<p-footer>
+  <button type="button" (click)="cancel()" pButton label="{{ 'BUTTON.CANCEL' | translate }}" class="gray-btn"></button>
+
+  <button
+    #FRCompanyDescription
+    type="button"
+    (click)="save()"
+    pButton
+    label="{{ 'BUTTON.SAVE' | translate }}"
+    class="orange-btn"
+  ></button>
+</p-footer>

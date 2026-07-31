@@ -1,0 +1,18 @@
+export enum ContactLinkType {
+  EMPLOYEE = 'Employee',
+  IS_CONTACT_OWNER = 'Is contact owner',
+  INTRODUCER = 'Introducer',
+  HAS_CONTACT_OWNER = 'Has contact owner',
+  INTRODUCED_BY = 'Introduced by',
+  INVESTOR_PLACEMENT_AGENT = 'Investor placement agent',
+  FUND_PLACEMENT_AGENT = 'Fund placement agent',
+  FUND_LEGAL_REPRESENTATIVE = 'Fund legal representative',
+  SPV_AUTHORIZED_SIGNATORY = 'Spv authorized signatory',
+  SPV_DIRECTOR = 'Spv director',
+  SPV_SHAREHOLDER = 'Spv shareholder',
+  DEAL_STAKEHOLDER = 'Deal stakeholder',
+  COMPANY_MAIN_CONTACT = 'Company main contact',
+  COMPANY_SHAREHOLDER = 'Company shareholder',
+  DEAL_SOURCE = 'Deal source',
+  COMMITTEE_MEMBER = 'Committee member',
+}

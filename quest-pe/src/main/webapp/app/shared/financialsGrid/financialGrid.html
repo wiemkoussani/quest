@@ -1,0 +1,131 @@
+<div class="financial-grid">
+<div class="row ">
+      <div class="col-md-12 clearfix">
+      	 <h4 class="pull-left financial-title">
+      	 	<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" fill="#000000" version="1.1" x="0px" y="0px" viewBox="0 0 100 100" enable-background="new 0 0 100 100" xml:space="preserve"><polygon points="77.68,42.81 85.061,33.181 86.969,38.096 92.101,19.667 75.848,29.14 80.957,29.876 74.29,38.574 "/><polygon points="15.882,58.003 12.534,53.716 10.204,56.742 10.204,65.378 "/><polygon points="22.065,49.972 33.562,63.1 53.703,35.767 56.552,40.734 59.855,35.937 54.245,26.155 33.215,54.695 21.807,41.67   18.073,46.521 21.421,50.808 "/><polygon points="66.898,48.218 64.706,44.397 61.404,49.195 66.275,57.689 72.17,49.998 68.78,45.763 "/><polygon points="36.766,81.844 65.977,39.407 80.85,57.99 75.738,58.756 92.101,67.865 86.798,49.904 84.931,54.723 65.661,30.647   36.499,73.01 10.204,39.343 10.204,47.836 "/><polygon points="8.306,91.853 8.306,2.631 2.611,2.631 2.611,97.548 97.389,97.548 97.389,91.853 "/></svg>
+      	 	Comparator
+      	 </h4>
+      	 <button class="btn pull-right btn-parameter bg-color-btn" ng-click="setListComparatorDowner()" >Save</button>
+         <button class="btn pull-right btn-parameter bg-color-btn" ng-click="downloadCSV({filename: 'FinancialsComparison.csv'})" >Export</button>
+         <button class="btn pull-right btn-parameter bg-color-btn" ng-click="mappingData(gridOptions.columnDefs)" >Calculate</button>
+         <div class="dropdown pull-right">
+              <button class="btn dropdown-toggle btn-parameter" type="button" data-toggle="dropdown">
+                {{selectedIndicator}}
+                <span class="caret"></span>
+              </button>
+              <ul class="dropdown-menu dropdown-items">
+                <li ng-repeat="indx in nbrOfIndicator " ng-click="selectIndicator(indx)">{{indx}}</li>
+              </ul>
+          </div>
+          <span class="pull-right label-indicators">Select indicators</span>
+      </div>
+      <div class="col-md-12">
+        <div class="indicators">
+           <div class="indicator-container clearfix">
+             <div class="indicator-cell" ng-repeat="indicator in indicators track by $index">
+                   <div class="indicator-item">     
+                     <div class="form-group">
+                       <div class="dropdown indicator-dropdown text-left">
+                        <button class="btn btn-default dropdown-toggle" type="button" data-toggle="dropdown"  uib-tooltip="Required" tooltip-placement="bottom-left" tooltip-enable="!choosedIndicatorName[indicator]" >
+                         {{!choosedIndicatorName[indicator] ? 'Indicator' : (choosedIndicatorName[indicator] | limitTo:13) }}  <i ng-if="choosedIndicatorName[indicator]" class="fa fa-ellipsis-h" tooltip-placement="bottom-right" tooltip-append-to-body="true" uib-tooltip="{{choosedIndicatorName[indicator]}}"  aria-hidden="true"></i> </span>
+                         	<span class="caret"></span>
+                         </button>
+                          <ul class="dropdown-menu" >
+                          	<li>
+	                          	<input type="text" ng-model="nameFilter" placeholder="Search..." ng-click="$event.stopPropagation();" />
+                          	</li>                      	
+                            <li ng-repeat="i in indic | filter: nameFilter" ng-click="chooseIndicator(i,indicator,1)">
+                            	<a href="#">{{i.name  | limitTo:13 }} <i class="fa fa-ellipsis-h" tooltip-placement="bottom-right" tooltip-append-to-body="true" uib-tooltip="{{i.name}}"  aria-hidden="true"></i> {{' (' + i.indicator+')'}}</a>
+                            </li>
+                          </ul>
+                        </div>
+                      </div>
+                      <div class="form-group">
+                        <div class="dropdown indicator-dropdown text-left">
+                        <button class="btn btn-default dropdown-toggle" type="button" data-toggle="dropdown" uib-tooltip="Required" tooltip-placement="bottom-left">
+                          {{'Year: '+choosedYear[indicator]}} 
+                          <span class="caret"></span></button>
+                          <ul class="dropdown-menu">
+                            <li ng-repeat="year in years |orderBy:year:true"" ng-click="chooseYear(year,indicator,1)"><a href="#">{{year}}</a></li>
+                          </ul>
+                        </div>
+                      </div>
+                     <div class="form-group">
+                        <div class="dropdown indicator-dropdown text-left">
+                        <button class="btn btn-default dropdown-toggle" type="button" data-toggle="dropdown" uib-tooltip="Required" tooltip-placement="bottom-left">
+                           {{'Report: '+choosedQuarter[indicator]}} 
+                          <span class="caret"></span></button>
+                          <ul class="dropdown-menu">
+                            <li ng-repeat="q in quarters" ng-click="chooseQuarter(q.value,indicator,1)"><a href="#">{{q.value}}</a></li>
+                          </ul>
+                        </div>
+                      </div>
+                     <div class="form-group valuation-content">
+                       <span>
+                         {{choosedIndicator[indicator]}}-{{choosedYear[indicator]}}-{{choosedQuarter[indicator]}}
+                       </span>
+                     </div>
+                   </div>
+                   <div class="indicator-item">
+                     <div class="form-group">
+                       <div class="dropdown indicator-dropdown text-left">
+	                      <button class="btn btn-default dropdown-toggle" type="button" data-toggle="dropdown" uib-tooltip="Required" tooltip-placement="bottom-left" tooltip-enable="!choosedIndicatorName2[indicator]">
+	                         {{!choosedIndicatorName2[indicator] ? 'Indicator' : (choosedIndicatorName2[indicator] | limitTo:13)}}  <i ng-if="choosedIndicatorName2[indicator]" class="fa fa-ellipsis-h" tooltip-placement="bottom-right" tooltip-append-to-body="true" uib-tooltip="{{choosedIndicatorName2[indicator]}}"  aria-hidden="true"></i> </span>
+	                      		<span class="caret"></span>
+	                      </button>
+                          <ul class="dropdown-menu">
+                          	<li>
+	                          	<input type="text" ng-model="nameFilter" placeholder="Search..." ng-click="$event.stopPropagation();"/>
+                          	</li> 
+                           <li ng-repeat="i in indic" ng-click="chooseIndicator(i,indicator,2) | filter: nameFilter">
+                              <a href="#">{{i.name  | limitTo:13 }} <i class="fa fa-ellipsis-h" tooltip-append-to-body="true" aria-hidden="true" uib-tooltip="{{i.name}}" ></i>  {{' ('+i.indicator+')'}}</a>
+                           </li>
+                          </ul>
+                        </div>
+                      </div>
+                      <div class="form-group">
+                        <div class="dropdown indicator-dropdown text-left">
+                        <button class="btn btn-default dropdown-toggle" type="button" data-toggle="dropdown" uib-tooltip="Required" tooltip-placement="bottom-left">
+                         {{'Year: '+choosedYear2[indicator]}}
+                          <span class="caret"></span></button>
+                          <ul class="dropdown-menu">
+                             <li ng-repeat="year in years |orderBy:year:true" ng-click="chooseYear(year,indicator,2)"><a href="#">{{year}}</a></li>
+                          </ul>
+                        </div>
+                      </div>
+                     <div class="form-group">
+                        <div class="dropdown indicator-dropdown text-left">
+                        <button class="btn btn-default dropdown-toggle" type="button" data-toggle="dropdown" uib-tooltip="Required" tooltip-placement="bottom-left">
+                          {{'Report: '+choosedQuarter2[indicator]}}
+                          <span class="caret"></span></button>
+                          <ul class="dropdown-menu">
+                            <li ng-repeat="q in quarters" ng-click="chooseQuarter(q.value,indicator,2)"><a href="#">{{q.value}}</a></li>
+                          </ul>
+                        </div>
+                      </div>
+                     <div class="form-group valuation-content">
+                       <span>
+                          {{choosedIndicator2[indicator]}}-{{choosedYear2[indicator]}}-{{choosedQuarter2[indicator]}}
+                       </span>
+                     </div>
+                   </div>
+                   <div class="indicator-item">
+                     <div class="form-group valuation-col">
+                        <div class="dropdown indicator-dropdown">
+                        <button class="btn btn-default dropdown-toggle" type="button" data-toggle="dropdown" uib-tooltip="Required" tooltip-placement="bottom-left">
+                          {{'Valuation: '+choosedOperation[indicator]}} 
+                          <span class="caret"></span></button>
+                          <ul class="dropdown-menu">
+                           <li ng-repeat="o in valuation" ng-click="chooseValuation(o,indicator,3)"><a href="#">{{o}}</a></li>
+                          </ul>
+                        </div>
+                      </div>
+                   </div>  
+             </div> 
+           </div>
+         </div>
+         <div ui-grid="gridOptions" class="grid" ng-style="{'height':gridHeight}" ui-grid-pinning ></div>
+         <div ng-if="data.length == 0" class="no-data-found">No data Found</div>
+      </div>
+    </div>
+</div>

@@ -1,0 +1,286 @@
+<div class="form-scroll">
+  <p-fieldset id="managementFeesInfoFieldset" legend="Info">
+    <form #ConfigForm="ngForm">
+      <div id="managementFeesMainGrid" class="p-grid">
+        <div id="managementFeesYearField" class="form-group p-col-6 n1">
+          <label class="required control-label">{{ 'TABLE.YEAR' | translate }}</label>
+          <div>
+            <p-autoComplete
+              search-directive
+              #searchDirective="searchDirective"
+              #Year="ngModel"
+              [required]="true"
+              name="year"
+              [(ngModel)]="yearObj"
+              [suggestions]="searchDirective.searchResults"
+              field="label"
+              [forceSelection]="true"
+              (completeMethod)="searchDirective.syncSearch($event, years, 'label')"
+              [size]="30"
+              [minLength]="1"
+              [ngClass]="{ isInvalid: (submitted || Year.dirty) && Year.invalid }"
+              [dropdown]="true"
+              (onClear)="onYearClear()"
+              (onSelect)="initStatsByYear()"
+            >
+            </p-autoComplete>
+          </div>
+          <div *ngIf="(submitted || Year.dirty) && Year.invalid" class="msg">
+            {{ 'REQUIRED.REQUIRED_YEAR' | translate }}
+          </div>
+        </div>
+        <div id="managementFeesCostField" class="form-group p-col-6">
+          <label class="required control-label">{{ 'FEES.COST_OF_INVESTMENT' | translate }}</label>
+          <div>
+            <input
+              (number)="getConfigurationInputModel().costOfInvestment = $event"
+              [stringToNumber]="
+                getConfigurationInputModel().costOfInvestment != null
+                  ? getConfigurationInputModel().costOfInvestment.toString(10)
+                  : ''
+              "
+              number-format
+              (keydown)="onDelete($event)"
+              pInputText
+              type="text"
+              required
+              name="CostInv"
+              [ngClass]="{
+                isInvalid:
+                  applyVerificationInput(yearObj.value) &&
+                  inputState.emptyCostInvAmount &&
+                  (submitted || verifyDirtyInput(yearObj.value, 'costOfInvestment') == 1)
+              }"
+              [min]="0"
+              size="30"
+              (emptyNumber)="inputState.emptyCostInvAmount = $event"
+              (input)="setInputAsDirty(yearObj.value, 'costOfInvestment')"
+            />
+          </div>
+          <div
+            *ngIf="
+              applyVerificationInput(yearObj.value) &&
+              inputState.emptyCostInvAmount &&
+              (submitted || verifyDirtyInput(yearObj.value, 'costOfInvestment') == 1)
+            "
+            class="msg"
+          >
+            {{ 'REQUIRED.REQUIRED_COST_INVESTMENT' | translate }}
+          </div>
+        </div>
+
+        <div id="managementFeesAnnualFeesField" class="form-group p-col-6">
+          <label class="required control-label">{{ 'FEES.ANNUAL_FEES' | translate }}</label>
+          <div>
+            <input
+              (number)="getConfigurationInputModel().annualFees = $event"
+              [stringToNumber]="
+                getConfigurationInputModel().annualFees != null
+                  ? getConfigurationInputModel().annualFees.toString(10)
+                  : ''
+              "
+              number-format
+              (keydown)="onDelete($event)"
+              pInputText
+              type="text"
+              required
+              name="AnnFees"
+              [ngClass]="{
+                isInvalid:
+                  applyVerificationInput(yearObj.value) &&
+                  inputState.emptyAnnFees &&
+                  (submitted || verifyDirtyInput(yearObj.value, 'annualFees') == 1)
+              }"
+              [min]="0"
+              size="30"
+              (emptyNumber)="inputState.emptyAnnFees = $event"
+              (input)="setInputAsDirty(yearObj.value, 'annualFees')"
+            />
+          </div>
+          <div
+            *ngIf="
+              applyVerificationInput(yearObj.value) &&
+              inputState.emptyAnnFees &&
+              (submitted || verifyDirtyInput(yearObj.value, 'annualFees') == 1)
+            "
+            class="msg"
+          >
+            {{ 'REQUIRED.REQUIRED_ANNUAL_FEES' | translate }}
+          </div>
+        </div>
+        <div id="managementFeesDatesSection" class="p-grid">
+          <div class="form-group p-col-6">
+            <label class="required control-label p-col-5">{{ 'FEES.BEGIN_INVESTMENT' | translate }}</label>
+            <p-calendar
+              #BoInv="ngModel"
+              [required]="true"
+              name="BoInv"
+              [(ngModel)]="getConfigurationInputModel().beginOfInvestmentDate"
+              [showIcon]="true"
+              dateFormat="dd/mm/yy"
+              [ngClass]="{
+                'isInvalid-autocomplete':
+                  (applyVerificationInput(yearObj.value) && BoInv.invalid && submitted) ||
+                  (verifyDirtyInput(yearObj.value, 'beginOfInvestmentDate') == 1 && BoInv.invalid)
+              }"
+              (onSelect)="setInputAsDirty(yearObj.value, 'beginOfInvestmentDate')"
+            ></p-calendar>
+            <div
+              *ngIf="
+                (applyVerificationInput(yearObj.value) && BoInv.invalid && submitted) ||
+                (verifyDirtyInput(yearObj.value, 'beginOfInvestmentDate') == 1 && BoInv.invalid)
+              "
+              class="msg"
+            >
+              {{ 'REQUIRED.REQUIRED_BEGIN_INVESTMENT' | translate }}
+            </div>
+          </div>
+          <div class="form-group p-col-6">
+            <label class="required control-label p-col-5">{{ 'FEES.END_INVESTMENT' | translate }}</label>
+            <p-calendar
+              #EoInv="ngModel"
+              [required]="true"
+              name="EoInv"
+              [(ngModel)]="getConfigurationInputModel().endOfInvestmentDate"
+              [showIcon]="true"
+              dateFormat="dd/mm/yy"
+              [ngClass]="{
+                'isInvalid-autocomplete':
+                  (applyVerificationInput(yearObj.value) && EoInv.invalid && submitted) ||
+                  (verifyDirtyInput(yearObj.value, 'endOfInvestmentDate') == 1 && EoInv.invalid)
+              }"
+              (onSelect)="setInputAsDirty(yearObj.value, 'endOfInvestmentDate')"
+            ></p-calendar>
+            <div
+              *ngIf="
+                (applyVerificationInput(yearObj.value) && EoInv.invalid && submitted) ||
+                (verifyDirtyInput(yearObj.value, 'endOfInvestmentDate') == 1 && EoInv.invalid)
+              "
+              class="msg"
+            >
+              {{ 'REQUIRED.REQUIRED_End_INVESTMENT' | translate }}
+            </div>
+          </div>
+
+          <div class="form-group p-col-6">
+            <label class="required control-label p-col-5">{{ 'FEES.BEGIN_DIVESTMENT' | translate }} </label>
+            <p-calendar
+              #BoDiv="ngModel"
+              [required]="true"
+              name="BoDiv"
+              [(ngModel)]="getConfigurationInputModel().beginOfDivestmentDate"
+              [showIcon]="true"
+              dateFormat="dd/mm/yy"
+              [ngClass]="{
+                'isInvalid-autocomplete':
+                  (applyVerificationInput(yearObj.value) && BoDiv.invalid && submitted) ||
+                  (verifyDirtyInput(yearObj.value, 'beginOfDivestmentDate') == 1 && BoDiv.invalid)
+              }"
+              (onSelect)="setInputAsDirty(yearObj.value, 'beginOfDivestmentDate')"
+            ></p-calendar>
+            <div
+              *ngIf="
+                (applyVerificationInput(yearObj.value) && BoDiv.invalid && submitted) ||
+                (verifyDirtyInput(yearObj.value, 'beginOfDivestmentDate') == 1 && BoDiv.invalid)
+              "
+              class="msg"
+            >
+              {{ 'REQUIRED.REQUIRED_BEGIN_DIVESTMENT' | translate }}
+            </div>
+          </div>
+          <div class="form-group p-col-6">
+            <label class="required control-label p-col-5">{{ 'FEES.END_DIVESTMENT' | translate }} </label>
+            <p-calendar
+              #EoDiv="ngModel"
+              [required]="true"
+              name="EoDiv"
+              [(ngModel)]="getConfigurationInputModel().endOfDivestmentDate"
+              [showIcon]="true"
+              dateFormat="dd/mm/yy"
+              [ngClass]="{
+                'isInvalid-autocomplete':
+                  (applyVerificationInput(yearObj.value) && EoDiv.invalid && submitted) ||
+                  (verifyDirtyInput(yearObj.value, 'endOfDivestmentDate') == 1 && EoDiv.invalid)
+              }"
+              (onSelect)="setInputAsDirty(yearObj.value, 'endOfDivestmentDate')"
+            ></p-calendar>
+            <div
+              *ngIf="
+                (applyVerificationInput(yearObj.value) && EoDiv.invalid && submitted) ||
+                (verifyDirtyInput(yearObj.value, 'endOfDivestmentDate') == 1 && EoDiv.invalid)
+              "
+              class="msg"
+            >
+              {{ 'REQUIRED.REQUIRED_End_DIVESTMENT' | translate }}
+            </div>
+          </div>
+        </div>
+      </div>
+    </form>
+  </p-fieldset>
+  <p-fieldset id="managementFeesInvestorsPickList" legend="{{ 'FEES.INVESTORS' | translate }}">
+    <p-pickList
+      [source]="getConfigurationInputModel().includedInvestors"
+      [target]="getConfigurationInputModel().excludedInvestors"
+      sourceHeader="{{ 'FEES.INCLUDED_INVESTORS' | translate }}"
+      targetHeader="{{ 'FEES.EXCLUDED_INVESTORS' | translate }}"
+      [responsive]="true"
+      filterBy="investorEntity.name"
+      dragdrop="true"
+      dragdropScope="inv"
+      [showSourceControls]="false"
+      [showTargetControls]="false"
+      [sourceStyle]="{ height: '6.25rem' }"
+      [targetStyle]="{ height: '6.25rem' }"
+    >
+      <ng-template let-investor pTemplate="item">
+        <div class="ui-helper-clearfix">
+          <div>{{ investor.investorEntity.name }}</div>
+        </div>
+      </ng-template>
+    </p-pickList>
+  </p-fieldset>
+
+  <div class="p-grid" *ngIf="statsPerYear.length != 0">
+    <p-fieldset legend="Stats">
+      <p-table
+        id="managementFeesStatsTable"
+        #ContributionTable
+        [value]="statsPerYear"
+        [scrollable]="true"
+        scrollHeight="21.875rem"
+        [rows]="statsPerYear.length"
+        [totalRecords]="statsPerYear.length"
+      >
+        <ng-template pTemplate="header">
+          <tr>
+            <th>{{ 'TABLE.INVESTOR' | translate }}</th>
+            <th>{{ 'TABLE.COMMITMENT_FCY' | translate }}</th>
+            <th>{{ 'TABLE.COMMITMENT_RATE' | translate }}</th>
+            <th>{{ 'TABLE.MANAGEMENT_FEES_RATE' | translate }}</th>
+            <th>S1 {{ year }} {{ 'FEES.MANAGEMENT_FEES' | translate }}</th>
+            <th>S2 {{ year }} {{ 'FEES.MANAGEMENT_FEES' | translate }}</th>
+            <th>{{ 'TABLE.TOTAL' | translate }}</th>
+          </tr>
+        </ng-template>
+        <ng-template pTemplate="body" let-contribution>
+          <tr>
+            <td>{{ contribution.investor.investorEntity.name }}</td>
+            <td>{{ contribution.totalCommitment | numberFormat }}</td>
+            <td>{{ contribution.commitmentPercentage | numberFormat }}</td>
+            <td>{{ contribution.statsByYear[0].managementFeesPercentage | numberFormat }}</td>
+            <td>{{ contribution.statsByYear[0].firstSemesterAmount | numberFormat }}</td>
+            <td>{{ contribution.statsByYear[0].secondSemesterAmount | numberFormat }}</td>
+            <td>{{ getTotalByInvestor(contribution) | numberFormat }}</td>
+          </tr>
+        </ng-template>
+      </p-table>
+    </p-fieldset>
+  </div>
+</div>
+
+<p-footer id="managementFeesActionsFooter" class="p-col-12 footer-dialog">
+  <button type="button" pButton (click)="cancel()" label="{{ 'BUTTON.CANCEL' | translate }}" class="gray-btn"></button>
+  <button type="button" pButton (click)="calculateStatsPerYear()" label="Stats" class="orange-btn"></button>
+  <button type="button" pButton (click)="save()" label="{{ 'BUTTON.SAVE' | translate }}" class="orange-btn"></button>
+</p-footer>

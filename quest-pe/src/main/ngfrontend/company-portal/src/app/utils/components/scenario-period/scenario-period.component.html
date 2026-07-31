@@ -1,0 +1,208 @@
+<p-fieldset legend="Associated period">
+  <div class="p-grid" #periodGroup="ngModelGroup" ngModelGroup="scenarioPeriod">
+    <div class="form-group p-col-12">
+      <label class="control-label required">Identifier</label>
+      <div class="ui-inputgroup">
+        <!-- <input pInputText name='identifier' type="text" [ngModel]="scenarioPeriod.identifier" (ngModelChange)="scenarioPeriod.identifier = toUpperCase($event)" (focusout)="bindIdentifierToScenarioPeriodInputs()"/>
+        <button pButton type="button" icon="fas fa-check" class="lock-unlock-btn" ></button> -->
+        <p-autoComplete
+          name="identifier"
+          #ac
+          [ngModel]="scenarioPeriod.identifier"
+          [suggestions]="dynamicIdentifierSuggestions"
+          (completeMethod)="searchSectionSuggestions($event)"
+          [autoHighlight]="true"
+          (onSelect)="buildIdentifier($event, ac); bindIdentifierToScenarioPeriodInputs()"
+          (onFocus)="searchSectionSuggestions($event, ac)"
+          (onKeyUp)="onIdentifierInsert($event)"
+          (onBlur)="bindIdentifierToScenarioPeriodInputs()"
+          (onClear)="identifierDone = false"
+        >
+        </p-autoComplete>
+      </div>
+      <div class="msg" *ngIf="identifierErrorDivIsVisible">
+        {{ identifierErrorMessage }}
+      </div>
+      <div class="msg" *ngIf="duplicatedIdentifier != ''">
+        {{ duplicatedIdentifier }}
+      </div>
+    </div>
+    <br />
+    <div class="form-group p-col-12">
+      <label class="control-label required">Scenario </label>
+      <div class="auto-complete-header">
+        <p-autoComplete
+          name="scenario"
+          #Scenario="ngModel"
+          #searchDirective="searchDirective"
+          search-directive
+          [dropdown]="true"
+          [forceSelection]="true"
+          [(ngModel)]="scenarioPeriod.scenario"
+          (completeMethod)="searchDirective.syncSearch($event, scenarioParameters.scenarios, 'value')"
+          field="value"
+          [suggestions]="searchDirective.searchResults"
+          (onClear)="scenarioPeriod.scenario = null"
+          (onSelect)="setIdentifier(periodGroup.valid)"
+          [ngClass]="{ 'isInvalid-autocomplete': Scenario.errors && (Scenario.dirty || Scenario.touched || submitted) }"
+          required
+        >
+        </p-autoComplete>
+        <div class="msg" *ngIf="Scenario.errors && (Scenario.dirty || Scenario.touched || submitted)">
+          scenario is required
+        </div>
+      </div>
+    </div>
+    <div class="form-group p-col-12">
+      <label class="control-label required">Date/Period</label>
+      <p-autoComplete
+        name="datePeriod"
+        #DatePeriod="ngModel"
+        #searchDirective="searchDirective"
+        search-directive
+        [dropdown]="true"
+        [forceSelection]="true"
+        [(ngModel)]="scenarioPeriod.periodOrDate"
+        (completeMethod)="searchDirective.simpleSyncSearch($event, scenarioParameters.datePeriods)"
+        [suggestions]="searchDirective.searchResults"
+        (onSelect)="setIdentifier(periodGroup.valid)"
+        (onClear)="scenarioPeriod.periodOrDate = null"
+        [ngClass]="{
+          'isInvalid-autocomplete': DatePeriod.errors && (DatePeriod.dirty || DatePeriod.touched || submitted)
+        }"
+        [disabled]="disabledPeriod"
+        required
+      >
+      </p-autoComplete>
+      <div class="msg" *ngIf="DatePeriod.errors && (DatePeriod.dirty || DatePeriod.touched || submitted)">
+        Date/Period field is required
+      </div>
+    </div>
+    <div class="form-group p-col-12">
+      <div *ngIf="scenarioPeriod?.periodOrDate == 'Date'" class="p-grid">
+        <div class="p-col-6">
+          <label class="control-label required">Period Value</label>
+          <p-calendar
+            [(ngModel)]="scenarioPeriod.exactDate"
+            [required]="true"
+            #SelectedDate="ngModel"
+            dateFormat="dd/mm/yy"
+            [showIcon]="true"
+            [ngClass]="{
+              'isInvalid-autocomplete': SelectedDate.errors && (SelectedDate.dirty || SelectedDate.touched || submitted)
+            }"
+            name="selectedDate"
+            (onSelect)="setIdentifier(periodGroup.valid)"
+          ></p-calendar>
+        </div>
+        <div class="p-col-6">
+          <label class="control-label required">Year type</label>
+          <p-autoComplete
+            [(ngModel)]="scenarioPeriod.yearType"
+            name="yearType"
+            [suggestions]="searchDirective.searchResults"
+            (completeMethod)="searchDirective.simpleSyncSearch($event, yearNatureSuggestionList)"
+            [dropdown]="true"
+            (onSelect)="setIdentifier(periodGroup.valid)"
+            [ngStyle]="{ width: '420px' }"
+            forceSelection="true"
+          >
+          </p-autoComplete>
+        </div>
+        <div
+          class="msg p-col-12"
+          *ngIf="SelectedDate.errors && (SelectedDate.dirty || SelectedDate.touched || submitted)"
+        >
+          Date/Period field is required
+        </div>
+      </div>
+    </div>
+    <div class="p-grid" *ngIf="scenarioPeriod?.periodOrDate == 'Period'">
+      <div class="p-col-4">
+        <label class="control-label required">Period Type</label>
+        <p-autoComplete
+          name="periodType"
+          #PeriodType="ngModel"
+          #searchDirective="searchDirective"
+          search-directive
+          [dropdown]="true"
+          [forceSelection]="true"
+          [(ngModel)]="scenarioPeriod.periodType"
+          (completeMethod)="searchDirective.simpleSyncSearch($event, scenarioParameters.periodTypes)"
+          [suggestions]="searchDirective.searchResults"
+          (onSelect)="scenarioPeriod.value = null; setIdentifier(periodGroup.valid); onSetPeriodType($event)"
+          (onClear)="scenarioPeriod.periodType = null"
+          [ngClass]="{
+            'isInvalid-autocomplete': PeriodType.errors && (PeriodType.dirty || PeriodType.touched || submitted)
+          }"
+          [disabled]="disabledPeriod"
+          required
+        >
+        </p-autoComplete>
+        <div class="msg" *ngIf="PeriodType.errors && (PeriodType.dirty || PeriodType.touched || submitted)">
+          period Type field is required
+        </div>
+      </div>
+      <div *ngIf="scenarioPeriod.periodType != 'Annual'" class="p-col-4">
+        <label *ngIf="scenarioPeriod.periodType == 'Month'" class="control-label required">Month</label>
+        <label *ngIf="scenarioPeriod.periodType == 'Quarter'" class="control-label required">Quarter</label>
+        <label *ngIf="scenarioPeriod.periodType == 'Half year'" class="control-label required">Half year</label>
+        <label *ngIf="!scenarioPeriod.periodType" class="control-label required">?</label>
+        <p-autoComplete
+          name="periodValue"
+          #PeriodValue="ngModel"
+          #searchDirective="searchDirective"
+          search-directive
+          [dropdown]="true"
+          [forceSelection]="true"
+          [(ngModel)]="scenarioPeriod.value"
+          (completeMethod)="
+            searchDirective.simpleSyncSearch($event, periodTypeToSuggestionsMap.get(scenarioPeriod.periodType))
+          "
+          [suggestions]="searchDirective.searchResults"
+          (onClear)="scenarioPeriod.value = null"
+          [ngClass]="{
+            'isInvalid-autocomplete': PeriodType.errors && (PeriodType.dirty || PeriodType.touched || submitted)
+          }"
+          (onSelect)="setIdentifier(periodGroup.valid)"
+          required
+        >
+        </p-autoComplete>
+        <div class="msg" *ngIf="PeriodValue.errors && (PeriodValue.dirty || PeriodValue.touched || submitted)">
+          This field is required
+        </div>
+      </div>
+      <div
+        [ngClass]="{
+          'p-col-4': scenarioPeriod.periodType != 'Annual',
+          'p-col-8': scenarioPeriod.periodType == 'Annual'
+        }"
+      >
+        <label class="control-label required">Year</label>
+        <div class="ui-inputgroup">
+          <input
+            type="number"
+            [(ngModel)]="scenarioPeriod.year"
+            name="year"
+            #Year="ngModel"
+            [ngClass]="{ isInvalid: Year.errors && (Year.dirty || Year.touched || submitted) }"
+            (ngModelChange)="setIdentifier(periodGroup.valid)"
+            required
+          />
+          <p-autoComplete
+            [(ngModel)]="scenarioPeriod.yearType"
+            name="yearType"
+            [suggestions]="searchDirective.searchResults"
+            (completeMethod)="searchDirective.simpleSyncSearch($event, yearNatureSuggestionList)"
+            [dropdown]="true"
+            (onSelect)="setIdentifier(periodGroup.valid)"
+            [ngStyle]="{ width: '420px' }"
+            forceSelection="true"
+          >
+          </p-autoComplete>
+        </div>
+        <div class="msg" *ngIf="Year.errors && (Year.dirty || Year.touched || submitted)">Year field is required</div>
+      </div>
+    </div>
+  </div>
+</p-fieldset>

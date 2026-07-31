@@ -1,0 +1,227 @@
+<p-toast></p-toast>
+<ng-template #taskGlobalTemplate>
+  <div *ngIf="selectedTasks.length == 0" class="task-selected">
+    <!--    No {{this.archived? 'Archived ':''}}Tasks Found-->
+  </div>
+
+  <div *ngFor="let elt of datesList">
+    <div class="p-grid sorted-task">
+      <span>{{ elt | date : 'dd/MM/yyyy' }}</span>
+    </div>
+    <div *ngFor="let task of taskMap.get(elt); let idx = index">
+      <div class="p-grid task-grid" (click)="getTaskDetails(task)">
+        <div class="p-col-12">
+          <div class="p-grid">
+            <div class="p-col-6 priority">
+              <span
+                pTooltip="Type"
+                tooltipPosition="bottom"
+                [ngClass]="{
+                  'badge badge-pill': true,
+                  'badge-default':
+                    getTaskGenericType(task.type) == 'MANUAL_TASK' || getTaskGenericType(task.type) == 'MISSION_TASK',
+                  'badge-info':
+                    getTaskGenericType(task.type) == 'WORKFLOW_TASK' || task.type === 'DEAL_EVALUATION_TASK',
+                  'badge-warning':
+                    getTaskGenericType(task.type) == 'DELIVERABLE_TASK' || task.type === 'DEAL_VALIDATION_TASK',
+                  'badge-danger': getTaskGenericType(task.type) == 'PROCESS_TASK',
+                  'badge-danger': getTaskGenericType(task.type) === 'UPDATE_DOCUMENT'
+                }"
+                class="task-type"
+                >{{ taskTypeToString(task.type) }}</span
+              >
+              <span
+                *ngIf="
+                  task.type != 'GRANT_CHECKLIST_TASK' &&
+                  task.type != 'GRANT_VALIDATION_TASK' &&
+                  task.type != 'GRANT_UPLOAD_DOCUMENT_TASK'
+                "
+                pTooltip="{{ 'TASKS.PRIORITY' | translate }}"
+                tooltipPosition="bottom"
+                class="priority-tag"
+                >Normal</span
+              >
+              <span
+                *ngIf="
+                  task.type == 'GRANT_CHECKLIST_TASK' ||
+                  task.type == 'GRANT_VALIDATION_TASK' ||
+                  task.type == 'GRANT_UPLOAD_DOCUMENT_TASK'
+                "
+                class="priority-tag"
+                >{{ task.relatedTo[0].name }}</span
+              >
+              <span
+                *ngIf="
+                  task.type != 'GRANT_CHECKLIST_TASK' &&
+                  task.type != 'GRANT_VALIDATION_TASK' &&
+                  task.type != 'GRANT_UPLOAD_DOCUMENT_TASK'
+                "
+              >
+                <span
+                  *ngFor="let entity of task.relatedTo"
+                  [pTooltip]="entity.type | firstLetterUppercase"
+                  tooltipPosition="bottom"
+                  class="relatedTo-tag"
+                >
+                  <ng-container *ngIf="entity.type == 'COMPANY'"><i class="fas fa-building"></i></ng-container>
+                  <ng-container *ngIf="entity.type == 'DEAL'"><i class="fas fa-handshake"></i></ng-container>
+                  <ng-container *ngIf="entity.type == 'FUND'"><i class="fas fa-money-bill"></i></ng-container>
+                  <ng-container
+                    *ngIf="
+                      entity.type != 'COMPANY' &&
+                      entity.type != 'DEAL' &&
+                      entity.type != 'FUND' &&
+                      task.type != 'GRANT_TASK'
+                    "
+                    ><i class="fas fa-key"></i
+                  ></ng-container>
+                  {{ entity.name }}
+                </span>
+              </span>
+              <span
+                *ngIf="
+                  task.type === 'GRANT_CHECKLIST_TASK' ||
+                  task.type === 'GRANT_VALIDATION_TASK' ||
+                  task.type == 'GRANT_UPLOAD_DOCUMENT_TASK'
+                "
+                class="relatedTo-tag"
+              >
+                <ng-container><i class="fas fa-money-bill"></i></ng-container>
+                {{ 'GRANT_PROCESS.' + task.relatedTo[0].grantStatus | translate }}
+              </span>
+            </div>
+            <div class="p-col-6 deadline">
+              <span *ngIf="task.deadlineDate != null">
+                <i
+                  pTooltip="Deadline"
+                  tooltipPosition="left"
+                  class="fa fa-calendar deadline-calendar"
+                  aria-hidden="true"
+                ></i>
+                <span pTooltip="Deadline" tooltipPosition="bottom">{{
+                  (task.deadlineDate != null ? task.deadlineDate : task.creationDate) | date : 'dd/MM/yyyy'
+                }}</span>
+                <span
+                  *ngIf="task.deadlineDate != null"
+                  pTooltip="{{ 'TASKS.DEADLINE' | translate }}"
+                  tooltipPosition="bottom"
+                  [ngClass]="{
+                    'deadline-reached': getNbOfDaysRemaining(task.deadlineDate) == 0,
+                    'deadline-not-reached': getNbOfDaysRemaining(task.deadlineDate) < 3
+                  }"
+                >
+                  ({{ getNbOfDaysRemaining(task.deadlineDate) }}{{ 'TASKS.DAYS_REMAINING' | translate }})</span
+                >
+              </span>
+              <span class="padding-right"></span>
+              <span
+                pTooltip="{{ 'TASKS.MORE_OPTIONS' | translate }}"
+                *ngIf="getTaskGenericType(task.type) != 'TASK_OPPORTUNITY'"
+                tooltipPosition="top"
+                class="ellipsis"
+                (click)="showMoreOptionOverlay($event, moreOptions, task)"
+              >
+                <i class="period-buttons fas fa-ellipsis-v"></i>
+              </span>
+            </div>
+          </div>
+        </div>
+        <div title="Open Task" class="p-col-12 p-grid subject">
+          <span class="subject">{{ task.subject }}</span>
+        </div>
+        <div title="Open Task" class="p-col-12 p-grid">
+          <div class="p-col-12 footer-task" align="left">
+            <span *ngIf="task.createdBy != null && task.type == 'UPDATE_DOCUMENT'">
+              Requested for : {{ task.createdBy.firstName + ' ' + task.createdBy.lastName }} |
+            </span>
+            <span *ngIf="task.createdBy != null && !task.type == 'UPDATE_DOCUMENT'">
+              Requested by : {{ task.createdBy.firstName + ' ' + task.createdBy.lastName }} |
+            </span>
+            <span>{{ 'TASKS.CREATED_ON' | translate }} : {{ task.creationDate | date : 'dd/MM/yyyy' }}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- <div *ngFor="let task of selectedTasks; let idx = index ">
+    <div class="p-grid task-grid" (click)="getTaskDetails(task)">
+      <div class="p-col-12">
+        <div class="p-grid">
+          <div class="p-col-6 priority" style="text-align: left">
+            <span pTooltip="Type" tooltipPosition="bottom" [ngClass]="{'badge badge-pill':true,'badge-default':getTaskGenericType(task.type)=='MANUAL_TASK','badge-info':getTaskGenericType(task.type)=='WORKFLOW_TASK',
+            'badge-warning':getTaskGenericType(task.type)=='DELIVERABLE_TASK','badge-danger':getTaskGenericType(task.type)=='PROCESS_TASK'}" style="cursor: default;">{{taskTypeToString(task.type)}}</span>
+            <span pTooltip="Priority" tooltipPosition="bottom" class="priority-tag">Normal</span>
+            <span *ngFor="let entity of task.relatedTo" [pTooltip]="entity.type | firstLetterUppercase" tooltipPosition="bottom" class="relatedTo-tag">
+              <ng-container *ngIf="entity.type == 'COMPANY'"><i class="fas fa-building"></i></ng-container>
+              <ng-container *ngIf="entity.type == 'DEAL'"><i class="fas fa-handshake"></i></ng-container>
+              <ng-container *ngIf="entity.type == 'FUND'"><i class="fas fa-money-bill"></i></ng-container>
+              <ng-container *ngIf="entity.type != 'COMPANY' && entity.type != 'DEAL' && entity.type != 'FUND'"><i class="fas fa-key"></i></ng-container>
+              {{entity.name}}</span>
+          </div>
+          <div class="p-col-6 deadline" style="text-align: right; font-size: 0.90em;">
+            <i pTooltip="Deadline" tooltipPosition="left" class="fa fa-calendar deadline-calendar" aria-hidden="true"></i>
+            <span pTooltip="Deadline" tooltipPosition="bottom">{{((task.deadlineDate!=null)?task.deadlineDate:task.creationDate) | date :'dd/MM/yyyy'}}</span> <span *ngIf="task.deadlineDate!=null" pTooltip="Deadline" tooltipPosition="bottom" [ngStyle]="{'color': getNbOfDaysRemaining(task.deadlineDate) == 0 ? 'red': getNbOfDaysRemaining(task.deadlineDate) < 3 ? '#eb6e1f':''}"> ({{getNbOfDaysRemaining(task.deadlineDate)}} days remaining)</span><span style="padding-right: 0.5em"></span>
+            <span title="More options" class="ellipsis" (click)="showMoreOptionOverlay($event, moreOptions, task)">
+              <i class="period-buttons fas fa-ellipsis-v"></i>
+            </span>
+          </div>
+        </div>
+      </div>
+      <div title="Open Task" class="p-col-12 p-grid subject">
+          <span class="subject">{{task.subject}}</span>
+      </div>
+
+      <div title="Open Task" class="p-col-12 p-grid">
+      <div class="p-col-12 footer-task" align="left">
+        <span *ngIf="task.createdBy != null">
+          Requested by : {{task.createdBy.firstName +" "+task.createdBy.lastName}} |
+        </span>
+        <span>Created on : {{task.creationDate | date :'dd/MM/yyyy'}}</span>
+      </div>
+    </div>
+    </div>
+  </div>  -->
+</ng-template>
+
+<p-tabView (onChange)="onTabChange($event)">
+  <p-tabPanel header="{{ 'TASKS.INBOX_TASKS' | translate }}">
+    <div class="Tasks-container">
+      <ng-container *ngTemplateOutlet="taskGlobalTemplate"></ng-container>
+    </div>
+  </p-tabPanel>
+  <p-tabPanel header="{{ 'TASKS.SENT_TASKS' | translate }}">
+    <div class="">
+      <div #ManualTasks></div>
+    </div>
+  </p-tabPanel>
+
+  <p-tabPanel header="{{ 'TASKS.TASK_CALENDAR' | translate }}">
+    <div #TaskCalendar></div>
+  </p-tabPanel>
+  <p-tabPanel header="{{ 'TASKS.ARCHIVED_TASKS' | translate }}">
+    <div class="Tasks-container">
+      <ng-container *ngTemplateOutlet="taskGlobalTemplate"></ng-container>
+    </div>
+  </p-tabPanel>
+</p-tabView>
+<p-overlayPanel #moreOptions styleClass="panel-deal no-padding">
+  <div class="more-option" (click)="delegateTask(moreOptions.task); moreOptions.hide()">
+    <i class="fas fa-share"></i>
+    {{ 'TASKS.FORWARD' | translate }}
+  </div>
+  <div
+    *ngIf="!moreOptions.task?.archived"
+    class="more-option"
+    (click)="archiveTask(moreOptions.task, true); moreOptions.hide()"
+  >
+    <i class="fas fa-archive"></i> Archive
+  </div>
+  <div
+    *ngIf="moreOptions.task?.archived"
+    class="more-option"
+    (click)="archiveTask(moreOptions.task, false); moreOptions.hide()"
+  >
+    <i class="fas fa-box-open"></i> {{ 'TASKS.RETURN_TO_INBOX' | translate }}
+  </div>
+</p-overlayPanel>

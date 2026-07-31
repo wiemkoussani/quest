@@ -1,0 +1,78 @@
+<div class="p-grid">
+  <div class="p-col-12" align="right">
+    <button pButton type="button" label="Add rule" class="orange-btn" (click)="displayRule()"></button>
+  </div>
+</div>
+<div class="section-not-found" *ngIf="rules.length == 0">No Metric rules found</div>
+<div *ngIf="rules.length != 0">
+  <p-table
+    #Table
+    [value]="rules"
+    [scrollable]="true"
+    scrollHeight="350px"
+    [paginator]="true"
+    [rows]="nbOfRows"
+    (onPage)="onPageChange($event)"
+    [totalRecords]="totalRecords"
+  >
+    <ng-template pTemplate="caption">
+      <div class="right">
+        <!-- <input type="text" pInputText size="50" [(ngModel)]="filterWord" placeholder="Search" (keyup)="filterDataPage()" style="width:auto"> -->
+      </div>
+    </ng-template>
+    <ng-template pTemplate="header">
+      <tr>
+        <th [pSortableColumn]="'name'">
+          Name
+          <p-sortIcon [field]="'name'"></p-sortIcon>
+        </th>
+        <th [pSortableColumn]="'companyProfiles'">
+          Company profiles
+          <p-sortIcon [field]="'companyProfiles'"></p-sortIcon>
+        </th>
+        <th [pSortableColumn]="'includedCompanies'">
+          Included Companies
+          <p-sortIcon [field]="'includedCompanies'"></p-sortIcon>
+        </th>
+        <th [pSortableColumn]="'excludedCompanies'">
+          Excluded Companies
+          <p-sortIcon [field]="'excludedCompanies'"></p-sortIcon>
+        </th>
+        <th class="tab-col-2btn">
+          <p></p>
+        </th>
+      </tr>
+    </ng-template>
+    <ng-template pTemplate="body" let-rule>
+      <tr (dblclick)="displayRule(rule)">
+        <td>{{ rule.name }}</td>
+        <td>
+          <div multiple-values-grid-column [valuesGridColumns]="rule.companyProfiles"></div>
+        </td>
+        <td>
+          <div multiple-values-grid-column [valuesGridColumns]="rule.includedCompanies"></div>
+        </td>
+        <td>
+          <div multiple-values-grid-column [valuesGridColumns]="rule.excludedCompanies"></div>
+        </td>
+        <td class="tab-col-2btn">
+          <button
+            pButton
+            class="orange-btn"
+            icon="fa fa-pencil"
+            class="icon-btn blue-border-btn"
+            (click)="displayRule(rule)"
+          ></button>
+          <button
+            pButton
+            class="gray-btn"
+            icon="fa fa-trash"
+            class="icon-btn gray-border-btn"
+            (click)="delete(rule)"
+          ></button>
+        </td>
+      </tr>
+    </ng-template>
+  </p-table>
+</div>
+<p-toast></p-toast>

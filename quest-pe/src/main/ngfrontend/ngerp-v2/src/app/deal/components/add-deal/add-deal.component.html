@@ -1,0 +1,615 @@
+<form #addForm="ngForm">
+  <div class="scroll-inside">
+    <p-fieldset class="p-col-12" legend="About The Company">
+      <div class="p-grid">
+        <div class="form-group p-col-6">
+          <label class="control-label required">Name</label>
+          <input
+            #CompanyName
+            input-validation
+            (invalidInput)="CompanyName.invalid = $event"
+            #name="ngModel"
+            [(ngModel)]="company.name"
+            (ngModelChange)="nameChanged($event)"
+            name="name"
+            [ngClass]="{ isInvalid: (submitted || name.dirty) && name.invalid }"
+            pInputText
+            required
+            type="text"
+            (ngModelChange)="validateDealExistence()"
+          />
+          <div *ngIf="name.invalid && (submitted || name.dirty)" class="msg">Name is required</div>
+          <div *ngIf="duplicateDeal" class="msg">Deal name already exists</div>
+        </div>
+        <div class="form-group p-col-6">
+          <label class="control-label">Short Name</label>
+          <input
+            #CompanyShortName
+            input-validation
+            (invalidInput)="CompanyShortName.invalid = $event"
+            #shortName="ngModel"
+            [(ngModel)]="company.shortName"
+            name="shortName"
+            [ngClass]="{ isInvalid: (submitted || shortName.dirty) && shortName.invalid }"
+            pInputText
+            type="text"
+          />
+        </div>
+      </div>
+      <div class="p-grid">
+        <div class="form-group p-col-6">
+          <label class="control-label">Alias</label>
+          <input
+            #Alias
+            input-validation
+            (invalidInput)="Alias.invalid = $event"
+            #alias="ngModel"
+            [(ngModel)]="company.alias"
+            name="alias"
+            pInputText
+            type="text"
+          />
+        </div>
+        <div class="form-group p-col-6">
+          <label class="control-label">Parent Group</label>
+          <div class="p-inputgroup">
+            <span class="p-inputgroup-addon"><i class="fas fa-search"></i></span>
+            <p-autoComplete
+              #SearchDirective="searchDirective"
+              #parentGroup="ngModel"
+              (completeMethod)="
+                SearchDirective.asyncSearch($event, searchService.searchInvestorsCompaniesOtherCompanies)
+              "
+              (onClear)="company.parentGroup = null"
+              [(ngModel)]="company.parentGroup"
+              [forceSelection]="true"
+              [minLength]="1"
+              [size]="15"
+              [suggestions]="SearchDirective.searchResults"
+              field="name"
+              name="parentGroup"
+              search-directive
+            >
+            </p-autoComplete>
+          </div>
+        </div>
+      </div>
+      <div class="p-grid">
+        <div class="form-group p-col-6">
+          <label class="control-label">Type of Financial Stat</label>
+          <p-autoComplete
+            #financialSectorType="ngModel"
+            (completeMethod)="SearchDirective.syncSearch($event, financialSectorTypes, 'value')"
+            (onClear)="company.financialESGSector = null"
+            [(ngModel)]="company.financialESGSector"
+            [dropdown]="true"
+            [forceSelection]="true"
+            [minLength]="1"
+            [size]="15"
+            [suggestions]="SearchDirective.searchResults"
+            field="value"
+            name="financialSectorType"
+          >
+          </p-autoComplete>
+        </div>
+        <div class="form-group p-col-6" *featureToggle="'USER_MANAGER.OFFICE_IN_CHARGE'">
+          <label class="control-label">Office In Charge</label>
+          <p-autoComplete
+            #office="ngModel"
+            (completeMethod)="SearchDirective.syncSearch($event, offices, 'officeName')"
+            (onClear)="company.office = null"
+            [(ngModel)]="company.office"
+            [dropdown]="true"
+            (onSelect)="getOfficeSelected(company.office)"
+            [forceSelection]="true"
+            [minLength]="1"
+            [size]="15"
+            [suggestions]="SearchDirective.searchResults"
+            field="officeName"
+            name="office"
+          >
+          </p-autoComplete>
+        </div>
+      </div>
+      <div class="p-grid">
+        <div class="form-group p-col-6">
+          <label class="control-label">Country/Region</label>
+          <p-autoComplete
+            #CountryHQ="ngModel"
+            name="countryHQ"
+            field="name"
+            [(ngModel)]="company.country"
+            [suggestions]="SearchDirective.searchResults"
+            [forceSelection]="true"
+            (completeMethod)="SearchDirective.syncSearch($event, countryHQ, 'name')"
+            [minLength]="1"
+            [dropdown]="true"
+            (onClear)="company.country = null"
+            [ngClass]="{ 'isInvalid-autocomplete': (submitted || CountryHQ.dirty) && CountryHQ.invalid }"
+          >
+          </p-autoComplete>
+          <!-- <div #countryTree="CountriesTree" [(selectedElements)]="company.country" [onlyLowestLevel]="true"
+                         countries-tree></div> -->
+        </div>
+        <div class="form-group p-col-6">
+          <label class="control-label">Year of Identification</label>
+          <!-- <p-calendar #date="ngModel" [(ngModel)]="company.identificationDate" [showIcon]="true"
+                    dateFormat="dd/mm/yy"
+                                name="date"></p-calendar> -->
+          <input
+            #IdentificationYear
+            input-validation
+            (invalidInput)="IdentificationYear.invalid = $event"
+            #date="ngModel"
+            pInputText
+            [(ngModel)]="company.identificationYear"
+            name="date"
+            type="number"
+            [min]="0"
+          />
+        </div>
+      </div>
+      <div class="p-grid">
+        <div class="form-group p-col-12">
+          <label class="control-label">{{ 'COMPANY.SECTOR' | translate }}</label>
+          <p-autoComplete
+            #AISector="ngModel"
+            (completeMethod)="SearchDirective.syncSearch($event, AISectors, 'value')"
+            (onClear)="company.africinvestSector = null"
+            [(ngModel)]="company.africinvestSector"
+            [dropdown]="true"
+            [forceSelection]="true"
+            [minLength]="1"
+            [size]="15"
+            [suggestions]="SearchDirective.searchResults"
+            field="value"
+            name="AISector"
+          >
+          </p-autoComplete>
+        </div>
+        <div class="form-group p-col-12">
+          <label class="control-label">Sector (GICS)</label>
+          <div
+            #SectorTree
+            (isValid)="SectorTree.isValid = $event"
+            [(selectedElements)]="company.sectors"
+            [onlyLowestLevel]="false"
+            [withPercentage]="true"
+            sectors-tree
+          ></div>
+          <div *ngIf="!SectorTree.isValid" class="msg">
+            Total Percentage of Chosen Sector(s) is Either Under or Over 100%
+          </div>
+        </div>
+      </div>
+    </p-fieldset>
+    <p-fieldset class="p-col-12" legend="About The Deal">
+      <div class="p-grid">
+        <div class="form-group p-col-6">
+          <label class="control-label required">Investment Type</label>
+          <p-autoComplete
+            #investmentType="ngModel"
+            (completeMethod)="SearchDirective.syncSearch($event, investmentTypes, 'value')"
+            (onClear)="selectedInvestmentType = null"
+            (onSelect)="changeInvestmentType()"
+            [(ngModel)]="selectedInvestmentType"
+            [dropdown]="true"
+            [ngClass]="{ 'isInvalid-autocomplete': (submitted || investmentType.dirty) && investmentType.invalid }"
+            [forceSelection]="true"
+            [minLength]="1"
+            [required]="true"
+            [size]="15"
+            [suggestions]="SearchDirective.searchResults"
+            field="value"
+            name="investmentType"
+            (onSelect)="validateDealExistence()"
+          >
+          </p-autoComplete>
+          <div *ngIf="investmentType.invalid && (submitted || investmentType.dirty)" class="msg">
+            Investment Type is required
+          </div>
+        </div>
+        <div class="form-group p-col-6">
+          <label class="control-label required">Investment Entity</label>
+          <div [ngClass]="{ Hidden: coInvestment }">
+            <p-autoComplete
+              #investmentEntity="ngModel"
+              (completeMethod)="filter($event, 'Investment Entity')"
+              (onClear)="selectedInvestmentEntity = null"
+              [(ngModel)]="selectedInvestmentEntity"
+              [dropdown]="true"
+              [ngClass]="{
+                'isInvalid-autocomplete': investmentEntity.invalid && (submitted || investmentEntity.dirty)
+              }"
+              [forceSelection]="true"
+              [minLength]="1"
+              [size]="15"
+              [required]="true"
+              [suggestions]="filteredInvestmentEntities"
+              field="displayName"
+              name="investmentEntity"
+              (onSelect)="validateDealExistence()"
+            >
+            </p-autoComplete>
+            <div *ngIf="investmentEntity.invalid && (submitted || investmentEntity.dirty)" class="msg">
+              Investment Entity is required
+            </div>
+          </div>
+
+          <div [ngClass]="{ Hidden: !coInvestment }" class="p-grid">
+            <div class="p-col-6 no-padding only-pr">
+              <p-autoComplete
+                #investmentEntity="ngModel"
+                (completeMethod)="filter($event, 'Investment Entity')"
+                (onClear)="selectedInvestmentEntity = null; investmentEntitiesEqual = false"
+                (onSelect)="changeInvestmentEntity()"
+                [(ngModel)]="selectedInvestmentEntity"
+                [dropdown]="true"
+                [ngClass]="{
+                  'isInvalid-autocomplete': (submitted || investmentEntity.dirty) && investmentEntity.invalid
+                }"
+                [forceSelection]="true"
+                [minLength]="1"
+                [size]="15"
+                [required]="true"
+                [suggestions]="filteredInvestmentEntities"
+                field="displayName"
+                name="investmentEntity"
+                (onSelect)="validateDealExistence()"
+              >
+              </p-autoComplete>
+              <div *ngIf="investmentEntity.invalid && (submitted || investmentEntity.dirty)" class="msg">
+                First Inv. Entity is required
+              </div>
+            </div>
+            <div class="p-col-6 no-padding">
+              <p-autoComplete
+                #secondInvestmentEntity="ngModel"
+                (completeMethod)="filter($event, 'Investment Entity')"
+                (onClear)="selectedSecondInvestmentEntity = null; investmentEntitiesEqual = false"
+                (onSelect)="changeInvestmentEntity()"
+                [(ngModel)]="selectedSecondInvestmentEntity"
+                [dropdown]="true"
+                [ngClass]="{
+                  'isInvalid-autocomplete':
+                    (submitted || secondInvestmentEntity.dirty) && secondInvestmentEntity.invalid
+                }"
+                [forceSelection]="true"
+                [minLength]="1"
+                [required]="true"
+                [size]="15"
+                [suggestions]="filteredInvestmentEntities"
+                field="displayName"
+                name="secondInvestmentEntity"
+                (onSelect)="validateDealExistence()"
+              >
+              </p-autoComplete>
+              <div *ngIf="secondInvestmentEntity.invalid && (submitted || secondInvestmentEntity.dirty)" class="msg">
+                Second Inv. Entity is required
+              </div>
+            </div>
+            <div *ngIf="investmentEntitiesEqual" class="msg">
+              You cannot set the same Fund to both Investing Entities
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="p-grid">
+        <div class="form-group p-col-6">
+          <label class="control-label">Currency</label>
+          <p-autoComplete
+            #Currency="ngModel"
+            (completeMethod)="SearchDirective.syncSearch($event, currencies, 'name')"
+            (onClear)="deal.currency = null"
+            [(ngModel)]="deal.currency"
+            [dropdown]="true"
+            [forceSelection]="true"
+            [minLength]="1"
+            [size]="15"
+            [suggestions]="SearchDirective.searchResults"
+            field="name"
+            name="Currency"
+          >
+          </p-autoComplete>
+        </div>
+        <div class="form-group p-col-6">
+          <label class="control-label">Total Transaction Size (In FCY)</label>
+          <div [ngClass]="{ Hidden: coInvestment }">
+            <input
+              (keydown)="onDelete($event)"
+              (number)="deal.investments.firstInvestment.initialTicket = $event"
+              [stringToNumber]="
+                deal.investments.firstInvestment.initialTicket
+                  ? deal.investments.firstInvestment.initialTicket.toString()
+                  : ''
+              "
+              name="initialTicket"
+              number-format
+              pInputText
+              type="text"
+            />
+            <!--  <div *ngIf="deal.investments.firstInvestment.initialTicket == null && submitted"
+                             class="msg">
+                            Total Transaction Size is required
+                        </div> -->
+          </div>
+
+          <div [ngClass]="{ Hidden: !coInvestment }" class="p-grid">
+            <div class="p-col-6 no-padding only-pr">
+              <input
+                (keydown)="onDelete($event)"
+                (number)="deal.investments.firstInvestment.initialTicket = $event"
+                [stringToNumber]="
+                  deal.investments.firstInvestment.initialTicket
+                    ? deal.investments.firstInvestment.initialTicket.toString()
+                    : ''
+                "
+                name="initialTicket"
+                number-format
+                pInputText
+                type="text"
+              />
+            </div>
+            <div class="p-col-6 no-padding">
+              <input
+                (keydown)="onDelete($event)"
+                (number)="deal.investments.secondInvestment.initialTicket = $event"
+                [stringToNumber]="
+                  deal.investments.secondInvestment.initialTicket
+                    ? deal.investments.secondInvestment.initialTicket.toString()
+                    : ''
+                "
+                name="initialTicket"
+                number-format
+                pInputText
+                type="text"
+              />
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="p-grid">
+        <div class="form-group p-col-6">
+          <label class="control-label required">Fund Investment Size (In FCY)</label>
+          <div [ngClass]="{ Hidden: coInvestment }">
+            <input
+              (keydown)="onDelete($event)"
+              (number)="deal.investments.firstInvestment.investmentSize = $event"
+              [stringToNumber]="
+                deal.investments.firstInvestment.investmentSize
+                  ? deal.investments.firstInvestment.investmentSize.toString()
+                  : ''
+              "
+              name="initialTicket"
+              number-format
+              pInputText
+              type="text"
+            />
+            <div *ngIf="deal.investments.firstInvestment.investmentSize == null && submitted" class="msg">
+              Fund investment Size is required
+            </div>
+          </div>
+
+          <div [ngClass]="{ Hidden: !coInvestment }" class="p-grid">
+            <div class="p-col-6 no-padding only-pr">
+              <input
+                (keydown)="onDelete($event)"
+                (number)="deal.investments.firstInvestment.investmentSize = $event"
+                [stringToNumber]="
+                  deal.investments.firstInvestment.investmentSize
+                    ? deal.investments.firstInvestment.investmentSize.toString()
+                    : ''
+                "
+                name="initialTicket"
+                number-format
+                pInputText
+                type="text"
+              />
+              <div *ngIf="deal.investments.firstInvestment.investmentSize == null && submitted" class="msg">
+                Fund Investment Size is required
+              </div>
+            </div>
+            <div class="p-col-6 no-padding">
+              <input
+                (keydown)="onDelete($event)"
+                (number)="deal.investments.secondInvestment.investmentSize = $event"
+                [stringToNumber]="
+                  deal.investments.secondInvestment.investmentSize
+                    ? deal.investments.secondInvestment.investmentSize.toString()
+                    : ''
+                "
+                name="initialTicket"
+                number-format
+                pInputText
+                type="text"
+              />
+              <div *ngIf="deal.investments.secondInvestment.investmentSize == null && submitted" class="msg">
+                Second Deal Size is required
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="form-group p-col-6">
+          <label class="control-label">Potential Follow-on Investment (In FCY)</label>
+          <div [ngClass]="{ Hidden: coInvestment }">
+            <input
+              (keydown)="onDelete($event)"
+              (number)="deal.investments.firstInvestment.potentialFollowOnInvestment = $event"
+              [stringToNumber]="
+                deal.investments.firstInvestment.potentialFollowOnInvestment
+                  ? deal.investments.firstInvestment.potentialFollowOnInvestment.toString()
+                  : ''
+              "
+              name="initialTicket"
+              number-format
+              pInputText
+              type="text"
+            />
+          </div>
+
+          <div [ngClass]="{ Hidden: !coInvestment }" class="p-grid">
+            <div class="p-col-6 no-padding only-pr">
+              <input
+                (keydown)="onDelete($event)"
+                (number)="deal.investments.firstInvestment.potentialFollowOnInvestment = $event"
+                [stringToNumber]="
+                  deal.investments.firstInvestment.potentialFollowOnInvestment
+                    ? deal.investments.firstInvestment.potentialFollowOnInvestment.toString()
+                    : ''
+                "
+                name="initialTicket"
+                number-format
+                pInputText
+                type="text"
+              />
+            </div>
+            <div class="p-col-6 no-padding">
+              <input
+                (keydown)="onDelete($event)"
+                (number)="deal.investments.secondInvestment.potentialFollowOnInvestment = $event"
+                [stringToNumber]="
+                  deal.investments.secondInvestment.potentialFollowOnInvestment
+                    ? deal.investments.secondInvestment.potentialFollowOnInvestment.toString()
+                    : ''
+                "
+                name="initialTicket"
+                number-format
+                pInputText
+                type="text"
+              />
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="p-grid">
+        <div class="form-group p-col-6">
+          <label class="control-label">Source Type</label>
+          <p-autoComplete
+            #sourceType="ngModel"
+            (completeMethod)="SearchDirective.syncSearch($event, sourceTypes, 'value')"
+            (onClear)="deal.sourceType = null"
+            [(ngModel)]="deal.sourceType"
+            [dropdown]="true"
+            [forceSelection]="true"
+            [minLength]="1"
+            [size]="15"
+            [suggestions]="SearchDirective.searchResults"
+            field="value"
+            name="sourceType"
+          >
+          </p-autoComplete>
+        </div>
+        <div class="form-group p-col-6">
+          <label class="control-label">Source Name</label>
+          <input
+            #SourceName
+            input-validation
+            (invalidInput)="SourceName.invalid = $event"
+            #sourceName="ngModel"
+            [(ngModel)]="deal.sourceName"
+            name="sourceName"
+            pInputText
+            type="text"
+          />
+        </div>
+        <div class="form-group p-col-6">
+          <label class="control-label">Deal Owner</label>
+          <p-autoComplete
+            #dealOwner="ngModel"
+            (completeMethod)="filter($event, 'User')"
+            [(ngModel)]="selectedDealOwners"
+            [dropdown]="true"
+            [forceSelection]="true"
+            [minLength]="1"
+            [size]="15"
+            [suggestions]="filteredUsers"
+            field="displayName"
+            name="dealOwner"
+          >
+          </p-autoComplete>
+        </div>
+        <div class="form-group p-col-6">
+          <div class="p-grid">
+            <label class="control-label p-col-5">Confidential</label>
+          </div>
+          <div class="p-grid">
+            <div class="p-col-7 p-inputgroup">
+              <p-radioButton
+                (onClick)="confidentialValid = true"
+                [(ngModel)]="deal.confidential"
+                [value]="true"
+                inputId="preopt1"
+                label="Yes"
+                name="Yes"
+              ></p-radioButton>
+              <p-radioButton
+                (onClick)="confidentialValid = true"
+                [(ngModel)]="deal.confidential"
+                [value]="false"
+                inputId="preopt2"
+                label="No"
+                name="No"
+              ></p-radioButton>
+            </div>
+          </div>
+        </div>
+      </div>
+    </p-fieldset>
+    <div
+      [ngClass]="{ Hidden: !deal.confidential && !existDealTeam }"
+      class="section-not-found"
+      *ngIf="teamGroupList.length == 0"
+    >
+      No teams groups has been defined
+    </div>
+    <div [ngClass]="{ Hidden: !deal.confidential && !existDealTeam }" *ngIf="teamGroupList.length > 0" class="p-grid">
+      <div *ngFor="let teamGroup of teamGroupList" class="p-col-6 sm-12">
+        <p-fieldset [legend]="teamGroup.label">
+          <div class="p-grid">
+            <div *ngFor="let teamMember of teamGroup.teamMemberList" class="form-group p-col-6">
+              <label class="control-label">
+                <i [class]="teamMember.type === 'Simple' ? 'fas fa-user' : 'fas fa-users'"></i>
+                {{ teamMember.label }}</label
+              >
+              <p-autoComplete
+                [ngModel]="teamMemberToAiUser.get(teamMember)"
+                (ngModelChange)="teamMemberToAiUser.set(teamMember, $event)"
+                [name]="teamMember.label"
+                #searchDirective="searchDirective"
+                search-directive
+                [suggestions]="searchDirective.searchResults"
+                field="fullName"
+                (completeMethod)="searchDirective.syncSearch($event, users, 'fullName')"
+                [forceSelection]="true"
+                [dropdown]="true"
+                [minLength]="1"
+                [multiple]="teamMember.type !== 'Simple'"
+              >
+              </p-autoComplete>
+            </div>
+          </div>
+        </p-fieldset>
+      </div>
+    </div>
+  </div>
+  <div class="footer-div">
+    <p-footer>
+      <button class="gray-btn" label="{{ 'BUTTON.CANCEL' | translate }}" pButton type="button"></button>
+      <button
+        (click)="
+          OnSubmit(
+            CompanyName.invalid ||
+              CompanyShortName.invalid ||
+              Alias.invalid ||
+              IdentificationYear.invalid ||
+              SourceName.invalid
+          )
+        "
+        class="orange-btn"
+        label="{{ 'BUTTON.SAVE' | translate }}"
+        pButton
+        type="submit"
+      ></button>
+    </p-footer>
+  </div>
+</form>

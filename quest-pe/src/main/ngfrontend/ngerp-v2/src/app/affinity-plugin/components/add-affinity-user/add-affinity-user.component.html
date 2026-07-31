@@ -1,0 +1,52 @@
+<form #TrackedListForm="ngForm">
+  <div class="form-group p-col-12">
+    <label class="required control-label">User</label>
+    <div class="p-col-12 no-padding">
+      <div class="p-inputgroup">
+        <span class="p-inputgroup-addon"><i class="fas fa-search"></i></span>
+        <p-autoComplete
+          #searchDirective="searchDirective"
+          search-directive
+          #User="ngModel"
+          [required]="true"
+          name="User"
+          [(ngModel)]="users"
+          [suggestions]="searchDirective.searchResults"
+          field="name"
+          (completeMethod)="searchDirective.asyncSearch($event, searchService.foundUsers, convertToName)"
+          [size]="30"
+          [minLength]="1"
+          [forceSelection]="true"
+          [ngClass]="{ isInvalid: (submitted || User.dirty) && User.invalid }"
+          [multiple]="true"
+          class="selected-item-with-icon"
+        >
+          <ng-template let-entry pTemplate="selectedItem">
+            <span>
+              <i class="fa fa-user"></i> <span>{{ entry.name }}</span></span
+            >
+          </ng-template>
+          <ng-template let-entry pTemplate="item">
+            <div class="p-grid">
+              <div class="p-col-fixed" width="25px">
+                <span class="dropdown-icon">
+                  <i class="fa fa-user"></i>
+                </span>
+              </div>
+              <div class="p-col">
+                <span>{{ entry.name }}</span>
+              </div>
+            </div>
+          </ng-template>
+        </p-autoComplete>
+      </div>
+      <div *ngIf="(User.invalid && (submitted || User.dirty)) || (submitted && users.length == 0)" class="msg">
+        User is required
+      </div>
+    </div>
+  </div>
+</form>
+<p-footer>
+  <button type="button" pButton (click)="cancel()" label="Cancel" class="gray-btn"></button>
+  <button type="button" pButton (click)="save()" label="Save" class="orange-btn"></button>
+</p-footer>

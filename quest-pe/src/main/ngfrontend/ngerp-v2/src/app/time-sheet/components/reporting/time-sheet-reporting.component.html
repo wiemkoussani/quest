@@ -1,0 +1,22 @@
+<p-tabView styleClass="tab-view deal-tabview">
+  <!--<p-tabPanel header="Total Activity" [selected]="true">
+    <div #total></div>
+  </p-tabPanel>
+
+   <p-tabPanel header="Other Activities">
+    <div #other></div>
+  </p-tabPanel>
+
+  <p-tabPanel header="Existing Portfolio">
+    <div #existing></div>
+  </p-tabPanel>
+
+  <p-tabPanel header="Ongoing Opportunities">
+    <div #ongoing></div>
+  </p-tabPanel>  -->
+
+  <p-tabPanel *ngFor="let item of items; let i = index" [header]="item.label">
+    <p-blockUI [blocked]="blockedSpinner"></p-blockUI>
+    <div #activity></div>
+  </p-tabPanel>
+</p-tabView>

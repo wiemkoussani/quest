@@ -1,0 +1,53 @@
+<p-toast></p-toast>
+<div class="header-component p-grid">
+  <div class="p-col-6">
+    <label class="component-title"> {{ 'MISSION.TITLE' | translate }} </label>
+  </div>
+</div>
+
+<p-toolbar>
+  <div class="p-toolbar-group-right">
+    <p-speedDial
+      class="speedDial-container"
+      [model]="items"
+      direction="left"
+      pTooltip="Other Options"
+      tooltipPosition="top"
+    ></p-speedDial>
+  </div>
+</p-toolbar>
+<q-table [tableUtil]="tableUtil" [value]="missions" (td)="tableDirective = $event">
+  <ng-template qTemplate="label" let-mission>{{ mission.label }}</ng-template>
+  <ng-template qTemplate="startDate" let-mission>{{ mission.startDate | date : 'dd/MM/yyyy' }}</ng-template>
+  <ng-template qTemplate="endDate" let-mission>{{ mission.endDate | date : 'dd/MM/yyyy' }}</ng-template>
+  <ng-template qTemplate="departure" let-mission>{{ mission.departure?.name }}</ng-template>
+  <ng-template qTemplate="destination" let-mission>{{ mission.destination?.name }}</ng-template>
+  <ng-template qTemplate="placesToVisit" let-mission
+    ><div multiple-values-grid-column [valuesGridColumns]="mission.placesToVisit"></div
+  ></ng-template>
+  <ng-template qTemplate="description" let-mission><div [innerHTML]="mission.description"></div></ng-template>
+  <ng-template qTemplate="validator" let-mission
+    >{{ mission.validator?.firstName }} {{ mission.validator?.lastName }}</ng-template
+  >
+  <ng-template qTemplate="controlButtons" let-mission>
+    <td
+      [ngClass]="featureToggleService.isVisible('AUDIT.VIEW_HISTORY') ? 'tab-col-3btn' : 'tab-col-2btn'"
+      align="right"
+    >
+      <button
+        pButton
+        type="button"
+        icon="pi pi-pencil"
+        class="icon-btn blue-border-btn"
+        (click)="editMission(mission)"
+      ></button>
+      <button
+        pButton
+        type="button"
+        icon="pi pi-trash"
+        class="icon-btn gray-border-btn"
+        (click)="remove(mission.id)"
+      ></button>
+    </td>
+  </ng-template>
+</q-table>

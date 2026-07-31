@@ -1,0 +1,65 @@
+<div class="task-grid" *ngFor="let task of tasks">
+  <div class="p-col-12">
+    <div class="p-grid">
+      <div class="p-col task-info">
+        <div class="p-grid">
+          <label>Task</label>
+          <span class="deal-name">
+            {{
+              task.uploadArtifactTaskIdList != null
+                ? 'Upload Document'
+                : task.validationArtifactTaskId != null
+                ? 'Document Validation'
+                : 'Process Step Validation'
+            }}
+          </span>
+        </div>
+        <div class="p-grid">
+          <label>Deal Name</label>
+          <span class="deal-name">
+            {{ task.deal }}
+          </span>
+        </div>
+        <div class="p-grid">
+          <label>Process</label>
+          <span class="deal-name">
+            {{ task.process }}
+          </span>
+        </div>
+        <div class="p-grid">
+          <label>Process Step</label>
+          <span class="deal-name">
+            {{ task.step }}
+          </span>
+        </div>
+      </div>
+      <div class="p-col" align="right">
+        <button
+          pButton
+          [label]="
+            task.uploadArtifactTaskIdList != null
+              ? 'Add Document'
+              : task.validationArtifactTaskId != null || task.editDocumentTaskId != null
+              ? 'Validate Document'
+              : 'Validate Step'
+          "
+          class="green-border-btn"
+          (click)="openTask(task)"
+        ></button>
+      </div>
+    </div>
+  </div>
+
+  <!--      <div class="p-col-12 footer-task" align="right">-->
+  <!--          <span>Added : {{task.creationDate | date :'dd/MM/yyyy'}}</span>-->
+  <!--      </div>-->
+  <!--      <div *ngIf="!this.isArchiveTabActive" >-->
+  <!--          <button type="button" pButton (click)="archiveTask(task)" icon="fas fa-archive"-->
+  <!--                  pTooltip="archive"  class="icon-btn blue-border-btn"></button>-->
+  <!--      </div>-->
+  <!--      <div *ngIf="this.isArchiveTabActive" >-->
+  <!--          <button type="button" pButton (click)="unArchiveRequest(task)" icon="fas fa-box-open"-->
+  <!--                  pTooltip="Return To Current Task"  class="icon-btn blue-border-btn"></button>-->
+  <!--      </div>-->
+</div>
+<p-toast></p-toast>

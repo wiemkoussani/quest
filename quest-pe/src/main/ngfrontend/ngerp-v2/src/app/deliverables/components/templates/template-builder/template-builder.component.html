@@ -1,0 +1,73 @@
+<div class="header-component header-buttons p-offset-4 p-grid">
+  <div id="overwriteVersionButton">
+    <p-toggleButton
+      [(ngModel)]="enableOverwrite"
+      onLabel="Overwrite previous versions"
+      offLabel="Do not update previous versions"
+      onIcon="pi pi-check"
+      offIcon="pi pi-times"
+    ></p-toggleButton>
+  </div>
+  <button
+    (click)="addIndicatorGroup()"
+    class="orange-btn"
+    label="Add Indicator Group"
+    pButton
+    type="button"
+    id="addIndicator"
+  ></button>
+</div>
+
+<div class="header-component n2 p-grid">
+  <div class="p-col-6">
+    <label class="component-title">Template Content</label>
+  </div>
+</div>
+<div class="section-not-found custom-section-not-found" *ngIf="templateSchema.components.length == 0">
+  No indicator group found
+</div>
+<div id="templateContentSection" class="scroll" *ngIf="templateSchema.components.length > 0">
+  <div class="p-grid">
+    <div class="p-col-12 container">
+      <div class="p-grid">
+        <div class="p-col-2 sc-size">Metric</div>
+        <div class="p-col-2 sc-size">Visibility</div>
+        <div class="p-col-3 sc-size">Definition</div>
+        <div class="p-col-2 sc-size">Properties</div>
+        <div class="p-col-1 sc-size">Units</div>
+        <div class="p-col-2 sc-size">Actions</div>
+      </div>
+    </div>
+    <!--    <div style="background-color: rgba(230,232,234,0.06); color: #ffffff;margin-left: 1em" class="p-col-12">-->
+    <!--      <div *ngFor="let statusConfig of companyStatusDefinition.companyStatusConfigList; let i = index" class="p-grid">-->
+    <!--        <div class="p-col-4" [ngStyle]="{'color': '#575757','background-color': i % 2 > 0 ? '#E5E7E9': '#ffffff'}">-->
+    <!--          {{companyStatusEnumToLabel(statusConfig.companyStatus)}}-->
+    <!--        </div>-->
+    <!--        <div class="p-col-4" [ngStyle]="{'color': '#575757','background-color': i % 2 > 0 ? '#E5E7E9': '#ffffff'}">-->
+    <!--          <p-multiSelect maxSelectedLabels="10" [options]="statusesOptions" [(ngModel)]="statusConfig.stagedStatuses" [disabled]="statusConfig.companyStatus === 'IDENTIFIED'"></p-multiSelect>-->
+    <!--        </div>-->
+    <!--        <div class="p-col-4" [ngStyle]="{'color': '#575757','background-color': i % 2 > 0 ? '#E5E7E9': '#ffffff'}">-->
+    <!--          <p-dropdown placeholder="Choose" [options]="dealCardinalityList" [(ngModel)]="statusConfig.dealCardinality" [disabled]="statusConfig.companyStatus === 'IDENTIFIED'"></p-dropdown>-->
+    <!--        </div>-->
+    <!--      </div>-->
+    <!--    </div>-->
+    <div id="indicatorGroupList" class="p-col-12" cdkDropList (cdkDropListDropped)="drop($event)">
+      <div *ngFor="let fieldsetSchema of this.templateSchema.components" cdkDrag class="edit-wrapper-container">
+        <app-edit-wrapper
+          [componentSchema]="fieldsetSchema"
+          [stringToComponentTypeMap]="this.containerService.getMap()"
+          [templateSchema]="this.templateSchema"
+          (onComponentRefDestruction)="CRDHandler($event)"
+          contentOnly="true"
+        >
+        </app-edit-wrapper>
+      </div>
+    </div>
+  </div>
+</div>
+<p-footer id="templateContentFooter">
+  <button type="button" pButton (click)="preview()" label="Preview Template" class="gray-btn"></button>
+  <button type="button" pButton (click)="cancel()" label="Cancel" class="gray-btn"></button>
+  <button type="submit" pButton (click)="save()" class="orange-btn" label="Save"></button>
+</p-footer>
+<p-toast></p-toast>

@@ -1,0 +1,253 @@
+<div id="allCompanies">
+  <div class="header-component p-grid">
+    <div class="p-col-4">
+      <label class="component-title"> {{ 'COMPANY.COMPANIES_LIST' | translate }}</label>
+    </div>
+    <div align="right" class="right-buttons p-col-8">
+      <button
+        *ngIf="hasPermission('addCompany')"
+        (click)="addCompany()"
+        class="orange-btn"
+        label="{{ 'COMPANY.ADD_NEW_COMPANY' | translate }}"
+        pButton
+        pRipple
+        type="button"
+        id="addCompanyButton"
+      ></button>
+    </div>
+  </div>
+
+  <app-table-menu
+    (filterButtonClick)="displaySearch = !displaySearch"
+    [filterCounter]="totalOfFilteredElements"
+    [items]="items"
+    [filterElements]="formControlProperties"
+    demoFilterId="companyFilterButton"
+    speedDialId="companyListSpeedDial"
+  >
+  </app-table-menu>
+
+  <p-sidebar [(visible)]="displaySearch" position="right" #sidebarRef>
+    <div class="p-col-12 filter-section">
+      <div class="filer-header">
+        <button
+          title="close"
+          class="close-sidebar-btn"
+          type="button"
+          (click)="closeSideBar()"
+          pButton
+          icon="pi pi-times"
+        ></button>
+        <div class="filter-title">
+          <span>Company Filter</span>
+          <i class="pi pi-filter filter-icon"> </i>
+        </div>
+      </div>
+      <div class="p-col-12 no-padding">
+        <app-saved-search-Info
+          (cancel)="onSavedSearchInfoCancel(); countryTreeComponent.resetTree(); contactTypeTreeComponent.resetTree()"
+          [currentSavedSearchName]="currentSavedSearchName"
+          *ngIf="currentSavedSearchName !== ''"
+        >
+        </app-saved-search-Info>
+
+        <form [formGroup]="filterForm">
+          <p-fieldset class="filter-fieldset" legend="{{ 'FILTER.CRITERIA' | translate }}">
+            <div class="p-grid">
+              <div class="p-col-12 form-group">
+                <label class="control-label">{{ 'FILTER.COUNTRY' | translate }}</label>
+                <country-tree #countryTreeComponent formControlName="locations"></country-tree>
+              </div>
+            </div>
+            <div class="form-group p-col-12">
+              <label class="control-label">{{ 'FILTER.CATEGORY_AND_TYPE' | translate }}</label>
+              <contact-type-tree #contactTypeTreeComponent formControlName="types"></contact-type-tree>
+            </div>
+
+            <!-- linkedTo filter field -->
+            <div class="input-information form-group p-col-12">
+              <label class="control-label">{{ 'FILTER.LINKED_TO' | translate }}</label>
+
+              <app-search-auto-complete
+                (onSelect)="onSelectLinktedTo($event)"
+                (onUnselect)="onUnselectLinkedTo($event)"
+                [isMultipleSelection]="true"
+                [searchableEntities]="searchEntitiesForLinkedTo"
+                [(model)]="linkedToModel"
+                formControlName="linkedTo"
+              >
+              </app-search-auto-complete>
+            </div>
+
+            <div class="form-group" *ngIf="this.featureToggleService.isVisible('DEAL.OFFICE_IN_CHARGE')">
+              <label class="control-label">{{ 'DEAL.OFFICE_IN_CHARGE' | translate }}</label>
+              <div class="p-inputgroup">
+                <span class="p-inputgroup-addon"><i class="fas fa-search"></i></span>
+                <p-autoComplete
+                  #SearchDirective="searchDirective"
+                  (completeMethod)="searchOffices($event)"
+                  [dropdown]="true"
+                  [forceSelection]="true"
+                  [minLength]="1"
+                  [multiple]="true"
+                  [size]="15"
+                  [suggestions]="offices"
+                  field="officeName"
+                  formControlName="offices"
+                  name="offices"
+                  search-directive
+                >
+                </p-autoComplete>
+              </div>
+            </div>
+            <div class="form-group p-col-12 btn-inline-input" align="right">
+              <button
+                class="gray-btn"
+                type="button"
+                pButton
+                label="{{ 'FILTER.RESET' | translate }}"
+                (click)="resetFilter(); countryTreeComponent.resetTree(); contactTypeTreeComponent.resetTree()"
+              ></button>
+              <button
+                type="submit"
+                pButton
+                (click)="filterCompanies()"
+                class="orange-btn"
+                label="{{ 'FILTER.LABEL' | translate }}"
+              ></button>
+            </div>
+          </p-fieldset>
+        </form>
+        <app-saved-search
+          #savedSearchComponent
+          [formGroup]="filterForm"
+          [formToSaveAsString]="this.filterForm.value"
+          [savedSearchType]="'COMPANY'"
+          (selectedSavedSearch)="onSavedSearchFilterClick($event)"
+        >
+        </app-saved-search>
+      </div>
+    </div>
+  </p-sidebar>
+
+  <q-table
+    id="companyListTable"
+    [value]="companiesList"
+    [tableUtil]="tableUtil"
+    (onPageLoad)="onPageLoad()"
+    (onEdit)="hasPermission('editCompany') ? editCompany($event.entity) : null"
+    (td)="tableDirective = $event"
+  >
+    <ng-container *ngFor="let companiesTemplate of companiesTemplates">
+      <ng-template *ngIf="companiesTemplate.dtoField != null" let-company qTemplate="{{ companiesTemplate.template }}">
+        {{ ContentUtil.getTransformedValue(companiesTemplate, company) }}
+      </ng-template>
+    </ng-container>
+
+    <!--todo: add category when tree fixed-->
+    <!--        <ng-template qTemplate="category" let-company>
+                                                    <ng-container *ngIf="this.parameterStorageService.contactFilterParameters.types && company.category">
+                                                        <app-filterable-column
+                                                                [name]="company.category"
+                                                                appFormValuePicker
+                                                                (isFormPatched)="displaySearch=true"
+                                                                [formValue]="company.category"
+                                                                [formKey]="'types'"
+                                                                [initialElements]="this.parameterStorageService.contactFilterParameters.types"
+                                                                [keyOfSearchIn]="'value'"
+                                                                [filterForm]="filterForm"
+                                                                (patchedElement)="onTypePatched($event)">
+                                                            {{ company.category}}
+                                                        </app-filterable-column>
+                                                    </ng-container>
+                                                </ng-template>-->
+
+    <ng-template qTemplate="country" let-company>
+      <app-filterable-column
+        *ngIf="company.fullAddress && company.fullAddress.country != null && company.fullAddress.country !== '-'"
+        (click)="onCountryPatched([company.fullAddress.country])"
+        [name]="company.fullAddress.country.name"
+      >
+        <img src="assets/img/countryFlag/{{ company.fullAddress.country.name | firstLetterUppercase : '_' }}.png" />
+        <span class="ccy-name" *ngIf="company.fullAddress.country !== '-'">
+          {{ company.fullAddress.country.name }}
+        </span>
+      </app-filterable-column>
+    </ng-template>
+    <ng-template qTemplate="controlButtons" let-company>
+      <td class="tab-col-2btn">
+        <div id="companyActionsButtons">
+          <button
+            *ngIf="hasPermission('editCompany')"
+            pButton
+            class="icon-btn blue-border-btn"
+            icon="fa fa-pencil"
+            (click)="editCompany(company)"
+          ></button>
+          <button
+            pButton
+            class="icon-btn blue-border-btn"
+            (click)="showPanel($event, op, company)"
+            icon="fas fa fa-ellipsis-h"
+            pTooltip="More options"
+          ></button>
+
+          <p-overlayPanel #op class="panel-deal no-padding panel-snap" [ngStyle]="{ width: '400px' }">
+            <div
+              *ngIf="featureToggleService.isVisible('AUDIT.VIEW_HISTORY')"
+              (click)="viewHistory(company)"
+              class="more-buttons-container"
+            >
+              <button class="blue-border-btn icon-btn More-buttons" icon="pi pi-file" pButton type="button"></button>
+              <span class="More-buttons-text">Audit</span>
+            </div>
+            <div
+              *ngIf="hasPermission('removeCompany')"
+              class="more-buttons-container"
+              #globalDeleteDirective="globalDeleteDirective"
+              global-delete
+              (click)="
+                company.category == 'DEAL' ||
+                (company.category == 'INVESTOR' && company.relatedInvestor != null) ||
+                !isCompanyDeletable(company)
+                  ? nope()
+                  : globalDeleteDirective.remove(companyService.verifieExistence, companyService.deleteCompany)
+              "
+              [ngClass]="{
+                'disabled-div':
+                  company.category == 'DEAL' || (company.category == 'INVESTOR' && company.relatedInvestor != null)
+              }"
+              entityId="{{ company.id }}"
+              entityName="{{ company.name }}"
+              type="company"
+              class="more-buttons-container"
+            >
+              <span
+                class="delete-tooltip-wrapper"
+                [pTooltip]="'COMPANY.DELETE_LINKED_COMPANY_TO_INVESTOR' | translate"
+                tooltipPosition="bottom"
+                tooltipStyleClass="delete-company-tooltip"
+                appendTo="body"
+              >
+                <button
+                  [disabled]="!isCompanyDeletable(company)"
+                  pButton
+                  type="button"
+                  icon="pi pi-trash"
+                  class="blue-border-btn icon-btn More-buttons"
+                ></button>
+              </span>
+              <span class="More-buttons-text">{{ 'TABLE.DELETE' | translate }}</span>
+            </div>
+          </p-overlayPanel>
+        </div>
+      </td>
+    </ng-template>
+  </q-table>
+</div>
+<app-waiting-state
+  [disappearAfterWithMilliSecond]="5000"
+  [waiting]="waitingForExport"
+  [operation]="Operations.EXPORTING"
+  [Item]="'Companies.csv'"
+></app-waiting-state>

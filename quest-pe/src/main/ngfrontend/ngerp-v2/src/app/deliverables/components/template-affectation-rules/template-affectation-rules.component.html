@@ -1,0 +1,117 @@
+<div class="p-grid">
+  <div class="p-col-12" align="right">
+    <button
+      pButton
+      type="button"
+      label="Add Rule"
+      class="orange-btn"
+      (click)="displayRuleDetailsWindow()"
+      id="addrule"
+    ></button>
+  </div>
+</div>
+<div class="section-not-found" *ngIf="rules.length == 0">No Rules found</div>
+<div *ngIf="rules.length != 0">
+  <p-table
+    [value]="rules"
+    class="scrollable-table"
+    [reorderableColumns]="true"
+    (onRowReorder)="recalculateOrder()"
+    id="allrules"
+  >
+    <ng-template pTemplate="header">
+      <tr>
+        <th class="th-priority" [pSortableColumn]="'name'">
+          Priority
+          <p-sortIcon [field]="'name'"></p-sortIcon>
+        </th>
+        <th [pSortableColumn]="'workflow'">
+          Company
+          <p-sortIcon [field]="'workflow'"></p-sortIcon>
+        </th>
+        <th [pSortableColumn]="'companyProfiles'">
+          Template
+          <p-sortIcon [field]="'companyProfiles'"></p-sortIcon>
+        </th>
+        <th class="tab-col-2btn">
+          <p></p>
+        </th>
+      </tr>
+    </ng-template>
+    <ng-template pTemplate="body" let-rule let-index="rowIndex">
+      <tr [pReorderableRow]="index">
+        <td class="td-rule"><i class="fas fa-grip-vertical" pReorderableRowHandle></i> {{ rule.order }}</td>
+        <td>
+          <div class="p-grid no no-padding no-margin">
+            <div class="p-col-1 no-padding no-margin" pTooltip="Profiles"><i class="fas fa-sitemap"></i></div>
+            <div class="p-col-11 no-padding no-margin">
+              <div
+                *ngIf="rule.companyProfiles.length == 0"
+                multiple-values-grid-column
+                [valuesGridColumns]="[{ name: 'No company profile selected' }]"
+              ></div>
+              <div multiple-values-grid-column [valuesGridColumns]="wrapperFunction(rule.companyProfiles)"></div>
+            </div>
+
+            <div class="p-col-12 no-padding no-margin brd-bottom"></div>
+
+            <div class="p-col-1 no-padding no-margin" pTooltip="Companies"><i class="fas fa-building"></i></div>
+            <div class="p-col-11 no-padding no-margin">
+              <div
+                *ngIf="rule.companiesShortName.length == 0"
+                multiple-values-grid-column
+                [valuesGridColumns]="[{ name: 'No company selected' }]"
+              ></div>
+              <div
+                multiple-values-grid-column
+                [valuesGridColumns]="convertToCompaniesObj(rule.companiesShortName)"
+              ></div>
+            </div>
+          </div>
+        </td>
+        <td>
+          <div class="p-grid no no-padding no-margin">
+            <div class="p-col-1 no-padding no-margin" pTooltip="Template Groups"><i class="fas fa-sitemap"></i></div>
+            <div class="p-col-11 no-padding no-margin">
+              <div
+                *ngIf="rule.templateGroups.length == 0"
+                multiple-values-grid-column
+                [valuesGridColumns]="[{ name: 'No template group selected' }]"
+              ></div>
+              <div multiple-values-grid-column [valuesGridColumns]="wrapperFunction(rule.templateGroups)"></div>
+            </div>
+
+            <div class="p-col-12 no-padding no-margin brd-bottom"></div>
+
+            <div class="p-col-1 no-padding no-margin" pTooltip="Templates"><i class="fas fa-table"></i></div>
+            <div class="p-col-11 no-padding no-margin">
+              <div
+                *ngIf="rule.templates.length == 0"
+                multiple-values-grid-column
+                [valuesGridColumns]="[{ name: 'No template selected' }]"
+              ></div>
+              <div multiple-values-grid-column [valuesGridColumns]="wrapperFunction(rule.templates)"></div>
+            </div>
+          </div>
+        </td>
+        <td class="tab-col-2btn">
+          <button
+            pButton
+            class="icon-btn blue-border-btn"
+            icon="fa fa-pencil"
+            (click)="edit(rule)"
+            id="editrule"
+          ></button>
+          <button
+            pButton
+            class="icon-btn gray-border-btn"
+            icon="fa fa-trash"
+            (click)="delete(rule)"
+            id="deleterule"
+          ></button>
+        </td>
+      </tr>
+    </ng-template>
+  </p-table>
+</div>
+<p-toast></p-toast>

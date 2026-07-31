@@ -1,0 +1,281 @@
+<div>
+  <ngx-loading-bar class="loading-bar" [includeSpinner]="false">
+    <div class="ngx-bar"></div>
+  </ngx-loading-bar>
+  <p-blockUI [blocked]="blockedSpinner" [baseZIndex]="9999">
+    <p-progressSpinner class="spinner"></p-progressSpinner>
+  </p-blockUI>
+  <header>
+    <div class="p-grid h-main-menu" [ngClass]="{ 'full-screen': isFullScreen }">
+      <p-toolbar styleClass="Main-header">
+        <div class="p-toolbar-group-left p-col no-padding">
+          <span class="logo pull-left">
+            <img class="img-logo" [src]="featureToggleService.getCssClass('img-logo') ?? 'assets/img/logo.bis.png'" />
+          </span>
+          <!-- <div (click)="show('Versions List')" class="quest-version-2">{{ version }}</div> -->
+          <div class="p-inputgroup main-search pull-left main-search-new">
+            <app-search-auto-complete
+              [searchHistoryActive]="true"
+              [shouldDisplayDeals]="true"
+              [searchableEntities]="searchableEntities"
+              [shouldOpenWindow]="true"
+              [(model)]="text"
+              class="search-auto"
+            >
+            </app-search-auto-complete>
+          </div>
+        </div>
+        <div class="p-col pull-left no-padding"></div>
+        <!-- <p-menubar  [model]="userManagementMenu" styleClass="usermanagment-menu" class="p-col pull-left no-padding">
+      </p-menubar> -->
+        <div (click)="show('Versions List')" title="{{ version }}" class="quest-version-2 navbar-snapshot">
+          <lord-icon src="assets/icons/version-icon.json" trigger="hover" colors="primary:#ffffff" class="version-icon">
+          </lord-icon>
+        </div>
+        <div class="p-toolbar-group-right p-col no-padding">
+          <ng-template #userMenu [ngIf]="true">
+            <div class="top-left-btn">
+              <div class="notificationMenu-container nabvar-task-notif" style="position: relative">
+                <p-menubar
+                  title="Others"
+                  styleClass="user-menu custom-user-menu user-menu-personalized"
+                  #notificationMenu
+                  [model]="notificationMenuItemsBar"
+                >
+                </p-menubar>
+                <span *ngIf="tasksNumber + msgNumber + alertNotificationsCount > 0" class="alert-notif">{{
+                  tasksNumber + msgNumber + alertNotificationsCount
+                }}</span>
+              </div>
+            </div>
+          </ng-template>
+
+          <div class="top-left-btn navbar-alert-notif" style="position: relative">
+            <!-- Ensure this div is positioned relatively -->
+            <button
+              pButton
+              class="nav-bar-icons"
+              title="Notifications"
+              (click)="op1.toggle($event); markNotificationsAsSeen()"
+            >
+              <lord-icon src="assets/icons/vspbqszr.json" trigger="hover" colors="primary:#ffffff" class="navbar-icon">
+              </lord-icon>
+            </button>
+            <span *ngIf="notifSize > 0" class="alert-notif-2">{{ notifSize }}</span>
+          </div>
+
+          <p-overlayPanel #op1>
+            <ul class="notif-list">
+              <li class="head-notifcation">
+                {{ 'NOTIFICATION.YOU_HAVE' | translate }} <b class="text-primary">{{ list.length }}</b>
+                {{ 'NOTIFICATION.NEW_NOTIFS' | translate }}
+              </li>
+              <li *ngFor="let elt of list">
+                <a class="row-notif no-padding">
+                  <span class="icon-notif">
+                    <i
+                      class="fa fa-check status-icon information"
+                      aria-hidden="true"
+                      *ngIf="elt.status === 'SUCCESS'"
+                    ></i>
+                    <i
+                      class="fa fa-exclamation-triangle status-icon information"
+                      aria-hidden="true"
+                      *ngIf="elt.status === 'WARNING'"
+                    ></i>
+                    <i
+                      class="fa fa-exclamation status-icon information"
+                      aria-hidden="true"
+                      *ngIf="elt.status === 'ERROR'"
+                    ></i>
+                  </span>
+                  <span class="notif-text">
+                    <span class="notif-msg" pTooltip="elt.title">{{ elt.title | limitTo : 70 }}</span
+                    ><br />
+                    <span class="notif-date">{{ elt.date | date : 'dd/MM/yyyy' }}</span>
+                  </span>
+                  <span class="delete-notif">
+                    <i class="fa fa-times" (click)="delete(elt)"></i>
+                  </span>
+                </a>
+              </li>
+              <li class="footer-notification">
+                <a (click)="openAllNotification()">{{ 'NOTIFICATION.SEE_ALL_NOTIF' | translate }} </a>
+              </li>
+            </ul>
+          </p-overlayPanel>
+
+          <div class="conversation-wrapper">
+            <button title="Conversations" class="conversation-button" type="button" (click)="openChat()" pButton>
+              <lord-icon src="assets/icons/fdxqrdfe.json" trigger="hover" colors="primary:#ffffff" class="navbar-icon">
+              </lord-icon>
+            </button>
+            <span *ngIf="countUnreadConversations > 0" class="conversation-notif">{{ countUnreadConversations }}</span>
+          </div>
+
+          <button
+            title="Quick Add"
+            class="quick-add-btn"
+            *ngIf="this.featureToggleService.isVisible('BUTTON.QUICK_ADDS')"
+            type="button"
+            (click)="toggleQuickAdd()"
+            pButton
+          >
+            <lord-icon src="assets/icons/vyqvtrtg.json" trigger="hover" colors="primary:#ffffff" class="navbar-icon">
+            </lord-icon>
+          </button>
+
+          <button
+            title="Administration"
+            class="nav-bar-icons"
+            *ngIf="
+              this.hasPermission('showAdministrationModule') && this.featureToggleService.isEnabled('Administration')
+            "
+            type="button"
+            (click)="toggleAdministration()"
+            pButton
+          >
+            <lord-icon src="assets/icons/lecprnjb.json" trigger="hover" colors="primary:#ffffff" class="navbar-icon">
+            </lord-icon>
+          </button>
+
+          <ng-template #userMenu [ngIf]="true">
+            <button class="username" type="button" (click)="menu.toggle($event)">
+              <span class="profile-arrow-down">
+                <lord-icon
+                  src="assets/icons/rmkahxvq.json"
+                  trigger="hover"
+                  target="button"
+                  state="hover-arrow-down-2"
+                  colors="primary:#a4a4a8"
+                  class="profile-arrow-icon"
+                >
+                </lord-icon>
+              </span>
+              <span class="p-submenu-icon">
+                <img
+                  width="36"
+                  height="36"
+                  class="user-img"
+                  [src]="(currentUser?.image | async) || 'assets/img/user.png'"
+                  alt="Image"
+              /></span>
+            </button>
+          </ng-template>
+          <p-menu
+            [appendTo]="userMenu"
+            styleClass="user-menu"
+            [showTransitionOptions]="'0ms'"
+            [hideTransitionOptions]="'0ms'"
+            #menu
+            [popup]="true"
+            [model]="profileItems"
+          >
+          </p-menu>
+        </div>
+      </p-toolbar>
+    </div>
+  </header>
+  <div #NotificationDialog></div>
+  <aside
+    [ngClass]="{
+      'full-screen': isFullScreen,
+      'collapsed-side-bar': collapsedSideBar
+    }"
+  >
+    <p-menubar styleClass="main-menu" [model]="sideBarItems">
+      <button
+        title="Toggle sidebar"
+        class="close-sidemenu-btn"
+        type="button"
+        (click)="toggleSidebar()"
+        pButton
+        [icon]="'pi pi-angle-double-right'"
+      ></button>
+    </p-menubar>
+  </aside>
+
+  <p-sidebar
+    [visible]="quickAddDisplay || administrationDisplay"
+    (visibleChange)="quickAddDisplay || (administrationDisplay = $event)"
+    position="right"
+  >
+    <button title="close" class="close-sidebar-btn" type="button" (click)="closeSideBar()" pButton>
+      <lord-icon src="assets/icons/nqtddedc.json" trigger="hover" colors="primary:#959393" class="close-sidebar-icon">
+      </lord-icon>
+    </button>
+    <p-panelMenu [model]="sideMenuItems"></p-panelMenu>
+  </p-sidebar>
+
+  <div class="layout-config" [ngClass]="{ 'layout-config-active': showDesktopList }">
+    <div class="layout-config-content-wrapper">
+      <a title="Desks" class="layout-config-btn" (click)="showDesktopList = !showDesktopList">
+        <i>
+          <lord-icon
+            src="assets/icons/xirobkro.json"
+            trigger="hover"
+            stroke="bold"
+            colors="primary:#ffffff,secondary:#ee8f66"
+            class="desk-icon-anime"
+          >
+          </lord-icon>
+        </i>
+      </a>
+      <div class="desks-container">
+        <p-selectButton
+          class="layout-config-button"
+          [options]="getDesktops()"
+          [(ngModel)]="selectedDesktop"
+          (onChange)="changeDesktop()"
+        >
+        </p-selectButton>
+      </div>
+    </div>
+  </div>
+  <div class="layout-config">
+    <div class="layout-config-content-wrapper">
+      <a title="Lock Screen" class="layout-config-btn-lock-screen" (click)="lockScreen()">
+        <i>
+          <lord-icon src="assets/icons/lord-locked-icon.json" trigger="hover" stroke="bold" class="desk-icon-anime">
+          </lord-icon>
+        </i>
+      </a>
+    </div>
+  </div>
+  <div class="ai-icons ai-feature">
+    <div class="ai-icons-section-1 ai-icons-section">
+      <button
+        *ngIf="!this.featureToggleService.isVisible('BUTTON.CHATBOT')"
+        (click)="aiAssistantModule()"
+        class="icon-button"
+      >
+        <lord-icon colors="primary:#00000" src="https://cdn.lordicon.com/bpptgtfr.json" trigger="hover"></lord-icon>
+      </button>
+
+      <button
+        *ngIf="!this.featureToggleService.isVisible('BUTTON.CHATBOT')"
+        (click)="aiChatModule()"
+        class="icon-button"
+      >
+        <lord-icon colors="primary:#00000" src="https://cdn.lordicon.com/zyzoecaw.json" trigger="hover"></lord-icon>
+      </button>
+
+      <button
+        *ngIf="!this.featureToggleService.isVisible('BUTTON.CHART')"
+        (click)="aiChartModule()"
+        class="icon-button"
+      >
+        <lord-icon colors="primary:#3a86ff" src="https://cdn.lordicon.com/whrxobsb.json" trigger="hover"></lord-icon>
+      </button>
+
+      <button (click)="aiReportingModule()" class="icon-button" title="AI Reporting">
+        <img src="assets/img/report_icon.png" alt="AI Reporting" class="report-icon" />
+      </button>
+    </div>
+  </div>
+  <div #component></div>
+  <footer>
+    <lib-minimize-window></lib-minimize-window>
+  </footer>
+  <p-toast key="notificationKey" styleClass="pop-up"></p-toast>
+</div>

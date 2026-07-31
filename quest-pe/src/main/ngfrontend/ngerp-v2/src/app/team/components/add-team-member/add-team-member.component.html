@@ -1,0 +1,31 @@
+<div class="p-grid" id="teamMemberUserSelector">
+  <p-autoComplete
+    [(ngModel)]="teamMemberUser"
+    name="teamMemberUser"
+    [required]="true"
+    #searchDirective="searchDirective"
+    search-directive
+    [suggestions]="filtredUsers"
+    field="fullName"
+    (completeMethod)="searchUsersByPosition($event, teamMember.positions)"
+    [forceSelection]="true"
+    [dropdown]="true"
+    [disabled]="data?.readOnly"
+    [minLength]="1"
+    [multiple]="false"
+  >
+  </p-autoComplete>
+</div>
+
+<p-footer>
+  <button type="button" pButton (click)="cancel()" label="{{ 'BUTTON.CANCEL' | translate }}" class="gray-btn"></button>
+  <button
+    id="saveTeamMemberBtn"
+    type="button"
+    pButton
+    (click)="save()"
+    label="{{ 'BUTTON.SAVE' | translate }}"
+    class="orange-btn"
+  ></button>
+</p-footer>
+<p-toast></p-toast>

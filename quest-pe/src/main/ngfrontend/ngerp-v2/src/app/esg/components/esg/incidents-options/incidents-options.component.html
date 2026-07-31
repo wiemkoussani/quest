@@ -1,0 +1,166 @@
+<div id="formIncident">
+  <div id="incidentDateTime" class="p-grid">
+    <div class="form-group p-col-6">
+      <label class="control-label required">{{ 'ESG.DATE_INCIDENT' | translate }}</label>
+      <p-calendar
+        [showIcon]="true"
+        dateFormat="dd/mm/yy"
+        #incDate="ngModel"
+        name="incDate"
+        [(ngModel)]="incident.date"
+        [ngClass]="{ 'isInvalid-autocomplete': incDate.invalid && (incDate.dirty || submitted) }"
+        required
+      ></p-calendar>
+
+      <div *ngIf="incDate.invalid && (incDate.dirty || submitted)" class="msg">
+        {{ 'REQUIRED.REQUIRED_INCIDENT_DATE' | translate }}
+      </div>
+    </div>
+    <div class="form-group p-col-6">
+      <label class="control-label required">{{ 'ESG.TIME' | translate }}</label>
+      <p-calendar
+        #incTime="ngModel"
+        name="incTime"
+        [(ngModel)]="incident.time"
+        [timeOnly]="true"
+        [ngClass]="{ 'isInvalid-autocomplete': incTime.invalid && (incTime.dirty || submitted) }"
+        required
+      ></p-calendar>
+      <div *ngIf="incTime.invalid && (incTime.dirty || submitted)" class="msg">
+        {{ 'REQUIRED.REQUIRED_TIME' | translate }}
+      </div>
+    </div>
+  </div>
+  <div id="incidentClassification" class="p-grid">
+    <div class="form-group p-col-6">
+      <label class="control-label required">Type </label>
+      <p-autoComplete
+        #SearchDirective="searchDirective"
+        search-directive
+        [(ngModel)]="incident.type"
+        field="value"
+        [dropdown]="true"
+        #type="ngModel"
+        [forceSelection]="true"
+        (onClear)="incident.type = null"
+        [suggestions]="SearchDirective.searchResults"
+        (completeMethod)="SearchDirective.syncSearch($event, incidentParameters.typesOfIncidents, 'value')"
+        [required]="true"
+        [ngClass]="{ 'isInvalid-autocomplete': type.invalid && (type.dirty || submitted) }"
+      >
+      </p-autoComplete>
+      <div *ngIf="type.invalid && (type.dirty || submitted)" class="msg">
+        {{ 'REQUIRED.REQUIRED_TYPE' | translate }}
+      </div>
+    </div>
+
+    <div class="form-group p-col-6">
+      <label class="control-label required">{{ 'ESG.SEVERITY' | translate }} </label>
+      <p-autoComplete
+        [(ngModel)]="incident.severity"
+        field="value"
+        [dropdown]="true"
+        #severity="ngModel"
+        [forceSelection]="true"
+        (onClear)="incident.severity = null"
+        [suggestions]="SearchDirective.searchResults"
+        (completeMethod)="SearchDirective.syncSearch($event, incidentParameters.incidentsSeverities, 'value')"
+        [required]="true"
+        [ngClass]="{ 'isInvalid-autocomplete': severity.invalid && (severity.dirty || submitted) }"
+      >
+      </p-autoComplete>
+      <div *ngIf="severity.invalid && (severity.dirty || submitted)" class="msg">
+        {{ 'REQUIRED.REQUIRED_SEVERITY' | translate }}
+      </div>
+    </div>
+  </div>
+  <div id="incidentDetails" class="p-grid">
+    <div class="form-group p-col-12">
+      <label class="control-label required">{{ 'ESG.NAME_PERSON' | translate }}</label>
+      <input
+        #PersonInvolved
+        input-validation
+        (invalidInput)="PersonInvolved.invalid = $event"
+        pInputText
+        #pName="ngModel"
+        name="pName"
+        [(ngModel)]="incident.personEnvolved"
+        type="text"
+        [ngClass]="{ 'isInvalid-autocomplete': pName.invalid && (pName.dirty || submitted) }"
+        required
+      />
+      <div *ngIf="pName.invalid && (pName.dirty || submitted)" class="msg">
+        {{ 'REQUIRED.REQUIRED_NAME' | translate }}
+      </div>
+    </div>
+    <div class="form-group p-col-12">
+      <label class="control-label">{{ 'ESG.NARRATIVE_INFORMATION' | translate }}</label>
+      <div
+        #FRCtxt
+        (invalidPlainText)="FRCtxt.invalid = $event"
+        class="p-grid"
+        froala-directive
+        [(text)]="incident.contextualInfos"
+      ></div>
+    </div>
+    <div class="form-group p-col-12 btn-inline-input">
+      <div class="p-grid">
+        <label class="control-label p-col-4">{{ 'ESG.WORK_RELATED' | translate }}</label>
+        <div class="p-col-8 no-padding">
+          <p-radioButton
+            name="G1"
+            [value]="true"
+            label="{{ 'ESG.WORK_RELATED_TRUE' | translate }}"
+            [(ngModel)]="incident.workRelated"
+            inputId="opt1"
+          ></p-radioButton>
+          <p-radioButton
+            name="G1"
+            [value]="false"
+            label="{{ 'ESG.WORK_RELATED_FALSE' | translate }}"
+            [(ngModel)]="incident.workRelated"
+            inputId="opt2"
+          ></p-radioButton>
+        </div>
+      </div>
+    </div>
+    <div class="form-group p-col-12">
+      <label class="control-label">{{ 'ESG.CAUSE' | translate }}</label>
+      <div
+        #FRIncident
+        (invalidPlainText)="FRIncident.invalid = $event"
+        class="p-grid"
+        froala-directive
+        [(text)]="incident.cause"
+      ></div>
+    </div>
+    <div class="form-group p-col-12">
+      <label class="control-label">{{ 'ESG.ACTIONS_TAKEN' | translate }}</label>
+      <div
+        #FRAction
+        (invalidPlainText)="FRAction.invalid = $event"
+        class="p-grid"
+        froala-directive
+        [(text)]="incident.actionsTaken"
+      ></div>
+    </div>
+  </div>
+</div>
+<p-footer id="footerIncident">
+  <button
+    pButton
+    type="button"
+    class="gray-btn"
+    (click)="display = false"
+    label="{{ 'BUTTON.CANCEL' | translate }}"
+  ></button>
+  <button
+    pButton
+    type="button"
+    class="orange-btn"
+    (click)="addIncident(PersonInvolved.invalid || FRCtxt.invalid || FRIncident.invalid || FRAction.invalid)"
+    label="{{ 'BUTTON.SAVE' | translate }}"
+  ></button>
+</p-footer>
+
+<p-toast></p-toast>

@@ -1,0 +1,53 @@
+<p-table
+  *ngIf="deal.dynamicLifeCycle != null"
+  #checklistTable
+  [value]="checklistInstanceList"
+  class="scrollable-table"
+  id="checklistList"
+>
+  <ng-template pTemplate="header">
+    <tr>
+      <th>Type</th>
+      <th class="tab-col-btn"></th>
+    </tr>
+  </ng-template>
+  <ng-template pTemplate="body" let-checklistInstance>
+    <tr (dblclick)="!data.readOnly ? editCustomChecklist(briefChecklistData) : noop">
+      <td>{{ checklistInstance.checklistMetaData.name }}</td>
+      <td class="tab-col-btn">
+        <button
+          id="editChecklistBtn"
+          pButton
+          type="button"
+          icon="fa fa-pencil"
+          class="icon-btn blue-border-btn"
+          (click)="editCustomChecklist(checklistInstance)"
+        ></button>
+      </td>
+    </tr>
+  </ng-template>
+</p-table>
+
+<!--<p-table #checklistTable [value]="checklists"  [scrollable]="true" scrollHeight="350px" >-->
+<!--    <ng-template pTemplate="header" >-->
+<!--      <tr>-->
+<!--        <th>Type</th>-->
+<!--        <th class="tab-col-btn"></th>-->
+<!--      </tr>-->
+<!--    </ng-template>-->
+<!--    <ng-template pTemplate="body" let-checklist>-->
+<!--      <tr (dblclick)="editChecklist(checklist)" >-->
+<!--        <td>{{checklist.type}}</td>-->
+<!--        <td class="tab-col-btn">-->
+<!--          <button pButton type="button" icon="pi pi-pencil" class="icon-btn blue-border-btn" (click)="editChecklist(checklist)"></button>-->
+<!--        </td>-->
+<!--      </tr>-->
+<!--    </ng-template>-->
+<!--    &lt;!&ndash; <ng-template pTemplate="emptymessage" let-columns>-->
+<!--      <tr class="no-record-found">-->
+<!--          <td [attr.colspan]="checklists.length">-->
+<!--              No records found-->
+<!--          </td>-->
+<!--      </tr>-->
+<!--  </ng-template> &ndash;&gt;-->
+<!--  </p-table>-->

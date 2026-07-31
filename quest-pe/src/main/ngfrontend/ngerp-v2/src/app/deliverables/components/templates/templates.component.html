@@ -1,0 +1,94 @@
+<div class="header-component p-grid">
+  <div class="p-col-4">
+    <label class="component-title">{{ 'METRICS.TEMPLATE_LIST' | translate }}</label>
+  </div>
+  <div align="right" class="p-col-8">
+    <button
+      (click)="openAddTemplateWindow()"
+      class="orange-btn"
+      label="{{ 'COMPONENT_NAME.ADD_NEW_TEMPLATE' | translate }}"
+      pButton
+      type="button"
+      id="addTemplate"
+    ></button>
+  </div>
+</div>
+<div class="section-not-found">
+  <q-table
+    (td)="tableDirective = $event"
+    [tableUtil]="tableUtil"
+    [tableWithDefaultHeader]="false"
+    class="scrollable-table"
+    id="allTemplates"
+  >
+    <ng-template let-template qTemplate="name">
+      <td>
+        {{ template.name }}
+      </td>
+    </ng-template>
+
+    <ng-template let-template qTemplate="category">
+      <td>
+        {{ template.categoryParam?.value }}
+      </td>
+    </ng-template>
+
+    <ng-template let-template qTemplate="description">
+      <td>
+        <div [froalaView]="template.description"></div>
+      </td>
+    </ng-template>
+
+    <ng-template let-template qTemplate="edit">
+      <td class="tab-col-btn" align="right">
+        <button
+          pButton
+          type="button"
+          icon="fa fa-pencil"
+          class="icon-btn blue-border-btn"
+          (click)="openEditTemplateWindow(template)"
+          id="editTemplate"
+        ></button>
+      </td>
+    </ng-template>
+
+    <ng-template let-template qTemplate="buttonClone">
+      <td class="tab-col-btn" align="right">
+        <button
+          pButton
+          type="button"
+          icon="fas fa-clone"
+          class="icon-btn blue-border-btn"
+          (click)="openEditTemplateWindow(template, true)"
+          id="cloneTemplate"
+        ></button>
+      </td>
+    </ng-template>
+
+    <ng-template let-template qTemplate="buttonInstance">
+      <td class="tab-col-btn" align="right">
+        <button
+          pButton
+          type="button"
+          icon="fas fa-file-invoice"
+          class="icon-btn blue-border-btn"
+          (click)="openTemplateWindow(template)"
+          id="showTemplate"
+        ></button>
+      </td>
+    </ng-template>
+    <ng-template let-template qTemplate="buttonDelete">
+      <td class="tab-col-btn" align="right">
+        <button
+          pButton
+          type="button"
+          icon="fas fa-trash"
+          class="icon-btn blue-border-btn"
+          (click)="deleteTemplate(template)"
+          id="deleteTemplate"
+        ></button>
+      </td>
+    </ng-template>
+  </q-table>
+</div>
+<p-toast></p-toast>

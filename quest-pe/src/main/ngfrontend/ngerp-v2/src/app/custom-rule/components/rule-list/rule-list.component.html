@@ -1,0 +1,72 @@
+<p-toast></p-toast>
+<div class="header-component p-grid">
+  <div class="p-col-6">
+    <label class="component-title">Rules List</label>
+  </div>
+  <div class="p-col-6" align="right">
+    <button
+      pButton
+      type="button"
+      label="Add Rule"
+      class="btn-add"
+      (click)="addRule()"
+      *ngIf="hasPermission('addRule')"
+      id="addComplianceRules"
+    ></button>
+  </div>
+</div>
+<div *ngIf="hasPermission('applyAccessRights')">
+  <app-table-menu speedDialId="complianceRulesSpeedDial" [items]="items" [isButtonHidden]="true"></app-table-menu>
+</div>
+
+<q-table [value]="rules" [tableUtil]="tableUtil" (td)="tableDirective = $event" id="allComplianceRules">
+  <ng-template qTemplate="Label" let-rule>{{ rule.label }}</ng-template>
+  <ng-template qTemplate="User" let-rule>{{ rule.user?.firstName + ' ' + rule.user?.lastName }}</ng-template>
+  <ng-template qTemplate="Scope" let-rule>{{ getClassName(rule.scope?.name) }}</ng-template>
+  <ng-template qTemplate="Related Fields" let-rule>{{ getRelatedFields(rule) }}</ng-template>
+
+  <ng-template qTemplate="Description" let-rule>
+    <span *ngIf="rule.description" [pTooltip]="rule.description">
+      {{ rule.description | stripHTML | limitTo : '30' }}
+    </span>
+  </ng-template>
+
+  <ng-template qTemplate="controlButtons" let-rule>
+    <td class="tab-col-3btn" align="right">
+      <div id="complianceRulesActions">
+        <button
+          pButton
+          type="button"
+          icon="fa fa-pencil"
+          class="icon-btn blue-border-btn"
+          (click)="editRule(rule)"
+          *ngIf="hasPermission('editRule')"
+        ></button>
+
+        <button
+          *ngIf="hasPermission('removeRule')"
+          pButton
+          type="button"
+          [disabled]="this.nonDeletableRuleIds.indexOf(rule.id) != -1"
+          icon="pi pi-trash"
+          class="icon-btn gray-border-btn"
+          #globalDeleteDirective="globalDeleteDirective"
+          global-delete
+          (click)="globalDeleteDirective.remove(ruleService.checkJointsOnDelete, ruleService.removeRule)"
+          entityId="{{ rule.id }}"
+          entityName="{{ rule.label }}"
+          type="Compliance Rule"
+        ></button>
+
+        <button
+          pButton
+          type="button"
+          icon="pi pi-eye"
+          class="icon-btn gray-border-btn"
+          pTooltip="Apply Rule "
+          (click)="applyRule(rule)"
+        ></button>
+      </div>
+    </td>
+  </ng-template>
+</q-table>

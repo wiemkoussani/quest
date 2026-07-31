@@ -1,0 +1,23 @@
+<div class="p-col-12">
+  <label class="control-label"> Label </label>
+  <div>
+    <input pInputText [(ngModel)]="data.schema.label" name="label" class="CDinput" type="text" />
+  </div>
+</div>
+<div class="p-col-12">
+  <label class="control-label"> Default value </label>
+  <div>
+    <p-radioButton [(ngModel)]="data.schema.defaultValue" label="Yes" name="defaultValue" value="yes"></p-radioButton>
+    <p-radioButton [(ngModel)]="data.schema.defaultValue" label="No" name="defaultValue" value="no"></p-radioButton>
+    <p-radioButton
+      [(ngModel)]="data.schema.defaultValue"
+      label="No answer"
+      name="defaultValue"
+      value="no_answer"
+    ></p-radioButton>
+  </div>
+</div>
+<p-footer>
+  <button type="button" pButton (click)="cancel()" label="Cancel" class="gray-btn"></button>
+  <button type="submit" pButton (click)="save()" class="orange-btn" label="Save"></button>
+</p-footer>

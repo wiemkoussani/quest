@@ -1,0 +1,38 @@
+<p-toolbar>
+  <div class="p-toolbar-group-right">
+    <p-speedDial
+      class="speedDial-container"
+      [model]="items"
+      direction="left"
+      pTooltip="Other Options"
+      tooltipPosition="top"
+      showIcon="pi pi-ellipsis-v"
+      hideIcon="pi pi-times"
+    ></p-speedDial>
+  </div>
+</p-toolbar>
+<q-table [value]="watchList" [tableUtil]="tableUtil" (onEdit)="editWatchList($event)" (td)="tableDirective = $event">
+  <ng-template qTemplate="companyShortName" let-watch>{{ watch.companyShortName }}</ng-template>
+  <ng-template qTemplate="investmentEntities" let-watch>{{
+    watch.investmentEntities?.firstInvestment?.investmentEntity?.name
+  }}</ng-template>
+  <ng-template qTemplate="currency" let-watch>
+    <div class="ccy-col">
+      <div class="currency-flag currency-flag-{{ watch.currency?.name.toLowerCase() }}"></div>
+      <span class="ccy-name" *ngIf="watch.currency != null">{{ watch.currency?.name }}</span>
+    </div>
+  </ng-template>
+  <ng-template qTemplate="office" let-watch>{{ watch.office?.officeName }}</ng-template>
+  <ng-template qTemplate="country" let-watch>{{ watch.country?.name }}</ng-template>
+  <ng-template qTemplate="sectors" let-watch>{{ watch.sectors[0]?.name }}</ng-template>
+  <ng-template qTemplate="sourceName" let-watch>{{ watch.sourceName }}</ng-template>
+  <ng-template qTemplate="creationDate" let-watch>
+    <div>{{ watch.identifiedDate | date : 'dd/MM/yyyy' }}</div>
+  </ng-template>
+  <ng-template qTemplate="controlButtons" let-watch>
+    <td class="tab-col-btn">
+      <button pButton icon="fa fa-pencil" class="icon-btn blue-border-btn" (click)="editWatchList(watch)"></button>
+    </td>
+  </ng-template>
+</q-table>
+<p-toast></p-toast>

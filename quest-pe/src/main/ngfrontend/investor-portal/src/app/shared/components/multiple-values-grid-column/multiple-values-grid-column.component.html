@@ -1,0 +1,19 @@
+<div *ngFor="let elt of valuesGridColumns; let idx = index" style="display: inline-block">
+  <p class="tab-list-tag">{{ elt.name }}</p>
+</div>
+<span class="count-list" (click)="showList($event, op1, valuesGridColumnList)" *ngIf="valuesGridColumnRest > 0">
+  {{ '+' + valuesGridColumnRest }}
+</span>
+
+<p-overlayPanel #op1 appendTo="body" styleClass="contact-widget-overlay">
+  <div class="p-grid" *ngFor="let elt of list; let idx = index">
+    <div class="p-col-fixed no-padding" style="width: 25px">
+      <span class="circle" [style]="getColor(elt.name)">
+        {{ elt.name[0] | uppercase }}
+      </span>
+    </div>
+    <div class="p-col-auto no-padding">
+      <span class="contact-name">{{ elt.name }}</span>
+    </div>
+  </div>
+</p-overlayPanel>

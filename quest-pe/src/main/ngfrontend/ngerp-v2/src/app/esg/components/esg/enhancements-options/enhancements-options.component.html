@@ -1,0 +1,66 @@
+<div class="p-grid" id="formEnhancement">
+  <div class="form-group p-col-12">
+    <label class="control-label required">Type</label>
+    <p-autoComplete
+      #SearchDirective="searchDirective"
+      search-directive
+      [(ngModel)]="enhance.type"
+      #enhanceType="ngModel"
+      field="value"
+      [dropdown]="true"
+      [forceSelection]="true"
+      (onClear)="enhance.type = null"
+      [suggestions]="SearchDirective.searchResults"
+      (completeMethod)="SearchDirective.syncSearch($event, conf.enhancementTypes, 'value')"
+      [required]="true"
+      [ngClass]="{ 'isInvalid-autocomplete': enhanceType.invalid && (enhanceType.dirty || submitted) }"
+    >
+    </p-autoComplete>
+    <div *ngIf="enhanceType.invalid && (enhanceType.dirty || submitted)" class="msg">
+      {{ 'REQUIRED.REQUIRED_TYPE' | translate }}
+    </div>
+  </div>
+  <div class="form-group p-col-12">
+    <label class="control-label required">{{ 'TABLE.YEAR' | translate }}</label>
+    <input
+      pInputText
+      #year="ngModel"
+      name="year"
+      [(ngModel)]="enhance.year"
+      type="number"
+      [ngClass]="{ 'isInvalid-autocomplete': year.invalid && (year.dirty || submitted) }"
+      required
+    />
+    <div *ngIf="year.invalid && (year.dirty || submitted)" class="msg">
+      {{ 'REQUIRED.REQUIRED_YEAR' | translate }}
+    </div>
+  </div>
+  <div class="form-group p-col-12">
+    <label class="control-label">Description </label>
+    <div
+      #FRDesc
+      (invalidPlainText)="FRDesc.invalid = $event"
+      class="p-grid"
+      froala-directive
+      [(text)]="enhance.description"
+    ></div>
+  </div>
+</div>
+<p-footer>
+  <button
+    pButton
+    type="button"
+    class="gray-btn"
+    (click)="display = false"
+    label="{{ 'BUTTON.CANCEL' | translate }}"
+  ></button>
+  <button
+    pButton
+    type="button"
+    class="orange-btn"
+    (click)="addEnhancement(FRDesc.invalid)"
+    label="{{ 'BUTTON.SAVE' | translate }}"
+    id="saveEnhancement"
+  ></button>
+</p-footer>
+<p-toast></p-toast>

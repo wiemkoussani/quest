@@ -1,0 +1,53 @@
+<div class="container">
+  <div *ngFor="let elt of valuesGridColumns; let idx = index">
+    <ng-container [ngSwitch]="_classMode">
+      <p *ngSwitchCase="classModeEnum.simple" (click)="onElementClick(elt)">
+        <span *ngIf="idx != 0"> , </span> {{ elt.name }}
+      </p>
+      <div *ngSwitchCase="classModeEnum.clickable">
+        <div>
+          <app-clickable-column
+            class="inline-block tab-list-tag"
+            [isIconAppear]="elt.clickable"
+            (iconClick)="this.onComponentClick.emit(elt)"
+            [entityName]="elt.name"
+          >
+          </app-clickable-column>
+        </div>
+      </div>
+    </ng-container>
+  </div>
+
+  <span
+    class="count-list pointer-cursor"
+    style="display: inline-flex"
+    (click)="showList($event, overlayPanel, valuesGridColumnListRest)"
+    *ngIf="valuesGridColumnRest > 0"
+  >
+    {{ '+' + valuesGridColumnRest }}
+  </span>
+</div>
+
+<ng-container>
+  <p-overlayPanel #overlayPanel styleClass="contact-widget-overlay">
+    <div class="p-grid" *ngFor="let elt of list; let idx = index">
+      <span class="circle" [style]="getColor(elt.name)">
+        {{ elt.name[0] | uppercase }}
+      </span>
+      <div [ngSwitch]="_classMode">
+        <div *ngSwitchCase="classModeEnum.simple" class="p-col-auto no-padding">
+          <span class="contact-name">
+            {{ elt.name }}
+          </span>
+        </div>
+        <app-clickable-column
+          [isIconAppear]="elt.clickable"
+          *ngSwitchCase="classModeEnum.clickable"
+          (iconClick)="onOverLayPanelClick(elt)"
+          [entityName]="elt.name"
+        >
+        </app-clickable-column>
+      </div>
+    </div>
+  </p-overlayPanel>
+</ng-container>

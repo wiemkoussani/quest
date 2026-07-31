@@ -1,0 +1,25 @@
+<p-accordion [multiple]="true" styleClass="gridster-accordion">
+    <p-accordionTab id="components-container" header="Components">
+        <ul class="content-list">
+            <li class="draggable-component" *ngFor="let content of widgetDisplayNames" pDraggable="widget"
+                (onDragStart)="dragStart($event, content)" (onDragEnd)="dragEnd()">
+                <div class="">
+                    {{content}}
+                    <i class="fa fa-arrows pull-right" style="padding-top: 2px; padding-right: 6px;"></i>
+                </div>
+            </li>
+        </ul>
+    </p-accordionTab>
+    <p-accordionTab id="template-container" header="Templates">
+        <ul *ngIf="dashboardLayoutTemplates.length > 0" class="content-list template-list">
+            <li *ngFor="let dashboardTemplate of dashboardLayoutTemplates">
+                <div class="ui-g-12 no-padding" (click)="applyTemplate(dashboardTemplate.customGridsterItems)">
+                    <qt-dashboard-layout-template-view style="cursor: pointer"
+                                                       [dashboardTemplate]="dashboardTemplate">
+                    </qt-dashboard-layout-template-view>
+                </div>
+            </li>
+        </ul>
+    </p-accordionTab>
+</p-accordion>
+

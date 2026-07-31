@@ -1,0 +1,136 @@
+<div id="taskCompanySelectionSection">
+  <div>
+    <label class="control-label"
+      >{{ 'DELIVRABLES.SELECT_TARGETED_COMPANIES' | translate }}
+      <i
+        class="fas fa-question-circle tip"
+        pTooltip="Select a group of companies by their profile
+or select a specific company manually from Included Companies. Excluded Companies allows to exclude a specific set of companies from the profiles."
+      ></i
+    ></label>
+  </div>
+  <div class="p-grid" #searchDirective="searchDirective" search-directive>
+    <div class="p-col-12">
+      <label class="control-label">{{ 'DELIVRABLES.COMPANIES_PROFILES' | translate }} </label>
+      <div class="p-inputgroup attached-element">
+        <p-autoComplete
+          #CompaniesSentTo="ngModel"
+          name="companiesSentTo"
+          [(ngModel)]="task.sentToCompanies"
+          (ngModelChange)="getElementsToExclude('Company')"
+          [suggestions]="searchDirective.searchResults"
+          field="name"
+          [forceSelection]="true"
+          (completeMethod)="searchDirective.syncSearch($event, parameters.companyProfiles, 'name')"
+          [minLength]="1"
+          (onClear)="task.sentToCompanies = []"
+          [multiple]="true"
+          [dropdown]="true"
+          placeholder="{{ 'DELIVRABLES.COMPANIES_PROFILES' | translate }} "
+          [ngClass]="{
+            'isInvalid-autocomplete': !validCombination(task.sentToCompanies, task.includedCompanies) && submitted
+          }"
+          required
+        >
+        </p-autoComplete>
+        <div class="btn-container">
+          <button
+            type="button"
+            pTooltip="Add Company Profile"
+            tooltipPosition="top"
+            class="icon-btn blue-border-btn attached-button"
+            contact-otherCompany-window-display
+            [dataInput]="windowDisplayConfig.COMPANY_PROFILE_MULTIPLE_CONFIG"
+            [(entity)]="task.sentToCompanies"
+            pButton
+            icon="fas fa-building"
+            id="addCompanyProfileButton"
+          ></button>
+        </div>
+      </div>
+
+      <label class="control-label required" [class.required]="task.sentToCompanies.length == 0"
+        >{{ 'DELIVRABLES.INCLUDED_COMPANIES' | translate }}
+      </label>
+      <!-- <div class="p-inputgroup">
+                    <p-autoComplete
+                      #IncludedCompanies="ngModel"
+                      name="includedCompanies"
+                      [(ngModel)]="task.includedCompanies"
+                      [suggestions]="searchDirective.searchResults"
+                      field="name"
+                      [forceSelection]="true"
+                      (completeMethod)="searchDirective.asyncSearch($event, searchService.searchCompanies)"
+                      [minLength]="1"
+                      (onClear)="task.includedCompanies = []"
+                      [multiple]="true"
+                      [ngClass]="{
+                        'isInvalid-autocomplete': !validCombination(task.sentToCompanies, task.includedCompanies) && submitted
+                      }"
+                      [required]="task.sentToCompanies.length == 0"
+                    >
+                    </p-autoComplete>
+                  </div> -->
+      <custom-search-auto-complete
+        [searchMethod]="searchService.searchCompanies"
+        [coverter]="searchService.groupCompanies"
+        [(model)]="task.includedCompanies"
+        (clearEvent)="clearIncludedCompanies()"
+        [isValid]="validCombination(task.sentToCompanies, task.includedCompanies)"
+        [submitted]="submitted"
+        [isMultipleSelection]="true"
+      >
+      </custom-search-auto-complete>
+      <label class="control-label">{{ 'DELIVRABLES.EXCLUDED_COMPANIES' | translate }}</label>
+      <p-autoComplete
+        #ExcludedCompanies="ngModel"
+        name="excludedCompanies"
+        [(ngModel)]="task.excludedCompanies"
+        [suggestions]="searchDirective.searchResults"
+        field="name"
+        [forceSelection]="true"
+        (completeMethod)="searchDirective.syncSearch($event, ListCompaniesToExclude, 'name')"
+        [minLength]="1"
+        [dropdown]="true"
+        (onClear)="task.excludedCompanies = []"
+        [multiple]="true"
+        [disabled]="task.sentToCompanies?.length == 0"
+      >
+      </p-autoComplete>
+    </div>
+
+    <div class="p-col-12">
+      <label class="control-label"
+        >{{ 'DELIVRABLES.INTERNAL_USERS' | translate }}
+        <i class="fas fa-question-circle tip" pTooltip="{{ 'DELIVRABLES.INTERNAL_USERS_CAN' | translate }}"></i
+      ></label>
+      <!-- <div class="p-inputgroup">
+                    <p-autoComplete
+                      #IncludedUsers="ngModel"
+                      name="includedUsers"
+                      [(ngModel)]="task.includedUsers"
+                      [suggestions]="searchDirective.searchResults"
+                      field="name"
+                      [forceSelection]="true"
+                      (completeMethod)="searchDirective.asyncSearch($event, searchService.searchUsers)"
+                      [minLength]="1"
+                      (onClear)="task.includedUsers = []"
+                      [multiple]="true"
+                      [ngClass]="{ 'isInvalid-autocomplete': !validCombination(task.sentToUsers, task.includedUsers) && submitted }"
+                      required
+                    >
+                    </p-autoComplete>
+                  </div> -->
+      <custom-search-auto-complete
+        [searchMethod]="searchService.searchUsers"
+        [coverter]="searchService.groupUsers"
+        [(model)]="task.includedUsers"
+        (clearEvent)="clearIncludedUsers()"
+        [isValid]="validCombination(task.sentToUsers, task.includedUsers)"
+        [submitted]="submitted"
+        [isMultipleSelection]="true"
+      >
+      </custom-search-auto-complete>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,101 @@
+<form #affiliateForm="ngForm" id="formaffiliate">
+  <div class="p-grid">
+    <div class="form-group p-col-12">
+      <label class="control-label required">{{ 'COMPANY.NAME' | translate }}</label>
+      <app-search-auto-complete
+        [searchableEntities]="searchingList"
+        [(model)]="affiliate.name"
+        [isFieldRequired]="true"
+        [isSubmitted]="submitted"
+        [requireMessage]="'COMPANY.NAME_REQUIRED' | translate"
+      >
+      </app-search-auto-complete>
+    </div>
+    <div class="form-group p-col-12">
+      <label class="control-label required">{{ 'COMPANY.AFFILIATE.HOLD' | translate }}</label>
+      <input
+        pInputText
+        number-format
+        (number)="affiliate.hold = $event"
+        [stringToNumber]="hold.toString(10)"
+        (emptyNumber)="emptyHold = $event"
+        (keydown)="onDelete($event)"
+        type="text"
+        [ngClass]="{
+          'isInvalid-autocomplete': affiliate.hold > 100 || emptyHold || (submitted && !(affiliate.hold >= 0))
+        }"
+      />
+      <div *ngIf="affiliate.hold > 100 || emptyHold || (submitted && !(affiliate.hold >= 0))" class="msg">
+        {{ 'COMPANY.AFFILIATE.HOLD_REQUIRED' | translate }}
+      </div>
+    </div>
+    <div class="form-group p-col-12">
+      <label class="control-label required">{{ 'COMPANY.AFFILIATE.ACTIVITY' | translate }}</label>
+      <input
+        [(ngModel)]="affiliate.activity"
+        #activity="ngModel"
+        name="activity"
+        class="CDinput"
+        type="text"
+        [ngClass]="{ 'isInvalid-autocomplete': activity.invalid && (activity.dirty || submitted) }"
+        pInputText
+        required
+      />
+      <div *ngIf="activity.invalid && (activity.dirty || submitted)" class="msg">
+        {{ 'COMPANY.AFFILIATE.ACTIVITY_REQUIRED' | translate }}
+      </div>
+    </div>
+    <div class="form-group p-col-12" *featureToggle="'COMPANY.AFFILIATE.BOARD'">
+      <label class="control-label">{{ 'COMPANY.AFFILIATE.BOARD' | translate }}</label>
+      <div class="p-inputgroup">
+        <p-autoComplete
+          #board="ngModel"
+          name="boards"
+          [(ngModel)]="affiliate.boardRepresentatives"
+          #searchDirective="searchDirective"
+          search-directive
+          [suggestions]="searchDirective.searchResults"
+          field="name"
+          (completeMethod)="searchDirective.asyncSearch($event, searchService.searchContactUsers)"
+          [forceSelection]="true"
+          (onClear)="clearItem('BoardRepresentatives')"
+          [dropdown]="true"
+          [multiple]="true"
+          [size]="30"
+        ></p-autoComplete>
+        <button
+          *ngIf="hasPermission('addContact')"
+          [(entity)]="affiliate.boardRepresentatives"
+          [dataInput]="windowDisplayConfig.CONTACT_MULTIPLE_CONFIG"
+          class="icon-btn blue-border-btn"
+          contact-otherCompany-window-display
+          pTooltip="{{ 'CONTACTS.ADD_CONTACT' | translate }}"
+          tooltipPosition="top"
+          icon="fas fa-user-plus"
+          pButton
+          type="button"
+          id="addcontactAffiliate2"
+        ></button>
+      </div>
+    </div>
+  </div>
+  <p-footer>
+    <button
+      type="button"
+      pButton
+      pRipple
+      (click)="cancel()"
+      label="{{ 'BUTTON.CANCEL' | translate }}"
+      class="gray-btn"
+    ></button>
+    <button
+      type="button"
+      pButton
+      pRipple
+      (click)="save()"
+      class="orange-btn"
+      label="{{ 'BUTTON.SAVE' | translate }}"
+      id="saveaffiliate"
+    ></button>
+  </p-footer>
+</form>

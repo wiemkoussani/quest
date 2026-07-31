@@ -1,0 +1,95 @@
+<div *ngIf="loginSectionShown" class="login-form-content">
+  <form #form action="login-ws" method="post">
+    <input type="hidden" name="client" [value]="client" />
+
+    <div class="user-name-container" *ngIf="!isTokenInput()">
+      <label for="login-input"></label>
+      <input
+        class="input_user_password"
+        id="login-input"
+        name="username"
+        type="text"
+        placeholder="Username"
+        autocomplete="off"
+      />
+    </div>
+    <div class="password-container form-group" *ngIf="!isTokenInput()">
+      <label for="pwd-input"></label>
+      <input
+        class="input_user_password"
+        id="pwd-input"
+        name="password"
+        type="password"
+        placeholder="Password"
+        autocomplete="off"
+      />
+      <span [ngClass]="passwordVisible ? 'pi pi-eye-slash eye-icon' : 'pi pi-eye eye-icon'" (click)="togglePassword()">
+      </span>
+    </div>
+    <div class="form-group" [hidden]="!isTokenInput()">
+      <label for="token-input"></label>
+      <input
+        class="input_user_password"
+        id="token-input"
+        name="token"
+        type="text"
+        placeholder="Token"
+        autocomplete="off"
+      />
+    </div>
+    <input
+      hidden
+      class="input_user_password"
+      [value]="tokenId"
+      name="tokenId"
+      type="text"
+      placeholder="TokenId"
+      autocomplete="off"
+    />
+
+    <div [hidden]="isTokenInput()" class="rememberme">
+      <div class="div_remember">
+        <p-checkbox name="rememberme" value="true" class="ui-checkbox checkbox"></p-checkbox>
+        <label for="checkbox_id">Remember me</label>
+      </div>
+      <div class="div_forget_password">
+        <span>
+          <a (click)="resetPwdSectionShown = true; loginSectionShown = false"> Forgot password ? </a>
+        </span>
+      </div>
+    </div>
+    <button class="btn_signin" type="submit" #482a00 (click)="form.submit()">Sign In</button>
+    <a
+      *ngIf="keycloakOauthUrl"
+      href="{{ keycloakOauthUrl }}"
+      class="btn_google_signin flex items-center gap-2 px-4 py-2 rounded-md shadow"
+    >
+      <img src="assets/img/sso_logo_20.png" alt="SSO Logo" class="w-5 h-5 margin-right-2" />
+      <span>Authenticate Otherwise</span>
+    </a>
+  </form>
+</div>
+<div *ngIf="resetPwdSectionShown" class="login-form-content">
+  <h2 class="blue-title">Reset Password</h2>
+  <form>
+    <div class="email-container">
+      <div class="form-group">
+        <label for="email-input"></label>
+        <input
+          #resetemail="ngModel"
+          class="input_user_password"
+          id="email-input"
+          name="email"
+          type="email"
+          [(ngModel)]="email"
+          placeholder="Email"
+          autocomplete="on"
+        />
+        <span *ngIf="resetEmailSubmitted && !validEmail()" class="msg">Please enter a valid email</span>
+      </div>
+    </div>
+
+    <button class="btn_signin" type="button" (click)="resetPassword()">Send</button>
+    <div (click)="resetPwdSectionShown = false; loginSectionShown = true" class="back-login">Back to login</div>
+  </form>
+</div>

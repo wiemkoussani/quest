@@ -1,0 +1,16 @@
+<form name="actionForm" novalidate>
+	<div class="modal-header">
+		<h5 class="modal-title">WARNING ! </h5>
+		<i class="fa fa-times-circle close-btn" aria-hidden="true" ng-click="cancel()"></i>
+	</div>
+	<div class="modal-body">
+		<label class="msg-confirmation">{{messageToShow}}</label>
+	</div>
+	<div ng-if="popupType==1" class="modal-footer">
+	 	<button class="btn btn-default"  ng-click="cancel()" >No</button>
+		<button class="btn btn-complete" ng-click="changeStatus()">Yes</button>
+	</div>	
+	<div ng-if="popupType==0" class="modal-footer">
+	 	<button class="btn btn-complete"  ng-click="cancel()" >OK</button>
+	</div>	
+</form>

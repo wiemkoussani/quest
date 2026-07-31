@@ -1,0 +1,68 @@
+<p-toast></p-toast>
+<p-fieldset id="ruleDefinition" legend="Rule Definiftion" styleClass="rule-definition">
+  <form name="form" #ruleForm="ngForm" class="rule-form" id="Ruleform">
+    <div class="p-grid">
+      <div class="form-group p-col-6">
+        <label class="control-label">Label</label>
+        <input
+          input-validation
+          (invalidInput)="label.invalid = $event"
+          name="label"
+          #label="ngModel"
+          type="text"
+          size="30"
+          pInputText
+          [(ngModel)]="rule.label"
+          class="control-input"
+          [ngClass]="{ isInvalid: (submitted || label.dirty) && label.invalid }"
+          required
+        />
+        <div *ngIf="(submitted || label.dirty) && label.invalid" class="msg">Rule label is required !</div>
+      </div>
+      <div class="form-group p-col-6">
+        <label class="required control-label">Rule Scope</label>
+        <p-autoComplete
+          #scope="ngModel"
+          name="scope"
+          [(ngModel)]="rule.scope"
+          [required]="true"
+          [suggestions]="ruleEntitiesSuggestions"
+          [forceSelection]="true"
+          [dropdown]="true"
+          [ngClass]="{ 'isInvalid-autocomplete': (submitted || scope.dirty) && scope.invalid }"
+          [size]="30"
+          [minLength]="1"
+          (completeMethod)="searchRuleScope($event.query)"
+          [disabled]="hasOperands()"
+          field="name"
+        >
+        </p-autoComplete>
+        <div *ngIf="scope.invalid && (submitted || scope.dirty)" class="msg">Rule scope is required !</div>
+      </div>
+    </div>
+
+    <div class="form-group p-col-12">
+      <label class="control-label">Description</label>
+      <div #Description class="p-grid" froala-directive [(text)]="rule.description"></div>
+    </div>
+  </form>
+</p-fieldset>
+<div class="scroll">
+  <p-fieldset id="ruleCriteriaList" legend="Creteria List">
+    <div id="ruleCriteriaBuilder">
+      <app-rule-operand-list
+        #operandList
+        *ngIf="rule.scope != null"
+        [rule]="rule"
+        [ruleEntity]="rule.scope"
+      ></app-rule-operand-list>
+    </div>
+  </p-fieldset>
+</div>
+
+<p-footer>
+  <div id="ruleFooterActions" class="footer-actions">
+    <button type="button" pButton (click)="cancel()" label="cancel" class="gray-btn"></button>
+    <button type="button" pButton (click)="save(label.invalid)" label="save" class="orange-btn" id="saveRule"></button>
+  </div>
+</p-footer>

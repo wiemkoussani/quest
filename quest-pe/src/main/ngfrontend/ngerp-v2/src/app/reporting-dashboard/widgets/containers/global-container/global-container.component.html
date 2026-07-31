@@ -1,0 +1,201 @@
+<div [ngSwitch]="widget">
+  <!--deal reporting-->
+  <div *ngSwitchCase="widgets.OVERALL_METRICS">
+    <metrics-carousel></metrics-carousel>
+  </div>
+  <div *ngSwitchCase="widgets.SECTORS_DISTRIBUTION">
+    <combined-bar-pie-chart
+      #presentationComponent
+      [chartConfig]="chartConfig"
+      [dataSource]="dataSource | async"
+      [isLoading]="isLoading | async"
+    ></combined-bar-pie-chart>
+  </div>
+  <div *ngSwitchCase="widgets.COUNTRIES_DISTRIBUTION">
+    <combined-bar-pie-chart
+      #presentationComponent
+      [chartConfig]="chartConfig"
+      [dataSource]="dataSource | async"
+      [isLoading]="isLoading | async"
+    ></combined-bar-pie-chart>
+  </div>
+  <div *ngSwitchCase="widgets.OPERATION_TYPE_DISTRIBUTION">
+    <combined-bar-pie-chart
+      #presentationComponent
+      [chartConfig]="chartConfig"
+      [dataSource]="dataSource | async"
+      [isLoading]="isLoading | async"
+    ></combined-bar-pie-chart>
+  </div>
+  <div *ngSwitchCase="widgets.SECTORS_DISTRIBUTION_PER_YEAR">
+    <stacked-column-chart
+      #presentationComponent
+      [chartConfig]="chartConfig"
+      [dataSource]="dataSource | async"
+      [isLoading]="isLoading | async"
+    ></stacked-column-chart>
+  </div>
+  <div *ngSwitchCase="widgets.COUNTRIES_DISTRIBUTION_PER_YEAR">
+    <stacked-column-chart
+      #presentationComponent
+      [chartConfig]="chartConfig"
+      [dataSource]="dataSource | async"
+      [isLoading]="isLoading | async"
+    ></stacked-column-chart>
+  </div>
+  <div *ngSwitchCase="widgets.OPERATION_TYPE_DISTRIBUTION_PER_YEAR">
+    <stacked-column-chart
+      #presentationComponent
+      [chartConfig]="chartConfig"
+      [dataSource]="dataSource | async"
+      [isLoading]="isLoading | async"
+    ></stacked-column-chart>
+  </div>
+  <div *ngSwitchCase="widgets.IRR_SECTOR">
+    <combined-bar-spline-chart
+      #presentationComponent
+      [chartConfig]="chartConfig"
+      [dataSource]="dataSource | async"
+      [isLoading]="isLoading | async"
+    ></combined-bar-spline-chart>
+  </div>
+  <div *ngSwitchCase="widgets.IRR_COUNTRY">
+    <combined-bar-spline-chart
+      #presentationComponent
+      [chartConfig]="chartConfig"
+      [dataSource]="dataSource | async"
+      [isLoading]="isLoading | async"
+    ></combined-bar-spline-chart>
+  </div>
+  <div *ngSwitchCase="widgets.COUNTRY_STATS">
+    <map-chart #presentationComponent [dataSource]="dataSource | async" [isLoading]="isLoading | async"></map-chart>
+  </div>
+  <div *ngSwitchCase="widgets.DEALS_PER_STATUS_DISTRIBUTION">
+    <app-funnel-chart
+      #presentationComponent
+      [chartConfig]="chartConfig"
+      [dataSource]="dataSource | async"
+      [isLoading]="isLoading | async"
+    ></app-funnel-chart>
+  </div>
+
+  <!--fund raising-->
+  <div *ngSwitchCase="widgets.FUNDS_DISTRIBUTION">
+    <grouped-column-chart
+      #presentationComponent
+      [chartConfig]="chartConfig"
+      [dataSource]="dataSource | async"
+      [isLoading]="isLoading | async"
+    ></grouped-column-chart>
+  </div>
+  <div *ngSwitchCase="widgets.FUND_STATUS_DISTRIBUTION">
+    <grouped-column-chart
+      #presentationComponent
+      [chartConfig]="chartConfig"
+      [dataSource]="dataSource | async"
+      [isLoading]="isLoading | async"
+    ></grouped-column-chart>
+  </div>
+  <div *ngSwitchCase="widgets.INVESTORS_DISTRIBUTION">
+    <grouped-column-chart
+      #presentationComponent
+      [chartConfig]="chartConfig"
+      [dataSource]="dataSource | async"
+      [isLoading]="isLoading | async"
+    ></grouped-column-chart>
+  </div>
+  <div *ngSwitchCase="widgets.INVESTOR_STATUS_DISTRIBUTION">
+    <grouped-column-chart
+      #presentationComponent
+      [chartConfig]="chartConfig"
+      [dataSource]="dataSource | async"
+      [isLoading]="isLoading | async"
+    ></grouped-column-chart>
+  </div>
+  <div *ngSwitchCase="widgets.FUNDS_OWNERSHIP_INVESTOR_TYPE">
+    <combined-bar-pie-chart
+      #presentationComponent
+      [chartConfig]="chartConfig"
+      [dataSource]="dataSource | async"
+      [isLoading]="isLoading | async"
+    ></combined-bar-pie-chart>
+  </div>
+  <div *ngSwitchCase="widgets.TOP_N_INVESTORS">
+    <top-n-table
+      #presentationComponent
+      [chartConfig]="chartConfig"
+      [dataSource]="dataSource | async"
+      [isLoading]="isLoading | async"
+    ></top-n-table>
+  </div>
+  <div *ngSwitchCase="widgets.FUNDS_PER_STATUS_DISTRIBUTION">
+    <app-funnel-chart
+      #presentationComponent
+      [chartConfig]="chartConfig"
+      [dataSource]="dataSource | async"
+      [isLoading]="isLoading | async"
+    ></app-funnel-chart>
+  </div>
+  <div *ngSwitchCase="widgets.FUNDRAISINGS_PER_STATUS_DISTRIBUTION">
+    <app-funnel-chart
+      #presentationComponent
+      [chartConfig]="chartConfig"
+      [dataSource]="dataSource | async"
+      [isLoading]="isLoading | async"
+    ></app-funnel-chart>
+  </div>
+  <div *ngSwitchCase="widgets.FUND_COMMITMENTS_BY_INVESTOR" class="commitment">
+    <app-tree-map-chart
+      #presentationComponent
+      [type]="'Fund'"
+      [chartConfig]="chartConfig"
+      [dataSource]="dataSource | async"
+      [isLoading]="isLoading | async"
+    ></app-tree-map-chart>
+  </div>
+
+  <!--cashflow-->
+  <div *ngSwitchCase="widgets.INVESTMENT_CASHFLOW_DISTRIBUTION">
+    <column-chart-drilldown
+      #presentationComponent
+      [chartConfig]="chartConfig"
+      [dataSource]="dataSource | async"
+      [isLoading]="isLoading | async"
+    ></column-chart-drilldown>
+  </div>
+  <div *ngSwitchCase="widgets.INVESTOR_CASHFLOW_DISTRIBUTION">
+    <column-chart-drilldown
+      #presentationComponent
+      [chartConfig]="chartConfig"
+      [dataSource]="dataSource | async"
+      [isLoading]="isLoading | async"
+    ></column-chart-drilldown>
+  </div>
+  <div *ngSwitchCase="widgets.INVESTORS_PER_STATUS_DISTRIBUTION">
+    <app-funnel-chart
+      #presentationComponent
+      [chartConfig]="chartConfig"
+      [dataSource]="dataSource | async"
+      [isLoading]="isLoading | async"
+    ></app-funnel-chart>
+  </div>
+  <div *ngSwitchCase="widgets.INVESTOR_COMMITMENTS_BY_FUND" class="commitment">
+    <app-tree-map-chart
+      #presentationComponent
+      [type]="'Investor'"
+      [chartConfig]="chartConfig"
+      [dataSource]="dataSource | async"
+      [isLoading]="isLoading | async"
+    ></app-tree-map-chart>
+  </div>
+
+  <!--ESGActionPlan-->
+  <div *ngSwitchCase="widgets.ESG_ACTION_PLANS">
+    <app-grouped-bar-line-chart
+      #presentationComponent
+      [chartConfig]="chartConfig"
+      [dataSource]="dataSource | async"
+      [isLoading]="isLoading | async"
+    ></app-grouped-bar-line-chart>
+  </div>
+</div>

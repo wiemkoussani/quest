@@ -1,0 +1,22 @@
+<p-toolbar>
+  <div class="ui-toolbar-group-right">
+    <button pButton label="Filter" icon="pi pi-filter" Class="blue-border-btn filter-btn pull-right" iconPos="right"
+            (click)="display.emit()"></button>
+    <button pButton [disabled]="dashboardName.length == 0" class="blue-btn " label="Generate Dashboard"
+            (click)="saveDashboard.emit(dashboardName)"></button>
+
+    <button pButton class="blue-btn " label="Add Widget" (click)="addWidget.emit()"></button>
+    <button pButton class="blue-btn " label="Clear All" (click)="clearAll.emit()"></button>
+
+    <div class="pull-left no-padding">
+      <input pInputText type="text" [(ngModel)]="dashboardName" name="dashboardLayoutName"
+             #dashboardLayoutName="ngModel" required>
+      <small *ngIf="dashboardLayoutName.invalid && (dashboardLayoutName.dirty || dashboardLayoutName.touched)">
+      <span *ngIf="dashboardLayoutName?.errors.required">
+        Name is required.
+      </span>
+      </small>
+    </div>
+
+  </div>
+</p-toolbar>

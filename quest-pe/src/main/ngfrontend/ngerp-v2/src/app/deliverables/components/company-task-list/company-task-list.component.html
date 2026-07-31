@@ -1,0 +1,77 @@
+<p-fieldset legend="Deliverables">
+  <div class="p-grid">
+    <div class="p-col-4">
+      <label class="control-label">{{ 'DELIVRABLES.STATUS' | translate }}</label>
+      <div>
+        <span class="badge badge-pill badge-info" [ngClass]="getStateClass(data.status)">{{ data.status }}</span>
+      </div>
+    </div>
+    <div class="p-col-4">
+      <label class="control-label">{{ 'DELIVRABLES.TEMPLATES' | translate }}</label>
+      <div>{{ data.templates | arrayToString }}</div>
+    </div>
+    <div class="p-col-4">
+      <label class="control-label">{{ 'DELIVRABLES.IDENTIFIERS' | translate }}</label>
+      <div>{{ data.identifiers | arrayToString }}</div>
+    </div>
+  </div>
+</p-fieldset>
+<p-fieldset legend="Companies Status">
+  <p-table [value]="data.companiesDetails" [scrollable]="true" scrollHeight="21.875rem">
+    <ng-template pTemplate="caption">
+      <div class="table-search-container">
+        <input type="text" pInputText size="50" placeholder="Search" class="table-search" />
+      </div>
+    </ng-template>
+    <ng-template pTemplate="header">
+      <tr>
+        <th [pSortableColumn]="'companyName'">
+          {{ 'DELIVRABLES.COMPANY_NAME' | translate }}
+          <p-sortIcon [field]="'companyName'"></p-sortIcon>
+        </th>
+        <th [pSortableColumn]="'companyName'">
+          {{ 'DELIVRABLES.COMPANY_PORTAL_USERS' | translate }}
+          <p-sortIcon [field]="'companyName'"></p-sortIcon>
+        </th>
+        <th [pSortableColumn]="'companyName'">
+          {{ 'DELIVRABLES.INTERNAL_SERS' | translate }}
+          <p-sortIcon [field]="'companyName'"></p-sortIcon>
+        </th>
+        <th [pSortableColumn]="'companyName'">
+          {{ 'DELIVRABLES.DELIVERABLE_VALIDATORS' | translate }}
+          <p-sortIcon [field]="'companyName'"></p-sortIcon>
+        </th>
+        <th [pSortableColumn]="'status'">
+          {{ 'DELIVRABLES.TASK_STATUS' | translate }}
+          <p-sortIcon [field]="'status'"></p-sortIcon>
+        </th>
+      </tr>
+    </ng-template>
+    <ng-template pTemplate="body" let-task>
+      <tr>
+        <td>
+          {{ task.companyName }}
+        </td>
+        <td>
+          {{ task.companyPortalResponsibleList | arrayToString : 'fullName' }}
+        </td>
+        <td>
+          {{ task.internResponsibleList | arrayToString : 'fullName' }}
+        </td>
+        <td>
+          {{ task.deliverableValidatorList | arrayToString : 'fullName' }}
+        </td>
+        <td>
+          <button
+            pButton
+            [icon]="responseIconList(task.status)"
+            class="icon-btn icon-state"
+            [ngClass]="responseClassMap(task.status)"
+            [pTooltip]="task.status"
+          ></button>
+          {{ task.status }}
+        </td>
+      </tr>
+    </ng-template>
+  </p-table>
+</p-fieldset>

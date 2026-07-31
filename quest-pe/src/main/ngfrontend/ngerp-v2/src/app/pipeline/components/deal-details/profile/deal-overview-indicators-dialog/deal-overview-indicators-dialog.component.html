@@ -1,0 +1,316 @@
+<form #ActionForm="ngForm">
+  <div class="p-grid">
+    <div
+      [ngClass]="{ Hidden:data.isCoInvestedDeal }"
+      class="form-group p-col-12"
+      *ngIf="overviewFieldsState['investmentEntity']?.displayed"
+    >
+      <label
+        [ngClass]="{
+          'control-label': true,
+          required: invEntityHasRequiredAttribute() || overviewFieldsState['investmentEntity']?.mandatory
+        }"
+        >{{ 'DEAL.INVEST_ENTITY' | translate }}</label
+      >
+      <div>
+        <p-autoComplete
+          #searchDirective="searchDirective"
+          search-directive
+          #investmentEntity="ngModel"
+          (completeMethod)="searchDirective.syncSearch($event, fundList, 'name')"
+          (onClear)="dealShortcut.firstInvestmentEntity.investmentEntity = null"
+          [(ngModel)]="dealShortcut.firstInvestmentEntity.investmentEntity"
+          [dropdown]="true"
+          [ngClass]="{
+            'isInvalid-autocomplete':
+              overviewFieldsState['investmentEntity'].mandatory &&
+              (submitted || investmentEntity.dirty) &&
+              investmentEntity.invalid
+          }"
+          [forceSelection]="true"
+          [minLength]="1"
+          [required]="true"
+          [size]="15"
+          [suggestions]="searchDirective.searchResults"
+          field="name"
+          name="investmentEntity"
+          (onSelect)="verifyNameExistence()"
+          required
+          appendTo="body"
+        >
+        </p-autoComplete>
+        <div
+          *ngIf="
+            (overviewFieldsState['investmentEntity']?.mandatory &&
+              investmentEntity.invalid &&
+              (submitted || investmentEntity.dirty)) ||
+            (requiredFund && dealShortcut.firstInvestmentEntity.investmentEntity == null) ||
+            (invEntityHasRequiredAttribute() && investmentEntity.invalid && (submitted || investmentEntity.dirty))
+          "
+          class="msg"
+        >
+          {{ 'DEAL.REQUIRED_INVEST_ENTITY' | translate }}
+        </div>
+      </div>
+      <div *ngIf="isDuplicateCombination" class="msg n3">
+        {{ 'DEAL.COMPANY_FUND_EXISTS' | translate }}
+      </div>
+      <div *ngIf="investmentEntitiesEqual" class="msg n3">
+        {{ 'DEAL.YOU_CANNOT_SET_SAME_BOTH' | translate }}
+      </div>
+    </div>
+    <div
+      class="form-group p-col-12"
+      *ngIf="overviewFieldsState['hotDeal'].displayed && featureToggleService.isVisible('DEAL.DEAL_TEMPERATURE')"
+    >
+      <label class="control-label" [ngClass]="{ required: overviewFieldsState['hotDeal'].mandatory }">{{
+        'DEAL.DEAL_TEMPERATURE' | translate
+      }}</label>
+      <p-autoComplete
+        #SearchDirective="searchDirective"
+        search-directive
+        (completeMethod)="SearchDirective.syncSearch($event, parameters.hotDeal, 'value')"
+        (onClear)="dealShortcut.hotDeal = null"
+        [(ngModel)]="dealShortcut.hotDeal"
+        [dropdown]="true"
+        [forceSelection]="true"
+        [minLength]="1"
+        [size]="15"
+        [suggestions]="SearchDirective.searchResults"
+        field="value"
+        name="DealTemperature"
+        #DealTemperature="ngModel"
+        [required]="overviewFieldsState['hotDeal'].mandatory"
+        [ngClass]="{
+          'isInvalid-autocomplete':
+            overviewFieldsState['hotDeal'].mandatory && DealTemperature.invalid && (submitted || DealTemperature.dirty)
+        }"
+      >
+      </p-autoComplete>
+      <div
+        *ngIf="
+          overviewFieldsState['hotDeal'].mandatory && DealTemperature.invalid && (submitted || DealTemperature.dirty)
+        "
+        class="msg"
+      >
+        {{ 'REQUIRED.REQUIRED_DEAL_TEMPERATURE' | translate }}
+      </div>
+    </div>
+    <div class="form-group p-col-12" *ngIf="overviewFieldsState['subStatus'].displayed">
+      <label class="control-label" [ngClass]="{ required: overviewFieldsState['subStatus'].mandatory }">{{
+        'DEAL.DEAL_DETAIL.SUB_STATUS' | translate
+      }}</label>
+      <p-autoComplete
+        #SearchDirective="searchDirective"
+        search-directive
+        #DealSubStatus="ngModel"
+        (completeMethod)="SearchDirective.syncSearch($event, parameters.subStatus, 'value')"
+        (onClear)="dealShortcut.subStatus = null"
+        [(ngModel)]="dealShortcut.subStatus"
+        [dropdown]="true"
+        [forceSelection]="true"
+        [minLength]="1"
+        [size]="15"
+        [suggestions]="SearchDirective.searchResults"
+        field="value"
+        name="DealSubStatus"
+        [required]="overviewFieldsState['subStatus'].mandatory"
+        [ngClass]="{
+          'isInvalid-autocomplete':
+            overviewFieldsState['subStatus'].mandatory && DealSubStatus.invalid && (submitted || DealSubStatus.dirty)
+        }"
+      >
+      </p-autoComplete>
+      <div
+        *ngIf="
+          overviewFieldsState['subStatus'].mandatory && DealSubStatus.invalid && (submitted || DealSubStatus.dirty)
+        "
+        class="msg"
+      >
+        {{ 'DEAL.DEAL_DETAIL.SUB_STATUS' | translate }} {{ 'REQUIRED.IS_REQUIRED' | translate }}
+      </div>
+    </div>
+    <div
+      class="form-group p-col-12"
+      *ngIf="
+        overviewFieldsState['africinvestSector'].displayed && featureToggleService.isVisible('DEAL.INTERNAL_SECTOR')
+      "
+    >
+      <label class="control-label" [ngClass]="{ required: overviewFieldsState['africinvestSector'].mandatory }">{{
+        'DEAL.INTERNAL_SECTOR' | translate
+      }}</label>
+      <p-autoComplete
+        #africinvestSector="ngModel"
+        name="africinvestSector"
+        [(ngModel)]="dealShortcut.africinvestSector"
+        #SearchDirective="searchDirective"
+        search-directive
+        [suggestions]="SearchDirective.searchResults"
+        field="value"
+        [forceSelection]="true"
+        [required]="overviewFieldsState['africinvestSector'].mandatory"
+        (completeMethod)="SearchDirective.syncSearch($event, parameters.africinvestSectors, 'value')"
+        [minLength]="1"
+        [dropdown]="true"
+        (onClear)="dealShortcut.africinvestSector = null"
+        [ngClass]="{
+          'isInvalid-autocomplete':
+            overviewFieldsState['africinvestSector'].mandatory &&
+            africinvestSector.invalid &&
+            (submitted || africinvestSector.dirty)
+        }"
+      >
+      </p-autoComplete>
+      <div
+        *ngIf="
+          overviewFieldsState['africinvestSector'].mandatory &&
+          africinvestSector.invalid &&
+          (submitted || africinvestSector.dirty)
+        "
+        class="msg"
+      >
+        {{ 'COMPANY.SECTOR' | translate }} {{ 'REQUIRED.IS_REQUIRED' | translate }}
+      </div>
+    </div>
+    <div
+      class="form-group p-col-12"
+      *ngIf="
+        overviewFieldsState['africinvestSector'].displayed &&
+        featureToggleService.isVisible('EDIT_DEAL_COMPANY_OVERVIEW.SHORTCUT_SECTORS')
+      "
+    >
+      <label class="control-label" [ngClass]="{ required: overviewFieldsState['africinvestSector'].mandatory }">{{
+        'EDIT_DEAL_COMPANY_OVERVIEW.SHORTCUT_SECTORS' | translate
+      }}</label>
+      <p-autoComplete
+        #africinvestSector="ngModel"
+        name="africinvestSector"
+        [(ngModel)]="dealShortcut.sectors"
+        #SearchDirective="searchDirective"
+        search-directive
+        [suggestions]="SearchDirective.searchResults"
+        field="name"
+        [forceSelection]="true"
+        (completeMethod)="SearchDirective.syncSearch($event, parameters.sectors, 'name')"
+        [minLength]="1"
+        [dropdown]="true"
+        (onClear)="dealShortcut.sectors = null"
+        multiple="true"
+        [required]="overviewFieldsState['africinvestSector'].mandatory"
+        [ngClass]="{
+          'isInvalid-autocomplete':
+            overviewFieldsState['africinvestSector'].mandatory &&
+            africinvestSector.invalid &&
+            (submitted || africinvestSector.dirty)
+        }"
+      >
+      </p-autoComplete>
+      <div
+        *ngIf="
+          overviewFieldsState['africinvestSector'].mandatory &&
+          africinvestSector.invalid &&
+          (submitted || africinvestSector.dirty)
+        "
+        class="msg"
+      >
+        {{ 'COMPANY.SECTOR' | translate }} {{ 'REQUIRED.IS_REQUIRED' | translate }}
+      </div>
+    </div>
+    <!-- <div class="form-group p-col-12" *ngIf="overviewFieldsState['countryRegion'].displayed">
+      <label class="control-label" [ngClass]="{ required: overviewFieldsState['countryRegion'].mandatory }">{{
+        'DEAL.COUNTRY_REGION' | translate
+      }}</label>
+      <p-autoComplete
+        #CountryHQ="ngModel"
+        name="countryHQ"
+        [(ngModel)]="dealShortcut.country"
+        #SearchDirective="searchDirective"
+        search-directive
+        [suggestions]="SearchDirective.searchResults"
+        field="name"
+        [forceSelection]="true"
+        (completeMethod)="SearchDirective.syncSearch($event, parameters.countryHQ, 'name')"
+        [minLength]="1"
+        [dropdown]="true"
+        (onClear)="dealShortcut.country = null"
+        (onSelect)="getGovernorate($event)"
+        [required]="overviewFieldsState['countryRegion'].mandatory"
+        [ngClass]="{ 'isInvalid-autocomplete': (submitted || CountryHQ.dirty) && CountryHQ.invalid }"
+      >
+      </p-autoComplete>
+      <div
+        *ngIf="overviewFieldsState['countryRegion'].mandatory && CountryHQ.invalid && (submitted || CountryHQ.dirty)"
+        class="msg"
+      >
+        {{ 'REQUIRED.REQUIRED_COUNTRY_REGION' | translate }}
+      </div>
+    </div> -->
+    <div class="form-group p-col-6" *featureToggle="'DEAL.GOVERNORATE'">
+      <label class="control-label">{{ 'DEAL.GOVERNORATE' | translate }} </label>
+      <p-autoComplete
+        #Governorate="ngModel"
+        name="governorate"
+        field="name"
+        [(ngModel)]="dealShortcut.governorate"
+        [suggestions]="SearchDirective.searchResults"
+        [forceSelection]="true"
+        #SearchDirective="searchDirective"
+        search-directive
+        (completeMethod)="SearchDirective.syncSearch($event, governorates, 'name')"
+        (onSelect)="getDelegation($event)"
+        [minLength]="1"
+        [dropdown]="true"
+        (onClear)="dealShortcut.governorate = null"
+        [disabled]="dealShortcut.country == null"
+        [ngClass]="{ 'isInvalid-autocomplete': (submitted || Governorate.dirty) && Governorate.invalid }"
+      >
+      </p-autoComplete>
+    </div>
+    <div class="form-group p-col-6" *featureToggle="'DEAL.DELEGATION'">
+      <label class="control-label">{{ 'DEAL.DELEGATION' | translate }} </label>
+      <p-autoComplete
+        #Delegation="ngModel"
+        name="delegation"
+        field="name"
+        [(ngModel)]="dealShortcut.delegation"
+        [suggestions]="SearchDirective.searchResults"
+        [forceSelection]="true"
+        #SearchDirective="searchDirective"
+        search-directive
+        (completeMethod)="SearchDirective.syncSearch($event, delegations, 'name')"
+        [minLength]="1"
+        [dropdown]="true"
+        (onClear)="dealShortcut.delegation = null"
+        [disabled]="dealShortcut.governorate == null"
+        [ngClass]="{ 'isInvalid-autocomplete': (submitted || Delegation.dirty) && Delegation.invalid }"
+      >
+      </p-autoComplete>
+    </div>
+    <div class="form-group p-col-12" *ngIf="overviewFieldsState['screeningMemoLink']?.displayed">
+      <label class="control-label" [ngClass]="{ required: overviewFieldsState['screeningMemoLink']?.mandatory }"
+        >{{ 'DEAL.SCREENING_MEMO_LINK' | translate }}
+      </label>
+      <input
+        #MemoLink="ngModel"
+        input-validation
+        (invalidInput)="MemoLink.invalid = $event"
+        [(ngModel)]="dealShortcut.screeningMemoLink"
+        name="memoLink"
+        pInputText
+        type="text"
+        [required]="overviewFieldsState['screeningMemoLink']?.mandatory"
+        [ngClass]="{
+          'isInvalid-autocomplete':
+            overviewFieldsState['screeningMemoLink'].mandatory && (submitted || MemoLink.dirty) && MemoLink.invalid
+        }"
+      />
+      <div
+        *ngIf="overviewFieldsState['screeningMemoLink']?.mandatory && MemoLink.invalid && (submitted || MemoLink.dirty)"
+        class="msg"
+      >
+        {{ 'REQUIRED.REQUIRED_SCREENING_MEMO' | translate }}
+      </div>
+    </div>
+  </div>
+</form>
+<p-toast></p-toast>

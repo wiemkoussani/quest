@@ -1,0 +1,860 @@
+<p-toast></p-toast>
+<p-accordion *ngIf="financials">
+  <p-accordionTab header="profit & Loss">
+    <table class="static-table financial-table checklist-tab">
+      <tbody>
+        <tr>
+          <td>Revenues</td>
+          <td>
+            <input
+              (number)="financials.revenues = $event"
+              [stringToNumber]="financials.revenues != null ? financials.revenues.toString(10) : '0'"
+              number-format
+              (keydown)="onDelete($event); calculateBasedOnField('Revenues')"
+              (input)="calculateBasedOnField('Revenues')"
+              pInputText
+              type="text"
+            />
+          </td>
+        </tr>
+        <tr>
+          <td>Changes in inventories</td>
+          <td>
+            <input
+              (number)="financials.changesInInventories = $event"
+              [stringToNumber]="
+                financials.changesInInventories != null ? financials.changesInInventories.toString(10) : '0'
+              "
+              number-format
+              (keydown)="onDelete($event); calculateBasedOnField('ChangesInInventories')"
+              (input)="calculateBasedOnField('ChangesInInventories')"
+              pInputText
+              type="text"
+            />
+          </td>
+        </tr>
+        <tr>
+          <td>Salaries</td>
+          <td>
+            <input
+              (number)="financials.salaries = $event"
+              [stringToNumber]="financials.salaries != null ? financials.salaries.toString(10) : '0'"
+              number-format
+              (keydown)="onDelete($event); calculateBasedOnField('Salaries')"
+              (input)="calculateBasedOnField('Salaries')"
+              pInputText
+              type="text"
+            />
+          </td>
+        </tr>
+        <tr>
+          <td>EBITDA</td>
+          <td>
+            <input
+              (number)="financials.ebitda = $event"
+              [stringToNumber]="financials.ebitda != null ? financials.ebitda.toString(10) : '0'"
+              number-format
+              (keydown)="onDelete($event); calculateBasedOnField('EBITDA')"
+              (input)="calculateBasedOnField('EBITDA')"
+              pInputText
+              type="text"
+            />
+          </td>
+        </tr>
+        <tr>
+          <td>EBIT</td>
+          <td>
+            <input
+              (number)="financials.ebit = $event"
+              [stringToNumber]="financials.ebit != null ? financials.ebit.toString(10) : '0'"
+              number-format
+              (keydown)="onDelete($event)"
+              pInputText
+              type="text"
+            />
+          </td>
+        </tr>
+        <tr>
+          <td>Finance Income</td>
+          <td>
+            <input
+              (number)="financials.financialIncome = $event"
+              [stringToNumber]="financials.financialIncome != null ? financials.financialIncome.toString(10) : '0'"
+              number-format
+              (keydown)="onDelete($event); calculateBasedOnField('FinanceIncome')"
+              (input)="calculateBasedOnField('FinanceIncome')"
+              pInputText
+              type="text"
+            />
+          </td>
+        </tr>
+        <tr>
+          <td>Ordinary Gains</td>
+          <td>
+            <input
+              (number)="financials.ordinaryGains = $event"
+              [stringToNumber]="financials.ordinaryGains != null ? financials.ordinaryGains.toString(10) : '0'"
+              number-format
+              (keydown)="onDelete($event); calculateBasedOnField('OrdinaryGains')"
+              (input)="calculateBasedOnField('OrdinaryGains')"
+              pInputText
+              type="text"
+            />
+          </td>
+        </tr>
+        <tr>
+          <td>Taxes</td>
+          <td>
+            <input
+              (number)="financials.taxes = $event"
+              [stringToNumber]="financials.taxes != null ? financials.taxes.toString(10) : '0'"
+              number-format
+              (keydown)="onDelete($event); calculateBasedOnField('Taxes')"
+              (input)="calculateBasedOnField('Taxes')"
+              pInputText
+              type="text"
+            />
+          </td>
+        </tr>
+        <tr>
+          <td>Minority interests</td>
+          <td>
+            <input
+              (number)="financials.minorityInterests = $event"
+              [stringToNumber]="financials.minorityInterests != null ? financials.minorityInterests.toString(10) : '0'"
+              number-format
+              (keydown)="onDelete($event); calculateBasedOnField('MinorityInterests')"
+              (input)="calculateBasedOnField('MinorityInterests')"
+              pInputText
+              type="text"
+            />
+          </td>
+        </tr>
+        <tr>
+          <td>Cost of goods sold</td>
+          <td>
+            <input
+              (number)="financials.costOfGoods = $event"
+              [stringToNumber]="financials.costOfGoods != null ? financials.costOfGoods.toString(10) : '0'"
+              number-format
+              (keydown)="onDelete($event); calculateBasedOnField('CostOfGoodsSold')"
+              (input)="calculateBasedOnField('CostOfGoodsSold')"
+              pInputText
+              type="text"
+            />
+          </td>
+        </tr>
+        <tr>
+          <td>Gross Margin</td>
+          <td>
+            <input
+              (number)="financials.grossMargin = $event"
+              [stringToNumber]="financials.grossMargin != null ? financials.grossMargin.toString(10) : '0'"
+              number-format
+              (keydown)="onDelete($event)"
+              pInputText
+              type="text"
+            />
+          </td>
+        </tr>
+        <tr>
+          <td>Other operating expenses</td>
+          <td>
+            <input
+              (number)="financials.otherOperationExpenses = $event"
+              [stringToNumber]="
+                financials.otherOperationExpenses != null ? financials.otherOperationExpenses.toString(10) : '0'
+              "
+              number-format
+              (keydown)="onDelete($event); calculateBasedOnField('OtherOperatingExpenses')"
+              (input)="calculateBasedOnField('OtherOperatingExpenses')"
+              pInputText
+              type="text"
+            />
+          </td>
+        </tr>
+        <tr>
+          <td>Depreciation & Amortisation cost</td>
+          <td>
+            <input
+              (number)="financials.depreciationAndAmortizationCost = $event"
+              [stringToNumber]="
+                financials.depreciationAndAmortizationCost != null
+                  ? financials.depreciationAndAmortizationCost.toString(10)
+                  : '0'
+              "
+              number-format
+              (keydown)="onDelete($event); calculateBasedOnField('DepreciationAmortisationCost')"
+              (input)="calculateBasedOnField('DepreciationAmortisationCost')"
+              pInputText
+              type="text"
+            />
+          </td>
+        </tr>
+        <tr>
+          <td>Finance Costs</td>
+          <td>
+            <input
+              (number)="financials.financialCosts = $event"
+              [stringToNumber]="financials.financialCosts != null ? financials.financialCosts.toString(10) : '0'"
+              number-format
+              (keydown)="onDelete($event); calculateBasedOnField('FinancialCosts')"
+              (input)="calculateBasedOnField('FinancialCosts')"
+              pInputText
+              type="text"
+            />
+          </td>
+        </tr>
+        <tr>
+          <td>Ordinary Losses</td>
+          <td>
+            <input
+              (number)="financials.ordinaryLosses = $event"
+              [stringToNumber]="financials.ordinaryLosses != null ? financials.ordinaryLosses.toString(10) : '0'"
+              number-format
+              (keydown)="onDelete($event); calculateBasedOnField('OrdinaryLosses')"
+              (input)="calculateBasedOnField('OrdinaryLosses')"
+              pInputText
+              type="text"
+            />
+          </td>
+        </tr>
+        <tr>
+          <td>Profit Before Taxes</td>
+          <td>
+            <input
+              (number)="financials.profitBeforeTaxes = $event"
+              [stringToNumber]="financials.profitBeforeTaxes != null ? financials.profitBeforeTaxes.toString(10) : '0'"
+              number-format
+              (keydown)="onDelete($event)"
+              pInputText
+              type="text"
+            />
+          </td>
+        </tr>
+        <tr>
+          <td>Profit of the year</td>
+          <td>
+            <input
+              (number)="financials.profitOfTheYear = $event"
+              [stringToNumber]="financials.profitOfTheYear != null ? financials.profitOfTheYear.toString(10) : '0'"
+              number-format
+              (keydown)="onDelete($event)"
+              pInputText
+              type="text"
+            />
+          </td>
+        </tr>
+        <tr>
+          <td>Profit of the year(after interests)</td>
+          <td>
+            <input
+              (number)="financials.profitOfTheYearAfterInterests = $event"
+              [stringToNumber]="
+                financials.profitOfTheYearAfterInterests != null
+                  ? financials.profitOfTheYearAfterInterests.toString(10)
+                  : '0'
+              "
+              number-format
+              (keydown)="onDelete($event)"
+              pInputText
+              type="text"
+            />
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </p-accordionTab>
+  <p-accordionTab header="Assets">
+    <table class="static-table financial-table checklist-tab">
+      <tbody>
+        <tr>
+          <td>Fixed Assets</td>
+          <td>
+            <input
+              (number)="financials.fixedAssets = $event"
+              [stringToNumber]="financials.fixedAssets != null ? financials.fixedAssets.toString(10) : '0'"
+              number-format
+              (keydown)="onDelete($event); calculateBasedOnField('FixedAssets')"
+              (input)="calculateBasedOnField('FixedAssets')"
+              pInputText
+              type="text"
+            />
+          </td>
+        </tr>
+        <tr>
+          <td>Tangibles Assets</td>
+          <td>
+            <input
+              (number)="financials.tangibleAssets = $event"
+              [stringToNumber]="financials.tangibleAssets != null ? financials.tangibleAssets.toString(10) : '0'"
+              number-format
+              (keydown)="onDelete($event); calculateBasedOnField('TangibleAssets')"
+              (input)="calculateBasedOnField('TangibleAssets')"
+              pInputText
+              type="text"
+            />
+          </td>
+        </tr>
+        <tr>
+          <td>Other non current assets</td>
+          <td>
+            <input
+              (number)="financials.otherNonCurrentAssets = $event"
+              [stringToNumber]="
+                financials.otherNonCurrentAssets != null ? financials.otherNonCurrentAssets.toString(10) : '0'
+              "
+              number-format
+              (keydown)="onDelete($event); calculateBasedOnField('OtherNonCurrentAssets')"
+              (input)="calculateBasedOnField('OtherNonCurrentAssets')"
+              pInputText
+              type="text"
+            />
+          </td>
+        </tr>
+        <tr>
+          <td>Total non current assets</td>
+          <td>
+            <input
+              (number)="financials.totalNonCurrentAssets = $event"
+              [stringToNumber]="
+                financials.totalNonCurrentAssets != null ? financials.totalNonCurrentAssets.toString(10) : '0'
+              "
+              number-format
+              (keydown)="onDelete($event); calculateBasedOnField('TotalNonCurrentAssets')"
+              (input)="calculateBasedOnField('TotalNonCurrentAssets')"
+              pInputText
+              type="text"
+            />
+          </td>
+        </tr>
+        <tr>
+          <td>Intangibles Assets</td>
+          <td>
+            <input
+              (number)="financials.intangibleAssets = $event"
+              [stringToNumber]="financials.intangibleAssets != null ? financials.intangibleAssets.toString(10) : '0'"
+              number-format
+              (keydown)="onDelete($event); calculateBasedOnField('IntangibleAssets')"
+              (input)="calculateBasedOnField('IntangibleAssets')"
+              pInputText
+              type="text"
+            />
+          </td>
+        </tr>
+        <tr>
+          <td>Financial Asset</td>
+          <td>
+            <input
+              (number)="financials.financialAssets = $event"
+              [stringToNumber]="financials.financialAssets != null ? financials.financialAssets.toString(10) : '0'"
+              number-format
+              (keydown)="onDelete($event); calculateBasedOnField('FinancialAsset')"
+              (input)="calculateBasedOnField('FinancialAsset')"
+              pInputText
+              type="text"
+            />
+          </td>
+        </tr>
+        <tr>
+          <td>Stocks</td>
+          <td>
+            <input
+              (number)="financials.stocks = $event"
+              [stringToNumber]="financials.stocks != null ? financials.stocks.toString(10) : '0'"
+              number-format
+              (keydown)="onDelete($event); calculateBasedOnField('Stocks')"
+              (input)="calculateBasedOnField('Stocks')"
+              pInputText
+              type="text"
+            />
+          </td>
+        </tr>
+        <tr>
+          <td>Other current assets</td>
+          <td>
+            <input
+              (number)="financials.otherCurrentAssets = $event"
+              [stringToNumber]="
+                financials.otherCurrentAssets != null ? financials.otherCurrentAssets.toString(10) : '0'
+              "
+              number-format
+              (keydown)="onDelete($event); calculateBasedOnField('OtherCurrentAssets')"
+              (input)="calculateBasedOnField('OtherCurrentAssets')"
+              pInputText
+              type="text"
+            />
+          </td>
+        </tr>
+        <tr>
+          <td>Total assets</td>
+          <td>
+            <input
+              (number)="financials.totalAssets = $event"
+              [stringToNumber]="financials.totalAssets != null ? financials.totalAssets.toString(10) : '0'"
+              number-format
+              (keydown)="onDelete($event)"
+              pInputText
+              type="text"
+            />
+          </td>
+        </tr>
+        <tr>
+          <td>Receivables</td>
+          <td>
+            <input
+              (number)="financials.receivables = $event"
+              [stringToNumber]="financials.receivables != null ? financials.receivables.toString(10) : '0'"
+              number-format
+              (keydown)="onDelete($event); calculateBasedOnField('Receivables')"
+              (input)="calculateBasedOnField('Receivables')"
+              pInputText
+              type="text"
+            />
+          </td>
+        </tr>
+        <tr>
+          <td>Cash & Cash equivalents</td>
+          <td>
+            <input
+              (number)="financials.cashEquivalents = $event"
+              [stringToNumber]="financials.cashEquivalents != null ? financials.cashEquivalents.toString(10) : '0'"
+              number-format
+              (keydown)="onDelete($event); calculateBasedOnField('CashEquivalent')"
+              (input)="calculateBasedOnField('CashEquivalent')"
+              pInputText
+              type="text"
+            />
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </p-accordionTab>
+  <p-accordionTab header="Shareholders funds">
+    <table class="static-table financial-table checklist-tab">
+      <tbody>
+        <tr>
+          <td>Share Capital</td>
+          <td>
+            <input
+              (number)="financials.shareCapital = $event"
+              [stringToNumber]="financials.shareCapital != null ? financials.shareCapital.toString(10) : '0'"
+              number-format
+              (keydown)="onDelete($event); calculateBasedOnField('ShareCapital')"
+              (input)="calculateBasedOnField('ShareCapital')"
+              pInputText
+              type="text"
+            />
+          </td>
+        </tr>
+        <tr>
+          <td>Income Surplus</td>
+          <td>
+            <input
+              (number)="financials.incomeSurplus = $event"
+              [stringToNumber]="financials.incomeSurplus != null ? financials.incomeSurplus.toString(10) : '0'"
+              number-format
+              (keydown)="onDelete($event); calculateBasedOnField('IncomeSurplus')"
+              (input)="calculateBasedOnField('IncomeSurplus')"
+              pInputText
+              type="text"
+            />
+          </td>
+        </tr>
+        <tr>
+          <td>Total Shareholders Funds</td>
+          <td>
+            <input
+              (number)="financials.totalShareholdersFunds = $event"
+              [stringToNumber]="
+                financials.totalShareholdersFunds != null ? financials.totalShareholdersFunds.toString(10) : '0'
+              "
+              number-format
+              (keydown)="onDelete($event); calculateBasedOnField('TotalShareholdersFunds')"
+              (input)="calculateBasedOnField('TotalShareholdersFunds')"
+              pInputText
+              type="text"
+            />
+          </td>
+        </tr>
+        <tr>
+          <td>Reserves</td>
+          <td>
+            <input
+              (number)="financials.reserves = $event"
+              [stringToNumber]="financials.reserves != null ? financials.reserves.toString(10) : '0'"
+              number-format
+              (keydown)="onDelete($event); calculateBasedOnField('Reserves')"
+              (input)="calculateBasedOnField('Reserves')"
+              pInputText
+              type="text"
+            />
+          </td>
+        </tr>
+        <tr>
+          <td>Net income of periode</td>
+          <td>
+            <input
+              (number)="financials.netIncomeOfThePeriod = $event"
+              [stringToNumber]="
+                financials.netIncomeOfThePeriod != null ? financials.netIncomeOfThePeriod.toString(10) : '0'
+              "
+              number-format
+              (keydown)="onDelete($event); calculateBasedOnField('NetIncomeOfPeriode')"
+              (input)="calculateBasedOnField('NetIncomeOfPeriode')"
+              pInputText
+              type="text"
+            />
+          </td>
+        </tr>
+        <tr>
+          <td>Non Controlling Interests</td>
+          <td>
+            <input
+              (number)="financials.nonControllingInterests = $event"
+              [stringToNumber]="
+                financials.nonControllingInterests != null ? financials.nonControllingInterests.toString(10) : '0'
+              "
+              number-format
+              (keydown)="onDelete($event); calculateBasedOnField('NonControllingInterests')"
+              (input)="calculateBasedOnField('NonControllingInterests')"
+              pInputText
+              type="text"
+            />
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </p-accordionTab>
+  <p-accordionTab header="Liabilities">
+    <table class="static-table financial-table checklist-tab">
+      <tbody>
+        <tr>
+          <td>Long Term Loans</td>
+          <td>
+            <input
+              (number)="financials.longTermLoans = $event"
+              [stringToNumber]="financials.longTermLoans != null ? financials.longTermLoans.toString(10) : '0'"
+              number-format
+              (keydown)="onDelete($event); calculateBasedOnField('LongTermLoans')"
+              (input)="calculateBasedOnField('LongTermLoans')"
+              pInputText
+              type="text"
+            />
+          </td>
+        </tr>
+        <tr>
+          <td>Suppliers</td>
+          <td>
+            <input
+              (number)="financials.suppliers = $event"
+              [stringToNumber]="financials.suppliers != null ? financials.suppliers.toString(10) : '0'"
+              number-format
+              (keydown)="onDelete($event); calculateBasedOnField('Suppliers')"
+              (input)="calculateBasedOnField('Suppliers')"
+              pInputText
+              type="text"
+            />
+          </td>
+        </tr>
+        <tr>
+          <td>Other current liabilities</td>
+          <td>
+            <input
+              (number)="financials.otherCurrentLiabilities = $event"
+              [stringToNumber]="
+                financials.otherCurrentLiabilities != null ? financials.otherCurrentLiabilities.toString(10) : '0'
+              "
+              number-format
+              (keydown)="onDelete($event); calculateBasedOnField('OtherCurrentLiabilities')"
+              (input)="calculateBasedOnField('OtherCurrentLiabilities')"
+              pInputText
+              type="text"
+            />
+          </td>
+        </tr>
+        <tr>
+          <td>Provision</td>
+          <td>
+            <input
+              (number)="financials.provisions = $event"
+              [stringToNumber]="financials.provisions != null ? financials.provisions.toString(10) : '0'"
+              number-format
+              (keydown)="onDelete($event); calculateBasedOnField('Provision')"
+              (input)="calculateBasedOnField('Provision')"
+              pInputText
+              type="text"
+            />
+          </td>
+        </tr>
+        <tr>
+          <td>Overdraft and short terms loans</td>
+          <td>
+            <input
+              (number)="financials.overdraftAndShortTermLoans = $event"
+              [stringToNumber]="
+                financials.overdraftAndShortTermLoans != null ? financials.overdraftAndShortTermLoans.toString(10) : '0'
+              "
+              number-format
+              (keydown)="onDelete($event); calculateBasedOnField('OverdraftAndShortTermLoans')"
+              (input)="calculateBasedOnField('OverdraftAndShortTermLoans')"
+              pInputText
+              type="text"
+            />
+          </td>
+        </tr>
+        <tr>
+          <td>Total shareholders funds & liabilities</td>
+          <td>
+            <input
+              (number)="financials.totalShareholdersFundsLiabilities = $event"
+              [stringToNumber]="
+                financials.totalShareholdersFundsLiabilities != null
+                  ? financials.totalShareholdersFundsLiabilities.toString(10)
+                  : '0'
+              "
+              number-format
+              (keydown)="onDelete($event)"
+              pInputText
+              type="text"
+            />
+          </td>
+        </tr>
+        <tr>
+          <td>Total liabilities</td>
+          <td>
+            <input
+              (number)="financials.totalLiabilities = $event"
+              [stringToNumber]="financials.totalLiabilities != null ? financials.totalLiabilities.toString(10) : '0'"
+              number-format
+              (keydown)="onDelete($event); calculateBasedOnField('TotalLiabilities')"
+              (input)="calculateBasedOnField('TotalLiabilities')"
+              pInputText
+              type="text"
+            />
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </p-accordionTab>
+  <p-accordionTab header="Ratios">
+    <table class="static-table financial-table checklist-tab">
+      <thead>
+        <th colspan="2">Profitability Indicator Ratios</th>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Gross Profit Margin</td>
+          <!-- <td><input type="text" pInputText [disabled]="true" [(ngModel)]="financials.grossProfitMargin"> -->
+          <td>
+            <input
+              (number)="financials.grossProfitMargin = $event"
+              [stringToNumber]="financials.grossProfitMargin != null ? financials.grossProfitMargin.toString(10) : '0'"
+              number-format
+              (keydown)="onDelete($event)"
+              pInputText
+              type="text"
+              [disabled]="true"
+            />
+          </td>
+        </tr>
+        <tr>
+          <td>Profit Margin</td>
+          <!-- <td><input type="text" pInputText [disabled]="true" [(ngModel)]="financials.profitMargin"> -->
+          <td>
+            <input
+              (number)="financials.profitMargin = $event"
+              [stringToNumber]="financials.profitMargin != null ? financials.profitMargin.toString(10) : '0'"
+              number-format
+              (keydown)="onDelete($event)"
+              pInputText
+              type="text"
+              [disabled]="true"
+            />
+          </td>
+        </tr>
+        <tr>
+          <td>Return Equity(ROE)</td>
+          <!-- <td><input type="text" pInputText [disabled]="true" [(ngModel)]="financials.returnOnEquity"> -->
+          <td>
+            <input
+              (number)="financials.returnOnEquity = $event"
+              [stringToNumber]="financials.returnOnEquity != null ? financials.returnOnEquity.toString(10) : '0'"
+              number-format
+              (keydown)="onDelete($event)"
+              pInputText
+              type="text"
+              [disabled]="true"
+            />
+          </td>
+        </tr>
+        <tr>
+          <td>Return Assets(ROA)</td>
+          <!-- <td><input type="text" pInputText [disabled]="true" [(ngModel)]="financials.returnOnAssets"> -->
+          <td>
+            <input
+              (number)="financials.returnOnAssets = $event"
+              [stringToNumber]="financials.returnOnAssets != null ? financials.returnOnAssets.toString(10) : '0'"
+              number-format
+              (keydown)="onDelete($event)"
+              pInputText
+              type="text"
+              [disabled]="true"
+            />
+          </td>
+        </tr>
+        <tr>
+          <td>EBITDA Margin</td>
+          <!-- <td><input type="text" pInputText  [disabled]="true" [(ngModel)]="financials.ebitdaMargin"> -->
+          <td>
+            <input
+              (number)="financials.ebitdaMargin = $event"
+              [stringToNumber]="financials.ebitdaMargin != null ? financials.ebitdaMargin.toString(10) : '0'"
+              number-format
+              (keydown)="onDelete($event)"
+              pInputText
+              type="text"
+              [disabled]="true"
+            />
+          </td>
+        </tr>
+      </tbody>
+    </table>
+    <table class="static-table financial-table checklist-tab">
+      <thead>
+        <th colspan="2">Financials structure</th>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Working Capital</td>
+          <!-- <td><input type="text" pInputText [disabled]="true" [(ngModel)]="financials.workingCapital"> -->
+          <td>
+            <input
+              (number)="financials.workingCapital = $event"
+              [stringToNumber]="financials.workingCapital != null ? financials.workingCapital.toString(10) : '0'"
+              number-format
+              (keydown)="onDelete($event)"
+              pInputText
+              type="text"
+              [disabled]="true"
+            />
+          </td>
+        </tr>
+        <tr>
+          <td>Treasury (WC-WCN)</td>
+          <!-- <td><input type="text" pInputText [disabled]="true" [(ngModel)]="financials.treasury"> -->
+          <td>
+            <input
+              (number)="financials.treasury = $event"
+              [stringToNumber]="financials.treasury != null ? financials.treasury.toString(10) : '0'"
+              number-format
+              (keydown)="onDelete($event)"
+              pInputText
+              type="text"
+              [disabled]="true"
+            />
+          </td>
+        </tr>
+        <tr>
+          <td>Net equity funds</td>
+          <!-- <td><input type="text" pInputText [disabled]="true" [(ngModel)]="financials.netEquityFunds"> -->
+          <td>
+            <input
+              (number)="financials.netEquityFunds = $event"
+              [stringToNumber]="financials.netEquityFunds != null ? financials.netEquityFunds.toString(10) : '0'"
+              number-format
+              (keydown)="onDelete($event)"
+              pInputText
+              type="text"
+              [disabled]="true"
+            />
+          </td>
+        </tr>
+        <tr>
+          <td>Working Capital Needs</td>
+          <!-- <td><input type="text" pInputText [disabled]="true" [(ngModel)]="financials.workingCapitalNeeds"> -->
+          <td>
+            <input
+              (number)="financials.workingCapitalNeeds = $event"
+              [stringToNumber]="
+                financials.workingCapitalNeeds != null ? financials.workingCapitalNeeds.toString(10) : '0'
+              "
+              number-format
+              (keydown)="onDelete($event)"
+              pInputText
+              type="text"
+              [disabled]="true"
+            />
+          </td>
+        </tr>
+        <tr>
+          <td>Treasury (Cash & Cash equivalent-Overdraft & ST Loans)</td>
+          <!-- <td><input type="text" pInputText [disabled]="true" [(ngModel)]="financials.treasuryCashEq"> -->
+          <td>
+            <input
+              (number)="financials.treasuryCashEq = $event"
+              [stringToNumber]="financials.treasuryCashEq != null ? financials.treasuryCashEq.toString(10) : '0'"
+              number-format
+              (keydown)="onDelete($event)"
+              pInputText
+              type="text"
+              [disabled]="true"
+            />
+          </td>
+        </tr>
+        <tr>
+          <td>Net Debt</td>
+          <!-- <td><input type="text" pInputText [disabled]="true" [(ngModel)]="financials.netDebt"> -->
+          <td>
+            <input
+              (number)="financials.netDebt = $event"
+              [stringToNumber]="financials.netDebt != null ? financials.netDebt.toString(10) : '0'"
+              number-format
+              (keydown)="onDelete($event)"
+              pInputText
+              type="text"
+              [disabled]="true"
+            />
+          </td>
+        </tr>
+      </tbody>
+    </table>
+    <table class="static-table financial-table checklist-tab">
+      <thead>
+        <th colspan="2">Debt Ratio</th>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Debt-To-Equity Ratio</td>
+          <!-- <td><input type="text" pInputText [disabled]="true" [(ngModel)]="financials.debtToEquityRatio"> -->
+          <td>
+            <input
+              (number)="financials.debtToEquityRatio = $event"
+              [stringToNumber]="financials.debtToEquityRatio != null ? financials.debtToEquityRatio.toString(10) : '0'"
+              number-format
+              (keydown)="onDelete($event)"
+              pInputText
+              type="text"
+              [disabled]="true"
+            />
+          </td>
+        </tr>
+        <tr>
+          <td>Net debt/EBITDA</td>
+          <!-- <td><input type="text" pInputText [disabled]="true" [(ngModel)]="financials.netDebtEbitda"> -->
+          <td>
+            <input
+              (number)="financials.netDebtEbitda = $event"
+              [stringToNumber]="financials.netDebtEbitda != null ? financials.netDebtEbitda.toString(10) : '0'"
+              number-format
+              (keydown)="onDelete($event)"
+              pInputText
+              type="text"
+              [disabled]="true"
+            />
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </p-accordionTab>
+</p-accordion>

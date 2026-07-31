@@ -1,0 +1,63 @@
+<div class="section-not-found" *ngIf="isEmptyData">No Deliverable tasks found</div>
+<div *ngIf="tasks.length != 0">
+  <p-table
+    #Table
+    [value]="tasks"
+    [responsive]="true"
+    [scrollable]="true"
+    scrollHeight="650px"
+    class="scrollable-table"
+    [paginator]="false"
+    [rows]="20"
+    id="allTasks"
+  >
+    <ng-template pTemplate="header">
+      <tr>
+        <th>Task Name</th>
+        <th>Status</th>
+        <th class="tab-col-2btn">
+          <p></p>
+        </th>
+      </tr>
+    </ng-template>
+    <ng-template pTemplate="body" let-task>
+      <tr (dblclick)="showTaskDetails(task)">
+        <td>{{ task.name }}</td>
+        <td>
+          <ng-template [ngIf]="task.status === 'Pending'">
+            <span class="badge badge-pill in-progress">{{ task.status }}</span>
+          </ng-template>
+          <ng-template [ngIf]="task.status === 'Validated'">
+            <span class="badge badge-pill badge-success">{{ task.status }}</span>
+          </ng-template>
+          <ng-template [ngIf]="task.status === 'Rejected'">
+            <span class="badge badge-pill badge-danger">{{ task.status }}</span>
+          </ng-template>
+          <ng-template [ngIf]="task.status === 'Re-validation'">
+            <span class="badge badge-pill badge-warning">{{ task.status }}</span>
+          </ng-template>
+        </td>
+        <td class="tab-col-2btn">
+          <button
+            pButton
+            icon="fas fa-eye"
+            class="icon-btn blue-border-btn"
+            (click)="showTaskDetails(task)"
+            id="showTask"
+          ></button>
+          <button
+            pButton
+            icon="fas fa-history"
+            class="icon-btn blue-border-btn"
+            (click)="showTaskStatusHistory(task.id)"
+            id="showHistory"
+          ></button>
+        </td>
+      </tr>
+    </ng-template>
+  </p-table>
+
+  <div>
+    <p-paginator (onPageChange)="onPageChange($event)" [rows]="20" [totalRecords]="totalRecords"></p-paginator>
+  </div>
+</div>

@@ -1,0 +1,31 @@
+<div id="massMailingStepper" class="stepper">
+  <app-mass-mailing-wizard-stepper
+    [steps]="steps"
+    [active]="active"
+    (stepChanged)="stepChangedHandler($event)"
+  ></app-mass-mailing-wizard-stepper>
+</div>
+<div class="content">
+  <ng-container #container></ng-container>
+</div>
+<p-footer id="massMailingFooter" class="p-col-12 footer-dialog">
+  <button type="button" pButton label="cancel" class="gray-btn" (click)="closeWindow()"></button>
+  <button *ngIf="active > 0" type="button" pButton label="previous" class="gray-btn" (click)="previous()"></button>
+  <button
+    [disabled]="disableNext()"
+    *ngIf="active < steps.length - 1"
+    type="button"
+    pButton
+    label="next"
+    class="orange-btn"
+    (click)="next()"
+  ></button>
+  <button
+    *ngIf="active === steps.length - 1"
+    type="button"
+    pButton
+    label="Send"
+    class="orange-btn"
+    (click)="sendEmail()"
+  ></button>
+</p-footer>

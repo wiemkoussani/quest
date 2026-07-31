@@ -1,0 +1,118 @@
+INSERT INTO position_fields (label, labelKey, visibilityKey)
+SELECT 'Outstanding Total Value Of Shares Held At Cost', 'POSITION.FIELDS.OUTSTANDING_TOTAL_VALUE_OF_SHARES_HELD_AT_COST', NULL
+    WHERE NOT EXISTS (
+    SELECT 1 FROM position_fields WHERE labelKey = 'POSITION.FIELDS.OUTSTANDING_TOTAL_VALUE_OF_SHARES_HELD_AT_COST'
+);
+
+INSERT INTO position_fields (label, labelKey, visibilityKey)
+SELECT 'Total Value Of Shares Subscribed Vs Total Value Of Shares Paid', 'POSITION.FIELDS.TOTAL_VALUE_OF_SHARES_SUBSCRIBED_VS_TOTAL_VALUE_OF_SHARES_PAID', NULL
+    WHERE NOT EXISTS (
+    SELECT 1 FROM position_fields WHERE labelKey = 'POSITION.FIELDS.TOTAL_VALUE_OF_SHARES_SUBSCRIBED_VS_TOTAL_VALUE_OF_SHARES_PAID'
+);
+
+INSERT INTO position_fields (label, labelKey, visibilityKey)
+SELECT 'Average Acquisition Value Per Share Paid', 'POSITION.FIELDS.AVERAGE_ACQUISITION_VALUE_PER_SHARE_PAID', NULL
+    WHERE NOT EXISTS (
+    SELECT 1 FROM position_fields WHERE labelKey = 'POSITION.FIELDS.AVERAGE_ACQUISITION_VALUE_PER_SHARE_PAID'
+);
+
+INSERT INTO position_fields (label, labelKey, visibilityKey)
+SELECT 'Quantity Of Shares Subscribed Vs Quantity Of Shares Paid', 'POSITION.FIELDS.QUANTITY_OF_SHARES_SUBSCRIBED_VS_QUANTITY_OF_SHARES_PAID', NULL
+    WHERE NOT EXISTS (
+    SELECT 1 FROM position_fields WHERE labelKey = 'POSITION.FIELDS.QUANTITY_OF_SHARES_SUBSCRIBED_VS_QUANTITY_OF_SHARES_PAID'
+);
+
+INSERT INTO position_fields (label, labelKey, visibilityKey)
+SELECT 'Outstanding Quantity Of Shares Held', 'POSITION.FIELDS.OUTSTANDING_QUANTITY_OF_SHARES_HELD', NULL
+    WHERE NOT EXISTS (
+    SELECT 1 FROM position_fields WHERE labelKey = 'POSITION.FIELDS.OUTSTANDING_QUANTITY_OF_SHARES_HELD'
+);
+INSERT INTO position_fields (label, labelKey, visibilityKey)
+SELECT 'Amount Called', 'POSITION.FIELDS.AMOUNT_CALLED', NULL
+    WHERE NOT EXISTS (
+    SELECT 1 FROM position_fields WHERE labelKey = 'POSITION.FIELDS.AMOUNT_CALLED'
+);
+
+INSERT INTO position_fields (label, labelKey, visibilityKey)
+SELECT 'Total Nominal Value of Shares Paid', 'POSITION.FIELDS.TOTAL_NOMINAL_VALUE_OF_SHARES_PAID', NULL
+    WHERE NOT EXISTS (
+    SELECT 1 FROM position_fields WHERE labelKey = 'POSITION.FIELDS.TOTAL_NOMINAL_VALUE_OF_SHARES_PAID'
+);
+
+INSERT INTO position_fields (label, labelKey, visibilityKey)
+SELECT 'Total Premium Value of Shares Paid', 'POSITION.FIELDS.TOTAL_PREMIUM_VALUE_OF_SHARES_PAID', NULL
+    WHERE NOT EXISTS (
+    SELECT 1 FROM position_fields WHERE labelKey = 'POSITION.FIELDS.TOTAL_PREMIUM_VALUE_OF_SHARES_PAID'
+);
+
+INSERT INTO position_fields (label, labelKey, visibilityKey)
+SELECT 'Total Value Of Shares Exited Committed', 'POSITION.FIELDS.TOTAL_VALUE_OF_SHARES_EXITED_COMMITTED', NULL
+    WHERE NOT EXISTS (
+    SELECT 1 FROM position_fields WHERE labelKey = 'POSITION.FIELDS.TOTAL_VALUE_OF_SHARES_EXITED_COMMITTED'
+);
+
+INSERT INTO position_fields (label, labelKey, visibilityKey)
+SELECT 'Total Value Of Shares Exited Perceived', 'POSITION.FIELDS.TOTAL_VALUE_OF_SHARES_EXITED_PERCEIVED', NULL
+    WHERE NOT EXISTS (
+    SELECT 1 FROM position_fields WHERE labelKey = 'POSITION.FIELDS.TOTAL_VALUE_OF_SHARES_EXITED_PERCEIVED'
+);
+
+INSERT INTO position_fields (label, labelKey, visibilityKey)
+SELECT 'Total Nominal Value Of Shares Exited Perceived', 'POSITION.FIELDS.TOTAL_NOMINAL_VALUE_OF_SHARES_EXITED_PERCEIVED', NULL
+    WHERE NOT EXISTS (
+    SELECT 1 FROM position_fields WHERE labelKey = 'POSITION.FIELDS.TOTAL_NOMINAL_VALUE_OF_SHARES_EXITED_PERCEIVED'
+);
+
+INSERT INTO position_fields (label, labelKey, visibilityKey)
+SELECT 'Total Premium Value Of Shares Exited Perceived', 'POSITION.FIELDS.TOTAL_PREMIUM_VALUE_OF_SHARES_EXITED_PERCEIVED', NULL
+    WHERE NOT EXISTS (
+    SELECT 1 FROM position_fields WHERE labelKey = 'POSITION.FIELDS.TOTAL_PREMIUM_VALUE_OF_SHARES_EXITED_PERCEIVED'
+);
+
+INSERT INTO position_fields (label, labelKey, visibilityKey)
+SELECT 'Outstanding Total Value Of Shares Subscribed', 'POSITION.FIELDS.OUTSTANDING_TOTAL_VALUE_OF_SHARES_SUBSCRIBED', NULL
+    WHERE NOT EXISTS (
+    SELECT 1 FROM position_fields WHERE labelKey = 'POSITION.FIELDS.OUTSTANDING_TOTAL_VALUE_OF_SHARES_SUBSCRIBED'
+);
+
+INSERT INTO position_fields (label, labelKey, visibilityKey)
+SELECT 'Outstanding Amount Called', 'POSITION.FIELDS.OUTSTANDING_AMOUNT_CALLED', NULL
+    WHERE NOT EXISTS (
+    SELECT 1 FROM position_fields WHERE labelKey = 'POSITION.FIELDS.OUTSTANDING_AMOUNT_CALLED'
+);
+
+INSERT INTO position_fields (label, labelKey, visibilityKey)
+SELECT 'Quantity Of Shares Exited Committed', 'POSITION.FIELDS.QUANTITY_OF_SHARES_EXITED_COMMITTED', NULL
+    WHERE NOT EXISTS (
+    SELECT 1 FROM position_fields WHERE labelKey = 'POSITION.FIELDS.QUANTITY_OF_SHARES_EXITED_COMMITTED'
+);
+
+INSERT INTO position_fields (label, labelKey, visibilityKey)
+SELECT 'Quantity Of Shares Exited Committed Vs Quantity Of Shares Exited Perceived', 'POSITION.FIELDS.QUANTITY_OF_SHARES_EXITED_COMMITTED_VS_QUANTITY_OF_SHARES_EXITED_PERCEIVED', NULL
+    WHERE NOT EXISTS (
+    SELECT 1 FROM position_fields WHERE labelKey = 'POSITION.FIELDS.QUANTITY_OF_SHARES_EXITED_COMMITTED_VS_QUANTITY_OF_SHARES_EXITED_PERCEIVED'
+);
+
+INSERT INTO position_fields (label, labelKey, visibilityKey)
+SELECT 'Quantity Of Shares Exited Perceived', 'POSITION.FIELDS.QUANTITY_OF_SHARES_EXITED_PERCEIVED', NULL
+    WHERE NOT EXISTS (
+    SELECT 1 FROM position_fields WHERE labelKey = 'POSITION.FIELDS.QUANTITY_OF_SHARES_EXITED_PERCEIVED'
+);
+
+INSERT INTO position_fields (label, labelKey, visibilityKey)
+SELECT 'Outstanding Quantity Of Shares Subscribed', 'POSITION.FIELDS.OUTSTANDING_QUANTITY_OF_SHARES_SUBSCRIBED', NULL
+    WHERE NOT EXISTS (
+    SELECT 1 FROM position_fields WHERE labelKey = 'POSITION.FIELDS.OUTSTANDING_QUANTITY_OF_SHARES_SUBSCRIBED'
+);
+
+INSERT INTO position_fields (label, labelKey, visibilityKey)
+SELECT 'Total Capital Gain or Loss Based on the Transaction Based Method', 'POSITION.FIELDS.TOTAL_CAPITAL_GAIN_OR_LOSS_BASED_ON_THE_TRANSACTION_BASED_METHOD', NULL
+    WHERE NOT EXISTS (
+    SELECT 1 FROM position_fields WHERE labelKey = 'POSITION.FIELDS.TOTAL_CAPITAL_GAIN_OR_LOSS_BASED_ON_THE_TRANSACTION_BASED_METHOD'
+);
+
+INSERT INTO position_fields (label, labelKey, visibilityKey)
+SELECT 'Total Capital Gain or Loss Based on the Weighted Average Cost Method', 'POSITION.FIELDS.TOTAL_CAPITAL_GAIN_OR_LOSS_BASED_ON_THE_WEIGHTED_AVERAGE_COST_METHOD', NULL
+    WHERE NOT EXISTS (
+    SELECT 1 FROM position_fields WHERE labelKey = 'POSITION.FIELDS.TOTAL_CAPITAL_GAIN_OR_LOSS_BASED_ON_THE_WEIGHTED_AVERAGE_COST_METHOD'
+);

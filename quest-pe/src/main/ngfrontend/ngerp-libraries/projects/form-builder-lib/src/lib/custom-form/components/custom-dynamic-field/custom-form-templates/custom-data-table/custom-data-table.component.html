@@ -1,0 +1,66 @@
+<div class="p-grid">
+  <div class="p-col-12 orange-btn-container">
+    <button
+      (click)="manageRows(tableData.length)"
+      class="orange-btn"
+      label="Add Row"
+      pButton
+      [disabled]="isDisabled"
+    ></button>
+  </div>
+
+  <p-table
+    [value]="formattedTableData"
+    [paginator]="true"
+    [rows]="5"
+    class="scrollable-table frozen-table custom-data-table"
+  >
+    <ng-template pTemplate="header">
+      <tr>
+        <th *ngFor="let col of fieldInfo.subFields" class="th-fieldname">
+          {{ lang === 'en' ? col.fieldName : col.frenchFieldName }}
+        </th>
+        <th alignFrozen="right" pFrozenColumn class="tab-col-2btn"></th>
+      </tr>
+    </ng-template>
+    <ng-template pTemplate="body" let-rowData let-rowIndex="rowIndex">
+      <tr (dblclick)="manageRows(rowIndex)">
+        <td *ngFor="let col of fieldInfo.subFields; let colIndex = index" class="td-subfield">
+          <ng-container *ngIf="rowData[col.id]; else emptyCell">
+            <span>
+              {{ rowData[col.id] | customFieldValue : fieldInfo.subFields[colIndex] }}
+            </span>
+          </ng-container>
+          <ng-template #emptyCell>
+            <span>-</span>
+          </ng-template>
+        </td>
+        <td class="td-buttons" alignFrozen="right" pFrozenColumn>
+          <button
+            pButton
+            type="button"
+            icon="pi pi-pencil"
+            class="icon-btn blue-border-btn"
+            (click)="manageRows(rowIndex)"
+            [disabled]="isDisabled"
+          ></button>
+          <button
+            pButton
+            type="button"
+            icon="pi pi-trash"
+            class="icon-btn gray-border-btn"
+            [disabled]="isDisabled"
+            (click)="deleteRow(rowIndex)"
+          ></button>
+        </td>
+      </tr>
+    </ng-template>
+    <ng-template pTemplate="emptymessage">
+      <tr class="no-record-found">
+        <td [colSpan]="fieldInfo.subFields.length + 1">
+          {{ lang === 'en' ? fieldInfo.fieldName : fieldInfo.frenchFieldName }} has no Data
+        </td>
+      </tr>
+    </ng-template>
+  </p-table>
+</div>

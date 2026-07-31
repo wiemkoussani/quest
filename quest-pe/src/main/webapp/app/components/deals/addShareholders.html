@@ -1,0 +1,133 @@
+<form name="shareholderForm" novalidate>
+	<div class="modal-header">
+		<h5 class="modal-title">{{title}}</h5>
+		<i class="fa fa-times-circle close-btn" aria-hidden="true" ng-click="cancel()"></i>
+	</div>
+	<div class="modal-body shareholders-modal">
+		<div class="form-group form-inline form-elements company-col no-caret no-margin-bottom">
+		     <label class="label-width-modal control-label">Name<span class="required">*</span></label>
+			 <div class="content-ui-select">			 
+				 <ui-select ng-model="shareholder.shareholder" theme="selectize" title="Name" name="shareHolderName" tab-hide-component=".ui-select-choices" custom-option='{"buttonText": "Add contact","buttonText2": "Add Other Company","control" : "addSummarizedContact()" , "control2" : "addOtherCompany()"}' ui-select-open-on-focus required>
+				    <ui-select-match placeholder="Name">{{$select.selected.name}}
+				    	      <a title="Clear" id="cancel" class="fa fa-times clear-button" ng-click="$select.clear($event);"></a></ui-select-match>
+				    </ui-select-match>
+					<ui-select-choices refresh="refreshNameList($select.search)" repeat="name in nameListParameters | filter: $select.search">
+				    	<i class="fa " aria-hidden="true" ng-class="{'fa-briefcase':name.type == 'INVESTOR', 'fa-user' : name.type =='CONTACT',
+				    	'fa-building-o' : name.type == 'COMPANY' ,'fa fa-building' : name.type == 'OTHER_COMPANY', 'fa-money' : name.type == 'FUND','fas fa-plus-circle' : name.type == 'OTHER'}"></i>
+				    	<span ng-bind-html="name.name | highlight: $select.search"></span>
+				    </ui-select-choices>
+	  			 </ui-select>
+	  			 <span class="spinner-load-icon modal-spinner" ng-show="showNameSpinner">
+			  	 	<i class="fa fa-circle-o-notch fa-spin"></i>
+		  		 </span>
+		  		 <i class="fa fa-exclamation-triangle modal-spinner icon-red" ng-if="shareholderForm.shareHolderName.$invalid && !shareholderForm.shareHolderName.$pristine" aria-hidden="true" ></i>
+			 </div>
+			<span class="required msg-error"  ng-show="shareholderForm.shareHolderName.$invalid && !shareholderForm.shareHolderName.$pristine"> Name is required</span> 
+		</div>
+		
+		<div class="form-group form-inline form-elements company-col no-margin-bottom">
+	     	<label class="label-width-modal control-label">Shareholders type<span class="required">*</span></label>
+			<ui-select ng-model="shareholder.type" theme="selectize" title="Name" name="sharedholderType" ui-select-open-on-focus required>
+			    <ui-select-match placeholder="Shareholders type">{{$select.selected.value}}
+			                <a title="Clear" id="cancel" class="fa fa-times clear-button" ng-click="$select.clear($event);"></a></ui-select-match>
+			    </ui-select-match>
+			    <ui-select-choices repeat="type in shareholderParameters.types | filter: $select.search">
+			      <span ng-bind-html="type.value | highlight: $select.search"></span>
+			    </ui-select-choices>
+  			</ui-select>
+  			<span class="required msg-error"  ng-show="shareholderForm.sharedholderType.$invalid && !shareholderForm.sharedholderType.$pristine">Shareholders type is required</span> 
+		</div>
+		
+		<div class="form-group form-inline form-elements modal-input-date">	
+			<label class="label-width-modal control-label">Date<span class="required">*</span></label>
+			<input name="shareholdersDate" type="text" class="form-control" ng-class="{'error-input':shareholderForm.shareholdersDate.$error.required && !shareholderForm.shareholdersDate.$pristine}" uib-datepicker-popup="dd/MM/yyyy" ui-mask="99/99/9999"  model-view-value="true" show-button-bar="false" datepicker-options="{showWeeks:false}" ng-model="shareholder.date"  is-open="opened" required/>
+			<span class="input-group-btn">
+				<button type="button" class="btn btn-default" class="btn btn-default" ng-class="{'error-input':shareholderForm.shareholdersDate.$error.required && !shareholderForm.shareholdersDate.$pristine}" ng-click="opened = !opened"><i class="glyphicon glyphicon-calendar"></i></button>
+			</span> 
+			<i class="fa fa-exclamation-triangle icon-red" ng-if="shareholderForm.meetingDate.$error.required && !shareholderForm.shareholdersDate.$pristine" aria-hidden="true"></i>
+			<span class="required msg-error"  ng-show="shareholderForm.shareholdersDate.$error.required && !shareholderForm.shareholdersDate.$pristine">Shareholding date is required</span>
+		</div>
+		
+		<div class="form-group form-inline form-elements company-col">	
+			<label class="label-width-modal control-label">Number of shares <span class="required">*</span></label>
+			<input  name="shareholderSharedNumber"  ng-class="{'error-input':shareholderForm.shareholderSharedNumber.$invalid && !shareholderForm.shareholderSharedNumber.$pristine}"  class="form-control" number-input type="text" placeholder="Number of shares" ng-model="shareholder.sharesCount" min="0"  step="1" required/> 
+			<i class="fa fa-exclamation-triangle icon-red" ng-if="shareholderForm.shareholderSharedNumber.$invalid && !shareholderForm.shareholderSharedNumber.$pristine" aria-hidden="true"></i>
+			<span class="required msg-error" ng-show="shareholderForm.shareholderSharedNumber.$invalid && !shareholderForm.shareholderSharedNumber.$pristine"> Number of shares is required</span> 
+		</div>
+		
+		<div class="form-group form-inline form-elements">	
+			<label class="label-width-modal control-label">Hold</label>
+			<input name="fund"  class="form-control" ng-disabled="true" type="number" placeholder="Hold (%)" ng-model="shareholder.hold" /> 
+		</div>
+		<div class="form-group form-inline form-elements">	
+			<label class="label-width-modal control-label">Expected </label>
+			<input name="fund"  class="form-control"  type="number" placeholder="Expected  (%)" ng-model="shareholder.expected" /> 
+		</div>
+		<div class="form-group form-inline form-elements">	
+			<label class="label-width-modal control-label">Shares history</label>
+			<div class="modal-tabel-container">			
+				<table class="modal-table">
+				    <thead>
+				    	<tr>				    	
+					      <th>Date</th>
+					      <th>Number of shares</th>
+					      <th>Option</th>
+				    	</tr>
+				    </thead>
+				    <tbody>				    
+					    <tr ng-class="{'line':deleted[share.id]}" ng-repeat="share in history | orderBy: 'date'">
+					      <td>{{share.date|date:'dd/MM/yyyy'}}</td>
+					      <td>{{share.sharesCount | number}}</td>
+					      <td ng-click="deleteShareholder(share)"><i class="fa fa-trash-o" aria-hidden="true"></i></td>
+					    </tr>
+				    </tbody>
+				</table>
+			</div>
+		</div>
+		<div class="form-group form-inline form-elements froala-modal">	
+			<label class="label-width-modal control-label">Comment</label>
+			<textarea froala="froalaOptions" ng-model="shareholder.comment"></textarea>
+			<a href ng-click="getTextEditor('comment')"><i class="fa fa-ellipsis-h text-editor " aria-hidden="true"   ></i></a>
+			<span class="required msg-error"  ng-if="shareholder.comment.length > 7000">Text too long</span>
+		</div>
+		<div class="form-group form-inline form-elements">	
+			<label class="label-width-modal control-label">Document</label>
+			<span class="btn modal-file">
+				<input type="file" name="shareholderDocuments" id="file" class="inputfile" multiple ng-model="filesToUpload[0].name"/>
+				<label for="file"><i class="fa fa-download" aria-hidden="true"></i> Choose a file ...</label> 
+				<button class="btn btn-default btn-upload" ng-disabled="filesToUpload.length==0" ng-click="uploadFiles()"><i  class="fa fa-upload btn-upload" aria-hidden="true"></i></button>
+			</span>
+			
+			<!-- files to upload  -->
+			<div class="progress-file" ng-repeat="file in filesToUpload">
+				<div>
+					<span>{{file.name}}</span>
+	                <i ng-click="removeFromUploader(file)" class="fa fa-trash delete-file" aria-hidden="true"></i>
+             		<progress style="width:413px;" value="{{file.loaded}}" max="{{file.size}}"></progress>
+	                <div class="file-size-modal">
+	                	<span>{{file.humanSize}}</span>
+	                </div>
+				</div>
+             </div>
+             
+             
+             <!-- documents attached to this activity  -->
+             <div  class="progress-file"  ng-repeat="document in shareholder.documents">
+             	<div>
+             		<span>{{document.name}}</span>
+             		<i class="fa fa-trash delete-file" aria-hidden="true" ng-click="deleteDocument(document.id)"></i>
+             		<a ng-href="/africinvest-erp/rest/erp/files/download/{{document.id}}">
+             			<i class="fa fa-download download-file" aria-hidden="true"></i>
+             		</a>
+             	</div>
+             </div>
+             
+		</div>
+		
+	</div>
+
+	<div class="modal-footer">
+	 	<button type="button" class="btn btn-default"  ng-click="cancel()" >Cancel</button>
+		<button type="submit" ng-disabled="shareholderForm.$invalid" class="btn btn-complete" ng-click="save()">Save</button>
+	</div>
+</form>

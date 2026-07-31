@@ -1,0 +1,8 @@
+<!-- <i ng-click="predTags()" class="fa fa-angle-left tagsicon-is-hidden" aria-hidden="true"></i> -->
+<ui-select custom-option='{"buttonText": "{{footerLabel}}" ,"control" : "footerFn()"}' on-remove="removeItem()" on-select="selectItem()" multiple tagging="transformTagTorelatedToObject"  ng-model="objectModel.model" theme="bootstrap" sortable="true" ng-change="updateModel()">
+	<ui-select-match placeholder="{{placeHolder}}"  >{{$item[fieldName]}}</ui-select-match>
+	<ui-select-choices repeat="item in tagsData | filter:$select.search">
+			<span ng-bind-html="item[fieldName] | highlight: $select.search"></span>
+	</ui-select-choices>							
+</ui-select>  
+<!-- <i ng-click="nextTags()" class="fa fa-angle-right tagsicon-is-hidden" aria-hidden="true"></i>						 -->

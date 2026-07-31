@@ -1,0 +1,522 @@
+<div id="portfolioWelcomeSection">
+    <div class="header-component p-grid">
+        <div class="p-col-12">
+            <label class="component-title">{{ 'DEAL.PORTFOLIO_LIST' | translate }}</label>
+        </div>
+    </div>
+
+    <!--toolBar-->
+    <p-toolbar *ngIf="data.isGlobal">
+        <div class="sm-btns p-toolbar-group-right N1">
+            <p-calendar
+                #calendar
+                [hidden]="!calendarOption"
+                styleClass="global-calendar"
+                (onSelect)="portfolioService.date = $event; run()"
+                [showIcon]="true"
+                dateFormat="dd/mm/yy"
+            ></p-calendar>
+            <div id="calendarPortfolio" class="p-grid autocomplete-container">
+                <div class="p-col-12">
+                    <p-autoComplete
+                        #autocomplete
+                        [suggestions]="searchDirective.searchResults"
+                        field="label"
+                        (completeMethod)="searchDirective.syncSearch($event, valuationDates, 'label')"
+                        [forceSelection]="true"
+                        [dropdown]="true"
+                        (onSelect)="getDate($event)"
+                        [minLength]="1"
+                        [scrollHeight]="'100px'"
+                    >
+                    </p-autoComplete>
+                </div>
+            </div>
+            <p-selectButton
+                    id="currencySelection"
+                    [options]="currencies"
+                    [(ngModel)]="currency"
+                    (onChange)="run()"
+            ></p-selectButton>
+            <div id="portfolioToolbar">
+                <button
+                        pTooltip="Import"
+                        tooltipPosition="top"
+                        pButton
+                        icon="fa fa-cloud-upload"
+                        class="icon-btn icon-30 blue-border-icon"
+                        (click)="openFileImportWindow()"
+                        *ngIf="hasPermission('importPortfolioCompaniesFromExcel')"
+                ></button>
+                <button
+                        pTooltip="{{ 'GENERAL_BUTTONS.EXPORT' | translate }}"
+                        tooltipPosition="top"
+                        pButton
+                        icon="fa fa-cloud-download"
+                        type="button"
+                        class="icon-btn icon-30 blue-border-icon"
+                        (click)="export()"
+                        *ngIf="hasPermission('exportFundPortfolioToExcel')"
+                ></button>
+            </div>
+        </div>
+    </p-toolbar>
+    <p-toolbar *ngIf="!data.isGlobal && tableDirective?.totalRecords != 0">
+        <div class="p-toolbar-group-right">
+            <button
+                    id="portfolioExportBtn"
+                    pTooltip="{{ 'GENERAL_BUTTONS.EXPORT' | translate }}"
+                    tooltipPosition="top"
+                    pButton
+                    icon="fa fa-cloud-download"
+                    type="button"
+                    class="icon-btn icon-30 blue-border-icon"
+                    (click)="export()"
+                    *ngIf="hasPermission('exportFundPortfolioToExcel')"
+            ></button>
+        </div>
+    </p-toolbar>
+
+    <!--upload-->
+
+    <div *ngIf="uploadOn" appImportFile [type]="'DEAL'" [dynamic]="false" class="p-grid"></div>
+
+    <!--filter-->
+    <p-sidebar [(visible)]="displayFilter" position="right" #sidebarRef>
+        <div class="sm-12 p-col-12 filter-section">
+            <div class="filer-header">
+                <button
+                        title="close"
+                        class="close-sidebar-btn"
+                        type="button"
+                        (click)="closeFilterSideBar()"
+                        pButton
+                        icon="pi pi-times"
+                ></button>
+                <div class="filter-title">
+                    <span>Portfolio Filter</span>
+                    <i class="pi pi-filter filter-icon"> </i>
+                </div>
+            </div>
+            <div class="p-col-12 no-padding">
+                <form [formGroup]="filterForm">
+                    <p-fieldset legend="{{ 'FILTER.CRITERIA' | translate }}">
+                        <app-saved-search-Info
+                                (cancel)="onSavedSearchInfoCancel()"
+                                [currentSavedSearchName]="currentSavedSearchName"
+                                *ngIf="currentSavedSearchName !== ''"
+                        >
+                        </app-saved-search-Info>
+
+                        <div class="p-grid">
+                            <div class="p-col-12 form-group">
+                                <label class="control-label">{{ 'FILTER.FUND' | translate }}</label>
+                                <div class="p-inputgroup">
+                                    <span class="p-inputgroup-addon"><i class="fas fa-search"></i></span>
+                                    <p-autoComplete
+                                            formControlName="fund"
+                                            #searchDirective="searchDirective"
+                                            search-directive
+                                            [suggestions]="searchDirective.searchResults"
+                                            field="name"
+                                            (completeMethod)="searchDirective.asyncSearch($event, searchService.searchFunds)"
+                                            [forceSelection]="true"
+                                            [multiple]="true"
+                                            [disabled]="data.fundRelated"
+                                            [size]="30"
+                                            [minLength]="1"
+                                            class="selected-item-with-icon"
+                                            appendTo="body"
+                                    >
+                                        <ng-template let-entry pTemplate="selectedItem">
+                      <span
+                      ><i class="fa fa-briefcase"></i><span>{{ entry.name }}</span></span
+                      >
+                                        </ng-template>
+                                        <ng-template let-entry pTemplate="item">
+                                            <div class="p-grid">
+                                                <div class="p-col-fixed" width="25px">
+                          <span class="dropdown-icon">
+                            <i class="fa fa-briefcase"></i>
+                          </span>
+                                                </div>
+                                                <div class="p-col">
+                                                    <span>{{ entry.name }}</span>
+                                                </div>
+                                            </div>
+                                        </ng-template>
+                                    </p-autoComplete>
+                                </div>
+                            </div>
+                            <div class="p-col-12 form-group">
+                                <label class="control-label">{{ 'FILTER.COUNTRY' | translate }}</label>
+                                <country-tree #countryTreeComponent formControlName="countries"></country-tree>
+                            </div>
+                            <div class="p-col-12 form-group">
+                                <label class="control-label">{{ 'FILTER.SECTORS' | translate }}</label>
+                                <sector-tree #sectorsTreeComponent formControlName="sector"></sector-tree>
+                            </div>
+                            <!-- </div> -->
+                            <!-- <div class="p-grid"> -->
+                            <div class="p-col-12 form-group" *featureToggle="'FILTER.OFFICE_IN_CHARGE'">
+                                <label class="control-label">{{ 'FILTER.OFFICE_IN_CHARGE' | translate }}</label>
+                                <p-autoComplete
+                                        formControlName="offices"
+                                        [suggestions]="searchDirective.searchResults"
+                                        field="officeName"
+                                        (completeMethod)="searchDirective.syncSearch($event, filterParams.offices, 'officeName')"
+                                        [forceSelection]="true"
+                                        [dropdown]="true"
+                                        [multiple]="true"
+                                        [minLength]="1"
+                                        styleClass="autocomplete"
+                                        inputStyleClass="autocomplete-input"
+                                        appendTo="body"
+                                >
+                                </p-autoComplete>
+                            </div>
+                            <div class="p-col-12 form-group"
+                                 [hidden]="!featureToggleService.isVisible('COMPANY.SECTOR')">
+                                <label class="control-label">{{ 'COMPANY.SECTOR' | translate }}</label>
+                                <p-autoComplete
+                                        formControlName="africinvestSector"
+                                        #searchDirective="searchDirective"
+                                        search-directive
+                                        [suggestions]="searchDirective.searchResults"
+                                        field="value"
+                                        (completeMethod)="searchDirective.syncSearch($event, filterParams.africinvestSector, 'value')"
+                                        [forceSelection]="true"
+                                        [dropdown]="true"
+                                        [multiple]="true"
+                                        [minLength]="1"
+                                        styleClass="autocomplete"
+                                        inputStyleClass="autocomplete-input"
+                                        appendTo="body"
+                                >
+                                </p-autoComplete>
+                            </div>
+                            <div class="form-group p-col-6">
+                                <label class="control-label">Invest {{ 'FILTER.START' | translate }} Date</label>
+                                <p-calendar
+                                        formControlName="startInvestDate"
+                                        [showIcon]="true"
+                                        dateFormat="dd/mm/yy"
+                                        appendTo="body"
+                                ></p-calendar>
+                            </div>
+                            <div class="form-group p-col-6">
+                                <label class="control-label"> Invest {{ 'FILTER.END' | translate }} Date</label>
+                                <p-calendar
+                                        formControlName="endInvestDate"
+                                        [showIcon]="true"
+                                        dateFormat="dd/mm/yy"
+                                        appendTo="body"
+                                ></p-calendar>
+                            </div>
+                            <div class="form-group p-col-6">
+                                <label class="control-label">Exit {{ 'FILTER.START' | translate }} Date</label>
+                                <p-calendar
+                                        formControlName="startExitDate"
+                                        [showIcon]="true"
+                                        dateFormat="dd/mm/yy"
+                                        appendTo="body"
+                                ></p-calendar>
+                            </div>
+                            <div class="form-group p-col-6">
+                                <label class="control-label"> Exit {{ 'FILTER.END' | translate }} Date</label>
+                                <p-calendar
+                                        formControlName="endExitDate"
+                                        [showIcon]="true"
+                                        dateFormat="dd/mm/yy"
+                                        appendTo="body"
+                                ></p-calendar>
+                            </div>
+                            <!-- </div> -->
+                        </div>
+                        <div class="p-grid">
+                            <div class="p-col-12 btn-inline-input no-padding">
+                                <div class="p-col-12 form-group custom-checkbox">
+                                    <!--                                <p-checkbox
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  binary="true"
+
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  [(ngModel)]="x"
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  (onChange)="filterFollowOn($event)"
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          ></p-checkbox>-->
+                                    <p-checkbox formControlName="followOn" binary="true"></p-checkbox>
+
+                                    <label class="control-label"> Follow-On </label>
+                                </div>
+                                <div class="p-col-12 form-group btn-inline-input" align="right">
+                                    <button
+                                            pButton
+                                            label="{{ 'FILTER.RESET' | translate }}"
+                                            (click)="onResetFilter()"
+                                            type="button"
+                                            class="gray-btn"
+                                    ></button>
+                                    <button
+                                            pButton
+                                            label="{{ 'FILTER.LABEL' | translate }}"
+                                            type="button"
+                                            (click)="onFilterClick()"
+                                            class="orange-btn"
+                                    ></button>
+                                </div>
+                            </div>
+                        </div>
+                    </p-fieldset>
+                    <app-saved-search
+                        #savedSearchComponent
+                        [formGroup]="filterForm"
+                        [formToSaveAsString]="this.filterForm.value"
+                        [savedSearchType]="'PORTFOLIO'"
+                        (selectedSavedSearch)="onSavedSearchFilterClick($event)"
+                    >
+                        class="p-colo-3">
+                    </app-saved-search>
+                </form>
+            </div>
+        </div>
+    </p-sidebar>
+    <p-toolbar>
+        <app-table-menu
+                *ngIf="data.isGlobal"
+                (filterButtonClick)="displayFilter = !displayFilter"
+                [filterCounter]="totalOfFilteredElements"
+                [items]="items"
+                [filterElements]="formControlProperties"
+                demoFilterId="portfolioFilterId"
+                speedDialId="portfolioListSpeedDialId"
+        >
+        </app-table-menu>
+    </p-toolbar>
+
+    <q-table
+            [value]="portfolios"
+            [tableUtil]="tableUtil"
+            (onEdit)="
+      !data?.readOnly && hasPermission('editPortfolioCompanies') ? editDblClickEventHandler($event.entity) : null
+    "
+            (td)="tableDirective = $event"
+            (onPageLoad)="onPageLoad()"
+            id="portfolioList"
+    >
+        <ng-template qTemplate="header">
+            <tr class="header-margin">
+                <ng-container *ngFor="let headerConfig of tableColumnsHeadersConfigs; let i = index">
+                    <th
+                            pFrozenColumn
+                            [frozen]="i === 0"
+                            *ngIf="isHeaderVisible(headerConfig)"
+                            class="orange-col center"
+                            [attr.colspan]="colspanNumber(headerConfig)"
+                    >
+                        <button
+                                *ngIf="i === 2 || i === 3 || i === 4"
+                                (click)="toggleButton(headerConfig)"
+                                class="icon-btn-show-hide"
+                                pButton
+                                icon="{{ headerConfig.icon }}"
+                        ></button>
+                        {{ headerConfig.content }}
+                    </th>
+                </ng-container>
+                <th alignFrozen="right" pFrozenColumn class="tab-col-3btn"></th>
+            </tr>
+        </ng-template>
+        <ng-template qTemplate="" let-portfolio>
+            <td class="tab-col-btn follow">
+                <i
+                        *ngIf="portfolio.dealStatus.toUpperCase() != 'EXITED'"
+                        [ngClass]="{
+            dangerAlert: portfolio.portfolioInformation.missedInformation,
+            'warning-alert': !portfolio.portfolioInformation.missedInformation
+          }"
+                        class="fa fa-exclamation-triangle"
+                        (click)="showAlert($event, portfolio, op2)"
+                        [showCloseIcon]="true"
+                >
+                </i>
+            </td>
+        </ng-template>
+        <ng-template qTemplate="company" let-portfolio>{{ portfolio.company }}</ng-template>
+        <ng-template qTemplate="funds" let-portfolio>{{ portfolio.funds }}</ng-template>
+        <ng-template qTemplate="invDate" let-portfolio>{{ portfolio.invDate | date : 'dd/MM/yyyy' }}</ng-template>
+        <ng-template qTemplate="exitValoDate" let-portfolio>{{ portfolio.exValoDate | date : 'dd/MM/yyyy' }}
+        </ng-template>
+        <ng-template qTemplate="exitValoDate" let-portfolio>{{ portfolio.exValoDate | date : 'dd/MM/yyyy' }}
+        </ng-template>
+        <ng-template qTemplate="exitDate" let-portfolio>{{ portfolio.exDate | date : 'dd/MM/yyyy' }}</ng-template>
+        <ng-template qTemplate="iEq" let-portfolio>{{ portfolio.invEquity | numberFormat }}</ng-template>
+        <ng-template qTemplate="iEqCatalog" let-portfolio>{{ portfolio.invEquityCatalog | numberFormat }}</ng-template>
+        <ng-template qTemplate="iEqHorsCatalog" let-portfolio
+        >{{ portfolio.invEquityHorsCatalog | numberFormat }}
+        </ng-template>
+        <ng-template qTemplate="iEqFree" let-portfolio>{{ portfolio.invEquityFree | numberFormat }}</ng-template>
+        <ng-template qTemplate="iDebt" let-portfolio>{{ portfolio.invDebt | numberFormat }}</ng-template>
+        <ng-template qTemplate="iDebtCatalog" let-portfolio>{{ portfolio.invDebtCatalog | numberFormat }}</ng-template>
+        <ng-template qTemplate="iDebtHorsCatalog" let-portfolio
+        >{{ portfolio.invDebtHorsCatalog | numberFormat }}
+        </ng-template>
+        <ng-template qTemplate="iDebtFree" let-portfolio>{{ portfolio.invDebtFree | numberFormat }}</ng-template>
+        <ng-template qTemplate="totInv" let-portfolio>{{ portfolio.totInv | numberFormat }}</ng-template>
+        <ng-template qTemplate="held" let-portfolio>{{ portfolio.held | rateFormat }}</ng-template>
+        <ng-template qTemplate="div" let-portfolio>{{ portfolio.div | rateFormat }}</ng-template>
+        <ng-template qTemplate="cEx" let-portfolio>{{ portfolio.RCostExit | numberFormat }}</ng-template>
+        <ng-template qTemplate="dInt" let-portfolio>{{ portfolio.RDivInt | numberFormat }}</ng-template>
+        <ng-template qTemplate="exProc" let-portfolio>{{ portfolio.RExProc | numberFormat }}</ng-template>
+        <ng-template qTemplate="cGain" let-portfolio>{{ portfolio.RCGain | numberFormat }}</ng-template>
+        <ng-template qTemplate="cMult" let-portfolio>{{ portfolio.RCMult | multipleFormat }}</ng-template>
+        <ng-template qTemplate="irr" let-portfolio>{{ portfolio.RIrr | rateFormat }}</ng-template>
+        <ng-template qTemplate="cUnr" let-portfolio>{{ portfolio.CostUnr | numberFormat }}</ng-template>
+        <ng-template qTemplate="unDivInt" let-portfolio *featureToggle="'PORTFOLIO_TABLE_TITLE.DIV_INV'"
+        >{{ portfolio.UnDivInt | numberFormat }}
+        </ng-template>
+        <ng-template qTemplate="fmv" let-portfolio>{{ portfolio.UnFMV | numberFormat }}</ng-template>
+        <ng-template qTemplate="unCGain" let-portfolio>{{ portfolio.UnCGain | numberFormat }}</ng-template>
+        <ng-template qTemplate="unCMult" let-portfolio>{{ portfolio.UnCMult | multipleFormat }}</ng-template>
+        <ng-template qTemplate="unIrr" let-portfolio>{{ portfolio.UnIrr | rateFormat }}</ng-template>
+        <ng-template qTemplate="valMeth" let-portfolio>{{ portfolio.valMeth }}</ng-template>
+        <ng-template qTemplate="ovCGain" let-portfolio>{{ portfolio.OvCGain | numberFormat }}</ng-template>
+        <ng-template qTemplate="ovCMult" let-portfolio>{{ portfolio.OvCMult | multipleFormat }}</ng-template>
+        <ng-template qTemplate="ovIrr" let-portfolio>{{ portfolio.OvIrr | rateFormat }}</ng-template>
+        <ng-template qTemplate="controlButtons" let-portfolio>
+            <td
+                    class="tab-col-3btn"
+                    alignFrozen="right"
+                    pFrozenColumn
+                    [attr.style]="'background-color:' + hexToRgb(portfolio.backgroundColor) + ' !important' | safeStyle"
+            >
+                <div id="portfolioActionButton" class="portfolio-action-btns">
+                    <button
+                            *ngIf="
+              !data.readOnly &&
+              hasPermission('editPortfolioCompanies') &&
+              (data.isGlobal || (!data.isGlobal && hasUpdateOperationAccess()))
+            "
+                            pButton
+                            icon="fa fa-pencil"
+                            class="icon-btn blue-border-btn"
+                            (click)="editPortfolio(portfolio)"
+                    ></button>
+
+                    <button
+                            pButton
+                            class="icon-btn blue-border-btn More-buttons"
+                            (click)="showPanel($event, portfolio, op)"
+                            icon="fa fa-info"
+                            pTooltip="More info"
+                    ></button>
+
+                    <button
+                            pButton
+                            class="icon-btn blue-border-btn"
+                            (click)="showPanel($event, portfolio, op3)"
+                            icon="fas fa fa-ellipsis-h"
+                            pTooltip="More options"
+                    ></button>
+                </div>
+            </td>
+        </ng-template>
+        <ng-template qTemplate="footer">
+            <tr>
+                <ng-container *ngIf="tableDirective">
+                    <ng-container *ngFor="let tableColumn of tableDirective.tableColumns">
+                        <th *ngIf="isEmptyFooterVisible(tableColumn) && !tableColumn.toggledInvisible"></th>
+                        <th
+                                tooltipPosition="bottom"
+                                pTooltip="{{ getToolTipTransformedValue(tableColumn, tableDirective?.totalRow) }}"
+                                *ngIf="isFooterSpecialVisible(tableColumn) && !tableColumn.toggledInvisible"
+                        >
+                            {{ getFieldTransformedValue(tableColumn, tableDirective?.totalRow) }}
+                        </th>
+                    </ng-container>
+                </ng-container>
+                <th class="tab-col-2btn"></th>
+            </tr>
+        </ng-template>
+    </q-table>
+
+    <p-overlayPanel #op styleClass="panel-deal no-padding panel-snap">
+        <div class="titlePanel"><label>Snapshot – </label> {{ portfolioSnapshot.company }}</div>
+        <div class="informationPanel">
+            <div [pTooltip]="portfolioSnapshot.sectorsDisplayName" tooltipPosition="bottom">
+                <label class="bold">Sector : </label>
+                <span>{{ portfolioSnapshot.sectorsDisplayName | limitTo : '50' }}</span>
+            </div>
+            <div>
+                <label class="bold">Country (HQ) : </label>
+                <span>{{ portfolioSnapshot.country }}</span>
+            </div>
+            <div>
+                <label class="bold">{{ 'DEAL.FUND_INVESTMENT_SIZE_LCY' | translate }}:</label>
+                <span>{{ portfolioSnapshot.fundInvestmentSize | numberFormat }}</span>
+            </div>
+            <div>
+                <label class="bold">Currency : </label>
+                <div class="currency-flag currency-flag-{{ portfolioSnapshot?.currency?.toLowerCase() }}"></div>
+                <span class="ccy-name"
+                      *ngIf="portfolioSnapshot?.currency !== '-'">{{ portfolioSnapshot?.currency }}</span>
+            </div>
+        </div>
+        <div class="desc-group">
+            <label class="bold">Company Description : </label>
+
+            <div [froalaView]="portfolioSnapshot.companyDescription" class="textSection desc n1">
+                {{ portfolioSnapshot.companyDescription }}
+            </div>
+        </div>
+        <div>
+            <label class="bold">Sought Transaction : </label>
+            <div [froalaView]="portfolioSnapshot.soughtTransaction" class="textSection desc"></div>
+        </div>
+    </p-overlayPanel>
+
+    <p-overlayPanel #op2 styleClass="panel-deal no-padding panel-snap" [showCloseIcon]="true">
+        <div class="titlePanel"><label>Alert – </label> {{ portfolioSnapshot.company }}</div>
+        <div class="informationPanel">
+            <div *ngIf="portfolioSnapshot.portfolioInformation?.missedValuationQuarter.missedValuationQuarter">
+                -Company valuation for
+                {{ portfolioSnapshot.portfolioInformation.missedValuationQuarter.lastQuarter }}
+                is missing.
+            </div>
+            <div *ngIf="portfolioSnapshot.portfolioInformation?.missedOverrideSimulation.missedOverrideHistory">
+                -New cashflow(s) added after
+                {{ portfolioSnapshot.portfolioInformation.missedOverrideSimulation.lastManualDate | date : 'dd/MM/yyyy' }}
+                (Last date for manually forced indicators).
+            </div>
+        </div>
+    </p-overlayPanel>
+
+    <p-overlayPanel #op3 class="panel-deal no-padding panel-snap" [ngStyle]="{ width: '400px' }">
+        <div (click)="viewHistory(portfolioSnapshot)" class="more-buttons-container">
+            <button
+                    pButton
+                    icon="fa fa-file"
+                    class="blue-border-btn icon-btn More-buttons"
+                    *ngIf="featureToggleService.isVisible('AUDIT.VIEW_HISTORY')"
+            ></button>
+            <span class="More-buttons-text">Audit</span>
+        </div>
+        <div
+                class="more-buttons-container"
+                (click)="isDealHistoryViewable(portfolioSnapshot) ? showHistory(portfolioSnapshot) : null"
+        >
+            <button
+                    *ngIf="data.isGlobal || (!data.isGlobal && hasUpdateOperationAccess())"
+                    pButton
+                    icon="fa fa-cog"
+                    class="icon-btn blue-border-btn More-buttons"
+                    [disabled]="!isDealHistoryViewable(portfolioSnapshot)"
+            ></button>
+            <span class="More-buttons-text">History</span>
+        </div>
+    </p-overlayPanel>
+
+    <app-waiting-state
+            [disappearAfterWithMilliSecond]="5000"
+            [waiting]="waitingForExport"
+            [operation]="Operations.EXPORTING"
+            [Item]="'Portfolio.csv'"
+    ></app-waiting-state>
+</div>

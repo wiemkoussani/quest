@@ -1,0 +1,17 @@
+<p-autoComplete
+  #dropdown_input="ngModel"
+  [(ngModel)]="pickedOption"
+  (ngModelChange)="sendData($event)"
+  (completeMethod)="search($event)"
+  [disabled]="isDisabled"
+  [dropdown]="true"
+  [forceSelection]="true"
+  [ngClass]="{ isInvalid: (submitted || dropdown_input.dirty) && dropdown_input.invalid }"
+  [required]="fieldInfo.required || isMandatoryOverview"
+  [suggestions]="filteredSuggestions"
+  [field]="lang === 'fr' ? 'frenchOptionName' : 'optionName'"
+>
+</p-autoComplete>
+<div *ngIf="dropdown_input.invalid && (dropdown_input.dirty || submitted)" class="msg">
+  <div *ngIf="dropdown_input.errors?.['required']">This field is required.</div>
+</div>

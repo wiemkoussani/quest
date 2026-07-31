@@ -1,0 +1,141 @@
+<p-dropdown
+  [options]="levels"
+  [(ngModel)]="privilege.level"
+  (ngModelChange)="updatePrivilegeLevel()"
+  [filter]="false"
+  [disabled]="readOnly"
+  appendTo="body"
+>
+  <ng-template let-level pTemplate="item">
+    {{ level }}
+  </ng-template>
+</p-dropdown>
+<p-listbox
+  [options]="getOptionsForRow(privilege.level)"
+  multiple="multiple"
+  emptyMessage="{{ 'ACCESS_RIGHTS.NO_PERMISSION_GARANTED' | translate }}"
+  [ngClass]="{ 'ng-invalid ng-dirty': !isValidPrivilege() }"
+>
+  <ng-template let-item pTemplate="item">
+    <div class="flex align-items-center gap-2">
+      <div *ngIf="item == 'Delete'">{{ 'ACCESS_RIGHTS.DELETE' | translate }}</div>
+      <div *ngIf="item == 'List'">{{ 'ACCESS_RIGHTS.LIST' | translate }}</div>
+
+      <div *ngIf="item == 'View'" class="checkbox-list">
+        <p-overlayPanel #opView>
+          <ng-template pTemplate="content" *ngIf="!isSubModuleListEmpty()">
+            <div class="checkbox">
+              <div *ngFor="let value of subModuleList">
+                <p-checkbox
+                  [disabled]="readOnly"
+                  [name]="'groupname'"
+                  [value]="value"
+                  [(ngModel)]="privilege.viewSet"
+                  (onChange)="setViewSet(); removeFromEditSet()"
+                  label="{{ featureToggleMap.get(value) ?? value | translate }}"
+                ></p-checkbox>
+              </div>
+            </div>
+
+            <div class="selectUnSelect" *ngIf="!readOnly">
+              <div class="radioButton">
+                <p-radioButton
+                  name="groupname"
+                  value="all"
+                  [(ngModel)]="viewAllOrNoneIsSelected"
+                  (ngModelChange)="selectAllView()"
+                  id="all"
+                ></p-radioButton>
+                <label for="all" class="ml-2">
+                  {{ 'ACCESS_RIGHTS.ALL' | translate }}
+                </label>
+              </div>
+              <div class="radioButton">
+                <p-radioButton
+                  name="groupname"
+                  value="none"
+                  [(ngModel)]="viewAllOrNoneIsSelected"
+                  (ngModelChange)="unselectAllView()"
+                  id="none"
+                ></p-radioButton>
+                <label for="none" class="ml-2">
+                  {{ 'ACCESS_RIGHTS.NONE' | translate }}
+                </label>
+              </div>
+            </div>
+          </ng-template>
+        </p-overlayPanel>
+        {{ 'ACCESS_RIGHTS.VIEW' | translate }}
+        <p-button
+          icon="pi pi-list"
+          (click)="opView.toggle($event); checkThisPrivilegeViewEditSets()"
+          [rounded]="true"
+          [text]="true"
+          [raised]="true"
+          class="view-edit-buttons"
+          *ngIf="!isSubModuleListEmpty()"
+        >
+        </p-button>
+      </div>
+
+      <div *ngIf="item == 'Edit'" class="checkbox-list">
+        <p-overlayPanel #opEdit>
+          <ng-template pTemplate="content" *ngIf="!isSubModuleListEmpty()">
+            <div class="checkbox">
+              <div *ngFor="let value of subModuleList">
+                <p-checkbox
+                  [disabled]="readOnly"
+                  [name]="'groupname'"
+                  [value]="value"
+                  [(ngModel)]="privilege.editSet"
+                  (onChange)="setEditSet()"
+                  label="{{ featureToggleMap.get(value) ?? value | translate }}"
+                ></p-checkbox>
+              </div>
+            </div>
+            <div class="selectUnSelect" *ngIf="!readOnly">
+              <div class="radioButton">
+                <p-radioButton
+                  name="groupname"
+                  value="all"
+                  [(ngModel)]="editAllOrNoneIsSelected"
+                  (ngModelChange)="selectAllEdit()"
+                  id="all"
+                ></p-radioButton>
+                <label for="all" class="ml-2">
+                  {{ 'ACCESS_RIGHTS.ALL' | translate }}
+                </label>
+              </div>
+              <div class="radioButton">
+                <p-radioButton
+                  name="groupname"
+                  value="none"
+                  [(ngModel)]="editAllOrNoneIsSelected"
+                  (ngModelChange)="unselectAllEdit()"
+                  id="none"
+                ></p-radioButton>
+                <label for="none" class="ml-2">
+                  {{ 'ACCESS_RIGHTS.NONE' | translate }}
+                </label>
+              </div>
+            </div>
+          </ng-template>
+        </p-overlayPanel>
+        {{ 'ACCESS_RIGHTS.EDIT' | translate }}
+        <p-button
+          icon="pi pi-list"
+          (click)="opEdit.toggle($event); checkThisPrivilegeViewEditSets()"
+          [rounded]="true"
+          [text]="true"
+          [raised]="true"
+          class="view-edit-buttons"
+          *ngIf="!isSubModuleListEmpty()"
+        >
+        </p-button>
+      </div>
+    </div>
+  </ng-template>
+</p-listbox>
+<div *ngIf="!isValidPrivilege()" class="msg">
+  {{ 'ACCESS_RIGHTS.EMPTY_SET_MESSAGE' | translate }}
+</div>

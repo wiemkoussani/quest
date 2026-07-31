@@ -1,0 +1,78 @@
+<form name="contactForm" novalidate>
+	<div class="modal-header">
+		<h5 class="modal-title">Add contact</h5>
+		<i class="fa fa-times-circle close-btn" aria-hidden="true" ng-click="cancel()"></i>
+	</div>
+	
+	<div class="modal-body">
+		<div class="form-group form-inline form-elements contact-modal">	
+			<label class="label-form label-width control-label">First name <span class="required">*</span></label>
+			<input class="form-control" ng-class="{'error-input': contactForm.contactFirstName.$invalid && !contactForm.contactFirstName.$pristine}" type="text" placeholder="First name" name="contactFirstName" ng-model="contact.firstName" required/>
+			<i class="fa fa-exclamation-triangle icon-red" ng-if="contactForm.contactFirstName.$invalid && !contactForm.contactFirstName.$pristine" aria-hidden="true"></i>
+			<span class="required msg-error"  ng-if="contactForm.contactFirstName.$invalid && !contactForm.contactFirstName.$pristine">First name is required</span>
+		</div>
+		
+		<div class="form-group form-inline form-elements contact-modal">
+			<label class="label-form label-width control-label">Last name <span class="required">*</span></label>				 
+			<input  class="form-control" ng-class="{'error-input': contactForm.contactLastName.$invalid && !contactForm.contactLastName.$pristine}" type="text" placeholder="Last name" name="contactLastName" ng-model="contact.lastName" required/>
+			<i class="fa fa-exclamation-triangle icon-red" ng-if="contactForm.contactLastName.$invalid && !contactForm.contactLastName.$pristine" aria-hidden="true"></i>
+			<span class="required msg-error"  ng-if="contactForm.contactLastName.$invalid && !contactForm.contactLastName.$pristine">Last name is required</span>
+		</div>
+		
+		<div class="form-group form-inline form-elements contact-modal no-margin-bottom modal-autcomp no-caret">
+			<label class="label-form label-width control-label">Employed by <span class="required">*</span></label>
+<!-- 			<ui-select ng-model="contact.employedBy" theme="selectize"  custom-option='{"buttonText": "Add company","control" : "addCompanyAndRefreshEmployedBy()"}' title="Employed by" name="contactEmployedBy" ui-select-open-on-focus required> -->
+			<div class="content-ui-select">
+			<ui-select ng-model="contact.employedBy" theme="selectize"   title="Employed by" name="contactEmployedBy" tab-hide-component=".ui-select-choices" custom-option='{"buttonText": "Add other company","control" : "addCompanyAndRefreshEmployedBy()"}' ui-select-open-on-focus required>
+				<ui-select-match placeholder="Employed by">{{$select.selected.name}}
+					                        <a title="Clear" id="cancel" class="fa fa-times clear-button" ng-click="$select.clear($event);"></a></ui-select-match>
+				</ui-select-match>
+					<ui-select-choices  refresh="refreshEmployedBy($select.search)"  autofocus="true" repeat="company in employedByParameters | filter: $select.search">
+						 <i class="fa " aria-hidden="true" ng-class="{'fa-briefcase':company.type == 'INVESTOR', 'fa-user' : company.type =='CONTACT',
+				    	'fa-building-o' : company.type == 'COMPANY' , 'fa fa-building' : company.type == 'OTHER_COMPANY', 'fa-money' : contact.employedBy.type == 'FUND'}"></i>
+						<span ng-bind-html="company.name | highlight: $select.search"></span>
+					</ui-select-choices>
+		  	</ui-select>
+		  	<span class="spinner-load-icon modal-spinner" ng-show="showEmployedBySpinner">
+				 <i class="fa fa-circle-o-notch fa-spin"></i>
+			</span>
+		  	<i class="fa fa-exclamation-triangle modal-spinner icon-red" ng-if="contactForm.contactEmployedBy.$invalid && !contactForm.contactEmployedBy.$pristine" aria-hidden="true"></i>
+		  	</div>
+		  	<span class="required msg-error"  ng-if="contactForm.contactEmployedBy.$invalid && !contactForm.contactEmployedBy.$pristine">Employed by is required</span>		
+		</div>
+		
+		<div class="form-group form-inline form-elements contact-modal">
+			<label class="label-form label-width control-label">Email<span class="required">*</span></label>
+			<input  class="form-control" ng-class="{'error-input':contactForm.contactEmail.$invalid && !contactForm.contactEmail.$pristine}" type="email" placeholder="Email" name="contactEmail" ng-model="input.mail" ng-keyup="addMailToContact($event.keyCode)"/>  
+			<i  ng-class="{'disabled-icon': contactForm.contactEmail.$invalid || !input.mail,'fa-plus' : !editCoordinationMail, 'fa-check':editCoordinationMail }" ng-disabled="contactForm.contactEmail.$invalid || !input.mail" class="fa icon-add-coordination local-icon" aria-hidden="true" ng-click="addMailToContact(13)"></i>
+			<span class="required msg-error"  ng-if="contactForm.contactEmail.$invalid && !contactForm.contactEmail.$pristine">Email is required and should be valid
+				<i class="fa fa-exclamation-triangle icon-red" ng-if="contactForm.contactEmail.$invalid && !contactForm.contactEmail.$pristine" aria-hidden="true"></i>
+			</span> 
+			
+			<span class="required msg-error"  ng-if="mailAlreadyExists">Email already exists</span>
+		</div>
+		
+		<div class="form-group form-inline form-elements contact-modal clearfx" ng-if="contactMails.length > 0">
+			<div ng-repeat="contactMail in contactMails track by $index" class="mails-modal" ng-style="{'background-color': contactMail == input.mail && editCoordinationMail ? '#CECECE':'auto'}">
+				<i class="fa fa-check icon-mail" aria-hidden="true" ng-class="{'icon-main-mail':contact.mainMail == contactMail}"></i>
+				<span ng-click="changeMainMail(contactMail)" ng-class="{'label-main':contact.mainMail == contactMail}">{{contactMail}}</span>
+				<span class="action-coordination">
+					<button class="btn btn-reset-icon">
+						<i class="fa fa-pencil" aria-hidden="true" ng-click="editContactCoordination('mail',contactMail,$index)"></i>
+					</button>
+					<button ng-disabled="editCoordinationMail" class="btn btn-reset-icon">
+						<i class="fa fa-trash-o" aria-hidden="true" ng-click="removeContactCoordination('mail',contactMail)"></i>
+					</button>
+				</span> 
+			</div>	
+		</div>
+		<div class="form-group form-inline form-elements contact-modal" ng-if="show">
+			<label class="label-form label-width control-label">Job Title</label>				 
+			<input  class="form-control" type="text" placeholder="Job Title" name="job" ng-model="contact.jobTitle"/>
+		</div>
+	</div>
+	<div class="modal-footer">
+	 	<button class="btn btn-default"  ng-click="cancel()" >Cancel</button>
+		<button ng-disabled="contactForm.$invalid || validateMails()==false"  class="btn btn-complete" ng-click="save()">Save</button>
+	</div>
+</form>

@@ -1,0 +1,52 @@
+<div id="taskTemplateSelectionSection">
+  <!--  <div class="p-grid">-->
+  <!--    <div class="p-col-6">-->
+  <!--    -->
+  <!--    </div>-->
+  <!--  </div>-->
+  <div class="p-grid">
+    <div class="p-col-6">
+      <div class="example-container">
+        <div class="p-grid">
+          <div class="p-col-3 example">Templates</div>
+          <div class="p-col-9">
+            <input
+              type="text"
+              pInputText
+              size="50"
+              placeholder="Search"
+              [(ngModel)]="searchValue"
+              (keyup)="onSearchHandler()"
+            />
+          </div>
+        </div>
+        <div
+          cdkDropList
+          #todoList="cdkDropList"
+          [cdkDropListData]="_suggestions"
+          [cdkDropListConnectedTo]="[doneList]"
+          class="example-list p-col-12 scroll"
+          (cdkDropListDropped)="drop($event)"
+        >
+          <div class="example-box" *ngFor="let item of _suggestions" cdkDrag>{{ item[key] }}</div>
+        </div>
+      </div>
+    </div>
+    <div class="p-col-6">
+      <div class="example-container">
+        <div class="example">Selected</div>
+
+        <div
+          cdkDropList
+          #doneList="cdkDropList"
+          [cdkDropListData]="selection"
+          [cdkDropListConnectedTo]="[todoList]"
+          class="example-list"
+          (cdkDropListDropped)="drop($event)"
+        >
+          <div class="example-box" *ngFor="let item of selection" cdkDrag>{{ item[key] }}</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

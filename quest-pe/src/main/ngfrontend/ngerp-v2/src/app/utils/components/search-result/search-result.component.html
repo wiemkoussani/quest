@@ -1,0 +1,164 @@
+<div class="p-grid">
+  <div class="p-col-12">Over {{ searchResultCount }} result for "{{ data }}"</div>
+  <div class="p-col-4 no-padding">
+    <ul class="search-result-checkbox-list">
+      <li>
+        <p-checkbox
+          [(ngModel)]="checkedAll"
+          name="checkedAll"
+          label="All"
+          binary="true"
+          (onChange)="selectAll($event)"
+        ></p-checkbox>
+      </li>
+      <li *ngIf="filteredContacts.length">
+        <p-checkbox
+          [(ngModel)]="checkedContacts"
+          name="checkedContacts"
+          label="Contacts"
+          binary="true"
+          (onChange)="onCheck($event)"
+        ></p-checkbox
+        ><span>({{ filteredContacts.length }})</span>
+      </li>
+      <li *ngIf="filteredInvestors.length">
+        <p-checkbox
+          [(ngModel)]="checkedInvestors"
+          name="checkedInvestors"
+          label="Investors"
+          binary="true"
+          (onChange)="onCheck($event)"
+        ></p-checkbox
+        ><span>({{ filteredInvestors.length }})</span>
+      </li>
+      <li *ngIf="filteredDeals.length">
+        <p-checkbox
+          [(ngModel)]="checkedDeals"
+          name="checkedDeals"
+          label="Deals"
+          binary="true"
+          (onChange)="onCheck($event)"
+        ></p-checkbox
+        ><span>({{ filteredDeals.length }})</span>
+      </li>
+      <li *ngIf="filteredFunds.length">
+        <p-checkbox
+          [(ngModel)]="checkedFunds"
+          name="checkedFunds"
+          label="Funds"
+          binary="true"
+          (onChange)="onCheck($event)"
+        ></p-checkbox
+        ><span>({{ filteredFunds.length }})</span>
+      </li>
+      <li *ngIf="filteredFundRaisings.length">
+        <p-checkbox
+          [(ngModel)]="checkedFundRaising"
+          name="checkedFundRaising"
+          label="FundRaising"
+          binary="true"
+          (onChange)="onCheck($event)"
+        ></p-checkbox
+        ><span>({{ filteredFundRaisings.length }})</span>
+      </li>
+      <li *ngIf="filteredOtherCompanies.length">
+        <p-checkbox
+          [(ngModel)]="checkedOthersCompany"
+          name="checkedOthersCompany"
+          label="Others Company"
+          binary="true"
+          (onChange)="onCheck($event)"
+        ></p-checkbox
+        ><span>({{ filteredOtherCompanies.length }})</span>
+      </li>
+      <li *ngIf="filteredSpv.length">
+        <p-checkbox
+          [(ngModel)]="checkedSpv"
+          name="checkedSpv"
+          label="Spv"
+          binary="true"
+          (onChange)="onCheck($event)"
+        ></p-checkbox
+        ><span>({{ filteredSpv.length }})</span>
+      </li>
+      <li *ngIf="filteredCompanies.length">
+        <p-checkbox
+          [(ngModel)]="checkedCompany"
+          name="checkedCompany"
+          label="Company"
+          binary="true"
+          (onChange)="onCheck($event)"
+        ></p-checkbox
+        ><span>({{ filteredCompanies.length }})</span>
+      </li>
+    </ul>
+  </div>
+  <div class="p-col-8 search-result-block">
+    <ul *ngIf="(checkedAll || checkedContacts) && filteredContacts.length">
+      <h4>Contact</h4>
+      <li *ngFor="let contact of filteredContacts; let idx = index">
+        <div (click)="showSearchItem(contact)">
+          <p>{{ contact.name }}</p>
+          <!-- <p>E-mail : {{contact.mainMail!=null?contact.mainMail:'-'}}</p> -->
+        </div>
+      </li>
+    </ul>
+    <ul *ngIf="(checkedAll || checkedInvestors) && filteredInvestors.length">
+      <h4>Investors</h4>
+      <li *ngFor="let investor of filteredInvestors; let idx = index">
+        <div (click)="showSearchItem(investor)">
+          <p>{{ investor.name }}</p>
+        </div>
+      </li>
+    </ul>
+    <ul *ngIf="(checkedAll || checkedFunds) && filteredFunds.length">
+      <h4>Funds</h4>
+      <li *ngFor="let fund of filteredFunds; let idx = index">
+        <div (click)="showSearchItem(fund)">
+          <p>{{ fund.name }}</p>
+        </div>
+      </li>
+    </ul>
+    <ul *ngIf="(checkedAll || checkedFundRaising) && filteredFundRaisings.length">
+      <h4>FundRaising</h4>
+      <li *ngFor="let fundRaising of filteredFundRaisings; let idx = index">
+        <div (click)="showSearchItem(fundRaising)">
+          <p>{{ fundRaising.name | split : '_' : 0 }}</p>
+          <p>Investor : {{ fundRaising.name | split : '_' : 1 }}</p>
+        </div>
+      </li>
+    </ul>
+    <ul *ngIf="(checkedAll || checkedDeals) && filteredDeals.length">
+      <h4>Deals</h4>
+      <li *ngFor="let deal of filteredDeals; let idx = index">
+        <div (click)="showSearchItem(deal)">
+          <p>{{ deal.companyName + ' ( ' + deal.fundShortName + ' )' }}</p>
+        </div>
+      </li>
+    </ul>
+    <ul *ngIf="(checkedAll || checkedOthersCompany) && filteredOtherCompanies.length">
+      <h4>Other Company</h4>
+      <li *ngFor="let company of filteredOtherCompanies; let idx = index">
+        <div (click)="showSearchItem(company)">
+          <p>{{ company.name }}</p>
+        </div>
+      </li>
+    </ul>
+    <ul *ngIf="(checkedAll || checkedSpv) && filteredSpv.length">
+      <h4>SPV</h4>
+      <li *ngFor="let spv of filteredSpv; let idx = index">
+        <div (click)="showSearchItem(spv)">
+          <p>{{ spv.name }}</p>
+        </div>
+      </li>
+    </ul>
+    <ul *ngIf="(checkedAll || checkedCompany) && filteredCompanies.length">
+      <h4>Company</h4>
+      <li *ngFor="let company of filteredCompanies; let idx = index">
+        <div (click)="showSearchItem(company)">
+          <p>{{ company.name }}</p>
+        </div>
+      </li>
+    </ul>
+  </div>
+</div>

@@ -1,0 +1,70 @@
+<p-dialog
+  #dialog
+  appendTo="body"
+  [header]="config.title"
+  [(visible)]="display"
+  modal="true"
+  styleClass="dynamic-modal"
+  [style]="{
+    width: config.width + 'px',
+    minHeight: config.height + 'px',
+    height: config.height + 'px',
+    minWidth: config.width + 'px'
+  }"
+  [resizable]="config.resizable"
+  [maximizable]="config.maximizable"
+  minX="80"
+  minY="65"
+  [contentStyle]="{ overflow: 'visible' }"
+  (onHide)="closedEventEmitter.emit()"
+>
+  <!-- (onHide)="onHideHandler()" -->
+  <ng-container #vc></ng-container>
+  <div style="margin-top: 20px" *ngIf="config.sendNewCredentials">
+    <i>this action deletes the old credentials and sends new ones </i>
+    <p-checkbox style="margin-left: 10px" [(ngModel)]="sendCredentials" binary="true"></p-checkbox>
+  </div>
+  <p-footer>
+    <button
+      *ngIf="config.type === 'CONFIRM'"
+      pButton
+      class="gray-btn"
+      type="button"
+      label="{{ 'DELETION.NO' | translate }}"
+      (click)="display = false; closedEventEmitter.emit()"
+    ></button>
+    <button
+      *ngIf="config.type === 'CONFIRM'"
+      pButton
+      class="orange-btn"
+      type="button"
+      label="{{ 'DELETION.YES' | translate }}"
+      [disabled]="!sendCredentials === true && config.sendNewCredentials"
+      (click)="acceptButtonHandler(); display = false"
+    ></button>
+    <button
+      *ngIf="config.type === 'ALERT'"
+      pButton
+      class="orange-btn"
+      type="button"
+      label="OK"
+      (click)="display = false"
+    ></button>
+    <button
+      *ngIf="config.type === 'INFORMATION'"
+      pButton
+      class="gray-btn"
+      type="button"
+      label="OK"
+      (click)="display = false"
+    ></button>
+    <button
+      *ngIf="config.type === 'INFORMATION'"
+      pButton
+      class="orange-btn"
+      type="button"
+      label="{{ 'DELETION.MORE_DETAILS' | translate }}"
+      (click)="acceptButtonHandler(); display = false"
+    ></button>
+  </p-footer>
+</p-dialog>

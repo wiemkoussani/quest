@@ -1,0 +1,12 @@
+export const CHAT_VIEW_CONFIG = {
+  ADD_MEMBER: true,
+  NEW_CONVERSATION: true,
+  GROUP_DETAILS: true,
+  MESSAGE_DOCUMENTS: true,
+  TRANSFER: true,
+  DELETE_MEMBER: true,
+  LEAVE_GROUP: true,
+  DELETE_CONVERSATION: true,
+  VIEW_CONVERSATION_MEMBERS: true,
+  CHATBOT_ACCESS: true
+};

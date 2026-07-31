@@ -1,0 +1,179 @@
+<form #addForm="ngForm" id="formBankAccount">
+  <div class="form-group p-grid" *ngIf="!data.isGlobal">
+    <label class="control-label required">Fund name</label>
+    <p-autoComplete
+      #SearchDirective="searchDirective"
+      search-directive
+      name="newfundName"
+      field="name"
+      [forceSelection]="true"
+      (onClear)="bankAccount.fundRaising = null"
+      [required]="true"
+      #newFName="ngModel"
+      [(ngModel)]="bankAccount.fundRaising"
+      [ngClass]="{ 'isInvalid-autocomplete': (submitted || newFName.dirty) && newFName.invalid }"
+      [suggestions]="SearchDirective.searchResults"
+      (completeMethod)="SearchDirective.syncSearch($event, fundsList, 'name')"
+      [size]="15"
+      [minLength]="1"
+      [dropdown]="true"
+    >
+    </p-autoComplete>
+    <div *ngIf="(submitted || newFName.dirty) && newFName.invalid" class="msg">Fund Name is required</div>
+  </div>
+  <div class="form-group p-grid" *ngIf="data.investorId !== null && data.isInvestorVehicle === undefined">
+    <label class="control-label">{{ 'VEHICLES.INVESTOR_VEHICLES' | translate }}</label>
+
+    <p-autoComplete
+      name="investorVehicle"
+      [(ngModel)]="investorVehicle"
+      [disabled]="investorVehicles.length === 0"
+      #searchDirective="searchDirective"
+      search-directive
+      [suggestions]="searchDirective.searchResults"
+      field="name"
+      [required]="true"
+      (completeMethod)="searchDirective.syncSearch($event, investorVehicles, 'name')"
+      [forceSelection]="true"
+      [dropdown]="true"
+      (onClear)="investorVehicle = null"
+      [size]="30"
+      [minLength]="1"
+    >
+    </p-autoComplete>
+  </div>
+  <div class="form-group p-grid">
+    <label class="control-label required">Beneficiary name</label>
+    <input
+      #BeneficiaryName
+      input-validation
+      (invalidInput)="BeneficiaryName.invalid = $event"
+      pInputText
+      type="text"
+      name="newBeneficiaryName"
+      [(ngModel)]="bankAccount.beneficiaryName"
+      #newBeneficiaryName="ngModel"
+      [ngClass]="{ isInvalid: (submitted || newBeneficiaryName.dirty) && newBeneficiaryName.invalid }"
+      required
+    />
+    <div *ngIf="(submitted || newBeneficiaryName.dirty) && newBeneficiaryName.invalid" class="msg">
+      Beneficiary Name is required
+    </div>
+  </div>
+  <div class="form-group p-grid">
+    <label class="control-label required">Beneficiary bank</label>
+    <input
+      #BeneficiaryBank
+      input-validation
+      (invalidInput)="BeneficiaryBank.invalid = $event"
+      pInputText
+      type="text"
+      name="newBeneficiaryBank"
+      [(ngModel)]="bankAccount.beneficiaryBank"
+      #newBeneficiaryBank="ngModel"
+      [ngClass]="{ isInvalid: (submitted || newBeneficiaryBank.dirty) && newBeneficiaryBank.invalid }"
+      required
+    />
+    <div *ngIf="(submitted || newBeneficiaryBank.dirty) && newBeneficiaryBank.invalid" class="msg">
+      Beneficiary Bank is required
+    </div>
+  </div>
+  <div class="form-group p-grid">
+    <label class="control-label required">Account number</label>
+    <input
+      #AccountNumber
+      input-validation
+      (invalidInput)="AccountNumber.invalid = $event"
+      pInputText
+      type="number"
+      name="newAccountNumber"
+      [(ngModel)]="bankAccount.ibanNumber"
+      #newAccountNumber="ngModel"
+      [ngClass]="{ isInvalid: (submitted || newAccountNumber.dirty) && newAccountNumber.invalid }"
+      required
+    />
+    <div *ngIf="(submitted || newAccountNumber.dirty) && newAccountNumber.invalid" class="msg">
+      Account number is required
+    </div>
+  </div>
+  <div class="form-group p-grid">
+    <label class="control-label">Code SWIFT </label>
+    <input pInputText type="text" name="newCodeSWIFT" [(ngModel)]="bankAccount.codeSWIFT" #codeSWIFT="ngModel" />
+  </div>
+  <div class="form-group p-grid">
+    <div class="p-col-12">
+      <label class="control-label">Address</label>
+      <div
+        #FRAddress
+        (invalidPlainText)="FRAddress.invalid = $event"
+        class="p-grid"
+        froala-directive
+        [(text)]="bankAccount.adress"
+      ></div>
+    </div>
+  </div>
+  <div class="form-group p-grid" *ngIf="data.isGlobal">
+    <label class="control-label">Correspondent Bank</label>
+    <input
+      #CorrespondentBank
+      input-validation
+      (invalidInput)="CorrespondentBank.invalid = $event"
+      pInputText
+      type="text"
+      name="correspondentBank"
+      [(ngModel)]="bankAccount.correspondentBank"
+      #correspondentBank="ngModel"
+      [ngClass]="{ isInvalid: (submitted || correspondentBank.dirty) && correspondentBank.invalid }"
+      required
+    />
+  </div>
+  <div class="form-group p-grid" *ngIf="data.isGlobal">
+    <div class="p-col-12">
+      <label class="control-label">Correspondent Bank Address</label>
+      <div
+        #CorrespondentBankAddress
+        (invalidPlainText)="CorrespondentBankAddress.invalid = $event"
+        class="p-grid"
+        froala-directive
+        [(text)]="bankAccount.correspondentBankAddress"
+      ></div>
+    </div>
+  </div>
+  <div class="form-group p-grid" *ngIf="data.isGlobal">
+    <label class="control-label">Code SWIFT Correspondent Bank </label>
+    <input
+      pInputText
+      type="text"
+      name="newCorrespondentBankCodeSWIFT"
+      [(ngModel)]="bankAccount.correspondentBankCodeSWIFT"
+      #newCorrespondentBankCodeSWIFT="ngModel"
+    />
+  </div>
+  <div class="form-group p-grid" id="adddocumentBank">
+    <label class="control-label">Documents</label>
+    <div
+      class="p-grid"
+      document-upload
+      [documents]="bankAccount.documents"
+      (onUploadFinished)="uploadFinishedEvent($event)"
+      (onDocumentsChange)="uploadFinishedEvent($event)"
+    ></div>
+  </div>
+  <p-footer>
+    <button type="button" pButton pRipple label="Cancel" class="gray-btn" (click)="cancel()"></button>
+    <button
+      type="submit"
+      pButton
+      pRipple
+      (click)="
+        saveBankAccount(
+          BeneficiaryName.invalid || BeneficiaryBank.invalid || AccountNumber.invalid || FRAddress.invalid
+        )
+      "
+      class="orange-btn"
+      label="Save"
+      id="saveBankAccount"
+    ></button>
+  </p-footer>
+</form>
+<p-toast></p-toast>

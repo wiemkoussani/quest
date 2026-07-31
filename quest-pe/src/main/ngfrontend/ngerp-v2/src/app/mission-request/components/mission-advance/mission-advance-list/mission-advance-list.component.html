@@ -1,0 +1,93 @@
+<p-fieldset class="p-col-6 pull-left contact-fieldset details-fieldset" legend="{{ 'MISSION.ADVANCES' | translate }}">
+  <div class="header-component p-grid">
+    <div class="p-grid p-col-12" align="left"></div>
+    <div class="p-grid p-col-12">
+      <div class="p-col-4">
+        <label class="component-title">{{ 'ADVANCE.COMPONENT_TITLE' | translate }} </label>
+      </div>
+      <div align="right" class="p-col-8" *ngIf="allowEdit">
+        <button class="btn-add" label="New Advance" pButton type="button" (click)="addAdvance()"></button>
+      </div>
+    </div>
+  </div>
+  <div class="p-col-12 no-padding">
+    <p-toolbar *ngIf="displayActions">
+      <div class="ui-toolbar-group-left">
+        <button
+          class="blue-border-btn"
+          label="Reject"
+          pButton
+          (click)="acceeptOrRejectAdvances(false)"
+          type="button"
+        ></button>
+        <button
+          class="blue-border-btn"
+          label="Approve"
+          pButton
+          (click)="acceeptOrRejectAdvances(true)"
+          type="button"
+        ></button>
+        <button class="orange-btn" label="Delete" (click)="deleteAdvances()" pButton type="button"></button>
+      </div>
+    </p-toolbar>
+    <div class="section-not-found" *ngIf="advances.length == 0">
+      {{ 'ADVANCE.NO_ADVANCE' | translate }}
+    </div>
+    <p-table
+      [value]="advances"
+      *ngIf="advances.length !== 0"
+      class="scrollable-table"
+      [paginator]="true"
+      [rows]="10"
+      [totalRecords]="advances.length"
+      (onPage)="onPageChange($event)"
+    >
+      <ng-template pTemplate="header">
+        <tr>
+          <th class="th-center-width" *ngIf="allowEdit"></th>
+          <th>{{ 'ADVANCE.TITLE' | translate }}</th>
+          <th>{{ 'ADVANCE.AMOUNT' | translate }}</th>
+          <th>{{ 'ADVANCE.CURRENCY' | translate }}</th>
+          <th>{{ 'ADVANCE.RECEIVED_BEFORE' | translate }}</th>
+          <th class="center">{{ 'ADVANCE.STATUS' | translate }}</th>
+          <th [ngClass]="{ 'tab-col-2btn': allowEdit, 'tab-col-btn': !allowEdit }"></th>
+        </tr>
+      </ng-template>
+      <ng-template pTemplate="body" let-advance>
+        <tr>
+          <td class="th-center-width" *ngIf="allowEdit == true">
+            <p-checkbox
+              binary="true"
+              [(ngModel)]="advance.checked"
+              (ngModelChange)="onCheckboxChange(advance.id, $event)"
+            ></p-checkbox>
+          </td>
+          <td>{{ advance.title }}</td>
+          <td>{{ advance.amount | numberFormat }}</td>
+          <td>{{ advance.currency?.name }}</td>
+          <td>{{ advance.receivedBefore | date : 'dd/MM/yyyy' }}</td>
+          <td class="center">
+            <span class="tab-list-tag" [ngClass]="getClassBasedOnValue(advance.status)">{{ advance.status }}</span>
+          </td>
+          <td class="center">
+            <button
+              pButton
+              type="button"
+              [icon]="allowEdit ? 'pi pi-pencil' : 'pi pi-info'"
+              (click)="addAdvance(advance)"
+              class="icon-btn blue-border-btn"
+            ></button>
+            <button
+              pButton
+              type="button"
+              *ngIf="allowEdit"
+              icon="pi pi-trash"
+              (click)="remove(advance)"
+              class="icon-btn gray-border-btn"
+            ></button>
+          </td>
+        </tr>
+      </ng-template>
+    </p-table>
+  </div>
+</p-fieldset>

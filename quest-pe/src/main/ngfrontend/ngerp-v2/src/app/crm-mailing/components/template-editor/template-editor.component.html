@@ -1,0 +1,27 @@
+<div class="container">
+  <form class="my-form" (ngSubmit)="onSubmit()">
+    <div class="form-group">
+      <label for="templateNameInput">Enter the template's name:</label>
+      <input id="templateNameInput" name="templateNameInput" type="text" [(ngModel)]="template!.name" required />
+      <div *ngIf="!template!.name" class="error-message">The template name is required</div>
+    </div>
+  </form>
+  <ng-container *ngIf="moduleLoaded && tagsLoaded">
+    <email-editor
+      (loaded)="editorLoaded()"
+      [projectId]=""
+      [options]="options()"
+      [appearance]="appearance()"
+    ></email-editor>
+  </ng-container>
+</div>
+<p-footer class="p-col-12 footer-dialog">
+  <button type="button" pButton (click)="cancel()" label="{{ 'BUTTON.CANCEL' | translate }}" class="gray-btn"></button>
+  <button
+    type="button"
+    pButton
+    (click)="saveTemplate()"
+    label="{{ 'BUTTON.SAVE' | translate }}"
+    class="orange-btn"
+  ></button>
+</p-footer>

@@ -1,0 +1,10 @@
+<div (mouseleave)="this.isMoseEnter = false" (mouseenter)="this.isMoseEnter = true" class="pointer-cursor">
+  <ng-content></ng-content>
+  <span
+    class="pointer-cursor"
+    [pTooltip]="translatedKeyBeforeEntityName + ' ' + name + ' ' + translatedKeyAfterEntityName"
+    tooltipPosition="top"
+  >
+    <i (click)="iconClick.emit()" *ngIf="isIconAppear && isMoseEnter" class="pi pi-filter"> </i>
+  </span>
+</div>

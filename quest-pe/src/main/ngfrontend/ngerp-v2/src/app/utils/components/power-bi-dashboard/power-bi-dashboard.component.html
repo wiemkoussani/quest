@@ -1,0 +1,75 @@
+<div id="dashboard">
+  <div class="p-grid p-align-center">
+    <div class="form-group p-col-4" style="padding-right: 1rem">
+      <span
+        [pTooltip]="
+          embedMode === 'iframe'
+            ? 'Use the fullscreen button at the bottom right of the report'
+            : isFullScreen
+            ? 'Exit Full Screen'
+            : 'Full Screen'
+        "
+        tooltipPosition="right"
+      >
+        <button
+          pButton
+          icon="fas fa-expand"
+          class="icon-btn icon-30 blue-border-icon"
+          [disabled]="embedMode === 'iframe'"
+          (click)="fullScreen()"
+        ></button>
+      </span>
+    </div>
+
+    <div class="form-group p-col-4 p-text-center">
+      <div class="embed-mode-toggle">
+        <button
+          pButton
+          label="SDK Embed"
+          class="btn-mode"
+          [class.active]="embedMode === 'sdk'"
+          (click)="switchMode('sdk')"
+          [disabled]="isDashboardLoadRelatedError"
+          [pTooltip]="isDashboardLoadRelatedError ? 'SDK configuration failed' : 'Embed via Power BI SDK'"
+          tooltipPosition="top"
+        ></button>
+        <button
+          pButton
+          label="iFrame"
+          class="btn-mode"
+          [class.active]="embedMode === 'iframe'"
+          (click)="switchMode('iframe')"
+          [disabled]="!safeIframeUrl"
+          [pTooltip]="!safeIframeUrl ? 'No iFrame URL configured' : 'Embed via iFrame'"
+          tooltipPosition="top"
+        ></button>
+      </div>
+    </div>
+
+    <div
+      class="form-group p-col-4 p-text-right"
+      *ngIf="this.hasPermission('showAdministrationModule')"
+    >
+      <button
+        pButton
+        label="Configuration"
+        class="btn-add"
+        (click)="openPowerBiConfig()"
+        id="editPowerBiConfig"
+      ></button>
+    </div>
+  </div>
+
+  <!-- SDK Embed container -->
+  <div id="reportContainer" [style.display]="embedMode === 'sdk' ? 'block' : 'none'"></div>
+
+  <!-- iFrame container -->
+  <div *ngIf="embedMode === 'iframe' && safeIframeUrl" class="iframe-container">
+    <iframe [src]="safeIframeUrl" frameborder="0" allowFullScreen="true" class="powerbi-iframe"></iframe>
+  </div>
+
+  <div *ngIf="embedMode === 'iframe' && !safeIframeUrl" class="iframe-error">
+    <p>No iFrame URL is configured. Please update the Power BI configuration.</p>
+    <button pButton label="Configuration" class="btn-add" (click)="openPowerBiConfig()"></button>
+  </div>
+</div>

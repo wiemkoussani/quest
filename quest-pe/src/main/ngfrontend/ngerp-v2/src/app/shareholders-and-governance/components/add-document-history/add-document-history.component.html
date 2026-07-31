@@ -1,0 +1,103 @@
+<form #inputForm="ngForm" id="formdocument">
+  <div class="inputContainer">
+    <div *ngIf="!isEditDocumentMode" class="p-grid">
+      <div class="form-group p-col-12">
+        <label class="control-label required">Documents</label>
+        <div class="container">
+          <div
+            document-upload
+            [documents]="droppedFiles"
+            [isMultiple]="false"
+            (onUploadFinished)="uploadFinishedEvent($event)"
+            (onDocumentsChange)="uploadFinishedEvent($event)"
+          ></div>
+          <div *ngIf="isSubmitted && droppedFiles.length == 0" class="msg">
+            {{ 'DOCUMENT.MESSAGE' | translate }}
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div *ngIf="isEditDocumentMode">
+      <div class="p-grid">
+        <div class="p-col-2 no-padding badge-doc-type">
+          <i class="pi pi-file">
+            <span class="badge-notify">{{ labelFileExtension }} </span>
+          </i>
+        </div>
+
+        <div class="p-col-10 no-padding file-parameter">
+          <p>
+            File Name : <span> {{ document?.name }}</span>
+          </p>
+          <p>
+            Location :
+            <span>
+              ~/<span class="table-cmpny">{{ 'TABLE.COMPANY' | translate }}</span
+              >/{{ company.shortName }}</span
+            >
+          </p>
+        </div>
+      </div>
+
+      <div class="form-group p-grid">
+        <label class="control-label required">{{ 'TABLE.DOCUMENT_NAME' | translate }} </label>
+        <input
+          pInputText
+          [ngModel]="getFileName(document.name)"
+          #fileNameModel="ngModel"
+          name="name"
+          placeholder="File name..."
+          (ngModelChange)="updateDocumentName($event)"
+          required
+        />
+        <div *ngIf="isSubmitted && fileNameModel.invalid" class="msg">
+          {{ 'DOCUMENT.DOCUMENT_NAME_REQUIRED' | translate }}
+        </div>
+      </div>
+    </div>
+
+    <div class="form-group p-col-12">
+      <label class="control-label required">Date </label>
+      <div>
+        <p-calendar
+          #Date="ngModel"
+          [required]="true"
+          name="Date"
+          [(ngModel)]="document.docDate"
+          [showIcon]="true"
+          dateFormat="dd/mm/yy"
+          [ngClass]="{ 'isInvalid-autocomplete': (isSubmitted || Date.dirty) && Date.invalid }"
+        >
+        </p-calendar>
+        <div *ngIf="Date.invalid && (isSubmitted || Date.dirty)" class="msg">
+          {{ 'DOCUMENT.DATE_REQUIRED' | translate }}
+        </div>
+      </div>
+    </div>
+    <div class="form-group p-col-12">
+      <label class="control-label">{{ 'TABLE.COMMENT' | translate }}</label>
+      <div #FRDesc (invalidPlainText)="FRDesc.invalid = $event" froala-directive [(text)]="document.description"></div>
+    </div>
+  </div>
+  <p-footer>
+    <button
+      type="button"
+      pButton
+      pRipple
+      (click)="cancel()"
+      label="{{ 'BUTTON.CANCEL' | translate }}"
+      class="gray-btn"
+    ></button>
+    <button
+      type="submit"
+      pButton
+      pRipple
+      (click)="save(FRDesc.invalid)"
+      label="{{ 'BUTTON.SAVE' | translate }}"
+      class="orange-btn"
+      id="savedocument"
+    ></button>
+  </p-footer>
+</form>
+<p-toast></p-toast>

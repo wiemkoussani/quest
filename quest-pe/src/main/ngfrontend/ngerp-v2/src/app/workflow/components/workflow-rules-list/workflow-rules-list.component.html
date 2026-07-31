@@ -1,0 +1,82 @@
+<div class="p-grid">
+  <div class="p-col-12" align="right">
+    <button
+      pButton
+      type="button"
+      label="Add Workflow Rule"
+      class="orange-btn"
+      (click)="displayRuleDetailsWindow()"
+    ></button>
+  </div>
+</div>
+<div class="section-not-found" *ngIf="rules.length == 0">No Workflow Rules found</div>
+<div *ngIf="rules.length != 0">
+  <p-table
+    #Table
+    [value]="rules"
+    [scrollable]="true"
+    scrollHeight="21.875rem"
+    [paginator]="true"
+    [rows]="nbOfRows"
+    (onPage)="onPageChange($event)"
+    [totalRecords]="totalRecords"
+  >
+    <ng-template pTemplate="caption">
+      <div class="right"></div>
+    </ng-template>
+    <ng-template pTemplate="header">
+      <tr>
+        <th [pSortableColumn]="'name'">
+          Name
+          <p-sortIcon [field]="'name'"></p-sortIcon>
+        </th>
+        <th [pSortableColumn]="'workflow'">
+          Workflow
+          <p-sortIcon [field]="'workflow'"></p-sortIcon>
+        </th>
+        <th [pSortableColumn]="'companyProfiles'">
+          Company profiles
+          <p-sortIcon [field]="'companyProfiles'"></p-sortIcon>
+        </th>
+        <th [pSortableColumn]="'rank'">
+          Priority
+          <p-sortIcon [field]="'rank'"></p-sortIcon>
+        </th>
+        <th class="tab-col-2btn">
+          <p></p>
+        </th>
+      </tr>
+    </ng-template>
+    <ng-template pTemplate="body" let-rule>
+      <tr (dblclick)="displayRuleDetailsWindow(rule)">
+        <td>{{ rule.name }}</td>
+        <td>{{ rule.workflow.name }}</td>
+        <td>
+          <div multiple-values-grid-column [valuesGridColumns]="rule.companyProfiles"></div>
+        </td>
+        <td>
+          {{ rule.rank }}
+          <button
+            *ngIf="rule.rank != 1"
+            pButton
+            class="icon-btn blue-border-btn"
+            icon="fas fa-sort-up"
+            (click)="advance(rule)"
+          ></button>
+          <button
+            *ngIf="rule.rank != totalRecords"
+            pButton
+            class="icon-btn blue-border-btn"
+            icon="fas fa-sort-down"
+            (click)="retreat(rule)"
+          ></button>
+        </td>
+        <td class="tab-col-2btn">
+          <button pButton class="icon-btn blue-border-btn" icon="fa fa-pencil" (click)="edit(rule)"></button>
+          <button pButton class="icon-btn gray-border-btn" icon="fa fa-trash" (click)="delete(rule)"></button>
+        </td>
+      </tr>
+    </ng-template>
+  </p-table>
+</div>
+<p-toast></p-toast>

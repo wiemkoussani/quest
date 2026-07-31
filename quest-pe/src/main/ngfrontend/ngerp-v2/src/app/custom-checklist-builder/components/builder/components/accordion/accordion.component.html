@@ -1,0 +1,58 @@
+<div class="myComponent">
+  <p-accordion>
+    <p-accordionTab [header]="schema.label" [selected]="true">
+      <div class="cheklist-buttons">
+        <button
+          *ngIf="isAddCompoentButtonVisibile"
+          pButton
+          type="button"
+          icon="pi pi-plus"
+          class="checklist-builder-btn"
+          label="Add Input"
+          (click)="isAddComponentContext = true"
+        ></button>
+
+        <button
+          *ngIf="isAddCompoentButtonVisibile"
+          pButton
+          type="button"
+          icon="pi pi-plus"
+          class="checklist-builder-btn"
+          label="Add SubSection"
+          (click)="addSubContainer()"
+        ></button>
+      </div>
+      <template #childrenViewContainerRef></template>
+      <div class="p-grid p-col-12">
+        <div class="p-col-6 p-justify-center checklist-builder-btn-container">
+          <!--button *ngIf="isAddCompoentButtonVisibile" pButton type="button" icon="pi pi-plus"
+          class="checklist-builder-btn" label="Add Input" (click)="isAddComponentContext = true"></button>!-->
+        </div>
+
+        <div class="p-col-6 p-justify-center">
+          <!--<button *ngIf="isAddCompoentButtonVisibile" pButton type="button" icon="pi pi-plus"
+          class="checklist-builder-btn" label="Add SubSection"
+          (click)="subscribe();this.displayAddContainer = true"></button>!-->
+        </div>
+      </div>
+      <!-- <p-dialog header="{{'WORKFLOW.SELECT_CONTAINER' |translate}}" [(visible)]="displayAddContainer">
+      <app-panel [isSubContainer]="true" [containerOnly]="true"></app-panel>
+    </p-dialog> -->
+    </p-accordionTab>
+  </p-accordion>
+  <p-dialog
+    appendTo="body"
+    header="Input Components"
+    [responsive]="true"
+    showEffect="fade"
+    [modal]="true"
+    (onShow)="dialog.moveOnTop()"
+    #dialog
+    draggable="true"
+    [(visible)]="isAddComponentContext"
+    contentStyleClass="dialog-content-style"
+    styleClass="dialog-style dialog-inputcp-max-width"
+  >
+    <app-panel class="panel" [containerOnly]="false"></app-panel>
+  </p-dialog>
+</div>

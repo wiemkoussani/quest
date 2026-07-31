@@ -1,0 +1,62 @@
+<!-- <form #investorForm="ngForm">
+  <div class="p-grid">
+    <div class="form-group p-col-12">
+          <label class="control-label">Choose Investor</label>
+          <p-autoComplete [(ngModel)]="activeInvestor" name="investor"
+                          [suggestions]="filteredInvestors"
+                          (completeMethod)="searchInvestor($event)"
+                          [forceSelection]="true"
+                          field="shortName"
+                          [size]="30" [minLength]="1" [dropdown]="true">
+          </p-autoComplete>
+  </div>
+  </div>
+</form>
+<p-footer>
+  <button  type="button" pButton (click)="save()" label="Apply" class="orange-btn" ></button>
+</p-footer> -->
+
+<div class="login-form-content">
+  <!-- <form #investorForm="ngForm">
+    <div
+      class="form-group"
+      style="position: relative"
+    >
+      <label for="login-input">Choose Investor</label>
+      <p-autoComplete [(ngModel)]="activeInvestor" name="investor"
+                          [suggestions]="filteredInvestors"
+                          (completeMethod)="searchInvestor($event)"
+                          [forceSelection]="true"
+                          field="shortName"
+                          [size]="30" [minLength]="1" [dropdown]="true">
+          </p-autoComplete>
+    </div>
+
+    <button class="btn_signin" type="button" (click)="save()">
+      Apply
+    </button>
+  </form> -->
+
+  <div class="p-grid" style="display: flex; justify-content: center">
+    <!-- <div class="ui-g-12 no-padding">
+    <div class="p-col-12 no-padding"> -->
+
+    <label class="control-label">Select the Investor</label>
+    <div class="form-group p-grid">
+      <div class="form-box">
+        <div *ngFor="let investor of investors; let i = index">
+          <span class="box" [ngClass]="{ highlited: investor.selected }" (click)="selectInvestor(investor, i)">
+            {{ investor.investorEntity.name }}</span
+          >
+        </div>
+      </div>
+    </div>
+    <!-- </div>
+  </div> -->
+    <div class="select-btn">
+      <button class="btn_signin" type="button" (click)="apply()">
+        <span>Select</span>
+      </button>
+    </div>
+  </div>
+</div>

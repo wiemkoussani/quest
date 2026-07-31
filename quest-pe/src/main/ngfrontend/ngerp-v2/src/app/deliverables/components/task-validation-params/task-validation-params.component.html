@@ -1,0 +1,50 @@
+<div id="taskValidationSection" class="p-grid">
+  <div class="form-group p-col-12 p-grid">
+    <p-checkbox
+      name="invitation"
+      binary="true"
+      [(ngModel)]="task.validationResponsiblesChecked"
+      label="{{ 'DELIVRABLES.USE_DELIVERABLE_VALIDATORS' | translate }}"
+    ></p-checkbox>
+    <i
+      class="fas fa-question-circle tip"
+      pTooltip="{{ 'DELIVRABLES.COMPANYS_VALIDATORS_LOCATED_UNDER_DEAL' | translate }}"
+    ></i>
+  </div>
+  <div class="form-group p-col-12 control-label-container" #searchDirective="searchDirective" search-directive>
+    <label class="control-label" [ngClass]="{ required: !task.validationResponsiblesChecked }">
+      {{ 'DELIVRABLES.INCLUDED_DELIVERABLE_VALIDATORS' | translate }}
+    </label>
+    <i
+      class="fas fa-question-circle tip n2"
+      pTooltip="These users will be responsible of validation of deliverables of all companies."
+    ></i>
+    <!-- <div class="p-inputgroup">
+                          <p-autoComplete
+                            #IncludedUsers="ngModel"
+                            name="includedUsersAfter"
+                            [(ngModel)]="task.includedUsersAfterSending"
+                            [suggestions]="searchDirective.searchResults"
+                            field="name"
+                            [forceSelection]="true"
+                            (completeMethod)="searchDirective.asyncSearch($event, searchService.searchUsers)"
+                            [minLength]="1"
+                            (onClear)="task.includedUsersAfterSending = null"
+                            [multiple]="true"
+                            [ngClass]="{ 'isInvalid-autocomplete': !validCombination(task.sentToUsers, task.includedUsers) && submitted }"
+                            required
+                          >
+                          </p-autoComplete>
+                        </div> -->
+    <custom-search-auto-complete
+      [searchMethod]="searchService.searchUsers"
+      [coverter]="searchService.groupUsers"
+      [(model)]="task.includedUsersAfterSending"
+      (clearEvent)="clearIncludedUsersBeforeSending()"
+      [isValid]="validCombination(task.sentToUsers, task.includedUsers)"
+      [submitted]="submitted"
+      [isMultipleSelection]="true"
+    >
+    </custom-search-auto-complete>
+  </div>
+</div>

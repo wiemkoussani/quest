@@ -1,0 +1,71 @@
+<form name="actionForm" novalidate>
+	<div class="modal-header">
+		<h5 class="modal-title">{{title}} </h5>
+		<i class="fa fa-times-circle close-btn" aria-hidden="true" ng-click="cancel()"></i>
+	</div>
+	
+	<div class="modal-body">
+		<div class="form-group form-inline form-elements modal-input-date">	
+			<label class="label-width-modal control-label">Date<span class="required">*</span></label>
+			<input name="actionDate" type="text" class="form-control" ng-class="{'error-input':actionForm.actionDate.$error.required && !actionForm.actionDate.$pristine}" uib-datepicker-popup="dd/MM/yyyy" ui-mask="99/99/9999" model-view-value="true" show-button-bar="false" datepicker-options="{showWeeks:false}" ng-model="action.actionDate" is-open="opened" required />
+			<span class="input-group-btn">
+				<button type="button" class="btn btn-default" ng-click="opened = !opened"><i class="glyphicon glyphicon-calendar"></i></button>
+			</span> 
+			<i class="fa fa-exclamation-triangle icon-red" ng-if="actionForm.actionDate.$error.required && !actionForm.actionDate.$pristine" aria-hidden="true"></i>
+			<span class="required msg-error"  ng-show="actionForm.actionDate.$error.required && !actionForm.actionDate.$pristine">Action date is required</span>
+		</div>
+		
+		
+		<div class="form-group form-inline form-elements froala-modal">	
+			<label class="label-width-modal control-label">Note<span class="required">*</span></label>
+<!-- 			<div style="overflow: auto;" ng-bind-html="action.note" ng-class="{'error-input': action.note.length > 1000||!noteIsPristine && !action.note}" class="form-control textarea-comp scroll-style" name="description" placeholder="Description" rows="2" ng-required="!action.note"></div> -->
+			<textarea froala="froalaOptions" ng-model="action.note"></textarea>
+			<a href ng-click="getTextEditor('note')"><i class="fa fa-ellipsis-h text-editor " aria-hidden="true"   ></i></a>
+<!-- 			<i class="fa fa-ellipsis-h text-editor" aria-hidden="true" ng-click="getTextEditor('note')"></i> -->
+<!-- 			<textarea name="actionNote" class="form-control area-width scroll-style" placeholder="Notes" ng-model="action.note" ng-class="{'error-input':actionForm.actionNote.$error.required && !actionForm.actionNote.$pristine}" required></textarea>   -->
+			<i class="fa fa-exclamation-triangle icon-red" ng-if="actionForm.actionNote.$error.required && !actionForm.actionNote.$pristine" aria-hidden="true"></i>
+			<span class="required msg-error"  ng-if="!noteIsPristine && !action.note">Action note is required</span>
+		</div>
+		
+		<div class="form-group form-inline form-elements froala-modal">	
+			<label class="label-width-modal control-label">Comment<span class="required">*</span></label>
+<!-- 			<div style="overflow: auto;" ng-bind-html="action.comment" ng-class="{'error-input': action.comment.length > 1000||!commentIsPristine && !action.comment}" class="form-control textarea-comp scroll-style" name="description" placeholder="Description" rows="2" ng-required="!action.comment"></div> -->
+			<textarea froala="froalaOptions" ng-model="action.comment"></textarea>
+			<a href ng-click="getTextEditor('comment')"><i class="fa fa-ellipsis-h text-editor " aria-hidden="true"   ></i></a>
+<!-- 			<i class="fa fa-ellipsis-h text-editor" aria-hidden="true" ng-click="getTextEditor('comment')"></i> -->
+<!-- 			<textarea name="actionComment" class="form-control area-width scroll-style" ng-class="{'error-input': action.comment.length > 1000}" placeholder="Comment" ng-model="action.comment" ng-class="{'error-input':actionForm.actionComment.$error.required && !actionForm.actionComment.$pristine}" required></textarea>   -->
+			<i class="fa fa-exclamation-triangle modal-textarea icon-red" ng-if="actionForm.actionComment.$error.required && !actionForm.actionComment.$pristine" aria-hidden="true"></i>
+			<span class="required msg-error"  ng-if="!commentIsPristine && !action.comment">Action comment is required</span>
+			<span class="required msg-error"  ng-if="action.comment.length > 7000">Text too long</span>
+		</div>
+		
+		<div class="form-group form-inline form-elements participants-select">	
+			<label class="label-width-modal control-label">Owner(s)</label>
+			<ui-select id="actionOwners" multiple ng-model="action.owners" theme="bootstrap"  tagging tagging-label="false" close-on-select="true" ui-select-close-on-Tab ui-select-close-on-Tab>
+			    <ui-select-match placeholder="Owner(s)">{{$item.firstName+" "+ $item.lastName}}</ui-select-match>
+			    </ui-select-match>
+			    <ui-select-choices repeat="owner in actionParameters.owners | filter: {email: $select.search}">
+			    	<span>{{owner.firstName+ " "+ owner.lastName}}</span>  
+			    </ui-select-choices>
+		  	</ui-select>
+		</div>
+		
+		<div class="form-group form-inline form-elements">	
+			<label class="label-width-modal control-label">Progress</label>
+			<span class="comp-rang">		
+				<span class="val-rang pull-right">{{action.progress}}</span>
+				<span class="rang-input">				
+					<input type="range" name="range" ng-model="action.progress" ng-init="action.progress = 50" ng-change="updateValue(action.progress)" min="{{minProgress}}"  max="{{maxProgress}}" />
+					<span class="clearfx"><i class="pull-left born-val">{{minProgress}}</i><i class="pull-right born-val">{{maxProgress}}</i></span>
+				</span>
+			</span>
+<!-- 			<input  name="actionProgress" class="form-control" type="number" placeholder="Progress" ng-model="action.progress" min="0" max="100"/>   -->
+		</div>
+		
+	</div>
+
+	<div class="modal-footer">
+	 	<button type="button" class="btn btn-default"  ng-click="cancel()" >Cancel</button>
+		<button type="submit" ng-disabled="!action.comment||!action.note||actionForm.$invalid||action.comment.length > 7000" class="btn btn-complete" ng-click="save()">Save</button>
+	</div>	
+</form>

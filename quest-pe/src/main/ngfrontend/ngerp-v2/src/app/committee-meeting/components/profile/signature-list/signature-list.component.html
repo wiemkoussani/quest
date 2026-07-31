@@ -1,0 +1,94 @@
+<p-toast></p-toast>
+<div id="committeeSignatureSection">
+  <div class="header-component p-grid">
+    <div class="p-col-6">
+      <label class="component-title">{{ 'COMMITTEE.SIGNATURE_LIST' | translate }}</label>
+    </div>
+    <div class="p-col-6" align="right">
+      <button
+        id="addCommitteeSignature"
+        pButton
+        type="button"
+        label="{{ 'COMPONENT_NAME.ADD_SIGNATURE' | translate }}"
+        (click)="addSignature()"
+        class="orange-btn"
+      ></button>
+    </div>
+  </div>
+  <div class="section-not-found" *ngIf="signatures.length == 0">
+    {{ 'COMMITTEE.NO_SIGNATURE' | translate }}
+  </div>
+  <p-table
+    id="committeeSignatureTable"
+    *ngIf="signatures.length != 0"
+    #SignatureTable
+    [value]="signatures"
+    class="scrollable-table"
+    [paginator]="true"
+    [rows]="nbOfRows"
+    [totalRecords]="totalRecords"
+  >
+    <ng-template pTemplate="caption">
+      <div class="table-search-container">
+        <input
+          type="text"
+          pInputText
+          size="50"
+          [(ngModel)]="filterWord"
+          placeholder="{{ 'TABLE.SEARCH' | translate }}"
+          (keyup)="filterDataPage()"
+          class="table-search"
+        />
+      </div>
+    </ng-template>
+    <ng-template pTemplate="header">
+      <tr>
+        <th>{{ 'TABLE.PERMANENT_MEMBER' | translate }}</th>
+        <th>{{ meetingType }} {{ 'TABLE.COMMITTEE_TITLE' | translate }}</th>
+        <th>{{ 'TABLE.TITLE' | translate }}</th>
+        <th>{{ 'TABLE.COMMENTS' | translate }}</th>
+
+        <th class="tab-col-3btn"></th>
+      </tr>
+    </ng-template>
+    <ng-template pTemplate="body" let-signature>
+      <tr (dblclick)="!data?.readOnly && !data?.isReadOnlyAccessRights ? editSignature(signature) : null">
+        <td>{{ signature.permanentMember.username }}</td>
+        <td>{{ signature.exCommiteeTitle?.value }}</td>
+        <td>{{ signature.privateEquityTitle }}</td>
+        <td>
+          <div *ngIf="signature.comments != undefined" [froalaView]="signature.comments"></div>
+        </td>
+        <td [ngClass]="featureToggleService.isVisible('AUDIT.VIEW_HISTORY') ? 'tab-col-3btn' : 'tab-col-2btn'">
+          <div id="signatureActions">
+            <button
+              pButton
+              *ngIf="!data?.readOnly"
+              class="orange-btn"
+              icon="fa fa-pencil"
+              class="icon-btn blue-border-btn"
+              (click)="editSignature(signature)"
+            ></button>
+            <button
+              pButton
+              *ngIf="!data?.readOnly && !data.isReadOnlyAccessRights"
+              class="orange-btn"
+              icon="fa fa-trash"
+              class="icon-btn gray-border-btn"
+              (click)="deleteSignature(signature)"
+            ></button>
+            <button
+              *ngIf="featureToggleService.isVisible('AUDIT.VIEW_HISTORY')"
+              pButton
+              type="button"
+              icon="pi pi-file"
+              class="ui-button-secondary"
+              (click)="viewHistory(signature)"
+              class="gray-border-btn icon-btn"
+            ></button>
+          </div>
+        </td>
+      </tr>
+    </ng-template>
+  </p-table>
+</div>

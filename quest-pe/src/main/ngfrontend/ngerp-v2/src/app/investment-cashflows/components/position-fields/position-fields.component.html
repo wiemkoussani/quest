@@ -1,0 +1,282 @@
+<div id="positionSection" class="position-fields-component">
+  <div class="header-component p-grid">
+    <div *ngIf="data?.isGlobal" class="p-col-6">
+      <label class="component-title">Position</label>
+    </div>
+  </div>
+
+  <div *ngIf="data?.isGlobal" class="body">
+    <div class="width100 select-button-right">
+      <p-selectButton
+        [options]="conversionCurrencies"
+        [(ngModel)]="selectedCurrency"
+        (onChange)="changeCurrencies($event)"
+      ></p-selectButton>
+
+      <div>
+        <button
+          class="blue-border-btn filter-btn mr"
+          (click)="displayFilter = true"
+          icon="pi pi-filter"
+          id="filterPosition"
+          label="{{ 'CONTACTS.FILTER' | translate }}"
+          pButton
+          type="button"
+        ></button>
+        <!--filter-->
+        <p-sidebar [(visible)]="displayFilter" position="right" #sidebarRef>
+          <div class="filter-section">
+            <div class="filer-header">
+              <button
+                title="close"
+                class="close-sidebar-btn"
+                type="button"
+                (click)="closeSideBar()"
+                pButton
+                icon="pi pi-times"
+              ></button>
+              <div class="filter-title">
+                <span>{{ 'POSITION.FILTER' | translate }}</span>
+                <i class="pi pi-filter filter-icon"> </i>
+              </div>
+            </div>
+            <form [formGroup]="filterForm">
+              <p-fieldset legend="{{ 'POSITION.CRITERIA' | translate }}">
+                <div class="p-grid">
+                  <div class="p-col-12 form-group">
+                    <label class="control-label">{{ 'TABLE.END_DATE' | translate }}</label>
+                    <p-calendar
+                      appendTo="body"
+                      formControlName="endDate"
+                      [showIcon]="true"
+                      dateFormat="dd/mm/yy"
+                    ></p-calendar>
+                  </div>
+
+                  <div class="form-group p-col-12">
+                    <label class="control-label">{{ 'INSTRUMENT.INSTRUMENT_TYPE' | translate }}</label>
+                    <p-autoComplete
+                      appendTo="body"
+                      #searchDirective="searchDirective"
+                      search-directive
+                      field="label"
+                      formControlName="instrumentType"
+                      [suggestions]="searchDirective.searchResults"
+                      [forceSelection]="true"
+                      (completeMethod)="searchDirective.syncSearch($event, instrumentTypes, 'label')"
+                      [minLength]="1"
+                      [dropdown]="true"
+                      [multiple]="true"
+                    >
+                    </p-autoComplete>
+                  </div>
+
+                  <div
+                    *ngIf="featureToggleService.isVisible('CASHFLOW.CASHFLOW_DIALOG.INSTRUMENT')"
+                    class="form-group p-col-12"
+                  >
+                    <label class="control-label">{{ 'CASHFLOW.CASHFLOW_DIALOG.INSTRUMENT' | translate }}</label>
+                    <div>
+                      <div class="p-inputgroup">
+                        <span class="p-inputgroup-addon"><i class="fas fa-search"></i></span>
+                        <p-autoComplete
+                          appendTo="body"
+                          #searchDirective="searchDirective"
+                          search-directive
+                          formControlName="instruments"
+                          [suggestions]="searchDirective.searchResults"
+                          [forceSelection]="true"
+                          field="name"
+                          (completeMethod)="searchDirective.syncSearch($event, instrumentsList, 'name')"
+                          [minLength]="1"
+                          [dropdown]="true"
+                          [multiple]="true"
+                        >
+                          <ng-template let-entry pTemplate="item">
+                            <div class="p-grid">
+                              <div class="p-col">
+                                <span
+                                  >{{ entry.name }} ({{ entry.company.shortName }}_{{ entry.instrumentType }}_{{
+                                    entry.shortCode
+                                  }})</span
+                                >
+                              </div>
+                            </div>
+                          </ng-template>
+                        </p-autoComplete>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="p-grid">
+                  <div id="filterActionsPosition" class="right">
+                    <div class="btn-inline-input">
+                      <button type="button" pButton class="gray-btn" (click)="onResetFilter()" label="Reset"></button>
+                      <button
+                        type="button"
+                        pButton
+                        class="orange-btn"
+                        (click)="onFilterClick()"
+                        label="Filter"
+                      ></button>
+                    </div>
+                  </div>
+                </div>
+              </p-fieldset>
+            </form>
+          </div>
+        </p-sidebar>
+      </div>
+    </div>
+    <div id="positionFields" class="p-grid">
+      <div class="p-col-4" *ngFor="let field of displayedFields; let i = index">
+        <div class="form-group">
+          <label class="control-label">{{ field.labelKey | translate }}</label>
+          <div>
+            <input
+              [value]="getPositionFieldValue(positionGlobal, field)"
+              [stringToNumber]="
+                getPositionFieldValue(positionGlobal, field) != null ? getPositionFieldValue(positionGlobal, field) : ''
+              "
+              [disabled]="true"
+              [decimalPlace]="8"
+              type="text"
+              pInputText
+              number-format
+            />
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div *ngIf="!data?.isGlobal" class="position-container">
+    <div *ngIf="isLoading" class="overlay-spinner">
+      <p-progressSpinner
+        styleClass="w-4rem h-4rem"
+        strokeWidth="8"
+        fill="var(--surface-ground)"
+        animationDuration=".5s"
+      >
+      </p-progressSpinner>
+    </div>
+    <p-fieldset *ngIf="amountUniqueDisplayedFields.length > 0" legend="{{ 'POSITION.AMOUNT' | translate }}">
+      <div class="width100 select-button-right">
+        <p-selectButton
+          [options]="conversionCurrencies"
+          [(ngModel)]="selectedCurrency"
+          id="currencyExchangePosition"
+          (onChange)="changeCurrencies($event)"
+        ></p-selectButton>
+      </div>
+      <div class="p-grid" *ngFor="let field of amountUniqueDisplayedFields">
+        <!-- Champ "Before" -->
+        <div class="form-group p-col-4">
+          <label class="control-label">{{ field.labelKey | translate }} (Before)</label>
+          <div>
+            <input
+              [value]="getPositionFieldValue(positionBefore, field)"
+              [stringToNumber]="
+                getPositionFieldValue(positionBefore, field) != null ? getPositionFieldValue(positionBefore, field) : ''
+              "
+              [disabled]="true"
+              [decimalPlace]="8"
+              type="text"
+              pInputText
+              number-format
+            />
+          </div>
+        </div>
+
+        <!-- Champ "Delta" -->
+        <div class="form-group p-col-4">
+          <label class="control-label">{{ field.labelKey | translate }} (For)</label>
+          <div>
+            <input
+              [value]="getPositionDeltaValue(field)"
+              [stringToNumber]="getPositionDeltaValue(field) != null ? getPositionDeltaValue(field) : ''"
+              [disabled]="true"
+              [decimalPlace]="8"
+              type="text"
+              pInputText
+              number-format
+            />
+          </div>
+        </div>
+
+        <!-- Champ "After" -->
+        <div class="form-group p-col-4">
+          <label class="control-label">{{ field.labelKey | translate }} (After)</label>
+          <div>
+            <input
+              [value]="getPositionFieldValue(positionAfter, field)"
+              [stringToNumber]="
+                getPositionFieldValue(positionAfter, field) != null ? getPositionFieldValue(positionAfter, field) : ''
+              "
+              [disabled]="true"
+              type="text"
+              pInputText
+              number-format
+              [decimalPlace]="8"
+            />
+          </div>
+        </div>
+      </div>
+    </p-fieldset>
+    <p-fieldset *ngIf="quantityUniqueDisplayedFields.length > 0" legend="{{ 'POSITION.QUANTITY' | translate }}">
+      <div class="p-grid" *ngFor="let field of quantityUniqueDisplayedFields">
+        <!-- Champ "Before" -->
+        <div class="form-group p-col-4">
+          <label class="control-label">{{ field.labelKey | translate }} (Before)</label>
+          <div>
+            <input
+              [value]="getPositionFieldValue(positionBefore, field)"
+              [stringToNumber]="
+                getPositionFieldValue(positionBefore, field) != null ? getPositionFieldValue(positionBefore, field) : ''
+              "
+              [disabled]="true"
+              [decimalPlace]="8"
+              type="text"
+              pInputText
+              number-format
+            />
+          </div>
+        </div>
+
+        <!-- Champ "Delta" -->
+        <div class="form-group p-col-4">
+          <label class="control-label">{{ field.labelKey | translate }} (For)</label>
+          <div>
+            <input
+              [value]="getPositionDeltaValue(field)"
+              [stringToNumber]="getPositionDeltaValue(field) != null ? getPositionDeltaValue(field) : ''"
+              [disabled]="true"
+              [decimalPlace]="8"
+              type="text"
+              pInputText
+              number-format
+            />
+          </div>
+        </div>
+
+        <!-- Champ "After" -->
+        <div class="form-group p-col-4">
+          <label class="control-label">{{ field.labelKey | translate }} (After)</label>
+          <div>
+            <input
+              [value]="getPositionFieldValue(positionAfter, field)"
+              [stringToNumber]="
+                getPositionFieldValue(positionAfter, field) != null ? getPositionFieldValue(positionAfter, field) : ''
+              "
+              [disabled]="true"
+              [decimalPlace]="8"
+              type="text"
+              pInputText
+              number-format
+            />
+          </div>
+        </div>
+      </div>
+    </p-fieldset>
+  </div>
+</div>

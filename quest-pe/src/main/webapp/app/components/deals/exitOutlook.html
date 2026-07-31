@@ -1,0 +1,138 @@
+<form name="outlookForm" novalidate>
+	<scroll-top></scroll-top>
+	<div class="deal-management exitoutlook">
+	<div notifybar class="notif-comp" ></div>
+	<h5 class="section-title">Exit Outlook</h5>
+		<div class="row">
+			<div class="form-group col-md-6 no-margin-bottom">					 
+				<label class="label-form label-width-outlook control-label">Active</label>
+				<span class="toggle-container" ng-click = "setData()">
+					<input type="checkbox" class="tgl tgl-light" id="icApprovalCheck" ng-model="exit.active">
+					<label class="tgl-btn toggle" for="icApprovalCheck"></label>
+				</span>
+			</div>
+			<div class="form-group col-md-6 no-margin-bottom">					 
+				<label class="label-form label-width-outlook control-label">Date start process</label>
+				<input type="text" ng-disabled="!exit.active" class="form-control date-contact text-width-date" uib-datepicker-popup="dd/MM/yyyy" ui-mask="99/99/9999" model-view-value="true" show-button-bar="false" datepicker-options="{showWeeks:false}" ng-model="exit.dateStartProcess" name="dateStartProcess" popup-placement="bottom-left" is-open="opened" />
+			    <span class="input-group-btn">
+			    	<button type="button" ng-disabled="!exit.active" class="btn btn-default btn-icon" ng-click="opened = !opened"><i class="glyphicon glyphicon-calendar"></i></button>
+			    </span>
+			</div>
+		</div>
+		
+		<div class="row">	
+			<div class="form-group col-md-6 cmbx-comp no-margin-bottom">
+				<label class="label-form label-width-outlook control-label">Exit Year<span ng-show="exit.active" class="required">*</span></label>
+				<ui-select ng-disabled="!exit.active" ng-model="exit.year" theme="selectize" title="Exit year" name="year" ui-select-open-on-focus ng-required="exit.active">
+				    <ui-select-match placeholder="Select year">{{$select.selected}}
+				            <a title="Clear" id="cancel" class="fa fa-times clear-button" ng-click="$select.clear($event);"></a></ui-select-match>
+				    </ui-select-match>
+				    <ui-select-choices repeat="year in years|orderBy:year:true | filter: $select.search">
+				   		<span ng-bind-html="year| highlight: $select.search"></span>
+				    </ui-select-choices>
+				</ui-select>
+
+				<span class="required msg-error-left" ng-show="outlookForm.year.$invalid && !outlookForm.year.$pristine && exit.active">Year is required</span>
+			</div>
+			
+			<div class="form-group col-md-6 cmbx-comp no-margin-bottom">
+			 	<label class="label-form label-width-outlook control-label">Expected exit quarter</label>
+			 	<ui-select ng-disabled="!exit.active" ng-model="exit.expectedExitQuarter" theme="selectize" title="Expected exit quarter"  name="expectedExitQuarter" >
+					<ui-select-match placeholder="Expected exit quarter" ng-click="$select.clear($event)">{{$select.selected}}
+					       <a title="Clear" id="cancel" class="fa fa-times clear-button" ng-click="$select.clear($event);"></a></ui-select-match>
+					</ui-select-match>
+					<ui-select-choices repeat="expectedItem in expectedExit | filter: $select.search">
+						<span ng-bind-html="expectedItem | highlight: $select.search"></span>
+					</ui-select-choices>
+			  	</ui-select>
+			</div>
+		</div>
+		
+		<div class="row">	
+			<div class="form-group col-md-6 cmbx-comp no-margin-bottom">
+			 	<label class="label-form label-width-outlook control-label"> Expected exit type 1</label>
+			 	<ui-select ng-disabled="!exit.active" ng-model="exit.expectedExitOne" theme="selectize" title="Expected exit type 1"  name="expectedExitType1" ui-select-open-on-focus >
+					<ui-select-match placeholder="Expected exit type 1" ng-click="$select.clear($event)">{{$select.selected.value}}
+					     <a title="Clear" id="cancel" class="fa fa-times clear-button" ng-click="$select.clear($event);"></a></ui-select-match>
+					</ui-select-match>
+					<ui-select-choices repeat="expectedItem in expectedExitType | filter: $select.search.value">
+						<span ng-bind-html="expectedItem.value | highlight: $select.search"></span>
+					</ui-select-choices>
+			  	</ui-select>
+			</div>
+			<div class="form-group col-md-6 cmbx-comp no-margin-bottom">
+				<label class="label-form label-width-outlook control-label">Expected exit type 2</label>				 
+				<ui-select ng-disabled="!exit.active" ng-model="exit.expectedExitTwo" theme="selectize" title="Expected exit type 2"  name="expectedExitType2" ui-select-open-on-focus>
+					<ui-select-match placeholder="Expected exit type 2" ng-click="$select.clear($event)">{{$select.selected.value}}
+					       <a title="Clear" id="cancel" class="fa fa-times clear-button" ng-click="$select.clear($event);"></a></ui-select-match>
+					</ui-select-match>
+					<ui-select-choices repeat="expectedItem in expectedExitType | filter: $select.search.value">
+						<span ng-bind-html="expectedItem.value | highlight: $select.search"></span>
+					</ui-select-choices>
+			  	</ui-select>		
+			</div>
+		</div>
+		
+		
+		<div class="row">	
+			<div class="form-group col-md-12 no-margin-bottom">					 
+				<label class="label-form label-width-outlook control-label">Potential acquirers </label>
+				<div >
+				<input   ng-disabled="!exit.active" ng-model="exit.potential" class="form-control potential " type="text" placeholder="Potential acquirers" name="potentialAcquirers "/>
+			</div>
+			</div>
+		</div>
+		<div class="row">	
+			<div class="form-group col-md-12">
+			 	<label class="label-form label-width-outlook control-label">What has been done so far</label>
+<!-- 			 	<div ng-disabled="!exit.active" style="overflow: auto;" ng-bind-html="exit.done" ng-class="{'error-input': exit.done.length > 1000}" class="form-control textarea-comp scroll-style" name="whatHasBeenDone" placeholder="What has been done so far" rows="2"></div> -->
+				<div class="largeexit froala-editor textarea-comp full" ng-class="{'disabled-froala':!exit.active }">
+					<textarea froala="reputationFroalaOptions" ng-model="exit.done"></textarea>
+					<a href ng-click="getTextEditor('done')"><i class="fa fa-ellipsis-h text-editor " aria-hidden="true"   ></i></a>
+				</div>
+<!-- 				<i class="fa fa-ellipsis-h text-editor outlook" ng-if="exit.active" aria-hidden="true" ng-click="getTextEditor('done')"></i>	  		 -->
+	<!-- 		 	<input ng-disabled="!exit.active" ng-model="exit.done" class="form-control text-width" type="text" placeholder="What has been done so far" name="whatHasBeenDone"/> -->
+<!-- 			 	<textarea class="form-control textarea-comp scroll-style" ng-class="{'error-input': exit.done.length > 1000}" name="whatHasBeenDone" placeholder="What has been done so far" rows="2" ng-model="exit.done" ng-disabled="!exit.active"></textarea> -->
+			 	<span class="required msg-error"  style="margin-left: 190px;" ng-if="exit.done.length > 7000">Text too long</span>
+			</div>	
+		</div>
+		
+		<div class="row">	
+			<div class="form-group col-md-12">
+				<label class="label-form label-width-outlook control-label">Next steps</label>				 
+				<div class="to-list-container potential" >		
+					<input ng-disabled="!exit.active"  name="nextAction" class="form-control " type="text" placeholder="Next Action" ng-model="nextStep" ng-keyup="addItem($event.keyCode)"/>
+					<span class="edit-input">
+						<i class="fa fa-check icon-input-item" style="top: -32px !important;float: right !important;right: 0px !important;" ng-show="editItemList" aria-hidden="true" ng-click="makeEdition()"></i>
+						<i class="fa fa-plus icon-input-item" style="top: -32px !important;float: right !important;right: 0px !important;" ng-show="!editItemList" aria-hidden="true" ng-click="addItem(13)"></i> 
+					</span>
+					<ul class="items" style="float: left !important;width: 103% !important;" >
+						<li class="header-items" ng-show="exit.nextStep.length > 0" >
+							<input type="checkbox" id="check_all" class="checkbox" ng-model="markAll" ng-click="selectAllItem()" />
+							<label class="checkbox-label" ng-class="{'checked-item':item.done}" for="check_all">All</label>
+						</li>
+						<li class="checkbox-modal" ng-repeat="item in exit.nextStep">
+							<input type="checkbox" id="check_{{$index}}" class="checkbox" ng-model="item.done"/>
+							<label class="checkbox-label" ng-class="{'checked-item':item.done}" for="check_{{$index}}" > {{item.action}} </label> 
+							<i class="fa fa-pencil edit-item" aria-hidden="true" ng-click="editItem($index)"></i>  
+						</li>
+						<li class="footer-items" ng-if="exit.nextStep.length > 0">
+							<span class="remains">{{"Selected: " + remains()+" / "+exit.nextStep.length}}</span>
+							<span class="clear-items" ng-if="remains() > 0" ng-click="clearItems()">
+								<i class="fa fa-trash-o" aria-hidden="true"></i> 
+								<span>clear : {{remains()}}</span>
+							</span>
+						</li>
+					</ul> 
+				</div>
+			</div>
+		</div>	
+				
+		<div class="footer-add-contact" ng-class="{'full-footer':state}">
+			<div class="form-group pull-right">
+		 			<input type="button" class="btn btn-default btn-form btn-cancel" value="Cancel" ng-click="cancel()"/>
+		 			<input type="button" ng-disabled="outlookForm.$invalid||exit.done.length > 7000" class="btn btn-default btn-form btn-save" value="Save" ng-click="save()"  />
+			</div>
+		</div>
+	</div>
+</form>

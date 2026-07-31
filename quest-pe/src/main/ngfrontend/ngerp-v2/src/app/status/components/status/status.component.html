@@ -1,0 +1,238 @@
+<p-tabView styleClass="tab-view deal-tabview" (click)="generateOptions()">
+  <p-tabPanel header="{{ 'STATUS.STEPS' | translate }}" [selected]="true">
+    <div class="header-component p-grid">
+      <div class="p-offset-6 p-col-6" align="right">
+        <button
+          pButton
+          type="button"
+          label="{{ 'COMPONENT_NAME.ADD_STATUS' | translate }}"
+          (click)="addStatus()"
+          class="orange-btn"
+        ></button>
+      </div>
+    </div>
+    <div class="container scroll">
+      <div class="p-grid">
+        <div *ngIf="statuses?.length > 0" class="p-col-12 status-container">
+          <div class="p-grid">
+            <div class="p-col-3 status">
+              {{ 'STATUS.ORDER' | translate }}
+            </div>
+            <div class="p-col-9 status">
+              {{ 'STATUS.STATUS' | translate }}
+            </div>
+          </div>
+        </div>
+        <div *ngIf="statuses?.length > 0" class="p-col-3">
+          <div class="cardOrder" *ngFor="let s of statuses; let i = index">
+            <div class="p-grid">
+              <div class="p-col-12 step-label">
+                <div>
+                  <h5 class="title n1" align="center">{{ 'STATUS.STEP' | translate }} {{ i + 1 }}</h5>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div *ngIf="statuses?.length > 0" class="p-col-9 disable-select">
+          <div
+            class="card"
+            *ngFor="let s of statuses; let i = index"
+            pDraggable="status"
+            (onDragStart)="dragStart(i)"
+            (onDragEnd)="dragEnd()"
+            pDroppable="status"
+            (onDrop)="drop(i)"
+          >
+            <div class="p-grid">
+              <div class="p-col-1">
+                <i class="fa fa-check step-icon requested-item"></i>
+              </div>
+              <div class="p-col-8">
+                <h5 class="title">
+                  <span
+                    [ngClass]="{
+                      'status-portf-exit-dead':
+                        s.relatedConcreteStatus == 'IN_PORTFOLIO' ||
+                        s.relatedConcreteStatus == 'EXITED' ||
+                        s.relatedConcreteStatus == 'DEAD',
+                      'other-status': !(
+                        s.relatedConcreteStatus == 'IN_PORTFOLIO' ||
+                        s.relatedConcreteStatus == 'EXITED' ||
+                        s.relatedConcreteStatus == 'DEAD'
+                      )
+                    }"
+                  >
+                    <i
+                      *ngIf="s.relatedConcreteStatus == 'IN_PORTFOLIO'"
+                      class="fa fa-briefcase icon"
+                      aria-hidden="true"
+                      pTooltip="equivalent to In Portfolio"
+                    ></i>
+                    <i
+                      *ngIf="s.relatedConcreteStatus == 'EXITED'"
+                      class="fa fa-window-close-o icon"
+                      pTooltip="equivalent to EXITED"
+                      aria-hidden="true"
+                    ></i>
+                    <i
+                      *ngIf="s.relatedConcreteStatus == 'DEAD'"
+                      class="fa fa-window-close icon"
+                      pTooltip="equivalent to DEAD"
+                      aria-hidden="true"
+                    ></i>
+                  </span>
+                  {{ s.label }}
+                </h5>
+              </div>
+              <div class="p-col-1">
+                <button
+                  pButton
+                  class="icon-btn blue-border-btn button-edit"
+                  icon="fa fa-pencil"
+                  (click)="edit(s)"
+                ></button>
+              </div>
+              <div class="p-col-1">
+                <button
+                  *ngIf="s.deletable"
+                  pButton
+                  class="icon-btn gray-border-btn"
+                  icon="pi pi-trash"
+                  (click)="delete(i)"
+                ></button>
+              </div>
+              <div class="p-col-1">
+                <button
+                  *ngIf="featureToggleService.isVisible('AUDIT.VIEW_HISTORY')"
+                  pButton
+                  type="button"
+                  icon="pi pi-file"
+                  class="ui-button-secondary"
+                  (click)="viewHistory(s)"
+                  class="gray-border-btn icon-btn"
+                ></button>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div *ngIf="statuses?.length == 0" class="p-col-12">
+          <div class="section-not-found n1">
+            {{ 'STATUS.NO_DEAL_STATUS_FOUND' | translate }}
+          </div>
+        </div>
+      </div>
+    </div>
+    <p-dialog
+      [(visible)]="statusDialog"
+      [responsive]="true"
+      showEffect="fade"
+      [modal]="true"
+      height="auto"
+      (onHide)="hideDialog(); statusForm.reset()"
+      appendTo="body"
+      (onShow)="dialog.moveOnTop()"
+      #dialog
+      draggable="true"
+      styleClass="dialog-style dialog-status-max-width"
+    >
+      <p-header> {{ opertaionDialog }} {{ 'STATUS.STATUS' | translate }} </p-header>
+      <form #statusForm="ngForm">
+        <div class="p-grid form-group">
+          <label class="control-label required">{{ 'STATUS.STATUS_LABEL' | translate }}</label>
+          <input
+            type="text"
+            #statusLabel="ngModel"
+            [(ngModel)]="label"
+            class="CDinput"
+            pInputText
+            name="name"
+            required
+            [ngClass]="{ isInvalid: (isSavedStatusClicked || statusLabel.dirty) && statusLabel.invalid }"
+          />
+          <div *ngIf="statusLabel.invalid && (isSavedStatusClicked || statusLabel.dirty)" class="msg">
+            {{ 'REQUIRED.REQUIRED_STATUS_LABEL' | translate }}
+          </div>
+        </div>
+        <div class="p-grid form-group">
+          <label class="control-label">{{ 'STATUS.STATUS_COLOR' | translate }}</label
+          ><i
+            class="fa fa-refresh refresh-color"
+            title="{{ 'STATUS.RESET_COLOR' | translate }}"
+            (click)="setDefaultStatusColor()"
+          ></i>
+          <div class="p-col-12">
+            <p-colorPicker class="status-color" name="statusColor" [(ngModel)]="statusColor"></p-colorPicker>
+          </div>
+        </div>
+      </form>
+      <p-footer>
+        <button
+          type="button"
+          pButton
+          (click)="hideDialog(); statusForm.reset()"
+          label="{{ 'BUTTON.CANCEL' | translate }}"
+          class="gray-btn"
+        ></button>
+        <button
+          type="button"
+          pButton
+          (click)="saveStatus()"
+          label="{{ 'BUTTON.SAVE' | translate }}"
+          class="orange-btn"
+        ></button>
+      </p-footer>
+    </p-dialog>
+  </p-tabPanel>
+  <p-tabPanel header="{{ 'STATUS.PARAMETERS' | translate }}">
+    <div *ngIf="statuses?.length > 0" class="status-prmt">
+      <div>
+        <label class="control-label"> {{ 'STATUS.SPLIT_CO_INVESTMENT_DEAL' | translate }} : </label>
+        <p-dropdown
+          placeholder="{{ 'STATUS.CHOOSE' | translate }}"
+          [options]="statusOptions"
+          [ngModel]="splitStatusLabel"
+          (ngModelChange)="splitStatusLabel = $event"
+        ></p-dropdown>
+      </div>
+      <div class="control-label-container">
+        <label class="control-label"> {{ 'STATUS.ENABLE_INVESTMENTS_CASHFLOWS' | translate }} : </label>
+        <p-autoComplete
+          #searchDirective="searchDirective"
+          search-directive
+          (completeMethod)="searchDirective.syncSearch($event, statuses, 'label')"
+          [(ngModel)]="cashflowStatus"
+          [forceSelection]="true"
+          [minLength]="1"
+          [size]="15"
+          [suggestions]="searchDirective.searchResults"
+          field="label"
+          name="cashflow"
+          multiple="true"
+          [dropdown]="true"
+        >
+        </p-autoComplete>
+      </div>
+    </div>
+    <div *ngIf="statuses?.length == 0" class="section-not-found n2">
+      {{ 'STATUS.NO_DEAL_STATUS_FOUND' | translate }}
+    </div>
+  </p-tabPanel>
+</p-tabView>
+<p-toast></p-toast>
+<p-footer class="p-col-12 footer-dialog" align="right">
+  <button
+    type="button"
+    pButton
+    (click)="cancel()"
+    label="{{ 'BUTTON.CANCEL' | translate }}"
+    class="gray-btn ui-button-secondary"
+  ></button>
+  <button
+    type="button"
+    pButton
+    (click)="saveList()"
+    label="{{ 'BUTTON.SAVE' | translate }}"
+    class="orange-btn btn-save"
+  ></button>
+</p-footer>

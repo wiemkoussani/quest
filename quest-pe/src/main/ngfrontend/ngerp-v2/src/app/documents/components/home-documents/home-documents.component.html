@@ -1,0 +1,38 @@
+<div class="container">
+  <p-tree id="documentCategoryTree" *ngIf="!isGridView" [value]="treeData" class="custom-tree cutom-p-tree">
+    <ng-template let-node pTemplate="default">
+      <div *ngIf="node?.children" class="tree-node">
+        {{ node.label }}
+      </div>
+      <div
+        id="categorySelectionItem"
+        [ngClass]="{
+          'checked-bg': selectedModule.length > 0 && selectedModule[0] === node.id,
+          'unchecked-bg': selectedModule.length > 0 && selectedModule[0] !== node.id
+        }"
+        *ngIf="!node?.children"
+        class="tree-node"
+      >
+        <p-checkbox
+          [value]="node.id"
+          [(ngModel)]="selectedModule"
+          (onChange)="onCheckboxChange(node)"
+          [label]="node.label"
+          [disabled]="isPageLoading"
+        ></p-checkbox>
+        <img class="folder-icon" src="assets/img/icons8-dossier-48.png" />
+      </div>
+    </ng-template>
+  </p-tree>
+
+  <div class="quest-documents">
+    <div id="emptyDocumentState" *ngIf="!questDocumentComponent">
+      <div class="background-container">
+        <img class="document-background" src="assets/img/documents-back.png" />
+        <span class="select-text"> Select Documents Category </span>
+      </div>
+    </div>
+
+    <div #QuestDocuments></div>
+  </div>
+</div>

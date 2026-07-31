@@ -1,0 +1,290 @@
+<p-fieldset legend="{{ 'GRANT.GRANT_INFO' | translate }}">
+  <div class="p-grid input-information">
+    <div class="form-group p-col-12">
+      <label class="control-label">{{ 'PROJECT.BENEFIT_GRANT_DECISION_NUMBER' | translate }}</label>
+      <input
+        #BenefitGrantDecisionNumber
+        #benefitGrantDecisionNumber="ngModel"
+        [(ngModel)]="grant.benefitGrantDecisionNumber"
+        class="CDinput"
+        input-validation
+        name="benefitGrantDecisionNumber"
+        pInputText
+        type="text"
+      />
+    </div>
+  </div>
+  <div class="p-grid input-information">
+    <div class="form-group p-col-12">
+      <label class="control-label required">{{ 'GRANT.BENEFIT_NAME' | translate }}</label>
+      <input
+        *ngIf="grant.benefitName !== 'INFRASTRUCTURE_EXPENSES' && editInfrastructure == false"
+        #BenefitName
+        [value]="'GRANT_TYPE.' + grant.benefitName | translate"
+        [disabled]="true"
+        class="CDinput"
+        input-validation
+        name="benefitName"
+        pInputText
+        required
+        type="text"
+      />
+      <input
+        *ngIf="grant.benefitName === 'INFRASTRUCTURE_EXPENSES' || editInfrastructure == true"
+        #BenefitName
+        [value]="'GRANT_TYPE.INFRASTRUCTURE_EXPENSES' | translate"
+        [disabled]="true"
+        class="CDinput"
+        input-validation
+        name="benefitName"
+        pInputText
+        required
+        type="text"
+      />
+    </div>
+  </div>
+
+  <div
+    class="form-group p-col-12"
+    *ngIf="grant.benefitName !== 'INFRASTRUCTURE_EXPENSES' && grant.editInfrastructure !== true"
+  >
+    <label class="control-label">{{ 'GRANT.GRANT_TYPE' | translate }}</label>
+    <p-autoComplete
+      #SearchDirective="searchDirective"
+      #type="ngModel"
+      (completeMethod)="SearchDirective.syncSearch($event, regionalDevelopmentGrantTypes, 'value')"
+      [(ngModel)]="grantObject.type"
+      [dropdown]="true"
+      [minLength]="1"
+      [suggestions]="SearchDirective.searchResults"
+      field="value"
+      name="type"
+      search-directive
+    >
+    </p-autoComplete>
+
+    <div class="p-col-6 form-group" *ngIf="grantObject?.type?.value === 'Prime d\'investissement'">
+      <div class="form-group btn-inline-input">
+        <p-checkbox
+          binary="true"
+          [disabled]="checkboxDisabled"
+          [(ngModel)]="grantObject.hasInfrastructureRight"
+          (onChange)="setInfrastructureGrantPossibility($event)"
+        ></p-checkbox>
+        <label class="control-label"> {{ 'GRANT.HAS_INFRA_RIGHT' | translate }}</label>
+      </div>
+    </div>
+  </div>
+
+  <div
+    class="form-group p-col-12"
+    *ngIf="grant.benefitName === 'INFRASTRUCTURE_EXPENSES' || editInfrastructure == true"
+  >
+    <label class="control-label">{{ 'GRANT.GRANT_TYPE' | translate }}</label>
+    <input
+      #grantType
+      [value]="'GRANT.INFRASTRUCTURE_EXPENSES' | translate"
+      [disabled]="true"
+      class="CDinput"
+      input-validation
+      name="grantType"
+      pInputText
+      type="text"
+    />
+  </div>
+
+  <div class="p-grid input-information">
+    <div class="form-group p-col-12">
+      <label class="control-label">{{ 'GRANT.GROUP' | translate }}</label>
+      <div>
+        <input
+          #Group
+          [value]="'GRANT.' + grantObject.group | translate"
+          class="CDinput"
+          input-validation
+          name="group"
+          pInputText
+          type="text"
+        />
+      </div>
+    </div>
+  </div>
+
+  <div
+    class="p-grid input-information"
+    *ngIf="grant.benefitName !== 'INFRASTRUCTURE_EXPENSES' && editInfrastructure == false"
+  ></div>
+
+  <div
+    class="p-grid input-information"
+    *ngIf="grant.benefitName !== 'INFRASTRUCTURE_EXPENSES' && editInfrastructure == false"
+  >
+    <div class="form-group p-col-12">
+      <label class="control-label">{{ 'GRANT.INVEST_AMOUNT_PERCENT' | translate }}</label>
+      <input
+        #amountInvestPercent
+        [value]="grantObject.benefitPercentage + '%'"
+        class="CDinput"
+        name="benefitPercentage"
+        pInputText
+        type="text"
+      />
+    </div>
+  </div>
+
+  <div class="p-grid input-information">
+    <div class="form-group p-col-12">
+      <label class="control-label">{{ 'GRANT.GRANT_AMOUNT' | translate }} </label>
+      <input
+        #amountExpenseInfra
+        [value]="grantObject?.project?.grantAmount"
+        class="CDinput"
+        name="amountExpenseInfra"
+        pInputText
+        type="number"
+      />
+    </div>
+  </div>
+
+  <div
+    class="p-grid input-information"
+    *ngIf="grant.benefitName !== 'INFRASTRUCTURE_EXPENSES' && editInfrastructure == false"
+  >
+    <div class="form-group p-col-12">
+      <label class="control-label">{{ 'GRANT.CALCULATED_GRANT_AMOUNT' | translate }} </label>
+      <input
+        #amountExpenseInfra
+        [(ngModel)]="grantObject.premiumToBeVerified"
+        class="CDinput"
+        name="amountExpenseInfra"
+        pInputText
+        type="number"
+      />
+      <div class="amnt-warning" *ngIf="doesCalculatedAmountExceedGrantAmount2">
+        {{ 'GRANT.AMOUNT_WARNING' | translate }}
+      </div>
+    </div>
+  </div>
+
+  <!--  -->
+  <div *ngIf="grant.benefitName === 'INFRASTRUCTURE_EXPENSES' || editInfrastructure == true">
+    <div class="p-grid input-information">
+      <div class="form-group p-col-12">
+        <label class="control-label">{{ 'GRANT.TOTAL_AMOUNT_OF_INFRASTRUCTURE' | translate }}</label>
+        <div>
+          <input
+            #TotalAmountOfInfrastructureWorks
+            #totalAmountOfInfrastructureWorks="ngModel"
+            (invalidInput)="TotalAmountOfInfrastructureWorks.invalid = $event"
+            [(ngModel)]="infrastructureExpenses.totalAmountOfInfrastructureWorks"
+            (ngModelChange)="onInputChange()"
+            [ngClass]="{
+              isInvalid:
+                (submitted || totalAmountOfInfrastructureWorks.dirty) && totalAmountOfInfrastructureWorks.invalid
+            }"
+            class="CDinput"
+            input-validation
+            name="totalAmountOfInfrastructureWorks"
+            pInputText
+            type="text"
+          />
+        </div>
+      </div>
+    </div>
+
+    <div class="p-grid input-information">
+      <div class="form-group p-col-12">
+        <label class="control-label">{{ 'GRANT.GOVERNMENT_COVERAGE_OF_INFRASTRUCTURE_EXPENSES' | translate }}</label>
+        <div>
+          <input
+            #GovernmentCoverageOfInfrastructureExpenses
+            #governmentCoverageOfInfrastructureExpenses="ngModel"
+            (invalidInput)="GovernmentCoverageOfInfrastructureExpenses.invalid = $event"
+            [(ngModel)]="infrastructureExpenses.governmentCoverageOfInfrastructureExpenses"
+            [ngClass]="{
+              isInvalid:
+                (submitted || governmentCoverageOfInfrastructureExpenses.dirty) &&
+                governmentCoverageOfInfrastructureExpenses.invalid
+            }"
+            class="CDinput"
+            input-validation
+            name="governmentCoverageOfInfrastructureExpenses"
+            pInputText
+            type="text"
+          />
+        </div>
+      </div>
+    </div>
+
+    <div class="p-grid input-information">
+      <div class="form-group p-col-12">
+        <label class="control-label">{{ 'GRANT.PERCENTAGE' | translate }}</label>
+        <div>
+          <input
+            #Percentage
+            (invalidInput)="Percentage.invalid = $event"
+            [disabled]="true"
+            class="CDinput"
+            input-validation
+            name="percentage"
+            pInputText
+            type="text"
+            [value]="infrastructureExpenses.percentage + '%'"
+          />
+        </div>
+      </div>
+    </div>
+
+    <!-- <div class="p-grid input-information">
+      <div class="form-group p-col-12">
+        <label class="control-label">{{
+          "GRANT.MAXIMUM_AMOUNT" | translate
+        }}</label>
+        <div>
+          <input
+            #MaximumAmount
+            #maximumAmount="ngModel"
+            (invalidInput)="MaximumAmount.invalid = $event"
+            [(ngModel)]="infrastructureExpenses.maximumAmount"
+            [ngClass]="{
+              isInvalid:
+                (submitted || maximumAmount.dirty) && maximumAmount.invalid
+            }"
+            class="CDinput"
+            input-validation
+            name="maximumAmount"
+            pInputText
+            type="text"
+            [disabled]="true"
+          />
+        </div>
+      </div>
+    </div> -->
+
+    <div class="p-grid input-information">
+      <div class="form-group p-col-12">
+        <label class="control-label">{{ 'GRANT.CALCULATED_GRANT_AMOUNT' | translate }}</label>
+        <div>
+          <input
+            #GrantToBeAwarded
+            #grantToBeAwarded="ngModel"
+            (invalidInput)="GrantToBeAwarded.invalid = $event"
+            [(ngModel)]="infrastructureExpenses.grantToBeAwarded"
+            [ngClass]="{
+              isInvalid: (submitted || grantToBeAwarded.dirty) && grantToBeAwarded.invalid
+            }"
+            [disabled]="true"
+            class="CDinput"
+            input-validation
+            name="grantToBeAwarded"
+            pInputText
+            type="text"
+          />
+          <div class="amnt-warning" *ngIf="doesCalculatedAmountExceedGrantAmount">
+            {{ 'GRANT.AMOUNT_WARNING' | translate }}
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</p-fieldset>

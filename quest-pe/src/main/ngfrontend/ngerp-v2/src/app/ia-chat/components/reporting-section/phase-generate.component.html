@@ -1,0 +1,373 @@
+<div class="generate-phase-container">
+  <!-- Error message -->
+  <div class="error-banner" *ngIf="error">
+    <p>{{ error }}</p>
+  </div>
+
+  <!-- Loading state (full-width) -->
+  <div class="loading-state" *ngIf="isGenerating">
+    <div class="progress-panel">
+      <div class="progress-panel-header">
+        <div class="spinner-ring"></div>
+        <span>{{ isTemplateMode ? 'Filling your template…' : 'Generating your report…' }}</span>
+      </div>
+      <div class="progress-list">
+        <div
+          class="progress-item"
+          *ngFor="let item of progressItems"
+          [class.is-pending]="item.status === 'pending'"
+          [class.is-generating]="item.status === 'generating'"
+          [class.is-done]="item.status === 'done'"
+        >
+          <div class="item-row">
+            <div class="item-icon">
+              <div class="icon-circle" *ngIf="item.status === 'pending'"></div>
+              <div class="icon-spin" *ngIf="item.status === 'generating'"></div>
+              <div class="icon-check" *ngIf="item.status === 'done'">✓</div>
+            </div>
+            <span class="item-title">{{ item.title }}</span>
+          </div>
+          <div class="subsection-list" *ngIf="item.subsections.length > 0">
+            <div class="subsection-item" *ngFor="let sub of item.subsections">
+              <span class="sub-dot"></span>
+              <span class="sub-title">{{ sub }}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Two-column layout: chat + report -->
+  <div
+    class="generate-layout"
+    *ngIf="!isGenerating && (safeHtmlContent || marked)"
+    [class.generate-layout--single]="isTemplateMode"
+  >
+    <!-- Left: Chat panel (from-scratch report editing only) -->
+    <div class="generate__chat-panel" *ngIf="!isTemplateMode">
+      <div class="generate__chat-header">
+        <h3>Edit Report</h3>
+      </div>
+
+      <div class="generate__chat-bubbles" #reportChatBubbles>
+        <!-- Static welcome bubble -->
+        <div class="bubble bubble--assistant">
+          <p class="bubble__text">Your report is ready! You can click directly in the preview to edit text, or ask me to make changes here.</p>
+        </div>
+
+        <div
+          class="bubble"
+          [class.bubble--user]="b.role === 'user'"
+          [class.bubble--assistant]="b.role === 'assistant'"
+          *ngFor="let b of chatBubbles"
+        >
+          <p class="bubble__text">{{ b.text }}</p>
+        </div>
+
+        <div class="bubble bubble--assistant bubble--pending" *ngIf="isEditing">
+          <p class="bubble__text">…</p>
+        </div>
+      </div>
+
+      <div class="generate__chat-input">
+        <input
+          type="text"
+          class="generate__input"
+          [(ngModel)]="editPrompt"
+          (keydown.enter)="sendReportEdit()"
+          [disabled]="isEditing"
+          placeholder="Ask to edit the report…"
+          autocomplete="off"
+        />
+        <button
+          type="button"
+          class="generate__send"
+          (click)="sendReportEdit()"
+          [disabled]="!editPrompt.trim() || isEditing"
+          title="Send message"
+        >
+          <i class="pi pi-send"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- Right: Report preview -->
+    <div class="generate__report-panel">
+      <div class="report-header">
+        <h2 *ngIf="!isTemplateMode">Your Report is Ready!</h2>
+        <h2 *ngIf="isTemplateMode && !filledResult">Template Marked — Review the Marks</h2>
+        <h2 *ngIf="isTemplateMode && filledResult">Template Filled!</h2>
+
+        <div class="report-header__actions" *ngIf="!isTemplateMode">
+          <button
+            class="btn-save"
+            (click)="saveReport()"
+            [disabled]="isSaving || isEditing"
+            title="Save your changes to this report's history"
+          >
+            <span class="icon">💾</span>
+            {{ justSaved ? 'Saved' : (isSaving ? 'Saving…' : 'Save') }}
+          </button>
+          <button
+            class="btn-export"
+            (click)="openExportModal()"
+            [disabled]="isExporting || isEditing"
+          >
+            <span class="icon">📥</span> Export
+          </button>
+        </div>
+      </div>
+
+      <!-- Template mode: verify the marks in a title-grouped outline, then fill -->
+      <div class="tpl-bar" *ngIf="isTemplateMode">
+        <span class="tpl-bar__hint" *ngIf="!filledResult">
+          Review each mark below. Edit what to fetch, change its type, or remove a mark you don't want.
+          <strong>{{ activeMarkCount }}</strong> mark{{ activeMarkCount === 1 ? '' : 's' }} will be filled.
+        </span>
+        <span class="tpl-bar__hint" *ngIf="filledResult">Filled with live data — download below.</span>
+        <button *ngIf="!filledResult" class="btn-fill" (click)="runFill()" [disabled]="isFilling || activeMarkCount === 0">
+          {{ isFilling ? 'Filling…' : 'Fill template' }}
+        </button>
+        <button *ngIf="filledResult" class="btn-export" (click)="downloadFilled()">
+          <span class="icon">📥</span> Download filled report
+        </button>
+      </div>
+
+      <div class="edit-hint" *ngIf="!isTemplateMode">Click anywhere in the report to edit its content directly</div>
+
+      <div class="report-edit-overlay" *ngIf="isEditing">
+        <div class="spinner-ring"></div>
+        <span>Applying changes…</span>
+      </div>
+
+      <!-- From-scratch report: editable HTML -->
+      <iframe
+        *ngIf="!isTemplateMode"
+        #reportFrame
+        class="report-preview"
+        [srcdoc]="safeHtmlContent"
+        sandbox="allow-same-origin allow-scripts"
+        (load)="onFrameLoad()"
+        [class.report-preview--dimmed]="isEditing"
+      ></iframe>
+
+      <!-- Template mode (pre-fill): faithful slides with mark pins + synced editable list -->
+      <div
+        *ngIf="isTemplateMode && !filledResult"
+        class="tpl-review"
+        [class.tpl-review--no-slides]="!hasSlides"
+        [class.report-preview--dimmed]="isFilling"
+      >
+        <!-- Left: the real document, with each mark drawn as a numbered pin -->
+        <div class="tpl-slides-pane" *ngIf="hasSlides">
+          <div class="tpl-slide" *ngFor="let s of slideViews">
+            <img class="tpl-slide__img" [src]="s.image" alt="Slide {{ s.index + 1 }}" />
+            <button
+              type="button"
+              class="tpl-pin"
+              *ngFor="let p of s.pins"
+              [id]="'mark-pin-' + p.n"
+              [style.left.%]="p.box!.x * 100"
+              [style.top.%]="p.box!.y * 100"
+              [style.width.%]="p.box!.w * 100"
+              [style.height.%]="p.box!.h * 100"
+              [class.tpl-pin--removed]="p.removed"
+              [class.tpl-pin--selected]="p === selectedMark"
+              (click)="selectMark(p, 'pin')"
+              [title]="p.label"
+            >
+              <span class="tpl-pin__num">{{ p.n }}</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Right: the editable mark list, in sync with the pins -->
+        <div class="tpl-marks-pane">
+          <div class="mark-group" *ngFor="let grp of markGroups">
+            <div class="mark-group__title">{{ grp.group }}</div>
+            <div
+              class="mark-row"
+              *ngFor="let mark of grp.marks"
+              [id]="'mark-row-' + mark.n"
+              [class.mark-row--removed]="mark.removed"
+              [class.mark-row--selected]="mark === selectedMark"
+              (click)="selectMark(mark, 'row')"
+            >
+              <div class="mark-row__head">
+                <span class="mark-row__pin" *ngIf="mark.box">{{ mark.n }}</span>
+                <span class="mark-row__label">{{ mark.label }}</span>
+                <select class="mark-row__type" [(ngModel)]="mark.type" (ngModelChange)="onMarkEdited(mark)" [disabled]="mark.removed" (click)="$event.stopPropagation()">
+                  <option *ngFor="let t of markTypes" [value]="t">{{ t }}</option>
+                </select>
+                <select
+                  class="mark-row__chart"
+                  *ngIf="mark.type === 'PROSE' || mark.type === 'LIST'"
+                  [ngModel]="mark.chartKind || ''"
+                  (ngModelChange)="setChartKind(mark, $event)"
+                  [disabled]="mark.removed"
+                  (click)="$event.stopPropagation()"
+                  title="Render this section as a chart, filled from grounded data matched to the section title"
+                >
+                  <option value="">Text</option>
+                  <option value="PIE">Pie chart</option>
+                  <option value="BAR">Bar chart</option>
+                </select>
+                <button
+                  type="button"
+                  class="mark-row__toggle"
+                  (click)="$event.stopPropagation(); toggleMark(mark)"
+                  [title]="mark.removed ? 'Restore this mark' : 'Remove this mark'"
+                >
+                  {{ mark.removed ? 'Restore' : 'Remove' }}
+                </button>
+              </div>
+              <textarea
+                class="mark-row__instruction"
+                rows="2"
+                [(ngModel)]="mark.instruction"
+                (ngModelChange)="onMarkEdited(mark)"
+                [disabled]="mark.removed"
+                (click)="$event.stopPropagation()"
+                placeholder="What should go here? e.g. the sector of Agrid"
+              ></textarea>
+            </div>
+          </div>
+
+          <div class="tpl-outline__empty" *ngIf="markGroups.length === 0">
+            No marks were detected in this template.
+          </div>
+        </div>
+      </div>
+
+      <!-- Template mode (post-fill): split screen — chat-edit on the left, filled slides on the right -->
+      <div class="tpl-filled-split" *ngIf="isTemplateMode && filledResult">
+        <!-- Left: chat that edits the filled report -->
+        <div class="tpl-chat-panel">
+          <div class="generate__chat-header">
+            <h3>Edit the filled report</h3>
+          </div>
+
+          <div class="generate__chat-bubbles" #templateChatBubbles>
+            <div class="bubble bubble--assistant">
+              <p class="bubble__text">
+                The report is filled. Tell me what to change — e.g. “set Deal overseer to Jane Doe”,
+                “replace the Investment thesis with: …”, or “shorten the business description”.
+              </p>
+            </div>
+
+            <div
+              class="bubble"
+              [class.bubble--user]="b.role === 'user'"
+              [class.bubble--assistant]="b.role === 'assistant'"
+              *ngFor="let b of templateChat"
+            >
+              <p class="bubble__text">{{ b.text }}</p>
+            </div>
+
+            <div class="bubble bubble--assistant bubble--pending" *ngIf="isTemplateEditing">
+              <p class="bubble__text">…</p>
+            </div>
+          </div>
+
+          <div class="generate__chat-input">
+            <input
+              type="text"
+              class="generate__input"
+              [(ngModel)]="templateChatPrompt"
+              (keydown.enter)="sendTemplateEdit()"
+              [disabled]="isTemplateEditing"
+              placeholder="Ask to edit the filled report…"
+              autocomplete="off"
+            />
+            <button
+              type="button"
+              class="generate__send"
+              (click)="sendTemplateEdit()"
+              [disabled]="!templateChatPrompt.trim() || isTemplateEditing"
+              title="Send message"
+            >
+              <i class="pi pi-send"></i>
+            </button>
+          </div>
+        </div>
+
+        <!-- Right: faithful rendered slides of the actual filled deck (re-rendered after each edit) -->
+        <div class="tpl-filled-preview" [class.report-preview--dimmed]="isTemplateEditing">
+          <div
+            *ngIf="filledResult.slideImages?.length"
+            class="tpl-slides tpl-slides--images"
+          >
+            <img
+              *ngFor="let img of filledResult.slideImages; let i = index"
+              class="tpl-filled-slide"
+              [src]="img"
+              alt="Filled slide {{ i + 1 }}"
+            />
+          </div>
+
+          <!-- Fallback: approximate HTML reconstruction when faithful rendering is unavailable -->
+          <div
+            *ngIf="!filledResult.slideImages?.length"
+            class="tpl-slides"
+            [innerHTML]="safeSlidesHtml"
+          ></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Export Modal -->
+  <div class="export-modal-overlay" *ngIf="showExportModal" (click)="closeExportModal()">
+    <div class="export-modal" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <h3>Export Report</h3>
+        <button class="close-btn" (click)="closeExportModal()">✕</button>
+      </div>
+
+      <div class="modal-content">
+        <p>Choose your preferred export format:</p>
+
+        <div class="export-options">
+          <button
+            class="export-option"
+            [class.active]="exportFormat === 'pdf'"
+            (click)="exportReport('pdf')"
+            [disabled]="isExporting"
+          >
+            <div class="option-icon">📄</div>
+            <div class="option-label">PDF</div>
+            <div class="option-desc">Best for printing</div>
+          </button>
+
+          <button
+            class="export-option"
+            [class.active]="exportFormat === 'word'"
+            (click)="exportReport('word')"
+            [disabled]="isExporting"
+          >
+            <div class="option-icon">📋</div>
+            <div class="option-label">Word</div>
+            <div class="option-desc">Editable format</div>
+          </button>
+
+          <button
+            class="export-option"
+            [class.active]="exportFormat === 'pptx'"
+            (click)="exportReport('pptx')"
+            [disabled]="isExporting"
+          >
+            <div class="option-icon">📊</div>
+            <div class="option-label">PowerPoint</div>
+            <div class="option-desc">Slide presentation</div>
+          </button>
+        </div>
+
+        <div class="exporting-status" *ngIf="isExporting">
+          <div class="spinner-small"></div>
+          <p>Exporting {{ exportFormat }}...</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

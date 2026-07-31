@@ -1,0 +1,444 @@
+<section class="section-upload-document" xmlns="http://www.w3.org/1999/html">
+
+    <!-- Left column: History -->
+    <div class="history">
+        <div class="header">
+            <h1 class="title">History</h1>
+            <div class="header-content">
+                <ul class="header-list">
+                    <li (click)="startNewConversation()" class="header-item">
+                        <div title="Start New Conversation" class="truncate-text">New Chat</div>
+                        <div class="icon-container">
+                            <i class="pi pi-pencil"></i>
+                        </div>
+                    </li>
+                    <li class="separation">Your Chats</li>
+                </ul>
+            </div>
+        </div>
+        <div #allConversations class="history-content">
+            <ul class="history-list">
+                <li
+                        *ngFor="let conversation of conversations"
+                        [ngClass]="{ 'selected-conversation': selectedConversationId === conversation.id }"
+                        class="history-item"
+                >
+                    <div (click)="selectConversation(conversation.id)" [title]="conversation.name" class="truncate-text">
+                        {{ conversation.name }}
+                    </div>
+                    <div class="icon-container">
+                        <i (click)="clickDeleteDialog(conversation.id)" class="pi pi-trash"></i>
+                        <div *ngIf="openDeleteDialog" class="confirm-box">
+                            <div class="confirm-content">
+                                <p>Do you want to delete this record?</p>
+                                <button (click)="deleteConversation()">Yes</button>
+                                <button (click)="closeDeleteDialog()">No</button>
+                            </div>
+                        </div>
+                    </div>
+                </li>
+            </ul>
+        </div>
+    </div>
+
+    <!-- Hidden native file input triggered programmatically by the "+" button.
+         Replaces p-fileUpload, which rendered its own (invisible-ish but
+         interactive) toolbar at the top of the page regardless of `mode="basic"`. -->
+    <input
+        #localFileInput
+        type="file"
+        style="display:none"
+        (change)="onFileSelected($event)"
+    />
+
+    <!-- ===================== WELCOME SCREEN ===================== -->
+    <div *ngIf="!selectedConversation" class="upload-chat"
+         [ngClass]="{ 'chat-shrunk': documentPanelOpen }">
+        <section class="section-first-chat">
+            <div class="chat">
+                <h1>Welcome to Quest Assistant!</h1>
+                <p>
+                    I'm here to help you navigate and use your application. <br/>
+                    Ask me questions, request information, or let me perform tasks for you — I'll handle the rest.<br/>
+                </p>
+                <div class="chat-input-container">
+                    <!-- Input box — grows to show attachment chips when a file/documents are pending -->
+                    <div class="chat-input"
+                         [style.flex-direction]="hasAttachments() ? 'column' : 'row'"
+                         [style.align-items]="hasAttachments() ? 'stretch' : 'center'">
+
+                        <!-- Merged attachment chips: uploaded file + selected documents,
+                             same style, same place, on both welcome and chat screens. -->
+                        <div *ngIf="hasAttachments()"
+                             style="display:flex;flex-wrap:wrap;align-items:center;gap:6px;
+                                    padding:4px 0 8px 0;border-bottom:1px solid #f0f4ff;margin-bottom:4px;">
+                            <div *ngIf="pendingUploadedFile"
+                                 style="display:inline-flex;align-items:center;gap:6px;background:#eff6ff;
+                                        border:1px solid #bfdbfe;border-radius:8px;padding:5px 10px;
+                                        font-size:0.82rem;color:#1d4ed8;max-width:260px;">
+                                <i class="pi pi-file" style="font-size:0.9rem;flex-shrink:0;"></i>
+                                <span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
+                                    {{ pendingUploadedFile.name }}
+                                </span>
+                                <button (click)="removePendingUpload()"
+                                        style="background:none;border:none;cursor:pointer;color:#94a3b8;
+                                               padding:0;margin-left:2px;display:flex;align-items:center;flex-shrink:0;"
+                                        title="Remove file">
+                                    <i class="pi pi-times" style="font-size:0.7rem;"></i>
+                                </button>
+                            </div>
+
+                            <div *ngFor="let doc of selectedDocuments"
+                                 style="display:inline-flex;align-items:center;gap:6px;background:#eff6ff;
+                                        border:1px solid #bfdbfe;border-radius:8px;padding:5px 10px;
+                                        font-size:0.82rem;color:#1d4ed8;max-width:260px;">
+                                <i class="pi pi-file" style="font-size:0.9rem;flex-shrink:0;"></i>
+                                <span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
+                                    {{ doc.documentName ?? doc.name }}
+                                </span>
+                                <button (click)="removeDocumentFromSelection(doc.id)"
+                                        style="background:none;border:none;cursor:pointer;color:#94a3b8;
+                                               padding:0;margin-left:2px;display:flex;align-items:center;flex-shrink:0;"
+                                        title="Remove document">
+                                    <i class="pi pi-times" style="font-size:0.7rem;"></i>
+                                </button>
+                            </div>
+
+                            <span *ngIf="isUploading" style="font-size:0.75rem;color:#94a3b8;margin-left:4px;">
+                                Uploading...
+                            </span>
+                        </div>
+
+                        <!-- Input row -->
+                        <div style="display:flex;align-items:center;width:100%;gap:0;">
+                            <input
+                                    (keyup.enter)="sendFirstMessage()"
+                                    [(ngModel)]="firstUserInput"
+                                    class="chat-text-input"
+                                    [placeholder]="getWelcomePlaceholder()"
+                                    type="text"
+                            />
+                            <button (click)="sendFirstMessage()" icon="pi pi-send" label="Send" pButton></button>
+                        </div>
+                    </div>
+
+                    <!-- "+" icon: upload file from device -->
+                    <button (click)="triggerLocalUpload()" class="report-toggle-btn" title="Upload a file"
+                            [disabled]="isUploading">
+                        <i class="pi" [ngClass]="isUploading ? 'pi-spin pi-spinner' : 'pi-plus'"></i>
+                    </button>
+
+                    <!-- Document icon: open side panel to select existing documents -->
+                    <button (click)="toggleDocumentPanel()" class="report-toggle-btn" title="Select Documents">
+                        <i class="pi pi-file"></i>
+                    </button>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- ===================== CHAT SCREEN ===================== -->
+    <div *ngIf="selectedConversation" class="upload-chat"
+         [ngClass]="{ 'chat-shrunk': documentPanelOpen, 'edit-shrunk': editingIndex !== -1 }">
+        <section class="section-chat">
+            <div class="chat">
+
+                <!-- Conversation title / rename -->
+                <div class="p-fluid mb-4 conversation-title">
+                    <div class="input-name">
+                        <input (keydown.enter)="onEnterKey()" [(ngModel)]="editedName"
+                               autocomplete="off" id="name" pInputText/>
+                    </div>
+                    <div *ngIf="!(editedName === selectedConversation?.name || !editedName?.trim())"
+                         class="save-button">
+                        <button
+                                (click)="editConversationName(selectedConversation?.id, editedName)"
+                                [disabled]="editedName === selectedConversation?.name || !editedName?.trim()"
+                                icon="pi pi-check">
+                            Save
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Chat history -->
+                <div #chatHistory class="chat-history">
+                    <div
+                            *ngFor="let message of messages; let i = index"
+                            [ngClass]="{ user: message.sender === 'USER', bot: message.sender === 'BOT' }"
+                            class="message"
+                    >
+                        <!-- BOT message -->
+                        <ng-container *ngIf="message.sender === 'BOT'">
+                            <div class="bot-message-card">
+                                <div class="bot-action-bar">
+                                    <button class="bot-action-btn-left" (click)="startEditingBotContext(i)">
+                                        <i class="pi pi-pencil"></i> Edit
+                                    </button>
+                                    <div class="bot-action-icons-right">
+                                        <button class="bot-icon-btn" title="Copy" (click)="copyBotMessage(i)">
+                                            <i [ngClass]="copyButtonVisible[i] ? 'pi pi-copy' : 'pi pi-check'"></i>
+                                        </button>
+                                        <div class="download-wrapper">
+                                            <button class="bot-icon-btn" title="Download"
+                                                    (click)="toggleDownloadMenu(i)">
+                                                <i class="pi pi-download"></i>
+                                            </button>
+                                            <div *ngIf="downloadMenuVisible[i]" class="download-menu">
+                                                <button (click)="downloadAsPdf(i)">
+                                                    <i class="pi pi-file-pdf"></i> PDF
+                                                </button>
+                                                <button (click)="downloadAsDocx(i)">
+                                                    <i class="pi pi-file-word"></i> Word
+                                                </button>
+                                                <button (click)="downloadAsExcel(i)">
+                                                    <i class="pi pi-file-excel"></i> Excel
+                                                </button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- RAG: plain text response -->
+                                <ng-container *ngIf="message.content && !message.formattedContent">
+                                    <p [attr.data-message-index]="i" style="white-space: pre-wrap; margin: 0;">{{ message.content }}</p>
+                                </ng-container>
+
+                                <!-- Agent: rich formatted response -->
+                                <div *ngIf="message.formattedContent"
+                                     [dynamicHtml]="message.formattedContent"
+                                     [attr.data-message-index]="i"
+                                     class="bot-message-content">
+                                </div>
+
+                                <!-- Suggestion chips -->
+                                <div *ngIf="message.formattedContent?.suggestions?.length"
+                                     class="suggestion-bar">
+                                    <button
+                                            *ngFor="let suggestion of message.formattedContent.suggestions"
+                                            class="suggestion-chip"
+                                            (click)="sendSuggestion(suggestion)">
+                                        {{ suggestion }}
+                                    </button>
+                                </div>
+                            </div>
+                        </ng-container>
+
+                        <!-- USER message -->
+                        <ng-container *ngIf="message.sender === 'USER'">
+                            <div [safeHtml]="message.content"></div>
+                        </ng-container>
+
+                        <!-- Timestamp -->
+                        <div [ngClass]="{ userTimestamp: message.sender === 'USER', botTimeStamp: message.sender === 'BOT' }">
+                            <i
+                                    *ngIf="copyButtonVisible[i] && message.sender === 'USER'"
+                                    (click)="copyMessage(message.content, i)"
+                                    class="pi pi-copy"
+                                    style="cursor: pointer"
+                            ></i>
+                            {{ message.timestamp | date : 'short' }}
+                        </div>
+                    </div>
+
+                    <!-- Loading indicator -->
+                    <div *ngIf="isResponding">
+                        <lord-icon
+                                class="loader-dots"
+                                src="https://cdn.lordicon.com/izqdfqdl.json"
+                                state="loop-transparency"
+                                trigger="loop"
+                        ></lord-icon>
+                    </div>
+                </div>
+
+                <!-- Chat input -->
+                <div class="chat-input-container">
+                    <div class="chat-input"
+                         [style.flex-direction]="hasAttachments() ? 'column' : 'row'"
+                         [style.align-items]="hasAttachments() ? 'stretch' : 'center'">
+
+                        <!-- Merged attachment chips: uploaded file + selected documents,
+                             same style, same place, on both welcome and chat screens. -->
+                        <div *ngIf="hasAttachments()"
+                             style="display:flex;flex-wrap:wrap;align-items:center;gap:6px;
+                                    padding:4px 0 8px 0;border-bottom:1px solid #f0f4ff;margin-bottom:4px;">
+                            <div *ngIf="pendingUploadedFile"
+                                 style="display:inline-flex;align-items:center;gap:6px;background:#eff6ff;
+                                        border:1px solid #bfdbfe;border-radius:8px;padding:5px 10px;
+                                        font-size:0.82rem;color:#1d4ed8;max-width:260px;">
+                                <i class="pi pi-file" style="font-size:0.9rem;flex-shrink:0;"></i>
+                                <span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
+                                    {{ pendingUploadedFile.name }}
+                                </span>
+                                <button (click)="removePendingUpload()"
+                                        style="background:none;border:none;cursor:pointer;color:#94a3b8;
+                                               padding:0;margin-left:2px;display:flex;align-items:center;flex-shrink:0;"
+                                        title="Remove file">
+                                    <i class="pi pi-times" style="font-size:0.7rem;"></i>
+                                </button>
+                            </div>
+
+                            <div *ngFor="let doc of selectedDocuments"
+                                 style="display:inline-flex;align-items:center;gap:6px;background:#eff6ff;
+                                        border:1px solid #bfdbfe;border-radius:8px;padding:5px 10px;
+                                        font-size:0.82rem;color:#1d4ed8;max-width:260px;">
+                                <i class="pi pi-file" style="font-size:0.9rem;flex-shrink:0;"></i>
+                                <span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
+                                    {{ doc.documentName ?? doc.name }}
+                                </span>
+                                <button (click)="removeDocumentFromSelection(doc.id)"
+                                        style="background:none;border:none;cursor:pointer;color:#94a3b8;
+                                               padding:0;margin-left:2px;display:flex;align-items:center;flex-shrink:0;"
+                                        title="Remove document">
+                                    <i class="pi pi-times" style="font-size:0.7rem;"></i>
+                                </button>
+                            </div>
+
+                            <span *ngIf="isUploading" style="font-size:0.75rem;color:#94a3b8;margin-left:4px;">
+                                Uploading...
+                            </span>
+                        </div>
+
+                        <!-- Input row -->
+                        <div style="display:flex;align-items:center;width:100%;gap:0;">
+                            <input
+                                    (keyup.enter)="sendMessage()"
+                                    [(ngModel)]="userInput"
+                                    class="chat-text-input"
+                                    [placeholder]="getInputPlaceholder()"
+                                    type="text"
+                            />
+                            <button (click)="sendMessage()" icon="pi pi-send" label="Send" pButton></button>
+                        </div>
+                    </div>
+
+                    <!-- "+" icon: upload file from device -->
+                    <button (click)="triggerLocalUpload()" class="report-toggle-btn" title="Upload a file"
+                            [disabled]="isUploading">
+                        <i class="pi" [ngClass]="isUploading ? 'pi-spin pi-spinner' : 'pi-plus'"></i>
+                    </button>
+
+                    <!-- Document icon: open side panel -->
+                    <button (click)="toggleDocumentPanel()" class="report-toggle-btn" title="Select Documents">
+                        <i class="pi pi-file"></i>
+                    </button>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- ===================== DOCUMENT SELECTION SIDE PANEL ===================== -->
+    <div class="report-panel" [ngClass]="{ 'report-panel-open': documentPanelOpen }">
+        <div class="report-panel-header">
+            <h3>Select Documents</h3>
+            <div class="report-panel-actions">
+                <button (click)="closeDocumentPanel()" class="report-action-btn" title="Close">
+                    <i class="pi pi-times"></i>
+                </button>
+            </div>
+        </div>
+        <div class="report-panel-body">
+
+            <!-- Module/source tree picker -->
+            <div *ngIf="ModulesData.length > 0" style="margin-bottom:14px;">
+                <p-treeSelect
+                        (onNodeSelect)="onModuleSelect($event)"
+                        (onNodeUnselect)="onModuleUnselect()"
+                        [filter]="true"
+                        [metaKeySelection]="false"
+                        [ngModel]="selectedModules"
+                        [options]="ModulesData"
+                        appendTo="body"
+                        class="w-full"
+                        containerStyleClass="w-full"
+                        display="chip"
+                        placeholder="Select a document source"
+                        scrollHeight="200px"
+                        selectionMode="checkbox"
+                ></p-treeSelect>
+            </div>
+
+            <!-- Search -->
+            <div *ngIf="!isLoadingDocuments && ModulesData.length > 0" style="margin-bottom:10px;">
+                <input
+                        type="text"
+                        [(ngModel)]="documentSearchTerm"
+                        (keyup.enter)="onDocumentSearch()"
+                        placeholder="Search"
+                        style="width:100%;padding:6px 8px;border:1px solid #cbd5e1;border-radius:6px;"
+                />
+            </div>
+
+            <!-- Loader -->
+            <div *ngIf="isLoadingDocuments" style="text-align:center;padding:20px;">
+                <lord-icon
+                        class="loader-dots"
+                        src="https://cdn.lordicon.com/izqdfqdl.json"
+                        state="loop-transparency"
+                        trigger="loop"
+                ></lord-icon>
+            </div>
+
+            <!-- Documents table -->
+            <table *ngIf="!isLoadingDocuments" style="width:100%;border-collapse:collapse;">
+                <thead>
+                <tr>
+                    <th style="text-align:left;padding:8px;border-bottom:1px solid #e2e8f0;width:40px;"></th>
+                    <th style="text-align:left;padding:8px;border-bottom:1px solid #e2e8f0;">Document Name</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr *ngFor="let doc of availableDocuments">
+                    <td style="padding:8px;border-bottom:1px solid #f1f5f9;">
+                        <p-checkbox
+                                [binary]="true"
+                                [ngModel]="documentSelectionMap[doc.id]"
+                                (onChange)="handleDocumentCheckboxChange($event.checked, doc)"
+                        ></p-checkbox>
+                    </td>
+                    <td style="padding:8px;border-bottom:1px solid #f1f5f9;">
+                        {{ doc.documentName != null ? doc.documentName : doc.name }}
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+
+            <div *ngIf="!isLoadingDocuments && availableDocuments.length === 0" class="report-static-content">
+                <i class="pi pi-inbox report-info-icon"></i>
+                <p>No documents found.</p>
+            </div>
+
+            <div *ngIf="selectedDocumentIds.size > 0"
+                 style="margin-top:12px;font-size:0.8rem;color:#1d4ed8;font-weight:600;">
+                {{ selectedDocumentIds.size }} document(s) selected
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================== EDIT SIDE PANEL ===================== -->
+    <div class="edit-side-panel" [ngClass]="{ 'edit-panel-open': editingIndex !== -1 }">
+        <div class="edit-panel-header">
+            <h3>Edit Response</h3>
+            <button class="report-action-btn" (click)="cancelEdit()">
+                <i class="pi pi-times"></i>
+            </button>
+        </div>
+        <div class="edit-panel-body">
+            <div
+                #editableDiv
+                class="edit-panel-content-editable"
+                contenteditable="true"
+                (input)="onEditInput($event)"
+            ></div>
+            <div class="edit-panel-actions">
+                <button class="edit-save-btn" (click)="saveEdit(editingIndex)">
+                    <i class="pi pi-check"></i> Save
+                </button>
+                <button class="edit-cancel-btn" (click)="cancelEdit()">
+                    <i class="pi pi-times"></i> Cancel
+                </button>
+            </div>
+        </div>
+    </div>
+
+</section>

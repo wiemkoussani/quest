@@ -1,0 +1,122 @@
+<p-toast></p-toast>
+<div class="p-grid">
+  <p-fieldset
+    class="form-group p-col-6"
+    legend="{{ 'GRANT_PROCESS.RECIPIENT_OF_TRANSFER' | translate }}"
+    styleClass="field-style"
+  >
+    <label class="required control-label">{{ 'GRANT_PROCESS.RECIPIENT_OF_TRANSFER' | translate }}</label>
+    <input
+      input-validation
+      (invalidInput)="name.invalid = $event"
+      name="name"
+      #name="ngModel"
+      type="text"
+      size="30"
+      pInputText
+      [(ngModel)]="beneficiaryName"
+      class="input"
+      [ngClass]="{ isInvalid: name.invalid }"
+      required
+      (input)="updateData()"
+    />
+    <div *ngIf="name.invalid" class="msg">
+      {{ "GRANT_PROCESS.THE_BENEFICIARY'S_NAME_IS_MANDATORY" | translate }}
+    </div>
+    <label class="required control-label">{{ 'GRANT_PROCESS.BANK' | translate }}</label>
+    <input
+      input-validation
+      (invalidInput)="banque.invalid = $event"
+      name="banque"
+      #banque="ngModel"
+      type="text"
+      size="30"
+      pInputText
+      [(ngModel)]="BankName"
+      class="input"
+      [ngClass]="{ isInvalid: banque.dirty && banque.invalid }"
+      required
+      (input)="updateData()"
+    />
+
+    <label class="required control-label">RIB</label>
+    <input
+      input-validation
+      (invalidInput)="label.invalid = $event"
+      name="label"
+      #label="ngModel"
+      type="text"
+      size="50"
+      pInputText
+      [(ngModel)]="RIB"
+      class="input"
+      [ngClass]="{ isInvalid: label.dirty && label.invalid }"
+      required
+      (input)="updateData()"
+    />
+
+    <label class="required control-label">{{ 'GRANT_PROCESS.AMOUNT' | translate }}</label>
+    <input
+      input-validation
+      (invalidInput)="label.invalid = $event"
+      name="label"
+      #label="ngModel"
+      type="text"
+      size="30"
+      pInputText
+      [(ngModel)]="rising"
+      class="input"
+      [ngClass]="{ isInvalid: label.dirty && label.invalid }"
+      required
+      (input)="updateData()"
+      (ngModelChange)="checkSeparator($event)"
+
+    />
+    <div *ngIf="showCommaWarning" class="text-danger margin-top-2">
+ {{
+      "GRANT_PROCESS.WARNING_COMMA" | translate
+    }}
+</div>
+
+    <!-- </div>
+
+</div> -->
+  </p-fieldset>
+  <p-fieldset
+    class="form-group p-col-6"
+    legend="{{ 'GRANT_PROCESS.TRANSMITTER_OF_TRANSFER' | translate }}"
+    styleClass="field-style"
+  >
+    <label class="required control-label">{{ 'GRANT_PROCESS.ACCOUNT_NUMBER' | translate }}</label>
+    <input
+      input-validation
+      (invalidInput)="label.invalid = $event"
+      name="label"
+      #label="ngModel"
+      type="text"
+      size="30"
+      pInputText
+      [(ngModel)]="senderAccountNumber"
+      class="input"
+      [ngClass]="{ isInvalid: label.dirty && label.invalid }"
+      required
+      (input)="updateData()"
+    />
+
+    <label class="required control-label">{{ 'GRANT_PROCESS.BANK' | translate }}</label>
+    <input
+      input-validation
+      (invalidInput)="label.invalid = $event"
+      name="label"
+      #label="ngModel"
+      type="text"
+      size="30"
+      pInputText
+      [(ngModel)]="senderBankName"
+      class="input"
+      [ngClass]="{ isInvalid: label.dirty && label.invalid }"
+      required
+      (input)="updateData()"
+    />
+  </p-fieldset>
+</div>

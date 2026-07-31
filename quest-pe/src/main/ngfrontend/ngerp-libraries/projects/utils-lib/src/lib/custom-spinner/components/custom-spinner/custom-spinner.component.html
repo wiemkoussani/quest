@@ -1,0 +1,20 @@
+<!-- <div appShark *ngIf="isSpinnerLoading">
+  <ngx-spinner [bdColor]="'rgba(0, 0, 0, 0)'" [color]="'#cae6fc'" [fullScreen]="false" [name]="spinnerUniqueName">
+    <img src="assets/img/logo.bis.png" [ngClass]="['spinner-icon', iconClass]" />
+  </ngx-spinner>
+</div> -->
+
+<div class="custom-spinner-overlay" *ngIf="isSpinnerLoading">
+  <div class="spinner-container">
+    <div class="loader-animation">
+      <div class="spinner-wrapper">
+        <img
+          class="custom-spinner"
+          [src]="featureToggleService.getCssClass('img-logo')"
+          [ngClass]="['spinner-icon', iconClass]"
+        />
+      </div>
+    </div>
+    <p class="loading-text">{{ 'UTILS_LIB.LOADING' | translate }}</p>
+  </div>
+</div>

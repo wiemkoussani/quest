@@ -1,0 +1,15 @@
+<div class="content-tree">
+	<ui-select multiple ng-model="countries.result" name="countryTree" theme="bootstrap" sortable="true" close-on-select="false" id="treeCountry" ui-select-open-on-focus ng-required="isRequired" ng-disabled="isDisabled" required>
+		<ui-select-match placeholder="Select Country" ng-click="showInput()">{{$item.name}} <span ng-if="showPercentage"> {{$item.percent}}%</span><input type="number" ng-if="showPercentage" min="0" ng-model="$item.percent"  style="width:25px;height: 15px; display:inline-block;" ng-blur="addPercent($item)" ng-show="showInputPercentage"></input></ui-select-match>
+		<ui-select-choices refresh="getPattern($select.search)" repeat="item in countriesList  | filter:{name: $select.search,level:3}" ui-disable-choice="existInList(item,countries.result)">
+			<span>{{item.name}}</span>
+		</ui-select-choices>
+	</ui-select>
+	<i class="fa local-icon" ng-disabled = "disabled" ng-class="{'fa-map-marker':!openTree,'fa-times close-icon':openTree}"  aria-hidden="true" ng-click="stateTreeControl()"></i>
+</div>
+
+<treecontrol class="tree-light" ng-class="{'animated fadeInUp':openTree}" tree-model="treeData" on-selection="showSelected(node)" selected-node="slectedNode" ng-if="openTree">
+	{{node.name}}
+	<i class="fa fa-check" aria-hidden="true" ng-show="existInList(node,countries.result)"></i>
+	<input type="number" ng-if="showPercentage" min="0" ng-model="node.percent" ng-show="existInList(node,countries.result) && node.level==3"  style="width:35px;height: 20px; display:inline-block;" ng-blur="addPercent(node)" ></input>
+</treecontrol>

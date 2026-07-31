@@ -1,0 +1,96 @@
+<div class="p-grid">
+  <div id="related-with" class="form-group p-col-12">
+    <label class="control-label required" for="related-with">Related Entity</label>
+    <app-search-auto-complete
+      [isDisabled]="data.readOnly"
+      [searchableEntities]="searchableEntities"
+      [(model)]="relation.relatedEntity"
+    ></app-search-auto-complete>
+    <div *ngIf="!relation.relatedEntity && submitted" class="msg">
+      {{ 'INVESTORS.SHORT_NAME_REQUIRED' | translate }}
+    </div>
+  </div>
+
+  <div id="relationDescription" class="form-group p-col-12">
+    <label class="control-label">Description</label>
+    <div
+      #FRDesc
+      (invalidPlainText)="FRDesc.invalid = $event"
+      [(text)]="relation.relatedEntityDescription"
+      [disableFroala]="data.readOnly"
+      froala-directive
+    ></div>
+  </div>
+
+  <div id="relationType" class="form-group p-col-12 p-mt-2">
+    <label class="control-label required">Relation Types</label>
+    <p-autoComplete
+      #relationRole="ngModel"
+      #SearchDirective="searchDirective"
+      search-directive
+      (completeMethod)="SearchDirective.syncSearch($event, relationTypes, 'value')"
+      (onClear)="relation.relationType = null"
+      [(ngModel)]="relation.relationType"
+      [dropdown]="true"
+      [forceSelection]="true"
+      [minLength]="1"
+      [ngClass]="{ 'isInvalid-autocomplete': false }"
+      [required]="true"
+      [size]="15"
+      [suggestions]="SearchDirective.searchResults"
+      [disabled]="data.readOnly"
+      field="value"
+      name="role"
+    >
+    </p-autoComplete>
+    <div *ngIf="!relation.relationType && submitted" class="msg">
+      {{ 'INVESTORS.TYPE_REQUIRED' | translate }}
+    </div>
+  </div>
+
+  <div class="form-group p-col-12 p-mt-2" *ngIf="relation.relationType !== undefined && relation.relationType !== null">
+    <div id="relationDirection" class="button-container">
+      <button
+        pButton
+        type="button"
+        label="{{ relation.relationType.originalLink }}"
+        class="button"
+        (click)="pickOriginalLink(true)"
+        [ngClass]="relation.relatedEntityIsOriginalLink ? 'p-button-primary' : 'p-button-secondary'"
+      ></button>
+      <hr class="dashed-line" />
+      <div class="icon-container">
+        <i class="fas fa-link icon"></i>
+      </div>
+      <hr class="dashed-line" />
+      <button
+        pButton
+        type="button"
+        label="{{ relation.relationType.reverseLink }}"
+        class="button"
+        (click)="pickOriginalLink(false)"
+        [ngClass]="!relation.relatedEntityIsOriginalLink ? 'p-button-primary' : 'p-button-secondary'"
+      ></button>
+    </div>
+  </div>
+</div>
+
+<p-footer *ngIf="data.readOnly != true">
+  <button
+    (click)="closeEvent.emit()"
+    class="gray-btn"
+    label="{{ 'BUTTON.CANCEL' | translate }}"
+    pButton
+    pRipple
+    type="button"
+  ></button>
+  <button
+    (click)="saveRelation()"
+    class="orange-btn"
+    label="{{ 'BUTTON.SAVE' | translate }}"
+    pButton
+    pRipple
+    type="submit"
+    id="saverelation"
+  ></button>
+</p-footer>

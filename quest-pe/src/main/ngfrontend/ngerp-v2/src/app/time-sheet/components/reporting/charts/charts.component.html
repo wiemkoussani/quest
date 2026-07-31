@@ -1,0 +1,39 @@
+<div class="p-grid main">
+  <p-fieldset class="p-col-12 p-grid">
+    <app-filter
+      [parameters]="parameters"
+      [withPosition]="true"
+      (filterChanged)="getStackedBarChartData($event)"
+    ></app-filter>
+    <stacked-column-chart [dataSource]="stackedBarChartData" [chartConfig]="stackedChartConfig"> </stacked-column-chart>
+  </p-fieldset>
+  <div class="p-grid p-col-12 container">
+    <p-fieldset class="p-col-4 p-grid">
+      <app-filter
+        [parameters]="parameters"
+        [position]="position.DEAL_MANAGERS"
+        (filterChanged)="getDealManagersData($event)"
+      >
+      </app-filter>
+      <div class="pie-chart-container">
+        <pie-chart [dataSource]="dealChartData" [chartConfig]="dealChartConfig"></pie-chart>
+      </div>
+    </p-fieldset>
+    <p-fieldset class="p-col-4 p-grid">
+      <app-filter
+        [parameters]="parameters"
+        [position]="position.ASSOCIATES"
+        (filterChanged)="getAssociatesData($event)"
+      ></app-filter>
+      <div class="pie-chart-container">
+        <pie-chart [dataSource]="associatesChartData" [chartConfig]="associateChartConfig"></pie-chart>
+      </div>
+    </p-fieldset>
+    <p-fieldset class="p-col-4 p-grid">
+      <app-filter [parameters]="parameters" (filterChanged)="getAllData($event)"></app-filter>
+      <div class="pie-chart-container">
+        <pie-chart [dataSource]="allChartData" [chartConfig]="allChartConfig"></pie-chart>
+      </div>
+    </p-fieldset>
+  </div>
+</div>

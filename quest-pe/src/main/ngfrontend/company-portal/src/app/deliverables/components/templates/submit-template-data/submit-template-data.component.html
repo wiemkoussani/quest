@@ -1,0 +1,9 @@
+<app-template-renderer
+  [data]="{ templateSchema: data.templateSchema, submission: data.submission }"
+  (onFinishRendering)="handleOnFinishRendering($event)"
+></app-template-renderer>
+<p-footer>
+  <button type="button" pButton (click)="cancel()" label="Cancel" class="gray-btn"></button>
+  <button type="submit" pButton (click)="save()" class="orange-btn" label="Save"></button>
+</p-footer>
+<p-toast [style]="{ marginTop: '80px' }"></p-toast>

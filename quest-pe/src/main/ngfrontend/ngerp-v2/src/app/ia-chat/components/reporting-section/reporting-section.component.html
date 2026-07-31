@@ -1,0 +1,18 @@
+<div class="reporting">
+  <app-reporting-home
+    *ngIf="showHome"
+    (newReport)="startNewReport()"
+    (openReport)="openSavedReport($event)"
+  ></app-reporting-home>
+
+  <ng-container *ngIf="!showHome && (phase$ | async) as phase">
+    <app-reporting-layout [activePhase]="phase" (back)="backToHome()" (previous)="goPreviousPhase()">
+      <ng-container [ngSwitch]="phase">
+        <app-phase-subject *ngSwitchCase="1"></app-phase-subject>
+        <app-phase-outline *ngSwitchCase="2"></app-phase-outline>
+        <app-phase-template *ngSwitchCase="3"></app-phase-template>
+        <app-phase-generate *ngSwitchCase="4"></app-phase-generate>
+      </ng-container>
+    </app-reporting-layout>
+  </ng-container>
+</div>

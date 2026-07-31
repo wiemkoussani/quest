@@ -1,0 +1,142 @@
+<div id="relatedDealTab" class="p-10">
+  <p-fieldset id="RelatedDeals" class="p-10">
+    <p-header>
+      <span>
+        {{ 'DEAL.RELATED_DEALS' | translate }}
+      </span>
+    </p-header>
+    <div class="header-component p-grid" *ngIf="relatedDeals.inPortfolioCompany">
+      <div class="p-col-12" align="right">
+        <button
+          *ngIf="!readOnly && !data?.isReadOnlyAccessRights && hasPermission('addDeal')"
+          pButton
+          type="button"
+          label="{{ 'COMPONENT_NAME.ADD' | translate }} Cross Deal"
+          class="orange-btn"
+          (click)="addDeal(); $event.stopPropagation()"
+        ></button>
+      </div>
+    </div>
+    <p-table #DealsTable [value]="relatedDeals.deals" class="scrollable-table">
+      <ng-template pTemplate="header">
+        <tr>
+          <th [pSortableColumn]="'investmentEntities.firstInvestment.investmentEntity.name'">
+            {{ 'TABLE.FUNDS' | translate }}
+            <p-sortIcon [field]="'investmentEntities.firstInvestment.investmentEntity.name'"></p-sortIcon>
+          </th>
+          <th [pSortableColumn]="'hotDeal'" *featureToggle="'DEAL.DEAL_TEMPERATURE'">
+            Deal Temp.
+            <p-sortIcon [field]="'hotDeal'"></p-sortIcon>
+          </th>
+          <th [pSortableColumn]="'dealStatus'">
+            {{ 'TABLE.STATUS' | translate }}
+            <p-sortIcon [field]="'dealStatus'"></p-sortIcon>
+          </th>
+          <th [pSortableColumn]="'subStatus.value'" *featureToggle="'TABLE.SUB_STATUS'">
+            {{ 'TABLE.SUB_STATUS' | translate }}
+            <p-sortIcon [field]="'subStatus.value'"></p-sortIcon>
+          </th>
+
+          <th [pSortableColumn]="'investmentEntities.firstInvestment.investmentSize'">
+            {{ 'TABLE.DEAL_SIZE' | translate }}
+            <p-sortIcon [field]="'investmentEntities.firstInvestment.investmentSize'"></p-sortIcon>
+          </th>
+        </tr>
+      </ng-template>
+      <ng-template pTemplate="body" let-deal>
+        <tr>
+          <td>
+            {{ getDealFund(deal) }}
+          </td>
+          <td *featureToggle="'DEAL.DEAL_TEMPERATURE'">
+            {{ deal.hotDeal != null ? deal.hotDeal.value : '-' }}
+          </td>
+          <td>
+            {{ deal.dealStatus }}
+          </td>
+          <td *featureToggle="'TABLE.SUB_STATUS'">
+            {{ deal.subStatus != null ? deal.subStatus.value : '-' }}
+          </td>
+          <td>
+            {{ deal.investmentEntities.firstInvestment?.investmentSize | numberFormat }}
+          </td>
+        </tr>
+      </ng-template>
+    </p-table>
+  </p-fieldset>
+  <p-fieldset id="Followon" class="p-10">
+    <p-header>
+      <span>
+        {{ 'DEAL.FOLLOW_ON' | translate }}
+      </span>
+    </p-header>
+    <div class="header-component p-grid" *ngIf="relatedDeals.enabledFollowOn && hasUpdateOperationAccess()">
+      <div class="p-col-12" align="right">
+        <button
+          *ngIf="!readOnly && !data?.isReadOnlyAccessRights && hasPermission('addDeal')"
+          pButton
+          type="button"
+          label="{{ 'COMPONENT_NAME.ADD' | translate }}  Follow-on Deal"
+          class="orange-btn"
+          (click)="addFollowOnDeal(); $event.stopPropagation()"
+        ></button>
+      </div>
+    </div>
+    <p-table #DealsTable [value]="relatedDeals.followOnDeals" class="scrollable-table">
+      <ng-template pTemplate="header">
+        <tr>
+          <th [pSortableColumn]="'investmentEntities.firstInvestment.investmentEntity.name'">
+            {{ 'TABLE.FUNDS' | translate }}
+            <p-sortIcon [field]="'investmentEntities.firstInvestment.investmentEntity.name'"></p-sortIcon>
+          </th>
+          <th [pSortableColumn]="'hotDeal'" *featureToggle="'DEAL.DEAL_TEMPERATURE'">
+            Deal Temp.
+            <p-sortIcon [field]="'hotDeal'"></p-sortIcon>
+          </th>
+          <th [pSortableColumn]="'dealStatus'">
+            {{ 'TABLE.STATUS' | translate }}
+            <p-sortIcon [field]="'dealStatus'"></p-sortIcon>
+          </th>
+          <th [pSortableColumn]="'subStatus.value'" *featureToggle="'TABLE.SUB_STATUS'">
+            {{ 'TABLE.SUB_STATUS' | translate }}
+            <p-sortIcon [field]="'subStatus.value'"></p-sortIcon>
+          </th>
+
+          <th [pSortableColumn]="'investmentEntities.firstInvestment.investmentSize'">
+            {{ 'TABLE.DEAL_SIZE' | translate }}
+            <p-sortIcon [field]="'investmentEntities.firstInvestment.investmentSize'"></p-sortIcon>
+          </th>
+          <th *ngIf="hasUpdateOperationAccess()" class="tab-col-btn"></th>
+        </tr>
+      </ng-template>
+      <ng-template pTemplate="body" let-deal>
+        <tr>
+          <td>
+            {{ getDealFund(deal) }}
+          </td>
+          <td *featureToggle="'DEAL.DEAL_TEMPERATURE'">
+            {{ deal.hotDeal != null ? deal.hotDeal.value : '-' }}
+          </td>
+          <td>
+            {{ deal.dealStatus }}
+          </td>
+          <td *featureToggle="'TABLE.SUB_STATUS'">
+            {{ deal.subStatus != null ? deal.subStatus : '-' }}
+          </td>
+          <td>
+            {{ deal.investmentEntities.firstInvestment?.investmentSize | numberFormat }}
+          </td>
+          <td *ngIf="hasUpdateOperationAccess()" class="tab-col-btn">
+            <button
+              *ngIf="!readOnly"
+              pButton
+              class="icon-btn blue-border-btn"
+              icon="fa fa-pencil"
+              (click)="editDeal(deal)"
+            ></button>
+          </td>
+        </tr>
+      </ng-template>
+    </p-table>
+  </p-fieldset>
+</div>

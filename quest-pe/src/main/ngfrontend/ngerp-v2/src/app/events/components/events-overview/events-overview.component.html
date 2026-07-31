@@ -1,0 +1,30 @@
+<div class="header-component p-grid">
+  <div class="p-col-4">
+    <label class="component-title">{{ 'EVENT.EVENTS' | translate }}</label>
+  </div>
+  <div class="p-col-8" align="right">
+    <button
+      *ngIf="hasPermission('addEvent') && !data?.isReadOnly && !data?.isReadOnlyAccessRights"
+      pButton
+      pRipple
+      type="button"
+      label="{{ 'COMPONENT_NAME.ADD_EVENT' | translate }}"
+      class="orange-btn"
+      (click)="addFundRaisingEvent()"
+      id="addFundRaisingEvent"
+    ></button>
+  </div>
+</div>
+
+<p-tabView id="eventViewTabs" [(activeIndex)]="activeIndex" (onChange)="onTabChange($event)">
+  <p-tabPanel header="{{ 'EVENT.EVENT_TABLE' | translate }}">
+    <ng-container *ngIf="activeIndex === 0">
+      <div #EventsList></div>
+    </ng-container>
+  </p-tabPanel>
+  <p-tabPanel header="{{ 'EVENT.EVENT_CALENDAR' | translate }}">
+    <ng-container *ngIf="activeIndex === 1">
+      <div #EventsCalendar></div>
+    </ng-container>
+  </p-tabPanel>
+</p-tabView>

@@ -1,0 +1,2565 @@
+<div *ngIf="state.displayAddDialog">
+  <form #FormNewValue="ngForm" novalidate id="Nodeform">
+    <div class="p-grid form-group">
+      <label class="control-label required">New value</label>
+      <input
+        #NewValue
+        input-validation
+        (invalidInput)="NewValue.invalid = $event"
+        type="text"
+        name="val"
+        pInputText
+        #val="ngModel"
+        required
+        [(ngModel)]="label"
+        [ngClass]="{ isInvalid: (state.standardSubmitted || val.dirty) && val.invalid }"
+      />
+      <div *ngIf="val.invalid && (state.standardSubmitted || val.dirty)" class="msg">Value is required</div>
+    </div>
+  </form>
+  <p-footer>
+    <button type="button" pButton (click)="cancel()" label="Cancel" class="gray-btn"></button>
+    <button
+      type="button"
+      pButton
+      (click)="AddNode(NewValue.invalid)"
+      label="Save"
+      id="saveNode"
+      class="orange-btn"
+    ></button>
+  </p-footer>
+</div>
+<div *ngIf="state.displayRateDialog">
+  <form #FormRateValue="ngForm" novalidate>
+    <div class="form-group p-grid">
+      <div class="p-col-4">
+        <label class="control-label required" *ngIf="state.displayRateDialog">{{ currencyName }}</label>
+      </div>
+      <div class="p-col-8">
+        <input
+          type="number"
+          name="rate"
+          #rate="ngModel"
+          required
+          placeholder="rate"
+          [(ngModel)]="editedRate"
+          [disabled]="data?.readOnly"
+          [ngClass]="{ isInvalid: (state.rateSubmitted || rate.dirty) && rate.invalid }"
+        />
+        <div *ngIf="rate.invalid && (state.rateSubmitted || rate.dirty)" class="msg">Rate value is required</div>
+      </div>
+    </div>
+  </form>
+  <p-footer>
+    <button type="button" pButton (click)="cancel()" label="Cancel" class="gray-btn" *ngIf="!data?.readOnly"></button>
+    <button
+      type="button"
+      pButton
+      (click)="saveRate(); FormRateValue.reset()"
+      label="Save"
+      class="orange-btn"
+      *ngIf="!data?.readOnly"
+      id="saveNode"
+    ></button>
+  </p-footer>
+</div>
+<div *ngIf="state.displayFinancialTypeDialog">
+  <form #FormFinancial="ngForm" novalidate>
+    <div class="p-col-12">
+      <div class="p-grid">
+        <div class="p-col-4">
+          <label class="control-label required">New value</label>
+        </div>
+        <div class="p-col-8">
+          <input
+            #FTValue
+            input-validation
+            (invalidInput)="FTValue.invalid = $event"
+            type="text"
+            name="FTValue"
+            #value="ngModel"
+            required
+            pInputText
+            [(ngModel)]="editedFTValue"
+            [disabled]="data?.readOnly"
+            [ngClass]="{ isInvalid: (state.financialTypeSubmitted || value.dirty) && value.invalid }"
+          />
+          <div *ngIf="value.invalid && (state.financialTypeSubmitted || value.dirty)" class="msg">
+            Value is required
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="p-col-12">
+      <div class="p-grid">
+        <div class="p-col-4">
+          <label class="control-label">{{ checkboxParameterMap[checkboxParameterType].label }}</label>
+        </div>
+        <div class="p-col-8">
+          <p-checkbox
+            *ngIf="state.displayFinancialTypeDialog"
+            name="reducedFinancial"
+            [(ngModel)]="FTReduced"
+            [disabled]="data?.readOnly"
+            binary="true"
+          ></p-checkbox>
+        </div>
+      </div>
+    </div>
+
+    <div *ngIf="state.displayKeyDateCompanyCategory" class="p-col-12">
+      <div class="p-grid">
+        <div class="p-col-4">
+          <label class="control-label">Company category</label>
+        </div>
+        <div class="form-group p-col-12 btn-inline-input">
+          <p-checkbox
+            class="key-dates-checkbox"
+            label="Deal"
+            name="deal"
+            [(ngModel)]="companyKeyDatesCheckboxValues.DEAL"
+            binary="true"
+            [disabled]="data?.readOnly"
+          ></p-checkbox>
+          <p-checkbox
+            class="key-dates-checkbox"
+            label="Investor"
+            name="investor"
+            [(ngModel)]="companyKeyDatesCheckboxValues.INVESTOR"
+            binary="true"
+            [disabled]="data?.readOnly"
+          ></p-checkbox>
+          <p-checkbox
+            class="key-dates-checkbox"
+            label="Other"
+            name="other"
+            [(ngModel)]="companyKeyDatesCheckboxValues.OTHER"
+            binary="true"
+            [disabled]="data?.readOnly"
+          ></p-checkbox>
+          <p-checkbox
+            class="key-dates-checkbox"
+            label="Prime"
+            name="prime"
+            [(ngModel)]="companyKeyDatesCheckboxValues.GRANT"
+            binary="true"
+            [disabled]="data?.readOnly"
+            *ngIf="this.featureToggleService.isApplicable('GRANTS_ACTIVE.YES')"
+          ></p-checkbox>
+        </div>
+      </div>
+    </div>
+  </form>
+  <p-footer>
+    <button type="button" pButton *ngIf="!data?.readOnly" (click)="cancel()" label="Cancel" class="gray-btn"></button>
+    <button
+      type="button"
+      pButton
+      *ngIf="!data?.readOnly"
+      (click)="saveParameterWithCheckbox(FormFinancial, FTValue.invalid)"
+      label="Save"
+      class="orange-btn"
+      id="saveNode"
+    ></button>
+  </p-footer>
+</div>
+<div *ngIf="state.displayTemperatureDialog">
+  <form #FormTemperature="ngForm" novalidate>
+    <div class="p-col-12">
+      <div class="p-grid">
+        <div class="p-col-4">
+          <label class="required"> value</label>
+        </div>
+        <div class="p-col-8">
+          <div>
+            <input
+              #TemperatureValue
+              input-validation
+              (invalidInput)="TemperatureValue.invalid = $event"
+              type="text"
+              name="temperatureVal"
+              #temperatureValue="ngModel"
+              required
+              pInputText
+              [(ngModel)]="editedTemperatureValue"
+              [ngClass]="{
+                isInvalid: (state.temperatureSubmitted || temperatureValue.dirty) && temperatureValue.invalid
+              }"
+            />
+          </div>
+          <div *ngIf="temperatureValue.invalid && (state.temperatureSubmitted || temperatureValue.dirty)" class="msg">
+            Value is required
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="p-col-12">
+      <div class="p-grid">
+        <div class="p-col-4">
+          <label class="required">Rank</label>
+        </div>
+        <div class="p-col-8">
+          <div>
+            <input
+              type="number"
+              name="RankVal"
+              #rank="ngModel"
+              required
+              pInputText
+              [(ngModel)]="editedTemperatureRank"
+              [ngClass]="{ isInvalid: (state.temperatureSubmitted || rank.dirty) && rank.invalid }"
+            />
+          </div>
+          <div *ngIf="rank.invalid && (state.temperatureSubmitted || rank.dirty)" class="msg">Rank is required</div>
+        </div>
+      </div>
+    </div>
+  </form>
+  <p-footer>
+    <button type="button" pButton (click)="cancel()" label="Cancel" class="gray-btn"></button>
+    <button
+      type="button"
+      pButton
+      (click)="saveTemperature(FormTemperature, TemperatureValue.invalid)"
+      label="Save"
+      id="saveNode"
+      class="orange-btn"
+    ></button>
+  </p-footer>
+</div>
+<div *ngIf="state.displayAddRateDialog">
+  <form #FormCurrency="ngForm" novalidate>
+    <div class="p-col-12">
+      <div class="p-grid">
+        <div class="p-col-4">
+          <label class="required">Date</label>
+        </div>
+        <div class="p-col-8">
+          <div>
+            <p-calendar
+              [(ngModel)]="rateDate"
+              #Date="ngModel"
+              [required]="true"
+              name="Date"
+              dateFormat="dd/mm/yy"
+              [showIcon]="true"
+              styleClass="calendar-style"
+              inputStyleClass="calendar-input-style"
+              [ngClass]="{ 'isInvalid-autocomplete': (state.currencyRateSubmitted || Date.dirty) && Date.invalid }"
+            >
+            </p-calendar>
+          </div>
+          <div *ngIf="Date.invalid && (state.currencyRateSubmitted || Date.dirty)" class="msg">Date is required</div>
+        </div>
+      </div>
+    </div>
+    <div *ngFor="let currency of dbCurrencies; let i = index" class="p-col-12">
+      <div class="p-grid">
+        <div class="p-col-4">
+          <label class="required">{{ currency.name }}</label>
+        </div>
+        <div class="p-col-8">
+          <input
+            (number)="currency.value = $event"
+            [stringToNumber]="currency.value != null ? currency.value.toString(10) : ''"
+            number-format
+            (keydown)="onDelete($event)"
+            pInputText
+            type="text"
+            (emptyNumber)="emptyRate[i] = $event"
+            [ngClass]="{ isInvalid: (state.currencyRateSubmitted && emptyRate[i]) || emptyRate[i] }"
+          />
+          <div *ngIf="emptyRate[i] || (state.currencyRateSubmitted && emptyRate[i])" class="msg">Rate is required</div>
+        </div>
+      </div>
+    </div>
+  </form>
+  <p-footer>
+    <button type="button" pButton (click)="cancel()" label="Cancel" class="gray-btn"></button>
+    <button type="button" pButton (click)="saveNewRate()" label="Save" class="orange-btn" id="saveNode"></button>
+  </p-footer>
+</div>
+<div *ngIf="state.displayCashflowTypeDialog">
+  <form #addForm="ngForm" novalidate>
+    <div class="p-col-12">
+      <div class="p-grid">
+        <div class="p-col-4">
+          <label class="required">Code</label>
+        </div>
+        <div class="p-col-8">
+          <div>
+            <input
+              #CashflowCode
+              input-validation
+              (invalidInput)="CashflowCode.invalid = $event"
+              type="text"
+              pInputText
+              name="codeCashflow"
+              #code="ngModel"
+              [(ngModel)]="editedCashflowType.code"
+              required
+              [disabled]="data?.readOnly"
+              [ngClass]="{ isInvalid: (state.cashflowTypeSubmitted || code.dirty) && code.invalid }"
+            />
+          </div>
+          <div *ngIf="code.invalid && (state.cashflowTypeSubmitted || code.dirty)" class="msg">Code is required</div>
+        </div>
+      </div>
+    </div>
+    <div class="p-col-12">
+      <div class="p-grid">
+        <div class="p-col-4">
+          <label class="required">Description</label>
+        </div>
+        <div class="p-col-8">
+          <div>
+            <input
+              #Description
+              input-validation
+              (invalidInput)="Description.invalid = $event"
+              type="text"
+              pInputText
+              name="descriptionCashflow"
+              #description="ngModel"
+              [(ngModel)]="editedCashflowType.description"
+              required
+              [disabled]="data?.readOnly"
+              [ngClass]="{ isInvalid: (state.cashflowTypeSubmitted || description.dirty) && description.invalid }"
+            />
+          </div>
+          <div *ngIf="description.invalid && (state.cashflowTypeSubmitted || description.dirty)" class="msg">
+            Description is required
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="p-col-12">
+      <div class="p-grid">
+        <div class="p-col-4">
+          <label class="required">Instrument Category</label>
+        </div>
+        <div class="p-col-8">
+          <div>
+            <p-autoComplete
+              #searchDirective="searchDirective"
+              search-directive
+              [(ngModel)]="editedCashflowType.instrumentCategory"
+              name="selectedInstrumentCategoryCashflow"
+              #selectedInstrumentCategory="ngModel"
+              [required]="true"
+              [suggestions]="searchDirective.searchResults"
+              [dropdown]="true"
+              field="label"
+              [forceSelection]="true"
+              [disabled]="data?.readOnly"
+              (completeMethod)="searchDirective.syncSearch($event, instruments, 'label')"
+              (onClear)="onClear('Instrument Category')"
+              [ngClass]="{
+                'isInvalid-autocomplete':
+                  (state.cashflowTypeSubmitted || selectedInstrumentCategory.dirty) &&
+                  selectedInstrumentCategory.invalid
+              }"
+              (ngModelChange)="updateInstrumentTypes()"
+            >
+            </p-autoComplete>
+          </div>
+          <div
+            *ngIf="
+              selectedInstrumentCategory.invalid && (state.cashflowTypeSubmitted || selectedInstrumentCategory.dirty)
+            "
+            class="msg"
+          >
+            Instrument Category is required
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="p-col-12">
+      <div class="p-grid">
+        <div class="p-col-4">
+          <label> Instrument Type </label>
+        </div>
+        <div class="p-col-8">
+          <div>
+            <p-autoComplete
+              #searchDirective="searchDirective"
+              search-directive
+              [(ngModel)]="editedCashflowType.instrumentType"
+              name="selectedInstrumentTypeCashflow"
+              #selectedInstrumentType="ngModel"
+              [suggestions]="searchDirective.searchResults"
+              [dropdown]="true"
+              field="label"
+              [forceSelection]="true"
+              [disabled]="
+                data?.readOnly ||
+                editedCashflowType.instrumentCategory == null ||
+                editedCashflowType.instrumentCategory == ''
+              "
+              (completeMethod)="searchDirective.syncSearch($event, instrumentTypes, 'label')"
+              (onClear)="onClear('Instrument Type')"
+            >
+            </p-autoComplete>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="p-col-12">
+      <div class="p-grid">
+        <div class="p-col-4">
+          <label class="required">Type</label>
+        </div>
+        <div class="p-col-8">
+          <div>
+            <p-autoComplete
+              [(ngModel)]="editedCashflowType.type"
+              name="selectedTypeCashflow"
+              #selectedType="ngModel"
+              [required]="true"
+              [suggestions]="searchDirective.searchResults"
+              [dropdown]="true"
+              field="label"
+              [forceSelection]="true"
+              (completeMethod)="searchDirective.syncSearch($event, types, 'label')"
+              (onClear)="onClear('Type')"
+              [disabled]="data?.readOnly"
+              [ngClass]="{
+                'isInvalid-autocomplete': (state.cashflowTypeSubmitted || selectedType.dirty) && selectedType.invalid
+              }"
+            >
+            </p-autoComplete>
+          </div>
+          <div *ngIf="selectedType.invalid && (state.cashflowTypeSubmitted || selectedType.dirty)" class="msg">
+            Type is required
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="p-col-12">
+      <div class="p-grid">
+        <div class="p-col-4">
+          <label class="required">Sign</label>
+        </div>
+        <div class="p-col-8">
+          <div>
+            <p-autoComplete
+              [(ngModel)]="editedCashflowType.sign"
+              name="selectedSignCashflow"
+              #selectedSign="ngModel"
+              [required]="true"
+              [suggestions]="searchDirective.searchResults"
+              [dropdown]="true"
+              field="label"
+              [forceSelection]="true"
+              (completeMethod)="searchDirective.syncSearch($event, signs, 'label')"
+              (onClear)="onClear('Sign')"
+              [disabled]="data?.readOnly"
+              [ngClass]="{
+                'isInvalid-autocomplete': (state.cashflowTypeSubmitted || selectedSign.dirty) && selectedSign.invalid
+              }"
+            >
+            </p-autoComplete>
+          </div>
+          <div *ngIf="selectedSign.invalid && (state.cashflowTypeSubmitted || selectedSign.dirty)" class="msg">
+            Sign is required
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="p-col-12">
+      <div class="p-grid">
+        <div class="p-col-4">
+          <label> Formula : </label>
+        </div>
+        <div class="p-col-8">
+          <div>
+            <div>
+              <input
+                type="text"
+                placeholder="Type @ to search..."
+                class="form-control"
+                rows="5"
+                [(ngModel)]="displayInvestmentValueExpression"
+                mwlTextInputAutocomplete
+                [findChoices]="findChoicesInvestmentType.bind(this)"
+                [getChoiceLabel]="getChoiceLabel"
+                [isChoicesTranslated]="true"
+                name="formula"
+              />
+            </div>
+            <small *ngIf="state.cashflowTypeSubmitted && !isFormulaValid(displayInvestmentValueExpression)" class="msg">
+              {{ errFormulaMsg }}</small
+            >
+            <small *ngIf="state.cashflowTypeSubmitted && keyNotFound" class="msg"> {{ keyNotFoundmsg }}</small>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="p-col-12">
+      <div class="p-grid">
+        <div class="p-col-4">
+          <label> Amount In Fcy Equivalent : </label>
+        </div>
+        <div class="p-col-8">
+          <div>
+            <div>
+              <input
+                type="text"
+                placeholder="Type @ to search..."
+                class="form-control"
+                rows="5"
+                [(ngModel)]="amountInFcyEquivalent"
+                mwlTextInputAutocomplete
+                [findChoices]="findChoicesInvestmentType.bind(this)"
+                [getChoiceLabel]="getChoiceLabel"
+                [isChoicesTranslated]="true"
+                name="amountInFcyEquivalent"
+              />
+            </div>
+            <small *ngIf="state.cashflowTypeSubmitted && !isFormulaValid(amountInFcyEquivalent)" class="msg">
+              {{ errFormulaMsg }}</small
+            >
+            <small *ngIf="state.cashflowTypeSubmitted && keyNotFound" class="msg"> {{ keyNotFoundmsg }}</small>
+          </div>
+        </div>
+      </div>
+    </div>
+  </form>
+  <p-footer>
+    <button type="button" pButton *ngIf="!data?.readOnly" (click)="cancel()" label="Cancel" class="gray-btn"></button>
+    <button
+      type="button"
+      pButton
+      *ngIf="!data?.readOnly"
+      (click)="saveCashflowType(CashflowCode.invalid || Description.invalid)"
+      label="Save"
+      id="saveNode"
+      class="orange-btn"
+    ></button>
+  </p-footer>
+</div>
+
+<div *ngIf="state.displayInvestorCashflowTypeDialog">
+  <form #addForm="ngForm" novalidate>
+    <div class="p-col-12">
+      <div class="p-grid">
+        <div class="p-col-4">
+          <label class="required">Code</label>
+        </div>
+        <div class="p-col-8">
+          <div>
+            <input
+              #InvestorCashflowCode
+              input-validation
+              (invalidInput)="InvestorCashflowCode.invalid = $event"
+              type="text"
+              pInputText
+              name="codeCashflow"
+              #icfCode="ngModel"
+              [(ngModel)]="editedInvestorCashflowType.code"
+              required
+              [disabled]="data?.readOnly"
+              [ngClass]="{ isInvalid: (state.investorCashflowTypeSubmitted || icfCode.dirty) && icfCode.invalid }"
+            />
+          </div>
+          <div *ngIf="icfCode.invalid && (state.investorCashflowTypeSubmitted || icfCode.dirty)" class="msg">
+            Code is required
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="p-col-12">
+      <div class="p-grid">
+        <div class="p-col-4">
+          <label class="required">Description</label>
+        </div>
+        <div class="p-col-8">
+          <div>
+            <input
+              #InvDescription
+              input-validation
+              (invalidInput)="InvDescription.invalid = $event"
+              type="text"
+              pInputText
+              name="descriptionCashflow"
+              #icfDescription="ngModel"
+              [(ngModel)]="editedInvestorCashflowType.description"
+              required
+              [disabled]="data?.readOnly"
+              [ngClass]="{
+                isInvalid: (state.investorCashflowTypeSubmitted || icfDescription.dirty) && icfDescription.invalid
+              }"
+            />
+          </div>
+          <div
+            *ngIf="icfDescription.invalid && (state.investorCashflowTypeSubmitted || icfDescription.dirty)"
+            class="msg"
+          >
+            Description is required
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="p-col-12">
+      <div class="p-grid">
+        <div class="p-col-4">
+          <label class="required">Sign</label>
+        </div>
+        <div class="p-col-8">
+          <div>
+            <p-autoComplete
+              [(ngModel)]="editedInvestorCashflowType.sign"
+              #searchDirective="searchDirective"
+              search-directive
+              name="selectedSignCashflow"
+              #selectedSign="ngModel"
+              [required]="true"
+              [disabled]="data?.readOnly"
+              [suggestions]="searchDirective.searchResults"
+              [dropdown]="true"
+              field="label"
+              [forceSelection]="true"
+              (completeMethod)="searchDirective.syncSearch($event, signs, 'label')"
+              (onClear)="onClear('Sign')"
+              [ngClass]="{
+                'isInvalid-autocomplete':
+                  (state.investorCashflowTypeSubmitted || selectedSign.dirty) && selectedSign.invalid
+              }"
+            >
+            </p-autoComplete>
+          </div>
+          <div *ngIf="selectedSign.invalid && (state.investorCashflowTypeSubmitted || selectedSign.dirty)" class="msg">
+            Sign is required
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="p-col-12">
+      <div class="p-grid">
+        <div class="p-col-4">
+          <label class="required">Counter</label>
+        </div>
+        <div class="p-col-8">
+          <div>
+            <p-autoComplete
+              [(ngModel)]="editedInvestorCashflowType.type"
+              name="selectedTypeCashflow"
+              #selectedType="ngModel"
+              [required]="true"
+              [suggestions]="searchDirective.searchResults"
+              [dropdown]="true"
+              field="label"
+              [forceSelection]="true"
+              [disabled]="data?.readOnly"
+              (completeMethod)="searchDirective.syncSearch($event, investorCfTypeTypes, 'label')"
+              (onClear)="onClear('Type')"
+              [ngClass]="{
+                'isInvalid-autocomplete':
+                  (state.investorCashflowTypeSubmitted || selectedType.dirty) && selectedType.invalid
+              }"
+            >
+            </p-autoComplete>
+          </div>
+          <div *ngIf="selectedType.invalid && (state.investorCashflowTypeSubmitted || selectedType.dirty)" class="msg">
+            counter is required
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="p-col-12">
+      <div class="p-grid">
+        <div class="p-col-4">
+          <label class="required">Category</label>
+        </div>
+        <div class="p-col-8">
+          <div>
+            <p-autoComplete
+              [(ngModel)]="editedInvestorCashflowType.category"
+              name="selectedCashflowCategory"
+              #selectedCategory="ngModel"
+              [required]="true"
+              [suggestions]="searchDirective.searchResults"
+              [dropdown]="true"
+              field="label"
+              [forceSelection]="true"
+              [disabled]="data?.readOnly"
+              (completeMethod)="searchDirective.syncSearch($event, investorCfCategories, 'label')"
+              (onClear)="onClear('Category')"
+              [ngClass]="{
+                'isInvalid-autocomplete':
+                  (state.investorCashflowTypeSubmitted || selectedCategory.dirty) && selectedCategory.invalid
+              }"
+            >
+            </p-autoComplete>
+          </div>
+          <div
+            *ngIf="selectedCategory.invalid && (state.investorCashflowTypeSubmitted || selectedCategory.dirty)"
+            class="msg"
+          >
+            Category is required
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="p-col-12">
+      <div class="p-grid">
+        <div class="p-col-4">
+          <label class="required">Can be recallable ?</label>
+        </div>
+        <div class="p-col-8">
+          <p-radioButton
+            class="mutation"
+            [(ngModel)]="editedInvestorCashflowType.recallable"
+            label="Yes"
+            name="yesno"
+            [disabled]="data?.readOnly"
+            value="yes"
+          >
+          </p-radioButton>
+          <p-radioButton
+            class="mutation"
+            [(ngModel)]="editedInvestorCashflowType.recallable"
+            label="No"
+            name="yesno"
+            [disabled]="data?.readOnly"
+            value="no"
+          >
+          </p-radioButton>
+        </div>
+      </div>
+    </div>
+    <div class="p-col-12" *ngIf="editedInvestorCashflowType.recallable === 'yes'">
+      <div class="p-grid">
+        <div class="p-col-4">
+          <label class="required">Default recallable value</label>
+        </div>
+        <div class="p-col-8">
+          <div>
+            <p-autoComplete
+              [(ngModel)]="editedInvestorCashflowType.defaultRecallableValue"
+              name="DefRecVal"
+              #defRecVal="ngModel"
+              [required]="true"
+              [suggestions]="searchDirective.searchResults"
+              [dropdown]="true"
+              field="label"
+              [forceSelection]="true"
+              [disabled]="data?.readOnly"
+              (completeMethod)="searchDirective.syncSearch($event, investorCfRecallableValues, 'label')"
+              (onClear)="onClear('Category')"
+              [ngClass]="{
+                'isInvalid-autocomplete': (state.investorCashflowTypeSubmitted || defRecVal.dirty) && defRecVal.invalid
+              }"
+            >
+            </p-autoComplete>
+          </div>
+          <div *ngIf="defRecVal.invalid && (state.investorCashflowTypeSubmitted || defRecVal.dirty)" class="msg">
+            Default recallable value is required
+          </div>
+        </div>
+      </div>
+    </div>
+  </form>
+  <p-footer>
+    <button type="button" pButton *ngIf="!data?.readOnly" (click)="cancel()" label="Cancel" class="gray-btn"></button>
+    <button
+      type="button"
+      pButton
+      *ngIf="!data?.readOnly"
+      (click)="saveInvestorCashflowType(InvestorCashflowCode.invalid || InvDescription.invalid)"
+      label="Save"
+      id="saveNode"
+      class="orange-btn"
+    ></button>
+  </p-footer>
+</div>
+<div *ngIf="state.displayCashflowField">
+  <form #addForm="ngForm" novalidate>
+    <div class="p-col-12">
+      <div class="p-grid">
+        <div class="p-col-4">
+          <label class="required">{{ 'PARAMETERS.CASHFLOWFIELD.NAME' | translate }}</label>
+        </div>
+        <div class="p-col-8">
+          <div>
+            <input
+              #CashflowFieldLabel
+              input-validation
+              (invalidInput)="CashflowFieldLabel.invalid = $event"
+              type="text"
+              pInputText
+              name="cashflowFieldLabel"
+              #cfLabel="ngModel"
+              [(ngModel)]="editedCashflowField.label"
+              required
+              [disabled]="data?.readOnly"
+              [ngClass]="{ isInvalid: (state.CashflowFieldSubmitted || cfLabel.dirty) && cfLabel.invalid }"
+            />
+          </div>
+          <div *ngIf="cfLabel.invalid && (state.CashflowFieldSubmitted || cfLabel.dirty)" class="msg">
+            {{ 'PARAMETERS.CASHFLOWFIELD.NAME' | translate }} {{ 'REQUIRED.IS_REQUIRED' | translate }}
+          </div>
+          <div
+            *ngIf="cashflowLabelAlreadyExists(this.editedCashflowField.label) && state.CashflowFieldSubmitted"
+            class="msg"
+          >
+            {{ 'PARAMETERS.CASHFLOWFIELD.NAME' | translate }}
+            {{ 'PARAMETERS.CASHFLOWFIELD.ALREADY_EXISTS' | translate }}
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="p-col-12">
+      <div class="p-grid">
+        <div class="p-col-4">
+          <label class="required"> {{ 'PARAMETERS.CASHFLOWFIELD.KEY' | translate }}</label>
+        </div>
+        <div class="p-col-8">
+          <div>
+            <input
+              #CahflowFieldKey
+              input-validation
+              (invalidInput)="CahflowFieldKey.invalid = $event"
+              type="text"
+              pInputText
+              name="cashflowFieldKey"
+              #cfKey="ngModel"
+              [(ngModel)]="editedCashflowField.key"
+              required
+              [disabled]="data?.readOnly"
+              [ngClass]="{ isInvalid: (state.CashflowFieldSubmitted || cfKey.dirty) && cfKey.invalid }"
+            />
+          </div>
+          <div *ngIf="cfKey.invalid && (state.CashflowFieldSubmitted || cfKey.dirty)" class="msg">
+            {{ 'PARAMETERS.CASHFLOWFIELD.KEY' | translate }} {{ 'REQUIRED.IS_REQUIRED' | translate }}
+          </div>
+          <div
+            *ngIf="cashflowLabelKeyAlreadyExists(this.editedCashflowField.key) && state.CashflowFieldSubmitted"
+            class="msg"
+          >
+            {{ 'PARAMETERS.CASHFLOWFIELD.KEY' | translate }} {{ 'PARAMETERS.CASHFLOWFIELD.ALREADY_EXISTS' | translate }}
+          </div>
+          <div *ngIf="!isValidKey(editedCashflowField.key) && state.CashflowFieldSubmitted" class="msg">
+            {{ 'PARAMETERS.CASHFLOWFIELD.INVALID_KEY_FORMAT' | translate }}
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="p-col-12">
+      <div class="p-grid">
+        <div class="p-col-4">
+          <label class="required"> {{ 'PARAMETERS.CASHFLOWFIELD.FIELD_TYPE' | translate }} </label>
+        </div>
+        <div class="p-col-8">
+          <div>
+            <p-autoComplete
+              #searchDirective="searchDirective"
+              search-directive
+              [(ngModel)]="editedCashflowField.fieldType"
+              (ngModelChange)="editedCashflowField.autoDerivedSourceField = null"
+              name="fieldType"
+              #fieldType="ngModel"
+              [suggestions]="searchDirective.searchResults"
+              [dropdown]="true"
+              field="label"
+              optionValue="label"
+              [forceSelection]="true"
+              [required]="true"
+              (completeMethod)="searchDirective.syncSearch($event, cashflowFieldTypes, 'label')"
+              (onClear)="onClear('Cashflow Field Type')"
+              [ngClass]="{ isInvalid: (state.CashflowFieldSubmitted || fieldType.dirty) && fieldType.invalid }"
+              [disabled]="data?.isEditMode"
+            >
+            </p-autoComplete>
+          </div>
+          <div *ngIf="fieldType.invalid && (state.CashflowFieldSubmitted || fieldType.dirty)" class="msg">
+            {{ 'PARAMETERS.CASHFLOWFIELD.FIELD_TYPE' | translate }} {{ 'REQUIRED.IS_REQUIRED' | translate }}
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="p-col-12">
+      <div class="p-grid">
+        <div class="p-col-2">
+          <label>{{ 'PARAMETERS.CASHFLOWFIELD.PRINCIPAL_FIELD' | translate }}</label>
+        </div>
+        <div class="p-col-2">
+          <p-checkbox [(ngModel)]="editedCashflowField.principalField" binary="true" name="principalField"></p-checkbox>
+        </div>
+      </div>
+    </div>
+
+    <ng-container *ngIf="!editedCashflowField.principalField">
+      <div
+        class="p-col-12"
+        *ngIf="
+          editedCashflowField.fieldType == 'Multicurrency' ||
+          editedCashflowField.fieldType == 'Number' ||
+          editedCashflowField.fieldType == 'Date'
+        "
+      >
+        <div class="p-grid">
+          <div class="p-col-4">
+            <label> {{ 'PARAMETERS.CASHFLOWFIELD.FORMULA' | translate }} : </label>
+          </div>
+          <div class="p-col-8">
+            <div>
+              <div>
+                <input
+                  type="text"
+                  placeholder="Type @ to search..."
+                  class="form-control"
+                  rows="5"
+                  [(ngModel)]="displayFormula"
+                  mwlTextInputAutocomplete
+                  [findChoices]="findChoices.bind(this)"
+                  [getChoiceLabel]="getChoiceLabel"
+                  [isChoicesTranslated]="true"
+                  name="formula"
+                />
+              </div>
+              <small *ngIf="state.CashflowFieldSubmitted && !isFormulaValid(displayFormula)" class="msg">
+                {{ errFormulaMsg }}</small
+              >
+              <small *ngIf="state.CashflowFieldSubmitted && keyNotFound" class="msg"> {{ keyNotFoundmsg }}</small>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="container" *ngIf="editedCashflowField.fieldType == 'Radio'">
+        <div class="label-button-container">
+          <label class="control-label"
+            >{{ 'PARAMETERS.CASHFLOWFIELD.OPTIONS_FOR' | translate }}
+            <strong>{{ editedCashflowField.label }}</strong> :</label
+          >
+        </div>
+        <div class="p-col-12 no-padding">
+          <div class="add-option-container">
+            <div class="p-col-12 no-padding p-inputgroup-container">
+              <div class="p-inputgroup">
+                <input type="text" name="newOption" pInputText [(ngModel)]="newOption" placeholder="Add an Option" />
+                <input
+                  type="text"
+                  class="p-ml-2"
+                  pInputText
+                  [(ngModel)]="frenchOptionName"
+                  placeholder="French Option Name"
+                  name="newfrenchOptionName"
+                />
+                <button pButton icon="fa fa-check" class="icon-btn orange-border-btn" (click)="addOption()"></button>
+              </div>
+            </div>
+          </div>
+
+          <table class="static-table checklist-tab">
+            <tbody>
+              <tr
+                *ngFor="let option of editedCashflowField.options; let i = index"
+                (mouseover)="showPositionButton(i)"
+                (mouseout)="hidePositionButton()"
+              >
+                <td>
+                  <input
+                    type="text"
+                    pInputText
+                    [name]="'optionName ' + option.optionName"
+                    [(ngModel)]="option.optionName"
+                  />
+                </td>
+                <td>
+                  <input
+                    type="text"
+                    pInputText
+                    [name]="'frenchOptionName ' + option.frenchOptionName"
+                    [(ngModel)]="option.frenchOptionName"
+                  />
+                </td>
+                <td class="comment-col">
+                  <button pButton icon="fa fa-trash" class="icon-btn gray-border-btn" (click)="delete(i)"></button>
+                </td>
+                <td class="comment-col">
+                  <div [style.display]="!(hoveredRowIndex == i) ? 'none' : 'inline'">
+                    <button
+                      pButton
+                      type="button"
+                      icon="pi pi-caret-up"
+                      class="ui-button-secondary"
+                      (click)="moveUp(i)"
+                    ></button>
+                    <button
+                      pButton
+                      type="button"
+                      icon="pi pi-caret-down"
+                      class="ui-button-secondary"
+                      (click)="moveDown(i)"
+                    ></button>
+                  </div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="msg" *ngIf="state.CashflowFieldSubmitted && editedCashflowField.options?.length == 0">
+          {{ 'PARAMETERS.CASHFLOWFIELD.OPTION_LIST_SHOULD_NOT_BE_EMPTY' | translate }}
+        </div>
+      </div>
+
+      <div class="container" *ngIf="editedCashflowField.fieldType == 'Dropdown'">
+        <div class="label-button-container">
+          <label class="control-label"
+            >{{ 'PARAMETERS.CASHFLOWFIELD.OPTIONS_FOR' | translate }}
+            <strong>{{ editedCashflowField.label }}</strong> :</label
+          >
+        </div>
+        <div class="p-col-12 no-padding">
+          <div class="add-option-container">
+            <div class="p-col-12 no-padding p-inputgroup-container">
+              <div class="p-inputgroup">
+                <input type="text" name="newOption" pInputText [(ngModel)]="newOption" placeholder="Add an Option" />
+                <input
+                  type="text"
+                  class="p-ml-2"
+                  pInputText
+                  [(ngModel)]="frenchOptionName"
+                  placeholder="French Option Name"
+                  name="newfrenchOptionName"
+                />
+                <button pButton icon="fa fa-check" class="icon-btn orange-border-btn" (click)="addOption()"></button>
+              </div>
+            </div>
+          </div>
+
+          <table class="static-table checklist-tab">
+            <tbody>
+              <tr
+                *ngFor="let option of editedCashflowField.options; let i = index"
+                (mouseover)="showPositionButton(i)"
+                (mouseout)="hidePositionButton()"
+              >
+                <td>
+                  <input
+                    type="text"
+                    pInputText
+                    [name]="'optionName ' + option.optionName"
+                    [(ngModel)]="option.optionName"
+                  />
+                </td>
+                <td>
+                  <input
+                    type="text"
+                    pInputText
+                    [name]="'frenchOptionName ' + option.frenchOptionName"
+                    [(ngModel)]="option.frenchOptionName"
+                  />
+                </td>
+                <td class="comment-col">
+                  <button pButton icon="fa fa-trash" class="icon-btn gray-border-btn" (click)="delete(i)"></button>
+                </td>
+                <td class="comment-col">
+                  <div [style.display]="!(hoveredRowIndex == i) ? 'none' : 'inline'">
+                    <button
+                      pButton
+                      type="button"
+                      icon="pi pi-caret-up"
+                      class="ui-button-secondary"
+                      (click)="moveUp(i)"
+                    ></button>
+                    <button
+                      pButton
+                      type="button"
+                      icon="pi pi-caret-down"
+                      class="ui-button-secondary"
+                      (click)="moveDown(i)"
+                    ></button>
+                  </div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="msg" *ngIf="state.CashflowFieldSubmitted && editedCashflowField.options?.length == 0">
+          {{ 'PARAMETERS.CASHFLOWFIELD.OPTION_LIST_SHOULD_NOT_BE_EMPTY' | translate }}
+        </div>
+      </div>
+
+      <div class="p-col-12" *ngIf="editedCashflowField.fieldType == 'Cashflow List'">
+        <div class="p-grid">
+          <div class="p-col-4">
+            <label class="required">{{ 'PARAMETERS.CASHFLOWFIELD.DISPLAY_CONFIG' | translate }} </label>
+          </div>
+          <div class="p-col-12 no-padding">
+            <div class="add-option-container">
+              <div class="p-col-12 no-padding p-inputgroup-container">
+                <div class="flexContainer">
+                  <div class="fixedWidth">
+                    <div>
+                      <p-autoComplete
+                        [placeholder]="'PARAMETERS.CASHFLOWFIELD.TYPE_DE_TRANSACTION_APPLICABLE' | translate"
+                        #searchDirective="searchDirective"
+                        search-directive
+                        [(ngModel)]="currentTransactionTypeList"
+                        [multiple]="true"
+                        name="currentTransactionType"
+                        #CurrentTransactionType="ngModel"
+                        [suggestions]="searchDirective.searchResults"
+                        [dropdown]="true"
+                        field="label"
+                        required
+                        [forceSelection]="true"
+                        (completeMethod)="searchDirective.syncSearch($event, transactionNatureListFromTree, 'label')"
+                        (onClear)="onClear('Filter by Transaction Type')"
+                      >
+                      </p-autoComplete>
+                    </div>
+                    <div *ngIf="CurrentTransactionType.invalid && configSubmitted" class="msg">
+                      {{ 'PARAMETERS.CASHFLOWFIELD.TYPE_DE_TRANSACTION_APPLICABLE' | translate }}
+                      {{ 'REQUIRED.IS_REQUIRED' | translate }}
+                    </div>
+                  </div>
+                  <div class="fixedWidth">
+                    <div>
+                      <p-autoComplete
+                        [placeholder]="'PARAMETERS.CASHFLOWFIELD.FILTER_BY_TRANSACTION_TYPE' | translate"
+                        #searchDirective="searchDirective"
+                        search-directive
+                        [(ngModel)]="transactionTypeFilter"
+                        name="transactionTypeFilter"
+                        #TransactionTypeFilter="ngModel"
+                        [suggestions]="searchDirective.searchResults"
+                        [dropdown]="true"
+                        required
+                        field="label"
+                        [forceSelection]="true"
+                        (completeMethod)="searchDirective.syncSearch($event, transactionNatureListFromTree, 'label')"
+                        (onClear)="onClear('Filter by Transaction Type')"
+                      >
+                      </p-autoComplete>
+                    </div>
+                    <div *ngIf="TransactionTypeFilter.invalid && configSubmitted" class="msg">
+                      {{ 'PARAMETERS.CASHFLOWFIELD.FILTER_BY_TRANSACTION_TYPE' | translate }}
+                      {{ 'REQUIRED.IS_REQUIRED' | translate }}
+                    </div>
+                  </div>
+                  <div class="fixedWidth">
+                    <div>
+                      <div>
+                        <input
+                          type="text"
+                          placeholder="Display Label:   Type @ to search...'"
+                          class="form-control"
+                          rows="5"
+                          [(ngModel)]="displayLabel"
+                          mwlTextInputAutocomplete
+                          [findChoices]="findChoicesDisplayLabel.bind(this)"
+                          [getChoiceLabel]="getChoiceForDisplayLabel"
+                          [isChoicesTranslated]="true"
+                          name="displayLabel"
+                          required
+                          #DisplayLabel="ngModel"
+                        />
+                      </div>
+                      <div *ngIf="DisplayLabel.invalid && configSubmitted" class="msg">
+                        {{ 'Display Label' | translate }} {{ 'REQUIRED.IS_REQUIRED' | translate }}
+                      </div>
+                    </div>
+                  </div>
+                  <button pButton icon="fa fa-check" class="icon-btn orange-border-btn" (click)="addConfig()"></button>
+                </div>
+              </div>
+            </div>
+
+            <table class="static-table checklist-tab">
+              <tbody>
+                <tr *ngFor="let config of editedCashflowField.cashflowListFieldConfigurationsCopy; let i = index">
+                  <td>
+                    <div>
+                      <p-autoComplete
+                        [placeholder]="'PARAMETERS.CASHFLOWFIELD.TYPE_DE_TRANSACTION_APPLICABLE' | translate"
+                        #searchDirective="searchDirective"
+                        search-directive
+                        [(ngModel)]="config.currentTransactionTypeList"
+                        [multiple]="true"
+                        [name]="'currentTransactionType' + i"
+                        #CurrentTransactionType="ngModel"
+                        [suggestions]="searchDirective.searchResults"
+                        [disabled]="!(configState[i] ?? false)"
+                        [dropdown]="true"
+                        field="label"
+                        required
+                        [forceSelection]="true"
+                        (completeMethod)="searchDirective.syncSearch($event, transactionNatureListFromTree, 'label')"
+                        (onClear)="onClear('Filter by Transaction Type')"
+                      >
+                      </p-autoComplete>
+                    </div>
+                    <div *ngIf="CurrentTransactionType.invalid && configSubmittedlist[i]" class="msg">
+                      {{ 'PARAMETERS.CASHFLOWFIELD.TYPE_DE_TRANSACTION_APPLICABLE' | translate }}
+                      {{ 'REQUIRED.IS_REQUIRED' | translate }}
+                    </div>
+                  </td>
+                  <td>
+                    <p-autoComplete
+                      [placeholder]="'PARAMETERS.CASHFLOWFIELD.FILTER_BY_TRANSACTION_TYPE' | translate"
+                      #searchDirective="searchDirective"
+                      search-directive
+                      [(ngModel)]="config.transactionTypeFilter"
+                      [name]="'transactionTypeFilter' + i"
+                      #TransactionTypeFilter="ngModel"
+                      [suggestions]="searchDirective.searchResults"
+                      [disabled]="!(configState[i] ?? false)"
+                      [dropdown]="true"
+                      required
+                      field="label"
+                      [forceSelection]="true"
+                      (completeMethod)="searchDirective.syncSearch($event, transactionNatureListFromTree, 'label')"
+                      (onClear)="onClear('Filter by Transaction Type')"
+                    >
+                    </p-autoComplete>
+                    <div *ngIf="TransactionTypeFilter.invalid && configSubmittedlist[i]" class="msg">
+                      {{ 'PARAMETERS.CASHFLOWFIELD.FILTER_BY_TRANSACTION_TYPE' | translate }}
+                      {{ 'REQUIRED.IS_REQUIRED' | translate }}
+                    </div>
+                  </td>
+                  <td>
+                    <input
+                      type="text"
+                      placeholder="Display Label: Type @ to search...'"
+                      class="form-control"
+                      rows="5"
+                      [(ngModel)]="config.displayLabel"
+                      mwlTextInputAutocomplete
+                      [findChoices]="findChoicesDisplayLabel.bind(this)"
+                      [getChoiceLabel]="getChoiceForDisplayLabel"
+                      [isChoicesTranslated]="true"
+                      [name]="'displayLabel' + i"
+                      [disabled]="!(configState[i] ?? false)"
+                      required
+                      #DisplayLabel="ngModel"
+                    />
+                    <div *ngIf="DisplayLabel.invalid && configSubmittedlist[i]" class="msg">
+                      {{ 'Display Label' | translate }} {{ 'REQUIRED.IS_REQUIRED' | translate }}
+                    </div>
+                  </td>
+
+                  <td class="comment-col" *ngIf="!(configState[i] ?? false)">
+                    <button
+                      pButton
+                      icon="fa fa-pencil"
+                      class="icon-btn gray-border-btn"
+                      (click)="openupdate(i)"
+                    ></button>
+                  </td>
+                  <td class="comment-col" *ngIf="configState[i] ?? false">
+                    <button
+                      pButton
+                      icon="fa fa-check"
+                      class="icon-btn orange-border-btn"
+                      (click)="updateconfig(i)"
+                    ></button>
+                  </td>
+                  <td class="comment-col" *ngIf="configState[i] ?? false">
+                    <button
+                      pButton
+                      icon="fa fa-times"
+                      class="icon-btn orange-border-btn"
+                      (click)="cancelUpdate(i)"
+                    ></button>
+                  </td>
+
+                  <td class="comment-col">
+                    <button
+                      pButton
+                      icon="fa fa-trash"
+                      class="icon-btn gray-border-btn"
+                      (click)="deleteconfig(i)"
+                    ></button>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div
+            class="msg"
+            *ngIf="state.CashflowFieldSubmitted && editedCashflowField.cashflowListFieldConfigurations?.length == 0"
+          >
+            {{ 'PARAMETERS.CASHFLOWFIELD.CONFIG_LIST_SHOULD_NOT_BE_EMPTY' | translate }}
+          </div>
+        </div>
+      </div>
+
+      <div class="p-col-12">
+        <div class="p-grid">
+          <div class="p-col-2">
+            <label>{{ 'PARAMETERS.CASHFLOWFIELD.DISABLED' | translate }}</label>
+          </div>
+          <div class="p-col-2">
+            <p-checkbox [(ngModel)]="editedCashflowField.disabled" binary="true" name="disabled"></p-checkbox>
+          </div>
+        </div>
+      </div>
+
+      <div class="p-col-12">
+        <div class="p-grid">
+          <div class="p-col-2">
+            <label>{{ 'PARAMETERS.CASHFLOWFIELD.INVISIBLE' | translate }}</label>
+          </div>
+          <div class="p-col-2">
+            <p-checkbox [(ngModel)]="editedCashflowField.invisible" binary="true" name="invisible"></p-checkbox>
+          </div>
+        </div>
+      </div>
+
+      <div class="p-col-12" *ngIf="editedCashflowField.fieldType != 'Cashflow List'">
+        <div class="p-grid">
+          <div class="p-col-2">
+            <label>{{ 'PARAMETERS.CASHFLOWFIELD.AUTO_DEDUCT_VALUE' | translate }}</label>
+          </div>
+          <div class="p-col-2">
+            <p-checkbox [(ngModel)]="editedCashflowField.autoDerived" binary="true" name="autoDeduct"></p-checkbox>
+          </div>
+        </div>
+      </div>
+
+      <div class="p-col-12" *ngIf="editedCashflowField.fieldType != 'Cashflow List' && editedCashflowField.autoDerived">
+        <div class="p-grid">
+          <div class="p-col-4">
+            <label class="required">{{ 'PARAMETERS.CASHFLOWFIELD.DERIVED_FROM' | translate }}</label>
+          </div>
+          <div class="p-col-8">
+            <p-radioButton
+              class="mutation"
+              [(ngModel)]="editedCashflowField.derivedFrom"
+              [label]="'PARAMETERS.CASHFLOWFIELD.CASHFLOW' | translate"
+              name="derivedFrom"
+              value="CASHFLOW"
+            >
+            </p-radioButton>
+            <p-radioButton
+              class="mutation"
+              [(ngModel)]="editedCashflowField.derivedFrom"
+              [label]="'PARAMETERS.CASHFLOWFIELD.POSITION_BEFORE' | translate"
+              name="derivedFrom"
+              value="POSITION_BEFORE"
+            >
+            </p-radioButton>
+          </div>
+        </div>
+      </div>
+
+      <div
+        class="p-col-12"
+        *ngIf="editedCashflowField.autoDerived && editedCashflowField.derivedFrom == 'POSITION_BEFORE'"
+      >
+        <div class="p-grid">
+          <div class="p-col-4">
+            <label class="required"> {{ 'PARAMETERS.CASHFLOWFIELD.SOURCE_POSITION_FIELD' | translate }} </label>
+          </div>
+          <div class="p-col-8">
+            <div>
+              <p-autoComplete
+                #searchDirective="searchDirective"
+                search-directive
+                [(ngModel)]="editedCashflowField.autoDerivedSourcePositionField"
+                name="autoDerivedSourcePositionField"
+                #autoDerivedSourcePositionField="ngModel"
+                [suggestions]="searchDirective.searchResults"
+                [dropdown]="true"
+                field="translatedLabel"
+                [forceSelection]="true"
+                [required]="true"
+                (completeMethod)="
+                  searchDirective.syncSearch($event, getPositionFieldListFromTreeWithSameType(), 'labelKey')
+                "
+                (onClear)="onClear('Cashflow Field Type')"
+                [ngClass]="{
+                  isInvalid:
+                    (state.CashflowFieldSubmitted || autoDerivedSourcePositionField.dirty) &&
+                    autoDerivedSourcePositionField.invalid
+                }"
+              >
+                <ng-template let-item pTemplate="item">
+                  {{ item.labelKey | translate }}
+                </ng-template>
+              </p-autoComplete>
+            </div>
+            <div
+              *ngIf="
+                autoDerivedSourcePositionField.invalid &&
+                (state.CashflowFieldSubmitted || autoDerivedSourcePositionField.dirty)
+              "
+              class="msg"
+            >
+              {{ 'PARAMETERS.CASHFLOWFIELD.SOURCE_POSITION_FIELD' | translate }}
+              {{ 'REQUIRED.IS_REQUIRED' | translate }}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="p-col-12" *ngIf="editedCashflowField.autoDerived && editedCashflowField.derivedFrom == 'CASHFLOW'">
+        <div class="p-grid">
+          <div class="p-col-4">
+            <label class="required"> {{ 'PARAMETERS.CASHFLOWFIELD.SOURCE_CASHFLOW_FIELD' | translate }} </label>
+          </div>
+          <div class="p-col-8">
+            <div>
+              <p-autoComplete
+                #searchDirective="searchDirective"
+                search-directive
+                [(ngModel)]="editedCashflowField.autoDerivedSourceField"
+                name="autoDerivedSourceField"
+                #autoDerivedSourceField="ngModel"
+                [suggestions]="searchDirective.searchResults"
+                [dropdown]="true"
+                field="translatedLabel"
+                [forceSelection]="true"
+                [required]="true"
+                (completeMethod)="
+                  searchDirective.syncSearch($event, getCashflowFieldListFromTreeWithSameType(), 'labelKey')
+                "
+                (onClear)="onClear('Cashflow Field Type')"
+                [ngClass]="{
+                  isInvalid:
+                    (state.CashflowFieldSubmitted || autoDerivedSourceField.dirty) && autoDerivedSourceField.invalid
+                }"
+              >
+                <ng-template let-item pTemplate="item">
+                  {{ item.labelKey | translate }}
+                </ng-template>
+              </p-autoComplete>
+            </div>
+            <div
+              *ngIf="autoDerivedSourceField.invalid && (state.CashflowFieldSubmitted || autoDerivedSourceField.dirty)"
+              class="msg"
+            >
+              {{ 'PARAMETERS.CASHFLOWFIELD.SOURCE_CASHFLOW_FIELD' | translate }}
+              {{ 'REQUIRED.IS_REQUIRED' | translate }}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="p-col-12" *ngIf="editedCashflowField.autoDerived && editedCashflowField.derivedFrom == 'CASHFLOW'">
+        <div class="p-grid">
+          <div class="p-col-4">
+            <label class="required">{{ 'PARAMETERS.CASHFLOWFIELD.CASHFLOW_SELECTION_MODE' | translate }}</label>
+          </div>
+          <div class="p-col-8">
+            <p-radioButton
+              class="mutation"
+              [(ngModel)]="editedCashflowField.autoDerivationMode"
+              [label]="'PARAMETERS.CASHFLOWFIELD.BASED_ON_LAST_IN_TRANSACTION_NATURE' | translate"
+              name="cashflowSelectionMode"
+              value="LAST_TRANSACTION_NATURE"
+            >
+            </p-radioButton>
+            <p-radioButton
+              class="mutation"
+              [(ngModel)]="editedCashflowField.autoDerivationMode"
+              [label]="'PARAMETERS.CASHFLOWFIELD.EXPLICITLY_SELECTED' | translate"
+              name="cashflowSelectionMode"
+              value="EXPLICIT_SELECTION"
+            >
+            </p-radioButton>
+          </div>
+        </div>
+      </div>
+      <div
+        class="p-col-12"
+        *ngIf="
+          editedCashflowField.autoDerived &&
+          editedCashflowField.autoDerivationMode == 'LAST_TRANSACTION_NATURE' &&
+          editedCashflowField.derivedFrom == 'CASHFLOW'
+        "
+      >
+        <div class="p-grid">
+          <div class="p-col-4">
+            <label class="required"> {{ 'PARAMETERS.CASHFLOWFIELD.TRANSACTION_NATURE' | translate }} </label>
+          </div>
+          <div class="p-col-8">
+            <div>
+              <p-autoComplete
+                #searchDirective="searchDirective"
+                search-directive
+                [(ngModel)]="editedCashflowField.autoDerivedTransactionNature"
+                name="autoDerivedTransactionNature"
+                #autoDerivedTransactionNature="ngModel"
+                [suggestions]="searchDirective.searchResults"
+                [dropdown]="true"
+                field="label"
+                [forceSelection]="true"
+                [required]="true"
+                (completeMethod)="searchDirective.syncSearch($event, transactionNatureListFromTree, 'label')"
+                (onClear)="onClear('Cashflow Field Type')"
+                [ngClass]="{
+                  isInvalid:
+                    (state.CashflowFieldSubmitted || autoDerivedTransactionNature.dirty) &&
+                    autoDerivedTransactionNature.invalid
+                }"
+              >
+              </p-autoComplete>
+            </div>
+            <div
+              *ngIf="
+                autoDerivedTransactionNature.invalid &&
+                (state.CashflowFieldSubmitted || autoDerivedTransactionNature.dirty)
+              "
+              class="msg"
+            >
+              {{ 'PARAMETERS.CASHFLOWFIELD.TRANSACTION_NATURE' | translate }} {{ 'REQUIRED.IS_REQUIRED' | translate }}
+            </div>
+          </div>
+        </div>
+        <div class="p-grid">
+          <div class="p-col-4">
+            <label class="required"> {{ 'PARAMETERS.CASHFLOWFIELD.CASHFLOW_SELECTION_CRITERIA' | translate }} </label>
+          </div>
+          <div class="p-col-8">
+            <div>
+              <p-autoComplete
+                #searchDirective="searchDirective"
+                search-directive
+                [(ngModel)]="editedCashflowField.cashflowSelectionCriteria"
+                name="cashflowSelectionCriteria"
+                #cashflowSelectionCriteria="ngModel"
+                [suggestions]="searchDirective.searchResults"
+                [dropdown]="true"
+                field="label"
+                [forceSelection]="true"
+                [required]="true"
+                (completeMethod)="searchDirective.syncSearch($event, cashflowSelectionCriteriaList, 'label')"
+                (onClear)="onClear('Cashflow Field Type')"
+                [ngClass]="{
+                  isInvalid:
+                    (state.CashflowFieldSubmitted || cashflowSelectionCriteria.dirty) &&
+                    cashflowSelectionCriteria.invalid
+                }"
+              >
+              </p-autoComplete>
+            </div>
+            <div
+              *ngIf="
+                cashflowSelectionCriteria.invalid && (state.CashflowFieldSubmitted || cashflowSelectionCriteria.dirty)
+              "
+              class="msg"
+            >
+              {{ 'PARAMETERS.CASHFLOWFIELD.CASHFLOW_SELECTION_CRITERIA' | translate }}
+              {{ 'REQUIRED.IS_REQUIRED' | translate }}
+            </div>
+          </div>
+        </div>
+      </div>
+      <div
+        class="p-col-12"
+        *ngIf="
+          (editedCashflowField.autoDerived &&
+            (editedCashflowField.autoDerivationMode == 'LAST_TRANSACTION_NATURE' ||
+              editedCashflowField.derivedFrom == 'POSITION_BEFORE')) ||
+          editedCashflowField.fieldType == 'Cashflow List'
+        "
+      >
+        <div class="p-grid">
+          <div class="p-col-2">
+            <label>{{ 'PARAMETERS.CASHFLOWFIELD.SAME_INSTRUMENT_ONLY' | translate }}</label>
+          </div>
+          <div class="p-col-2">
+            <p-checkbox
+              [(ngModel)]="editedCashflowField.derivedValueFromTheSameInstrument"
+              binary="true"
+              name="sameInstrumentOnly"
+            ></p-checkbox>
+          </div>
+        </div>
+      </div>
+
+      <div
+        class="p-col-12"
+        *ngIf="
+          editedCashflowField.autoDerived &&
+          editedCashflowField.autoDerivationMode == 'EXPLICIT_SELECTION' &&
+          editedCashflowField.derivedFrom == 'CASHFLOW'
+        "
+      >
+        <div class="p-grid">
+          <div class="p-col-4">
+            <label class="required"> {{ 'PARAMETERS.CASHFLOWFIELD.EXPLICIT_CASHFLOW_SOURCE' | translate }} </label>
+          </div>
+          <div class="p-col-8">
+            <div>
+              <p-autoComplete
+                #searchDirective="searchDirective"
+                search-directive
+                [(ngModel)]="editedCashflowField.autoDerivationSelectionField"
+                name="autoDerivationSelectionField"
+                #autoDerivationSelectionField="ngModel"
+                [suggestions]="searchDirective.searchResults"
+                [dropdown]="true"
+                field="translatedLabel"
+                [forceSelection]="true"
+                [required]="true"
+                (completeMethod)="
+                  searchDirective.syncSearch($event, getCashflowFieldListFromTreeWithCashflowListType(), 'labelKey')
+                "
+                (onClear)="onClear('Cashflow Field Type')"
+                [ngClass]="{
+                  isInvalid:
+                    (state.CashflowFieldSubmitted || autoDerivationSelectionField.dirty) &&
+                    autoDerivationSelectionField.invalid
+                }"
+              >
+                <ng-template let-item pTemplate="item">
+                  {{ item.labelKey | translate }}
+                </ng-template>
+              </p-autoComplete>
+            </div>
+            <div
+              *ngIf="
+                autoDerivationSelectionField.invalid &&
+                (state.CashflowFieldSubmitted || autoDerivationSelectionField.dirty)
+              "
+              class="msg"
+            >
+              {{ 'PARAMETERS.CASHFLOWFIELD.EXPLICIT_CASHFLOW_SOURCE' | translate }}
+              {{ 'REQUIRED.IS_REQUIRED' | translate }}
+            </div>
+          </div>
+        </div>
+      </div></ng-container
+    >
+  </form>
+  <p-footer>
+    <button type="button" pButton *ngIf="!data?.readOnly" (click)="cancel()" label="Cancel" class="gray-btn"></button>
+    <button
+      type="button"
+      pButton
+      *ngIf="!data?.readOnly"
+      (click)="saveCashflowField(CashflowFieldLabel.invalid || CahflowFieldKey.invalid)"
+      label="Save"
+      id="saveNode"
+      class="orange-btn"
+    ></button>
+  </p-footer>
+</div>
+
+<div *ngIf="state.displayPositionField">
+  <form #addForm="ngForm" novalidate>
+    <div class="p-col-12">
+      <div class="p-grid">
+        <div class="p-col-4">
+          <label class="required">Name</label>
+        </div>
+        <div class="p-col-8">
+          <div>
+            <input
+              #PositionFieldLabel
+              input-validation
+              (invalidInput)="PositionFieldLabel.invalid = $event"
+              type="text"
+              pInputText
+              name="positionFieldLabel"
+              #pfLabel="ngModel"
+              [(ngModel)]="editedPositionField.label"
+              required
+              [disabled]="data?.readOnly"
+              [ngClass]="{ isInvalid: (state.PositionFieldSubmitted || pfLabel.dirty) && pfLabel.invalid }"
+            />
+          </div>
+          <div *ngIf="pfLabel.invalid && (state.PositionFieldSubmitted || pfLabel.dirty)" class="msg">
+            Name is required
+          </div>
+          <div
+            *ngIf="positionLabelAlreadyExists(this.editedPositionField.label) && state.PositionFieldSubmitted"
+            class="msg"
+          >
+            Name Already Exist
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="p-col-12">
+      <div class="p-grid">
+        <div class="p-col-4">
+          <label class="required">Key</label>
+        </div>
+        <div class="p-col-8">
+          <div>
+            <input
+              #PositionFieldKey
+              input-validation
+              (invalidInput)="PositionFieldKey.invalid = $event"
+              type="text"
+              pInputText
+              name="positionFieldKey"
+              #pfKey="ngModel"
+              [(ngModel)]="editedPositionField.key"
+              required
+              [disabled]="data?.readOnly"
+              [ngClass]="{ isInvalid: (state.PositionFieldSubmitted || pfKey.dirty) && pfKey.invalid }"
+            />
+          </div>
+          <div *ngIf="pfKey.invalid && (state.PositionFieldSubmitted || pfKey.dirty)" class="msg">Key is required</div>
+          <div
+            *ngIf="positionLabelKeyAlreadyExists(this.editedPositionField.key) && state.PositionFieldSubmitted"
+            class="msg"
+          >
+            Key Already Exist
+          </div>
+          <div *ngIf="!isValidKey(editedPositionField.key) && state.PositionFieldSubmitted" class="msg">
+            Invalid key format: only letters, numbers, . and _ allowed
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="p-col-12">
+      <div class="p-grid">
+        <div class="p-col-4">
+          <label class="required">Type ?</label>
+        </div>
+        <div class="p-col-8">
+          <p-radioButton
+            class="mutation"
+            [(ngModel)]="editedPositionField.type"
+            label="Amount"
+            name="AmountQuantity"
+            [disabled]="data?.readOnly || data?.isEditMode"
+            value="AMOUNT"
+          >
+          </p-radioButton>
+          <p-radioButton
+            class="mutation"
+            [(ngModel)]="editedPositionField.type"
+            label="Quantity"
+            name="AmountQuantity"
+            [disabled]="data?.readOnly || data?.isEditMode"
+            value="QUANTITY"
+          >
+          </p-radioButton>
+        </div>
+      </div>
+    </div>
+  </form>
+  <p-footer>
+    <button type="button" pButton *ngIf="!data?.readOnly" (click)="cancel()" label="Cancel" class="gray-btn"></button>
+    <button
+      type="button"
+      pButton
+      *ngIf="!data?.readOnly"
+      (click)="savePositionField(PositionFieldLabel.invalid || PositionFieldKey.invalid)"
+      label="Save"
+      id="saveNode"
+      class="orange-btn"
+    ></button>
+  </p-footer>
+</div>
+
+<div *ngIf="state.displayInvestmentTypeDialog">
+  <form #addInvestmentTypeForm="ngForm">
+    <div class="p-col-12">
+      <div class="p-grid">
+        <div class="p-col-4">
+          <label class="required">Label</label>
+        </div>
+        <div class="p-col-8">
+          <div>
+            <input
+              #InvestmentTypeLabel
+              input-validation
+              (invalidInput)="InvestmentTypeLabel.invalid = $event"
+              type="text"
+              pInputText
+              name="investmentTypeLabel"
+              #itLabel="ngModel"
+              [(ngModel)]="editedInvestmentType.value"
+              required
+              [disabled]="data?.readOnly"
+              [ngClass]="{ isInvalid: (state.investmentTypeDialogSubmitted || itLabel.dirty) && itLabel.invalid }"
+            />
+          </div>
+          <div *ngIf="itLabel.invalid && (state.investmentTypeDialogSubmitted || itLabel.dirty)" class="msg">
+            Label is required
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="p-col-12">
+      <div class="p-grid">
+        <div class="p-col-4">
+          <label class="required">Type</label>
+        </div>
+        <div class="p-col-8">
+          <div>
+            <p-autoComplete
+              [(ngModel)]="editedParentType"
+              name="selectedInvestmentType"
+              #searchDirective="searchDirective"
+              search-directive
+              #selectedType="ngModel"
+              [required]="true"
+              [suggestions]="searchDirective.searchResults"
+              [dropdown]="true"
+              field="label"
+              [forceSelection]="true"
+              [disabled]="data?.readOnly"
+              (onClear)="onClear('Investment Type')"
+              (completeMethod)="searchDirective.syncSearch($event, investmentTypeParamaters, 'label')"
+              [ngClass]="{
+                'isInvalid-autocomplete':
+                  (state.investmentTypeDialogSubmitted || selectedType.dirty) && selectedType.invalid
+              }"
+            >
+            </p-autoComplete>
+          </div>
+          <div *ngIf="selectedType.invalid && (state.investmentTypeDialogSubmitted || selectedType.dirty)" class="msg">
+            Type is required
+          </div>
+        </div>
+      </div>
+    </div>
+  </form>
+  <p-footer>
+    <button type="button" pButton (click)="cancel()" label="Cancel" class="gray-btn"></button>
+    <button
+      type="button"
+      pButton
+      (click)="saveInvestmentType(selectedType.invalid && itLabel.invalid)"
+      id="saveNode"
+      label="Save"
+      class="orange-btn"
+    ></button>
+  </p-footer>
+</div>
+
+<div *ngIf="state.displayCommitteeDecisionDialog">
+  <form #addCommitteeDecisionForm="ngForm">
+    <div class="p-col-12">
+      <div class="p-grid">
+        <div class="p-col-2">
+          <label class="required">Label</label>
+        </div>
+        <div class="p-col-6">
+          <div>
+            <input
+              #CommitteeDecisionLabel
+              input-validation
+              (invalidInput)="CommitteeDecisionLabel.invalid = $event"
+              type="text"
+              pInputText
+              name="committeeLabel"
+              #cdLabel="ngModel"
+              [(ngModel)]="editedCommitteeDecision.value"
+              required
+              [disabled]="data?.readOnly"
+              [ngClass]="{ isInvalid: (state.committeeDecisionDialogSubmitted || cdLabel.dirty) && cdLabel.invalid }"
+            />
+          </div>
+          <div *ngIf="cdLabel.invalid && (state.committeeDecisionDialogSubmitted || cdLabel.dirty)" class="msg">
+            Label is required
+          </div>
+        </div>
+        <div class="p-col-2">
+          <label>Rejected</label>
+        </div>
+        <div class="p-col-2">
+          <p-checkbox
+            [(ngModel)]="rejectedCommitteeDecision"
+            name="rejected"
+            binary="false"
+            [disabled]="data?.readOnly"
+            (onChange)="changeIsRejectedValue()"
+          ></p-checkbox>
+        </div>
+      </div>
+    </div>
+    <div class="p-col-12">
+      <div class="p-grid">
+        <div class="p-col-3">
+          <label class="required">Icon</label>
+        </div>
+        <div class="p-col-3">
+          <button
+            pButton
+            icon="{{ responseIconList[value.response] }}"
+            class="icon-btn"
+            [ngClass]="responseClassMap[value.response]"
+            (click)="showResponse($event, op1)"
+          ></button>
+
+          <p-overlayPanel #op1>
+            <div class="ui-inputgroup">
+              <button
+                pTooltip="No default response"
+                tooltipPosition="bottom"
+                pButton
+                icon="fa fa-question response-item"
+                class="icon-btn question"
+                (click)="responseResult('null', op1)"
+              ></button>
+
+              <button
+                pTooltip="Yes"
+                tooltipPosition="bottom"
+                pButton
+                icon="fa fa-check response-item"
+                class="icon-btn check"
+                (click)="responseResult('YES', op1)"
+              ></button>
+
+              <button
+                pTooltip="No"
+                tooltipPosition="bottom"
+                pButton
+                icon="fa fa-times"
+                class="icon-btn gray-border-btn times"
+                (click)="responseResult('NO', op1)"
+              ></button>
+
+              <button
+                pTooltip="Ongoing"
+                tooltipPosition="bottom"
+                pButton
+                icon="fa fa-refresh"
+                class="icon-btn gray-border-btn refresh"
+                (click)="responseResult('ONGOING', op1)"
+              ></button>
+
+              <button
+                pTooltip="N/A"
+                tooltipPosition="bottom"
+                pButton
+                icon="fa fa-ban"
+                class="icon-btn gray-border-btn ban"
+                (click)="responseResult('N_A', op1)"
+              ></button>
+            </div>
+          </p-overlayPanel>
+        </div>
+      </div>
+    </div>
+  </form>
+  <p-footer>
+    <button type="button" pButton (click)="cancel()" label="Cancel" class="gray-btn"></button>
+    <button
+      type="button"
+      pButton
+      (click)="saveCommitteeDecision(cdLabel.invalid)"
+      id="saveNode"
+      label="Save"
+      class="orange-btn"
+    ></button>
+  </p-footer>
+</div>
+
+<div *ngIf="state.displayActionPlanCategoryDialog">
+  <form #addActionPlanCategoryForm="ngForm">
+    <div class="p-col-12">
+      <div class="p-grid">
+        <div class="p-col-4">
+          <label class="required">Label</label>
+        </div>
+        <div class="p-col-8">
+          <div>
+            <input
+              #ActionPlanCategoryLabel
+              input-validation
+              (invalidInput)="ActionPlanCategoryLabel.invalid = $event"
+              type="text"
+              pInputText
+              name="actionPlanCategoryLabel"
+              #acpcLabel="ngModel"
+              [(ngModel)]="editedActionPlanCategory.value"
+              required
+              [disabled]="data?.readOnly"
+              [ngClass]="{ isInvalid: (state.actionPlanCategorySubmitted || acpcLabel.dirty) && acpcLabel.invalid }"
+            />
+          </div>
+          <div *ngIf="acpcLabel.invalid && (state.actionPlanCategorySubmitted || acpcLabel.dirty)" class="msg">
+            Label is required
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="p-col-12">
+      <div class="p-grid">
+        <div class="p-col-4">
+          <label class="required">Type</label>
+        </div>
+        <div class="p-col-8">
+          <div>
+            <p-autoComplete
+              [(ngModel)]="pickedActionPlan"
+              name="selectedActionPlanCategory"
+              #searchDirective="searchDirective"
+              search-directive
+              #selectedActionPlanCategory="ngModel"
+              [required]="true"
+              [suggestions]="searchDirective.searchResults"
+              [dropdown]="true"
+              field="label"
+              [forceSelection]="true"
+              [disabled]="data?.readOnly"
+              (onClear)="onClear('Action Plan Category')"
+              (completeMethod)="searchDirective.syncSearch($event, actionPlanCategoryParameters, 'label')"
+              [ngClass]="{
+                'isInvalid-autocomplete':
+                  (state.actionPlanCategorySubmitted || selectedActionPlanCategory.dirty) &&
+                  selectedActionPlanCategory.invalid
+              }"
+            >
+            </p-autoComplete>
+          </div>
+          <div
+            *ngIf="
+              selectedActionPlanCategory.invalid &&
+              (state.actionPlanCategorySubmitted || selectedActionPlanCategory.dirty)
+            "
+            class="msg"
+          >
+            Category is required
+          </div>
+        </div>
+      </div>
+    </div>
+  </form>
+  <p-footer>
+    <button type="button" pButton (click)="cancel()" label="Cancel" class="gray-btn"></button>
+    <button
+      type="button"
+      pButton
+      (click)="saveActionPlanCategory(selectedActionPlanCategory.invalid && acpcLabel.invalid)"
+      id="saveActionPlanNode"
+      label="Save"
+      class="orange-btn"
+    ></button>
+  </p-footer>
+</div>
+<!-- -->
+<div *ngIf="state.displayMeetingTypeDialog">
+  <form #FormMeeting="ngForm" novalidate>
+    <div class="p-col-12">
+      <div class="p-grid">
+        <div class="p-col-4">
+          <label class="required">New value</label>
+        </div>
+        <div class="p-col-8">
+          <input
+            #MTValue
+            input-validation
+            (invalidInput)="MTValue.invalid = $event"
+            type="text"
+            name="MTValue"
+            #value="ngModel"
+            required
+            pInputText
+            [(ngModel)]="editedMTValue"
+            [disabled]="data?.readOnly"
+            [ngClass]="{ isInvalid: (state.meetingTypeSubmitted || value.dirty) && value.invalid }"
+          />
+          <div *ngIf="value.invalid && (state.meetingTypeSubmitted || value.dirty)" class="msg">Value is required</div>
+        </div>
+      </div>
+    </div>
+    <div class="p-col-12">
+      <div class="p-grid">
+        <div class="p-col-4">
+          <label>Company Status</label>
+        </div>
+        <div class="form-group p-col-12 btn-inline-input">
+          <p-checkbox
+            label="Pipeline"
+            name="identified"
+            [(ngModel)]="meeting.identified"
+            binary="true"
+            [disabled]="data?.readOnly"
+          ></p-checkbox>
+          <p-checkbox
+            label="In Portfolio"
+            name="inPortfolio"
+            [(ngModel)]="meeting.inPortfolio"
+            binary="true"
+            [disabled]="data?.readOnly"
+          >
+          </p-checkbox>
+          <p-checkbox
+            label="Exited"
+            name="exited"
+            [(ngModel)]="meeting.exited"
+            binary="true"
+            [disabled]="data?.readOnly"
+          ></p-checkbox>
+          <p-checkbox
+            label="Dead"
+            name="dead"
+            [(ngModel)]="meeting.dead"
+            binary="true"
+            [disabled]="data?.readOnly"
+          ></p-checkbox>
+        </div>
+      </div>
+    </div>
+  </form>
+  <p-footer>
+    <button type="button" pButton (click)="cancel()" *ngIf="!data?.readOnly" label="Cancel" class="gray-btn"></button>
+    <button
+      type="button"
+      pButton
+      (click)="saveMeetingType(FormMeeting, MTValue.invalid)"
+      label="Save"
+      *ngIf="!data?.readOnly"
+      id="saveNode"
+      class="orange-btn"
+    ></button>
+  </p-footer>
+</div>
+
+<div *ngIf="state.completionIndicator">
+  <form #FormTemperature="ngForm" novalidate>
+    <div class="p-col-12">
+      <div class="p-grid">
+        <div class="p-col-4">
+          <label class="control-label required"> value</label>
+        </div>
+        <div class="p-col-8">
+          <div>
+            <input
+              #TemperatureValue
+              input-validation
+              (invalidInput)="TemperatureValue.invalid = $event"
+              type="text"
+              name="temperatureVal"
+              #temperatureValue="ngModel"
+              required
+              pInputText
+              [(ngModel)]="editedCompletionIndicatorValue"
+              [ngClass]="{
+                isInvalid: (state.completionIndicatorSubmitted || temperatureValue.dirty) && temperatureValue.invalid
+              }"
+            />
+          </div>
+          <div
+            *ngIf="temperatureValue.invalid && (state.completionIndicatorSubmitted || temperatureValue.dirty)"
+            class="msg"
+          >
+            Value is required
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="p-grid">
+      <div class="p-col-4">
+        <label class="control-label"> Synonym of </label>
+      </div>
+      <div class="visible p-col-8">
+        <p-radioButton name="visibleInvestor" value="Planned" label="Planned" [(ngModel)]="synonym"></p-radioButton>
+        <p-radioButton name="visibleInvestor" value="Completed" label="Completed" [(ngModel)]="synonym"></p-radioButton>
+        <p-radioButton name="visibleInvestor" value="Other" label="Other" [(ngModel)]="synonym"></p-radioButton>
+      </div>
+    </div>
+  </form>
+  <p-footer>
+    <button type="button" pButton (click)="cancel()" label="Cancel" class="gray-btn"></button>
+    <button
+      type="button"
+      pButton
+      (click)="saveCompletionIndicator(FormTemperature, TemperatureValue.invalid)"
+      id="saveNode"
+      label="Save"
+      class="orange-btn"
+    ></button>
+  </p-footer>
+</div>
+
+<div *ngIf="state.displayPayableAndReceivableDialog">
+  <form #addForm="ngForm" novalidate>
+    <div class="p-grid form-group">
+      <label class="control-label required">Type</label>
+      <input
+        #TypeValue
+        input-validation
+        (invalidInput)="TypeValue.invalid = $event"
+        type="text"
+        pInputText
+        [disabled]="data?.readOnly"
+        name="codeCashflow"
+        #typeValue="ngModel"
+        [(ngModel)]="editedReceivableOrPayableType.type.value"
+        required
+        [ngClass]="{ isInvalid: (state.receivableOrPayableTypeSubmitted || typeValue.dirty) && typeValue.invalid }"
+      />
+      <div *ngIf="typeValue.invalid && (state.receivableOrPayableTypeSubmitted || typeValue.dirty)" class="msg">
+        Type is required
+      </div>
+    </div>
+    <div class="p-grid form-group">
+      <label class="control-label">Correspondant Investment Cashflow Type</label>
+      <p-autoComplete
+        #searchDirective="searchDirective"
+        search-directive
+        [(ngModel)]="editedReceivableOrPayableType.correspondantCashflowType"
+        name="selectedCashflowType"
+        [disabled]="data?.readOnly"
+        #selectedCashflow="ngModel"
+        [required]="true"
+        [suggestions]="searchDirective.searchResults"
+        [dropdown]="true"
+        field="label"
+        [forceSelection]="true"
+        (completeMethod)="searchDirective.syncSearch($event, data.investmentCashflowTypes, 'label')"
+        (onClear)="editedReceivableOrPayableType.correspondantCashflowType = null"
+      ></p-autoComplete>
+    </div>
+    <div class="p-grid form-group">
+      <label class="control-label">Correspondant Investor Cashflow Type</label>
+      <p-autoComplete
+        #searchDirective="searchDirective"
+        search-directive
+        [(ngModel)]="editedReceivableOrPayableType.correspondantInvestorCashflowType"
+        name="selectedInvestorCashflowType"
+        [disabled]="data?.readOnly"
+        #selectedInvestorCashflowType="ngModel"
+        [required]="true"
+        [suggestions]="searchDirective.searchResults"
+        [dropdown]="true"
+        field="label"
+        [forceSelection]="true"
+        (completeMethod)="searchDirective.syncSearch($event, data.investorCashflowTypes, 'label')"
+        (onClear)="editedReceivableOrPayableType.correspondantInvestorCashflowType = null"
+      ></p-autoComplete>
+    </div>
+  </form>
+  <p-footer>
+    <button type="button" pButton *ngIf="!data?.readOnly" (click)="cancel()" label="Cancel" class="gray-btn"></button>
+    <button
+      type="button"
+      pButton
+      *ngIf="!data?.readOnly"
+      (click)="saveReceivableOrPayableType(TypeValue.invalid)"
+      label="Save"
+      id="saveNode"
+      class="orange-btn"
+    ></button>
+  </p-footer>
+</div>
+
+<div *ngIf="state.displayCurrencyConfigDialog">
+  <form #FormCurrencyConfig="ngForm" novalidate>
+    <div class="p-grid form-group">
+      <label class="control-label">Forex Reference Currency</label>
+      <p-autoComplete
+        name="refCurrency"
+        [(ngModel)]="refCurrency"
+        [suggestions]="SearchDirective.searchResults"
+        field="name"
+        [forceSelection]="true"
+        (completeMethod)="SearchDirective.syncSearch($event, dbCurrencies, 'name')"
+        [size]="30"
+        [minLength]="1"
+        [dropdown]="true"
+        (onClear)="refCurrency = null"
+      >
+      </p-autoComplete>
+    </div>
+    <div class="p-grid form-group">
+      <label class="control-label">Default Deal Currency</label>
+      <p-autoComplete
+        #defaultCcy="ngModel"
+        name="defaultCurrency"
+        [(ngModel)]="defaultCurrency"
+        #SearchDirective="searchDirective"
+        search-directive
+        [suggestions]="SearchDirective.searchResults"
+        field="name"
+        [forceSelection]="true"
+        (completeMethod)="SearchDirective.syncSearch($event, dbCurrencies, 'name')"
+        [size]="30"
+        [minLength]="1"
+        [dropdown]="true"
+        (onClear)="defaultCurrency = null"
+        [required]="!isModifiableCurrency"
+        [ngClass]="{
+          'isInvalid-autocomplete':
+            !isModifiableCurrency && (submittedCurrencyForm || defaultCcy.dirty) && defaultCcy.invalid
+        }"
+      >
+      </p-autoComplete>
+      <div
+        *ngIf="!isModifiableCurrency && (submittedCurrencyForm || defaultCcy.dirty) && defaultCcy.invalid"
+        class="msg"
+      >
+        Default Currency is required
+      </div>
+    </div>
+    <div class="p-grid">
+      <div class="p-col-4">
+        <label class="control-label">Editable</label>
+      </div>
+      <div class="p-col-8">
+        <p-checkbox name="modifiableCurrency" [(ngModel)]="isModifiableCurrency" binary="true"></p-checkbox>
+      </div>
+    </div>
+  </form>
+  <p-footer>
+    <button type="button" pButton (click)="cancel()" label="Cancel" class="gray-btn"></button>
+    <button type="button" pButton (click)="saveCurrencyConfig()" label="Save" class="orange-btn" id="saveNode"></button>
+  </p-footer>
+</div>
+
+<div *ngIf="state.displayBidirectionalRelationDialog">
+  <form #addBidirectionalRelationForm="ngForm">
+    <div class="p-col-12">
+      <label class="required">Relation Label</label>
+      <input
+        #BidirectionalRelationLabel
+        input-validation
+        (invalidInput)="BidirectionalRelationLabel.invalid = $event"
+        type="text"
+        pInputText
+        name="bidirectionalRelationLabel"
+        #brLabel="ngModel"
+        [(ngModel)]="bidirectionalRelation.value"
+        required
+        [disabled]="data?.readOnly"
+        [ngClass]="{ isInvalid: (state.displayBidirectionalRelationDialog || brLabel.dirty) && brLabel.invalid }"
+      />
+    </div>
+
+    <div class="p-col-12">
+      <label class="required">First side of the Relation</label>
+      <input
+        #BidirectionalRelationOgLink
+        input-validation
+        (invalidInput)="BidirectionalRelationOgLink.invalid = $event"
+        type="text"
+        pInputText
+        name="bidirectionalRelationOgLink"
+        #ogLink="ngModel"
+        [(ngModel)]="bidirectionalRelation.originalLink"
+        required
+        [disabled]="data?.readOnly"
+        [ngClass]="{ isInvalid: (state.displayBidirectionalRelationDialog || ogLink.dirty) && ogLink.invalid }"
+      />
+    </div>
+
+    <div class="p-col-12">
+      <label class="required">Reversed side of the Relation</label>
+      <input
+        #BidirectionalRelationReversedLink
+        input-validation
+        (invalidInput)="BidirectionalRelationReversedLink.invalid = $event"
+        type="text"
+        pInputText
+        name="bidirectionalRelationReversedLink"
+        #reversedLink="ngModel"
+        [(ngModel)]="bidirectionalRelation.reverseLink"
+        required
+        [disabled]="data?.readOnly"
+        [ngClass]="{
+          isInvalid: (state.displayBidirectionalRelationDialog || reversedLink.dirty) && reversedLink.invalid
+        }"
+      />
+    </div>
+  </form>
+  <p-footer>
+    <button type="button" pButton (click)="cancel()" label="Cancel" class="gray-btn"></button>
+    <button
+      type="button"
+      pButton
+      (click)="saveBidirectionalRelation(brLabel.invalid && ogLink.invalid && reversedLink.invalid)"
+      id="saveBidirectionalRelationNode"
+      label="Save"
+      class="orange-btn"
+    ></button>
+  </p-footer>
+</div>
+<div *ngIf="state.displaySubsidiaryParameterDialog">
+  <form #addSubsidiaryParameterForm="ngForm">
+    <div class="p-col-12">
+      <label class="required">Subsidiary Name</label>
+      <input
+        #subsidiaryName
+        input-validation
+        (invalidInput)="subsidiaryName.invalid = $event"
+        type="text"
+        pInputText
+        name="subsidiaryName"
+        #brLabel="ngModel"
+        [(ngModel)]="subsidiaryParameter.value"
+        required
+        [disabled]="data?.readOnly"
+        [ngClass]="{ isInvalid: (state.displaySubsidiaryParameterDialog || brLabel.dirty) && brLabel.invalid }"
+      />
+    </div>
+
+    <div class="p-col-12">
+      <label class="required">Subsidiary Link</label>
+      <input
+        #subsidiaryLink
+        input-validation
+        (invalidInput)="subsidiaryLink.invalid = $event"
+        type="text"
+        pInputText
+        name="subsidiaryLink"
+        #subLink="ngModel"
+        [(ngModel)]="subsidiaryParameter.subsidiaryLink"
+        required
+        [disabled]="data?.readOnly"
+        [ngClass]="{
+          isInvalid: (state.displaySubsidiaryParameterDialog || subLink.dirty) && subsidiaryLink.invalid
+        }"
+      />
+    </div>
+  </form>
+  <p-footer>
+    <button type="button" pButton (click)="cancel()" label="Cancel" class="gray-btn"></button>
+    <button
+      type="button"
+      pButton
+      (click)="saveSubsidiaryParameter(brLabel.invalid && subsidiaryLink.invalid)"
+      id="saveBidirectionalRelationNode"
+      label="Save"
+      class="orange-btn"
+    ></button>
+  </p-footer>
+</div>
+<div *ngIf="state.displayProjectRegionsDialog">
+  <form #FormProjectRegionsConfig="ngForm" novalidate>
+    <div class="p-grid form-group">
+      <label class="control-label">Delegation</label>
+      <input
+        #FTValue
+        input-validation
+        (invalidInput)="FTValue.invalid = $event"
+        type="text"
+        name="FTValue"
+        #value="ngModel"
+        required
+        pInputText
+        [(ngModel)]="editedFTValue"
+        [disabled]="data?.readOnly"
+        [ngClass]="{ isInvalid: (state.delegationGroupSubmitted || value.dirty) && value.invalid }"
+      />
+    </div>
+    <div class="p-grid">
+      <div class="flex align-items-center">
+        <p-radioButton name="group" value="Group 1" [(ngModel)]="isGroup1" inputId="group1"></p-radioButton>
+        <label for="group1" class="ml-2">Group 1</label>
+      </div>
+
+      <div class="flex align-items-center">
+        <p-radioButton name="group" value="Group 2" [(ngModel)]="isGroup2" inputId="group2"></p-radioButton>
+        <label for="group2" class="ml-2">Group 2</label>
+      </div>
+
+      <div class="flex align-items-center">
+        <p-radioButton name="group" value="No Group" [(ngModel)]="noGroup" inputId="noGroup"></p-radioButton>
+        <label for="noGroup" class="ml-2">No Group</label>
+      </div>
+    </div>
+  </form>
+  <p-footer>
+    <button type="button" pButton (click)="cancel()" label="Cancel" class="gray-btn"></button>
+    <button
+      type="button"
+      pButton
+      (click)="saveDelegationGroup(FormProjectRegionsConfig)"
+      label="Save"
+      class="orange-btn"
+    ></button>
+  </p-footer>
+</div>
+
+<div *ngIf="state.displayGrantBenefitNameDialog">
+  <form #FormGrantBenefitNameConfig="ngForm" novalidate>
+    <div class="p-grid form-group">
+      <label class="control-label">{{ 'GRANT.BENEFIT_NAME' | translate }}</label>
+      <input
+        #BenefitNameValue
+        input-validation
+        (invalidInput)="BenefitNameValue.invalid = $event"
+        type="text"
+        name="BenefitNameValue"
+        #value="ngModel"
+        required
+        pInputText
+        [(ngModel)]="editedBenefitNameValue"
+        [ngClass]="{ isInvalid: (state.benefitNameSubmitted || value.dirty) && value.invalid }"
+      />
+    </div>
+    <div class="p-grid">
+      <div class="flex align-items-center">
+        <p-radioButton
+          name="regionalDevelopmentGrant"
+          value="REGIONAL_DEVELOPMENT_GRANT"
+          [(ngModel)]="benefitNameTypeValue"
+          inputId="regionalDevelopmentGrant"
+        ></p-radioButton>
+        <label for="regionalDevelopmentGrant" class="ml-2">{{
+          'GRANT_TYPE.REGIONAL_DEVELOPMENT_GRANT' | translate
+        }}</label>
+      </div>
+
+      <div class="flex align-items-center">
+        <p-radioButton
+          name="economicPerformance"
+          value="ECONOMIC_PERFORMANCE"
+          [(ngModel)]="benefitNameTypeValue"
+          inputId="economicPerformance"
+        ></p-radioButton>
+        <label for="economicPerformance" class="ml-2">{{ 'GRANT_TYPE.ECONOMIC_PERFORMANCE' | translate }}</label>
+      </div>
+
+      <div class="flex align-items-center">
+        <p-radioButton
+          name="prioritySectors"
+          value="PRIORITY_SECTORS"
+          [(ngModel)]="benefitNameTypeValue"
+          inputId="prioritySectors"
+        ></p-radioButton>
+        <label for="prioritySectors" class="ml-2">{{ 'GRANT_TYPE.PRIORITY_SECTORS' | translate }}</label>
+      </div>
+      <div class="flex align-items-center">
+        <p-radioButton
+          name="economicSectors"
+          value="ECONOMIC_SECTORS"
+          [(ngModel)]="benefitNameTypeValue"
+          inputId="economicSectors"
+        ></p-radioButton>
+        <label for="economicSectors" class="ml-2">{{ 'GRANT_TYPE.ECONOMIC_SECTORS' | translate }}</label>
+      </div>
+      <div class="flex align-items-center">
+        <p-radioButton
+          name="nationalInterestProject"
+          value="NATIONAL_INTEREST_PROJECT"
+          [(ngModel)]="benefitNameTypeValue"
+          inputId="nationalInterestProject"
+        ></p-radioButton>
+        <label for="nationalInterestProject" class="ml-2">{{
+          'GRANT_TYPE.NATIONAL_INTEREST_PROJECT' | translate
+        }}</label>
+      </div>
+      <div class="flex align-items-center">
+        <p-radioButton
+          name="sustainableDevelopment"
+          value="SUSTAINABLE_DEVELOPMENT"
+          [(ngModel)]="benefitNameTypeValue"
+          inputId="sustainableDevelopment"
+        ></p-radioButton>
+        <label for="sustainableDevelopment" class="ml-2">{{ 'GRANT_TYPE.SUSTAINABLE_DEVELOPMENT' | translate }}</label>
+      </div>
+    </div>
+  </form>
+  <p-footer>
+    <button type="button" pButton (click)="cancel()" label="Cancel" class="gray-btn"></button>
+    <button
+      type="button"
+      pButton
+      (click)="saveBenefitNameParameter(FormGrantBenefitNameConfig)"
+      label="Save"
+      class="orange-btn"
+    ></button>
+  </p-footer>
+</div>

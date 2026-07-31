@@ -1,0 +1,509 @@
+<form #addForm="ngForm">
+  <div class="scroll">
+    <p-fieldset legend="{{ 'INVESTORS.PROFILE' | translate }}" class="p-col-12" id="investorProfileSection">
+      <div class="p-grid">
+        <div class="form-group p-col-6">
+          <label class="control-label required">{{ 'INVESTORS.SHORT_NAME' | translate }}</label>
+          <app-search-auto-complete
+            [searchableEntities]="searchingList"
+            [(model)]="newInvestor.investorEntity"
+            [searchMethod]="searchService.searchContactsInvetorCompanies"
+            [isFieldRequired]="true"
+            (onSelect)="updateInvestorEntityType($event)"
+            (onUnselect)="isDuplicatedName = false; newInvestor.investorCategory = null"
+            (onAddNewEntity)="this.setInvestorEntity($event)"
+            [companyCategory]="'investor'"
+          >
+          </app-search-auto-complete>
+
+          <div *ngIf="isDuplicatedName" class="msg">Investor name already exists</div>
+        </div>
+        <div class="form-group p-col-6">
+          <label class="control-label required">
+            {{ 'INVESTORS.INVESTOR_CATEGORY' | translate }}
+          </label>
+
+          <div class="auto-complete-header">
+            <p-autoComplete
+              #SearchDirective="searchDirective"
+              search-directive
+              [forceSelection]="true"
+              [required]="true"
+              (onClear)="newInvestor.investorCategory = null"
+              field="value"
+              [(ngModel)]="newInvestor.investorCategory"
+              #category="ngModel"
+              name="investorCategories"
+              [suggestions]="SearchDirective.searchResults"
+              [ngClass]="{ 'isInvalid-autocomplete': (submitted || touchedCategory) && category.invalid }"
+              (onBlur)="touchedCategory = true"
+              (completeMethod)="SearchDirective.syncSearch($event, investorCategories, 'value')"
+              [size]="15"
+              [minLength]="1"
+              [dropdown]="true"
+            >
+            </p-autoComplete>
+            <div *ngIf="category.invalid && (submitted || touchedCategory)" class="msg">
+              {{ 'INVESTORS.INVESTOR_CATEGORY_REQUIRED' | translate }}
+            </div>
+          </div>
+        </div>
+
+        <div #Website class="form-group p-col-6">
+          <label class="control-label">{{ 'INVESTORS.WEBSITE' | translate }}</label>
+          <div *ngIf="newInvestor.website != null && !addLink" class="p-grid">
+            <div class="p-col-10">
+              <span class="p-col-4 text-primary" (click)="showLinkSection()">{{ newInvestor.website }}</span>
+            </div>
+            <div class="p-col-2">
+              <a *ngIf="!addLink && newInvestor.website != null" [href]="newInvestor.website" target="_blank">
+                <button pButton type="button" class="icon-btn blue-border-btn" icon="pi pi-external-link"></button>
+              </a>
+            </div>
+          </div>
+          <div *ngIf="newInvestor.website == null && !addLink" class="p-col-12">
+            <span class="editable-link text-primary" (click)="showLinkSection()">{{
+              'INVESTORS.ADD_WEBSITE_LINK' | translate
+            }}</span>
+          </div>
+          <div *ngIf="addLink" class="p-grid">
+            <div class="p-col-8 pull-left no-padding">
+              <input
+                input-validation
+                (invalidInput)="Website.invalid = $event"
+                type="text"
+                name="dropbox"
+                pInputText
+                [(ngModel)]="websiteLink"
+              />
+            </div>
+            <div class="p-col-4 pull-left no-padding">
+              <button
+                pButton
+                type="button"
+                icon="pi pi-check"
+                (click)="saveLink()"
+                class="icon-btn blue-border-btn"
+              ></button>
+              <button
+                pButton
+                type="button"
+                icon="pi pi-times"
+                (click)="addLink = false"
+                class="icon-btn blue-border-btn"
+              ></button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="p-grid">
+        <div class="form-group p-col-6">
+          <label class="control-label required">{{ 'INVESTORS.COUNTRY' | translate }}</label>
+
+          <div>
+            <div [(selectedElements)]="newInvestor.countries" [onlyLowestLevel]="true" countries-tree></div>
+
+            <div *ngIf="newInvestor.countries.length === 0 && submitted" class="msg">
+              Countries of operation is required
+            </div>
+            <!--<div *ngIf="countryTreeComponent?.touched && !investorCountryValid"-->
+            <!--class="required">-->
+            <!--Investor Country/Region is required-->
+            <!--</div>-->
+          </div>
+        </div>
+        <div class="form-group p-col-6">
+          <label class="control-label required">Investor Owner</label>
+          <app-search-auto-complete
+            [searchableEntities]="userSearchEntity"
+            [(model)]="newInvestor.investorOwners"
+            [isFieldRequired]="true"
+            [searchMethod]="searchService.searchUsers"
+            [isMultipleSelection]="true"
+            [requireMessage]="'INVESTORS.INVESTOR_OWNER_REQUIRED' | translate"
+          >
+          </app-search-auto-complete>
+          <!-- <div class="p-inputgroup">
+                                                          <span class="p-inputgroup-addon"><i class="fas fa-search"></i></span>
+                                                          <p-autoComplete name="Owner" #owner="ngModel" [(ngModel)]="newInvestor.investorOwner" #searchDirective='searchDirective' search-directive
+                                                            [suggestions]="searchDirective.searchResults" field="name" (completeMethod)="searchDirective.asyncSearch($event,searchService.searchUsers)"
+                                                            [ngClass]="{ 'isInvalid-autocomplete': owner.invalid && (owner.dirty||submitted)}" [required]="true"
+                                                            [forceSelection]="true" [size]="15" [minLength]="1" (onClear)="newInvestor.investorOwner = null">
+                                                          </p-autoComplete>
+                                                        </div>
+                                                        <div *ngIf="owner.invalid && (owner.dirty||submitted)" class="msg">
+                                                            {{ "INVESTORS.INVESTOR_OWNER_REQUIRED" | translate }}
+                                                        </div> -->
+        </div>
+
+        <div class="form-group p-col-6">
+          <label class="control-label">{{ 'INVESTORS.ABOUT' | translate }}</label>
+
+          <div>
+            <div
+              #FRAbout
+              (invalidPlainText)="FRAbout.invalid = $event"
+              [(text)]="newInvestor.about"
+              class="p-grid"
+              froala-directive
+            ></div>
+          </div>
+        </div>
+
+        <div class="form-group p-col-6">
+          <label class="control-label">{{ 'INVESTORS.INVESTOR_STATUS' | translate }}</label>
+
+          <div>
+            <input
+              #investorStatus="ngModel"
+              [(ngModel)]="newInvestor.status"
+              [disabled]="true"
+              name="investorStatus"
+              pInputText
+              required
+              type="text"
+            />
+          </div>
+        </div>
+      </div>
+
+      <!-- <div class="p-grid">
+                        
+                        
+                        
+                                </div> -->
+
+      <div class="p-grid">
+        <div class="form-group p-col-6">
+          <label class="control-label">{{ 'INVESTORS.ESTABLISHMENT_DATE' | translate }}</label>
+
+          <div>
+            <p-calendar
+              [(ngModel)]="newInvestor.establishmentDate"
+              [showIcon]="true"
+              dateFormat="dd/mm/yy"
+              name="establishmentDate"
+            ></p-calendar>
+          </div>
+        </div>
+        <div class="form-group p-col-6">
+          <label class="control-label">AUM ($M)</label>
+
+          <div>
+            <!--<input #amu="ngModel" [(ngModel)]="newInvestor.aum" name="amu" pInputText type="number"/>-->
+            <input
+              number-format
+              (number)="newInvestor.aum = $event"
+              (keydown)="onDelete($event)"
+              type="text"
+              pInputText
+              name="amu"
+            />
+          </div>
+        </div>
+
+        <div class="form-group p-col-6">
+          <label class="control-label">{{ 'FUNDRAISING.INVESTOR' | translate }}</label>
+          <div class="auto-complete-header">
+            <div class="p-grid">
+              <div class="p-col4">
+                <p-radioButton
+                  [(ngModel)]="newInvestor.investorType"
+                  inputId="preopt1"
+                  label="DFI"
+                  name="DFI"
+                  value="DFI"
+                ></p-radioButton>
+              </div>
+              <div class="p-col4">
+                <p-radioButton
+                  [(ngModel)]="newInvestor.investorType"
+                  inputId="preopt2"
+                  label="Public"
+                  name="PUBLIC"
+                  value="PUBLIC"
+                ></p-radioButton>
+              </div>
+              <div class="p-col4">
+                <p-radioButton
+                  [(ngModel)]="newInvestor.investorType"
+                  inputId="preopt3"
+                  label="{{ 'INVESTORS.PRIVATE' | translate }}"
+                  name="PRIVATE"
+                  value="PRIVATE"
+                ></p-radioButton>
+              </div>
+            </div>
+          </div>
+        </div>
+        <!-- </div>
+                                        <div class="p-grid"> -->
+        <!-- <div class="form-group  p-col-6">
+                                                <label class="control-label ">{{ "INVESTORS.ADDRESS" | translate }}</label>
+                                                <div>
+                                                    <div #FRAddress (invalidPlainText)="FRAddress.invalid=$event" [(text)]="newInvestor.adress" class="p-grid" froala-directive></div>
+                                                </div>
+                                            </div> -->
+
+        <div class="form-group p-col-6">
+          <label class="control-label">{{ 'INVESTORS.OTHER_FUND_EXPOSURE' | translate }}</label>
+          <div>
+            <div
+              #FROtherExp
+              (invalidPlainText)="FROtherExp.invalid = $event"
+              [(text)]="newInvestor.otherFundExposure"
+              class="p-grid"
+              froala-directive
+            ></div>
+          </div>
+        </div>
+        <!-- </div>
+                                            <div class="p-grid"> -->
+        <div class="form-group p-col-6">
+          <label class="control-label">{{ 'INVESTORS.PLACEMENT_AGENT' | translate }}</label>
+          <app-search-auto-complete
+            [searchableEntities]="searchingList"
+            [(model)]="newInvestor.placementAgent"
+            isMultipleSelection="true"
+            [searchMethod]="searchService.searchContactsOtherCompanies"
+          >
+          </app-search-auto-complete>
+          <!-- <div class="p-inputgroup">
+                                                                    <span class="p-inputgroup-addon"><i class="fas fa-search"></i></span>
+                                                                  <p-autoComplete name="placementAgent" [(ngModel)]="newInvestor.placementAgent" #searchDirective='searchDirective' search-directive
+                                                                    [suggestions]="searchDirective.searchResults" field="name" (completeMethod)="searchDirective.asyncSearch($event,searchService.searchContactsOtherCompanies)"
+                                                                    [forceSelection]="true" [multiple]="true" [size]="15" [minLength]="1" class="selected-item-with-icon">
+                                                                    <ng-template let-entry pTemplate="selectedItem">
+                                                                            <span>  <i class="fa fa-user"></i> <span>{{entry.name}}</span></span>
+                                                                    </ng-template>
+                                                                    <ng-template let-entry pTemplate="item">
+                                                                      <div class="p-grid">
+                                                                        <div class="p-col-fixed" width="25px">
+                                                                          <span class="dropdown-icon">
+                                                                            <i class="fa fa-user"></i>
+                                                                          </span>
+                                                                        </div>
+                                                                        <div class="p-col">
+                                                                          <span>{{entry.name}}</span>
+                                                                        </div>
+                                                                      </div>
+                                                                    </ng-template>
+                                                                  </p-autoComplete>
+                                        
+                                                                    <button type="button" pButton icon="fas fa-user-plus" class="icon-btn blue-border-btn" pTooltip="Add Contact"
+                                                                            tooltipPosition="top" contact-otherCompany-window-display [dataInput]="windowDisplayConfig.CONTACT_MULTIPLE_CONFIG" [(entity)]="newInvestor.placementAgent"id="addContact2"></button>
+                                                                    <button type="button" pButton icon="far fa-building" class="icon-btn blue-border-btn" pTooltip="Add Other Company"
+                                                                            tooltipPosition="top" contact-otherCompany-window-display [dataInput]="windowDisplayConfig.OTHER_COMPANY_MULTIPLE_CONFIG" [(entity)]="newInvestor.placementAgent"id="addcompany"></button>
+                                        
+                                                                                          <button type="button" pButton icon="fas fa-user-plus" class="icon-btn blue-border-btn" pTooltip="Add Contact"-->
+          <!--                            tooltipPosition="top" (click)="addSummarizedContact('placementAgent',null)"></button>-->
+          <!--                            <button type="button" pButton icon="far fa-building" class="icon-btn blue-border-btn" pTooltip="Add Other Company"-->
+          <!--                             tooltipPosition="top" (click)="addOtherCompany('placementAgent',null)"-->
+          <!--                          ></button>
+                                                                </div> -->
+        </div>
+        <!-- <div class="form-group p-col-6">
+                                                    <div class="p-grid ">
+                                                        <label class="control-label p-col-5 ">{{ "INVESTORS.CONFIDENTIAL" | translate }}</label>
+                                                    </div>
+                                                    <div class="p-grid">
+                                                        <div class="p-col-7  p-inputgroup">
+                                                            <p-radioButton  [(ngModel)]="newInvestor.confidential"
+                                                                [value]="true" inputId="preopt1" label='{{ "INVESTORS.YES" | translate }}' name="Yes"></p-radioButton>
+                                                            <p-radioButton  [(ngModel)]="newInvestor.confidential"
+                                                                [value]="false" inputId="preopt2" label='{{ "INVESTORS.NO" | translate }}' name="No"></p-radioButton>
+                                                        </div>
+                                                    </div>
+                                                </div> -->
+      </div>
+
+      <app-form-renderer
+        [customForm]="customForm"
+        [autoLoad]="false"
+        [isStatic]="true"
+        [staticFieldsetHTML_ID]="'Investor: main profile'"
+        (isValidOutput)="validCustomFields = $event"
+        class="p-col-12"
+        [data]="newInvestor.submittedForm"
+        [submitted]="submitted"
+        (outputValue)="newInvestor.submittedForm = $event"
+        [customTabViewId]="customTabView?.id"
+        [customFormModuleName]="'INVESTOR'"
+        [customSectionName]="customSection?.sectionName"
+      >
+      </app-form-renderer>
+    </p-fieldset>
+    <p-fieldset legend="{{ 'CONTACTS.ADDRESS' | translate }}" class="p-col-12" id="investorAddressSection">
+      <div #MultipleAddress></div>
+    </p-fieldset>
+    <p-fieldset legend="{{ 'INVESTORS.INTERESTS' | translate }}" class="p-col-12" id="investorInterestsSection">
+      <div class="p-grid">
+        <table class="static-table">
+          <thead>
+            <th></th>
+            <th>{{ 'INVESTORS.YES' | translate }}</th>
+            <th>{{ 'INVESTORS.NO' | translate }}</th>
+            <th>N/A</th>
+          </thead>
+          <tbody>
+            <tr>
+              <th>{{ 'INVESTORS.ACTIVE_PE_INVESTOR' | translate }}</th>
+              <td>
+                <p-radioButton
+                  name="activePeInvestorTrue"
+                  [value]="true"
+                  [(ngModel)]="newInvestor.activePeInvestor"
+                ></p-radioButton>
+              </td>
+              <td>
+                <p-radioButton
+                  name="activePeInvestorFalse"
+                  [value]="false"
+                  [(ngModel)]="newInvestor.activePeInvestor"
+                ></p-radioButton>
+              </td>
+              <td>
+                <p-radioButton
+                  name="activePeInvestorN/A"
+                  [value]="null"
+                  [(ngModel)]="newInvestor.activePeInvestor"
+                ></p-radioButton>
+              </td>
+            </tr>
+            <tr>
+              <th>{{ 'INVESTORS.IMPACT' | translate }}</th>
+              <td>
+                <p-radioButton
+                  name="impactInvestorTrue"
+                  [value]="true"
+                  [(ngModel)]="newInvestor.impactInvestor"
+                ></p-radioButton>
+              </td>
+              <td>
+                <p-radioButton
+                  name="impactInvestorFalse"
+                  [value]="false"
+                  [(ngModel)]="newInvestor.impactInvestor"
+                ></p-radioButton>
+              </td>
+              <td>
+                <p-radioButton
+                  name="impactInvestorN/A"
+                  [value]="null"
+                  [(ngModel)]="newInvestor.impactInvestor"
+                ></p-radioButton>
+              </td>
+            </tr>
+            <tr>
+              <th>{{ 'INVESTORS.ACTIVE_DEBT' | translate }}</th>
+              <td>
+                <p-radioButton
+                  name="activeDebtInvestorProviderTrue"
+                  [value]="true"
+                  [(ngModel)]="newInvestor.activeDebtInvestorProvider"
+                ></p-radioButton>
+              </td>
+              <td>
+                <p-radioButton
+                  name="activeDebtInvestorProviderFalse"
+                  [value]="false"
+                  [(ngModel)]="newInvestor.activeDebtInvestorProvider"
+                ></p-radioButton>
+              </td>
+              <td>
+                <p-radioButton
+                  name="activeDebtInvestorProviderN/A"
+                  [value]="null"
+                  [(ngModel)]="newInvestor.activeDebtInvestorProvider"
+                ></p-radioButton>
+              </td>
+            </tr>
+            <tr>
+              <th>{{ 'INVESTORS.AFRICA_INVESTOR' | translate }}</th>
+              <td>
+                <p-radioButton
+                  name="africaInvestorTrue"
+                  [value]="true"
+                  [(ngModel)]="newInvestor.africaInvestor"
+                ></p-radioButton>
+              </td>
+              <td>
+                <p-radioButton
+                  name="africaInvestorFalse"
+                  [value]="false"
+                  [(ngModel)]="newInvestor.africaInvestor"
+                ></p-radioButton>
+              </td>
+              <td>
+                <p-radioButton
+                  name="africaInvestorN/A"
+                  [value]="null"
+                  [(ngModel)]="newInvestor.africaInvestor"
+                ></p-radioButton>
+              </td>
+            </tr>
+            <tr>
+              <th>{{ 'INVESTORS.ACTIVE_VC_INVESTOR' | translate }}</th>
+              <td>
+                <p-radioButton
+                  name="activeVcInvestorTrue"
+                  [value]="true"
+                  [(ngModel)]="newInvestor.activeVcInvestor"
+                ></p-radioButton>
+              </td>
+              <td>
+                <p-radioButton
+                  name="activeVcInvestorFalse"
+                  [value]="false"
+                  [(ngModel)]="newInvestor.activeVcInvestor"
+                ></p-radioButton>
+              </td>
+              <td>
+                <p-radioButton
+                  name="activeVcInvestorN/A"
+                  [value]="null"
+                  [(ngModel)]="newInvestor.activeVcInvestor"
+                ></p-radioButton>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </p-fieldset>
+
+    <app-form-renderer
+      [customForm]="customForm"
+      [autoLoad]="false"
+      (isValidOutput)="validCustomFields = $event"
+      class="p-col-12"
+      [data]="newInvestor.submittedForm"
+      [submitted]="submitted"
+      (outputValue)="newInvestor.submittedForm = $event"
+      [customTabViewId]="customTabView?.id"
+      [customFormModuleName]="'INVESTOR'"
+      [customSectionName]="customSection?.sectionName"
+    >
+    </app-form-renderer>
+  </div>
+  <p-footer id="investorActionsSection">
+    <button
+      class="gray-btn"
+      label="{{ 'BUTTON.CANCEL' | translate }}"
+      (click)="sendCloseWindowNotification()"
+      pButton
+      pRipple
+      type="button"
+    ></button>
+    <button
+      id="submit"
+      (click)="saveInvestor()"
+      class="orange-btn"
+      label="{{ 'BUTTON.SAVE' | translate }}"
+      pButton
+      pRipple
+      type="submit"
+    ></button>
+  </p-footer>
+</form>
+<p-toast></p-toast>

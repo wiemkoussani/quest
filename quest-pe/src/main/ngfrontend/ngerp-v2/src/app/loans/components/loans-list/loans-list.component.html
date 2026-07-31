@@ -1,0 +1,155 @@
+<p-toast></p-toast>
+<div id="loansSectionWelcome">
+  <div class="header-component p-grid">
+    <div class="p-col-4">
+      <label
+        *ngIf="data.loansType === 'ALL' || (data.loansType === 'INVESTORS' && !data.isGlobal)"
+        class="component-title"
+        >{{ 'LOANS.LOANS' | translate }}</label
+      >
+      <label *ngIf="data.loansType === 'INVESTORS' && data.isGlobal" class="component-title">{{
+        'LOANS.INVESTORS_LOANS' | translate
+      }}</label>
+      <label *ngIf="data.loansType === 'PORTFOLIO'" class="component-title">{{
+        'LOANS.PORTFOLIO_LOANS' | translate
+      }}</label>
+    </div>
+    <div align="right" class="p-col-8">
+      <button
+        *ngIf="
+          isAddInvestorsLoansButtonVisible() &&
+          (data.isGlobal
+            ? featureToggleService.isVisible('BUTTON.ADD_INVESTOR_LOANS_GLOBAL')
+            : featureToggleService.isVisible('BUTTON.ADD_INVESTOR_LOANS'))
+        "
+        pButton
+        pRipple
+        type="button"
+        [label]="
+          data.isGlobal ? ('BUTTON.ADD_INVESTOR_LOANS_GLOBAL' | translate) : ('BUTTON.ADD_INVESTOR_LOANS' | translate)
+        "
+        class="orange-btn"
+        (click)="setLoanType('INVESTORS'); manageLoan()"
+        id="addInvestorLoan"
+      ></button>
+      <button
+        *ngIf="
+          isAddPortfolioLoansButtonVisible() &&
+          (data.isGlobal
+            ? featureToggleService.isVisible('BUTTON.ADD_PORTFOLIO_LOANS_GLOBAL')
+            : featureToggleService.isVisible('BUTTON.ADD_PORTFOLIO_LOANS'))
+        "
+        pButton
+        pRipple
+        type="button"
+        [label]="
+          data.isGlobal ? ('BUTTON.ADD_PORTFOLIO_LOANS_GLOBAL' | translate) : ('BUTTON.ADD_PORTFOLIO_LOANS' | translate)
+        "
+        class="orange-btn"
+        (click)="setLoanType('PORTFOLIO'); manageLoan()"
+        id="addPortfolioLoan"
+      ></button>
+      <!-- <button *ngIf="isAddLoansButtonVisible()" pButton pRipple type="button" label='{{"BUTTON.ADD_LOANS" | translate}}'
+                                    class="orange-btn" (click)="manageLoan()" id="addLoan"></button> -->
+    </div>
+  </div>
+  <p-toolbar>
+    <div class="p-toolbar-group-right">
+      <p-speedDial
+        id="loansSpeedDial"
+        class="speedDial-container"
+        [model]="items"
+        direction="left"
+        pTooltip="Other Options"
+        tooltipPosition="top"
+        showIcon="pi pi-ellipsis-v"
+        hideIcon="pi pi-times"
+      ></p-speedDial>
+      <!-- <button
+                        pTooltip="{{ 'GENERAL_BUTTONS.IMPORT' | translate }}"
+                        tooltipPosition="top"
+                        pButton
+                        type="button"
+                        icon="fa fa-cloud-upload"
+                        Class="icon-btn icon-30 blue-border-btn"
+                        (click)="openFileImportWindow()"
+                      ></button> -->
+    </div>
+  </p-toolbar>
+
+  <!--<div *ngIf="uploadOn" appImportFile [type]="'LOAN'" [dynamic]="false" class="p-col-12"></div>-->
+
+  <q-table
+    [value]="loans"
+    [tableUtil]="tableUtil"
+    (onEdit)="!data?.readOnly ? editDblClickEventHandler($event.entity) : null"
+    (td)="tableDirective = $event"
+    id="allLoans"
+  >
+    <ng-template qTemplate="name" let-loan>{{ loan.name }}</ng-template>
+    <ng-template *ngIf="data.isGlobal" qTemplate="beneficiary" let-loan>{{ loan.beneficiary.shortName }} </ng-template>
+    <ng-template qTemplate="amount" let-loan>{{ loan.amount | numberFormat }}</ng-template>
+    <ng-template qTemplate="rate" let-loan>{{ loan.ratePercentage }}</ng-template>
+    <ng-template qTemplate="type" let-loan>{{ loan.type }}</ng-template>
+    <ng-template qTemplate="duration" let-loan>{{ loan.duration }}</ng-template>
+    <ng-template qTemplate="periodicity" let-loan>{{ loan.periodicity }}</ng-template>
+    <ng-template qTemplate="totalInterests" let-loan>{{ loan.totalInterests | numberFormat }}</ng-template>
+
+    <ng-template qTemplate="controlButtons" let-loan>
+      <td [ngClass]="featureToggleService.isVisible('AUDIT.VIEW_HISTORY') ? 'tab-col-3btn' : 'tab-col-2btn'">
+        <div id="loansActionButtons">
+          <button
+            *ngIf="hasUpdateAccessOperation() && !data?.readOnly"
+            pButton
+            class="orange-btn"
+            icon="fa fa-pencil"
+            class="icon-btn blue-border-btn"
+            (click)="manageLoan(loan)"
+            id="editLoan"
+            type="button"
+            [disabled]="!isLoanViewable(loan)"
+          ></button>
+
+          <button
+            pButton
+            class="icon-btn blue-border-btn"
+            (click)="showPanel($event, op)"
+            icon="fas fa fa-ellipsis-h"
+            pTooltip="More options"
+          ></button>
+
+          <p-overlayPanel #op class="panel-deal no-padding panel-snap" [ngStyle]="{ width: '400px' }">
+            <div
+              class="more-buttons-container"
+              *ngIf="featureToggleService.isVisible('AUDIT.VIEW_HISTORY')"
+              (click)="viewHistory(loan)"
+            >
+              <button class="blue-border-btn icon-btn More-buttons" icon="pi pi-file" pButton type="button"></button>
+              <span class="More-buttons-text">Audit</span>
+            </div>
+            <div
+              *ngIf="hasUpdateAccessOperation() && !data?.readOnly"
+              class="more-buttons-container"
+              #globalDeleteDirective="globalDeleteDirective"
+              global-delete
+              type="loan"
+              entityName="{{ loan.name }}"
+              (click)="globalDeleteDirective.remove(loansService.checkJointsOnDelete, loansService.deleteLoan)"
+              entityId="{{ loan.id }}"
+            >
+              <button
+                class="icon-btn blue-border-btn More-buttons"
+                icon="pi pi-trash"
+                [disabled]="!isLoanDeletable(loan)"
+                pButton
+                type="button"
+              ></button>
+
+              <span class="More-buttons-text">Delete</span>
+            </div>
+          </p-overlayPanel>
+        </div>
+      </td>
+    </ng-template>
+  </q-table>
+</div>

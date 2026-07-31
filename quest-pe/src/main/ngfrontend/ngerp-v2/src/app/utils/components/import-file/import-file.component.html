@@ -1,0 +1,52 @@
+<!--//Deprecated see import-file-window.component-->
+<div class="p-grid add-file-metrics">
+  <div class="p-col-12">
+    <div *ngIf="!isDynamic">
+      <label for="file-upload" class="custom-file-upload">Add file</label>
+      <input (change)="onFileChange($event, true)" id="file-upload" type="file" />
+    </div>
+    <div *ngIf="isDynamic">
+      <label for="file-upload-2" class="custom-file-upload">Add Templated file</label>
+      <input (change)="onFileChange($event, true)" id="file-upload-2" type="file" />
+      <label for="dynamic-file-upload" class="custom-file-upload">Add non formatted file</label>
+      <input (change)="onFileChange($event, false)" id="dynamic-file-upload" type="file" />
+    </div>
+  </div>
+
+  <div class="p-col-12">
+    <div *ngIf="importFile !== undefined" class="p-grid">
+      <div class="p-col-12">
+        <label>{{ importFile.name }}</label>
+      </div>
+      <div class="p-col-12">
+        <div class="p-grid">
+          <div class="p-col-11">
+            <p-progressBar [value]="progressValue"></p-progressBar>
+          </div>
+          <div class="p-col-1">
+            <button
+              class="ui-button-rounded ui-button-secondary"
+              pButton
+              type="button"
+              icon="fa fa-times-circle"
+              (click)="deleteImportFile()"
+              class="blue-border-btn"
+            ></button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="p-col-12" align="right">
+    <button
+      pButton
+      class="orange-btn"
+      type="button"
+      iconPos="left"
+      label="Import"
+      [disabled]="importFile === undefined"
+      (click)="importUploadedFile()"
+    ></button>
+  </div>
+</div>

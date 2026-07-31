@@ -1,0 +1,46 @@
+import { CompanyName } from 'src/app/esg/models/company-name';
+import { FundName } from 'models-lib';
+import { DealNameDto } from 'src/app/pipeline/models/deal-name-dto';
+
+export class PerformanceSimulationHistory {
+  id: number;
+  company: CompanyName;
+  fund: FundName;
+  deal: DealNameDto;
+  calculationDate: Date;
+  firstInvestmentDate: Date;
+  lastDivestmentValoDate: Date;
+  lastDivestmentDate: Date;
+  costOfExited: number;
+  costOfExitedDebt: number;
+  costOfUnrealized: number;
+  capitalGain: number;
+  costMultiple: number;
+  costOfExitedEquity: number;
+  divestedPartDebt: number;
+  divested: number;
+  dividendsAndInterests: number;
+  divestedPartEquity: number;
+  fmv: number;
+  grossIrr: number;
+  held: number;
+  investedInEquity: number;
+  investedInDebt: number;
+  investedInEquityCatalog: number;
+  investedInDebtCatalog: number;
+  investedInEquityHorsCatalog: number;
+  investedInDebtHorsCatalog: number;
+  investedInEquityFree: number;
+  investedInDebtFree: number;
+  overallCost: number;
+  overallCapitalGain: number;
+  overallGrossIrr: number;
+  overallCostMultiple: number;
+  realizedProceeds: number;
+  totalInvested: number;
+  unrealizedDividendsAndInterests: number;
+  unrealizedCapitalGain: number;
+  unrealizedCostMultiple: number;
+  unrealizedGrossIrr: number;
+  valuationMethod: any = null;
+}

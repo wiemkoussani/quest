@@ -1,0 +1,1 @@
+DELETE FROM MetricTemplateInstance WHERE company_id NOT IN (SELECT id FROM Company);

@@ -1,0 +1,36 @@
+<div class="p-grid">
+  <div class="form-group p-col-12">
+    <label class="required control-label">{{ 'COMMITTEE.TOPIC' | translate }}</label>
+    <div class="p-inputgroup">
+      <p-autoComplete
+        #searchDirective="searchDirective"
+        search-directive
+        #topic="ngModel"
+        name="topic"
+        [(ngModel)]="selectedTopics"
+        [suggestions]="searchDirective.searchResults"
+        field="topic"
+        [forceSelection]="true"
+        [multiple]="true"
+        (completeMethod)="searchDirective.syncSearch($event, topics, 'topic')"
+        [minLength]="1"
+        [dropdown]="true"
+        (onClear)="selectedTopics = []"
+      >
+      </p-autoComplete>
+      <button
+        type="button"
+        pTooltip="Add Topic"
+        tooltipPosition="top"
+        class="icon-btn blue-border-btn"
+        pButton
+        icon="far fa-building"
+        (click)="addNewTopic()"
+      ></button>
+    </div>
+  </div>
+</div>
+<p-footer class="p-col-12 footer-dialog">
+  <button type="button" pButton (click)="cancel()" label="{{ 'BUTTON.CANCEL' | translate }}" class="gray-btn"></button>
+  <button type="button" pButton (click)="save()" label="{{ 'BUTTON.SAVE' | translate }}" class="orange-btn"></button>
+</p-footer>

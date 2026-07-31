@@ -1,0 +1,205 @@
+<div class="header-component p-grid">
+  <div class="p-col-4">
+    <label class="component-title">{{ 'FUND.ACTIVE_FUND' | translate }}</label>
+  </div>
+  <div align="right" class="p-col-8" *ngIf="data.ruleId == null">
+    <button
+      (click)="addFund()"
+      *ngIf="hasPermission('addFund')"
+      class="btn-add"
+      label="{{ 'COMPONENT_NAME.ADD_FUND' | translate }}"
+      pButton
+      type="button"
+      id="addFund"
+    ></button>
+  </div>
+</div>
+<p-toolbar *ngIf="data.ruleId == null">
+  <div class="p-toolbar-group-right">
+    <p-speedDial
+      id="fundSpeedDial"
+      class="speedDial-container {{ calendarOption ? '&& speedDial-calendar-option' : '' }}"
+      [model]="items"
+      direction="left"
+      pTooltip="Other Options"
+      tooltipPosition="top"
+      showIcon="pi pi-ellipsis-v"
+      hideIcon="pi pi-times"
+    ></p-speedDial>
+
+    <p-calendar
+      #calendar
+      id="calendarFund"
+      [hidden]="!calendarOption"
+      styleClass="global-calendar"
+      [(ngModel)]="filterDate"
+      (onSelect)="activeFundsService.date = $event"
+      [showIcon]="true"
+      dateFormat="dd/mm/yy"
+    ></p-calendar>
+    <div class="p-grid" id="browseByDate">
+      <div class="p-col-12">
+        <p-autoComplete
+          #autocomplete
+          #searchDirective="searchDirective"
+          search-directive
+          [suggestions]="searchDirective.searchResults"
+          field="label"
+          (completeMethod)="searchDirective.syncSearch($event, valuationDates, 'label')"
+          [forceSelection]="true"
+          [dropdown]="true"
+          (onSelect)="getDate($event)"
+          [minLength]="1"
+        >
+        </p-autoComplete>
+      </div>
+    </div>
+    <button
+      id="runFund"
+      pButton
+      type="button"
+      title="run"
+      label="{{ 'BUTTON.RUN' | translate }}"
+      [disabled]="filterDate == null"
+      (click)="run()"
+      class="run-btn"
+    ></button>
+  </div>
+</p-toolbar>
+
+<!--upload-->
+
+<q-table
+  [value]="funds"
+  [showSearchBar]="data.ruleId == null"
+  [tableUtil]="tableUtil"
+  (onEdit)="editFund($event.entity)"
+  (onPageLoad)="calculateTotals($event)"
+  (td)="tableDirective = $event"
+  id="allFunds"
+>
+  <ng-template qTemplate="header">
+    <tr>
+      <ng-container *ngIf="tableDirective">
+        <ng-container *ngFor="let headerConfig of TableConfig.getHeaderConfigs()">
+          <th *ngIf="isHeaderVisible(headerConfig)" class="center" [attr.colspan]="colspanNumber(headerConfig)">
+            {{ headerConfig.content | translate }}
+          </th>
+        </ng-container>
+      </ng-container>
+
+      <th class="headerTab tab-col-2btn" colspan="1"></th>
+    </tr>
+  </ng-template>
+  <!-- Totval Re.val Unr.val -->
+
+  <ng-container *ngFor="let fundTemplate of fundTemplates">
+    <ng-template *ngIf="fundTemplate.dtoField != null" let-fund qTemplate="{{ fundTemplate.template }}">
+      {{ ContentUtil.getTransformedValue(fundTemplate, fund) }}
+    </ng-template>
+  </ng-container>
+
+  <!-- Re.val -->
+  <ng-template qTemplate="resVal" let-fund *ngIf="displayFundSpecifiColumns"
+    >{{ fund.realizedValue | numberFormat }}
+  </ng-template>
+
+  <!-- Unr.val -->
+  <ng-template qTemplate="unrVal" let-fund *ngIf="displayFundSpecifiColumns"
+    >{{ fund.unrealizedValue | numberFormat }}
+  </ng-template>
+  <ng-template qTemplate="realizedPtfGL" let-fund>{{ fund.realizedPtfGL | numberFormat }}</ng-template>
+  <ng-template qTemplate="unrealizedPtfGL" let-fund>{{ fund.unrealizedPtfGL | numberFormat }}</ng-template>
+  <ng-template qTemplate="nav" let-fund>{{ fund.nav | numberFormat }}</ng-template>
+  <!-- Totval -->
+  <ng-template qTemplate="totVal" let-fund *ngIf="displayFundSpecifiColumns"
+    >{{ fund.totalValue | numberFormat }}
+  </ng-template>
+
+  <ng-template qTemplate="controlButtons" let-fund>
+    <td [ngClass]="featureToggleService.isVisible('AUDIT.VIEW_HISTORY') ? 'tab-col-3btn' : 'tab-col-2btn'">
+      <div id="fundsActionButtons">
+        <button
+          pButton
+          class="icon-btn blue-border-btn"
+          *ngIf="hasPermission('editFund')"
+          icon="fa fa-pencil"
+          (click)="editFund(fund)"
+        ></button>
+
+        <button
+          pButton
+          class="icon-btn blue-border-btn"
+          (click)="showPanel($event, op, fund)"
+          icon="fas fa fa-ellipsis-h"
+          pTooltip="More options"
+        ></button>
+
+        <p-overlayPanel #op class="panel-deal no-padding panel-snap" [ngStyle]="{ width: '400px' }">
+          <div
+            *ngIf="featureToggleService.isVisible('AUDIT.VIEW_HISTORY')"
+            (click)="viewFundHistory(fund)"
+            class="more-buttons-container"
+          >
+            <button class="blue-border-btn icon-btn More-buttons" icon="pi pi-file" pButton type="button"></button>
+            <span class="More-buttons-text">Audit</span>
+          </div>
+          <div
+            class="more-buttons-container"
+            #globalDeleteDirective="globalDeleteDirective"
+            global-delete
+            *ngIf="hasPermission('removeFund')"
+            (click)="
+              isFundDeletable(fund)
+                ? globalDeleteDirective.remove(
+                    activeFundsService.verifieExistence,
+                    activeFundsService.generateDeleteTask,
+                    activeFundsService.deleteFund
+                  )
+                : nope()
+            "
+            entityId="{{ fund.id }}"
+            operation="removeFund"
+            type="fund"
+            entityName="{{ fund.name }}"
+          >
+            <button
+              class="icon-btn blue-border-btn More-buttons"
+              icon="pi pi-trash"
+              pButton
+              type="button"
+              [disabled]="!isFundDeletable(fund)"
+            ></button>
+
+            <span class="More-buttons-text">Delete</span>
+          </div>
+        </p-overlayPanel>
+      </div>
+    </td>
+  </ng-template>
+
+  <ng-template qTemplate="footer">
+    <tr>
+      <ng-container *ngIf="tableDirective">
+        <ng-container *ngFor="let tableColumn of tableDirective.tableColumns">
+          <th *ngIf="isEmptyFooterVisible(tableColumn)"></th>
+          <th
+            tooltipPosition="bottom"
+            pTooltip="{{ getToolTipTransformedValue(tableColumn, totalFundIndicators) }}"
+            *ngIf="isFooterSpecialVisible(tableColumn)"
+          >
+            {{ getFieldTransformedValue(tableColumn, totalFundIndicators) }}
+          </th>
+        </ng-container>
+      </ng-container>
+      <th class="tab-col-2btn"></th>
+    </tr>
+  </ng-template>
+</q-table>
+<p-toast></p-toast>
+<app-waiting-state
+  [disappearAfterWithMilliSecond]="5000"
+  [waiting]="waitingForExport"
+  [operation]="Operations.EXPORTING"
+  [Item]="'Active-Fund.csv'"
+></app-waiting-state>

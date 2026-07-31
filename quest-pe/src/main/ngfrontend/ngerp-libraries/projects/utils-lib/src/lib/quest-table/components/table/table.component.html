@@ -1,0 +1,163 @@
+<p-table
+  [value]="value"
+  [totalRecords]="tableDirective.totalRecords"
+  [paginator]="!this.tableDirective.isNoRecordVisible"
+  [rows]="this._rowsNumber"
+  scrollHeight="flex"
+  [responsive]="true"
+  styleClass="table-style"
+  [tableUtil]="tableUtil"
+  tableDirective
+  #tableDirective="tableDirective"
+  (onPageLoad)="onPageLoad.emit($event)"
+  (onEntityIndicatorsChange)="onEntityIndicatorsChange.emit($event)"
+  (onPage)="onPage.emit($event)"
+  class="scrollable-table"
+>
+  <!-- search input -->
+  <ng-template pTemplate="caption">
+    <div *ngIf="showSearchBar != false" class="sm p-col-10">
+      <input
+        class="search-1"
+        tableSearch
+        type="text"
+        pInputText
+        size="50"
+        placeholder="{{ 'TABLE.SEARCH' | translate }}"
+        [id]="searchId"
+      />
+    </div>
+  </ng-template>
+
+  <!-- header -->
+  <ng-template pTemplate="header">
+    <ng-container *ngTemplateOutlet="templateDictionary['header']"></ng-container>
+    <tr>
+      <th *ngIf="tableDirective.isGroupByClicked">
+        {{ tableDirective.tableColumns[0].header | translate }}
+        <i class="fas fa-layer-group sortIcon" (click)="ungroup(tableDirective.tableColumns[0])"></i>
+      </th>
+      <ng-container *ngFor="let col of tableDirective.tableColumns">
+        <th
+          pFrozenColumn
+          [frozen]="col.frozen"
+          pTooltip="{{ col.header | translate }}"
+          [ngClass]="col.styleClass"
+          title="{{ col.fullHeader | translate }}"
+          *ngIf="!col.invisible && !col.toggledInvisible && col.clientVisible"
+        >
+          <span>{{ col.header | translate }}</span>
+          <span class="sort-icons">
+            <q-sortIcon *ngIf="col.sort" [field]="col.field" (click)="onSort(col.field)"></q-sortIcon>
+            <q-groupByIcon *ngIf="col.group" [field]="col.field" (click)="onGroupBy(col.field)"></q-groupByIcon>
+          </span>
+        </th>
+      </ng-container>
+      <th alignFrozen="right" pFrozenColumn class="tab-col-2btn" *ngIf="tableWithDefaultHeader"></th>
+    </tr>
+    <th
+      *ngIf="this.tableDirective.isNoRecordVisible"
+      class="section-not-found"
+      [attr.colspan]="getColspanNoRecord() + 1"
+    >
+      {{ 'TABLE.NO_RECORDS_FOUND' | translate }}
+    </th>
+    <th
+      *ngIf="tableDirective.isErrorOccuring && isErrorAppear"
+      [attr.colspan]="getColspanNoRecord() + 1"
+      class="erro error"
+    >
+      <i class="fa fa-warning"> Please Try Again </i>
+    </th>
+    <app-spinner
+      [onSpecialHeight]="spinnerSpecialHeight"
+      *ngIf="!this.tableDirective.isNoRecordVisible && !tableDirective.isErrorOccuring"
+      [spinnerName]="spinnerDefaultName"
+      [spinnerUniqueName]="spinnerUniqueName"
+      [onSpinnerLoading]="tableDirective.isSpinnerLoading"
+    ></app-spinner>
+  </ng-template>
+
+  <!-- body -->
+  <ng-template pTemplate="body" let-rowData let-rowIndex="rowIndex">
+    <tr *ngIf="!tableDirective.isSpinnerLoading" (dblclick)="editRow(rowData, rowIndex)">
+      <td
+        [attr.style]="getStyleDynamically(rowData) | safeStyle"
+        class="groupBy"
+        [ngClass]="tableDirective.tableColumns[0].styleClass"
+        *ngIf="
+          tableDirective.isGroupByClicked &&
+          tableDirective.groupByField &&
+          tableDirective?.rowGroupMetadata[
+            tableDirective.getPath(rowData, tableDirective.tableUtil.fieldMapping.get(tableDirective.groupByField))
+          ]?.index === rowIndex
+        "
+        [attr.rowspan]="
+          tableDirective.rowGroupMetadata[
+            tableDirective.getPath(rowData, tableDirective.tableUtil.fieldMapping.get(tableDirective.groupByField))
+          ].size
+        "
+      >
+        <ng-container
+          *ngTemplateOutlet="
+            templateDictionary[tableDirective.tableColumns[0].template];
+            context: { $implicit: rowData, index: rowIndex }
+          "
+        >
+        </ng-container>
+      </td>
+
+      <ng-container
+        *ngTemplateOutlet="templateDictionary['followButton']; context: { $implicit: rowData, index: rowIndex }"
+      >
+      </ng-container>
+
+      <ng-container *ngFor="let col of tableDirective.tableColumns">
+        <td
+          [attr.style]="getStyleDynamically(rowData) | safeStyle"
+          pFrozenColumn
+          [frozen]="col.frozen"
+          [ngClass]="col.styleClass"
+          *ngIf="!col.invisible && !col.toggledInvisible && col.clientVisible"
+        >
+          <span class="p-column-title">{{ col.header | translate }}</span>
+
+          <ng-container
+            *ngTemplateOutlet="templateDictionary[col.template]; context: { $implicit: rowData, index: rowIndex }"
+          >
+          </ng-container>
+        </td>
+      </ng-container>
+
+      <ng-container
+        *ngTemplateOutlet="templateDictionary['controlButtons']; context: { $implicit: rowData, index: rowIndex }"
+      >
+      </ng-container>
+    </tr>
+  </ng-template>
+
+  <!-- footer -->
+  <ng-template pTemplate="footer">
+    <ng-container *ngTemplateOutlet="templateDictionary['footer']; context: { $implicit: tableDirective.tableColumns }">
+    </ng-container>
+  </ng-template>
+
+  <!-- paginator -->
+  <ng-template pTemplate="paginatorright">
+    <div class="rows-count-section" align="right">
+      <p-dropdown
+        appendTo="body"
+        class="rows-count"
+        [options]="rowsOptions"
+        (onChange)="tableDirective.changePageSize($event)"
+      ></p-dropdown>
+    </div>
+  </ng-template>
+
+  <ng-template pTemplate="emptymessage">
+    <ng-container
+      *ngTemplateOutlet="templateDictionary['emptymessage']; context: { $implicit: tableDirective.tableColumns.length }"
+    >
+    </ng-container>
+  </ng-template>
+</p-table>

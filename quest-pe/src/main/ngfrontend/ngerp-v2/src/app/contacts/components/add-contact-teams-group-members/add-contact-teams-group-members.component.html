@@ -1,0 +1,36 @@
+<!--<div class="p-inputgroup">-->
+<!--    <span class="p-inputgroup-addon"><i class="fas fa-search"></i></span>-->
+<!--    <p-autoComplete #searchDirective='searchDirective' search-directive name="member"-->
+<!--                    [(ngModel)]="teamMembersGroupMembers" [suggestions]="searchDirective.searchResults"-->
+<!--                    field="displayName"-->
+<!--                    (completeMethod)="searchDirective.asyncSearch($event,searchService.getContactsSearchResults,setDisplayName)"-->
+<!--                    [forceSelection]="true" [minLength]="1" [multiple]="true" class="selected-item-with-icon">-->
+<!--        <ng-template let-entry pTemplate="selectedItem">-->
+<!--            <span>   <i class="fa fa-user"></i> <span>{{entry.displayName}}</span></span>-->
+<!--        </ng-template>-->
+<!--        <ng-template let-c pTemplate="item">-->
+<!--            <div class="p-grid">-->
+<!--                <div class="p-col-fixed" width="25px">-->
+<!--                      <span class="dropdown-icon">-->
+<!--                        <i class="fa fa-user"></i>-->
+<!--                      </span>-->
+<!--                </div>-->
+<!--                <div class="p-col">-->
+
+<!--                </div>-->
+<!--            </div>-->
+<!--        </ng-template>-->
+<!--    </p-autoComplete>-->
+<!--</div>-->
+<app-search-auto-complete
+  id="memberSearch"
+  [searchableEntities]="searchingList"
+  [(model)]="teamMembersGroupMember"
+  isMultipleSelection="false"
+>
+</app-search-auto-complete>
+<p-footer id="memberActions">
+  <button type="button" pButton (click)="cancel()" label="{{ 'BUTTON.CANCEL' | translate }}" class="gray-btn"></button>
+  <button type="button" pButton (click)="save()" label="{{ 'BUTTON.SAVE' | translate }}" class="orange-btn"></button>
+</p-footer>
+<p-toast></p-toast>

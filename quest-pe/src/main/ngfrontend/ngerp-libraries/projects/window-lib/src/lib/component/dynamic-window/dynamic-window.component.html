@@ -1,0 +1,29 @@
+<p-dialog
+  #dialog
+  header="{{ config?.title | translate }}"
+  [contentStyle]="{ overflow: 'visible' }"
+  [(visible)]="display"
+  [modal]="modal"
+  [style]="
+    hasElementInFullScreen
+      ? {}
+      : { width: config?.width + 'px', minHeight: 'auto', top: positionTop + 'px', left: positionLeft + 'px' }
+  "
+  [resizable]="config?.resizable"
+  [maximizable]="config?.maximizable"
+  [closeOnEscape]="false"
+  minX="120"
+  minY="72"
+  (visibleChange)="onHideHandler()"
+  (onMinimize)="minimizeWindow()"
+  draggable="true"
+  (dragstart)="dragStart($event)"
+  (dragend)="dragEnd()"
+  [focusOnShow]="false"
+  (onShow)="injectWindowHeader(); onDialogDisplay($event); dialog.moveOnTop()"
+  (click)="dialog.moveOnTop()"
+>
+  <div #headerContainer></div>
+
+  <ng-container #vc></ng-container>
+</p-dialog>

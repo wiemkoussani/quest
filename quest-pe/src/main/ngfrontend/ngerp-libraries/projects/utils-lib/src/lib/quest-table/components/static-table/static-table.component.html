@@ -1,0 +1,82 @@
+<div *ngIf="_sTableConfig.includeVisibilityModification" class="p-toolbar-group-left">
+  <p-speedDial
+    id="sTableSpeedDial"
+    class="speedDial-container"
+    [model]="speedDialItems"
+    tooltipPosition="top"
+    pTooltip="Other Options"
+    direction="left"
+    showIcon="pi pi-ellipsis-v"
+    hideIcon="pi pi-times"
+  >
+  </p-speedDial>
+</div>
+<p-table
+  #table
+  [columns]="_tableColumns"
+  [value]="elements"
+  [totalRecords]="elements.length"
+  [rows]="_sTableConfig.rowNumberPerPage"
+  [paginator]="_sTableConfig.includePagination"
+  scrollHeight="_sTableConfig.maxHeight"
+  [globalFilterFields]="searchElements"
+  class="scrollable-table"
+>
+  <ng-template pTemplate="caption">
+    <input
+      *ngIf="_sTableConfig.isSearchEnabled"
+      pInputText
+      type="text"
+      (input)="table.filterGlobal($event.target.value, 'contains')"
+      placeholder="Search"
+    />
+  </ng-template>
+
+  <ng-template pTemplate="header">
+    <tr>
+      <ng-container *ngFor="let col of _tableColumns">
+        <ng-container *ngIf="!col.invisible && !col.toggledInvisible && col.clientVisible">
+          <th *ngIf="_sTableConfig.includeSort" pSortableColumn="{{ col.field }}">
+            {{ col.header | translate }}
+          </th>
+          <th *ngIf="!_sTableConfig.includeSort">{{ col.header | translate }}</th>
+        </ng-container>
+      </ng-container>
+      <th [ngStyle]="getStyleDynamic()" *ngIf="injectedButtons">{{ injectedButtons.headerName }}</th>
+    </tr>
+  </ng-template>
+  <ng-template pTemplate="body" let-rowData let-rowIndex="rowIndex">
+    <tr (dblclick)="editRow(rowData, rowIndex)">
+      <ng-container *ngFor="let col of _tableColumns">
+        <!-- injected with ng-template without condition or falsy condition -->
+        <ng-container *ngIf="templateDictionary[col.template]">
+          <td [ngClass]="col.styleClass" *ngIf="!col.invisible && !col.toggledInvisible && col.clientVisible">
+            <ng-container
+              *ngTemplateOutlet="templateDictionary[col.template]; context: { $implicit: rowData, index: rowIndex }"
+            >
+            </ng-container>
+          </td>
+        </ng-container>
+        <!-- injected directly with elements -->
+        <ng-container *ngIf="!templateDictionary[col.template]">
+          <td *ngIf="!col.invisible && !col.toggledInvisible && col.clientVisible">
+            {{ extract(rowData, col) }}
+          </td>
+        </ng-container>
+      </ng-container>
+      <td *ngIf="injectedButtons">
+        <ng-container
+          *ngTemplateOutlet="injectedButtons?.templateRef; context: { $implicit: rowData, index: rowIndex }"
+        >
+        </ng-container>
+      </td>
+    </tr>
+  </ng-template>
+  <ng-template pTemplate="emptymessage">
+    <tr *ngIf="isViewInit && _sTableConfig.isNoRecordsVisible" class="no-record-found">
+      <td [attr.colspan]="RowSpanColNumbers">
+        {{ 'TABLE.NO_RECORDS_FOUND' | translate }}
+      </td>
+    </tr>
+  </ng-template>
+</p-table>

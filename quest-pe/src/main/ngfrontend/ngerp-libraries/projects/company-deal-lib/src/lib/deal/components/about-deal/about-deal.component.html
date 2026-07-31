@@ -1,0 +1,822 @@
+<form #addForm="ngForm">
+  <div #SearchDirective="searchDirective" search-directive></div>
+  <div [ngClass]="{ 'workflow-scroll': aboutDealData.taskId == null }" class="p-col-12 no-padding scroll-inside">
+    <div class="p-grid">
+      <p-fieldset
+        *ngIf="
+          (!aboutDealData?.isFillMandatoryMode &&
+            ((aboutDealData.fieldSetsWithRelatedFields['DEAL_PROFILE']['ALL_FIELDS'] &&
+              checkVisibilityFields(aboutDealData.fieldSetsWithRelatedFields['DEAL_PROFILE']['ALL_FIELDS'])) ||
+              isDealProfileContainingInjectedFields())) ||
+          (aboutDealData?.isFillMandatoryMode &&
+            aboutDealData.fieldSetsWithRelatedFields['DEAL_PROFILE']['ALL_FIELDS'] &&
+            hasUnfilledKeys(aboutDealData.fieldSetsWithRelatedFields['DEAL_PROFILE']['ALL_FIELDS']))
+        "
+        legend="{{ profile }}"
+        class="p-col-12"
+      >
+        <ng-content select="[company]"></ng-content>
+        <div *ngIf="isDuplicatedDeal" class="msg">
+          {{ 'DEAL.DEAL_NAME_ALREADY_EXIST' | translate }}
+        </div>
+
+        <div
+          *ngIf="
+            !aboutDealData?.isFillMandatoryMode &&
+            !featureToggleService.isCompanyPortal() &&
+            !aboutDealData.fromTaskOpportunity
+          "
+          class="form-group p-col-12"
+        >
+          <label class="control-label required">Investment Type</label>
+          <p-autoComplete
+            #invType="ngModel"
+            [(ngModel)]="viewModel.investmentType"
+            [disabled]="true"
+            [dropdown]="true"
+            [minLength]="1"
+            [required]="true"
+            [size]="15"
+            field="displayName"
+            name="investmentType"
+          >
+          </p-autoComplete>
+        </div>
+        <ng-container *ngIf="aboutDealData.fieldSetsWithRelatedFields['DEAL_PROFILE']['ALL_FIELDS']">
+          <app-about-deal-and-company-fields
+            #dealProfile
+            [init]="init"
+            [companyLogoPicture]="companyLogo"
+            [isReadOnly]="!isEditable"
+            [aboutDealParameters]="aboutDealParameters"
+            (companyUpdated)="updateCompany($event)"
+            (dealUpdated)="updateDeal($event)"
+            [company]="aboutDealData.company"
+            [dealDetails]="dealDetails"
+            [data]="this.incommonData"
+            [submitted]="submitted"
+            [unfilledKeys]="
+              getKeysConfiguration(aboutDealData.fieldSetsWithRelatedFields['DEAL_PROFILE']['ALL_FIELDS'])
+            "
+            [overviewFieldState]="overviewFieldsState"
+          ></app-about-deal-and-company-fields>
+        </ng-container>
+        <ng-content select="[confidential]"></ng-content>
+        <ng-content select="[workflow]"></ng-content>
+      </p-fieldset>
+      <p-fieldset
+        *ngIf="
+          (!aboutDealData?.isFillMandatoryMode &&
+            aboutDealData.fieldSetsWithRelatedFields['DEAL_CASH_IN_OUT']['ALL_FIELDS'] &&
+            checkVisibilityFields(aboutDealData.fieldSetsWithRelatedFields['DEAL_CASH_IN_OUT']['ALL_FIELDS'])) ||
+          (aboutDealData?.isFillMandatoryMode &&
+            aboutDealData.fieldSetsWithRelatedFields['DEAL_CASH_IN_OUT']['ALL_FIELDS'] &&
+            hasUnfilledKeys(aboutDealData.fieldSetsWithRelatedFields['DEAL_CASH_IN_OUT']['ALL_FIELDS']))
+        "
+        legend="{{ cashInOut }}"
+        class="p-col-12"
+      >
+        <ng-container *ngIf="aboutDealData.fieldSetsWithRelatedFields['DEAL_CASH_IN_OUT']['ALL_FIELDS']">
+          <app-about-deal-and-company-fields
+            [init]="init"
+            [companyLogoPicture]="companyLogo"
+            [isReadOnly]="!isEditable"
+            [aboutDealParameters]="aboutDealParameters"
+            (companyUpdated)="updateCompany($event)"
+            (dealUpdated)="updateDeal($event)"
+            [company]="aboutDealData.company"
+            [dealDetails]="dealDetails"
+            [data]="this.incommonData"
+            [submitted]="submitted"
+            [unfilledKeys]="
+              getKeysConfiguration(aboutDealData.fieldSetsWithRelatedFields['DEAL_CASH_IN_OUT']['ALL_FIELDS'])
+            "
+            [overviewFieldState]="overviewFieldsState"
+          ></app-about-deal-and-company-fields>
+        </ng-container>
+      </p-fieldset>
+      <p-fieldset
+        *ngIf="
+          (!aboutDealData?.isFillMandatoryMode &&
+            aboutDealData.fieldSetsWithRelatedFields['MAIN_TERMS']['DEAL_MAIN_TERMS'] &&
+            checkVisibilityFields(aboutDealData.fieldSetsWithRelatedFields['MAIN_TERMS']['DEAL_MAIN_TERMS'])) ||
+          unfilledDealDynamicMainTerms.length > 0 ||
+          (aboutDealData?.isFillMandatoryMode &&
+            ((aboutDealData.fieldSetsWithRelatedFields['MAIN_TERMS']['DEAL_MAIN_TERMS'] &&
+              hasUnfilledKeys(aboutDealData.fieldSetsWithRelatedFields['MAIN_TERMS']['DEAL_MAIN_TERMS'])) ||
+              unfilledDealDynamicMainTerms.length > 0))
+        "
+        legend="Main terms"
+        class="p-col-12"
+      >
+        <ng-container *ngIf="aboutDealData.fieldSetsWithRelatedFields['MAIN_TERMS']['DEAL_MAIN_TERMS']">
+          <app-about-deal-and-company-fields
+            [init]="init"
+            [companyLogoPicture]="companyLogo"
+            [isReadOnly]="!isEditable"
+            [aboutDealParameters]="aboutDealParameters"
+            (companyUpdated)="updateCompany($event)"
+            (dealUpdated)="updateDeal($event)"
+            [company]="aboutDealData.company"
+            [dealDetails]="dealDetails"
+            [data]="this.incommonData"
+            [submitted]="submitted"
+            [unfilledKeys]="
+              getKeysConfiguration(aboutDealData.fieldSetsWithRelatedFields['MAIN_TERMS']['DEAL_MAIN_TERMS'])
+            "
+            [overviewFieldState]="overviewFieldsState"
+          ></app-about-deal-and-company-fields>
+        </ng-container>
+
+        <div *ngFor="let mainTerm of unfilledDealDynamicMainTerms" class="form-group p-col-6">
+          <label
+            class="control-label"
+            [ngClass]="{ required: isMandatoryMainTermField(mainTerm.mainTermParameter.value) }"
+            >{{ mainTerm.mainTermParameter.value }}</label
+          >
+          <div
+            (invalidPlainText)="inputValidationState.isValidFRDescApprTrans = !$event"
+            [(text)]="mainTerm.value"
+            class="p-grid"
+            froala-directive
+          ></div>
+          <div
+            *ngIf="
+              (isMandatoryMainTermField(mainTerm.mainTermParameter.value) &&
+                submitted &&
+                (mainTerm.value == null || mainTerm.value.length == 0)) ||
+              (aboutDealData.isFillMandatoryMode && submitted && (mainTerm.value == null || mainTerm.value.length == 0))
+            "
+            class="msg"
+          >
+            {{ mainTerm.mainTermParameter.value }} {{ 'REQUIRED.IS_REQUIRED' | translate }}
+          </div>
+        </div>
+      </p-fieldset>
+      <p-fieldset
+        *ngIf="
+          !featureToggleService.isCompanyPortal() &&
+          !aboutDealData?.fromTaskOpportunity &&
+          (!aboutDealData?.isFillMandatoryMode ||
+            (aboutDealData?.isFillMandatoryMode &&
+              aboutDealData.fieldSetsWithRelatedFields['DEAL_IC_APPROVAL']['ALL_FIELDS'] &&
+              hasUnfilledKeys(aboutDealData.fieldSetsWithRelatedFields['DEAL_IC_APPROVAL']['ALL_FIELDS'])))
+        "
+        [legend]="viewModel.icApprovalHeader"
+        class="p-col-12"
+      >
+        <div class="p-grid">
+          <ng-container *ngIf="aboutDealData.fieldSetsWithRelatedFields['DEAL_IC_APPROVAL']['ALL_FIELDS']">
+            <app-about-deal-and-company-fields
+              [init]="init"
+              [companyLogoPicture]="companyLogo"
+              [isReadOnly]="!isEditable"
+              [aboutDealParameters]="aboutDealParameters"
+              (companyUpdated)="updateCompany($event)"
+              (dealUpdated)="updateDeal($event)"
+              [company]="aboutDealData.company"
+              [dealDetails]="dealDetails"
+              [data]="this.incommonData"
+              [submitted]="submitted"
+              [unfilledKeys]="
+                getKeysConfiguration(aboutDealData.fieldSetsWithRelatedFields['DEAL_IC_APPROVAL']['ALL_FIELDS'])
+              "
+              [overviewFieldState]="overviewFieldsState"
+            ></app-about-deal-and-company-fields>
+          </ng-container>
+
+          <div *ngIf="!aboutDealData?.isFillMandatoryMode" class="form-group p-col-4">
+            <label class="control-label">Total (in LCY)</label>
+
+            <input
+              [stringToNumber]="totalByConfig.get('Lcy').total.toString(10)"
+              disabled
+              name="totalLcy"
+              number-format
+              pInputText
+              type="text"
+            />
+          </div>
+
+          <div *ngIf="!aboutDealData?.isFillMandatoryMode" class="form-group p-col-4">
+            <label class="control-label">Total (in FCY)</label>
+
+            <input
+              [stringToNumber]="totalByConfig.get('Fcy').total.toString(10)"
+              disabled
+              name="totalFcy"
+              number-format
+              pInputText
+              type="text"
+            />
+          </div>
+        </div>
+      </p-fieldset>
+
+      <p-fieldset
+        *ngIf="
+          (!aboutDealData?.isFillMandatoryMode && checkKeyFiguresVisibilityFieldset()) ||
+          (aboutDealData?.isFillMandatoryMode &&
+            ((aboutDealData.fieldSetsWithRelatedFields['DEAL_KEY_FIGURES']['ALL_FIELDS'] &&
+              hasUnfilledKeys(aboutDealData.fieldSetsWithRelatedFields['DEAL_KEY_FIGURES']['ALL_FIELDS'])) ||
+              dealCustomOverviewForms.customKeyFiguresForm.fieldSets.length > 0))
+        "
+        legend="{{ 'DEAL.COMPANYSIZE' | translate }}"
+        class="p-col-12"
+      >
+        <ng-container *ngIf="aboutDealData.fieldSetsWithRelatedFields['DEAL_KEY_FIGURES']['ALL_FIELDS']">
+          <app-about-deal-and-company-fields
+            [init]="init"
+            [companyLogoPicture]="companyLogo"
+            [isReadOnly]="!isEditable"
+            [aboutDealParameters]="aboutDealParameters"
+            (companyUpdated)="updateCompany($event)"
+            (dealUpdated)="updateDeal($event)"
+            [company]="aboutDealData.company"
+            [dealDetails]="dealDetails"
+            [data]="this.incommonData"
+            [submitted]="submitted"
+            [unfilledKeys]="
+              getKeysConfiguration(aboutDealData.fieldSetsWithRelatedFields['DEAL_KEY_FIGURES']['ALL_FIELDS'])
+            "
+            [overviewFieldState]="overviewFieldsState"
+          ></app-about-deal-and-company-fields>
+        </ng-container>
+
+        <div class="p-grid" *ngIf="dealCustomOverviewForms.customKeyFiguresForm.fieldSets.length > 0">
+          <ng-container *ngFor="let fieldset of dealCustomOverviewForms.customKeyFiguresForm.fieldSets">
+            <ng-container *ngFor="let field of fieldset.fields">
+              <app-custom-dynamic-field
+                *ngIf="customAboutDealConfigMap.get(field.id) && customAboutDealConfigMap.get(field.id).displayed"
+                [isMandatoryOverview]="
+                  customAboutDealConfigMap.get(field.id) && customAboutDealConfigMap.get(field.id).mandatory
+                "
+                (outputValue)="handleKeyFiguresValues($event)"
+                [fieldInfo]="field"
+                [fieldValue]="customKeyFigureValues.get(field.id)"
+                [isDisabled]="aboutDealData.relatedValidationTaskId != null || viewMode || !isEditable"
+                [submitted]="submitted"
+                class="form-group p-col-6"
+              >
+              </app-custom-dynamic-field>
+            </ng-container>
+          </ng-container>
+        </div>
+      </p-fieldset>
+      <p-fieldset
+        *ngIf="
+          (!aboutDealData?.isFillMandatoryMode && checkMultipleAtEntryVisibilityFieldset()) ||
+          (aboutDealData?.isFillMandatoryMode &&
+            ((aboutDealData.fieldSetsWithRelatedFields['DEAL_MULTIPLES_AT_ENTRY']['ALL_FIELDS'] &&
+              hasUnfilledKeys(aboutDealData.fieldSetsWithRelatedFields['DEAL_MULTIPLES_AT_ENTRY']['ALL_FIELDS'])) ||
+              dealCustomOverviewForms.customValuationAtEntryForm.fieldSets.length > 0))
+        "
+        legend="{{ 'DEAL.MULTIPLES_ENTRY' | translate }}"
+        class="p-col-12"
+      >
+        <ng-container *ngIf="aboutDealData.fieldSetsWithRelatedFields['DEAL_MULTIPLES_AT_ENTRY']['ALL_FIELDS']">
+          <app-about-deal-and-company-fields
+            [init]="init"
+            [companyLogoPicture]="companyLogo"
+            [isReadOnly]="!isEditable"
+            [aboutDealParameters]="aboutDealParameters"
+            (companyUpdated)="updateCompany($event)"
+            (dealUpdated)="updateDeal($event)"
+            [company]="aboutDealData.company"
+            [dealDetails]="dealDetails"
+            [data]="this.incommonData"
+            [submitted]="submitted"
+            [unfilledKeys]="
+              getKeysConfiguration(aboutDealData.fieldSetsWithRelatedFields['DEAL_MULTIPLES_AT_ENTRY']['ALL_FIELDS'])
+            "
+            [overviewFieldState]="overviewFieldsState"
+          ></app-about-deal-and-company-fields>
+        </ng-container>
+
+        <div class="p-grid" *ngIf="dealCustomOverviewForms.customValuationAtEntryForm.fieldSets.length > 0">
+          <ng-container *ngFor="let fieldset of dealCustomOverviewForms.customValuationAtEntryForm.fieldSets">
+            <ng-container *ngFor="let field of fieldset.fields">
+              <app-custom-dynamic-field
+                *ngIf="customAboutDealConfigMap.get(field.id) && customAboutDealConfigMap.get(field.id).displayed"
+                [isMandatoryOverview]="
+                  customAboutDealConfigMap.get(field.id) && customAboutDealConfigMap.get(field.id).mandatory
+                "
+                (outputValue)="handleValuationAtEntryValues($event)"
+                [fieldInfo]="field"
+                [fieldValue]="customValuationAtEntryValues.get(field.id)"
+                [isDisabled]="aboutDealData.relatedValidationTaskId != null || viewMode || !isEditable"
+                [submitted]="submitted"
+                class="form-group p-col-6"
+              >
+              </app-custom-dynamic-field>
+            </ng-container>
+          </ng-container>
+        </div>
+      </p-fieldset>
+      <p-fieldset
+        *ngIf="
+          (!aboutDealData?.isFillMandatoryMode && checkOtherInformationVisibilityFieldset()) ||
+          (aboutDealData?.isFillMandatoryMode &&
+            ((aboutDealData.fieldSetsWithRelatedFields['DEAL_OTHER_INFORMATION']['ALL_FIELDS'] &&
+              hasUnfilledKeys(aboutDealData.fieldSetsWithRelatedFields['DEAL_OTHER_INFORMATION']['ALL_FIELDS'])) ||
+              dealCustomOverviewForms.customDealInfoForm.fieldSets.length > 0))
+        "
+        legend="Other Information"
+        class="p-col-12"
+      >
+        <!-- <div class="form-group p-col-6">
+                <label class="control-label">Sourcing Context</label>
+
+                <div [(text)]="dealDetails.sourcingContext" class="p-grid" froala-directive></div>
+            </div> -->
+        <ng-container *ngIf="aboutDealData.fieldSetsWithRelatedFields['DEAL_OTHER_INFORMATION']['ALL_FIELDS']">
+          <app-about-deal-and-company-fields
+            [init]="init"
+            [companyLogoPicture]="companyLogo"
+            [aboutDealParameters]="aboutDealParameters"
+            (companyUpdated)="updateCompany($event)"
+            (dealUpdated)="updateDeal($event)"
+            [company]="aboutDealData.company"
+            [dealDetails]="dealDetails"
+            [isReadOnly]="!isEditable"
+            [data]="this.incommonData"
+            [submitted]="submitted"
+            [unfilledKeys]="
+              getKeysConfiguration(aboutDealData.fieldSetsWithRelatedFields['DEAL_OTHER_INFORMATION']['ALL_FIELDS'])
+            "
+            [overviewFieldState]="overviewFieldsState"
+          ></app-about-deal-and-company-fields>
+        </ng-container>
+
+        <div
+          *ngIf="
+            !aboutDealData?.isFillMandatoryMode &&
+            deal?.reasonOfRejection != undefined &&
+            deal?.reasonOfRejection != null &&
+            deal?.reasonOfRejection !== '' &&
+            (deal?.onHold == true || deal?.dead == true)
+          "
+          class="form-group p-col-12"
+        >
+          <label class="control-label">Reason Of Rejection</label>
+          <div [(text)]="dealDetails.reasonOfRejection" class="p-grid" froala-directive></div>
+        </div>
+
+        <div class="p-grid" *ngIf="dealCustomOverviewForms.customDealInfoForm.fieldSets.length > 0">
+          <ng-container *ngFor="let fieldset of dealCustomOverviewForms.customDealInfoForm.fieldSets">
+            <ng-container *ngFor="let field of fieldset.fields">
+              <app-custom-dynamic-field
+                *ngIf="customAboutDealConfigMap.get(field.id) && customAboutDealConfigMap.get(field.id).displayed"
+                [isMandatoryOverview]="
+                  customAboutDealConfigMap.get(field.id) && customAboutDealConfigMap.get(field.id).mandatory
+                "
+                (outputValue)="handleDealInfoValues($event)"
+                [fieldInfo]="field"
+                [fieldValue]="customOtherDealInfoValues.get(field.id)"
+                [isDisabled]="aboutDealData.relatedValidationTaskId != null || viewMode || !isEditable"
+                [submitted]="submitted"
+                class="form-group p-col-6"
+              >
+              </app-custom-dynamic-field>
+            </ng-container>
+          </ng-container>
+        </div>
+      </p-fieldset>
+    </div>
+    <div class="p-grid">
+      <div class="flex" *ngIf="!aboutDealData?.isFillMandatoryMode">
+        <p-fieldset [legend]="viewModel.icApprovalCoHeader" [ngClass]="{ Hidden: !isCoInvestedDeal() }">
+          <div class="p-grid">
+            <div class="form-group p-col-6">
+              <div class="p-grid btn-inline-input">
+                <div class="p-col-2 no-padding">
+                  <p-inputSwitch [(ngModel)]="dealDetails.coInvIcApproval" name="coIcApproval"> </p-inputSwitch>
+                </div>
+                <label class="control-label p-col-10">IC Approval</label>
+              </div>
+            </div>
+            <div class="form-group p-col-6">
+              <label class="control-label">Date</label>
+              <p-calendar
+                [(ngModel)]="dealDetails.coInvIcApprovalDate"
+                [showIcon]="true"
+                dateFormat="dd/mm/y"
+                name="coInvApprovalDate"
+              ></p-calendar>
+            </div>
+
+            <div class="form-group p-col-4">
+              <label class="control-label">Equity (in LCY)</label>
+              <input
+                (keydown)="onDelete($event)"
+                (number)="dealDetails.coInvEqLcy = $event"
+                [stringToNumber]="dealDetails.coInvEqLcy != null ? dealDetails.coInvEqLcy.toString(10) : '0'"
+                name="coEquityLcy"
+                number-format
+                pInputText
+                type="text"
+              />
+            </div>
+            <div class="form-group p-col-4">
+              <label class="control-label">Quasi-Equity (in LCY)</label>
+              <input
+                (keydown)="onDelete($event)"
+                (number)="dealDetails.coInvQuasiEqLcy = $event"
+                [stringToNumber]="dealDetails.coInvQuasiEqLcy != null ? dealDetails.coInvQuasiEqLcy.toString(10) : '0'"
+                name="coQuasiLcy"
+                number-format
+                pInputText
+                type="text"
+              />
+            </div>
+            <div class="form-group p-col-4">
+              <label class="control-label">Total (in LCY)</label>
+              <input
+                [stringToNumber]="totalByConfig.get('CoLcy').total.toString(10)"
+                disabled
+                name="coTotalLcy"
+                number-format
+                pInputText
+                type="text"
+              />
+            </div>
+
+            <div class="form-group p-col-4">
+              <label class="control-label">Equity (in FCY)</label>
+              <input
+                (keydown)="onDelete($event)"
+                (number)="dealDetails.coInvEqFcy = $event"
+                [stringToNumber]="dealDetails.coInvEqFcy != null ? dealDetails.coInvEqFcy.toString(10) : '0'"
+                name="equityFcy"
+                number-format
+                pInputText
+                type="text"
+              />
+            </div>
+            <div class="form-group p-col-4">
+              <label class="control-label">Quasi-Equity (in FCY)</label>
+              <input
+                (keydown)="onDelete($event)"
+                (number)="dealDetails.coInvQuasiEqFcy = $event"
+                [stringToNumber]="dealDetails.coInvQuasiEqFcy != null ? dealDetails.coInvQuasiEqFcy.toString(10) : '0'"
+                name="quasiFcy"
+                number-format
+                pInputText
+                type="text"
+              />
+            </div>
+            <div class="form-group p-col-4">
+              <label class="control-label">Total (in FCY)</label>
+              <input
+                [stringToNumber]="totalByConfig.get('CoFcy').total.toString(10)"
+                disabled
+                name="totalFcy"
+                number-format
+                pInputText
+                type="text"
+              />
+            </div>
+          </div>
+        </p-fieldset>
+      </div>
+      <div class="flex" *ngIf="!aboutDealData?.isFillMandatoryMode">
+        <p-fieldset [ngClass]="{ Hidden: !isCoInvestedDeal() }" legend="Summary legal terms">
+          <div class="p-grid">
+            <div class="form-group p-col-6">
+              <label class="control-label">Shareholders Agreement</label>
+              <div [(text)]="dealDetails.shareholdersAgr" class="p-grid" froala-directive></div>
+            </div>
+            <div class="form-group p-col-6">
+              <label class="control-label">Loan Agreement</label>
+              <div [(text)]="dealDetails.loanAgr" class="p-grid" froala-directive></div>
+            </div>
+
+            <div class="form-group p-col-12">
+              <label class="control-label">Description Approved transaction</label>
+              <div [(text)]="dealDetails.coInvDescriptionApprovedTransaction" froala-directive></div>
+            </div>
+          </div>
+        </p-fieldset>
+      </div>
+    </div>
+    <div *ngIf="!aboutDealData?.isFillMandatoryMode" class="p-grid">
+      <button
+        (click)="dealDetails.followOnDeal = {}"
+        *ngIf="dealDetails?.inPortfolio && dealDetails.followOnDeal == null"
+        class="gray-btn"
+        label="Add FollowOn"
+        pButton
+        type="button"
+      ></button>
+      <button
+        (click)="dealDetails.followOnDeal = null"
+        *ngIf="dealDetails?.inPortfolio && dealDetails.followOnDeal != null"
+        class="gray-btn"
+        label="Delete FollowOn"
+        pButton
+        type="button"
+      ></button>
+    </div>
+    <p-fieldset
+      *ngIf="dealDetails?.inPortfolio && dealDetails.followOnDeal != null && !aboutDealData?.isFillMandatoryMode"
+      legend="Follow On"
+      class="p-col-12"
+    >
+      <div *ngIf="dealDetails?.inPortfolio" class="p-grid">
+        <p-fieldset class="p-col-12 sm-12 no-padding" legend="IC Approval">
+          <div class="p-grid">
+            <div class="form-group p-col-6">
+              <div class="p-grid btn-inline-input">
+                <div class="p-col-2 no-padding">
+                  <p-inputSwitch
+                    [(ngModel)]="dealDetails.followOnDeal.icApproval"
+                    name="followOnIcApproval"
+                  ></p-inputSwitch>
+                </div>
+                <label class="control-label p-col-10">IC Approval</label>
+              </div>
+            </div>
+            <div class="form-group p-col-6">
+              <label class="control-label">Date</label>
+              <p-calendar
+                [(ngModel)]="dealDetails.followOnDeal.icApprovalDate"
+                [showIcon]="true"
+                dateFormat="dd/mm/yy"
+                name="icApprovalDate"
+              ></p-calendar>
+            </div>
+          </div>
+          <div class="p-grid">
+            <div class="form-group p-col-4">
+              <label class="control-label">Equity (in LCY)</label>
+              <input
+                (keydown)="onDelete($event)"
+                (number)="dealDetails.followOnDeal.eqLcy = $event"
+                [stringToNumber]="''"
+                name="followOnEqLcy"
+                number-format
+                pInputText
+                type="text"
+              />
+            </div>
+            <div class="form-group p-col-4">
+              <label class="control-label">Quasi-Equity (in LCY)</label>
+              <input
+                (keydown)="onDelete($event)"
+                (number)="dealDetails.followOnDeal.quasiEqLcy = $event"
+                [stringToNumber]="'0'"
+                name="followOnQuasiEqLcy"
+                number-format
+                pInputText
+                type="text"
+              />
+            </div>
+            <div class="form-group p-col-4">
+              <label class="control-label">Total (in LCY)</label>
+              <input
+                [stringToNumber]="totalByConfig.get('FoLcy').total.toString(10)"
+                disabled
+                name="followOnTotalLcy"
+                number-format
+                pInputText
+                type="text"
+              />
+            </div>
+          </div>
+
+          <div class="p-grid">
+            <div class="form-group p-col-4">
+              <label class="control-label">Equity (in FCY)</label>
+              <input
+                (keydown)="onDelete($event)"
+                (number)="dealDetails.followOnDeal.eqFcy = $event"
+                [stringToNumber]="''"
+                name="followOnEqFcy"
+                number-format
+                pInputText
+                type="text"
+              />
+            </div>
+            <div class="form-group p-col-4">
+              <label class="control-label">Quasi-Equity (in FCY)</label>
+              <input
+                (keydown)="onDelete($event)"
+                (number)="dealDetails.followOnDeal.quasiEqFcy = $event"
+                [stringToNumber]="'0'"
+                name="followOnQuasiEqFcy"
+                number-format
+                pInputText
+                type="text"
+              />
+            </div>
+            <div class="form-group p-col-4">
+              <label class="control-label">Total (in FCY)</label>
+              <input
+                [stringToNumber]="totalByConfig.get('FoFcy').total.toString(10)"
+                disabled
+                name="followOnTotalFcy"
+                number-format
+                pInputText
+                type="text"
+              />
+            </div>
+          </div>
+        </p-fieldset>
+        <div class="p-col-12 sm-12 no-padding">
+          <p-fieldset legend="Summary legal terms">
+            <div class="p-grid">
+              <div class="form-group p-col-6">
+                <label class="control-label">Shareholders Agreement</label>
+                <div [(text)]="dealDetails.shareholdersAgr" class="p-grid" froala-directive></div>
+              </div>
+              <div class="form-group p-col-6">
+                <label class="control-label">Loan Agreement</label>
+                <div [(text)]="dealDetails.loanAgr" class="p-grid" froala-directive></div>
+              </div>
+            </div>
+            <div class="p-grid">
+              <div class="form-group p-col-12">
+                <label class="control-label">Description Approved transaction</label>
+                <div [(text)]="dealDetails.descriptionApprovedTransaction" class="p-grid" froala-directive></div>
+              </div>
+            </div>
+          </p-fieldset>
+          <p-fieldset legend="Multiples at entry">
+            <div class="p-grid">
+              <div class="p-col-6">
+                <div class="p-grid">
+                  <div class="form-group p-col-6">
+                    <label class="control-label">Sales</label>
+                    <input
+                      (keydown)="onDelete($event)"
+                      (number)="dealDetails.followOnDeal.turnover = $event"
+                      [stringToNumber]="''"
+                      name="followOnTurnover"
+                      number-format
+                      pInputText
+                      type="text"
+                    />
+                  </div>
+                  <div class="form-group p-col-6">
+                    <label class="control-label">EBITDA</label>
+                    <input
+                      (keydown)="onDelete($event)"
+                      (number)="dealDetails.followOnDeal.ebitda = $event"
+                      [stringToNumber]="''"
+                      name="multipleEbitda"
+                      number-format
+                      pInputText
+                      type="text"
+                    />
+                  </div>
+                </div>
+              </div>
+              <div class="p-col-6">
+                <div class="p-grid">
+                  <div class="form-group p-col-6">
+                    <label class="control-label">P/E</label>
+                    <input
+                      (keydown)="onDelete($event)"
+                      (number)="dealDetails.followOnDeal.priceEarning = $event"
+                      [stringToNumber]="''"
+                      name="priceEarning"
+                      number-format
+                      pInputText
+                      type="text"
+                    />
+                  </div>
+                  <div class="form-group p-col-6">
+                    <label class="control-label">P/B</label>
+                    <input
+                      (keydown)="onDelete($event)"
+                      (number)="dealDetails.followOnDeal.priceToBook = $event"
+                      [stringToNumber]="''"
+                      name="priceToBook"
+                      number-format
+                      pInputText
+                      type="text"
+                    />
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="p-grid">
+              <div class="form-group p-col-12">
+                <label class="control-label">Comments</label>
+                <div [(text)]="dealDetails.comments" class="p-grid" froala-directive></div>
+              </div>
+            </div>
+          </p-fieldset>
+        </div>
+      </div>
+    </p-fieldset>
+
+    <div *ngIf="dealCustomOverviewForms.customDealOverviewsForm.fieldSets.length > 0">
+      <ng-container *ngFor="let fieldset of dealCustomOverviewForms.customDealOverviewsForm.fieldSets">
+        <p-fieldset *ngIf="checkVisibilityCustomFieldset(fieldset)" [legend]="fieldset.fieldsetName">
+          <ng-container *ngFor="let field of fieldset.fields">
+            <div class="dynamic-field-container">
+              <app-custom-dynamic-field
+                *ngIf="customAboutDealConfigMap.get(field.id) && customAboutDealConfigMap.get(field.id).displayed"
+                [isMandatoryOverview]="
+                  customAboutDealConfigMap.get(field.id) && customAboutDealConfigMap.get(field.id).mandatory
+                "
+                (outputValue)="handleDealOverviewValues($event)"
+                [fieldInfo]="field"
+                [fieldValue]="customDealOverviewValues.get(field.id)"
+                [isDisabled]="aboutDealData.relatedValidationTaskId != null || viewMode || !isEditable"
+                [submitted]="submitted"
+              ></app-custom-dynamic-field>
+            </div>
+          </ng-container>
+        </p-fieldset>
+      </ng-container>
+    </div>
+    <div>
+      <ng-container *ngFor="let customForm of dealCustomOverviewForms.dynamicCustomForms">
+        <ng-container *ngFor="let fieldset of customForm.fieldSets">
+          <p-fieldset *ngIf="checkVisibilityCustomFieldset(fieldset)" [legend]="fieldset.fieldsetName">
+            <ng-container *ngFor="let field of fieldset.fields">
+              <div class="dynamic-field-container">
+                <app-custom-dynamic-field
+                  *ngIf="customAboutDealConfigMap.get(field.id) && customAboutDealConfigMap.get(field.id).displayed"
+                  [isMandatoryOverview]="
+                    customAboutDealConfigMap.get(field.id) && customAboutDealConfigMap.get(field.id).mandatory
+                  "
+                  (outputValue)="handleDynamicCustomForms($event, customForm)"
+                  [fieldInfo]="field"
+                  [fieldValue]="customDealOverviewValues.get(field.id)"
+                  [isDisabled]="aboutDealData.relatedValidationTaskId != null || viewMode || !isEditable"
+                  [submitted]="submitted"
+                ></app-custom-dynamic-field>
+              </div>
+            </ng-container>
+          </p-fieldset>
+        </ng-container>
+      </ng-container>
+    </div>
+    <p-fieldset
+      *ngIf="icApprovals.length !== 0 && checkIcApprovalsVisibilityFieldset()"
+      legend="{{ 'DEAL.IC_APPROVAL_HEADER' | translate }}"
+    >
+      <div class="p-grid">
+        <div *ngFor="let element of icApprovals" class="p-col-6">
+          <div
+            class="p-col-12"
+            *ngIf="
+              icApprovalConfigurableFieldsMap.get(element.label) &&
+              icApprovalConfigurableFieldsMap.get(element.label).displayed
+            "
+          >
+            <label
+              class="control-label"
+              [ngClass]="{
+                required:
+                  icApprovalConfigurableFieldsMap.get(element.label) &&
+                  icApprovalConfigurableFieldsMap.get(element.label).mandatory
+              }"
+              >{{ element.label }}
+            </label>
+            <input
+              (keydown)="onDelete($event)"
+              (number)="element.value = $event"
+              [stringToNumber]="element.value != null ? element.value.toString(10) : ''"
+              name="Fcy"
+              number-format
+              [ngClass]="{
+                isInvalid:
+                  (icApprovalConfigurableFieldsMap.get(element.label) &&
+                    icApprovalConfigurableFieldsMap.get(element.label).mandatory &&
+                    submitted &&
+                    element.value == null) ||
+                  (icApprovalConfigurableFieldsMap.get(element.label) &&
+                    aboutDealData.isFillMandatoryMode &&
+                    submitted &&
+                    element.value == null)
+              }"
+              [disabled]="aboutDealData.relatedValidationTaskId != null || this.viewMode"
+              pInputText
+              type="text"
+            />
+          </div>
+          <div
+            *ngIf="
+              (icApprovalConfigurableFieldsMap.get(element.label) &&
+                icApprovalConfigurableFieldsMap.get(element.label).mandatory &&
+                submitted &&
+                element.value == null) ||
+              (icApprovalConfigurableFieldsMap.get(element.label) &&
+                aboutDealData.isFillMandatoryMode &&
+                submitted &&
+                element.value == null)
+            "
+            class="msg"
+          >
+            {{ element.label }} {{ 'REQUIRED.IS_REQUIRED' | translate }}
+          </div>
+        </div>
+      </div>
+    </p-fieldset>
+  </div>
+  <ng-content select="[footer]"></ng-content>
+</form>

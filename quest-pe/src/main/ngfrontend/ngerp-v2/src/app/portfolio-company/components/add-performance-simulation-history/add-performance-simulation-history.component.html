@@ -1,0 +1,407 @@
+<form #HistoryForm="ngForm">
+  <div class="p-grid">
+    <div class="p-col-12">
+      <div class="p-toolbar-group-right">
+        <button
+          pButton
+          type="button"
+          label="Run"
+          align="right"
+          class="blue-border-btn"
+          [disabled]="!enabledRunButton"
+          (click)="evaluatePortfolioHistory()"
+        ></button>
+      </div>
+    </div>
+  </div>
+  <div class="p-grid container">
+    <div class="p-col-6">
+      <div class="p-grid">
+        <div class="form-group p-col-12">
+          <label class="control-label required">Date </label>
+          <div>
+            <p-calendar
+              #ValDate="ngModel"
+              [required]="true"
+              name="date"
+              [(ngModel)]="history.calculationDate"
+              [showIcon]="true"
+              dateFormat="dd/mm/yy"
+              [ngClass]="{ 'isInvalid-autocomplete': (submitted || ValDate.dirty) && ValDate.invalid }"
+              (onSelect)="checkDuplicatedDate()"
+            ></p-calendar>
+            <div *ngIf="ValDate.invalid && (submitted || ValDate.dirty)" class="msg">Date is required</div>
+            <div *ngIf="isDuplicatedDate" class="msg">Date already exists</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="p-grid container-2">
+    <div class="p-col-6 pull-left">
+      <p-fieldset legend="Investment/Divestment Indicators">
+        <div class="p-grid">
+          <div class="form-group p-col-6">
+            <label class="control-label">Investment Date</label>
+            <div>
+              <p-calendar
+                #invDate="ngModel"
+                name="invdate"
+                [(ngModel)]="history.firstInvestmentDate"
+                [showIcon]="true"
+                dateFormat="dd/mm/yy"
+              ></p-calendar>
+            </div>
+          </div>
+
+          <div class="form-group p-col-6">
+            <label class="control-label">Valuation Date</label>
+
+            <div>
+              <p-calendar
+                #valDate="ngModel"
+                name="valdate"
+                [(ngModel)]="history.lastDivestmentValoDate"
+                [showIcon]="true"
+                dateFormat="dd/mm/yy"
+              ></p-calendar>
+            </div>
+          </div>
+        </div>
+        <div class="p-grid">
+          <div class="form-group p-col-6">
+            <label class="control-label">Date of last Exit</label>
+            <div>
+              <p-calendar
+                #exDate="ngModel"
+                name="exdate"
+                [(ngModel)]="history.lastDivestmentDate"
+                [showIcon]="true"
+                dateFormat="dd/mm/yy"
+              ></p-calendar>
+            </div>
+          </div>
+          <div class="form-group p-col-6">
+            <label class="control-label">Invested In Equity</label>
+            <div>
+              <input
+                (number)="history.investedInEquity = $event"
+                [stringToNumber]="history.investedInEquity != null ? history.investedInEquity.toString(10) : ''"
+                number-format
+                pInputText
+                type="text"
+              />
+            </div>
+          </div>
+        </div>
+        <div class="p-grid">
+          <div class="form-group p-col-6">
+            <label class="control-label">Invested In Debt</label>
+
+            <div>
+              <input
+                (number)="history.investedInDebt = $event"
+                [stringToNumber]="history.investedInDebt != null ? history.investedInDebt.toString(10) : ''"
+                number-format
+                pInputText
+                type="text"
+              />
+            </div>
+          </div>
+          <div class="form-group p-col-6">
+            <label class="control-label">Total Invested</label>
+            <div>
+              <input
+                (number)="history.totalInvested = $event"
+                [stringToNumber]="history.totalInvested != null ? history.totalInvested.toString(10) : ''"
+                number-format
+                pInputText
+                type="text"
+              />
+            </div>
+          </div>
+        </div>
+        <div class="p-grid">
+          <div class="form-group p-col-6">
+            <label class="control-label">{{ 'PORTFOLIO_HEADER.HELD' | translate }}</label>
+
+            <div>
+              <input
+                (number)="history.held = $event"
+                [stringToNumber]="history.held != null ? history.held.toString(10) : ''"
+                number-format
+                pInputText
+                type="text"
+              />
+            </div>
+          </div>
+          <div class="form-group p-col-6">
+            <label class="control-label">{{ 'PORTFOLIO_HEADER.DIV' | translate }} </label>
+            <div>
+              <input
+                (number)="history.divested = $event"
+                [stringToNumber]="history.divested != null ? history.divested.toString(10) : ''"
+                number-format
+                pInputText
+                type="text"
+              />
+            </div>
+          </div>
+        </div>
+      </p-fieldset>
+      <p-fieldset legend="Realized">
+        <div class="p-grid">
+          <div class="form-group p-col-6">
+            <label class="control-label">{{ 'PORTFOLIO_HEADER.C_EX' | translate }} </label>
+            <div>
+              <input
+                (number)="history.costOfExited = $event"
+                [stringToNumber]="history.costOfExited != null ? history.costOfExited.toString(10) : ''"
+                number-format
+                pInputText
+                type="text"
+              />
+            </div>
+          </div>
+          <div class="form-group p-col-6">
+            <label class="control-label">{{ 'PORTFOLIO_HEADER.DIV_INV' | translate }}</label>
+            <div>
+              <input
+                (number)="history.dividendsAndInterests = $event"
+                [stringToNumber]="
+                  history.dividendsAndInterests != null ? history.dividendsAndInterests.toString(10) : ''
+                "
+                number-format
+                pInputText
+                type="text"
+              />
+            </div>
+          </div>
+        </div>
+        <div class="p-grid">
+          <div class="form-group p-col-6">
+            <label class="control-label">{{ 'PORTFOLIO_TABLE_TITLE.EX_PROC' | translate }}</label>
+            <div>
+              <input
+                (number)="history.realizedProceeds = $event"
+                [stringToNumber]="history.realizedProceeds != null ? history.realizedProceeds.toString(10) : ''"
+                number-format
+                pInputText
+                type="text"
+              />
+            </div>
+          </div>
+          <div class="form-group p-col-6">
+            <label class="control-label">{{ 'PORTFOLIO_HEADER.C_GAIN' | translate }}</label>
+
+            <div>
+              <input
+                (number)="history.capitalGain = $event"
+                [stringToNumber]="history.capitalGain != null ? history.capitalGain.toString(10) : ''"
+                number-format
+                pInputText
+                type="text"
+              />
+            </div>
+          </div>
+        </div>
+        <div class="p-grid">
+          <div class="form-group p-col-6">
+            <label class="control-label">{{ 'PORTFOLIO_HEADER.C_Mult' | translate }}</label>
+            <div>
+              <input
+                (number)="history.costMultiple = $event"
+                [stringToNumber]="history.costMultiple != null ? history.costMultiple.toString(10) : ''"
+                number-format
+                pInputText
+                type="text"
+              />
+            </div>
+          </div>
+          <div class="form-group p-col-6">
+            <label class="control-label">Gross Irr</label>
+            <div>
+              <input
+                (number)="history.grossIrr = $event"
+                [stringToNumber]="history.grossIrr != null ? history.grossIrr.toString(10) : ''"
+                number-format
+                pInputText
+                type="text"
+              />
+            </div>
+          </div>
+        </div>
+      </p-fieldset>
+    </div>
+
+    <div class="p-col-6 pull-left">
+      <p-fieldset legend="Unrealized">
+        <div class="p-grid">
+          <div class="form-group p-col-6">
+            <label class="control-label">{{ 'PORTFOLIO_HEADER.C_UNR' | translate }}</label>
+            <div>
+              <input
+                (number)="history.costOfUnrealized = $event"
+                [stringToNumber]="history.costOfUnrealized != null ? history.costOfUnrealized.toString(10) : ''"
+                number-format
+                pInputText
+                type="text"
+              />
+            </div>
+          </div>
+
+          <div class="form-group p-col-6">
+            <label class="control-label"> Unrealized {{ 'PORTFOLIO_HEADER.DIV_INV' | translate }}</label>
+            <div>
+              <input
+                (number)="history.unrealizedDividendsAndInterests = $event"
+                [stringToNumber]="
+                  history.unrealizedDividendsAndInterests != null
+                    ? history.unrealizedDividendsAndInterests.toString(10)
+                    : ''
+                "
+                number-format
+                pInputText
+                type="text"
+              />
+            </div>
+          </div>
+        </div>
+        <div class="p-grid">
+          <div class="form-group p-col-6">
+            <label class="control-label">fmv</label>
+            <div>
+              <input
+                (number)="history.fmv = $event"
+                [stringToNumber]="history.fmv != null ? history.fmv.toString(10) : ''"
+                number-format
+                pInputText
+                type="text"
+              />
+            </div>
+          </div>
+
+          <div class="form-group p-col-6">
+            <label class="control-label">Unrealized {{ 'PORTFOLIO_HEADER.C_GAIN' | translate }} </label>
+
+            <div>
+              <input
+                (number)="history.unrealizedCapitalGain = $event"
+                [stringToNumber]="
+                  history.unrealizedCapitalGain != null ? history.unrealizedCapitalGain.toString(10) : ''
+                "
+                number-format
+                pInputText
+                type="text"
+              />
+            </div>
+          </div>
+        </div>
+
+        <div class="p-grid">
+          <div class="form-group p-col-6">
+            <label class="control-label">Unrealized {{ 'PORTFOLIO_HEADER.C_Mult' | translate }}</label>
+
+            <div>
+              <input
+                (number)="history.unrealizedCostMultiple = $event"
+                [stringToNumber]="
+                  history.unrealizedCostMultiple != null ? history.unrealizedCostMultiple.toString(10) : ''
+                "
+                number-format
+                pInputText
+                type="text"
+              />
+            </div>
+          </div>
+          <div class="form-group p-col-6">
+            <label class="control-label">Unrealized Gross Irr</label>
+
+            <div>
+              <input
+                (number)="history.unrealizedGrossIrr = $event"
+                [stringToNumber]="history.unrealizedGrossIrr != null ? history.unrealizedGrossIrr.toString(10) : ''"
+                number-format
+                pInputText
+                type="text"
+              />
+            </div>
+          </div>
+        </div>
+        <div>
+          <div class="form-group p-col-6">
+            <label class="control-label">Valuation Method</label>
+            <div>
+              <p-autoComplete
+                #searchDirective="searchDirective"
+                search-directive
+                #ValMeth="ngModel"
+                name="ValMeth"
+                [(ngModel)]="history.valuationMethod"
+                [suggestions]="searchDirective.searchResults"
+                field="value"
+                [forceSelection]="true"
+                (completeMethod)="searchDirective.syncSearch($event, historyParameters.valuationMethodList, 'value')"
+                [size]="30"
+                [minLength]="1"
+                [dropdown]="true"
+                [required]="false"
+                (onClear)="history.valuationMethod = null"
+              >
+              </p-autoComplete>
+            </div>
+          </div>
+        </div>
+      </p-fieldset>
+
+      <p-fieldset legend="Overall">
+        <div class="p-grid">
+          <div class="form-group p-col-6">
+            <label class="control-label">Overall {{ 'PORTFOLIO_HEADER.C_GAIN' | translate }}</label>
+
+            <div>
+              <input
+                (number)="history.overallCapitalGain = $event"
+                [stringToNumber]="history.overallCapitalGain != null ? history.overallCapitalGain.toString(10) : ''"
+                number-format
+                pInputText
+                type="text"
+              />
+            </div>
+          </div>
+          <div class="form-group p-col-6">
+            <label class="control-label">Overall {{ 'PORTFOLIO_HEADER.C_Mult' | translate }} </label>
+            <div>
+              <input
+                (number)="history.overallCostMultiple = $event"
+                [stringToNumber]="history.overallCostMultiple != null ? history.overallCostMultiple.toString(10) : ''"
+                number-format
+                pInputText
+                type="text"
+              />
+            </div>
+          </div>
+        </div>
+        <div class="p-grid">
+          <div class="form-group p-col-6">
+            <label class="control-label">Overall Gross Irr </label>
+
+            <div>
+              <input
+                (number)="history.overallGrossIrr = $event"
+                [stringToNumber]="history.overallGrossIrr != null ? history.overallGrossIrr.toString(10) : ''"
+                number-format
+                pInputText
+                type="text"
+              />
+            </div>
+          </div>
+        </div>
+      </p-fieldset>
+    </div>
+  </div>
+  <p-footer>
+    <button type="button" pButton (click)="cancel()" label="Cancel" class="gray-btn"></button>
+    <button type="button" pButton (click)="saveHistory()" label="Add" class="orange-btn"></button>
+  </p-footer>
+</form>

@@ -1,0 +1,132 @@
+<p-fieldset
+  id="fieldset"
+  legend="Notice Details"
+  [toggleable]="true"
+  (onAfterToggle)="visibleFieldset = !visibleFieldset"
+  [ngClass]="{ 'visible-fieldset': visibleFieldset }"
+>
+  <form #LoanForm="ngForm">
+    <div class="p-grid">
+      <div id="noticeSubjectInput" class="form-group p-col-6">
+        <label class="required control-label">{{ 'NOTICE.SUBJECT' | translate }}</label>
+        <input
+          #NoticeSubject
+          input-validation
+          (invalidInput)="NoticeSubject.invalid = $event"
+          id="input"
+          #subject="ngModel"
+          required
+          name="subject"
+          type="text"
+          size="30"
+          pInputText
+          [(ngModel)]="notice.subject"
+          [ngClass]="{ isInvalid: (state.submitted || subject.dirty) && subject.invalid }"
+        />
+        <div *ngIf="subject.invalid && (state.submitted || subject.dirty)" class="msg">
+          {{ 'REQUIRED.' | translate }}Notice subject is required
+        </div>
+      </div>
+      <div id="noticeSubjectInput" class="form-group p-col-6">
+        <label class="control-label required">{{ 'NOTICE.FUND' | translate }}</label>
+        <p-autoComplete
+          [required]="true"
+          name="fund"
+          #searchDirective="searchDirective"
+          search-directive
+          #selectedfund="ngModel"
+          [(ngModel)]="notice.fund"
+          [suggestions]="searchDirective.searchResults"
+          field="name"
+          [forceSelection]="true"
+          (completeMethod)="searchDirective.syncSearch($event, parameters.funds, 'name')"
+          [size]="30"
+          [minLength]="1"
+          [ngClass]="{ 'isInvalid-autocomplete': (state.submitted || selectedfund.dirty) && selectedfund.invalid }"
+          [dropdown]="true"
+          (onClear)="notice.fund = null"
+          [disabled]="!data.isGlobal"
+        >
+        </p-autoComplete>
+        <div *ngIf="(state.submitted || selectedfund.dirty) && selectedfund.invalid" class="msg">
+          {{ 'REQUIRED.REQUIRED_FUND' | translate }}
+        </div>
+      </div>
+      <div id="noticeIssueDate" class="form-group p-col-6">
+        <label class="required control-label">{{ 'NOTICE.ISSUE_DATE' | translate }}</label
+        ><br />
+        <p-calendar
+          #IssueDate="ngModel"
+          [required]="true"
+          name="IssueDate"
+          [(ngModel)]="notice.issueDate"
+          [showIcon]="true"
+          dateFormat="dd/mm/yy"
+          [ngClass]="{ 'isInvalid-autocomplete': (state.submitted || IssueDate.dirty) && IssueDate.invalid }"
+        ></p-calendar>
+        <div *ngIf="IssueDate.invalid && (state.submitted || IssueDate.dirty)" class="msg">
+          {{ 'REQUIRED.REQUIRED_ISSUE_DATE' | translate }}
+        </div>
+      </div>
+      <div id="noticeDueDate" class="form-group p-col-6">
+        <label class="required control-label">{{ 'NOTICE.DUE_DATE' | translate }}</label
+        ><br />
+        <p-calendar
+          #DueDate="ngModel"
+          [required]="true"
+          name="DueDate"
+          [(ngModel)]="notice.dueDate"
+          [showIcon]="true"
+          dateFormat="dd/mm/yy"
+          [ngClass]="{ 'isInvalid-autocomplete': (state.submitted || DueDate.dirty) && DueDate.invalid }"
+          (onSelect)="validationCheck(); setDueDate($event)"
+          (onInput)="validationCheck()"
+        ></p-calendar>
+        <div *ngIf="DueDate.invalid && (state.submitted || DueDate.dirty)" class="msg">
+          {{ 'REQUIRED.REQUIRED_PAY_DATE' | translate }}
+        </div>
+        <div *ngIf="!state.validCombination" class="msg">
+          {{ 'REQUIRED.REQUIRED_EXIT_NOTICE' | translate }}
+        </div>
+      </div>
+      <div id="noticePurposeEditor" class="p-col-6">
+        <label class="control-label">{{ 'NOTICE.PURPOSE' | translate }}</label>
+        <div #Purpose (invalidPlainText)="Purpose.invalid = $event" froala-directive [(text)]="notice.purpose"></div>
+      </div>
+    </div>
+  </form>
+</p-fieldset>
+<!-- <p-fieldset legend="Details"> -->
+<!--  <p-toolbar>
+    <div class="ui-toolbar-group-right">
+      <button pButton class="orange-btn" label="Add DrawDown" (click)="addDrawDown()"></button>
+      <button pButton class="orange-btn" label="Add Distribution" (click)="addDistribution()"></button>
+    </div>
+  </p-toolbar> -->
+<p-fieldset id="noticeDetailsSection" legend="Drawndowns and Distributions Details" styleClass="drdowns-disr">
+  <span [ngClass]="{ 'visible-fieldset': visibleFieldset }">
+    <div #NoticeDetailsTable></div>
+  </span>
+</p-fieldset>
+<!-- <app-notice-details [fundId]="notice.fund.id" [drawdowns]="notice.drawdownList" ></app-notice-details>  -->
+<p-toast></p-toast>
+<!-- </p-fieldset> -->
+
+<p-footer id="noticeFooterActions" class="p-col-12 footer-dialog">
+  <button
+    type="button"
+    pButton
+    pRipple
+    (click)="cancel()"
+    label="{{ 'BUTTON.CANCEL' | translate }}"
+    class="gray-btn"
+  ></button>
+  <button
+    type="button"
+    pButton
+    pRipple
+    (click)="save()"
+    label="{{ 'BUTTON.SAVE' | translate }}"
+    class="orange-btn"
+  ></button>
+</p-footer>

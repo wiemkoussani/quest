@@ -1,0 +1,23 @@
+<p-progressBar *ngIf="showProgressBar" mode="indeterminate" [style]="{ height: '6px' }"></p-progressBar>
+<s-table
+        [sTableConfig]="sTableConfig"
+        [tableColumns]="tableColumns"
+        [elements]="tableContentList">
+    <ng-template let-aps qTemplate="performanceStandard">
+        <ng-container style="">
+            {{ aps.performanceStandard }}
+        </ng-container>
+    </ng-template>
+    <ng-template let-aps qTemplate="risk">
+        <div [(text)]="aps.risk" froala-directive></div>
+
+    </ng-template>
+    <ng-template let-aps qTemplate="opportunity">
+        <div [(text)]="aps.opportunity" froala-directive></div>
+    </ng-template>
+</s-table>
+
+<p-footer>
+    <button pButton type="button" (click)="cancel()" label='Cancel' class="gray-btn"></button>
+    <button [loading]="showProgressBar" pButton type="button" (click)="accept()" label='Accept' class="orange-btn"></button>
+</p-footer>

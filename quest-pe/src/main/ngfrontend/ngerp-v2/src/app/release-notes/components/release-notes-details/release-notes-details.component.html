@@ -1,0 +1,211 @@
+<div class="p-grid container-1">
+  <div class="p-col-3 container" id="Overview">
+    <div class="kanban-column-header__text">
+      <h3>{{ 'RELEASE_NOTES.OVERVIEW' | translate }}</h3>
+    </div>
+    <div>
+      <p-fieldset legend="{{ 'RELEASE_NOTES.FILTER_BY' | translate }}">
+        <div class="p-grid">
+          <div class="p-col-6 inline">
+            <h4>{{ 'RELEASE_NOTES.DATE' | translate }}</h4>
+            <p-calendar (onSelect)="filter()" [(ngModel)]="selectedDate" dateFormat="dd-MM-yyyy hh:mm:ss"></p-calendar>
+          </div>
+          <div class="p-col-6 inline">
+            <h4>{{ 'RELEASE_NOTES.TAGS' | translate }}</h4>
+            <p-autoComplete
+              #tag="ngModel"
+              (completeMethod)="search()"
+              (onSelect)="filter()"
+              [(ngModel)]="selectedTag"
+              [dropdown]="true"
+              [forceSelection]="true"
+              [minLength]="1"
+              [required]="true"
+              [size]="30"
+              [suggestions]="tags"
+              name="tags"
+            >
+            </p-autoComplete>
+          </div>
+        </div>
+        <div class="p-grid">
+          <div class="p-col-12 button-container">
+            <button
+              (click)="resetFilter()"
+              class="gray-btn"
+              label="{{ 'FILTER.RESET' | translate }}"
+              pButton
+              type="button"
+            ></button>
+          </div>
+        </div>
+      </p-fieldset>
+    </div>
+    <div class="scroll build-list">
+      <div *ngFor="let delta of deltas; let i = index">
+        <div class="card">
+          <a (click)="getSelectedBuild(delta)" class="content-container">
+            <a class="content"> {{ 'RELEASE_NOTES.BUILD_DATE' | translate }} : </a>
+            {{ delta.buildTime | date : 'dd-MM-yyyy HH:mm:ss' }}
+          </a>
+          <i *ngIf="i !== 0" class="fa fa-compress icon-style" (click)="mergeBuildWithRecentOne(delta)"></i>
+          <i (click)="editBuildDetails(delta)" class="fa fa-edit icon-style"></i>
+          <i
+            (click)="makeBuildVisibleForClient(delta)"
+            *ngIf="delta.visibleForClient === false"
+            class="fa fa-plus-circle icon-style"
+          ></i>
+          <i
+            (click)="makeBuildNotVisibleForClient(delta)"
+            *ngIf="delta.visibleForClient === true"
+            class="fa fa-minus-circle icon-style"
+          ></i>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="p-col-5 container-2" id="Commits">
+    <div class="kanban-column-header__text">
+      <h3>{{ 'RELEASE_NOTES.COMMITS' | translate }}</h3>
+    </div>
+    <div class="container-3">
+      <p-fieldset legend="{{ 'RELEASE_NOTES.BUG_FIXES' | translate }}">
+        <div class="commits">
+          <div *ngIf="fixCommits.length == 0" class="no-items-bg">
+            <h2 class="no-items">{{ 'RELEASE_NOTES.NO_ITEMS_FOUND' | translate }}</h2>
+          </div>
+          <div *ngIf="fixCommits.length != 0">
+            <div *ngFor="let commit of fixCommits">
+              <div (click)="getSelectedCommit(commit)" class="card">
+                <a class="font-size"> <a class="content"> HashCode : </a> {{ commit.commitIdAbbrev }} </a>
+                <br />
+                <a class="font-size">
+                  <a class="release-note-msg"> {{ 'RELEASE_NOTES.MESSAGE' | translate }} : </a>
+                  {{ commit.commitMessageShort }}
+                </a>
+                <i (click)="editCommitDetails(commit)" class="fa fa-edit icon-style-2"></i>
+                <i
+                  (click)="makeCommitVisibleForClient(commit)"
+                  *ngIf="!commit.visibleForClient"
+                  class="fa fa-plus-circle icon-style"
+                ></i>
+                <i
+                  (click)="makeCommitNotVisibleForClient(commit)"
+                  *ngIf="commit.visibleForClient"
+                  class="fa fa-minus-circle icon-style"
+                ></i>
+              </div>
+            </div>
+          </div>
+        </div>
+      </p-fieldset>
+      <p-fieldset legend="{{ 'RELEASE_NOTES.FEATURES' | translate }}">
+        <div class="commits">
+          <div *ngIf="featCommits.length == 0" class="no-items-bg">
+            <h2 class="no-items">{{ 'RELEASE_NOTES.NO_ITEMS_FOUND' | translate }}</h2>
+          </div>
+          <div *ngIf="featCommits.length != 0">
+            <div *ngFor="let commit of featCommits">
+              <div (click)="getSelectedCommit(commit)" class="card">
+                <a class="font-size"> <a class="content"> HashCode : </a> {{ commit.commitIdAbbrev }} </a>
+                <br />
+                <a class="font-size">
+                  <a class="release-note-msg"> {{ 'RELEASE_NOTES.MESSAGE' | translate }} : </a>
+                  {{ commit.commitMessageShort }}
+                </a>
+                <i (click)="editCommitDetails(commit)" class="fa fa-edit icon-style-2"></i>
+                <i
+                  (click)="makeCommitVisibleForClient(commit)"
+                  *ngIf="!commit.visibleForClient"
+                  class="fa fa-plus-circle icon-style"
+                ></i>
+                <i
+                  (click)="makeCommitNotVisibleForClient(commit)"
+                  *ngIf="commit.visibleForClient"
+                  class="fa fa-minus-circle icon-style"
+                ></i>
+              </div>
+            </div>
+          </div>
+        </div>
+      </p-fieldset>
+      <p-fieldset legend="{{ 'RELEASE_NOTES.OTHERS' | translate }}">
+        <div class="commits">
+          <div *ngIf="otherCommits.length == 0" class="no-items-bg">
+            <h2 class="no-items">{{ 'RELEASE_NOTES.NO_ITEMS_FOUND' | translate }}</h2>
+          </div>
+          <div *ngIf="otherCommits.length != 0">
+            <div *ngFor="let commit of otherCommits">
+              <div (click)="getSelectedCommit(commit)" class="card">
+                <a class="font-size"> <a class="content"> HashCode : </a> {{ commit.commitIdAbbrev }} </a>
+                <br />
+                <a class="font-size">
+                  <a class="release-note-msg"> {{ 'RELEASE_NOTES.MESSAGE' | translate }} : </a>
+                  {{ commit.commitMessageShort }}
+                </a>
+                <i (click)="editCommitDetails(commit)" class="fa fa-edit icon-style-2"></i>
+                <i
+                  (click)="makeCommitVisibleForClient(commit)"
+                  *ngIf="!commit.visibleForClient"
+                  class="fa fa-plus-circle icon-style"
+                ></i>
+                <i
+                  (click)="makeCommitNotVisibleForClient(commit)"
+                  *ngIf="commit.visibleForClient"
+                  class="fa fa-minus-circle icon-style"
+                ></i>
+              </div>
+            </div>
+          </div>
+        </div>
+      </p-fieldset>
+    </div>
+  </div>
+  <div class="p-col-4 container-2" id="CommitsDetails">
+    <div class="kanban-column-header__text">
+      <h3>{{ 'RELEASE_NOTES.COMMIT_DETAILS' | translate }}</h3>
+    </div>
+    <div *ngIf="selectedCommit.id == null" class="no-items-bg">
+      <h2 class="no-items">{{ 'RELEASE_NOTES.NO_COMMIT_SELECTED' | translate }}</h2>
+    </div>
+    <div *ngIf="selectedCommit.id != null">
+      <div class="card">
+        <a class="title font-size">
+          <a class="content"> {{ 'RELEASE_NOTES.BRANCH' | translate }} : </a> {{ selectedBuild.branch }}
+        </a>
+        <br />
+        <a class="title font-size">
+          <a class="content"> {{ 'RELEASE_NOTES.COMMIT_TIME' | translate }} : </a> {{ selectedCommit.commitTime }}
+        </a>
+        <br />
+        <a class="title font-size">
+          <a class="content"> {{ 'RELEASE_NOTES.COMMIT_ID' | translate }} : </a> {{ selectedCommit.commitId }}
+        </a>
+        <br />
+        <a class="title font-size">
+          <a class="content"> {{ 'RELEASE_NOTES.COMMIT_USER_EMAIL' | translate }} : </a>
+          {{ selectedCommit.commitUserEmail }}
+        </a>
+        <br />
+        <a class="title font-size">
+          <a class="content"> {{ 'RELEASE_NOTES.COMMIT_USERNAME' | translate }} : </a>
+          {{ selectedCommit.commitUsername }}
+        </a>
+        <br />
+        <a class="title font-size">
+          <a class="content"> {{ 'RELEASE_NOTES.BUILD_HOST' | translate }} : </a> {{ selectedBuild.buildHost }}
+        </a>
+        <br />
+        <a class="title font-size">
+          <a class="content"> {{ 'RELEASE_NOTES.BUILD_USERNAME' | translate }} : </a> {{ selectedBuild.buildUsername }}
+        </a>
+        <br />
+        <a class="title font-size">
+          <a class="content"> {{ 'RELEASE_NOTES.BUILD_USER_EMAIL' | translate }} : </a>
+          {{ selectedBuild.buildUserEmail }}
+        </a>
+        <br />
+      </div>
+    </div>
+  </div>
+</div>

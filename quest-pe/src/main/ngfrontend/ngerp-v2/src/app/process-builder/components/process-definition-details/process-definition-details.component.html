@@ -1,0 +1,119 @@
+<div id="addProcessBuilderform" class="process-scroll">
+  <p-fieldset class="p-col-12" legend="Main Properties">
+    <div class="p-grid">
+      <div class="p-col-3">
+        <label class="control-label required"
+          >{{ 'PROCESS_DEFINITION_DETAIL.PROCESS' | translate }} {{ 'PROCESS_BUILDER.NAME' | translate }}
+        </label>
+        <input
+          #name="ngModel"
+          required
+          [class.isInvalid]="(name.invalid && name.touched) || (invalidForm && !name.dirty)"
+          class="CDinput"
+          type="text"
+          pInputText
+          [(ngModel)]="processDefinition.name"
+        />
+        <small
+          *ngIf="
+            (name.invalid && name.dirty) ||
+            (name.invalid && name.touched) ||
+            (invalidForm && !name.dirty) ||
+            (saveIsClicked && name.invalid)
+          "
+          class="msg"
+          >{{ 'PROCESS_BUILDER.REQUIRED_NAME' | translate }}</small
+        >
+      </div>
+      <div class="p-col-3">
+        <label class="control-label required">{{ 'PROCESS_BUILDER.WORKFLOW' | translate }}</label>
+        <p-autoComplete
+          #searchDirective="searchDirective"
+          search-directive
+          (completeMethod)="searchDirective.syncSearch($event, customWorkflowList, 'name')"
+          [(ngModel)]="processDefinition.workflow"
+          [forceSelection]="true"
+          [minLength]="1"
+          [size]="15"
+          [suggestions]="searchDirective.searchResults"
+          field="name"
+          name="workflow"
+          [dropdown]="true"
+          #workflow="ngModel"
+          required
+          (ngModelChange)="loadTeamDefinitionByCustomWorkflow($event)"
+          [disabled]="isWorkflowLocked()"
+        >
+        </p-autoComplete>
+        <small
+          *ngIf="
+            (workflow.invalid && workflow.dirty) ||
+            (workflow.invalid && workflow.touched) ||
+            (invalidForm && !workflow.dirty) ||
+            (saveIsClicked && workflow.invalid)
+          "
+          class="msg"
+          >{{ 'PROCESS_BUILDER.REQUIRED_WORKFLOW' | translate }}</small
+        >
+      </div>
+      <div class="p-col-6">
+        <label class="control-label">Description</label>
+        <input class="CDinput" type="text" pInputText [(ngModel)]="processDefinition.description" />
+      </div>
+    </div>
+  </p-fieldset>
+  <p-fieldset legend="Steps">
+    <button
+      type="button"
+      pButton
+      (click)="configureStepsOrder()"
+      [disabled]="processDefinition.processStepList.length <= 1"
+      label="Configure Steps Order"
+      class="blue-btn"
+      id="configureStepsOrder"
+    ></button>
+
+    <div class="p-grid">
+      <div class="p-col-5">
+        <small *ngIf="processDefinition.processStepList.length == 0 && saveIsClicked" class="msg">{{
+          'PROCESS_BUILDER.AT_LEAST_ONE_STEP_IS_REQUIRED' | translate
+        }}</small>
+        <q-ordered-items
+          [items]="processDefinition.processStepList"
+          [isEditMode]="true"
+          [readonly]="data?.readOnly"
+          (onItemChange)="refreshCurrentItem($event)"
+        >
+        </q-ordered-items>
+      </div>
+      <div class="p-col-7">
+        <app-process-step-details
+          [step]="selectedStep"
+          [parameters]="processStepsParameters"
+          [saveIsClicked]="saveIsClicked"
+          [data]="data"
+        >
+        </app-process-step-details>
+      </div>
+    </div>
+  </p-fieldset>
+</div>
+<p-footer>
+  <!--  <label *ngIf="processDefinition.hasInstance" class="msg" style="margin-right: 250px;"> This process cannot be modified</label>-->
+  <button
+    type="button"
+    pButton
+    (click)="cancel()"
+    label="{{ 'BUTTON.CANCEL' | translate }}"
+    class="gray-btn ui-button-secondary"
+  ></button>
+  <button
+    type="button"
+    pButton
+    (click)="save(name.invalid || workflow.invalid)"
+    label="{{ 'BUTTON.SAVE' | translate }}"
+    class="orange-btn"
+    id="saveaddProcessBuilder"
+  ></button>
+</p-footer>
+<p-toast></p-toast>

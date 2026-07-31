@@ -1,0 +1,105 @@
+<div
+  *ngIf="ruleOperand.operator != null && !ruleOperand.operator.followsRuleOperator"
+  [class]="ruleOperand.operator.argumentCount > 1 ? 'multiple-values' : 'single-value'"
+>
+  <ng-container *ngFor="let obj of [].constructor(ruleOperand.operator.argumentCount); let i = index">
+    <ng-container *ngIf="ruleOperand.field.fieldType.endsWith('.String')" class="visible">
+      <input type="text" class="input" pInputText (onChange)="log($event)" [(ngModel)]="ruleOperand.values[i]" />
+    </ng-container>
+    <ng-container
+      *ngIf="
+        ruleOperand.field.fieldType.endsWith('.Integer') ||
+        ruleOperand.field.fieldType.endsWith('.Long') ||
+        ruleOperand.field.fieldType.endsWith('.Double') ||
+        ruleOperand.field.fieldType.endsWith('.BigDecimal') ||
+        ruleOperand.field.fieldType.endsWith('.Float')
+      "
+      class="visible"
+    >
+      <input type="number" class="input" pInputText (onChange)="log($event)" [(ngModel)]="ruleOperand.values[i]" />
+    </ng-container>
+    <ng-container *ngIf="ruleOperand.field.fieldType.endsWith('.Boolean')" class="visible">
+      <div class="switch-container">
+        <i> FALSE</i>
+        <p-inputSwitch
+          name="switch"
+          styleClass="switch"
+          (onChange)="log($event)"
+          [(ngModel)]="ruleOperand.values[i]"
+        ></p-inputSwitch>
+        <i>TRUE</i>
+      </div>
+    </ng-container>
+    <ng-container *ngIf="ruleOperand.field.fieldType.endsWith('.Date')" class="visible">
+      <div class="margin-bottom">
+        <p-autoComplete
+          #autocomplete
+          #searchDirective="searchDirective"
+          search-directive
+          [suggestions]="searchDirective.searchResults"
+          field="label"
+          (completeMethod)="searchDirective.syncSearch($event, datesList, 'label')"
+          [forceSelection]="true"
+          [dropdown]="true"
+          [minLength]="1"
+          [ngModel]="getDate(i)"
+          (onSelect)="changeDate($event.value, i)"
+          appendTo="body"
+        >
+        </p-autoComplete>
+      </div>
+
+      <div *ngIf="getDate(i)?.value == 'calendar'">
+        <p-calendar
+          styleClass="calender"
+          [showIcon]="true"
+          [(ngModel)]="dates[i]"
+          (ngModelChange)="updateDateValues($event, i)"
+          dateFormat="dd/mm/yy"
+          appendTo="body"
+        ></p-calendar>
+      </div>
+    </ng-container>
+  </ng-container>
+  <ng-container *ngIf="ruleOperand.field.fieldType.endsWith('.GICSParticipation')" class="visible">
+    <div [(selectedElements)]="ruleOperand.values" [onlyLowestLevel]="false" [withPercentage]="true" sectors-tree></div>
+  </ng-container>
+
+  <ng-container *ngIf="namedField(ruleOperand.field) && !ruleOperand.operator.multiple" class="visible">
+    <div class="form-group p-col-12">
+      <p-autoComplete
+        name="entities"
+        #entities="ngModel"
+        [dropdown]="true"
+        [forceSelection]="true"
+        [(ngModel)]="ruleOperand.values[0]"
+        [suggestions]="suggestions"
+        (completeMethod)="search($event)"
+        [field]="stringSuggestions ? '' : 'name'"
+        appendTo="body"
+      >
+      </p-autoComplete>
+    </div>
+  </ng-container>
+
+  <ng-container *ngIf="namedField(ruleOperand.field) && ruleOperand.operator.multiple" class="visible">
+    <div class="form-group p-col-10">
+      <p-autoComplete
+        name="entities"
+        #entities="ngModel"
+        [dropdown]="true"
+        [(ngModel)]="ruleOperand.values"
+        [multiple]="true"
+        [suggestions]="suggestions"
+        (completeMethod)="search($event)"
+        [field]="stringSuggestions ? '' : 'name'"
+        appendTo="body"
+      >
+        <ng-template let-entry pTemplate="selectedItem">
+          <span>{{ stringSuggestions ? entry : entry.name }}</span>
+        </ng-template>
+      </p-autoComplete>
+    </div>
+  </ng-container>
+</div>
+<div *ngIf="!valid && !this.validRuleOperand()" class="msg">Criteria Values are required</div>

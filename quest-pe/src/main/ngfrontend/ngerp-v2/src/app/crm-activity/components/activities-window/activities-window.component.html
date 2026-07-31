@@ -1,0 +1,288 @@
+<p-toast></p-toast>
+<div id="activitiesWelcomeSection">
+  <div class="header-component p-grid">
+    <div class="p-col-6">
+      <label class="component-title">{{ 'ACTIVITIES.TITLE' | translate }}</label>
+    </div>
+    <div class="p-col-6" align="right">
+      <button
+        pButton
+        type="button"
+        label="{{ 'COMPONENT_NAME.ADD_ACTIVITY' | translate }}"
+        class="orange-btn"
+        (click)="addActivity()"
+        id="addActivity"
+        *ngIf="hasPermission('addActivity') && hasUpdateAccessOperation() && (isGlobal || isFundRelated)"
+      ></button>
+      <button
+        pButton
+        type="button"
+        label="{{ 'COMPONENT_NAME.ADD_CONTACT' | translate }}"
+        class="orange-btn"
+        (click)="addContact()"
+        id="addContact"
+        *ngIf="hasPermission('addContact') && isGlobal && hasUpdateAccessOperation()"
+      ></button>
+    </div>
+  </div>
+  <app-table-menu
+    [isButtonHidden]="!isGlobal"
+    (filterButtonClick)="displaySearch = !displaySearch"
+    [filterCounter]="totalOfFilteredElements"
+    [items]="items"
+    [filterElements]="formControlProperties"
+    demoFilterId="activityFilterSection"
+    speedDialId="activitySpeedDial"
+  >
+  </app-table-menu>
+
+  <p-toolbar *ngIf="isGlobal">
+    <div class="p-toolbar-group-right" *ngIf="showChronologicalActivitiesButtons()">
+      <button
+        pButton
+        type="button"
+        label="{{ 'BUTTON.ALL_ACTIVITIES' | translate }}"
+        (click)="getChronologicalActivities('all')"
+        class="blue-border-btn"
+        id="filtreall"
+      ></button>
+      <button
+        pButton
+        type="button"
+        label="{{ 'BUTTON.PREVIOUS_ACTIVITIES' | translate }}"
+        (click)="getChronologicalActivities('previous')"
+        class="blue-border-btn"
+        id="filtreprevious"
+      ></button>
+      <button
+        pButton
+        type="button"
+        label="{{ 'BUTTON.UPCOMING_ACTIVITIES' | translate }}"
+        (click)="getChronologicalActivities('upComing')"
+        class="blue-border-btn"
+        id="filtreupComing"
+      ></button>
+    </div>
+  </p-toolbar>
+
+  <p-sidebar [(visible)]="displaySearch" position="right" #sidebarRef>
+    <div class="filter-section">
+      <div class="filer-header">
+        <button
+          title="close"
+          class="close-sidebar-btn"
+          type="button"
+          (click)="closeFilterSideBar()"
+          pButton
+          icon="pi pi-times"
+        ></button>
+        <div class="filter-title">
+          <span>Activities Filter</span>
+          <i class="pi pi-filter filter-icon"> </i>
+        </div>
+      </div>
+      <p-fieldset legend="{{ 'FILTER.CRITERIA' | translate }}">
+        <app-saved-search-Info
+          (cancel)="onSavedSearchInfoCancel()"
+          [currentSavedSearchName]="currentSavedSearchName"
+          *ngIf="currentSavedSearchName !== ''"
+        >
+        </app-saved-search-Info>
+
+        <form [formGroup]="filterForm">
+          <div class="p-grid">
+            <div class="p-col-12 form-group">
+              <label class="control-label">Type</label>
+              <p-autoComplete
+                #searchDirective="searchDirective"
+                search-directive
+                [suggestions]="searchDirective.searchResults"
+                field="value"
+                (completeMethod)="searchDirective.syncSearch($event, activityTypes, 'value')"
+                formControlName="type"
+                [forceSelection]="true"
+                multiple="true"
+                styleClass="type-input"
+                [minLength]="1"
+                [dropdown]="true"
+              ></p-autoComplete>
+            </div>
+            <div class="p-col-12 form-group">
+              <label class="control-label">{{ 'TABLE.RELATED_TO' | translate }}</label>
+              <p-autoComplete
+                #searchDirective="searchDirective"
+                search-directive
+                [suggestions]="searchDirective.searchResults"
+                field="name"
+                (completeMethod)="
+                  searchDirective.asyncSearch(
+                    $event,
+                    searchService.foundInvestorsCompaniesOtherCompaniesContactsTagsFunds
+                  )
+                "
+                formControlName="relatedTo"
+                [forceSelection]="true"
+                multiple="true"
+                styleClass="type-input"
+                [minLength]="1"
+                [dropdown]="true"
+              ></p-autoComplete>
+            </div>
+            <div class="p-col-12 form-group">
+              <label class="control-label">{{ 'TABLE.START_DATE' | translate }}</label>
+              <p-calendar
+                appendTo="body"
+                formControlName="startDate"
+                [showIcon]="true"
+                dateFormat="dd/mm/yy"
+              ></p-calendar>
+            </div>
+
+            <div class="p-col-12 form-group">
+              <label class="control-label">{{ 'TABLE.END_DATE' | translate }}</label>
+              <p-calendar
+                appendTo="body"
+                formControlName="endDate"
+                [showIcon]="true"
+                dateFormat="dd/mm/yy"
+              ></p-calendar>
+            </div>
+          </div>
+          <div align="right">
+            <div class="btn-inline-input no-padding">
+              <button
+                type="button"
+                pButton
+                class="gray-btn"
+                (click)="resetFilter()"
+                label="{{ 'FILTER.RESET' | translate }}"
+              ></button>
+              <button
+                type="button"
+                pButton
+                class="orange-btn"
+                (click)="onFilterClick()"
+                label="{{ 'FILTER.LABEL' | translate }}"
+              ></button>
+            </div>
+          </div>
+        </form>
+      </p-fieldset>
+      <app-saved-search
+        [formGroup]="filterForm"
+        [formToSaveAsString]="this.filterForm.value"
+        [savedSearchType]="'CONTACT_ACTIVITIES'"
+        (selectedSavedSearch)="onSavedSearchFilterClick($event)"
+      >
+      </app-saved-search>
+    </div>
+  </p-sidebar>
+
+  <q-table
+    [value]="activities"
+    [tableUtil]="tableUtil"
+    (onEdit)="editDblClickEventHandler($event)"
+    (td)="tableDirective = $event"
+    id="allActivities"
+  >
+    <ng-template qTemplate="Date" let-activity>{{ activity.introducedDate | date : 'dd/MM/yyyy' }}</ng-template>
+    <ng-template qTemplate="ExternalParticipants" let-activity>
+      <div
+        class="participant-col"
+        multiple-values-grid-column
+        [classMode]="classModeEnum.clickable"
+        (onComponentClick)="onExternalParticipantClick($event)"
+        [valuesGridColumns]="activity.externalParticipants"
+      ></div>
+    </ng-template>
+    <ng-template qTemplate="InternalParticipant" let-activity>
+      <div
+        class="participant-col"
+        multiple-values-grid-column
+        [valuesGridColumns]="activity.internalParticipants"
+      ></div>
+    </ng-template>
+    <ng-template qTemplate="RelatedTo" let-activity>
+      <div
+        multiple-values-grid-column
+        [classMode]="classModeEnum.clickable"
+        (onComponentClick)="onRelatedToClick($event)"
+        [valuesGridColumns]="activity.relatedTo"
+      ></div>
+    </ng-template>
+    <ng-template qTemplate="Type" let-activity>
+      <app-filterable-column
+        *ngIf="activity.type != null"
+        [name]="activity.type.value"
+        (iconClick)="onTypeClick(activity.type.value)"
+      >
+        {{ activity.type.value }}
+      </app-filterable-column>
+    </ng-template>
+    <ng-template qTemplate="Subject" let-activity>{{ activity.subject }}</ng-template>
+    <ng-template qTemplate="Notes" let-activity>
+      <div class="note-td" *ngIf="activity.notes != undefined" [froalaView]="activity.notes"></div>
+    </ng-template>
+
+    <ng-template qTemplate="controlButtons" let-activity>
+      <td
+        [ngClass]="featureToggleService.isVisible('AUDIT.VIEW_HISTORY') ? 'tab-col-3btn' : 'tab-col-2btn'"
+        align="right"
+      >
+        <div id="activityActionButtons">
+          <button
+            pButton
+            type="button"
+            icon="fa fa-pencil"
+            (click)="edit(activity)"
+            class="icon-btn blue-border-btn"
+            *ngIf="hasPermission('editActivity') && hasUpdateAccessOperation() && !data.readOnly"
+          ></button>
+
+          <button
+            pButton
+            class="icon-btn blue-border-btn"
+            (click)="showPanel($event, op, activity)"
+            icon="fas fa fa-ellipsis-h"
+            pTooltip="More options"
+          ></button>
+
+          <p-overlayPanel #op class="panel-deal no-padding panel-snap" [ngStyle]="{ width: '400px' }">
+            <div (click)="viewActivityHistory(activity)" class="more-buttons-container">
+              <button class="blue-border-btn icon-btn More-buttons" icon="pi pi-file" pButton type="button"></button>
+              <span class="More-buttons-text">Audit</span>
+            </div>
+            <div
+              class="more-buttons-container"
+              *ngIf="hasUpdateAccessOperation() && !data.readOnly && this.hasPermission('removeActivity')"
+              #globalDeleteDirective="globalDeleteDirective"
+              global-delete
+              entityId="{{ activity.id }}"
+              entityName="{{ activity.type.value + ' ' + activity.introducedDate | date : 'dd/MM/yyyy' }}"
+              type="activity"
+              operation="removeActivity"
+              (click)="
+                isActivityDeletable(activity)
+                  ? globalDeleteDirective.remove(null, activityService.removeActivity)
+                  : null
+              "
+            >
+              <button
+                pButton
+                type="button"
+                icon="pi pi-trash"
+                class="blue-border-btn icon-btn More-buttons"
+                [disabled]="!isActivityDeletable(activity)"
+              ></button>
+
+              <span class="More-buttons-text">{{ 'TABLE.DELETE' | translate }}</span>
+            </div>
+          </p-overlayPanel>
+        </div>
+      </td>
+    </ng-template>
+  </q-table>
+
+  <div #AddCompany></div>
+  <div #AddContact></div>
+</div>

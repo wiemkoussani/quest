@@ -1,0 +1,126 @@
+<form #addForm="ngForm">
+  <div class="p-grid">
+    <p-fieldset *ngIf="data.label == 'Address'" class="p-col-12" legend="New {{ data.label }}">
+      <div class="p-grid">
+        <div class="form-group p-col-12">
+          <label class="control-label required">Address</label>
+          <input #addresses="ngModel" [(ngModel)]="address.address" name="addresses" pInputText type="text" />
+        </div>
+      </div>
+      <div class="form-group p-col-12">
+        <label class="control-label">City</label>
+        <input #cities="ngModel" [(ngModel)]="address.city" name="city" pInputText type="text" />
+      </div>
+      <div class="form-group p-col-12">
+        <label class="control-label">Country</label>
+        <p-autoComplete
+          #countries="ngModel"
+          name="country"
+          [(ngModel)]="address.country"
+          #SearchDirective="searchDirective"
+          search-directive
+          [suggestions]="SearchDirective.searchResults"
+          field="name"
+          [forceSelection]="true"
+          (completeMethod)="SearchDirective.syncSearch($event, countriesName, 'name')"
+          [minLength]="1"
+          [dropdown]="true"
+          (onClear)="address.country = null"
+        >
+        </p-autoComplete>
+      </div>
+      <div class="form-group p-col-12">
+        <label class="control-label">State/Province</label>
+        <input #state="ngModel" [(ngModel)]="address.state" name="state" pInputText type="text" />
+      </div>
+      <div class="form-group p-col-12">
+        <label class="control-label">Zip Code</label>
+        <input #zipCodes="ngModel" [(ngModel)]="address.zip" name="zipCode" pInputText type="text" />
+      </div>
+      <div class="form-group p-col-12">
+        <div class="p-col-12 no-padding">
+          <label class="control-label">Type</label>
+        </div>
+        <p-autoComplete
+          #searchDirective="searchDirective"
+          search-directive
+          #addressType="ngModel"
+          name="addressType"
+          [(ngModel)]="address.type"
+          [suggestions]="searchDirective.searchResults"
+          field="value"
+          [forceSelection]="true"
+          [size]="15"
+          (completeMethod)="searchDirective.syncSearch($event, addressTypes, 'value')"
+          [minLength]="1"
+          [dropdown]="true"
+          (onClear)="address.type = null"
+        ></p-autoComplete>
+      </div>
+    </p-fieldset>
+    <p-fieldset *ngIf="data.label == 'Phone'" class="p-col-12" legend="New {{ data.label }}">
+      <div class="p-grid">
+        <div class="form-group p-col-12">
+          <label class="control-label required">Phone Number</label>
+          <input #phoneNumber="ngModel" [(ngModel)]="phone.value" name="phoneNumber" pInputText type="text" />
+        </div>
+      </div>
+      <div class="form-group p-col-12">
+        <label class="control-label">Type</label>
+        <p-autoComplete
+          #searchDirective="searchDirective"
+          search-directive
+          #phoneType="ngModel"
+          name="phoneType"
+          [(ngModel)]="phone.type"
+          [suggestions]="searchDirective.searchResults"
+          field="value"
+          [forceSelection]="true"
+          (completeMethod)="searchDirective.syncSearch($event, phoneTypes, 'value')"
+          [minLength]="1"
+          [dropdown]="true"
+        ></p-autoComplete>
+      </div>
+    </p-fieldset>
+    <p-fieldset *ngIf="data.label == 'Email'" class="p-col-12" legend="New {{ data.label }}">
+      <div class="p-grid">
+        <div class="form-group p-col-12">
+          <label class="control-label required">Email</label>
+          <input
+            #emails="ngModel"
+            [(ngModel)]="email.value"
+            name="emails"
+            (ngModelChange)="validateEmail()"
+            pInputText
+            type="email"
+            pattern="[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,4}$"
+            [ngClass]="{ isInvalid: (emails.invalid && (emails.dirty || submitted)) || alreadyExists }"
+          />
+          <div *ngIf="alreadyExists" class="msg">
+            {{ 'USER_MANAGER.EMAIL_EXIST' | translate }}
+          </div>
+        </div>
+      </div>
+      <div class="form-group p-col-12">
+        <label class="control-label">Type</label>
+        <p-autoComplete
+          #searchDirective="searchDirective"
+          search-directive
+          #emailtype="ngModel"
+          name="emailType"
+          [(ngModel)]="email.type"
+          [suggestions]="searchDirective.searchResults"
+          field="value"
+          [forceSelection]="true"
+          (completeMethod)="searchDirective.syncSearch($event, emailTypes, 'value')"
+          [minLength]="1"
+          [dropdown]="true"
+        ></p-autoComplete>
+      </div>
+    </p-fieldset>
+  </div>
+  <p-footer>
+    <button pButton type="button" (click)="cancel()" class="gray-btn" label="Cancel"></button>
+    <button pButton type="submit" (click)="saveInfo(email, address, phone)" class="orange-btn" label="Save"></button>
+  </p-footer>
+</form>

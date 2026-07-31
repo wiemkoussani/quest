@@ -1,0 +1,134 @@
+<div class="p-grid">
+  <div class="p-col-12 orange-btn-container">
+    <button (click)="addField()" class="orange-btn" label="Add Column" pButton></button>
+  </div>
+</div>
+<div>
+  <p-table [value]="data.pickedField.subFields" [scrollable]="true" scrollHeight="250px">
+    <ng-template pTemplate="header">
+      <tr>
+        <!-- <th style="width:5%"></th>-->
+        <th>Column Title</th>
+        <th>French Column Title</th>
+        <th>Column Type</th>
+        <th class="is-required">Is required</th>
+        <th class="actions">Actions</th>
+      </tr>
+    </ng-template>
+    <ng-template pTemplate="body" let-field let-index="rowIndex">
+      <tr>
+        <!--<td style="width:5%">
+                    <i class="pi pi-bars" pReorderableRowHandle></i>
+                </td>-->
+        <td pEditableColumn>
+          <p-cellEditor>
+            <ng-template pTemplate="input">
+              <input type="text" [(ngModel)]="field.fieldName" />
+            </ng-template>
+            <ng-template pTemplate="output">
+              <!--OUTPUT VALUE-->
+              {{ field.fieldName }}
+
+              <!--ERROR MESSAGE-->
+              <div *ngIf="field.fieldName === '' && field.fieldName.trim() === '' && submitted" class="msg">
+                * Column header is required.
+              </div>
+            </ng-template>
+          </p-cellEditor>
+        </td>
+        <td pEditableColumn>
+          <p-cellEditor>
+            <ng-template pTemplate="input">
+              <input type="text" [(ngModel)]="field.frenchFieldName" />
+            </ng-template>
+            <ng-template pTemplate="output">
+              <!--OUTPUT VALUE-->
+              {{ field.frenchFieldName }}
+
+              <!--ERROR MESSAGE-->
+              <div *ngIf="field.frenchFieldName === '' && field.frenchFieldName.trim() === '' && submitted" class="msg">
+                * Column header is required.
+              </div>
+            </ng-template>
+          </p-cellEditor>
+        </td>
+        <td pEditableColumn>
+          <p-cellEditor>
+            <ng-template pTemplate="input">
+              <p-dropdown
+                appendTo="body"
+                [disabled]="field.id"
+                [options]="fieldTypesList"
+                [(ngModel)]="field.fieldType"
+                (onChange)="resetFieldSetting(field)"
+                placeholder="Select a Type"
+                optionLabel="label"
+                optionValue="value"
+              ></p-dropdown>
+            </ng-template>
+            <ng-template pTemplate="output">
+              <!--OUTPUT VALUE-->
+              {{ field.fieldType }}
+
+              <!--ERROR MESSAGE-->
+              <div
+                *ngIf="
+                  field.fieldType === 'dropdown' || field.fieldType === 'multi_select' || field.fieldType === 'radio'
+                "
+              >
+                <div class="msg" *ngIf="(field.options === null || field.options.length === 0) && submitted">
+                  * This field requires options!
+                </div>
+              </div>
+              <div *ngIf="field.fieldType === 'search'">
+                <div class="msg" *ngIf="!field.relatedTo && submitted">
+                  * Search fields should be associated with at least one module!
+                </div>
+              </div>
+            </ng-template>
+          </p-cellEditor>
+        </td>
+        <td class="td-check">
+          <p-checkbox
+            [disabled]="disabledRequiredCheckbox || field.fieldType === 'checkbox'"
+            name="{{ field.order }}"
+            binary="true"
+            [(ngModel)]="field.required"
+          ></p-checkbox>
+        </td>
+        <td class="td-buttons">
+          <button
+            pButton
+            type="button"
+            icon="pi pi-pencil"
+            class="icon-btn blue-border-btn"
+            (click)="openSettingWindow(field, index)"
+          ></button>
+          <button
+            pButton
+            type="button"
+            icon="pi pi-trash"
+            class="icon-btn gray-border-btn"
+            (click)="deleteField(field, index)"
+          ></button>
+        </td>
+      </tr>
+    </ng-template>
+    <ng-template pTemplate="emptymessage">
+      <tr class="no-record-found">
+        <td>Data Table has no Columns</td>
+      </tr>
+    </ng-template>
+  </p-table>
+</div>
+
+<p-footer class="footer-dialog revision">
+  <div class="container-p">
+    <p [ngClass]="{ 'error-msg-data-table': errMsg.length > 0 }">{{ errMsg }}</p>
+    <div>
+      <button type="button" pButton label="Cancel" (click)="cancel()" class="gray-btn ui-button-secondary"></button>
+
+      <button type="button" pButton label="Save" (click)="save()" class="orange-btn"></button>
+    </div>
+  </div>
+</p-footer>

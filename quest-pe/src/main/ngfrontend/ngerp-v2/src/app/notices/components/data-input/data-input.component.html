@@ -1,0 +1,38 @@
+<div *ngIf="dataType === 'TEXT'" class="form-group p-col-12">
+  <div
+    *ngIf="!displayMode"
+    #textData
+    (invalidPlainText)="textData.invalid = $event"
+    class="p-grid"
+    [placeholder]="placeholder"
+    froala-directive
+    (blurEvent)="onBlur()"
+    [(text)]="inputText"
+    (textChange)="onValueChange($event)"
+  ></div>
+  <div *ngIf="displayMode && inputText != undefined" (click)="displayMode = false" [froalaView]="inputText"></div>
+  <div
+    class="empty_value"
+    *ngIf="displayMode && (inputText == undefined || inputText.length == 0)"
+    (click)="displayMode = false"
+  >
+    Empty value
+  </div>
+</div>
+<div *ngIf="dataType === 'NUMBER'" class="form-group p-col-12">
+  <input
+    *ngIf="!displayMode"
+    type="text"
+    number-format
+    pInputText
+    name="num"
+    (number)="inputNumber = $event; onValueChange($event)"
+    onfocus="this.select()"
+    (keydown)="onDelete($event)"
+    (blur)="onBlur()"
+    [stringToNumber]="inputNumber != null ? inputNumber.toString(10) : ''"
+  />
+  <div *ngIf="displayMode" (click)="displayMode = false">
+    {{ inputNumber | numberFormat }} {{ isPercentage ? '%' : '' }}
+  </div>
+</div>

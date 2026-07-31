@@ -1,0 +1,31 @@
+<form #CashInCashOut="ngForm">
+  <div class="scroll">
+    <app-overview-fields
+      [keys]="data.keys"
+      [overviewFieldsState]="data.overviewFieldsState"
+      [submitted]="submitted"
+      [cashInOut]="cashInOut"
+      (cashInOutUpdated)="updateCashInOut($event)"
+      [data]="{ parameters: parameters }"
+    ></app-overview-fields>
+  </div>
+</form>
+
+<p-footer>
+  <button
+    *ngIf="data.hasUpdateAccess"
+    type="button"
+    (click)="cancel()"
+    pButton
+    label="{{ 'BUTTON.CANCEL' | translate }}"
+    class="gray-btn"
+  ></button>
+  <button
+    type="button"
+    (click)="save()"
+    pButton
+    *ngIf="data.hasUpdateAccess"
+    label="{{ 'BUTTON.SAVE' | translate }}"
+    class="orange-btn"
+  ></button>
+</p-footer>

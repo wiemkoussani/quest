@@ -1,0 +1,297 @@
+
+<beans xmlns="http://www.springframework.org/schema/beans"
+	xmlns:context="http://www.springframework.org/schema/context"
+	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xmlns:security="http://www.springframework.org/schema/security"
+	xmlns:tx="http://www.springframework.org/schema/tx"
+	xmlns:mvc="http://www.springframework.org/schema/mvc"
+	xmlns:p="http://www.springframework.org/schema/p"
+	xmlns:jpa="http://www.springframework.org/schema/data/jpa"
+	xmlns:task="http://www.springframework.org/schema/task"
+
+	xsi:schemaLocation="
+        http://www.springframework.org/schema/beans http://www.springframework.org/schema/beans/spring-beans.xsd
+        http://www.springframework.org/schema/context http://www.springframework.org/schema/context/spring-context.xsd
+        http://www.springframework.org/schema/security http://www.springframework.org/schema/security/spring-security.xsd
+	    http://www.springframework.org/schema/mvc http://www.springframework.org/schema/mvc/spring-mvc.xsd
+		http://www.springframework.org/schema/data/jpa http://www.springframework.org/schema/data/jpa/spring-jpa.xsd
+	    http://www.springframework.org/schema/tx http://www.springframework.org/schema/tx/spring-tx.xsd
+	    http://www.springframework.org/schema/task
+		http://www.springframework.org/schema/task/spring-task-3.0.xsd">
+
+<!--	<security:global-method-security-->
+<!--		pre-post-annotations="enabled">-->
+<!--		<security:expression-handler-->
+<!--			ref="methodSecurityExpressionHandler" />-->
+<!--	</security:global-method-security>-->
+<!--	<bean id="methodSecurityExpressionHandler"-->
+<!--		class="org.springframework.security.access.expression.method.DefaultMethodSecurityExpressionHandler">-->
+<!--		<property name="permissionEvaluator"-->
+<!--			ref="permissionEvaluator" />-->
+<!--	</bean>-->
+<!--	<bean id="permissionEvaluator"-->
+<!--		class="com.africinvest.erp.service.impl.authentication.CustomPermissionEvaluator" />-->
+<!-- 	<task:annotation-driven /> -->
+	<!-- <mvc:annotation-driven /> -->
+<!--	<mvc:interceptors>-->
+<!--		<bean id="webContentInterceptor"-->
+<!--			class="org.springframework.web.servlet.mvc.WebContentInterceptor">-->
+<!--			<property name="cacheMappings">-->
+<!--				<props>-->
+<!--					<prop key="/**/**/*.html">4233600</prop>-->
+<!--					<prop key="/**/**/*.css">4233600</prop>-->
+<!--					<prop key="/**/**/*.js">4233600</prop>-->
+<!--					<prop key="/**/**/*.woff">4233600</prop>-->
+<!--					<prop key="/**/**/*.woff2">4233600</prop>-->
+<!--					<prop key="/**/**/*.ttf">4233600</prop>-->
+<!--				</props>-->
+<!--			</property>-->
+<!--		</bean>-->
+<!--	</mvc:interceptors>-->
+<!--	<jpa:repositories-->
+<!--		base-package="com.africinvest.erp.repository" />-->
+<!--	<jpa:repositories-->
+	<!--			base-package="com.africinvest.integration.affinity" />-->
+<!--	<context:component-scan-->
+<!--			base-package="com.africinvest" />-->
+<!--	<context:annotation-config />-->
+<!--	<tx:annotation-driven />-->
+
+<!--	<bean id="dataSource"-->
+<!--		class="org.springframework.jdbc.datasource.DriverManagerDataSource">-->
+<!--		<property name="driverClassName" value="${database.driver}" />-->
+<!--		<property name="url" value="${database.url}" />-->
+<!--		<property name="username" value="${database.username}" />-->
+<!--		<property name="password" value="${database.password}" />-->
+<!--	</bean>-->
+<!--	<bean id="transactionManager"
+		class="org.springframework.orm.jpa.JpaTransactionManager">
+		<property name="entityManagerFactory"
+			ref="entityManagerFactory" />
+	</bean>-->
+<!--	<bean id="sessionFactory"-->
+<!--		  class="org.springframework.orm.hibernate5.LocalSessionFactoryBean">-->
+<!--		<property name="dataSource" ref="dataSource" />-->
+<!--&lt;!&ndash;		<property name="configLocation" value="classpath:hibernate.cfg.xml" />&ndash;&gt;-->
+<!--	</bean>-->
+<!--	<bean id="transactionManager"-->
+<!--		  class="org.springframework.orm.hibernate5.HibernateTransactionManager">-->
+<!--		<property name="sessionFactory" ref="sessionFactory" />-->
+<!--	</bean>-->
+
+<!--	<bean id="entityManagerFactory"-->
+<!--		class="org.springframework.orm.hibernate5.LocalSessionFactoryBean">-->
+<!--		<property name="dataSource" ref="dataSource" />-->
+<!--&lt;!&ndash;		<property name="jpaVendorAdapter"&ndash;&gt;-->
+<!--&lt;!&ndash;			ref="hibernateJpaVendorAdapter" />&ndash;&gt;-->
+<!--		<property name="packagesToScan">-->
+<!--			<array>-->
+<!--				<value>com.africinvest.erp.domain</value>-->
+<!--				<value>com.africinvest.integration.affinity</value>-->
+<!--			</array>-->
+<!--		</property>-->
+<!--		<property name="hibernateProperties">-->
+<!--			<props>-->
+<!--				<prop key="hibernate.dialect">org.hibernate.dialect.MySQL5Dialect</prop>-->
+<!--				<prop key="hibernate.show_sql">false</prop>-->
+<!--				<prop key="hibernate.hbm2ddl.auto">update</prop>-->
+<!--				<prop key="hibernate.c3p0.min_size">10</prop>-->
+<!--				<prop key="hibernate.c3p0.max_size">100</prop>-->
+<!--				<prop key="hibernate.c3p0.timeout">14400</prop>-->
+<!--				<prop key="hibernate.c3p0.max_statements">0</prop>-->
+<!--				<prop key="hibernate.current_session_context_class">thread</prop>-->
+<!--				<prop key="hibernate.generate_statistics">false</prop>-->
+<!--				<prop key="hibernate.implicit_naming_strategy">com.africinvest.app.CustomNamingStrategy</prop>-->
+<!--			</props>-->
+<!--		</property>-->
+<!--	</bean>-->
+
+<!--	<bean id="multipartResolver"-->
+<!--		class="org.springframework.web.multipart.commons.CommonsMultipartResolver">-->
+<!--		<property name="maxUploadSize" value="50000000" />-->
+<!--		<property name="defaultEncoding" value="UTF-8" />-->
+
+<!--	</bean>-->
+
+<!--	<bean id="mailSender"-->
+<!--		class="org.springframework.mail.javamail.JavaMailSenderImpl">-->
+<!--		&lt;!&ndash; SMTP settings &ndash;&gt;-->
+<!--		<property name="host" value="${smtp.host}" />-->
+<!--		<property name="port" value="${smtp.port}" />-->
+<!--		<property name="username" value="${smtp.username}" />-->
+<!--		<property name="password" value="${smtp.password}" />-->
+<!--		<property name="javaMailProperties">-->
+<!--			&lt;!&ndash; additional properties specific to JavaMail &ndash;&gt;-->
+<!--			<props>-->
+<!--				<prop key="mail.transport.protocol">${smtp.protocol}</prop>-->
+<!--				<prop key="mail.smtp.auth">${smtp.auth}</prop>-->
+<!--				<prop key="mail.smtp.starttls.enable">${smtp.starttls.enable}</prop>-->
+<!--			</props>-->
+<!--		</property>-->
+<!--	</bean>-->
+
+<!-- 	<bean id="taskScheduler" -->
+<!-- 		class="org.springframework.scheduling.concurrent.ThreadPoolTaskScheduler"> -->
+<!-- 		<property name="poolSize" value="3" /> -->
+<!-- 	</bean> -->
+
+<!--	<bean-->
+<!--		class="org.springframework.beans.factory.config.PropertyPlaceholderConfigurer">-->
+<!--		<property name="locations">-->
+<!--			<list>-->
+<!--				<value>file:///var/africinvest_config/database.properties</value>-->
+<!--				<value>file:///var/africinvest_config/smtp.properties</value>-->
+<!--				<value>file:///var/africinvest_config/application.properties</value>-->
+<!--				<value>file:///var/africinvest_config/affinity.properties</value>-->
+<!--			</list>-->
+<!--		</property>-->
+<!--	</bean>-->
+
+	<!-- <mvc:resources mapping="/files/**" -->
+	<!-- location="file:///${application.fileLocation}" /> -->
+	<!-- <mvc:resources mapping="/resources/**" location="/" /> -->
+	<!-- <mvc:resources mapping="/erp/crm/**" -->
+	<!-- location="/app/components/crm/" /> -->
+	<!-- <mvc:resources mapping="/erp/parameters/**" -->
+	<!-- location="/app/components/parameters/" /> -->
+	<!-- <mvc:resources mapping="/erp/outlookPortal/**" -->
+	<!-- location="/app/components/outlookPortal/" /> -->
+	<!-- <mvc:resources mapping="/erp/userManagement/**" -->
+	<!-- location="/app/components/userManagement/" /> -->
+	<!-- <mvc:resources mapping="/erp/investor/**" -->
+	<!-- location="/app/components/investor/" /> -->
+	<!-- <mvc:resources mapping="/erp/fund/**" -->
+	<!-- location="/app/components/fund/" /> -->
+	<!-- <mvc:resources mapping="/erp/deals/**" -->
+	<!-- location="/app/components/deals/" /> -->
+	<!-- <mvc:resources mapping="/erp/search/**" -->
+	<!-- location="/app/components/search/" /> -->
+	<!-- <mvc:resources mapping="/erp/notification/**" -->
+	<!-- location="/app/components/notification/" /> -->
+	<!-- <mvc:resources mapping="/erp/tasks/**" -->
+	<!-- location="/app/components/tasks/" /> -->
+	<!-- <mvc:resources mapping="/erp/portfolio/**" -->
+	<!-- location="/app/components/portfolio/" /> -->
+	<!-- <mvc:resources mapping="/portals/investorPortal/**" -->
+	<!-- location="/app/components/investorPortal/" /> -->
+	<!-- <mvc:resources mapping="/portals/companiesPortal/**" -->
+	<!-- location="/app/components/companiesPortal/" /> -->
+
+	<!-- <bean id="viewResolver" -->
+	<!-- class="org.springframework.web.servlet.view.InternalResourceViewResolver"> -->
+	<!-- <property name="prefix" value="/app/" /> -->
+	<!-- <property name="suffix" value=".html" /> -->
+	<!-- </bean> -->
+
+<!--	<bean id="velocityEngine"-->
+<!--		class="org.apache.velocity.spring.VelocityEngineFactoryBean">-->
+<!--		<property name="velocityProperties">-->
+<!--			<props>-->
+<!--				<prop key="resource.loader">class</prop>-->
+<!--				<prop key="class.resource.loader.class">-->
+<!--					org.apache.velocity.runtime.resource.loader.ClasspathResourceLoader-->
+<!--				</prop>-->
+<!--			</props>-->
+<!--		</property>-->
+<!--&lt;!&ndash;		<property name="overrideLogging" value="true" />&ndash;&gt;-->
+<!--	</bean>-->
+
+<!--	<bean id="mailerr" class="com.africinvest.utils.mailing.Mailer">-->
+<!--		<property name="velocityEngine" ref="velocityEngine" />-->
+<!--	</bean>-->
+
+<!-- 	<bean id="authenticationEntryPoint" -->
+<!-- 		class="org.springframework.security.web.authentication.www.BasicAuthenticationEntryPoint"> -->
+<!-- 		<property name="realmName" value="realm" /> -->
+<!-- 	</bean> -->
+
+
+<!-- 	<bean id="customEntryPoint" -->
+<!-- 		class="com.africinvest.erp.service.impl.authentication.MyBasicAuthenticationEntryPoint"> -->
+<!-- 	</bean> -->
+
+
+
+<!-- 	<security:http pattern="/rest/outlook/" -->
+<!-- 		auto-config="true" use-expressions="true" -->
+<!-- 		entry-point-ref="authenticationEntryPoint"> -->
+<!-- 		<security:intercept-url -->
+<!-- 			pattern="/rest/erp/outlook/**" access="isAuthenticated()"></security:intercept-url> -->
+<!-- 	</security:http> -->
+
+	<!-- <security:http auto-config="false" security="none" -->
+	<!-- pattern="/contacts/**"></security:http> -->
+	<!-- <security:http auto-config="true" security="none" -->
+	<!-- pattern="/login.js"></security:http> -->
+	<!-- <security:http auto-config="true" security="none" -->
+	<!-- pattern="/assets/**"></security:http> -->
+	<!-- <security:http auto-config="true" security="none" -->
+	<!-- pattern="/resources.login.js"></security:http> -->
+	<!-- <security:http auto-config="true" security="none" -->
+	<!-- pattern="/resources.resetPassword.js"></security:http> -->
+	<!-- <security:http auto-config="true" security="none" -->
+	<!-- pattern="/account/unlockUrl/**"></security:http> -->
+	<!-- <security:http auto-config="true" security="none" -->
+	<!-- pattern="/login.html"></security:http> -->
+
+
+<!-- 	<security:http auto-config="true" use-expressions="true" -->
+<!-- 		entry-point-ref="customEntryPoint"> -->
+<!-- 		<security:csrf disabled="true" /> -->
+<!-- 		<security:intercept-url pattern="/login.html" -->
+<!-- 			access="isAnonymous()"></security:intercept-url> -->
+<!-- 		<security:access-denied-handler -->
+<!-- 			ref="accessDeniedHandler" /> -->
+<!-- 		<security:intercept-url pattern="/index.html" -->
+<!-- 			access="isAuthenticated()"></security:intercept-url> -->
+<!-- 		<security:intercept-url pattern="/rest/erp/**" -->
+<!-- 			access="isAuthenticated()"></security:intercept-url> -->
+<!-- 				<security:intercept-url pattern="/v1/erp/**" -->
+<!-- 			access="isAuthenticated()"></security:intercept-url> -->
+<!-- 		<security:intercept-url -->
+<!-- 			pattern="/rest/resources/**" access="isAuthenticated()"></security:intercept-url> -->
+<!-- 		<security:intercept-url -->
+<!-- 			pattern="/rest/public/**" access="isAnonymous()"></security:intercept-url> -->
+<!-- 		<security:intercept-url pattern="/rest/erp/**" -->
+<!-- 			access="isAuthenticated()"></security:intercept-url> -->
+	
+<!-- 		<security:form-login login-page='/login.html#/' -->
+<!-- 			login-processing-url="/v1/auth/login" -->
+<!-- 			always-use-default-target="false" username-parameter="username" -->
+<!-- 			password-parameter="password" -->
+<!-- 			authentication-failure-handler-ref="customAuthFailureHandler" -->
+<!-- 			authentication-success-handler-ref="customAuthSuccessHandler" /> -->
+<!-- 		<security:logout logout-url="/logout" -->
+<!-- 			invalidate-session="true" logout-success-url="/v1/auth/login.html" -->
+<!-- 			delete-cookies="JSESSIONID" /> -->
+<!-- 		<security:remember-me -->
+<!-- 			remember-me-parameter="remember-me" token-validity-seconds="300" -->
+<!-- 			data-source-ref="dataSource" key="remember-me" -->
+<!-- 			user-service-ref="AIUserServiceImpl" /> -->
+
+<!-- 		<security:headers> -->
+<!-- 			<security:content-type-options /> -->
+<!-- 			<security:frame-options policy="SAMEORIGIN" /> -->
+<!-- 			<security:xss-protection block="false" /> -->
+<!-- 		</security:headers> -->
+
+<!-- 		<security:session-management -->
+<!-- 		invalid-session-url="/login.jsp?error=sessionExpired" -->
+<!-- 		session-authentication-error-url="/login.jsp?error=alreadyLogin"> -->
+<!-- 		<security:concurrency-control -->
+<!-- 		max-sessions="1" -->
+<!-- 		error-if-maximum-exceeded="false" /> -->
+<!-- 		</security:session-management> -->
+
+<!-- 	</security:http> -->
+
+<!-- 	<security:authentication-manager -->
+<!-- 		alias="authenticationManager"> -->
+<!-- 		<security:authentication-provider -->
+<!-- 			ref="customAuthProvider" /> -->
+<!-- 	</security:authentication-manager> -->
+
+
+
+
+</beans>

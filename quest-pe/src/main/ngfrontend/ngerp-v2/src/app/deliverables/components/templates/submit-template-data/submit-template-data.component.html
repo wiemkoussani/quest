@@ -1,0 +1,57 @@
+<form #ruleForm>
+  <app-template-renderer
+    [metricTemplateInstance]="data.metricTemplateInstance"
+    [isEmptyValue]="true"
+    [data]="{
+      templateSchema: data.templateSchema,
+      submission: data.submission,
+      templateId: data.templateId,
+      displayMode: data.displayMode,
+      companyId: data.companyId,
+      sourceDate: data.review?.date
+    }"
+    (onFinishRendering)="handleOnFinishRendering($event)"
+  ></app-template-renderer>
+  <p-fieldset *ngIf="addReview || editReview" legend="Review Information">
+    <div class="p-grid">
+      <div class="form-group p-col-3">
+        <label class="control-label required">Date </label>
+        <div>
+          <p-calendar
+            #Date="ngModel"
+            [required]="true"
+            name="Date"
+            [(ngModel)]="review.date"
+            [showIcon]="true"
+            dateFormat="dd/mm/yy"
+            [ngClass]="{ 'isInvalid-autocomplete': (isSaveClicked || Date.dirty) && Date.invalid }"
+          >
+          </p-calendar>
+          <div *ngIf="Date.invalid && (isSaveClicked || Date.dirty)" class="msg">Date is required</div>
+        </div>
+      </div>
+      <div class="form-group p-col-9">
+        <label class="control-label required">Description</label>
+        <div
+          (invalidPlainText)="ref.descriptionIsInvalid = $event"
+          froala-directive
+          [(text)]="review.description"
+        ></div>
+      </div>
+    </div>
+  </p-fieldset>
+  <p-fieldset *ngIf="addReview" legend="Previous Reviews">
+    <app-metric-reviews-list [metricTemplateInstanceId]="data.metricTemplateInstanceId"></app-metric-reviews-list>
+  </p-fieldset>
+</form>
+<p-footer #ref class="revision">
+  <button type="button" pButton (click)="cancel()" label="{{ 'BUTTON.CANCEL' | translate }}" class="gray-btn"></button>
+  <button
+    type="submit"
+    pButton
+    (click)="save(ref.descriptionIsInvalid)"
+    class="orange-btn"
+    label="{{ 'BUTTON.SAVE' | translate }}"
+  ></button>
+</p-footer>
+<p-toast></p-toast>

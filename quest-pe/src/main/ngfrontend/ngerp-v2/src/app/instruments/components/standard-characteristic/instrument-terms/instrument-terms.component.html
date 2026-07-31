@@ -1,0 +1,58 @@
+<div class="p-grid">
+  <div
+    class="form-group p-col-6"
+    *ngIf="featureToggleService.isVisible('INSTRUMENT.STANDARD_CHARACTERISTICS.INSTRUMENT_TERMS.CLASS')"
+  >
+    <label class="control-label">
+      {{ 'INSTRUMENT.STANDARD_CHARACTERISTICS.INSTRUMENT_TERMS.CLASS' | translate }}
+    </label>
+    <div>
+      <input pInputText [(ngModel)]="instrumentTerm.instrumentClass" name="label" class="CDinput" type="text" />
+    </div>
+  </div>
+
+  <div
+    class="form-group p-col-6"
+    *ngIf="featureToggleService.isVisible('INSTRUMENT.STANDARD_CHARACTERISTICS.INSTRUMENT_TERM.RANKING')"
+  >
+    <label class="control-label">{{ 'INSTRUMENT.STANDARD_CHARACTERISTICS.INSTRUMENT_TERM.RANKING' | translate }}</label>
+    <p-autoComplete
+      #searchDirective="searchDirective"
+      search-directive
+      #optionType="ngModel"
+      name="optionType"
+      [(ngModel)]="instrumentTerm.ranking"
+      [suggestions]="searchDirective.searchResults"
+      [forceSelection]="true"
+      (completeMethod)="searchDirective.simpleSyncSearch($event, rankings)"
+      [minLength]="1"
+      [dropdown]="true"
+      (onClear)="instrumentTerm.ranking = null"
+    >
+    </p-autoComplete>
+  </div>
+
+  <div
+    class="form-group p-col-6"
+    *ngIf="featureToggleService.isVisible('INSTRUMENT.STANDARD_CHARACTERISTICS.INSTRUMENT_TERMS.NOMINAL_VALUE')"
+  >
+    <label class="control-label">
+      {{ 'INSTRUMENT.STANDARD_CHARACTERISTICS.INSTRUMENT_TERMS.NOMINAL_VALUE' | translate }}
+    </label>
+    <div>
+      <input pInputText [(ngModel)]="instrumentTerm.nominalValue" name="label" class="CDinput" type="text" />
+    </div>
+  </div>
+
+  <div
+    class="form-group p-col-6"
+    *ngIf="featureToggleService.isVisible('INSTRUMENT.STANDARD_CHARACTERISTICS.INSTRUMENT_TERMS.COMMENTS')"
+  >
+    <label class="control-label">
+      {{ 'INSTRUMENT.STANDARD_CHARACTERISTICS.INSTRUMENT_TERMS.COMMENTS' | translate }}
+    </label>
+    <div>
+      <div class="p-grid" froala-directive [(text)]="instrumentTerm.comments"></div>
+    </div>
+  </div>
+</div>

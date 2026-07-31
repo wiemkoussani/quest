@@ -1,0 +1,78 @@
+<form name="governanceForm" novalidate>
+	<div class="modal-header">
+		<h5 class="modal-title">{{title}}</h5>
+		<i class="fa fa-times-circle close-btn" aria-hidden="true" ng-click="cancel()"></i>
+	</div>
+	<div class="modal-body governance-modal">
+		<div class="form-group form-inline form-elements company-col no-caret no-margin-bottom">
+	     	<label class="label-width-modal control-label">Name<span class="required">*</span></label>
+			<div class="content-ui-select">
+				<ui-select ng-model="member.name" theme="selectize" title="Name" name="name" tab-hide-component=".ui-select-choices" custom-option='{"buttonText": "Add contact","buttonText2": "Add Other Company","control" : "addSummarizedContact()" , "control2" : "addOtherCompany()"}' ui-select-open-on-focus required>
+				    <ui-select-match placeholder="Name">{{$select.selected.name}}
+				                   <a title="Clear" id="cancel" class="fa fa-times clear-button" ng-click="$select.clear($event);"></a></ui-select-match>
+				    </ui-select-match>
+				    <ui-select-choices  refresh="refreshNameList($select.search)" repeat="param in nameListParameters | filter: $select.search">
+				       <i class="fa " aria-hidden="true" ng-class="{'fa-briefcase':param.type == 'INVESTOR', 'fa-user' : param.type =='CONTACT',
+				    	'fa-building-o' : param.type == 'COMPANY', 'fa fa-building' : param.type == 'OTHER_COMPANY', 'fa-money' : param.type == 'FUND','fas fa-plus-circle' : param.type == 'OTHER'}"></i>
+				      <span ng-bind-html="param.name | highlight: $select.search"></span>
+				    </ui-select-choices>
+	  			</ui-select>
+	  			<span class="spinner-load-icon modal-spinner" ng-show="showNameSpinner">
+			  		<i class="fa fa-circle-o-notch fa-spin"></i>
+		  		</span>		  		 
+		  		<i class="fa fa-exclamation-triangle modal-spinner icon-red" ng-if="governanceForm.name.$invalid && !governanceForm.name.$pristine" aria-hidden="true" ></i>
+			</div>
+  			<span class="required msg-error"  ng-show="governanceForm.name.$invalid && !governanceForm.name.$pristine"> Name is required</span> 
+		</div>
+		<div class="form-group form-inline form-elements company-col no-caret no-margin-bottom">
+	     	<label class="label-width-modal control-label">Representing<!-- <span class="required">*</span> --></label>
+			<div class="content-ui-select">
+				<ui-select ng-model="member.representing" theme="selectize" title="Representing" name="representing" tab-hide-component=".ui-select-choices" custom-option='{"buttonText": "Add contact","buttonText2": "Add Other Company","control" : "addSummarizedContact()" , "control2" : "addOtherCompany()"}' ui-select-open-on-focus ><!-- required -->
+				    <ui-select-match placeholder="Representing" ng-click="$select.clear($event)">{{$select.selected.name}}
+		                        <a title="Clear" id="cancel" class="fa fa-times clear-button" ng-click="$select.clear($event);"></a></ui-select-match>
+				    </ui-select-match>
+				    <ui-select-choices refresh="refreshRepresentingList($select.search)" repeat="param in representingListParameters | filter: $select.search">
+				       <i class="fa " aria-hidden="true" ng-class="{'fa-briefcase':param.type == 'INVESTOR', 'fa-user' : param.type =='CONTACT',
+				    	'fa-building-o' : param.type == 'COMPANY' ,'fa fa-building' : param.type == 'OTHER_COMPANY', 'fa-money' : param.type == 'FUND'}"></i>
+				      <span ng-bind-html="param.name | highlight: $select.search"></span>
+				    </ui-select-choices>
+	  			</ui-select>
+	  			<span class="spinner-load-icon modal-spinner" ng-show="showRepresentSpinner ">
+			  		<i class="fa fa-circle-o-notch fa-spin"></i>
+		  		</span>
+  				<i class="fa fa-exclamation-triangle modal-spinner icon-red" ng-if="governanceForm.representing.$invalid && !governanceForm.representing.$pristine" aria-hidden="true" ></i>
+  			</div>
+  			<span class="required msg-error"  ng-show="governanceForm.representing.$invalid && !governanceForm.representing.$pristine">Representing is required</span> 
+		</div>
+		<div ng-show="isDirector" class="form-group form-inline form-elements clearfx">
+			<label class="label-width-modal control-label">Independant?</label>
+			<span class="checkbox-modal">
+				<input type="checkbox" id="check-2" class="checkbox" ng-model="member.independant"/>
+				<label class="checkbox-label" for="check-2"></label>   
+			</span>
+		</div>
+		<div class="form-group form-inline form-elements modal-input-date">
+		    <label class="label-width-modal control-label">From<!-- <span class="required" ng-show="!isCommitee">*</span> --></label>
+			<input name="startDate" type="text" class="form-control"  uib-datepicker-popup="dd/MM/yyyy" ui-mask="99/99/9999" model-view-value="true" show-button-bar="false" datepicker-options="{showWeeks:false}" ng-model="member.startDate" is-open="opened" popup-placement="bottom-left"  />
+<!-- 			<i class="fa fa-exclamation-triangle icon-red" ng-if="governanceForm.startDate.$invalid && !governanceForm.startDate.$pristine" aria-hidden="true"></i> -->
+<!-- 			<span class="input-group-btn"> -->
+				<button type="button" class="btn btn-default" ng-click="opened = !opened"><i class="glyphicon glyphicon-calendar"></i></button>
+			</span>
+<!-- 			<span class="required msg-error"  ng-show="governanceForm.startDate.$invalid && !governanceForm.startDate.$pristine">Start date is required</span>  -->
+		</div>
+		<div class="form-group form-inline form-elements modal-input-date">
+			<label class="label-width-modal control-label">To<!-- <span class="required" ng-show="!isCommitee">*</span> --></label>
+			<input name="endDate" type="text" class="form-control"   uib-datepicker-popup="dd/MM/yyyy" ui-mask="99/99/9999" model-view-value="true" show-button-bar="false" datepicker-options="{showWeeks:false}" ng-model="member.endDate" is-open="opened1" popup-placement="bottom-left"  /><!-- ng-class="{'error-input':governanceForm.endDate.$invalid && !governanceForm.endDate.$pristine}" ng-required="!isCommitee" -->
+<!-- 			<i class="fa fa-exclamation-triangle icon-red" ng-if="governanceForm.endDate.$invalid && !governanceForm.endDate.$pristine" aria-hidden="true"></i> -->
+			<span class="input-group-btn">
+				<button type="button" class="btn btn-default" ng-click="opened1 = !opened1"><i class="glyphicon glyphicon-calendar"></i></button>
+			</span>
+<!-- 			<span class="required msg-error"  ng-show="governanceForm.endDate.$invalid && !governanceForm.endDate.$pristine">End date is required</span>  -->
+		</div>
+		
+	</div>
+	<div class="modal-footer">
+	 	<button class="btn btn-default"  ng-click="cancel()" >Cancel</button>
+		<button ng-disabled="governanceForm.$invalid" class="btn btn-complete" ng-click="save()">Save</button>
+	</div>
+</form>

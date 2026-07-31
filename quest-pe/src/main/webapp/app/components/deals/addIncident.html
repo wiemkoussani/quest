@@ -1,0 +1,107 @@
+<form name="incidentForm" novalidate>
+	<div class="modal-header">
+		<h5 class="modal-title">{{title}}</h5>
+		<i class="fa fa-times-circle close-btn" aria-hidden="true" ng-click="cancel()"></i>
+	</div>
+	<div class="modal-body scrollable-modal">
+	
+		<div class="form-group form-inline form-elements modal-input-date ">	
+			<label class="label-width-modal control-label">Date of incident<span class="required">*</span></label>
+			<input autofocus="true" name="incidentDate" type="text" class="form-control" ng-class="{'error-input':incidentForm.incidentDate.$error.required && !incidentForm.incidentDate.$pristine}" uib-datepicker-popup="dd/MM/yyyy" ui-mask="99/99/9999" model-view-value="true" show-button-bar="false" datepicker-options="{showWeeks:false}" ng-model="incident.date" popup-placement="bottom-left" is-open="opened" required />
+			<span class="input-group-btn">
+				<button type="button" class="btn btn-default" ng-click="opened = !opened"><i class="glyphicon glyphicon-calendar"></i></button>
+			</span> 
+			<i class="fa fa-exclamation-triangle icon-red" ng-if="incidentForm.incidentDate.$error.required && !incidentForm.incidentDate.$pristine" aria-hidden="true"></i>
+			<span class="required msg-error"  ng-show="incidentForm.incidentDate.$error.required && !incidentForm.incidentDate.$pristine">Incident date is required</span>
+		</div>
+		
+		<div class="form-group form-inline form-elements user-col time-comp">	
+			<label class="label-width-modal control-label">Time<span class="required">*</span></label>
+			<input name="time" ng-model="time" uib-datepicker-popup="hh:mm a" ng-class="{'error-input':incidentForm.time.$error.required && !incidentForm.time.$pristine}" uib-popover-template="dynamicPopover.templateUrl" popover-trigger="'outsideClick'" popover-is-open="openPopover" class="form-control" type="text" popover-placement="bottom-left" placeholder="Time" required/>
+			<i class="fa fa-exclamation-triangle icon-red" ng-if="incidentForm.time.$error.required && !incidentForm.time.$pristine" aria-hidden="true"></i>
+			<span class="required msg-error"  ng-show="incidentForm.time.$error.required && !incidentForm.time.$pristine">Incident time is required</span>
+			<script type="text/ng-template" id="myPopoverTemplate.html">
+        		<span uib-timepicker ng-model="time" hour-step="1" minute-step="1" ng-change="selectTime(time)" show-meridian="false">
+    		</script>
+		</div>
+		
+		<div class="form-group form-inline form-elements no-margin-bottom company-col">					 
+		 	<label class="label-width-modal control-label">Type<span class="required">*</span></label>
+		 	<ui-select ng-model="incident.type" theme="selectize"   title="Choose incident type" name="type" ui-select-open-on-focus required >
+			    <ui-select-match placeholder="Incident type">{{$select.selected.value}}
+                        <a title="Clear" id="cancel" class="fa fa-times clear-button" ng-click="$select.clear($event);"></a></ui-select-match>
+			    </ui-select-match>
+			    <ui-select-choices repeat="typ in incidentParameters.typesOfIncidents | filter: $select.search">
+			   		<span ng-bind-html="typ.value | highlight: $select.search"></span>
+			    </ui-select-choices>
+			</ui-select>
+			<span class="required msg-error"  ng-show="incidentForm.type.$error.required && !incidentForm.type.$pristine">Incident type is required</span>
+		</div>
+		
+		<div class="form-group form-inline form-elements no-margin-bottom company-col">					 
+		 	<label class="label-width-modal control-label">Severity<span class="required">*</span></label>
+		 	<ui-select ng-model="incident.severity" theme="selectize"   title="Choose incident severity" name="severity" ui-select-open-on-focus required>
+			    <ui-select-match placeholder="Incident severity">{{$select.selected.value}}
+                        <a title="Clear" id="cancel" class="fa fa-times clear-button" ng-click="$select.clear($event);"></a></ui-select-match>
+			    </ui-select-match>
+			    <ui-select-choices repeat="severity in incidentParameters.incidentsSeverities | filter: $select.search">
+			   		<span ng-bind-html="severity.value | highlight: $select.search"></span>
+			    </ui-select-choices>
+			</ui-select>
+			<span class="required msg-error"  ng-show="incidentForm.severity.$error.required && !incidentForm.severity.$pristine">Incident severity is required</span>
+		</div>
+
+		<div class="form-group form-inline form-elements user-col">	
+			<label class="label-width-modal control-label">Name of person involved<span class="required">*</span></label>
+			<input name="name" ng-class="{'error-input':incidentForm.name.$invalid && !incidentForm.name.$pristine}" ng-model="incident.personEnvolved" class="form-control" type="text" placeholder="Name" required/>  
+			<i class="fa fa-exclamation-triangle icon-red" ng-show="incidentForm.name.$invalid && !incidentForm.name.$pristine" aria-hidden="true"></i>
+			<span class="required msg-error"  ng-show="incidentForm.name.$invalid && !incidentForm.name.$pristine">Name is required</span> 
+		</div>
+		
+		<div class="form-group form-inline form-elements froala-modal">	
+			<label class="label-width-modal control-label">Narrative and contextual information</label>
+<!-- 			<div style="overflow: auto;" ng-bind-html="incident.contextualInfos" ng-class="{'error-input': incident.contextualInfos.length > 1000}" class="form-control textarea-comp scroll-style" name="description" placeholder="Narrative and contextual information" rows="2"></div> -->
+			<textarea froala="froalaOptions" ng-model="incident.contextualInfos"></textarea>
+			<a href ng-click="getTextEditor('contextualInfos')"><i class="fa fa-ellipsis-h text-editor " aria-hidden="true"   ></i></a>
+<!-- 			<i class="fa fa-ellipsis-h text-editor" aria-hidden="true" ng-click="getTextEditor('contextualInfos')"></i> -->
+<!-- 			<textarea name="description" class="form-control area-width scroll-style" placeholder="Narrative and contextual information" ng-class="{'error-input': incident.contextualInfos.length > 1000}" ng-model="incident.contextualInfos"></textarea>   -->
+			<span class="required msg-error"  ng-if="incident.contextualInfos.length > 7000">Text too long</span>
+		</div>
+		
+		<div class="form-group form-inline form-elements" >
+			<label class="label-width-modal control-label">Work related</label>
+			<div class="modal-inputs">
+				<input id="radio-1" class="radio" type="radio" name="optradio" ng-value="true" ng-model="incident.workRelated">
+				<label for="radio-1" class="radio-label">True</label>
+		
+				<input id="radio-2" class="radio" type="radio" name="optradio" ng-value="false"  ng-model="incident.workRelated" >
+				<label for="radio-2" class="radio-label">False</label>
+			</div>
+		</div>
+		
+		<div class="form-group form-inline form-elements froala-modal">	
+			<label class="label-width-modal control-label">Cause of the incident</label>
+<!-- 			<div style="overflow: auto;" ng-bind-html="incident.cause" ng-class="{'error-input': incident.cause.length > 1000}" class="form-control textarea-comp scroll-style" name="description" placeholder="Cause of the incident" rows="2"></div> -->
+			<textarea froala="froalaOptions" ng-model="incident.cause"></textarea>
+			<a href ng-click="getTextEditor('cause')"><i class="fa fa-ellipsis-h text-editor " aria-hidden="true"   ></i></a>
+<!-- 			<i class="fa fa-ellipsis-h text-editor" aria-hidden="true" ng-click="getTextEditor('cause')"></i> -->
+<!-- 			<textarea name="cause" class="form-control area-width scroll-style" placeholder="Cause of the incident" ng-class="{'error-input': incident.cause.length > 1000}" ng-model="incident.cause"></textarea> -->
+			<span class="required msg-error"  ng-if="incident.cause.length > 7000">Text too long</span>  
+		</div>
+		
+		<div class="form-group form-inline form-elements  froala-modal">	
+			<label class="label-width-modal control-label">Actions Taken</label>
+<!-- 			<div style="overflow: auto;" ng-bind-html="incident.actionsTaken" ng-class="{'error-input': incident.actionsTaken.length > 1000}" class="form-control textarea-comp scroll-style" name="description" placeholder="Action Taken" rows="2"></div> -->
+			<textarea froala="froalaOptions" ng-model="incident.actionsTaken"></textarea>
+			<a href ng-click="getTextEditor('actionsTaken')"><i class="fa fa-ellipsis-h text-editor " aria-hidden="true"   ></i></a>
+<!-- 			<i class="fa fa-ellipsis-h text-editor" aria-hidden="true" ng-click="getTextEditor('actionsTaken')"></i> -->
+<!-- 			<textarea name="cause" class="form-control area-width scroll-style" placeholder="Actions Taken" ng-class="{'error-input': incident.actionsTaken.length > 1000}" ng-model="incident.actionsTaken"></textarea>   -->
+			<span class="required msg-error"  ng-if="incident.actionsTaken.length > 7000">Text too long</span>
+		</div>
+		
+	</div>
+	<div class="modal-footer">
+	 	<button type="button" class="btn btn-default"  ng-click="cancel()" >Cancel</button>
+		<button type="submit" ng-disabled="incidentForm.$invalid||incident.actionsTaken.length > 7000||incident.cause.length > 7000||incident.contextualInfos.length > 7000" class="btn btn-complete" ng-click="save()">Save</button>
+	</div>
+</form>

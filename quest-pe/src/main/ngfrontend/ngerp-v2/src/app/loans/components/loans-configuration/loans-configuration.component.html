@@ -1,0 +1,32 @@
+<p-toast></p-toast>
+<p-tabView (onChange)="onTabChange($event)" styleClass="tab-view deal-tabview">
+  <p-tabPanel
+    *ngIf="featureToggleService.isVisible(portfolioLoansConfiguration)"
+    [header]="loansTranslateItems.PORTFOLIO_LOANS_CONFIGURATION"
+  >
+    <app-portfolio-loans-configuration
+      [config]="portfolioLoanConfig"
+      [parameters]="parameters"
+    ></app-portfolio-loans-configuration>
+  </p-tabPanel>
+  <p-tabPanel
+    *ngIf="featureToggleService.isVisible(investorLoansConfiguration)"
+    [header]="loansTranslateItems.INVESTOR_LOANS_CONFIGURATION"
+  >
+    <app-investors-loans-configuration
+      [config]="investorsLoanConfig"
+      [parameters]="parameters"
+    ></app-investors-loans-configuration>
+  </p-tabPanel>
+</p-tabView>
+<p-footer class="p-col-12 footer-dialog">
+  <button type="button" pButton (click)="cancel()" label="{{ 'BUTTON.CANCEL' | translate }}" class="gray-btn"></button>
+  <button
+    type="button"
+    pButton
+    (click)="save()"
+    label="{{ 'BUTTON.SAVE' | translate }}"
+    class="orange-btn"
+    id="saveLoanConfiguration"
+  ></button>
+</p-footer>

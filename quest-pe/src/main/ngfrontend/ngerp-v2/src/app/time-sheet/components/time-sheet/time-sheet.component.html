@@ -1,0 +1,386 @@
+<p-toast></p-toast>
+<p-toolbar>
+  <div class="p-toolbar-group-right">
+    <span>
+      <ul class="pagination">
+        <li class="page-item" *ngIf="user_position !== 'Admin'">
+          <p-calendar
+            [styleClass]="'p-col-4-calendar-month p-hiddeninput'"
+            #calendar
+            [(ngModel)]="date"
+            (ngModelChange)="dateChanged.next()"
+            view="month"
+            dateFormat="mm/yy"
+            [yearNavigator]="true"
+            yearRange="2000:2030"
+            [readonlyInput]="true"
+          >
+          </p-calendar>
+        </li>
+        <li class="page-item" *ngIf="user_position === 'Admin'">
+          <p-calendar
+            [styleClass]="'p-calendar-month-admin p-hiddeninput'"
+            #calendar
+            [(ngModel)]="date"
+            (ngModelChange)="dateChanged.next()"
+            view="month"
+            dateFormat="mm/yy"
+            [yearNavigator]="true"
+            yearRange="2000:2030"
+            [readonlyInput]="true"
+          >
+          </p-calendar>
+        </li>
+
+        <div class="p-grid filter-section" *ngIf="filterOn">
+          <div class="no-padding" *ngIf="user_position !== 'Admin'">
+            <div class="p-grid">
+              <div class="form-group p-col-4 p-inputgroup-addon">
+                <label class="required control-label">Start Date</label>
+                <p-calendar
+                  [styleClass]="'p-cinput'"
+                  name="date"
+                  dateFormat="dd/mm/yy"
+                  [readonlyInput]="true"
+                  [(ngModel)]="startDate"
+                  [required]="true"
+                  [showIcon]="true"
+                >
+                </p-calendar>
+              </div>
+              <div class="form-group p-col-4">
+                <label class="required control-label">End Date</label>
+                <p-calendar
+                  [styleClass]="'p-cinput'"
+                  name="date"
+                  dateFormat="dd/mm/yy"
+                  [readonlyInput]="true"
+                  [(ngModel)]="endDate"
+                  [required]="true"
+                  [showIcon]="true"
+                >
+                </p-calendar>
+              </div>
+
+              <div class="form-group p-col-4 btn-inline-input">
+                <button type="button" pButton class="orange-btn" (click)="exportAsExcelFile()" label="Export"></button>
+                <button type="button" pButton class="gray-btn" (click)="showFilter()" label="Close"></button>
+              </div>
+            </div>
+          </div>
+
+          <div class="no-padding" *ngIf="user_position === 'Admin'">
+            <div class="p-grid">
+              <div class="form-group p-col-6">
+                <label class="required control-label">Start Date</label>
+                <p-calendar
+                  [styleClass]="'ui-cinput'"
+                  name="date"
+                  dateFormat="dd/mm/yy"
+                  [readonlyInput]="true"
+                  [(ngModel)]="startDate"
+                  [required]="true"
+                  [showIcon]="true"
+                >
+                </p-calendar>
+              </div>
+              <div class="form-group p-col-6">
+                <label class="required control-label">End Date</label>
+                <p-calendar
+                  [styleClass]="'ui-cinput'"
+                  name="date"
+                  dateFormat="dd/mm/yy"
+                  [readonlyInput]="true"
+                  [(ngModel)]="endDate"
+                  [required]="true"
+                  [showIcon]="true"
+                >
+                </p-calendar>
+              </div>
+
+              <div class="collabarator-input form-group p-col-12">
+                <form [formGroup]="form_id">
+                  <div class="p-grid">
+                    <div class="form-group">
+                      <label class="control-label">Collaborator</label>
+                      <p-autoComplete
+                        #searchDirective="searchDirective"
+                        search-directive
+                        field="name"
+                        formControlName="collaboratorList"
+                        [suggestions]="searchDirective.searchResults"
+                        (completeMethod)="searchDirective.syncSearch($event, collaborators, 'name')"
+                        [forceSelection]="true"
+                        [size]="15"
+                        [multiple]="true"
+                        [dropdown]="true"
+                      >
+                      </p-autoComplete>
+                    </div>
+                  </div>
+                </form>
+              </div>
+              <div class="form-group p-col-12 btn-inline-input">
+                <button type="button" pButton class="orange-btn" (click)="exportAsExcelFile()" label="Export"></button>
+                <button type="button" pButton class="gray-btn" (click)="showFilter()" label="Close"></button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <li>
+          <button
+            pButton
+            type="button"
+            icon="fa fa-cloud-download"
+            Class="icon-btn blue-border-btn"
+            (click)="showFilter()"
+          ></button>
+        </li>
+
+        <div *ngIf="user_position === 'Admin'">
+          <div *ngIf="!filterOn">
+            <form [formGroup]="form">
+              <div class="p-grid">
+                <div class="form-group">
+                  <label class="control-label">Collaborator</label>
+                  <p-autoComplete
+                    #searchDirective="searchDirective"
+                    search-directive
+                    field="name"
+                    formControlName="collaboratorList"
+                    [suggestions]="searchDirective.searchResults"
+                    (completeMethod)="searchDirective.syncSearch($event, collaborators, 'name', transform)"
+                    [forceSelection]="true"
+                    [size]="6"
+                    [multiple]="false"
+                    [dropdown]="true"
+                  >
+                  </p-autoComplete>
+                </div>
+              </div>
+            </form>
+          </div>
+        </div>
+
+        <li class="page-item">
+          <a
+            [pTooltip]="today | date : 'EEEE, MMMM d y'"
+            tooltipPosition="bottom"
+            href="#"
+            class="btn btn-secondary btn-lg active"
+            (click)="scroll()"
+            role="button"
+            aria-pressed="true"
+            >Today</a
+          >
+        </li>
+        <li class="page-item">
+          <a
+            pTooltip="previous month"
+            tooltipPosition="bottom"
+            class="page-link"
+            href="#"
+            aria-label="Previous"
+            (click)="previousMonth()"
+          >
+            <i class="fa fa-angle-left"></i>
+            <span class="sr-only">Previous</span>
+          </a>
+        </li>
+        <li class="page-item">
+          <a
+            pTooltip="next month"
+            tooltipPosition="bottom"
+            class="page-link"
+            href="#"
+            aria-label="Next"
+            (click)="nextMonth()"
+          >
+            <i class="fa fa-angle-right"></i>
+            <span class="sr-only">Next</span>
+          </a>
+        </li>
+        <li class="page-item">
+          <a
+            class="choose-month"
+            pTooltip="choose a month"
+            tooltipPosition="bottom"
+            href="#"
+            class="btn btn-secondary btn-lg active"
+            role="button"
+            aria-pressed="true"
+            (click)="showCalendar($event)"
+            >{{ date | date : 'MMMM yyyy' }}</a
+          >
+        </li>
+      </ul>
+    </span>
+  </div>
+</p-toolbar>
+<p-table class="scrollable-table" [value]="dailyTimeSheetList" id="excel">
+  <ng-template pTemplate="header" name="header">
+    <tr *ngFor="let level of header; let index = index">
+      <th
+        *ngFor="let cell of level"
+        [ngClass]="{
+          disabled: cell.header === 'Total',
+          total: cell.header === 'Total2',
+          dates: cell.header === 'Work Dates'
+        }"
+        [rowSpan]="cell.rowSpan"
+        [colSpan]="cell.colSpan"
+      >
+        {{ cell.header === 'Total2' ? 'Total' : cell.header }}
+      </th>
+    </tr>
+  </ng-template>
+
+  <ng-template pTemplate="body" let-rowData let-index="rowIndex">
+    <tr [id]="index" [ngClass]="{ today: isToday(rowData.date) }">
+      <td class="td-1" [ngClass]="{ disabled: isWeekEnd(rowData.dayOfTheWeek) }">
+        {{ rowData.date | date : 'd-MMM-yyyy' }}
+      </td>
+      <td class="td-2" [ngClass]="{ disabled: isWeekEnd(rowData.dayOfTheWeek) }">
+        {{ rowData.dayOfTheWeek }}
+      </td>
+      <ng-container *ngFor="let cell of lowestLevel">
+        <td
+          pEditableColumn
+          *ngIf="cell.header !== 'Total'; else disabled"
+          [ngClass]="{ disabled: isWeekEnd(rowData.dayOfTheWeek) }"
+        >
+          <p-cellEditor>
+            <ng-template pTemplate="input">
+              <input
+                id="i"
+                pInputText
+                type="number"
+                max="7"
+                step="0.01"
+                [ngModel]="getNgModel(rowData, cell.id).volume"
+                (keyup)="cellDataChanged.next(cell.id)"
+                (ngModelChange)="setNgModel(rowData, $event, cell.id); cellDataChanged.next(cell.id)"
+                onfocus="this.select();"
+              />
+            </ng-template>
+            <ng-template pTemplate="output">
+              <span>
+                {{ getNgModel(rowData, cell.id).volume }}
+              </span>
+            </ng-template>
+          </p-cellEditor>
+        </td>
+        <ng-template #disabled>
+          <td class="disabled">
+            <input
+              class="disabled-input"
+              #total="total"
+              total
+              [cellDataChanged]="cellDataChanged"
+              [totalOf]="cell.totalOf"
+              [dailyTimeSheet]="rowData"
+              [monthlyTimeSheet]="monthlyTimeSheetList[0]"
+              [dailyTimeSheetList]="dailyTimeSheetList"
+              [annualTimeSheet]="annualTimeSheetList[0]"
+              [categories]="categories"
+              [ngModel]="getNgModel(rowData, cell.totalOf).volume"
+              disabled
+            />
+          </td>
+        </ng-template>
+      </ng-container>
+      <td
+        [ngClass]="{
+          today: isToday(rowData.date),
+          total: !isToday(rowData.date) && !isWeekEnd(rowData.dayOfTheWeek),
+          disabled: isWeekEnd(rowData.dayOfTheWeek)
+        }"
+      >
+        <span
+          class="total-span"
+          #total="total"
+          total
+          [cellDataChanged]="cellDataChanged"
+          [dailyTimeSheet]="rowData"
+          [categories]="categories"
+        >
+          {{ total.total }}
+        </span>
+      </td>
+    </tr>
+  </ng-template>
+  <ng-template pTemplate="footer">
+    <tr *ngFor="let monthlyTimeSheet of monthlyTimeSheetList">
+      <td class="total td-1">Month {{ date.getMonth() + 1 }}</td>
+      <td class="total td-2">Total</td>
+      <ng-container *ngFor="let cell of lowestLevel">
+        <td *ngIf="cell.header !== 'Total'; else disabled" class="total">
+          <span class="total-span-2">{{ getNgModel(monthlyTimeSheet, cell.id).volume }}</span>
+        </td>
+        <ng-template #disabled>
+          <td class="disabled">
+            <input
+              class="disabled-input"
+              total
+              disabled
+              [cellDataChanged]="cellDataChanged"
+              [totalOf]="cell.totalOf"
+              [dailyTimeSheet]="monthlyTimeSheet"
+              [categories]="categories"
+              [ngModel]="getNgModel(monthlyTimeSheet, cell.totalOf).volume"
+            /></td
+        ></ng-template>
+      </ng-container>
+      <td class="total">
+        <span
+          class="total-span"
+          #overallTotal="total"
+          total
+          [cellDataChanged]="cellDataChanged"
+          [dailyTimeSheet]="monthlyTimeSheet"
+          [categories]="categories"
+          >{{ overallTotal.total }}</span
+        >
+      </td>
+    </tr>
+    <tr *ngFor="let annualTimeSheet of annualTimeSheetList">
+      <td class="total td-1">Year {{ date.getFullYear() }}</td>
+      <td class="total td-2">Total</td>
+      <ng-container *ngFor="let cell of lowestLevel">
+        <td *ngIf="cell.header !== 'Total'; else disabled" class="total">
+          <span class="total-span-2">{{ getNgModel(annualTimeSheet, cell.id).volume }} </span>
+        </td>
+        <ng-template #disabled>
+          <td class="disabled">
+            <input
+              class="disabled-input"
+              #categoryTotal="total"
+              total
+              disabled
+              [cellDataChanged]="cellDataChanged"
+              [totalOf]="cell.totalOf"
+              [dailyTimeSheet]="annualTimeSheet"
+              [categories]="categories"
+              [ngModel]="getNgModel(annualTimeSheet, cell.totalOf).volume"
+            /></td
+        ></ng-template>
+      </ng-container>
+      <td class="total">
+        <span
+          class="total-span"
+          #overallTotal="total"
+          total
+          [cellDataChanged]="cellDataChanged"
+          [dailyTimeSheet]="annualTimeSheet"
+          [categories]="categories"
+          >{{ overallTotal.total }}</span
+        >
+      </td>
+    </tr>
+  </ng-template>
+</p-table>
+<p-footer>
+  <button class="gray-btn" label="Cancel" (click)="cancel()" pButton type="button"></button>
+  <button (click)="saveTimeSheet()" class="orange-btn" label="Save" pButton type="submit"></button>
+</p-footer>

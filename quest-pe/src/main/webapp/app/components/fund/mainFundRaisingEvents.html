@@ -1,0 +1,35 @@
+<page-loader show-loader="loaderPage"></page-loader>
+<scroll-top></scroll-top>
+<div class="container-fluid height-all">
+	<div notifybar class="notif-comp"></div>
+	<div class="row">
+		<div class="header-view">
+			<h4 class="header-view_title">Fund Raising Event</h4>
+			<div class="btn-group pull-right header-btns">
+				<button type="button" class="btn" ng-click="addFundRaisingEvent()" ng-if="HasAddFundRaisingEventPermission">
+<!-- 					<svg class="header-btn-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16.97 20"><title>fund</title><g id="Calque_2" data-name="Calque 2"><g id="Layer_1" data-name="Layer 1"><g id="_Groupe_" data-name="<Groupe>"><path id="_Tracé_transparent_" data-name="<Tracé transparent>" d="M15.45,16V11.82A7,7,0,0,0,10.6,5.18l2.1-1.75a.91.91,0,0,0,.33-.7A2.73,2.73,0,0,0,10.3,0H6.67A2.73,2.73,0,0,0,3.94,2.73a.91.91,0,0,0,.33.7l2.1,1.75a7,7,0,0,0-4.85,6.64V16A4,4,0,0,0,0,19.09.91.91,0,0,0,.91,20H16.06a.91.91,0,0,0,.91-.91A4,4,0,0,0,15.45,16ZM6.67,1.82H10.3a.91.91,0,0,1,.83.55L8.48,4.57,5.83,2.36A.91.91,0,0,1,6.67,1.82ZM2,18.18a2.13,2.13,0,0,1,.86-.93.91.91,0,0,0,.45-.79V11.82a5.15,5.15,0,1,1,10.3,0v4.65a.91.91,0,0,0,.45.79,2.13,2.13,0,0,1,.86.93Z"></path><path id="_Tracé_transparent_2" data-name="<Tracé transparent>" d="M9.07,11.77V9.94a1.91,1.91,0,0,1,.55.2.73.73,0,0,0,.33.11.57.57,0,0,0,.51-.58c0-.51-.81-.72-1.39-.78V8.68a.45.45,0,0,0-.45-.42.44.44,0,0,0-.45.42v.24a1.72,1.72,0,0,0-1.66,1.79c0,1.26.9,1.63,1.66,1.9v2.23a1.42,1.42,0,0,1-.91-.49.57.57,0,0,0-.4-.24.59.59,0,0,0-.52.58c0,.46.7,1.13,1.83,1.22v.27a.44.44,0,0,0,.45.42.45.45,0,0,0,.45-.42v-.32a1.87,1.87,0,0,0,1.55-2A2.08,2.08,0,0,0,9.07,11.77ZM7.57,10.65c0-.14,0-.55.62-.69v1.49C7.76,11.26,7.57,11.06,7.57,10.65ZM9,13a1,1,0,0,1,.51.94.82.82,0,0,1-.51.86Z"></path></g></g></g></svg> -->
+	  				<i class="fa fa-calendar-o" aria-hidden="true"></i>
+	  				<span>Add event</span>
+	  			</button>
+  			</div>
+		</div>
+		<div class="content-view height-all">
+			<div class="container-filter">			
+				<div class="actions-results">
+					<div class="form-inline clearfx advanced-search-container">
+		    			<div class="pull-right">
+							<button class="btn advanced-search" ng-click="showGridOrCalender('calender')">
+			    				<span><i class="fa fa-calendar-o" aria-hidden="true"></i></span>
+							</button>
+							<button class="btn advanced-search" ng-click="showGridOrCalender('grid')">
+						    	<span><i class="fa fa-th" aria-hidden="true"></i></span>
+							</button>
+		    			</div>
+	    			</div>
+				</div>
+			</div>
+			<custom-grid theme="grid-theme" class="scrollable" ng-hide="uiTypeShown" ng-if="showFndRsngEventsGrid" id="fndRsngEventGrid" column-defs="fundRaisingEventscolumnDefs" data="data" options="options" pagination-options="paginationOptions" exporter-file-name="'Fund Raising Events'"></custom-grid>
+			<div ng-if="uiTypeShown" ui-calendar="uiConfig.calendar" ng-model="eventSources" class="calender-comp"></div>
+		</div>	
+	</div>
+</div>

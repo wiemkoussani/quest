@@ -1,0 +1,93 @@
+<p-fieldset legend="{{ 'GRANT_PROCESS.DOCUMENT_CHECKLIST' | translate }}"
+  ><div class="p-grid">
+    <div class="p-col-12" *ngFor="let document of documents">
+      <div class="button-container">
+        <button
+          pButton
+          icon="{{ responseIconList[response[document.id]] }}"
+          class="icon-btn"
+          [ngClass]="responseClassMap[response[document.id]]"
+          (click)="showResponse($event, op1, 'ddRequestList')"
+        ></button>
+        <label class="control-label">{{ document.name }}</label>
+
+        <p-overlayPanel #op1 appendTo="body">
+          <div class="p-inputgroup">
+            <button
+              pTooltip="On going"
+              tooltipPosition="bottom"
+              pButton
+              icon="fa fa-refresh"
+              class="icon-btn gray-border-btn refresh"
+              (click)="responseResult('ON_GOING', document.id, op1)"
+            ></button>
+            <button
+              pTooltip="Validate"
+              tooltipPosition="bottom"
+              pButton
+              icon="fa fa-check response-item"
+              class="icon-btn check"
+              (click)="responseResult('VALIDATED', document.id, op1)"
+            ></button>
+            <button
+              pTooltip="Reject"
+              tooltipPosition="bottom"
+              pButton
+              icon="fa fa-times"
+              class="icon-btn gray-border-btn times"
+              (click)="responseResult('REJECTED', document.id, op1)"
+            ></button>
+          </div>
+        </p-overlayPanel>
+        <div class="buttons-container">
+          <button
+            pButton
+            type="button"
+            pTooltip="View this document"
+            (click)="viewFile(document)"
+            tooltipPosition="top"
+            class="icon-btn blue-border-btn"
+            icon="fa fa-eye"
+          ></button>
+          <button
+            pButton
+            pTooltip="Download this document"
+            (click)="downloadFile(document)"
+            class="icon-btn blue-border-btn"
+            icon="fas fa-download"
+          ></button>
+        </div>
+      </div>
+    </div>
+
+    <div class="p-col-12 label-style-container">
+      <div class="label-style">
+        <label class="control-label n2">Comment</label>
+      </div>
+      <textarea
+        class="text-areaa"
+        placeholder="enter your comment here ..."
+        [(ngModel)]="comment"
+        [rows]="1"
+        pInputTextarea
+        autoResize="autoResize"
+      >
+      </textarea>
+    </div>
+
+    <div [@fadeInOut] *ngIf="rejection" class="p-col-12 label-style-container">
+      <div class="label-style">
+        <label class="control-label">Reason of rejection</label>
+      </div>
+      <textarea
+        class="text-areaa"
+        placeholder="enter the reason of rejection here ..."
+        [(ngModel)]="reasonOfRejection"
+        [rows]="1"
+        pInputTextarea
+        autoResize="autoResize"
+      >
+      </textarea>
+    </div>
+  </div>
+</p-fieldset>

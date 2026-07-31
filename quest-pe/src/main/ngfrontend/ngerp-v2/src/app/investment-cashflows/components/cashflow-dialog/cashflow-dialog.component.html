@@ -1,0 +1,1821 @@
+<div>
+  <form #CashflowForm="ngForm" class="form-scroll">
+    <p-fieldset id="transactionPrincipalSection" legend="Principal">
+      <div class="p-grid">
+        <div *ngIf="featureToggleService.isVisible('CASHFLOW.CASHFLOW_DIALOG.FUND')" class="form-group p-col-4">
+          <label class="control-label required">{{ 'CASHFLOW.CASHFLOW_DIALOG.FUND' | translate }}</label>
+
+          <div class="p-col-12 no-padding">
+            <div class="p-inputgroup">
+              <span class="p-inputgroup-addon"><i class="fas fa-search"></i></span>
+              <p-autoComplete
+                #searchDirective="searchDirective"
+                search-directive
+                #Fund="ngModel"
+                [required]="true"
+                name="Fund"
+                [(ngModel)]="cashflowData.fund"
+                [suggestions]="!(this.data?.cofunds?.length > 0) ? searchDirective.searchResults : fundSuggestions"
+                field="name"
+                (completeMethod)="
+                  !(this.data?.cofunds?.length > 0)
+                    ? searchDirective.asyncSearch($event, searchService.searchFunds)
+                    : searchDealFunds($event)
+                "
+                (onSelect)="checkCFExistenceAndValidity(); initCalculationMethod(); initCashflowValues()"
+                [size]="30"
+                [minLength]="1"
+                [forceSelection]="true"
+                (onClear)="cashflowData.fund = null"
+                [disabled]="disableFund() && !(this.data?.cofunds?.length > 0)"
+                [ngClass]="{ isInvalid: (state.submitted || Fund.dirty) && Fund.invalid }"
+              >
+                <ng-template let-entry pTemplate="item">
+                  <div class="p-grid">
+                    <div class="p-col-fixed" width="25px">
+                      <span class="dropdown-icon">
+                        <i class="fa fa-user"></i>
+                      </span>
+                    </div>
+                    <div class="p-col">
+                      <span>{{ entry.name }}</span>
+                    </div>
+                  </div>
+                </ng-template>
+              </p-autoComplete>
+            </div>
+            <div *ngIf="Fund.invalid && (state.submitted || Fund.dirty)" class="msg">
+              {{ 'REQUIRED.REQUIRED_FUND' | translate }}
+            </div>
+          </div>
+        </div>
+        <div *ngIf="featureToggleService.isVisible('CASHFLOW.CASHFLOW_DIALOG.COMPANY')" class="form-group p-col-4">
+          <label class="control-label required">{{ 'CASHFLOW.CASHFLOW_DIALOG.COMPANY' | translate }}</label>
+
+          <div>
+            <div class="p-inputgroup">
+              <span class="p-inputgroup-addon"><i class="fas fa-search"></i></span>
+              <p-autoComplete
+                #searchDirective="searchDirective"
+                search-directive
+                #Company="ngModel"
+                [required]="true"
+                name="Company"
+                [(ngModel)]="cashflowData.company"
+                [suggestions]="searchDirective.searchResults"
+                [forceSelection]="true"
+                field="name"
+                (completeMethod)="searchDirective.syncSearch($event, companiesList, 'name')"
+                (onSelect)="
+                  checkCFExistenceAndValidity();
+                  getCompanyLoans();
+                  initCalculationMethod();
+                  initCashflowValues();
+                  getSector(cashflowData.company.id);
+                  getDealCommitees(data.cashflow.fund.id, cashflowData.company.id);
+                  cashflowData.committeeMeeting = null;
+                  getInstrumentsList();
+                  filterSubFundsAndScopes();
+                  cashflowData.instrument = null;
+                  getCashflowList(data.cashflow.fund.id, cashflowData.company.id)
+                "
+                [size]="30"
+                [minLength]="1"
+                styleClass="autocomplete"
+                inputStyleClass="autocomplete-input"
+                [disabled]="
+                  state.dealRelated ||
+                  state.receivableRelated ||
+                  state.loanRelated ||
+                  cashflowData.selectedLoanPortion != null ||
+                  state.loanValuationRelated
+                "
+                [ngClass]="{ isInvalid: (state.submitted || Company.dirty) && Company.invalid }"
+                [dropdown]="true"
+                (onClear)="cashflowData.company = null"
+              >
+                <ng-template let-entry pTemplate="item">
+                  <div class="p-grid">
+                    <div class="p-col-fixed" width="25px">
+                      <span class="dropdown-icon">
+                        <i class="fa fa-building-o"></i>
+                      </span>
+                    </div>
+                    <div class="p-col">
+                      <span>{{ entry.name }}</span>
+                    </div>
+                  </div>
+                </ng-template>
+              </p-autoComplete>
+            </div>
+            <div *ngIf="Company.invalid && (state.submitted || Company.dirty)" class="msg">
+              {{ 'REQUIRED.REQUIRED_COMPANY' | translate }}
+            </div>
+            <div *ngIf="!state.companyFundCombinationExist" class="msg">
+              {{ 'REQUIRED.MESSAGE_COMBINATION' | translate }}
+            </div>
+            <div *ngIf="state.companyFundCombinationExist && !state.companyFundCombinationValid" class="msg">
+              {{ 'REQUIRED.MESSAGE_LOAN_CASHFLOW_ENABLED' | translate }}
+            </div>
+          </div>
+        </div>
+        <div *ngIf="featureToggleService.isVisible('CASHFLOW.CASHFLOW_DIALOG.SUBFUND')" class="form-group p-col-4">
+          <label class="control-label">{{ 'CASHFLOW.CASHFLOW_DIALOG.SUBFUND' | translate }} </label>
+
+          <div>
+            <p-autoComplete
+              #searchDirective="searchDirective"
+              search-directive
+              #SubFund="ngModel"
+              name="SubFund"
+              [(ngModel)]="cashflowData.subFund"
+              [suggestions]="searchDirective.searchResults"
+              placeholder="{{ 'CASHFLOW.CASHFLOW_DIALOG.SUBFUND' | translate }}"
+              field="releaseYear"
+              [forceSelection]="true"
+              (completeMethod)="searchDirective.syncSearch($event, subFundList, 'releaseYear')"
+              [size]="30"
+              [minLength]="1"
+              [dropdown]="true"
+              (onClear)="cashflowData.subFund = null"
+              [ngClass]="{ 'isInvalid-autocomplete': (state.submitted || SubFund.dirty) && SubFund.invalid }"
+            >
+            </p-autoComplete>
+            <div
+              *ngIf="state.submitted && cashflowData.subFund != null && !validSubFund(cashflowData.subFund)"
+              class="msg"
+            >
+              {{ 'LIBERATION.INVALID_SUB_FUND_VALUE' | translate }}
+            </div>
+          </div>
+        </div>
+        <div *ngIf="featureToggleService.isVisible('CASHFLOW.CASHFLOW_DIALOG.COMMITTEE')" class="form-group p-col-4">
+          <label class="control-label">{{ 'CASHFLOW.CASHFLOW_DIALOG.COMMITTEE' | translate }} </label>
+
+          <div>
+            <p-autoComplete
+              #searchDirective="searchDirective"
+              search-directive
+              #Committee="ngModel"
+              name="Committee"
+              [(ngModel)]="cashflowData.committeeMeeting"
+              [suggestions]="searchDirective.searchResults"
+              placeholder="{{ 'CASHFLOW.CASHFLOW_DIALOG.COMMITTEE' | translate }}"
+              field="committeeTypeDisplay"
+              [forceSelection]="true"
+              (completeMethod)="searchDirective.syncSearch($event, dealCommitees, 'committeeTypeDisplay')"
+              [size]="30"
+              [minLength]="1"
+              [dropdown]="true"
+              [disabled]="!cashflowData?.company"
+              (onClear)="cashflowData.committeeMeeting = null"
+            >
+            </p-autoComplete>
+          </div>
+        </div>
+        <div *ngIf="featureToggleService.isVisible('CASHFLOW.CASHFLOW_DIALOG.SECTOR')" class="form-group p-col-4">
+          <label class="control-label">{{ 'CASHFLOW.CASHFLOW_DIALOG.SECTOR' | translate }}</label>
+
+          <div class="p-col-12 no-padding">
+            <div class="p-inputgroup">
+              <span class="p-inputgroup-addon"><i class="fas fa-search"></i></span>
+              <input name="Sector" pInputText type="text" [(ngModel)]="sector" disabled />
+            </div>
+            <div *ngIf="companyGroupIndustry && companyGroupIndustry.length == 0" class="msg">
+              {{ 'CASHFLOW.CASHFLOW_DIALOG.NO_SECTOR_SELECTED' | translate }}
+            </div>
+            <div *ngIf="companyGroupIndustry && companyGroupIndustry.length != 0 && !sector" class="msg">
+              {{ 'CASHFLOW.CASHFLOW_DIALOG.PREDOMINANT_NOT_DEFINED' | translate }}
+            </div>
+          </div>
+        </div>
+
+        <div *ngIf="featureToggleService.isVisible('CASHFLOW.CASHFLOW_DIALOG.INSTRUMENT')" class="form-group p-col-4">
+          <label
+            class="control-label"
+            [ngClass]="{ required: featureToggleService.isApplicable('POSTION_ACTIVE.YES') }"
+            >{{ 'CASHFLOW.CASHFLOW_DIALOG.INSTRUMENT' | translate }}</label
+          >
+
+          <div>
+            <div class="p-inputgroup">
+              <span class="p-inputgroup-addon"><i class="fas fa-search"></i></span>
+              <p-autoComplete
+                #searchDirective="searchDirective"
+                search-directive
+                #Instrument="ngModel"
+                name="Instrument"
+                [(ngModel)]="cashflowData.instrument"
+                [suggestions]="searchDirective.searchResults"
+                [forceSelection]="true"
+                field="name"
+                (completeMethod)="searchDirective.syncSearch($event, instrumentsList, 'name')"
+                [size]="30"
+                [minLength]="1"
+                (onSelect)="
+                  updateTransactionNatureList();
+                  getCashflowListByInstrument(cashflowData.instrument?.id);
+                  intializeForexRates(cashflowData)
+                "
+                styleClass="autocomplete"
+                inputStyleClass="autocomplete-input"
+                [ngClass]="{ isInvalid: (state.submitted || Instrument.dirty) && Instrument.invalid }"
+                [dropdown]="true"
+                (onClear)="cashflowData.instrument = null; cashflowData.transactionNature = null"
+                [required]="featureToggleService.isApplicable('POSTION_ACTIVE.YES')"
+              >
+              </p-autoComplete>
+            </div>
+            <div *ngIf="Instrument.invalid && (state.submitted || Instrument.dirty)" class="msg">
+              {{ 'CASHFLOW.CASHFLOW_DIALOG.INSTRUMENT' | translate }} {{ 'REQUIRED.IS_REQUIRED' | translate }}
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="p-grid">
+        <div
+          *ngIf="featureToggleService.isVisible('CASHFLOW.CASHFLOW_DIALOG.INVESTMENT_SCOPE')"
+          class="form-group p-col-4"
+        >
+          <label class="control-label">{{ 'CASHFLOW.CASHFLOW_DIALOG.INVESTMENT_SCOPE' | translate }} </label>
+
+          <div>
+            <p-autoComplete
+              #searchDirective="searchDirective"
+              search-directive
+              #Scope="ngModel"
+              name="Scope"
+              [(ngModel)]="selectedInvestmentScope"
+              [suggestions]="searchDirective.searchResults"
+              placeholder="{{ 'CASHFLOW.CASHFLOW_DIALOG.INVESTMENT_SCOPE' | translate }}"
+              field="label"
+              [forceSelection]="true"
+              (completeMethod)="searchDirective.syncSearch($event, investmentScopeList, 'label')"
+              [size]="30"
+              [minLength]="1"
+              [dropdown]="true"
+              (onClear)="cashflowData.investmentScope = null"
+              [ngClass]="{ 'isInvalid-autocomplete': (state.submitted || Scope.dirty) && Scope.invalid }"
+            >
+            </p-autoComplete>
+            <div
+              *ngIf="
+                state.submitted &&
+                cashflowData.investmentScope != null &&
+                !validInvestmentScope(selectedInvestmentScope)
+              "
+              class="msg"
+            >
+              {{ 'LIBERATION.INVALID_SCOPE_VALUE' | translate }}
+            </div>
+          </div>
+        </div>
+        <div
+          *ngIf="featureToggleService.isVisible('CASHFLOW.CASHFLOW_DIALOG.TRANSACTION_NATURE')"
+          class="form-group p-col-4"
+        >
+          <label class="control-label required">{{ 'CASHFLOW.CASHFLOW_DIALOG.TRANSACTION_NATURE' | translate }} </label>
+
+          <div>
+            <p-autoComplete
+              #searchDirective="searchDirective"
+              search-directive
+              #Trans="ngModel"
+              [required]="true"
+              name="Trans"
+              [(ngModel)]="cashflowData.transactionNature"
+              [suggestions]="searchDirective.searchResults"
+              placeholder="{{ 'CASHFLOW.CASHFLOW_DIALOG.TRANSACTION_NATURE' | translate }}"
+              field="code"
+              [forceSelection]="true"
+              [disabled]="state.loanRelated"
+              (completeMethod)="searchDirective.syncSearch($event, investmentCashflowTypes, 'code')"
+              [size]="30"
+              [minLength]="1"
+              [dropdown]="true"
+              (onClear)="cashflowData.transactionNature = null"
+              (onSelect)="
+                onTransactionChange($event); initCalculationMethod(); filterSubFundsAndScopes(); hasInstrumentCurrency()
+              "
+              [ngClass]="{ 'isInvalid-autocomplete': (state.submitted || Trans.dirty) && Trans.invalid }"
+            >
+            </p-autoComplete>
+            <div *ngIf="Trans.invalid && (state.submitted || Trans.dirty)" class="msg">
+              {{ 'REQUIRED.TRANSACTION_NATURE_REQUIRED' | translate }}
+            </div>
+          </div>
+        </div>
+        <div *ngIf="featureToggleService.isVisible('CASHFLOW.CASHFLOW_DIALOG.DATE')" class="form-group p-col-4">
+          <label class="control-label required">{{ 'CASHFLOW.CASHFLOW_DIALOG.DATE' | translate }}</label>
+          <div>
+            <div>
+              <p-calendar
+                #Date="ngModel"
+                [required]="true"
+                name="Date"
+                [(ngModel)]="cashflowData.date"
+                (ngModelChange)="
+                  handlePositionAndCalculate();
+                  recalculateDependentFields(cashflowFieldsMap.get('CASHFLOW.CASHFLOW_DIALOG.DATE'));
+                  intializeForexRates(cashflowData)
+                "
+                [showIcon]="true"
+                dateFormat="dd/mm/yy"
+                [disabled]="
+                  state.receivableRelated ||
+                  state.loanRelated ||
+                  cashflowData.selectedLoanPortion != null ||
+                  state.loanValuationRelated
+                "
+                [ngClass]="{ 'isInvalid-autocomplete': (state.submitted || Date.dirty) && Date.invalid }"
+                (ngModelChange)="initCashflowValues()"
+              ></p-calendar>
+            </div>
+            <div *ngIf="Date.invalid && (state.submitted || Date.dirty)" class="msg">
+              {{ 'REQUIRED.REQUIRED_DATE' | translate }}
+            </div>
+          </div>
+        </div>
+        <div
+          *ngIf="featureToggleService.isVisible('CASHFLOW.CASHFLOW_DIALOG.DESCRIPTION')"
+          class="form-group p-col-4 pull-left"
+        >
+          <div class="p-col-12 auto no-padding">
+            <label class="control-label">{{ 'CASHFLOW.CASHFLOW_DIALOG.DESCRIPTION' | translate }}</label>
+            <div class="auto">
+              <div class="p-grid" froala-directive [(text)]="cashflowData.desciption"></div>
+            </div>
+          </div>
+        </div>
+
+        <div *ngIf="featureToggleService.isVisible('CASHFLOW.CASHFLOW_DIALOG.DOCUMENTS')" class="p-col-12">
+          <label class="control-label"> {{ 'CASHFLOW.CASHFLOW_DIALOG.DOCUMENTS' | translate }}</label>
+          <div>
+            <div
+              document-upload
+              [documents]="cashflowData.documents"
+              [isReadOnly]="data?.readOnly"
+              (onUploadFinished)="uploadFinishedEvent($event)"
+              (onDocumentsChange)="uploadFinishedEvent($event)"
+            ></div>
+          </div>
+        </div>
+      </div>
+    </p-fieldset>
+    <p-fieldset id="transactionDetailsSection" legend="Details">
+      <div *ngIf="cashflowData.transactionNature != null">
+        <div
+          *ngIf="featureToggleService.isVisible('CASHFLOW.CASHFLOW_DIALOG.AUTO_CONVERT')"
+          class="auto-conversion-container p-col-12"
+        >
+          <div
+            class="form-group p-col-2"
+            *ngIf="
+              featureToggleService.isVisible(
+                'CASHFLOW.CASHFLOW_DIALOG.FOREX_RATE_INSTRUMENT_CURRENCY_TO_COMPANY_CURRENCY'
+              )
+            "
+          >
+            <label class="control-label">{{ forexRateICToCCLabel }}</label>
+
+            <div>
+              <input
+                (number)="cashflowData.forexRateICToCC = $event; onForexRateChange()"
+                [stringToNumber]="cashflowData.forexRateICToCC"
+                number-format
+                [decimalPlace]="8"
+                (keydown)="onDelete($event)"
+                [disabled]="cashflowData.enableAutoConversion"
+                pInputText
+                type="text"
+              />
+            </div>
+          </div>
+          <div
+            class="form-group p-col-2"
+            *ngIf="
+              featureToggleService.isVisible('CASHFLOW.CASHFLOW_DIALOG.FOREX_RATE_INSTRUMENT_CURRENCY_TO_FUND_CURRENCY')
+            "
+          >
+            <label class="control-label">{{ forexRateICToFCLabel }}</label>
+
+            <div>
+              <input
+                (number)="cashflowData.forexRateICToFC = $event; onForexRateChange()"
+                [stringToNumber]="cashflowData.forexRateICToFC"
+                number-format
+                [decimalPlace]="8"
+                (keydown)="onDelete($event)"
+                [disabled]="cashflowData.enableAutoConversion"
+                pInputText
+                type="text"
+              />
+            </div>
+          </div>
+
+          <p-checkbox
+            [(ngModel)]="cashflowData.enableAutoConversion"
+            (onChange)="intializeForexRates(cashflowData)"
+            binary="true"
+            class="margins"
+            name="checkboxvalue"
+            pTooltip="{{ 'CASHFLOW.CASHFLOW_DIALOG.AUTOMATICALLY_CONVERT_FROM_ICY_TO_FCY_AND_CCY' | translate }}"
+            tooltipPosition="left"
+            label="{{ 'CASHFLOW.CASHFLOW_DIALOG.AUTO_CONVERT' | translate }}"
+          >
+          </p-checkbox>
+          <p class="warning-currency" *ngIf="displayInstrumentCurrencyNotSpecifiedWarning">
+            {{ 'CASHFLOW.CASHFLOW_DIALOG.ICY_NOT_SPECIFIED' | translate }}
+          </p>
+          <p class="warning-currency" *ngIf="displayCompanyCurrencyNotSpecifiedWarning">
+            {{ 'CASHFLOW.CASHFLOW_DIALOG.CCY_NOT_SPECIFIED' | translate }}
+          </p>
+          <p class="warning-currency" *ngIf="displayFundCurrencyNotSpecifiedWarning">
+            {{ 'CASHFLOW.CASHFLOW_DIALOG.FCY_NOT_SPECIFIED' | translate }}
+          </p>
+        </div>
+        <div class="p-col-12 no-padding pull-left sm-12" id="formaddfundcashflow">
+          <!-- Static Fields -->
+          <div class="p-grid">
+            <div
+              class="form-group p-col-4"
+              *ngIf="!changed || (changed && cashlowFieldsStateMap.get('Stage')?.displayed)"
+            >
+              <label
+                class="control-label"
+                [ngClass]="{ required: changed && cashlowFieldsStateMap.get('Stage')?.mandatory }"
+              >
+                {{ 'CASHFLOW.STAGE' | translate }}
+              </label>
+              <p-autoComplete
+                #searchDirective="searchDirective"
+                search-directive
+                #Stage="ngModel"
+                (completeMethod)="searchDirective.syncSearch($event, cashflowParameters.cashflowStages, 'value')"
+                (onClear)="cashflowData.cashflowStage = null"
+                [required]="cashlowFieldsStateMap.get('Stage')?.mandatory"
+                [(ngModel)]="cashflowData.cashflowStage"
+                [dropdown]="true"
+                [forceSelection]="true"
+                [minLength]="1"
+                [size]="15"
+                [suggestions]="searchDirective.searchResults"
+                field="value"
+                name="range"
+                [ngClass]="{
+                  isInvalid:
+                    changed &&
+                    cashlowFieldsStateMap.get('Stage')?.mandatory &&
+                    (state.submitted || Stage.dirty) &&
+                    Stage.invalid
+                }"
+              >
+              </p-autoComplete>
+              <div
+                *ngIf="
+                  changed &&
+                  cashlowFieldsStateMap.get('Stage')?.mandatory &&
+                  (state.submitted || Stage.dirty) &&
+                  Stage.invalid
+                "
+                class="msg"
+              >
+                {{ 'REQUIRED.REQUIRED_EXIT_TYPE' | translate }}
+              </div>
+            </div>
+
+            <div
+              class="form-group p-col-4"
+              *ngIf="!changed || (changed && cashlowFieldsStateMap.get('Amount In Fcy')?.displayed)"
+            >
+              <label
+                class="control-label"
+                [ngClass]="{ required: changed && cashlowFieldsStateMap.get('Amount In Fcy')?.mandatory }"
+                >{{ 'CASHFLOW.CASHFLOW_DIALOG.AMOUNT_IN_FCY' | translate }}</label
+              >
+              <div>
+                <input
+                  (number)="cashflowData.amountInFcy = $event; calculateExchangeRate()"
+                  [stringToNumber]="cashflowData.amountInFcy != null ? cashflowData.amountInFcy.toString(10) : ''"
+                  number-format
+                  [decimalPlace]="8"
+                  (keydown)="onDelete($event)"
+                  pInputText
+                  type="text"
+                  [disabled]="
+                    state.receivableRelated ||
+                    state.loanRelated ||
+                    cashflowData.selectedLoanPortion != null ||
+                    state.loanValuationRelated
+                  "
+                  (emptyNumber)="onemptyNumberChange('Amount In Fcy', $event); calculateExchangeRate()"
+                  [ngClass]="{
+                    isInvalid:
+                      changed &&
+                      cashlowFieldsStateMap.get('Amount In Fcy')?.mandatory &&
+                      ((state.submitted && cashflowValidationMap.get('Amount In Fcy')) ||
+                        cashflowValidationMap.get('Amount In Fcy'))
+                  }"
+                />
+                <div
+                  *ngIf="
+                    changed &&
+                    cashlowFieldsStateMap.get('Amount In Fcy')?.mandatory &&
+                    (cashflowValidationMap.get('Amount In Fcy') ||
+                      (state.submitted && cashflowValidationMap.get('Amount In Fcy')))
+                  "
+                  class="msg"
+                >
+                  {{ 'REQUIRED.REQUIRED_AMOUNT' | translate }}
+                </div>
+              </div>
+            </div>
+            <div
+              class="form-group p-col-4"
+              *ngIf="!changed || (changed && cashlowFieldsStateMap.get('Amount In Lcy')?.displayed)"
+            >
+              <label
+                class="control-label"
+                [ngClass]="{ required: changed && cashlowFieldsStateMap.get('Amount In Lcy')?.mandatory }"
+                >{{ 'CASHFLOW.CASHFLOW_DIALOG.AMOUNT_IN_LCY' | translate }}</label
+              >
+
+              <div>
+                <div>
+                  <input
+                    (number)="
+                      cashflowData.amountInLcy = $event;
+                      calculateExchangeRate();
+                      calculatePricePerCB();
+                      calculatePricePerShare()
+                    "
+                    [stringToNumber]="cashflowData.amountInLcy != null ? cashflowData.amountInLcy.toString(10) : ''"
+                    number-format
+                    [decimalPlace]="8"
+                    (keydown)="onDelete($event)"
+                    pInputText
+                    type="text"
+                    (emptyNumber)="
+                      onemptyNumberChange('Amount In Lcy', $event);
+                      calculateExchangeRate();
+                      calculatePricePerCB();
+                      calculatePricePerShare()
+                    "
+                    [ngClass]="{
+                      isInvalid:
+                        changed &&
+                        cashlowFieldsStateMap.get('Amount In Lcy')?.mandatory &&
+                        ((state.submitted && cashflowValidationMap.get('Amount In Lcy')) ||
+                          cashflowValidationMap.get('Amount In Lcy'))
+                    }"
+                  />
+                </div>
+                <div
+                  *ngIf="
+                    (changed &&
+                      cashlowFieldsStateMap.get('Amount In Lcy')?.mandatory &&
+                      cashflowValidationMap.get('Amount In Lcy')) ||
+                    (state.submitted && cashflowValidationMap.get('Amount In Lcy'))
+                  "
+                  class="msg"
+                >
+                  {{ 'REQUIRED.REQUIRED_AMOUNT' | translate }}
+                </div>
+              </div>
+            </div>
+
+            <div
+              class="form-group p-col-4"
+              *ngIf="!changed || (changed && cashlowFieldsStateMap.get('Exchange Rate')?.displayed)"
+            >
+              <label class="control-label">{{ 'CASHFLOW.EXCHANGE_RATE' | translate }}</label>
+
+              <div>
+                <input
+                  (number)="cashflowData.exchangeRate = $event"
+                  [stringToNumber]="cashflowData.exchangeRate != null ? cashflowData.exchangeRate.toString(10) : ''"
+                  number-format
+                  [decimalPlace]="8"
+                  (keydown)="onDelete($event)"
+                  pInputText
+                  type="text"
+                  [disabled]="true"
+                />
+              </div>
+            </div>
+
+            <div
+              class="form-group p-col-4"
+              *ngIf="
+                featureToggleService.isVisible('CASHFLOW.CASHFLOW_DIALOG.AMOUNT_INVESTED_BY_SPV') &&
+                (!changed || (changed && cashlowFieldsStateMap.get('Amount invested/received by SPV')?.displayed))
+              "
+            >
+              <label
+                class="control-label"
+                [ngClass]="{
+                  required: changed && cashlowFieldsStateMap.get('Amount invested/received by SPV')?.mandatory
+                }"
+              >
+                {{ 'CASHFLOW.CASHFLOW_DIALOG.AMOUNT_INVESTED_BY_SPV' | translate }}</label
+              >
+              <div>
+                <input
+                  (number)="cashflowData.amountInvestedInSPV = $event"
+                  [stringToNumber]="
+                    cashflowData.amountInvestedInSPV != null ? cashflowData.amountInvestedInSPV.toString(10) : ''
+                  "
+                  number-format
+                  [decimalPlace]="8"
+                  (keydown)="onDelete($event)"
+                  pInputText
+                  type="text"
+                  (emptyNumber)="onemptyNumberChange('Amount invested/received by SPV', $event)"
+                  [ngClass]="{
+                    isInvalid:
+                      changed &&
+                      cashlowFieldsStateMap.get('Amount invested/received by SPV')?.mandatory &&
+                      ((state.submitted && cashflowValidationMap.get('Amount invested/received by SPV')) ||
+                        cashflowValidationMap.get('Amount invested/received by SPV'))
+                  }"
+                />
+                <div
+                  *ngIf="
+                    changed &&
+                    cashlowFieldsStateMap.get('Amount invested/received by SPV')?.mandatory &&
+                    (cashflowValidationMap.get('Amount invested/received by SPV') ||
+                      (state.submitted && cashflowValidationMap.get('Amount invested/received by SPV')))
+                  "
+                  class="msg"
+                >
+                  {{ 'CASHFLOW.CASHFLOW_DIALOG.AMOUNT_INVESTED_BY_SPV' | translate }} is required
+                </div>
+              </div>
+            </div>
+
+            <div
+              class="form-group p-col-4"
+              *ngIf="
+                featureToggleService.isVisible('CASHFLOW.REALIZED') &&
+                (!changed || (changed && cashlowFieldsStateMap.get('Realized')?.displayed))
+              "
+            >
+              <label
+                class="control-label"
+                [ngClass]="{ required: changed && cashlowFieldsStateMap.get('Realized')?.mandatory }"
+                >{{ 'CASHFLOW.REALIZED' | translate }}</label
+              >
+              <div>
+                <input
+                  (number)="cashflowData.realized = $event"
+                  [stringToNumber]="cashflowData.realized != null ? cashflowData.realized.toString(10) : ''"
+                  number-format
+                  [decimalPlace]="8"
+                  (keydown)="onDelete($event)"
+                  pInputText
+                  type="text"
+                />
+                <div
+                  *ngIf="
+                    changed &&
+                    cashlowFieldsStateMap.get('Realized')?.mandatory &&
+                    (cashflowValidation.emptyRealized || (state.submitted && cashflowValidation.emptyRealized))
+                  "
+                  class="msg"
+                >
+                  {{ 'CASHFLOW.REALIZED' | translate }} is required
+                </div>
+              </div>
+            </div>
+
+            <div
+              class="form-group p-col-4"
+              *ngIf="!changed || (changed && cashlowFieldsStateMap.get('Number Of Shares')?.displayed)"
+            >
+              <label
+                class="control-label"
+                [ngClass]="{ required: changed && cashlowFieldsStateMap.get('Number Of Shares')?.mandatory }"
+                >{{ 'CASHFLOW.NUMBER_SHARES' | translate }}</label
+              >
+
+              <div>
+                <div>
+                  <input
+                    (number)="cashflowData.numberOfShares = $event; calculatePricePerShare()"
+                    [stringToNumber]="
+                      cashflowData.numberOfShares != null ? cashflowData.numberOfShares.toString(10) : ''
+                    "
+                    number-format
+                    [decimalPlace]="8"
+                    (keydown)="onDelete($event)"
+                    pInputText
+                    type="text"
+                    (emptyNumber)="onemptyNumberChange('Number Of Shares', $event)"
+                    [ngClass]="{
+                      isInvalid:
+                        changed &&
+                        cashlowFieldsStateMap.get('Number Of Shares')?.mandatory &&
+                        ((state.submitted && cashflowValidationMap.get('Number Of Shares')) ||
+                          cashflowValidationMap.get('Number Of Shares'))
+                    }"
+                  />
+                </div>
+                <div
+                  *ngIf="
+                    changed &&
+                    cashlowFieldsStateMap.get('Number Of Shares')?.mandatory &&
+                    (cashflowValidationMap.get('Number Of Shares') ||
+                      (state.submitted && cashflowValidationMap.get('Number Of Shares')))
+                  "
+                  class="msg"
+                >
+                  {{ 'REQUIRED.REQUIRED_NUMBER_OF_SHARES' | translate }}
+                </div>
+              </div>
+            </div>
+
+            <div
+              class="form-group p-col-4"
+              *ngIf="!changed || (changed && cashlowFieldsStateMap.get('Price Per Share')?.displayed)"
+            >
+              <label
+                class="control-label"
+                [ngClass]="{ required: changed && cashlowFieldsStateMap.get('Price Per Share')?.mandatory }"
+              >
+                {{ 'CASHFLOW.PRICE_PER_SHARE' | translate }}
+              </label>
+
+              <div class="p-col-12 no-padding">
+                <div>
+                  <input
+                    (number)="cashflowData.pricePerShare = $event"
+                    [stringToNumber]="cashflowData.pricePerShare != null ? cashflowData.pricePerShare.toString(10) : ''"
+                    number-format
+                    [decimalPlace]="8"
+                    (keydown)="onDelete($event)"
+                    pInputText
+                    type="text"
+                    (emptyNumber)="onemptyNumberChange('Price Per Share', $event)"
+                    [ngClass]="{
+                      isInvalid:
+                        changed &&
+                        cashlowFieldsStateMap.get('Price Per Share')?.mandatory &&
+                        ((state.submitted && cashflowValidationMap.get('Price Per Share')) ||
+                          cashflowValidationMap.get('Price Per Share'))
+                    }"
+                  />
+                </div>
+                <div
+                  *ngIf="
+                    changed &&
+                    cashlowFieldsStateMap.get('Price Per Share')?.mandatory &&
+                    (cashflowValidationMap.get('Price Per Share') ||
+                      (state.submitted && cashflowValidationMap.get('Price Per Share')))
+                  "
+                  class="msg"
+                >
+                  {{ 'REQUIRED.PRICE_PER_SHARE' | translate }}
+                </div>
+              </div>
+            </div>
+
+            <div
+              class="form-group p-col-4"
+              *ngIf="!changed || (changed && cashlowFieldsStateMap.get('Nominal Value')?.displayed)"
+            >
+              <label
+                class="control-label"
+                [ngClass]="{ required: changed && cashlowFieldsStateMap.get('Nominal Value')?.mandatory }"
+              >
+                {{ 'CASHFLOW.NOMINAL_VALUE_IN_LCY' | translate }}</label
+              >
+
+              <div>
+                <div>
+                  <input
+                    (number)="cashflowData.nominalValue = $event"
+                    [stringToNumber]="cashflowData.nominalValue != null ? cashflowData.nominalValue.toString(10) : ''"
+                    number-format
+                    [decimalPlace]="8"
+                    (keydown)="onDelete($event)"
+                    pInputText
+                    type="text"
+                    (emptyNumber)="onemptyNumberChange('Nominal Value', $event)"
+                    [ngClass]="{
+                      isInvalid:
+                        changed &&
+                        cashlowFieldsStateMap.get('Nominal Value')?.mandatory &&
+                        ((state.submitted && cashflowValidationMap.get('Nominal Value')) ||
+                          cashflowValidationMap.get('Nominal Value'))
+                    }"
+                  />
+                </div>
+                <div
+                  *ngIf="
+                    changed &&
+                    cashlowFieldsStateMap.get('Nominal Value')?.mandatory &&
+                    (cashflowValidationMap.get('Nominal Value') ||
+                      (state.submitted && cashflowValidationMap.get('Nominal Value')))
+                  "
+                  class="msg"
+                >
+                  {{ 'REQUIRED.NOMINAL_VALUE_IN_LCY' | translate }}
+                </div>
+              </div>
+            </div>
+
+            <div
+              class="form-group p-col-4"
+              *ngIf="!changed || (changed && cashlowFieldsStateMap.get('Avg Cost Price Per Share')?.displayed)"
+            >
+              <label
+                class="control-label"
+                [ngClass]="{ required: changed && cashlowFieldsStateMap.get('Avg Cost Price Per Share')?.mandatory }"
+                >{{ 'CASHFLOW.AVG_COST_PER_SHARE' | translate }}</label
+              >
+              <div>
+                <div>
+                  <input
+                    (number)="cashflowData.averageCostPricePerShare = $event"
+                    [stringToNumber]="
+                      cashflowData.averageCostPricePerShare != null
+                        ? cashflowData.averageCostPricePerShare.toString(10)
+                        : ''
+                    "
+                    number-format
+                    [decimalPlace]="8"
+                    (keydown)="onDelete($event)"
+                    pInputText
+                    type="text"
+                    (emptyNumber)="onemptyNumberChange('Avg Cost Price Per Share', $event)"
+                    [ngClass]="{
+                      isInvalid:
+                        changed &&
+                        cashlowFieldsStateMap.get('Avg Cost Price Per Share')?.mandatory &&
+                        ((state.submitted && cashflowValidationMap.get('Avg Cost Price Per Share')) ||
+                          cashflowValidationMap.get('Avg Cost Price Per Share'))
+                    }"
+                  />
+                </div>
+                <div
+                  *ngIf="
+                    changed &&
+                    cashlowFieldsStateMap.get('Avg Cost Price Per Share')?.mandatory &&
+                    (cashflowValidationMap.get('Avg Cost Price Per Share') ||
+                      (state.submitted && cashflowValidationMap.get('Avg Cost Price Per Share')))
+                  "
+                  class="msg"
+                >
+                  {{ 'REQUIRED.AVG_COST_PER_SHARE' | translate }}
+                </div>
+              </div>
+            </div>
+
+            <div
+              class="form-group p-col-4"
+              *ngIf="!changed || (changed && cashlowFieldsStateMap.get('Balance Loan')?.displayed)"
+            >
+              <label
+                class="control-label"
+                [ngClass]="{ required: changed && cashlowFieldsStateMap.get('Balance Loan')?.mandatory }"
+              >
+                {{ 'CASHFLOW.CASHFLOW_DIALOG.BALANCE_LOAN' | translate }}</label
+              >
+              <div>
+                <div>
+                  <input
+                    (number)="cashflowData.balanceLoan = $event"
+                    [stringToNumber]="cashflowData.balanceLoan != null ? cashflowData.balanceLoan.toString(10) : ''"
+                    number-format
+                    [decimalPlace]="8"
+                    (keydown)="onDelete($event)"
+                    pInputText
+                    type="text"
+                    (emptyNumber)="onemptyNumberChange('Balance Loan', $event)"
+                    [ngClass]="{
+                      isInvalid:
+                        changed &&
+                        cashlowFieldsStateMap.get('Balance Loan')?.mandatory &&
+                        ((state.submitted && cashflowValidationMap.get('Balance Loan')) ||
+                          cashflowValidationMap.get('Balance Loan'))
+                    }"
+                  />
+                </div>
+                <div
+                  *ngIf="
+                    changed &&
+                    cashlowFieldsStateMap.get('Balance Loan')?.mandatory &&
+                    (cashflowValidationMap.get('Balance Loan') ||
+                      (state.submitted && cashflowValidationMap.get('Balance Loan')))
+                  "
+                  class="msg"
+                >
+                  {{ 'CASHFLOW.CASHFLOW_DIALOG.BALANCE_LOAN' | translate }} is required
+                </div>
+              </div>
+            </div>
+
+            <div
+              class="form-group p-col-4"
+              *ngIf="!changed || (changed && cashlowFieldsStateMap.get('Number of CB')?.displayed)"
+            >
+              <label
+                class="control-label"
+                [ngClass]="{ required: changed && cashlowFieldsStateMap.get('Number of CB')?.mandatory }"
+              >
+                {{ 'CASHFLOW.CASHFLOW_DIALOG.NUMBER_OF_CB' | translate }}</label
+              >
+              <div>
+                <div>
+                  <input
+                    (number)="cashflowData.numberOfCB = $event; calculatePricePerCB()"
+                    [stringToNumber]="cashflowData.numberOfCB != null ? cashflowData.numberOfCB.toString(10) : ''"
+                    number-format
+                    [decimalPlace]="8"
+                    (keydown)="onDelete($event)"
+                    pInputText
+                    type="text"
+                    (emptyNumber)="onemptyNumberChange('Number of CB', $event)"
+                    [ngClass]="{
+                      isInvalid:
+                        changed &&
+                        cashlowFieldsStateMap.get('Number of CB')?.mandatory &&
+                        ((state.submitted && cashflowValidationMap.get('Number of CB')) ||
+                          cashflowValidationMap.get('Number of CB'))
+                    }"
+                  />
+                </div>
+                <div
+                  *ngIf="
+                    changed &&
+                    cashlowFieldsStateMap.get('Number of CB')?.mandatory &&
+                    (cashflowValidationMap.get('Number of CB') ||
+                      (state.submitted && cashflowValidationMap.get('Number of CB')))
+                  "
+                  class="msg"
+                >
+                  {{ 'CASHFLOW.CASHFLOW_DIALOG.NUMBER_OF_CB' | translate }} is required
+                </div>
+              </div>
+            </div>
+
+            <div
+              class="form-group p-col-4"
+              *ngIf="!changed || (changed && cashlowFieldsStateMap.get('Price Per CB')?.displayed)"
+            >
+              <label
+                class="control-label"
+                [ngClass]="{ required: changed && cashlowFieldsStateMap.get('Price Per CB')?.mandatory }"
+              >
+                {{ 'CASHFLOW.CASHFLOW_DIALOG.PRICE_PER_CB' | translate }}</label
+              >
+
+              <div>
+                <div>
+                  <input
+                    (number)="cashflowData.pricePerCB = $event"
+                    [stringToNumber]="cashflowData.pricePerCB != null ? cashflowData.pricePerCB.toString(10) : ''"
+                    number-format
+                    [decimalPlace]="8"
+                    (keydown)="onDelete($event)"
+                    pInputText
+                    type="text"
+                    (emptyNumber)="onemptyNumberChange('Price Per CB', $event)"
+                    [ngClass]="{
+                      isInvalid:
+                        changed &&
+                        cashlowFieldsStateMap.get('Price Per CB')?.mandatory &&
+                        ((state.submitted && cashflowValidationMap.get('Price Per CB')) ||
+                          cashflowValidationMap.get('Price Per CB'))
+                    }"
+                  />
+                </div>
+                <div
+                  *ngIf="
+                    changed &&
+                    cashlowFieldsStateMap.get('Price Per CB')?.mandatory &&
+                    (cashflowValidationMap.get('Price Per CB') ||
+                      (state.submitted && cashflowValidationMap.get('Price Per CB')))
+                  "
+                  class="msg"
+                >
+                  {{ 'CASHFLOW.CASHFLOW_DIALOG.PRICE_PER_CB' | translate }} is required
+                </div>
+              </div>
+            </div>
+
+            <div
+              class="form-group p-col-4"
+              *ngIf="!changed || (changed && cashlowFieldsStateMap.get('Exit Type')?.displayed)"
+            >
+              <label
+                class="control-label"
+                [ngClass]="{ required: changed && cashlowFieldsStateMap.get('Exit Type')?.mandatory }"
+              >
+                {{ 'CASHFLOW.EXIT_TYPE' | translate }}
+              </label>
+
+              <div>
+                <p-autoComplete
+                  #searchDirective="searchDirective"
+                  search-directive
+                  #ExitTyp="ngModel"
+                  name="ExitType"
+                  [(ngModel)]="cashflowData.exitType"
+                  [suggestions]="searchDirective.searchResults"
+                  field="value"
+                  [forceSelection]="true"
+                  (completeMethod)="searchDirective.syncSearch($event, cashflowParameters.exitTypes, 'value')"
+                  [size]="30"
+                  [minLength]="1"
+                  [dropdown]="true"
+                  (onClear)="cashflowData.exitType = null"
+                  [required]="cashlowFieldsStateMap.get('Exit Type')?.mandatory"
+                  [ngClass]="{
+                    isInvalid:
+                      changed &&
+                      cashlowFieldsStateMap.get('Exit Type')?.mandatory &&
+                      (state.submitted || ExitTyp.dirty) &&
+                      ExitTyp.invalid
+                  }"
+                >
+                </p-autoComplete>
+              </div>
+              <div
+                *ngIf="
+                  changed &&
+                  cashlowFieldsStateMap.get('Exit Type')?.mandatory &&
+                  (state.submitted || ExitTyp.dirty) &&
+                  ExitTyp.invalid
+                "
+                class="msg"
+              >
+                {{ 'REQUIRED.REQUIRED_EXIT_TYPE' | translate }}
+              </div>
+            </div>
+
+            <div
+              class="form-group p-col-4"
+              *ngIf="!changed || (changed && cashlowFieldsStateMap.get('Valuation Method')?.displayed)"
+            >
+              <label
+                class="control-label"
+                [ngClass]="{ required: changed && cashlowFieldsStateMap.get('Valuation Method')?.mandatory }"
+                >Valuation Method</label
+              >
+              <div>
+                <p-autoComplete
+                  #searchDirective="searchDirective"
+                  search-directive
+                  #ValMeth="ngModel"
+                  name="ValMeth"
+                  [(ngModel)]="cashflowData.valuationMethod"
+                  [suggestions]="searchDirective.searchResults"
+                  field="value"
+                  [forceSelection]="true"
+                  (completeMethod)="searchDirective.syncSearch($event, cashflowParameters.valuationMethods, 'value')"
+                  [size]="30"
+                  [minLength]="1"
+                  [dropdown]="true"
+                  [required]="cashlowFieldsStateMap.get('Valuation Method')?.mandatory"
+                  (onClear)="cashflowData.valuationMethod = null"
+                  [ngClass]="{
+                    isInvalid:
+                      changed &&
+                      cashlowFieldsStateMap.get('Valuation Method')?.mandatory &&
+                      (state.submitted || ValMeth.dirty) &&
+                      ValMeth.invalid
+                  }"
+                >
+                </p-autoComplete>
+              </div>
+              <div
+                *ngIf="
+                  changed &&
+                  cashlowFieldsStateMap.get('Valuation Method')?.mandatory &&
+                  (state.submitted || ValMeth.dirty) &&
+                  ValMeth.invalid
+                "
+                class="msg"
+              >
+                {{ 'REQUIRED.REQUIRED_VALUATION_METHOD' | translate }}
+              </div>
+            </div>
+            <div class="form-group p-col-4" *featureToggle="'CASHFLOW.CASHFLOW_DIALOG.CURRENCY_CASHFLOW'">
+              <div *ngIf="!changed || (changed && cashlowFieldsStateMap.get('currency')?.displayed)">
+                <label
+                  class="control-label"
+                  [ngClass]="{ required: changed && cashlowFieldsStateMap.get('currency')?.mandatory }"
+                  >{{ 'CASHFLOW.CASHFLOW_DIALOG.CURRENCY_CASHFLOW' | translate }}</label
+                >
+                <div>
+                  <p-autoComplete
+                    #currncy="ngModel"
+                    [required]="cashlowFieldsStateMap.get('currency')?.mandatory"
+                    name="Currency"
+                    [(ngModel)]="cashflowData.currency"
+                    #searchDirective="searchDirective"
+                    search-directive
+                    [suggestions]="searchDirective.searchResults"
+                    field="name"
+                    (completeMethod)="searchDirective.syncSearch($event, cashflowParameters.currencies, 'name')"
+                    [forceSelection]="true"
+                    [dropdown]="true"
+                    (onClear)="onClearCurrency()"
+                    [size]="30"
+                    [minLength]="1"
+                    [ngClass]="{
+                      isInvalid:
+                        changed &&
+                        cashlowFieldsStateMap.get('currency')?.mandatory &&
+                        (state.submitted || currncy.dirty) &&
+                        currncy.invalid
+                    }"
+                  >
+                  </p-autoComplete>
+                </div>
+                <div
+                  *ngIf="
+                    changed &&
+                    cashlowFieldsStateMap.get('currency')?.mandatory &&
+                    (state.submitted || currncy.dirty) &&
+                    currncy.invalid
+                  "
+                  class="msg"
+                >
+                  {{ 'FEES.CURRENCY_REQUIRED' | translate }}
+                </div>
+              </div>
+            </div>
+
+            <div
+              class="form-group p-col-4"
+              *ngIf="!changed || (changed && cashlowFieldsStateMap.get('Loan')?.displayed)"
+            >
+              <label
+                class="control-label"
+                [ngClass]="{ required: changed && cashlowFieldsStateMap.get('Loan')?.mandatory }"
+                >{{ 'CASHFLOW.LOAN' | translate }}</label
+              >
+              <div class="p-inputgroup">
+                <p-autoComplete
+                  #searchDirective="searchDirective"
+                  search-directive
+                  #Loan="ngModel"
+                  name="Loan"
+                  [(ngModel)]="cashflowData.loan"
+                  [suggestions]="searchDirective.searchResults"
+                  field="name"
+                  [forceSelection]="true"
+                  (completeMethod)="searchDirective.syncSearch($event, cashflowParameters.loans, 'name')"
+                  [size]="30"
+                  [minLength]="1"
+                  [dropdown]="true"
+                  [required]="cashlowFieldsStateMap.get('Loan')?.mandatory"
+                  (onSelect)="openPortionsPopUp()"
+                  (onClear)="cashflowData.loan = null; cashflowData.selectedLoanPortion = null"
+                  [disabled]="state.loanRelated || isLoanRepayment() || state.loanValuationRelated"
+                  [ngClass]="{
+                    isInvalid:
+                      changed &&
+                      cashlowFieldsStateMap.get('Loan')?.mandatory &&
+                      (state.submitted || Loan.dirty) &&
+                      Loan.invalid
+                  }"
+                >
+                </p-autoComplete>
+                <div *ngIf="cashflowData.selectedLoanPortion != null" class="button-container">
+                  <button
+                    type="button"
+                    pTooltip="Portion Overview"
+                    tooltipPosition="top"
+                    class="icon-btn blue-border-btn"
+                    pButton
+                    icon="fas fa-eye"
+                    (mouseenter)="showPortionInfo(overlay, $event)"
+                    (mouseleave)="overlay.hide()"
+                  ></button>
+                </div>
+                <div *ngIf="cashflowData.loan != null && !isLoanRepayment() && !state.loanValuationRelated">
+                  <button
+                    type="button"
+                    pTooltip="Edit Selection"
+                    tooltipPosition="top"
+                    class="icon-btn blue-border-btn"
+                    (click)="openPortionsPopUp()"
+                    pButton
+                    icon="fas fa-chart-pie"
+                  ></button>
+                </div>
+              </div>
+              <div
+                *ngIf="
+                  changed &&
+                  cashlowFieldsStateMap.get('Loan')?.mandatory &&
+                  (state.submitted || Loan.dirty) &&
+                  Loan.invalid
+                "
+                class="msg"
+              >
+                {{ 'REQUIRED.LOAN' | translate }}
+              </div>
+            </div>
+            <div class="form-group p-col-4" *featureToggle="'CASHFLOW.SHARE_PREMUIM'">
+              <label class="control-label">{{ 'CASHFLOW.SHARE_PREMUIM' | translate }}</label>
+              <div>
+                <input
+                  (number)="cashflowData.sharePremium = $event"
+                  [stringToNumber]="cashflowData.sharePremium != null ? cashflowData.sharePremium.toString(10) : ''"
+                  number-format
+                  [decimalPlace]="8"
+                  (keydown)="onDelete($event)"
+                  pInputText
+                  type="text"
+                />
+              </div>
+            </div>
+
+            <!-- Calculation method -->
+            <div
+              class="form-group p-col-6"
+              *ngIf="!changed || (changed && cashlowFieldsStateMap.get('Calculation method')?.displayed)"
+            >
+              <label
+                class="control-label"
+                [ngClass]="{ required: changed && cashlowFieldsStateMap.get('Calculation method')?.mandatory }"
+              >
+                {{ 'CASHFLOW.CASHFLOW_DIALOG.CALCULATION_METHOD' | translate }}</label
+              >
+
+              <div>
+                <div>
+                  <p-autoComplete
+                    #searchDirective="searchDirective"
+                    search-directive
+                    #ValMeth="ngModel"
+                    name="calculationMethod"
+                    [(ngModel)]="selectedCalculationMethod"
+                    [suggestions]="searchDirective.searchResults"
+                    field="label"
+                    [forceSelection]="true"
+                    (completeMethod)="searchDirective.syncSearch($event, calculationMethodList, 'label')"
+                    [size]="30"
+                    [minLength]="1"
+                    [dropdown]="true"
+                    [disabled]="disableCalculationMethod"
+                    [required]="cashlowFieldsStateMap.get('Calculation method')?.mandatory"
+                    (onClear)="cashflowData.calculationMethod = null"
+                    [ngClass]="{
+                      isInvalid:
+                        changed &&
+                        cashlowFieldsStateMap.get('Calculation method')?.mandatory &&
+                        (state.submitted || ValMeth.dirty) &&
+                        ValMeth.invalid
+                    }"
+                  >
+                  </p-autoComplete>
+                </div>
+                <div
+                  *ngIf="
+                    changed &&
+                    state.submitted &&
+                    cashlowFieldsStateMap.get('Calculation method')?.mandatory &&
+                    (cashflowData.calculationMethod == null || cashflowData.calculationMethod == '')
+                  "
+                  class="msg"
+                >
+                  {{ 'CASHFLOW.CASHFLOW_DIALOG.CALCULATION_METHOD' | translate }} is required
+                </div>
+              </div>
+            </div>
+
+            <!-- Dynamic Fields -->
+
+            <div class="p-grid p-col-12">
+              <ng-container *ngFor="let field of cashflowFieldsList">
+                <ng-container *ngIf="!field.staticField && field.visible ">
+                  <!-- Cashflow List-->
+                  <ng-container *ngIf="field.fieldType == 'CASHFLOW_LIST'">
+                    <div
+                      class="form-group p-col-4"
+                      *ngIf="!changed || (changed && cashlowFieldsStateMap.get(field.label)?.displayed)"
+                    >
+                      <label
+                        class="control-label"
+                        [ngClass]="{ required: changed && cashlowFieldsStateMap.get(field.label)?.mandatory }"
+                      >
+                        {{ field.labelKey | translate }}
+                      </label>
+
+                      <div>
+                        <p-autoComplete
+                          #searchDirective="searchDirective"
+                          search-directive
+                          #Ref="ngModel"
+                          [name]="getHtmlNameFromLabel(field.label)"
+                          [ngModel]="getFieldValue(field.labelKey, 'CASHFLOW_LIST')"
+                          (ngModelChange)="
+                            setFieldValue(field.labelKey, $event, 'CASHFLOW_LIST');
+                            calculateAutoDeductedFields($event, field.labelKey)
+                          "
+                          [suggestions]="searchDirective.searchResults"
+                          field="displayLabel"
+                          (completeMethod)="
+                            searchDirective.syncSearch(
+                              $event,
+                              getCashflowListBasedOnSelectedTransactionNature(field),
+                              'displayLabel'
+                            )
+                          "
+                          [forceSelection]="true"
+                          [size]="30"
+                          [minLength]="1"
+                          [dropdown]="true"
+                          (onClear)="setFieldValue(field.labelKey, '', 'SEARCH')"
+                          [required]="cashlowFieldsStateMap.get(field.label)?.mandatory"
+                          [ngClass]="{
+                            isInvalid:
+                              changed &&
+                              cashlowFieldsStateMap.get(field.label)?.mandatory &&
+                              (state.submitted || Ref.dirty) &&
+                              Ref.invalid
+                          }"
+                        >
+                        </p-autoComplete>
+                      </div>
+
+                      <div
+                        *ngIf="
+                          changed &&
+                          cashlowFieldsStateMap.get(field.label)?.mandatory &&
+                          (state.submitted || Ref.dirty) &&
+                          Ref.invalid
+                        "
+                        class="msg"
+                      >
+                        {{ field.labelKey | translate }}{{ 'REQUIRED.IS_REQUIRED' | translate }}
+                      </div>
+                    </div>
+                  </ng-container>
+
+                  <ng-container *ngIf="field.fieldType == 'FILE'">
+                    <div
+                      class="p-col-12 pull-left"
+                      *ngIf="!changed || (changed && cashlowFieldsStateMap.get(field.label)?.displayed)"
+                    >
+                      <label
+                        class="control-label"
+                        [ngClass]="{ required: changed && cashlowFieldsStateMap.get(field.label)?.mandatory }"
+                      >
+                        {{ field.labelKey | translate }}
+                      </label>
+                      <div>
+                        <div
+                          document-upload
+                          [documents]="documentsMap.get(field.labelKey)"
+                          [isReadOnly]="data?.readOnly"
+                          (onUploadFinished)="uploadWorkingsFinishedEvent($event, field.labelKey)"
+                          (onDocumentsChange)="uploadWorkingsFinishedEvent($event, field.labelKey)"
+                        ></div>
+                      </div>
+                      <div
+                        *ngIf="
+                          changed &&
+                          cashlowFieldsStateMap.get(field.label)?.mandatory &&
+                          state.submitted &&
+                          documentsMap.get(field.labelKey).length == 0
+                        "
+                        class="msg"
+                      >
+                        {{ field.labelKey | translate }}{{ 'REQUIRED.IS_REQUIRED' | translate }}
+                      </div>
+                    </div>
+                  </ng-container>
+
+                  <!-- SEARCH -->
+                  <ng-container *ngIf="field.fieldType == 'SEARCH'">
+                    <div
+                      class="form-group p-col-4"
+                      *ngIf="!changed || (changed && cashlowFieldsStateMap.get(field.label)?.displayed)"
+                    >
+                      <label
+                        class="control-label"
+                        [ngClass]="{ required: changed && cashlowFieldsStateMap.get(field.label)?.mandatory }"
+                      >
+                        {{ field.labelKey | translate }}
+                      </label>
+
+                      <div>
+                        <p-autoComplete
+                          #searchDirective="searchDirective"
+                          search-directive
+                          #Ref="ngModel"
+                          [name]="getHtmlNameFromLabel(field.label)"
+                          [ngModel]="getFieldValue(field.labelKey, 'SEARCH')"
+                          (ngModelChange)="setFieldValue(field.labelKey, $event, 'SEARCH')"
+                          [suggestions]="searchDirective.searchResults"
+                          [field]="getOptionValueLabel()"
+                          (completeMethod)="searchDirective.syncSearch($event, field.options, getOptionValueLabel())"
+                          [forceSelection]="true"
+                          [size]="30"
+                          [minLength]="1"
+                          [dropdown]="true"
+                          (onClear)="setFieldValue(field.labelKey, '', 'SEARCH')"
+                          [required]="cashlowFieldsStateMap.get(field.label)?.mandatory"
+                          [ngClass]="{
+                            isInvalid:
+                              changed &&
+                              cashlowFieldsStateMap.get(field.label)?.mandatory &&
+                              (state.submitted || Ref.dirty) &&
+                              Ref.invalid
+                          }"
+                        >
+                        </p-autoComplete>
+                      </div>
+
+                      <div
+                        *ngIf="
+                          changed &&
+                          cashlowFieldsStateMap.get(field.label)?.mandatory &&
+                          (state.submitted || Ref.dirty) &&
+                          Ref.invalid
+                        "
+                        class="msg"
+                      >
+                        {{ field.labelKey | translate }}{{ 'REQUIRED.IS_REQUIRED' | translate }}
+                      </div>
+                    </div>
+                  </ng-container>
+
+                  <!-- RADIO BUTTON -->
+                  <ng-container *ngIf="field.fieldType == 'RADIO'">
+                    <div  *ngIf="!changed || (changed && cashlowFieldsStateMap.get(field.label)?.displayed)" class="p-grid full-width">
+                      <div
+                        class="form-group p-col-4"
+
+                      >
+                        <label
+                          class="control-label p-col-5"
+                          [ngClass]="{ required: changed && cashlowFieldsStateMap.get(field.label)?.mandatory }"
+                        >
+                          {{ field.labelKey | translate }}</label
+                        >
+
+                        <div class="p-grid">
+                          <div class="p-col-7 p-inputgroup">
+                            <ng-container *ngFor="let option of field.options">
+                              <p-radioButton
+                                [ngModel]="getFieldValue(field.labelKey)"
+                                (ngModelChange)="setFieldValue(field.labelKey, $event)"
+                                [value]="option.optionName"
+                                [inputId]="option.optionName"
+                                [label]="getLabel(option)"
+                                [name]="option.optionName + field.label"
+                              ></p-radioButton>
+                            </ng-container>
+                          </div>
+                          <div
+                            *ngIf="
+                              (changed &&
+                                cashlowFieldsStateMap.get(field.label)?.mandatory &&
+                                cashflowValidationMap.get(field.label)) ||
+                              (state.submitted &&
+                                cashlowFieldsStateMap.get(field.label)?.mandatory &&
+                                (getFieldValue(field.labelKey) == null || getFieldValue(field.labelKey) == ''))
+                            "
+                            class="msg"
+                          >
+                            {{ field.labelKey | translate }}{{ 'REQUIRED.IS_REQUIRED' | translate }}
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </ng-container>
+                  <!-- TEXT -->
+                  <ng-container *ngIf="field.fieldType == 'TEXT'">
+                    <div
+                      class="form-group p-col-4"
+                      *ngIf="!changed || (changed && cashlowFieldsStateMap.get(field.label)?.displayed)"
+                    >
+                      <label
+                        class="control-label"
+                        [ngClass]="{ required: changed && cashlowFieldsStateMap.get(field.label)?.mandatory }"
+                      >
+                        {{ field.labelKey | translate }}</label
+                      >
+
+                      <div>
+                        <div>
+                          <input
+                            [name]="getHtmlNameFromLabel(field.label)"
+                            pInputText
+                            type="text"
+                            [ngModel]="getFieldValue(field.labelKey)"
+                            (ngModelChange)="
+                              setFieldValue(field.labelKey, $event); onTextValueChange(field.label, $event)
+                            "
+                            [ngClass]="{
+                              isInvalid:
+                                (changed &&
+                                  cashlowFieldsStateMap.get(field.label)?.mandatory &&
+                                  cashflowValidationMap.get(field.label)) ||
+                                (state.submitted &&
+                                  cashlowFieldsStateMap.get(field.label)?.mandatory &&
+                                  (getFieldValue(field.labelKey) == null || getFieldValue(field.labelKey) == ''))
+                            }"
+                          />
+                        </div>
+                        <div
+                          *ngIf="
+                            (changed &&
+                              cashlowFieldsStateMap.get(field.label)?.mandatory &&
+                              cashflowValidationMap.get(field.label)) ||
+                            (state.submitted &&
+                              cashlowFieldsStateMap.get(field.label)?.mandatory &&
+                              (getFieldValue(field.labelKey) == null || getFieldValue(field.labelKey) == ''))
+                          "
+                          class="msg"
+                        >
+                          {{ field.labelKey | translate }}{{ 'REQUIRED.IS_REQUIRED' | translate }}
+                        </div>
+                      </div>
+                    </div>
+                  </ng-container>
+                  <!-- DATE -->
+                  <ng-container *ngIf="field.fieldType == 'DATE'">
+                    <div
+                      *ngIf="!changed || (changed && cashlowFieldsStateMap.get(field.label)?.displayed)"
+                      class="form-group p-col-4"
+                    >
+                      <label
+                        class="control-label"
+                        [ngClass]="{
+                          required: changed && cashlowFieldsStateMap.get(field.label)?.mandatory
+                        }"
+                        >{{ field.labelKey | translate }}</label
+                      >
+                      <div>
+                        <div>
+                          <p-calendar
+                            #ctrl="ngModel"
+                            [required]="cashlowFieldsStateMap.get(field.label)?.mandatory"
+                            [name]="getHtmlNameFromLabel(field.label)"
+                            [ngModel]="getFieldValue(field.labelKey) | toDate"
+                            (ngModelChange)="
+                              setFieldValue(field.labelKey, $event, 'DATE'); recalculateDependentFields(field)
+                            "
+                            [showIcon]="true"
+                            [disabled]="field.disabled"
+                            dateFormat="dd/mm/yy"
+                            [ngClass]="{
+                              'isInvalid-autocomplete': (state.submitted || ctrl.dirty) && ctrl.invalid
+                            }"
+                          ></p-calendar>
+                        </div>
+                        <div *ngIf="ctrl.invalid && (state.submitted || ctrl.dirty)" class="msg">
+                          {{ field.labelKey | translate }}{{ 'REQUIRED.IS_REQUIRED' | translate }}
+                        </div>
+                      </div>
+                    </div>
+                  </ng-container>
+                  <!-- NUMBER -->
+                  <ng-container *ngIf="field.fieldType == 'NUMBER'">
+                    <div
+                      class="form-group p-col-4"
+                      *ngIf="!changed || (changed && cashlowFieldsStateMap.get(field.label)?.displayed)"
+                    >
+                      <label
+                        class="control-label"
+                        [ngClass]="{ required: changed && cashlowFieldsStateMap.get(field.label)?.mandatory }"
+                      >
+                        {{ field.labelKey | translate }}
+                      </label>
+
+                      <div>
+                        <div>
+                          <input
+                            [name]="getHtmlNameFromLabel(field.label)"
+                            (number)="setFieldValue(field.labelKey, $event); recalculateDependentFields(field)"
+                            [stringToNumber]="getFieldValue(field.labelKey)"
+                            number-format
+                            [decimalPlace]="8"
+                            (keydown)="onDelete($event)"
+                            pInputText
+                            type="text"
+                            (emptyNumber)="onemptyNumberChange(field.label, $event)"
+                            [disabled]="field.disabled"
+                            [ngClass]="{
+                              isInvalid:
+                                changed &&
+                                cashlowFieldsStateMap.get(field.label)?.mandatory &&
+                                ((state.submitted && cashflowValidationMap.get(field.label)) ||
+                                  cashflowValidationMap.get(field.label))
+                            }"
+                          />
+                        </div>
+                        <div
+                          *ngIf="
+                            changed &&
+                            cashlowFieldsStateMap.get(field.label)?.mandatory &&
+                            cashflowValidationMap.get(field.label)
+                          "
+                          class="msg"
+                        >
+                          {{ field.labelKey | translate }} {{ 'REQUIRED.IS_REQUIRED' | translate }}
+                        </div>
+                      </div>
+                    </div>
+                  </ng-container>
+
+                  <!-- MULTI CURRENCY FIELDS -->
+                  <ng-container *ngIf="field.fieldType == 'MULTICURRENCY'">
+                    <div
+                      class="p-grid p-col-12 amounts-display"
+                      *ngIf="!changed || (changed && cashlowFieldsStateMap.get(field.label)?.displayed)"
+                    >
+                      <!-- Instrument CURRENCY-->
+                      <div class="form-group p-col-4">
+                        <label
+                          class="control-label"
+                          [ngClass]="{ required: changed && cashlowFieldsStateMap.get(field.label)?.mandatory }"
+                        >
+                          {{ field.labelKey | translate }} (ICY)
+                        </label>
+
+                        <div>
+                          <div>
+                            <input
+                              [name]="getHtmlNameFromLabel(field.label, 'INSTRUMENT')"
+                              (number)="onAmountChange($event, field); recalculateDependentFields(field)"
+                              [stringToNumber]="getFieldValue(field.labelKey, 'INSTRUMENT')"
+                              number-format
+                              [decimalPlace]="8"
+                              (keydown)="onDelete($event)"
+                              pInputText
+                              type="text"
+                              (emptyNumber)="onemptyNumberChange(field.label, $event)"
+                              [disabled]="field.disabled"
+                              [ngClass]="{
+                                isInvalid:
+                                  changed &&
+                                  cashlowFieldsStateMap.get(field.label)?.mandatory &&
+                                  ((state.submitted && cashflowValidationMap.get(field.label)) ||
+                                    cashflowValidationMap.get(field.label))
+                              }"
+                            />
+                          </div>
+                          <div
+                            *ngIf="
+                              changed &&
+                              cashlowFieldsStateMap.get(field.label)?.mandatory &&
+                              cashflowValidationMap.get(field.label)
+                            "
+                            class="msg"
+                          >
+                            {{ field.labelKey | translate }} {{ 'REQUIRED.IS_REQUIRED' | translate }}
+                          </div>
+                        </div>
+                      </div>
+
+                      <!-- COMPANY CURRENCY -->
+                      <div class="form-group p-col-4">
+                        <label
+                          class="control-label"
+                          [ngClass]="{ required: changed && cashlowFieldsStateMap.get(field.label)?.mandatory }"
+                        >
+                          {{ field.labelKey | translate }} (CCY)
+                        </label>
+
+                        <div>
+                          <div>
+                            <input
+                              [name]="getHtmlNameFromLabel(field.label, 'COMPANY')"
+                              (number)="onCCAmountChange($event, field)"
+                              [stringToNumber]="getFieldValue(field.labelKey, 'COMPANY')"
+                              number-format
+                              [decimalPlace]="8"
+                              (keydown)="onDelete($event)"
+                              pInputText
+                              [disabled]="true"
+                              type="text"
+                            />
+                          </div>
+                        </div>
+                      </div>
+
+                      <!-- Fund CURRENCY -->
+                      <div class="form-group p-col-4">
+                        <label
+                          class="control-label"
+                          [ngClass]="{ required: changed && cashlowFieldsStateMap.get(field.label)?.mandatory }"
+                        >
+                          {{ field.labelKey | translate }} (FCY)
+                        </label>
+
+                        <div>
+                          <div>
+                            <input
+                              [name]="getHtmlNameFromLabel(field.label, 'FUND')"
+                              (number)="onFCAmountChange($event, field)"
+                              [stringToNumber]="getFieldValue(field.labelKey, 'FUND')"
+                              number-format
+                              [decimalPlace]="8"
+                              (keydown)="onDelete($event)"
+                              pInputText
+                              type="text"
+                              [disabled]="true"
+                            />
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </ng-container>
+                </ng-container>
+              </ng-container>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="no-field-bg" *ngIf="cashflowData.transactionNature == null">
+        {{ 'CASHFLOW.CASHFLOW_DIALOG.SELECT_TRANSACTION_NATURE' | translate }}
+      </div>
+    </p-fieldset>
+
+    <p-fieldset
+      id="transactionPositionSection"
+      legend="Position"
+      [ngClass]="{ hidden: cashflowData.transactionNature == null || !positionService.isPositionActive() }"
+    >
+      <div #PositionContainer></div>
+      <p-footer class="p-col-12 footer-dialog">
+        <button
+          type="button"
+          pButton
+          pRipple
+          (click)="simulatePositions()"
+          label="Simulate"
+          class="orange-btn"
+        ></button>
+      </p-footer>
+    </p-fieldset>
+  </form>
+  <p-footer class="p-col-12 footer-dialog">
+    <button
+      type="button"
+      pButton
+      pRipple
+      (click)="cancel()"
+      label="{{ 'BUTTON.CANCEL' | translate }}"
+      class="ui-button-secondary gray-btn"
+    ></button>
+    <button
+      *ngIf="data.duplicate"
+      type="button"
+      pButton
+      pRipple
+      (click)="duplicateDialog()"
+      label="{{ 'BUTTON.DUPLICATE' | translate }}"
+      class="orange-btn"
+    ></button>
+
+    <button
+      type="button"
+      pButton
+      pRipple
+      (click)="saveCashflow()"
+      label="{{ 'BUTTON.SAVE' | translate }}"
+      class="orange-btn"
+      id="saveaddfundcashflow"
+    ></button>
+  </p-footer>
+  <p-toast></p-toast>
+
+  <p-overlayPanel #overlay [dismissable]="true">
+    <div class="p-grind">
+      <div class="form-group p-col-12">
+        <label class="control-label">{{ 'CASHFLOW.REPAYEMENT_DATE' | translate }}</label>
+        <div class="portionInfo">
+          {{ cashflowData.selectedLoanPortion?.repaymentDate | date : 'dd/MM/yyyy' }}
+        </div>
+      </div>
+      <div class="form-group p-col-12">
+        <label class="control-label">{{ 'CASHFLOW.PRINCIPAL' | translate }}</label>
+        <div class="portionInfo">
+          {{ cashflowData.selectedLoanPortion?.principal | numberFormat }}
+        </div>
+      </div>
+      <div class="form-group p-col-12">
+        <label class="control-label">{{ 'CASHFLOW.INTEREST_REPAYMENT' | translate }}</label>
+        <div class="portionInfo">
+          {{ cashflowData.selectedLoanPortion?.interests | numberFormat }}
+        </div>
+      </div>
+      <div class="form-group p-col-12">
+        <label class="control-label"> {{ 'CASHFLOW.TOTAL_REPAYEMENT' | translate }} </label>
+        <div class="portionInfo">
+          {{ cashflowData.selectedLoanPortion?.totalRepayment | numberFormat }}
+        </div>
+      </div>
+    </div>
+  </p-overlayPanel>
+</div>

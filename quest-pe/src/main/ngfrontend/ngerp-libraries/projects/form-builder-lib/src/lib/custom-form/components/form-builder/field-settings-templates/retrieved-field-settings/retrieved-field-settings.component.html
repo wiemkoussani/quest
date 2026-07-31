@@ -1,0 +1,23 @@
+<div class="p-col-6 w-form-group">
+  <label class="control-label">related overview fields</label>
+  <div class="p-inputgroup">
+    <span class="p-inputgroup-addon"><i class="fas fa-search"></i></span>
+    <p-autoComplete
+      [(ngModel)]="relatedOverviewFields"
+      [suggestions]="overviewFieldsSuggestions"
+      [multiple]="false"
+      field="label"
+      (completeMethod)="searchOverviewFields($event)"
+      dropdown="true"
+      [size]="30"
+      [minLength]="1"
+    >
+    </p-autoComplete>
+  </div>
+</div>
+
+<p-footer class="footer-dialog revision">
+  <button type="button" pButton label="Cancel" (click)="cancel()" class="gray-btn ui-button-secondary"></button>
+
+  <button type="button" pButton label="Save" (click)="save()" class="orange-btn"></button>
+</p-footer>

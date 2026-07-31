@@ -1,0 +1,88 @@
+<div class="header-component p-grid">
+  <div class="p-grid p-col-12" align="left"></div>
+  <div class="p-grid p-col-12">
+    <div class="p-col-4">
+      <label class="component-title">{{ 'OTHER_PHONES.LIST' | translate }}</label>
+    </div>
+    <div align="right" class="p-col-8">
+      <button (click)="add()" class="btn-add" pButton pRipple type="button" id="addPhone">
+        {{ 'OTHER_PHONES.ADD' | translate }}
+      </button>
+    </div>
+  </div>
+</div>
+<div class="p-grid">
+  <p-table #PhonesTable [value]="phones" class="scrollable-table phones-list" id="listPhones">
+    <ng-template pTemplate="header">
+      <tr>
+        <th>Phone Number</th>
+        <th>Type</th>
+        <th class="tab-col-2btn"></th>
+      </tr>
+    </ng-template>
+    <ng-template pTemplate="body" let-phone let-rowIndex="rowIndex">
+      <tr>
+        <td>
+          <div [ngClass]="{ disabled: data?.isReadOnlyAccessRights || data?.readOnly }">
+            <lib-custom-input
+              #phoneNumber="ngModel"
+              [(ngModel)]="phone.value"
+              [maxlength]="20"
+              class="phone"
+              placeholder="Enter phone number"
+              name="phone-Number"
+            ></lib-custom-input>
+          </div>
+        </td>
+        <td class="td">
+          <p-dropdown
+            class="custom-dd"
+            [options]="phoneTypes"
+            [(ngModel)]="phone.type"
+            placeholder="Type"
+            optionLabel="value"
+            appendTo="body"
+            [disabled]="data?.isReadOnlyAccessRights || data?.readOnly"
+          ></p-dropdown>
+        </td>
+
+        <td
+          [ngClass]="featureToggleService.isVisible('CONTACTS.VIEW_HISTORY') ? 'tab-col-3btn' : 'tab-col-2btn'"
+          align="right"
+        >
+          <div id="phoneActions">
+            <button
+              pButton
+              type="button"
+              icon="pi pi-trash"
+              class="icon-btn gray-border-btn"
+              #globalDeleteDirective="globalDeleteDirective"
+              global-delete
+              entityId="{{ phone.id }}"
+              operation="removeContact"
+              (click)="remove(phone)"
+              entityName="{{ phone.value }}"
+            ></button>
+            <button
+              pButton
+              icon="fa fa-file"
+              class="gray-border-btn icon-btn"
+              *ngIf="featureToggleService.isVisible('CONTACTS.VIEW_HISTORY')"
+              (click)="viewHistory(phone)"
+            ></button>
+          </div>
+        </td>
+      </tr>
+    </ng-template>
+  </p-table>
+</div>
+<p-footer id="phoneFooter" class="footer-dialog">
+  <button type="button" pButton pRipple (click)="cancel()" class="gray-btn ui-button-secondary">
+    {{ 'OTHER_PHONES.CANCEL_BUTTON' | translate }}
+  </button>
+  <button type="button" pButton pRipple (click)="save()" class="orange-btn">
+    {{ 'OTHER_PHONES.SAVE_BUTTON' | translate }}
+  </button>
+</p-footer>
+
+<p-toast></p-toast>

@@ -1,0 +1,248 @@
+<div class="container">
+  <div *ngIf="validatedImports.length === 0 && pendingImports.length === 0" class="section-not-found">
+    {{ 'TABLE.NO_RECORDS_FOUND' | translate }}
+  </div>
+
+  <div *ngIf="validatedImports.length !== 0" class="p-mb-4 p-mt-2">
+    <p-table
+      #Table
+      [paginator]="false"
+      [responsive]="true"
+      class="scrollable-table"
+      [totalRecords]="totalRecords"
+      [value]="validatedImports"
+    >
+      <ng-template pTemplate="caption">
+        <div class="left">{{ entitiesType }} ready to import</div>
+      </ng-template>
+      <ng-template pTemplate="header">
+        <tr>
+          <th *ngFor="let column of tableColumnsMapping" [pSortableColumn]="'entity[column.fieldName]'">
+            {{ column.columnName }}
+            <p-sortIcon [field]="'entity[column.fieldName]'"></p-sortIcon>
+          </th>
+          <th class="tab-col-3btn">
+            <p>Info & enable</p>
+          </th>
+        </tr>
+      </ng-template>
+      <ng-template let-vImport pTemplate="body">
+        <tr>
+          <td *ngFor="let column of tableColumnsMapping">
+            {{ getFieldValue(vImport.entity, column.fieldAccessor, column.columnName) }}
+          </td>
+          <td class="tab-col-3btn">
+            <button
+              (click)="op.toggle($event, $event.target); entity = vImport.entity"
+              pTooltip="Info"
+              tooltipPosition="bottom"
+              class="icon-btn blue-border-btn default"
+              icon="fa fa-info"
+              pButton
+            ></button>
+            <p-inputSwitch
+              (click)="handleEnable($event, vImport)"
+              [disabled]="true"
+              [(ngModel)]="vImport.enabled"
+              pTooltip="Enable"
+              tooltipPosition="bottom"
+              class="task-disabled p-ml-2 default"
+            ></p-inputSwitch>
+          </td>
+        </tr>
+      </ng-template>
+    </p-table>
+  </div>
+
+  <div *ngIf="pendingImports.length !== 0" class="p-mt-4 p-mb-2">
+    <p-table
+      #Table
+      [paginator]="false"
+      [responsive]="true"
+      [scrollable]="true"
+      [totalRecords]="totalRecords"
+      [value]="pendingImports"
+      scrollHeight="36vh"
+    >
+      <ng-template pTemplate="caption">
+        <div class="left">Pending {{ entitiesType }}</div>
+      </ng-template>
+      <ng-template pTemplate="header">
+        <tr>
+          <th *ngFor="let column of tableColumnsMapping" [pSortableColumn]="'entity[column.fieldName]'">
+            {{ column.columnName }}
+            <p-sortIcon [field]="'entity[column.fieldName]'"></p-sortIcon>
+          </th>
+          <th class="th">Errors</th>
+          <th class="tab-col-btn">
+            <p>Info</p>
+          </th>
+        </tr>
+      </ng-template>
+      <ng-template let-pImport pTemplate="body">
+        <tr>
+          <td *ngFor="let column of tableColumnsMapping">
+            {{ getFieldValue(pImport.entity, column.fieldAccessor, column.columnName) }}
+          </td>
+          <td class="td">
+            <div class="error-description" *ngIf="pImport.errors && pImport.errors.length > 0">
+              <p *ngFor="let error of pImport.errors">- {{ getErrorDescription(error) }}</p>
+            </div>
+          </td>
+          <td class="tab-col-btn">
+            <button
+              (click)="op.toggle($event, $event.target); entity = pImport.entity"
+              pTooltip="Info"
+              tooltipPosition="bottom"
+              class="icon-btn blue-border-btn default"
+              icon="fa fa-info"
+              pButton
+            ></button>
+          </td>
+        </tr>
+      </ng-template>
+    </p-table>
+  </div>
+
+  <p-toast></p-toast>
+  <p-overlayPanel #op class="panel-deal no-padding">
+    <div class="titlePanel">
+      <label>{{ data.type }} – </label>
+      {{ getFieldValue(entity, getFirstFieldAccessor(data.type), '') }}
+    </div>
+    <ng-container
+      *ngFor="let field of infoMapping"
+      [pTooltip]="getFieldValue(entity, field.fieldAccessor, field.fieldName)"
+      class="form-group size-item"
+      tooltipPosition="bottom"
+    >
+      <div *ngIf="isFieldValueNotEmpty(getFieldValue(entity, field.fieldAccessor, field.fieldName))">
+        <div class="inline-block">
+          <label class="bold">{{ field.fieldName }} : </label>
+          {{ getFieldValue(entity, field.fieldAccessor, field.fieldName) | limitTo : '25' }}
+        </div>
+      </div>
+    </ng-container>
+
+    <ng-container
+      *ngFor="let customFieldValue of entity?.submittedForm?.customFieldValues"
+      [pTooltip]="customFieldValue?.value"
+      class="form-group size-item"
+      tooltipPosition="bottom"
+    >
+      <div *ngIf="isFieldValueNotEmpty(customFieldValue?.value)">
+        <div class="inline-block">
+          <label class="bold">{{ customFieldValue?.customField?.fieldName }} : </label>
+          {{ customFieldValue?.value | limitTo : '25' }}
+        </div>
+      </div>
+    </ng-container>
+    <div *ngIf="dynamicCustomFieldKey && dynamicCustomFieldKey.trim().length > 0">
+      <ng-container
+        *ngFor="let customFieldValue of entity?.[dynamicCustomFieldKey]?.submittedForm?.customFieldValues"
+        [pTooltip]="customFieldValue?.value"
+        class="form-group size-item"
+        tooltipPosition="bottom"
+      >
+        <div *ngIf="isFieldValueNotEmpty(customFieldValue?.value)">
+          <div class="inline-block">
+            <label class="bold">{{ customFieldValue?.customField?.fieldName }} : </label>
+            {{ customFieldValue?.value | limitTo : '25' }}
+          </div>
+        </div>
+      </ng-container>
+      <!--Deal-->
+      <ng-container
+        *ngFor="let customFieldValue of entity?.[dynamicCustomFieldKey]?.customDealOverview?.customFieldValues"
+        [pTooltip]="customFieldValue?.value"
+        class="form-group size-item"
+        tooltipPosition="bottom"
+      >
+        <div *ngIf="isFieldValueNotEmpty(customFieldValue?.value)">
+          <div class="inline-block">
+            <label class="bold">{{ customFieldValue?.customField?.fieldName }} : </label>
+            {{ customFieldValue?.value | limitTo : '25' }}
+          </div>
+        </div>
+      </ng-container>
+      <ng-container
+        *ngFor="let customFieldValue of entity?.[dynamicCustomFieldKey]?.customKeyFigures?.customFieldValues"
+        [pTooltip]="customFieldValue?.value"
+        class="form-group size-item"
+        tooltipPosition="bottom"
+      >
+        <div *ngIf="isFieldValueNotEmpty(customFieldValue?.value)">
+          <div class="inline-block">
+            <label class="bold">{{ customFieldValue?.customField?.fieldName }} : </label>
+            {{ customFieldValue?.value | limitTo : '25' }}
+          </div>
+        </div>
+      </ng-container>
+      <ng-container
+        *ngFor="let customFieldValue of entity?.[dynamicCustomFieldKey]?.customDealInfo?.customFieldValues"
+        [pTooltip]="customFieldValue?.value"
+        class="form-group size-item"
+        tooltipPosition="bottom"
+      >
+        <div *ngIf="isFieldValueNotEmpty(customFieldValue?.value)">
+          <div class="inline-block">
+            <label class="bold">{{ customFieldValue?.customField?.fieldName }} : </label>
+            {{ customFieldValue?.value | limitTo : '25' }}
+          </div>
+        </div>
+      </ng-container>
+      <ng-container
+        *ngFor="let customFieldValue of entity?.[dynamicCustomFieldKey]?.customValuationAtEntry?.customFieldValues"
+        [pTooltip]="customFieldValue?.value"
+        class="form-group size-item"
+        tooltipPosition="bottom"
+      >
+        <div *ngIf="isFieldValueNotEmpty(customFieldValue?.value)">
+          <div class="inline-block">
+            <label class="bold">{{ customFieldValue?.customField?.fieldName }} : </label>
+            {{ customFieldValue?.value | limitTo : '25' }}
+          </div>
+        </div>
+      </ng-container>
+    </div>
+
+    <ng-container
+      *ngIf="
+        (data.type == 'FUNDCASHFLOW' || data.type == 'VALUATION') &&
+        getFieldValue(entity, 'transactionNature.id', 'Transaction Nature') != null
+      "
+    >
+      <ng-container
+        *ngFor="
+          let field of cashflowFieldsByTransactionType[
+            getFieldValue(entity, 'transactionNature.id', 'Transaction Nature')
+          ]
+        "
+        [pTooltip]="field.fieldName"
+        class="form-group size-item"
+        tooltipPosition="bottom"
+      >
+        <div *ngIf="field.displayed && featureToggleService.isVisible(field.labelKey)">
+          <div class="inline-block" *ngIf="field.fieldType != 'MULTICURRENCY'">
+            <label class="bold">{{ field.labelKey | translate }} : </label>
+            {{ getFundCashflowFieldValue(field, field.fieldType) }}
+          </div>
+          <ng-container *ngIf="field.fieldType == 'MULTICURRENCY'">
+            <div class="inline-block">
+              <label class="bold">{{ field.labelKey | translate }} (ICY): </label>
+              {{ getFundCashflowFieldValue(field, 'INSTRUMENT') }}
+            </div>
+            <div class="inline-block">
+              <label class="bold">{{ field.labelKey | translate }} (CCY): </label>
+              {{ getFundCashflowFieldValue(field, 'COMPANY') }}
+            </div>
+            <div class="inline-block">
+              <label class="bold">{{ field.labelKey | translate }} (FCY): </label>
+              {{ getFundCashflowFieldValue(field, 'FUND') }}
+            </div>
+          </ng-container>
+        </div>
+      </ng-container>
+    </ng-container>
+  </p-overlayPanel>
+</div>

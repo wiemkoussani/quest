@@ -1,0 +1,73 @@
+<p-fieldset class="p-col-12" legend="Process Step Information">
+  <div class="p-grid">
+    <div class="p-col-12">
+      <label class="control-label">Deal Name</label>
+      <span> {{ taskDetails?.dealName }}</span>
+    </div>
+    <div class="p-col-5">
+      <label class="control-label">Process Name</label>
+      <span> {{ taskDetails?.processName }}</span>
+    </div>
+    <div class="p-col-7">
+      <label class="control-label">Process Description</label>
+      <span> {{ taskDetails?.processDescription }}</span>
+    </div>
+    <div class="p-col-5">
+      <label class="control-label">Step Name</label>
+      <span>
+        {{ taskDetails?.stepName }} ( {{ taskDetails?.currentStepRank }} / {{ taskDetails?.totalProcessStep }} )</span
+      >
+    </div>
+    <div *ngIf="data.validationArtifactTaskId" class="p-col-5">
+      <label class="control-label">Submitted by </label>
+      <span> {{ taskDetails?.asigneeName }}</span>
+    </div>
+    <div class="p-col-7">
+      <label class="control-label">Step Description</label>
+      <span> {{ taskDetails?.stepDescription }}</span>
+    </div>
+  </div>
+  <!--  {{taskDetails | json}}-->
+</p-fieldset>
+
+<div class="p-grid">
+  <div class="p-col-5">
+    <p-fieldset legend="Process Steps">
+      <q-ordered-items
+        [lastReachedRank]="lastReachedRank"
+        [items]="reachedSteps"
+        [isEditMode]="false"
+        [readonly]="false"
+      >
+      </q-ordered-items>
+    </p-fieldset>
+  </div>
+  <div class="p-col-7">
+    <p-fieldset legend="Document to be validated">
+      <div>
+        <label class="control-label">Required Document</label>
+        <label class="taskDetails"> {{ taskDetails.artifactName }}</label>
+      </div>
+      <div>
+        <label class="control-label">Required</label>
+        <label class="taskDetails"> {{ taskDetails.requiredArtifact ? 'Yes' : 'No' }}</label>
+      </div>
+      <div>
+        <label class="control-label">Download</label>
+        <div class="form-group">
+          <div document-upload [documents]="documentsInput" [isMultiple]="true" [isReadOnly]="true"></div>
+        </div>
+      </div>
+      <div>
+        <label class="control-label">Comment</label>
+        <div [froalaView]="taskDetails.comment"></div>
+        <span *ngIf="taskDetails.comment == null" class="tsk-details-commt"> NA</span>
+      </div>
+    </p-fieldset>
+  </div>
+  <p-footer *ngIf="footerShown">
+    <button type="button" pButton (click)="cancel()" label="Cancel" class="gray-btn ui-button-secondary"></button>
+    <button type="button" pButton (click)="reject()" label="Reject" class="red-border-btn"></button>
+    <button type="button" pButton (click)="validate()" label="Validate" class="orange-btn"></button>
+  </p-footer>
+</div>

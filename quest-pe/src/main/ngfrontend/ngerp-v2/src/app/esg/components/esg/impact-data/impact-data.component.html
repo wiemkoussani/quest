@@ -1,0 +1,281 @@
+<div id="impactSectionWelcome">
+  <div class="p-col-12" align="right" *ngIf="data.operationOrigin === 'pipeline' || data.operationOrigin === 'company'">
+    <button
+      id="addImpactButton"
+      *ngIf="hasUpdateAccessOperation()"
+      pButton
+      label="{{ 'COMPONENT_NAME.ADD_IMPACT' | translate }}"
+      type="button"
+      class="orange-btn"
+      (click)="addImpact()"
+    ></button>
+  </div>
+  <div class="no-padding p-col-12 global-toolbar-section" *ngIf="data.operationOrigin === 'portfolio'">
+    <p-toolbar>
+      <div class="p-toolbar-group-right">
+        <p-autoComplete
+          id="impactSortParam"
+          styleClass="global-autoComplete"
+          [(ngModel)]="sortParam"
+          [suggestions]="filteredSortParam"
+          placeholder="{{ 'FILTER.SORT_PARAMETER' | translate }}"
+          field="label"
+          [forceSelection]="true"
+          (completeMethod)="searchSortParam($event)"
+          [minLength]="1"
+          [dropdown]="true"
+          (onSelect)="onSortParamSelect($event)"
+          (onClear)="onClear('SortParam')"
+        ></p-autoComplete>
+        <button
+          id="impactImportBtn"
+          pTooltip="{{ 'GENERAL_BUTTONS.IMPORT' | translate }}"
+          tooltipPosition="top"
+          pButton
+          icon="fa fa-cloud-upload"
+          Class="blue-border-btn filter-btn n1"
+          (click)="showUploadSection()"
+        ></button>
+        <button
+          id="impactFilterBtn"
+          pButton
+          label="{{ 'FILTER.LABEL' | translate }}"
+          icon="pi pi-filter"
+          Class="blue-border-btn filter-btn n2"
+          iconPos="left"
+          (click)="showFilterSection()"
+        ></button>
+      </div>
+    </p-toolbar>
+  </div>
+
+  <div *ngIf="uploadOn" appImportFile [type]="'IMPACT'" [dynamic]="false" class="p-grid"></div>
+
+  <p-sidebar [(visible)]="filterOn" position="right">
+    <div class="p-col-12 filter-section">
+      <div class="filer-header">
+        <button
+          title="close"
+          class="close-sidebar-btn"
+          type="button"
+          (click)="closeSideBar()"
+          pButton
+          icon="pi pi-times"
+        ></button>
+        <div class="filter-title">
+          <span>{{ 'FILTER.IMPACT_DATA_FILTER' | translate }}</span>
+          <i class="pi pi-filter filter-icon"> </i>
+        </div>
+      </div>
+      <div class="p-col-12 no-padding">
+        <p-fieldset legend="{{ 'FILTER.CRITERIA' | translate }}">
+          <div class="p-grid">
+            <div class="p-col-12 form-group">
+              <label class="control-label">{{ 'FILTER.COMPANY' | translate }}</label>
+              <div class="p-inputgroup">
+                <span class="p-inputgroup-addon"><i class="fas fa-search"></i></span>
+                <p-autoComplete
+                  [(ngModel)]="filter.companies"
+                  [suggestions]="filteredCompanies"
+                  [multiple]="true"
+                  field="name"
+                  (completeMethod)="search($event, 'Company')"
+                  [size]="30"
+                  [minLength]="1"
+                  class="selected-item-with-icon"
+                >
+                  <ng-template let-entry pTemplate="selectedItem">
+                    <span>
+                      <i class="fa fa-building-o"></i> <span>{{ entry.name }}</span></span
+                    >
+                  </ng-template>
+                  <ng-template let-entry pTemplate="item">
+                    <div class="p-grid">
+                      <div class="p-col-fixed" width="25px">
+                        <span class="dropdown-icon">
+                          <i class="fa fa-building-o"></i>
+                        </span>
+                      </div>
+                      <div class="p-col">
+                        <span>{{ entry.name }}</span>
+                      </div>
+                    </div>
+                  </ng-template>
+                </p-autoComplete>
+              </div>
+            </div>
+            <div class="p-col-12 form-group">
+              <label class="control-label">{{ 'FILTER.YEAR' | translate }} ({{ 'FILTER.FROM' | translate }} )</label>
+              <div class="p-inputgroup">
+                <span class="p-inputgroup-addon"><i class="fas fa-search"></i></span>
+                <p-autoComplete
+                  [(ngModel)]="filter.filterYearFrom"
+                  [suggestions]="filteredYearFrom"
+                  [forceSelection]="true"
+                  (change)="updateFilter()"
+                  (onClear)="onClear('YearFrom')"
+                  field="label"
+                  (completeMethod)="search($event, 'YearFrom')"
+                  [size]="30"
+                  [minLength]="1"
+                >
+                </p-autoComplete>
+              </div>
+            </div>
+            <div class="p-col-12 form-group">
+              <label class="control-label">{{ 'FILTER.YEAR' | translate }} ({{ 'FILTER.TO' | translate }} )</label>
+              <div class="p-inputgroup">
+                <span class="p-inputgroup-addon"><i class="fas fa-search"></i></span>
+                <p-autoComplete
+                  [(ngModel)]="filter.filterYearTo"
+                  [suggestions]="filteredYearTo"
+                  [forceSelection]="true"
+                  (change)="updateFilter()"
+                  (onClear)="onClear('YearTo')"
+                  field="label"
+                  (completeMethod)="search($event, 'YearTo')"
+                  [size]="30"
+                  [minLength]="1"
+                >
+                </p-autoComplete>
+              </div>
+            </div>
+          </div>
+
+          <div class="p-col-12 form-group">
+            <label class="control-label">{{ 'FILTER.FUND' | translate }}</label>
+            <div class="p-inputgroup">
+              <span class="p-inputgroup-addon"><i class="fas fa-search"></i></span>
+              <p-autoComplete
+                [(ngModel)]="filter.fund"
+                [suggestions]="filteredFunds"
+                [multiple]="true"
+                field="name"
+                (completeMethod)="search($event, 'Fund')"
+                [size]="30"
+                [minLength]="1"
+              ></p-autoComplete>
+            </div>
+          </div>
+          <div class="p-col-12 form-group">
+            <label class="control-label">{{ 'FILTER.COUNTRY' | translate }} </label>
+            <div #countriesTree="CountriesTree" countries-tree [(selectedElements)]="filter.locations"></div>
+          </div>
+          <div class="p-col-12 form-group btn-inline-input">
+            <button
+              pButton
+              label="{{ 'FILTER.RESET' | translate }}"
+              class="gray-btn"
+              (click)="resetFilters(); countriesTree.resetTree()"
+            ></button>
+            <button
+              pButton
+              label="{{ 'FILTER.LABEL' | translate }}"
+              class="orange-btn"
+              (click)="filterImpactData()"
+            ></button>
+          </div>
+        </p-fieldset>
+      </div>
+      <p-fieldset legend="saved search">
+        <app-saved-search
+          #savedSearchComponent
+          [formToSaveAsString]="this.filter"
+          [savedSearchType]="'IMPACTDATA'"
+          (selectedSavedSearch)="setFormValue($event)"
+        >
+        </app-saved-search>
+      </p-fieldset>
+    </div>
+  </p-sidebar>
+
+  <p-table
+    id="impactDataTable"
+    #dt
+    [columns]="cols"
+    [value]="impactDataList"
+    [paginator]="data.operationOrigin === 'portfolio'"
+    class="scrollable-table"
+    [totalRecords]="totalRecords"
+    [rows]="nbOfRows"
+    (onPage)="onPageChange($event)"
+  >
+    <ng-template pTemplate="caption">
+      <div class="sm">
+        <input
+          type="text"
+          pInputText
+          size="50"
+          [(ngModel)]="filterWord"
+          placeholder="{{ 'TABLE.SEARCH' | translate }}"
+          (keyup)="filterDataPage()"
+        />
+      </div>
+    </ng-template>
+    <ng-template pTemplate="header" let-columns>
+      <tr>
+        <th *ngIf="data.operationOrigin === 'portfolio'" [pSortableColumn]="company">
+          {{ 'TABLE.COMPANY' | translate }}
+          <p-sortIcon [field]="'company'"></p-sortIcon>
+        </th>
+        <th *ngFor="let col of columns" [pSortableColumn]="col.field">
+          {{ col.header }}
+          <p-sortIcon [field]="'col.field'"></p-sortIcon>
+        </th>
+        <th *ngIf="hasUpdateAccessOperation()" class="tab-col-2btn"></th>
+      </tr>
+    </ng-template>
+    <ng-template pTemplate="body" let-impact let-rowIndex="rowIndex">
+      <tr (dblclick)="editDblClickEventHandler(impact, rowIndex)">
+        <td *ngIf="data.operationOrigin === 'portfolio'">
+          {{ impact.company != null ? impact.company.name : null }}
+        </td>
+        <td>
+          {{ impact.financialSector.value }}
+        </td>
+        <td>
+          {{ impact.year }}
+        </td>
+        <td>
+          {{ impact.currency.name }}
+        </td>
+        <td
+          *ngIf="hasUpdateAccessOperation()"
+          [ngClass]="featureToggleService.isVisible('ESG.VIEW_HISOTRY') ? 'tab-col-3btn' : 'tab-col-2btn'"
+        >
+          <div id="actionButtonsImpactData">
+            <button
+              pButton
+              icon="fa fa-pencil"
+              class="icon-btn blue-border-btn"
+              (click)="editImpact(impact, rowIndex)"
+            ></button>
+            <button
+              pButton
+              icon="fa fa-trash"
+              class="icon-btn gray-border-btn"
+              (click)="deleteImpact(impact.id)"
+            ></button>
+            <button
+              *ngIf="featureToggleService.isVisible('ESG.VIEW_HISOTRY')"
+              pButton
+              type="button"
+              icon="pi pi-file"
+              class="ui-button-secondary"
+              (click)="viewHistory(impact)"
+              class="gray-border-btn icon-btn"
+            ></button>
+          </div>
+        </td>
+      </tr>
+    </ng-template>
+    <ng-template pTemplate="emptymessage" let-columns>
+      <tr class="no-record-found">
+        <td [attr.colspan]="columns.length">
+          {{ 'TABLE.NO_RECORDS_FOUND' | translate }}
+        </td>
+      </tr>
+    </ng-template>
+  </p-table>
+</div>
+<p-toast></p-toast>

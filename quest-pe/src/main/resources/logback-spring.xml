@@ -1,0 +1,208 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<configuration>
+    <appender class="ch.qos.logback.core.rolling.RollingFileAppender" name="ACCESS-FILE-ROLLING">
+        <encoder class="ch.qos.logback.core.encoder.LayoutWrappingEncoder">
+            <layout class="ch.qos.logback.classic.PatternLayout">
+                <fileHeader>
+                    +----------------------------------------------------------------------------------------------+
+                    + Date *** IP Address *** Status *** Login *** Session ID *** Last time authenticated +
+                    +----------------------------------------------------------------------------------------------+
+                </fileHeader>
+                <pattern>%d %m%n</pattern>
+            </layout>
+        </encoder>
+        <file>${ACCESS}</file>
+        <rollingPolicy class="ch.qos.logback.core.rolling.SizeAndTimeBasedRollingPolicy">
+            <fileNamePattern>${LOG_PATH}/archived/access.%d{yyyy-MM-dd}.%i.log</fileNamePattern>
+            <!-- Max size of each archived file -->
+            <maxFileSize>10MB</maxFileSize>
+            <!-- total size of all archive files: it will delete old archived file -->
+            <maxHistory>60</maxHistory>
+            <!-- days to keep -->
+            <totalSizeCap>50MB</totalSizeCap>
+        </rollingPolicy>
+    </appender>
+    <appender class="ch.qos.logback.core.rolling.RollingFileAppender" name="REST-FILE-ROLLING">
+        <encoder class="com.africinvest.erp.aspects.CustomLayoutEncoder">
+            <layout class="ch.qos.logback.classic.PatternLayout">
+                <fileHeader>
+                    +----------------------------------------------------------------------------------------------+
+                    + (Request) Date *** IP Address *** Session ID *** Login *** Service URI +
+                    + (Response) Date *** Controller Method *** Status *** Duration +
+                    +----------------------------------------------------------------------------------------------+
+                </fileHeader>
+                <pattern>%d %m%n %n</pattern>
+            </layout>
+
+            <maxLineLength>100</maxLineLength>
+
+        </encoder>
+        <file>${REST}</file>
+        <rollingPolicy class="ch.qos.logback.core.rolling.SizeAndTimeBasedRollingPolicy">
+            <fileNamePattern>${LOG_PATH}/archived/rest.%d{yyyy-MM-dd}.%i.log</fileNamePattern>
+            <!-- Max size of each archived file -->
+            <maxFileSize>100MB</maxFileSize>
+            <!-- total size of all archive files: it will delete old archived file -->
+            <maxHistory>60</maxHistory>
+            <!-- days to keep -->
+            <totalSizeCap>500MB</totalSizeCap>
+        </rollingPolicy>
+    </appender>
+    <appender class="ch.qos.logback.core.rolling.RollingFileAppender" name="CONTROLLER_FILE">
+        <encoder class="com.africinvest.erp.aspects.CustomLayoutEncoder">
+            <layout class="ch.qos.logback.classic.PatternLayout">
+                <pattern>%d %m%n %n</pattern>
+            </layout>
+            <maxLineLength>100</maxLineLength>
+        </encoder>
+        <file>${REST_CONTROLLER_LOG}</file>
+        <rollingPolicy class="ch.qos.logback.core.rolling.SizeAndTimeBasedRollingPolicy">
+            <fileNamePattern>${LOG_PATH}/archived/controllerlogfile-%d{yyyy-MM-dd}.%i.log
+            </fileNamePattern>
+            <maxFileSize>10MB</maxFileSize>
+            <maxHistory>30</maxHistory>
+        </rollingPolicy>
+    </appender>
+
+    <appender class="ch.qos.logback.core.rolling.RollingFileAppender" name="SERVICE_FILE">
+        <encoder class="com.africinvest.erp.aspects.CustomLayoutEncoder">
+            <layout class="ch.qos.logback.classic.PatternLayout">
+                <pattern>%d %m%n %n</pattern>
+            </layout>
+            <maxLineLength>100</maxLineLength>
+        </encoder>
+        <file>${REST_SERVICE_LOG}</file>
+        <rollingPolicy class="ch.qos.logback.core.rolling.SizeAndTimeBasedRollingPolicy">
+            <fileNamePattern>${LOG_PATH}/archived/servicelogfile-%d{yyyy-MM-dd}.%i.log</fileNamePattern>
+            <maxFileSize>10MB</maxFileSize>
+            <maxHistory>30</maxHistory>
+        </rollingPolicy>
+    </appender>
+    <appender class="ch.qos.logback.core.rolling.RollingFileAppender" name="REPOSITORY_FILE">
+        <encoder class="com.africinvest.erp.aspects.CustomLayoutEncoder">
+            <layout class="ch.qos.logback.classic.PatternLayout">
+                <pattern>%d %m%n %n</pattern>
+            </layout>
+            <maxLineLength>100</maxLineLength>
+        </encoder>
+        <file>${REST_REPOSITORY_LOG}</file>
+        <rollingPolicy class="ch.qos.logback.core.rolling.SizeAndTimeBasedRollingPolicy">
+            <fileNamePattern>${LOG_PATH}/archived/repositorylogfile-%d{yyyy-MM-dd}.%i.log
+            </fileNamePattern>
+            <maxFileSize>10MB</maxFileSize>
+            <maxHistory>30</maxHistory>
+        </rollingPolicy>
+    </appender>
+
+    <!--    <property name="traceId" value="%X{traceId:-}"/>-->
+    <appender class="ch.qos.logback.core.rolling.RollingFileAppender" name="EXCEPTION_FILE">
+        <encoder class="com.africinvest.erp.aspects.CustomLayoutEncoder">
+            <layout class="ch.qos.logback.classic.PatternLayout">
+                <pattern>%d %m%n %n</pattern>
+            </layout>
+            <maxLineLength>100</maxLineLength>
+        </encoder>
+        <file>${REST_EXCEPTIONS_LOG}</file>
+        <rollingPolicy class="ch.qos.logback.core.rolling.SizeAndTimeBasedRollingPolicy">
+            <fileNamePattern>${LOG_PATH}/archived/exceptionlogfile-%d{yyyy-MM-dd}.%i.log</fileNamePattern>
+            <maxFileSize>10MB</maxFileSize>
+            <maxHistory>30</maxHistory>
+        </rollingPolicy>
+    </appender>
+    <appender class="ch.qos.logback.core.rolling.RollingFileAppender" name="FLYWAY_FILE">
+        <encoder class="com.africinvest.erp.aspects.CustomLayoutEncoder">
+            <layout class="ch.qos.logback.classic.PatternLayout">
+                <pattern>%d %m%n %n</pattern>
+            </layout>
+            <maxLineLength>100</maxLineLength>
+        </encoder>
+        <file>${REST_FLYWAY_LOG}</file>
+        <rollingPolicy class="ch.qos.logback.core.rolling.SizeAndTimeBasedRollingPolicy">
+            <fileNamePattern>${LOG_PATH}/archived/flywaylogfile-%d{yyyy-MM-dd}.%i.log</fileNamePattern>
+            <maxFileSize>10MB</maxFileSize>
+            <maxHistory>30</maxHistory>
+        </rollingPolicy>
+    </appender>
+    <!--  controllers log file appender -->
+    <appender class="de.siegmar.logbackgelf.GelfUdpAppender" name="GELF">
+        <graylogHost>${graylogHost}</graylogHost>
+        <graylogPort>${graylogPort}</graylogPort>
+    </appender>
+    <include resource="org/springframework/boot/logging/logback/base.xml"/>
+
+    <logger level="INFO" name="com.africinvest.erp.aspects.RestLoggingAspect.controller">
+        <appender-ref ref="CONTROLLER_FILE"/>
+    </logger>
+    <!--  end -->
+    <!--  services log file appender -->
+    <logger level="INFO" name="com.africinvest.erp.aspects.RestLoggingAspect.service">
+        <appender-ref ref="SERVICE_FILE"/>
+    </logger>
+    <logger level="INFO" name="com.africinvest.erp.aspects.RestLoggingAspect.repository">
+        <appender-ref ref="REPOSITORY_FILE"/>
+    </logger>
+
+    <logger level="INFO" name="com.africinvest.erp.aspects.RestLoggingAspect.exception">
+        <appender-ref ref="EXCEPTION_FILE"/>
+    </logger>
+    <!--  end -->
+    <!--  repository log file appender -->
+    <logger level="INFO" name="FlywayCallback">
+        <appender-ref ref="FLYWAY_FILE"/>
+    </logger>
+    <logger level="INFO" name="com.africinvest.erp.aspects.AuthenticationLoggingAspect">
+        <appender-ref ref="ACCESS-FILE-ROLLING"/>
+    </logger>
+
+    <logger level="INFO" name="com.africinvest.erp.aspects.RestLoggingAspect">
+        <appender-ref ref="REST-FILE-ROLLING"/>
+    </logger>
+    <!--  end -->
+    <!--  exceptions log file appender -->
+    <logger level="INFO" name="com.africinvest.erp.beans.HttpRequestLoggingFilter">
+        <appender-ref ref="REST-FILE-ROLLING"/>
+    </logger>
+    <logger level="INFO" name="org.flywaydb"/>
+
+    <property name="LOG_PATH" value="/var/log/quest/"/>
+    <!--  end -->
+    <!--  flyway log file appender -->
+    <property name="ACCESS" value="${LOG_PATH}/access.log"/>
+    <property name="REST" value="${LOG_PATH}/rest.log"/>
+
+    <property name="REST_CONTROLLER_LOG" value="${LOG_PATH}/controllerlogfile.log"/>
+    <!--  end -->
+
+    <property name="REST_SERVICE_LOG" value="${LOG_PATH}/servicelogfile.log"/>
+
+    <property name="REST_REPOSITORY_LOG" value="${LOG_PATH}/repositorylogfile.log"/>
+
+    <property name="REST_EXCEPTIONS_LOG" value="${LOG_PATH}/exceptionlogfile.log"/>
+    <!--    <logger name="org.flywaydb" level="INFO"/>-->
+    <!--    <logger name="org.flywaydb" level="ERROR"/>-->
+    <!--    <logger name="o.f.c.internal.license" level="INFO"/>-->
+    <!--    <logger name="o.f.c.internal.license" level="ERROR"/>-->
+    <!--    <logger name="o.f.c.i.database.base" level="INFO"/>-->
+    <!--    <logger name="o.f.c.i.database.base" level="ERROR"/>-->
+    <!--    <logger name="o.f.core.internal.command.DbValidate" level="ERROR"/>-->
+    <!--    <logger name="o.f.core.internal.command.DbValidate" level="INFO"/>-->
+    <!--    <logger name="o.f.core.internal.command.DbMigrate" level="INFO"/>-->
+    <!--    <logger name="o.f.core.internal.command.DbMigrate" level="ERROR"/>-->
+    <!--    <logger name="c.a.migration.CustomLoggingCallback" level="INFO"/>-->
+    <!--    <logger name="org.apache.velocity.deprecation" level="INFO"/>-->
+    <!--    <logger name="org.apache.velocity.deprecation" level="ERROR"/>-->
+    <!--    <logger name="JpaBaseConfiguration$JpaWebConfiguration" level="INFO"/>-->
+    <!--    <logger name="JpaBaseConfiguration$JpaWebConfiguration" level="ERROR"/>-->
+    <!--    <logger name="org.javers.core.JaversBuilder" level="INFO"/>-->
+    <property name="REST_FLYWAY_LOG" value="${LOG_PATH}/flywaylogfile.log"/>
+
+
+    <root level="INFO">
+        <appender-ref ref="GELF"/>
+    </root>
+    <springProperty name="graylogHost" source="graylog.host"/>
+    <springProperty name="graylogPort" source="graylog.port"/>
+
+
+    <statusListener class="ch.qos.logback.core.status.NopStatusListener"/>
+</configuration>

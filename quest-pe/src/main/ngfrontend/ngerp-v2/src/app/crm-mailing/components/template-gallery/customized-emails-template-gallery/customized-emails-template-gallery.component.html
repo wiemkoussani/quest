@@ -1,0 +1,59 @@
+<lib-custom-spinner
+  [spinnerName]="'spinnerDefaultName'"
+  [spinnerUniqueName]="'spinnerUniqueName'"
+  [onSpinnerLoading]="loading"
+>
+</lib-custom-spinner>
+<div class="title">
+  <h2><span>Template</span> Gallery</h2>
+  <p>Basic</p>
+</div>
+<div class="p-grid">
+  <div class="p-col-10"></div>
+  <div class="p-col-2">
+    <app-table-menu [tableMenuClass]="'mt-inverse-100'" [isButtonHidden]="true" [items]="items"></app-table-menu>
+  </div>
+</div>
+<div id="templateGalleryModels" class="row">
+  <div class="col-md-3">
+    <div class="card">
+      <div class="card-main">
+        <div class="image">
+          <img src="assets/img/mailing-template/blank.png" alt="Product" />
+        </div>
+        <div class="cart-line"></div>
+        <div class="cart-item">
+          <ul>
+            <li>
+              <a class="button" (click)="blank()">Select <i class="bi bi-check2-circle"></i></a>
+            </li>
+          </ul>
+        </div>
+      </div>
+      <div class="content">
+        <a href="javascript:void(0);">blank</a>
+      </div>
+    </div>
+  </div>
+  <div *ngFor="let template of templates; let i = index" class="col-md-3">
+    <div class="card">
+      <div class="card-main">
+        <div class="discount">new</div>
+        <div class="image">
+          <img [src]="'data:image/jpeg;base64,' + template.imageUrl" alt="Product" />
+        </div>
+        <div class="cart-line"></div>
+        <div class="cart-item">
+          <ul>
+            <li>
+              <a class="button" (click)="openEditorWindow(template)">Select <i class="bi bi-check2-circle"></i></a>
+            </li>
+          </ul>
+        </div>
+      </div>
+      <div class="content">
+        <a href="javascript:void(0);">{{ template.name }}</a>
+      </div>
+    </div>
+  </div>
+</div>

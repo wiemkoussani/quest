@@ -1,0 +1,354 @@
+<p-toast></p-toast>
+<div id="capitalCallsWelcome">
+  <div class="header-component p-grid">
+    <div class="p-col-4">
+      <label class="component-title">{{ 'FUND.CAPIAL_LIST' | translate }}</label>
+    </div>
+    <div class="p-col-8" align="right">
+      <button
+        id="addCapitalCallBtn"
+        *ngIf="!isGlobal && hasPermission('addCapitalCall')"
+        pButton
+        pRipple
+        type="button"
+        label="{{ 'COMPONENT_NAME.ADD_NEW_CAPIAL' | translate }}"
+        class="orange-btn"
+        (click)="addCapitalCall()"
+      ></button>
+    </div>
+  </div>
+  <p-overlayPanel
+    [dismissable]="true"
+    [baseZIndex]="9999"
+    #op
+    styleClass="overlayPanel"
+    [showCloseIcon]="true"
+    (onShow)="onPanelShow()"
+  >
+    <div class="content-container">
+      <ng-container *ngIf="isGptLoading; else contentTemplate">
+        <div class="bot-thinking-container">
+          <div class="bot-thinking">
+            <img class="bot-thinking-img" src="assets/img/bot-thinking.webp" alt="Bot Thinking" />
+          </div>
+        </div>
+      </ng-container>
+      <ng-template #contentTemplate>
+        <ng-container *ngIf="capCallsAiAnalysis; else noDataTemplate">
+          <div class="preformatted-text" [innerHTML]="capCallsAiAnalysis"></div>
+        </ng-container>
+        <ng-template #noDataTemplate>
+          <p>No data available.</p>
+        </ng-template>
+      </ng-template>
+    </div>
+  </p-overlayPanel>
+  <p-toolbar>
+    <app-table-menu
+      (filterButtonClick)="displayFilter = !displayFilter"
+      [filterCounter]="totalOfFilteredElements"
+      [items]="items"
+      [filterElements]="formControlProperties"
+      demoFilterId="capitalCallFilter"
+      speedDialId="capitalCallSpeedDial"
+    >
+    </app-table-menu>
+    <div class="sm-btns p-toolbar-group-right" *ngIf="!isGlobal">
+      <button
+        id="capitalCallAiBtn"
+        pTooltip="AI Insight"
+        tooltipPosition="top"
+        pButton
+        icon="fas fa-robot"
+        type="button"
+        class="icon-btn icon-30 blue-border-icon"
+        (click)="onToggle($event, op)"
+      ></button>
+    </div>
+  </p-toolbar>
+
+  <!--<div *ngIf="uploadOn" appImportFile [type]="'CAPITALCALL'" [dynamic]="true" class="p-grid"></div>-->
+  <p-sidebar [(visible)]="displayFilter" position="right" #sidebarRef>
+    <div class="filter-section">
+      <div class="filer-header">
+        <button
+          title="close"
+          class="close-sidebar-btn"
+          type="button"
+          (click)="closeSideBar()"
+          pButton
+          icon="pi pi-times"
+        ></button>
+        <div class="filter-title">
+          <span>{{ 'FILTER.CAPITAL_CALLS_DISTRIBUTIONS' | translate }}</span>
+          <i class="pi pi-filter filter-icon"> </i>
+        </div>
+      </div>
+      <form [formGroup]="filterForm">
+        <app-saved-search-Info
+          (cancel)="onSavedSearchInfoCancel()"
+          [currentSavedSearchName]="currentSavedSearchName"
+          *ngIf="currentSavedSearchName !== ''"
+        >
+        </app-saved-search-Info>
+
+        <p-fieldset legend="{{ 'FILTER.CRITERIA' | translate }}">
+          <div class="p-grid">
+            <!--  // new funds-->
+            <div class="p-col-12 form-group">
+              <label class="control-label">{{ 'FILTER.FUND' | translate }}</label>
+              <div class="p-inputgroup">
+                <span class="p-inputgroup-addon"><i class="fas fa-search"></i></span>
+                <p-autoComplete
+                  search-directive
+                  #searchDirective="searchDirective"
+                  formControlName="funds"
+                  [suggestions]="searchDirective.searchResults"
+                  field="name"
+                  (completeMethod)="searchDirective.asyncSearch($event, searchService.searchFunds)"
+                  [size]="30"
+                  [minLength]="1"
+                  [disabled]="!isGlobal"
+                  [multiple]="true"
+                  [forceSelection]="true"
+                  class="selected-item-with-icon"
+                >
+                  <ng-template let-entry pTemplate="selectedItem">
+                    <span>
+                      <i class="fa fa-briefcase"></i> <span>{{ entry.name }}</span></span
+                    >
+                  </ng-template>
+                  <ng-template let-entry pTemplate="item">
+                    <div class="p-grid">
+                      <div class="p-col-fixed" width="25px">
+                        <span class="dropdown-icon">
+                          <i class="fa fa-briefcase"></i>
+                        </span>
+                      </div>
+                      <div class="p-col">
+                        <span>{{ entry.name }}</span>
+                      </div>
+                    </div>
+                  </ng-template>
+                </p-autoComplete>
+              </div>
+            </div>
+
+            <!--new investor-->
+            <div class="p-col-12 form-group">
+              <label class="control-label"> {{ 'FILTER.INVESTOR' | translate }}</label>
+              <div class="p-inputgroup">
+                <span class="p-inputgroup-addon"><i class="fas fa-search"></i></span>
+                <p-autoComplete
+                  formControlName="investors"
+                  [suggestions]="searchDirective.searchResults"
+                  field="name"
+                  (completeMethod)="searchDirective.asyncSearch($event, searchService.searchInvestors)"
+                  [size]="30"
+                  [minLength]="1"
+                  [multiple]="true"
+                  [forceSelection]="true"
+                  class="selected-item-with-icon"
+                >
+                  <ng-template let-entry pTemplate="selectedItem">
+                    <span>
+                      <i class="fa fa-briefcase"></i> <span>{{ entry.name }}</span></span
+                    >
+                  </ng-template>
+                  <ng-template let-entry pTemplate="item">
+                    <div class="p-grid">
+                      <div class="p-col-fixed" width="25px">
+                        <span class="dropdown-icon">
+                          <i class="fa fa-briefcase"></i>
+                        </span>
+                      </div>
+                      <div class="p-col">
+                        <span>{{ entry.name }}</span>
+                      </div>
+                    </div>
+                  </ng-template>
+                </p-autoComplete>
+              </div>
+            </div>
+
+            <div class="p-col-12 form-group">
+              <label class="control-label">{{ 'TABLE.START_DATE' | translate }}</label>
+              <p-calendar
+                appendTo="body"
+                formControlName="startDate"
+                [showIcon]="true"
+                dateFormat="dd/mm/yy"
+              ></p-calendar>
+            </div>
+          </div>
+
+          <div class="p-grid">
+            <div class="p-col-12 form-group">
+              <label class="control-label">{{ 'TABLE.END_DATE' | translate }}</label>
+              <p-calendar
+                appendTo="body"
+                formControlName="endDate"
+                [showIcon]="true"
+                dateFormat="dd/mm/yy"
+              ></p-calendar>
+            </div>
+
+            <div class="p-col-12 form-group">
+              <label class="control-label">{{ 'FILTER.TYPE_CASHFLOW' | translate }}</label>
+              <p-autoComplete
+                formControlName="typeCashflow"
+                [suggestions]="searchDirective.searchResults"
+                field="code"
+                [forceSelection]="true"
+                (completeMethod)="searchDirective.syncSearch($event, cashflowTypes, 'code')"
+                [minLength]="1"
+                [multiple]="true"
+                [dropdown]="true"
+              >
+              </p-autoComplete>
+            </div>
+            <div class="p-col-12 form-group">
+              <div class="p-grid">
+                <div class="p-col-4 form-group btn-inline-input">
+                  <label class="control-label"> Last RV </label>
+                  <p-checkbox formControlName="lastResidualValue" binary="true"></p-checkbox>
+                </div>
+                <div class="p-col-12 form-group btn-inline-input btns-container">
+                  <button
+                    pButton
+                    type="button"
+                    label="{{ 'FILTER.RESET' | translate }}"
+                    (click)="onResetFilter()"
+                    class="gray-btn"
+                  ></button>
+                  <button
+                    (click)="onFilterClick()"
+                    #filter
+                    pButton
+                    type="button"
+                    label="{{ 'FILTER.LABEL' | translate }}"
+                    class="orange-btn"
+                  ></button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </p-fieldset>
+      </form>
+      <app-saved-search
+        #savedSearchComponent
+        [formGroup]="filterForm"
+        [formToSaveAsString]="this.filterForm.value"
+        [savedSearchType]="'CAPITALS'"
+        (selectedSavedSearch)="setFormValue($event)"
+      >
+      </app-saved-search>
+    </div>
+  </p-sidebar>
+
+  <div class="p-col-12 no-padding">
+    <q-table
+      id="capitalCallTable"
+      [value]="capitalCallsAndDistributions"
+      [tableUtil]="tableUtil"
+      (onPageLoad)="calculateTotals($event)"
+      (onEdit)="
+        !data?.readOnly && !data?.isReadOnlyAccessRights ? editDblClickEventHandler($event.entity, $event.index) : null
+      "
+      (td)="tableDirective = $event"
+    >
+      <ng-container *ngFor="let capitalCallTemplate of capitalCallTemplates">
+        <ng-template
+          *ngIf="capitalCallTemplate.dtoField != null"
+          let-capitalCall
+          qTemplate="{{ capitalCallTemplate.template }}"
+        >
+          {{ ContentUtil.getTransformedValue(capitalCallTemplate, capitalCall) }}
+        </ng-template>
+      </ng-container>
+      <ng-template qTemplate="fund" let-capitalCall *ngIf="isGlobal">{{ capitalCall.fund.name }}</ng-template>
+      <ng-template qTemplate="date" let-capitalCall>{{ capitalCall.date | date : 'dd/MM/yyyy' }}</ng-template>
+      <ng-template qTemplate="typeCashflow" let-capitalCall>{{ capitalCall.typeCashflow?.code }}</ng-template>
+      <ng-template qTemplate="description" let-capitalCall>
+        <div *ngIf="capitalCall.description != undefined" [froalaView]="capitalCall.description"></div>
+      </ng-template>
+      <ng-template qTemplate="controlButtons" let-capitalCall let-index="index">
+        <td
+          *ngIf="isGlobal || (!isGlobal && hasUpdateOperationAccess())"
+          [ngClass]="featureToggleService.isVisible('AUDIT.VIEW_HISTORY') ? 'tab-col-3btn' : 'tab-col-2btn'"
+        >
+          <div id="capitalCallActions">
+            <button
+              pButton
+              icon="fa fa-pencil"
+              class="icon-btn blue-border-btn"
+              *ngIf="!data?.readOnly && hasPermission('editCapitalCall')"
+              (click)="editCapitalCall(capitalCall, index)"
+              [disabled]="!isCapitalCallsViewable(capitalCall)"
+            ></button>
+
+            <button
+              pButton
+              class="icon-btn blue-border-btn"
+              (click)="showPanel($event, op)"
+              icon="fas fa fa-ellipsis-h"
+              pTooltip="More options"
+            ></button>
+
+            <p-overlayPanel #op class="panel-deal no-padding panel-snap" [ngStyle]="{ width: '400px' }">
+              <div
+                *ngIf="featureToggleService.isVisible('AUDIT.VIEW_HISTORY')"
+                (click)="viewCapCallAndDistHistory(capitalCall)"
+                class="more-buttons-container"
+              >
+                <button class="blue-border-btn icon-btn More-buttons" icon="pi pi-file" pButton type="button"></button>
+                <span class="More-buttons-text">Audit</span>
+              </div>
+              <div
+                class="more-buttons-container"
+                *ngIf="!data?.readOnly && hasPermission('removeCapitalCall')"
+                (click)="isCapitalCallsDeletable(capitalCall) ? deleteCapitalCall(capitalCall) : nope()"
+              >
+                <button
+                  class="icon-btn blue-border-btn More-buttons"
+                  icon="pi pi-trash"
+                  pButton
+                  type="button"
+                  [disabled]="!isCapitalCallsDeletable(capitalCall)"
+                ></button>
+
+                <span class="More-buttons-text">{{ 'TABLE.DELETE' | translate }}</span>
+              </div>
+            </p-overlayPanel>
+          </div>
+        </td>
+      </ng-template>
+
+      <ng-template qTemplate="footer">
+        <tr>
+          <ng-container *ngIf="this.tableDirective && this.tableDirective.tableColumns">
+            <ng-container *ngFor="let tableColumn of this.tableDirective.tableColumns">
+              <th *ngIf="isEmptyFooterVisible(tableColumn, TableConfig.getFooterConfig())"></th>
+              <th *ngIf="isFooterSpecialVisible(tableColumn, TableConfig.getFooterConfig())">
+                {{
+                  ConfigUtil.transformField(
+                    totalAmount.toString(),
+                    getFooterTransformer(tableColumn, TableConfig.getFooterConfig())
+                  )
+                }}
+              </th>
+            </ng-container>
+          </ng-container>
+          <th *ngIf="isGlobal || (!isGlobal && hasUpdateOperationAccess())" class="tab-col-2btn"></th>
+        </tr>
+      </ng-template>
+    </q-table>
+  </div>
+
+  <app-waiting-state
+    [disappearAfterWithMilliSecond]="5000"
+    [waiting]="waitingForExport"
+    [operation]="Operations.EXPORTING"
+    [Item]="'capital-call.csv'"
+  ></app-waiting-state>
+</div>

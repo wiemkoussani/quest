@@ -1,0 +1,122 @@
+<p-fieldset legend="Info">
+  <form #drawdownSubTypeSubTypeForm="ngForm">
+    <div class="p-grid">
+      <!-- TYPE -->
+      <div class="form-group p-col-6">
+        <label class="required control-label">Type </label>
+        <p-autoComplete
+          #searchDirective="searchDirective"
+          search-directive
+          name="cashflowType"
+          #type="ngModel"
+          required
+          [(ngModel)]="drawdownSubType.investorCashflowType"
+          [suggestions]="searchDirective.searchResults"
+          field="code"
+          [forceSelection]="true"
+          (completeMethod)="searchDirective.syncSearch($event, investorCashflowTypes, 'code')"
+          [minLength]="1"
+          [dropdown]="true"
+          (onSelect)="changeLabel('type')"
+          (onClear)="clearType()"
+          [ngClass]="{ isInvalid: (submitted || type.dirty) && type.invalid }"
+        >
+        </p-autoComplete>
+        <div *ngIf="type.invalid && (submitted || type.dirty)" class="msg">Type is required</div>
+      </div>
+
+      <!-- COMPANY -->
+      <div class="form-group p-col-6">
+        <label class="control-label">Company </label>
+        <p-autoComplete
+          name="company"
+          #search="searchDirective"
+          search-directive
+          [(ngModel)]="drawdownSubType.company"
+          [forceSelection]="true"
+          field="name"
+          [suggestions]="search.searchResults"
+          (completeMethod)="search.asyncSearch($event, searchService.searchDealCompanies)"
+          [size]="15"
+          [minLength]="1"
+          [dropdown]="true"
+          (onSelect)="changeLabel('company')"
+          (onClear)="clearCompany()"
+        >
+        </p-autoComplete>
+      </div>
+    </div>
+
+    <div class="p-grid">
+      <!-- LABEL -->
+      <div class="form-group p-col-6">
+        <label class="required control-label">Label</label>
+        <input
+          #DSUBTYPELABEL
+          input-validation
+          (invalidInput)="label.invalid = $event"
+          id="input"
+          #label="ngModel"
+          required
+          name="label"
+          type="text"
+          size="30"
+          pInputText
+          [(ngModel)]="drawdownSubType.label"
+          [ngClass]="{ isInvalid: (submitted || label.dirty) && label.invalid }"
+        />
+        <div *ngIf="label.invalid && (submitted || label.dirty)" class="msg">Label is required</div>
+      </div>
+
+      <!-- AMOUNT -->
+      <div class="form-group p-col-6">
+        <label class="control-label required">Amount </label>
+        <div>
+          <input
+            (number)="drawdownSubType.amount = $event"
+            [stringToNumber]="drawdownSubType.amount != null ? drawdownSubType.amount.toString(10) : ''"
+            number-format
+            (keydown)="onDelete($event)"
+            pInputText
+            type="text"
+            required
+            name="amount"
+            [ngClass]="{ isInvalid: emptyAmount || (submitted && emptyAmount) }"
+            [min]="0"
+            size="30"
+            (emptyNumber)="emptyAmount = $event"
+            [disabled]="isManualAllocationType()"
+          />
+        </div>
+        <div *ngIf="emptyAmount || (submitted && emptyAmount)" class="msg">Amount is required</div>
+      </div>
+    </div>
+
+    <div class="p-grid">
+      <!-- ALLOCATION TYPE -->
+      <div class="form-group p-col-6">
+        <label class="control-label">Allocation Type </label>
+        <p-autoComplete
+          #searchDirective="searchDirective"
+          search-directive
+          name="type"
+          [(ngModel)]="drawdownSubType.allocationType"
+          [suggestions]="searchDirective.searchResults"
+          field="label"
+          [forceSelection]="true"
+          (completeMethod)="searchDirective.syncSearch($event, allocationTypes, 'label')"
+          [minLength]="1"
+          [dropdown]="true"
+          (onClear)="drawdownSubType.allocationType = null"
+          (onSelect)="handleAllocationTypeSelect($event)"
+        >
+        </p-autoComplete>
+      </div>
+    </div>
+  </form>
+</p-fieldset>
+
+<p-footer class="p-col-12 footer-dialog">
+  <button type="button" pButton (click)="cancel()" label="Cancel" class="gray-btn"></button>
+  <button type="button" pButton (click)="save()" label="Save" class="orange-btn"></button>
+</p-footer>

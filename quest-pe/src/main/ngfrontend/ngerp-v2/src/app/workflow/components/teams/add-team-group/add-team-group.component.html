@@ -1,0 +1,41 @@
+<form name="addTeamForm" #addTeamForm="ngForm" id="addotherTeamform">
+  <div class="p-grid">
+    <div class="p-col-12">
+      <label class="control-label required">
+        {{ 'WORKFLOW.TEAM_LABEL' | translate }}
+      </label>
+      <div>
+        <input
+          [(ngModel)]="newTeam.label"
+          #teamLabel="ngModel"
+          name="teamName"
+          class="CDinput"
+          type="text"
+          pInputText
+          required
+          [ngClass]="{ isInvalid: (isSaveBtnClicked || teamLabel.dirty) && teamLabel.invalid }"
+        />
+        <div *ngIf="teamLabel.invalid && (isSaveBtnClicked || teamLabel.dirty)" class="msg">
+          {{ 'WORKFLOW.REQUIRED_TEAM_LABEL' | translate }}
+        </div>
+      </div>
+    </div>
+    <p-footer class="p-col-12 footer-dialog" align="right">
+      <button
+        type="button"
+        pButton
+        (click)="close()"
+        label="{{ 'BUTTON.CANCEL' | translate }}"
+        class="gray-btn ui-button-secondary"
+      ></button>
+      <button
+        type="button"
+        pButton
+        (click)="addTeam()"
+        label="{{ 'BUTTON.SAVE' | translate }}"
+        class="orange-btn"
+        id="saveaddotherTeam"
+      ></button>
+    </p-footer>
+  </div>
+</form>

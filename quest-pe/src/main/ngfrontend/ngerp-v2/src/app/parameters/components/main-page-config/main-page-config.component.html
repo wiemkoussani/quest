@@ -1,0 +1,31 @@
+<p class="title">{{ "ADMINISTRATION.PARAMETRES.CONFIGURATION_DE_L'AFFICHAGE" | translate }}</p>
+
+<p-autoComplete
+  class="ui-g-11"
+  #searchDirective="searchDirective"
+  search-directive
+  [(ngModel)]="reportingType"
+  (completeMethod)="searchDirective.simpleSyncSearch($event, this.homePages)"
+  [forceSelection]="true"
+  [minLength]="1"
+  [size]="15"
+  [suggestions]="searchDirective.searchResults"
+  [dropdown]="true"
+  (click)="displayChooseLink()"
+  id="formdisplay"
+>
+</p-autoComplete>
+
+<p class="ui-g-1" *ngIf="displayChoose" class="choose" (click)="openDashboardList()">Choose</p>
+<p-fieldset *ngIf="dashboard">
+  <p-header>Dashboard informations</p-header>
+  <p>Name: {{ this.dashboard.name }}</p>
+  <p>Description: {{ this.dashboard.description }}</p>
+</p-fieldset>
+
+<p-footer>
+  <div class="save">
+    <button type="button" pButton (click)="onCancel()" label="Cancel" class="gray-btn ui-button-secondary"></button>
+    <button type="button" pButton (click)="onSave()" label="Save" class="orange-btn" id="savedisplay"></button>
+  </div>
+</p-footer>

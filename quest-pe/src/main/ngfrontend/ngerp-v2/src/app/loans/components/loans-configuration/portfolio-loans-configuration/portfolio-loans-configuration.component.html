@@ -1,0 +1,102 @@
+<div class="p-grid" align="right">
+  <div id="loanConfigActions" class="p-col-12 ui-toolbar-group-right">
+    <button
+      pButton
+      label="View History"
+      class="ui-button-rounded blue-btn"
+      *ngIf="featureToggleService.isVisible('AUDIT.VIEW_HISTORY')"
+      (click)="viewHistory()"
+      id="auditLoanConfiguration"
+    ></button>
+  </div>
+</div>
+<form #ConfigForm="ngForm" id="loanConfigurationForm">
+  <div class="p-grid">
+    <div class="form-group p-col-12">
+      <label class="control-label required"> {{ 'LOANS.LOAN_CONFIG.RECEIVABLE_DEFAULT_TYPE' | translate }} </label>
+      <p-autoComplete
+        #searchDirective="searchDirective"
+        search-directive
+        [required]="true"
+        name="ReceivaleDefType"
+        #selectedReceivableType="ngModel"
+        [(ngModel)]="config.receivableDefaultType"
+        [suggestions]="searchDirective.searchResults"
+        field="value"
+        [forceSelection]="true"
+        (completeMethod)="searchDirective.syncSearch($event, parameters.receivableTypes, 'value')"
+        [size]="30"
+        [minLength]="1"
+        [ngClass]="{
+          'isInvalid-autocomplete': (submitted || selectedReceivableType.dirty) && selectedReceivableType.invalid
+        }"
+        [dropdown]="true"
+        (onClear)="config.receivableDefaultType = null"
+      >
+      </p-autoComplete>
+      <div *ngIf="(submitted || selectedReceivableType.dirty) && selectedReceivableType.invalid" class="msg">
+        {{ 'LOANS.LOAN_CONFIG.REQUIRED_RECEIVABLE_DEFAULT_TYPE' | translate }}
+      </div>
+    </div>
+    <div class="form-group p-col-12">
+      <label class="control-label required">{{ 'LOANS.LOAN_CONFIG.LOAN_CASHFLOW_TYPE' | translate }}</label>
+      <p-autoComplete
+        #searchDirective="searchDirective"
+        search-directive
+        [required]="true"
+        name="investementCashflowType"
+        #selectedInvestementCashflowType="ngModel"
+        [(ngModel)]="config.investementCashflowType"
+        [suggestions]="searchDirective.searchResults"
+        field="code"
+        [forceSelection]="true"
+        (completeMethod)="searchDirective.syncSearch($event, parameters.investementCashflowTypes, 'code')"
+        [size]="30"
+        [minLength]="1"
+        [ngClass]="{
+          'isInvalid-autocomplete':
+            (submitted || selectedInvestementCashflowType.dirty) && selectedInvestementCashflowType.invalid
+        }"
+        [dropdown]="true"
+        (onClear)="config.investementCashflowType = null"
+      >
+      </p-autoComplete>
+      <div
+        *ngIf="(submitted || selectedInvestementCashflowType.dirty) && selectedInvestementCashflowType.invalid"
+        class="msg"
+      >
+        {{ 'LOANS.LOAN_CONFIG.REQUIRED_RECEIVABLE_DEFAULT_TYPE' | translate }}
+      </div>
+    </div>
+    <div class="form-group p-col-12">
+      <label class="control-label required">{{ 'LOANS.LOAN_CONFIG.LOAN_VALUATION_CASHFLOW' | translate }}</label>
+      <p-autoComplete
+        #searchDirective="searchDirective"
+        search-directive
+        [required]="true"
+        name="valuationCashflowType"
+        #selectedValuationCashflowType="ngModel"
+        [(ngModel)]="config.valuationCashflowType"
+        [suggestions]="searchDirective.searchResults"
+        field="code"
+        [forceSelection]="true"
+        (completeMethod)="searchDirective.syncSearch($event, parameters.investementCashflowTypes, 'code')"
+        [size]="30"
+        [minLength]="1"
+        [ngClass]="{
+          'isInvalid-autocomplete':
+            (submitted || selectedValuationCashflowType.dirty) && selectedValuationCashflowType.invalid
+        }"
+        [dropdown]="true"
+        (onClear)="config.valuationCashflowType = null"
+      >
+      </p-autoComplete>
+      <div
+        *ngIf="(submitted || selectedValuationCashflowType.dirty) && selectedValuationCashflowType.invalid"
+        class="msg"
+      >
+        {{ 'LOANS.LOAN_CONFIG.VALUATION_DEFAULT_CASHFLOW' | translate }}
+      </div>
+    </div>
+  </div>
+</form>

@@ -1,0 +1,107 @@
+<form #PF="ngForm">
+  <div class="p-grid">
+    <div id="conditionField" class="form-group p-col-6">
+      <label class="control-label required">Condition</label>
+      <div
+        #Condition
+        class="p-grid"
+        froala-directive
+        (invalidPlainText)="Condition.invalid = $event"
+        [(text)]="conditionFollowUp.condition"
+        name="condition"
+      ></div>
+      <div *ngIf="submitted && conditionFollowUp.condition.length == 0" class="msg">
+        {{ 'REQUIRED.REQUIRED_DECISION' | translate }}
+      </div>
+    </div>
+    <div id="conditionOwners" class="form-group p-col-6">
+      <label class="control-label required">{{ 'TABLE.OWNERS' | translate }}</label>
+      <!-- <div class="p-inputgroup">
+                                      <span class="p-inputgroup-addon"><i class="fas fa-search"></i></span>
+                                      <p-autoComplete
+                                        name="owners"
+                                        #owners="ngModel"
+                                        [(ngModel)]="conditionFollowUp.owners"
+                                        #searchDirective="searchDirective"
+                                        search-directive
+                                        [suggestions]="searchDirective.searchResults"
+                                        field="name"
+                                        [required]="true"
+                                        (completeMethod)="searchDirective.asyncSearch($event, searchService.foundUsers)"
+                                        [forceSelection]="true"
+                                        [size]="15"
+                                        [minLength]="1"
+                                        (onClear)="conditionFollowUp.owners = []"
+                                        multiple="true"
+                                        dropdown="true"
+                                      ></p-autoComplete>
+                                    </div> -->
+      <custom-search-auto-complete
+        [searchMethod]="searchService.searchUsers"
+        [coverter]="searchService.groupUsers"
+        [(model)]="conditionFollowUp.owners"
+        [isMultipleSelection]="true"
+        (clearEvent)="conditionFollowUp.owners = []"
+      >
+      </custom-search-auto-complete>
+      <div *ngIf="conditionFollowUp.owners.length <= 0 && submitted" class="msg">
+        {{ 'REQUIRED.REQUIRED_OWNERS' | translate }}
+      </div>
+    </div>
+  </div>
+
+  <div class="p-grid">
+    <div id="conditionStatus" class="form-group p-col-6">
+      <label class="control-label">{{ 'TABLE.STATUS' | translate }}</label>
+
+      <p-autoComplete
+        search-directive
+        #status="ngModel"
+        [required]="true"
+        name="status"
+        #searchDirective="searchDirective"
+        [(ngModel)]="conditionFollowUp.status"
+        [suggestions]="searchDirective.searchResults"
+        field="value"
+        [forceSelection]="true"
+        (completeMethod)="searchDirective.syncSearch($event, statuses, 'value')"
+        [minLength]="1"
+        (onSelect)="setStattus($event)"
+        [dropdown]="true"
+        (onClear)="conditionFollowUp.status = null"
+      ></p-autoComplete>
+    </div>
+  </div>
+  <div class="p-grid">
+    <div id="conditionComment" class="form-group p-col-12">
+      <label class="control-label">{{ 'TABLE.COMMENT' | translate }}</label>
+      <div
+        #Comment
+        class="p-grid"
+        froala-directive
+        (invalidPlainText)="Comment.invalid = $event"
+        [(text)]="conditionFollowUp.comment"
+        name="comment"
+      ></div>
+    </div>
+  </div>
+</form>
+<p-footer>
+  <div>
+    <button
+      class="gray-btn"
+      type="button"
+      label="{{ 'BUTTON.CANCEL' | translate }}"
+      pButton
+      (click)="cancel()"
+    ></button>
+    <button
+      id="saveCondition"
+      class="orange-btn"
+      type="button"
+      label="{{ 'BUTTON.SAVE' | translate }}"
+      pButton
+      (click)="save(Comment.invalid || Condition.invalid)"
+    ></button>
+  </div>
+</p-footer>

@@ -1,0 +1,56 @@
+<div ui-tree-handle data-nodrag class="tree-node tree-node-content" ng-if="!node.isDeleted">
+	<a class="btn btn-collapse btn-xs" ng-if="node.nodes && node.nodes.length > 0" data-nodrag ng-click="toggle(this)">
+		<span class="glyphicon" ng-class="{'glyphicon-chevron-right': collapsed, 'glyphicon-chevron-down': !collapsed }"></span>
+	</a> 
+	<a  class="tree-title" ng-show="!node.Status&&!node.checkBox || node.isCashflow || node.isFinancial|| node.isHotDeal|| node.isTemperature" uib-tooltip={{node.title}}>{{node.title | limitTo:100}}</a>  
+	<input type="text" class="form-control edit-nodename" placeholder="{{node.title}}" ng-show="node.Status && !node.isCashflow && !node.isFinancial && !node.isHotDeal && !node.isTemperature " ng-init="node.model[$parent.$index] = node.title" ng-model="node.model[$parent.$index]">
+	<a class="pull-right btn btn-danger btn-xs" ng-if="node.delete && !node.Status" data-nodrag ng-click="dataBaseDeleting(this,node)">
+		<span class="glyphicon glyphicon-trash"></span>
+	</a>
+	<input id="{{'check_'+$index}}"  class="radio" type="radio" name="radioname" ng-model="node.etat" ng-value="true" ng-if="node.checkBox" ng-disabled="!node.checkable">
+	<label for="{{'check_'+$index}}" class="radio-label check-node" ng-if="node.checkBox" ng-click="changeReferenceCurrency(node)"><a  class="tree-title" ng-if="!node.Status">{{node.title}}</a></label>
+	
+	<a class="pull-right btn btn-complete btn-xs" ng-if="node.role == 'parent' && !node.Status && node.addable" data-nodrag ng-click="newSubItem(this,node)" style="margin-right: 8px;">
+		<span class="glyphicon glyphicon-plus"></span>
+	</a>
+	<a class="pull-right btn btn-danger btn-xs" ng-if="node.delete && node.Status && node.isCashflow " data-nodrag ng-click="dataBaseDeleting(this,node)">
+		<span class="glyphicon glyphicon-trash"></span>
+	</a>
+	<a class="pull-right btn btn-complete btn-xs" ng-if="node.editable && node.Status && node.isCashflow" data-nodrag ng-click="editCashflow(node)" style="margin-right: 8px;">
+		<span class="glyphicon glyphicon-pencil"></span>
+	</a>
+	<a class="pull-right btn btn-danger btn-xs" ng-if="node.delete && node.Status && node.isFinancial " data-nodrag ng-click="dataBaseDeleting(this,node)">
+		<span class="glyphicon glyphicon-trash"></span>
+	</a>
+	<a class="pull-right btn btn-complete btn-xs" ng-if="node.editable && node.Status && node.isFinancial" data-nodrag ng-click="editFinancialType(node)" style="margin-right: 8px;">
+		<span class="glyphicon glyphicon-pencil"></span>
+	</a>
+	<a class="pull-right btn btn-danger btn-xs" ng-if="node.delete && node.Status && node.isHotDeal " data-nodrag ng-click="dataBaseDeleting(this,node)">
+		<span class="glyphicon glyphicon-trash"></span>
+	</a>
+	<a class="pull-right btn btn-complete btn-xs" ng-if="node.Status && node.isHotDeal" data-nodrag ng-click="editHotDeal(node)" style="margin-right: 8px;">
+		<span class="glyphicon glyphicon-pencil"></span>
+	</a>
+	<a class="pull-right btn btn-danger btn-xs" ng-if="node.delete && node.Status && node.isTemperature " data-nodrag ng-click="dataBaseDeleting(this,node)">
+		<span class="glyphicon glyphicon-trash"></span>
+	</a>
+	<a class="pull-right btn btn-complete btn-xs" ng-if="node.Status && node.isTemperature" data-nodrag ng-click="editTemperature(node)" style="margin-right: 8px;">
+		<span class="glyphicon glyphicon-pencil"></span>
+	</a>
+	<a class="pull-right btn btn-complete btn-xs" ng-if="node.editable && !node.Status" data-nodrag ng-click="changeStatus(node)" style="margin-right: 8px;">
+		<span class="glyphicon glyphicon-pencil"></span>
+	</a>
+	<a class="pull-right btn btn-complete btn-xs" ng-if="!node.editable && node.popup && node.editableRate " data-nodrag ng-click="editRate(node)" style="margin-right: 8px;">
+		<span class="glyphicon glyphicon-pencil"></span>
+	</a>
+	<a class="pull-right btn btn-complete btn-xs" ng-if="node.editable && node.Status && !node.isCashflow && !node.isFinancial" data-nodrag ng-click="edit(node,node.model[$parent.$index])" style="margin-right: 8px;">
+		<span class="glyphicon glyphicon-ok"></span>
+	</a>
+	<a class="pull-right btn btn-danger btn-xs" ng-if="node.editable && node.Status && !node.isCashflow && !node.isFinancial" data-nodrag ng-click="cancel(node)" style="margin-right: 8px;">
+		<span class="glyphicon glyphicon-remove"></span>
+	</a>
+</div>
+<ol ui-tree-nodes data-nodrag ng-model="node.nodes" ng-class="{hidden: collapsed}">
+	<li ng-repeat="node in node.nodes" ui-tree-node ng-include="'treeNodes/childNode.html'"></li>
+</ol>
+			       

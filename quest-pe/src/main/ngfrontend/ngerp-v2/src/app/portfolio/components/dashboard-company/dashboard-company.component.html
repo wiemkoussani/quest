@@ -1,0 +1,102 @@
+<p-table
+  id="dashboardMinutesTable"
+  #ct
+  #portfolioTable
+  [value]="companies"
+  [scrollable]="true"
+  class="scrollable-table custom-paginator"
+  [responsive]="true"
+  [paginator]="true"
+  [rows]="itemsPerPage"
+  [totalRecords]="totalRecords"
+  (onPage)="getPage($event)"
+  [rowsPerPageOptions]="[10, 20, 50]"
+>
+  <ng-template pTemplate="caption"></ng-template>
+  <ng-template pTemplate="colgroup" let-columns>
+    <colgroup>
+      <col *ngFor="let col of columns" [style.width]="col.width" />
+    </colgroup>
+  </ng-template>
+  <ng-template pTemplate="header">
+    <tr>
+      <th rowspan="3">Company</th>
+      <th id="lastMeetingsHeader" class="th-2" colspan="9">Last 3 Minutes</th>
+    </tr>
+    <tr>
+      <th colspan="3"></th>
+      <th colspan="3"></th>
+      <th colspan="3"></th>
+    </tr>
+    <tr>
+      <th>Date</th>
+      <th>Type</th>
+      <th>PV</th>
+      <th>Date</th>
+      <th>Type</th>
+      <th>PV</th>
+      <th>Date</th>
+      <th>Type</th>
+      <th>PV</th>
+      <!-- <th></th> -->
+    </tr>
+  </ng-template>
+  <ng-template pTemplate="body" let-company>
+    <tr (dblclick)="editCompany(company.company)">
+      <td id="companyColumn" class="company-col">
+        {{ company.company.shortName }}
+      </td>
+      <td id="firstMeetingBlock" class="tab-green-block">
+        {{ company.meetings[0]?.meetingDate | date : 'dd/MM/yyyy' }}
+      </td>
+      <td class="tab-green-block">{{ company.meetings[0]?.type.value }}</td>
+      <td class="tab-green-block">
+        <div *ngIf="company.meetings[0] != null && company.meetings[0].attachment != null">
+          <button
+            pButton
+            icon="fa fa-download"
+            class="icon-btn blue-border-btn"
+            (click)="downloadFile(company.meetings[0].attachment.id, company.meetings[0].attachment.name)"
+            pTooltip="Download attachement"
+            tooltipPosition="top"
+          ></button>
+          {{ company.meetings[0].attachment.name }}
+        </div>
+      </td>
+      <td id="secondMeetingBlock" class="orange-col">
+        {{ company.meetings[1]?.meetingDate | date : 'dd/MM/yyyy' }}
+      </td>
+      <td class="orange-col">{{ company.meetings[1]?.type.value }}</td>
+      <td class="orange-col">
+        <div *ngIf="company.meetings[1] != null && company.meetings[1].attachment != null">
+          <button
+            pButton
+            icon="fa fa-download"
+            class="icon-btn blue-border-btn"
+            (click)="downloadFile(company.meetings[1].attachment.id, company.meetings[1].attachment.name)"
+            pTooltip="Download attachement"
+            tooltipPosition="top"
+          ></button>
+          {{ company.meetings[1].attachment.name }}
+        </div>
+      </td>
+      <td id="thirdMeetingBlock" class="yellow-col">
+        {{ company.meetings[2]?.meetingDate | date : 'dd/MM/yyyy' }}
+      </td>
+      <td class="yellow-col">{{ company.meetings[2]?.type.value }}</td>
+      <td class="yellow-col">
+        <div *ngIf="company.meetings[2] != null && company.meetings[2].attachment != null">
+          <button
+            pButton
+            icon="fa fa-download"
+            class="icon-btn blue-border-btn"
+            (click)="downloadFile(company.meetings[2].attachment.id, company.meetings[2].attachment.name)"
+            pTooltip="Download attachement"
+            tooltipPosition="top"
+          ></button>
+          {{ company.meetings[2].attachment.name }}
+        </div>
+      </td>
+    </tr>
+  </ng-template>
+</p-table>

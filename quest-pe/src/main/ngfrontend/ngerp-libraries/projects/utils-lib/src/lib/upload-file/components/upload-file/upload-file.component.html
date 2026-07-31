@@ -1,0 +1,383 @@
+<p-toast></p-toast>
+<!--Document Upload-->
+<div *ngIf="!isFromChat && !isFullDetailsGedMode">
+  <!--Document Upload-->
+  <div *ngIf="isLoading">
+    <p-progressSpinner styleClass="w-4rem h-4rem" strokeWidth="8" fill="var(--surface-ground)" animationDuration=".5s">
+    </p-progressSpinner>
+  </div>
+  <div *ngIf="!data.img && !data.profile">
+    <div *ngIf="!isReadOnly" class="p-col-12 no-padding">
+      <div
+        class="well my-drop-zone"
+        ng2FileDrop
+        [ngClass]="{ 'nv-file-over': hasBaseDropZoneOver }"
+        (fileOver)="fileOverBase($event)"
+        (onFileDrop)="uploadFile()"
+        [uploader]="uploader"
+        (click)="fileUploader.click()"
+      >
+        <div class="grid">
+          <lord-icon
+            src="assets/icons/smwmetfi.json"
+            trigger="morph"
+            state="hover-upload-2"
+            colors="primary:#66b3d9"
+            class="file-icon-anime"
+          >
+          </lord-icon>
+          <span class="bold">Drop or click to upload file</span>
+          <!--        <span>{{ 'CONTACTS.ADD_ACTIVITY_DROP_FILE' | translate }}</span>-->
+          <div class="bold">
+            {{ 'CONTACTS.ADD_ACTIVITY_MAX_FILE_SIZE' | translate }}
+          </div>
+        </div>
+      </div>
+      <span class="display">
+        <input
+          type="file"
+          #fileUploader
+          ng2FileSelect
+          (onFileSelected)="uploadFile()"
+          [uploader]="uploader"
+          [multiple]="isMultiple"
+          [disabled]="forValidation"
+        />
+      </span>
+    </div>
+    <div class="p-col-12 no-padding container">
+      <s-table
+        *ngIf="data.documents != null && data.documents.length !== 0"
+        (onTableColumnVisibilityChange)="updateVisibility($event)"
+        [sTableConfig]="sTableConfig"
+        [tableColumns]="filtredTableColumns"
+        [elements]="data.documents"
+      >
+        <ng-template let-item qTemplate="documentName">
+          <td>
+            <div [pTooltip]="item.documentName" tooltipPosition="top" tooltipStyleClass="style">
+              {{ item?.documentName | limitTo : 18 }}
+            </div>
+          </td>
+        </ng-template>
+
+        <ng-template let-item qTemplate="relatedTo">
+          <td>
+            <div multiple-values-grid-column [valuesGridColumns]="item.relatedTo"></div>
+          </td>
+        </ng-template>
+
+        <ng-template let-item qTemplate="categories">
+          <td>
+            <div multiple-values-grid-column [valuesGridColumns]="item.categories"></div>
+          </td>
+        </ng-template>
+
+        <ng-template let-item qTemplate="description">
+          <td>
+            <div [froalaView]="item?.description"></div>
+          </td>
+        </ng-template>
+
+        <ng-template let-item qTemplate="uploader">
+          <td *ngIf="isReadOnly && !isMultiple">{{ item.uploader }}</td>
+        </ng-template>
+
+        <ng-template let-item qTemplate="uploadDate">
+          <td *ngIf="isReadOnly && !isMultiple">{{ item.uploadDate | date : 'dd/MM/yy HH:mm' }}</td>
+        </ng-template>
+
+        <ng-template let-item qTemplate="status">
+          <td *ngIf="isReadOnly && !isMultiple && data.documents[0].status != null">
+            <span
+              ><button
+                pButton
+                [icon]="responseIconList(item.status)"
+                class="icon-btn icon-state"
+                [ngClass]="responseClassMap(item.status)"
+                [pTooltip]="item.status.replaceAll('_', ' ')"
+              ></button
+            ></span>
+          </td>
+        </ng-template>
+
+        <ng-template appTableButtons [buttonNumber]="5" [headerName]="'Operations'" let-item let-index="index">
+          <div id="uploadDocumentsActions">
+            <button
+              *ngIf="!isReadOnly || !isMultiple"
+              pButton
+              type="button"
+              icon="pi pi-pencil"
+              class="icon-btn blue-border-btn"
+              (click)="editDocument(index)"
+              pTooltip="{{ 'SPV.EDIT_FILE_DETAILS' | translate }}"
+              tooltipPosition="top"
+            ></button>
+            <button
+              *ngIf="supportUpdateBtn && item.updatePermited && item.status == 'Validated'"
+              pButton
+              type="button"
+              pTooltip="{{ 'SPV.UPLOAD_NEW_VERSION' | translate }}"
+              icon="fa fa-upload"
+              tooltipPosition="top"
+              class="icon-btn blue-border-btn"
+              (click)="updateFile(item)"
+            ></button>
+            <button
+              pButton
+              *ngIf="!addDocumentRelated"
+              type="button"
+              pTooltip="{{ 'SPV.DOWNLOAD_THIS_FILE' | translate }}"
+              icon="fa fa-download"
+              tooltipPosition="top"
+              class="icon-btn blue-border-btn"
+              (click)="downloadFile(item.id, item.name)"
+            ></button>
+            <button
+              pButton
+              type="button"
+              pTooltip="{{ 'DOCUMENT.VIEW_FILE' | translate }}"
+              (click)="viewFile(item.id, item.name)"
+              tooltipPosition="top"
+              class="icon-btn blue-border-btn"
+              icon="fa fa-eye"
+            ></button>
+            <button
+              *ngIf="!isReadOnly"
+              pButton
+              type="button"
+              pTooltip="{{ 'SPV.DELETE_THIS_FILE' | translate }}"
+              (click)="deleteFile(item.id)"
+              tooltipPosition="top"
+              class="icon-btn gray-border-btn"
+              icon="fa fa-trash"
+            ></button>
+            <button
+              pButton
+              class="gray-border-btn icon-btn"
+              icon="fa fa-file"
+              *ngIf="featureToggleService.isVisible('AUDIT.VIEW_HISTORY') && !featureToggleService.isCompanyPortal()"
+              (click)="uploadService.viewHistory(item)"
+            ></button>
+          </div>
+        </ng-template>
+      </s-table>
+    </div>
+  </div>
+  <!--  Image Upload For Chat Group-->
+  <div class="p-grid" *ngIf="data.img && !data.profile && !isReadOnly">
+    <div class="p-col-6 no-padding container">
+      <span class="display">
+        <input
+          type="file"
+          #fileUploader
+          ng2FileSelect
+          (onFileSelected)="uploadFile()"
+          [uploader]="uploader"
+          accept="image/*"
+        />
+      </span>
+      <div class="companyLogo" *ngIf="data.documents.length == 0 && !isReadOnly">
+        <div
+          class="well my-drop-zone logo"
+          ng2FileDrop
+          [ngClass]="{ 'nv-file-over': hasBaseDropZoneOver }"
+          (fileOver)="fileOverBase($event)"
+          (onFileDrop)="uploadFile()"
+          [uploader]="uploader"
+          (click)="fileUploader.click()"
+        >
+          <span>Drop Your File Here</span>
+        </div>
+      </div>
+      <div class="companyLogo" *ngIf="data.documents.length > 0">
+        <img class="img-logo" [src]="data.image" *ngIf="!imgURL" />
+        <img class="img-logo" [src]="imgURL" *ngIf="imgURL" />
+      </div>
+      <div class="well img-btn" ng2FileDrop [uploader]="uploader" (click)="fileUploader.click()">
+        <span>Browse for file...</span>
+      </div>
+    </div>
+    <div class="p-col-6 no-padding"></div>
+  </div>
+  <div class="p-grid height" *ngIf="data.profile">
+    <div class="p-col-12 no-padding container">
+      <span class="display">
+        <input
+          type="file"
+          #fileUploader
+          ng2FileSelect
+          (onFileSelected)="uploadFile()"
+          [uploader]="uploader"
+          accept="image/*"
+        />
+      </span>
+      <div class="p-col-12 no-padding" *ngIf="data.documents.length == 0 && data.image == null">
+        <img class="img-logo" src="assets/img/user1.png" />
+      </div>
+      <div class="no-padding" *ngIf="data.documents.length > 0 || data.image != null">
+        <img class="img-logo" [src]="data.image" *ngIf="!imgURL" />
+        <img class="img-logo" [src]="imgURL" *ngIf="imgURL" />
+      </div>
+      <div class="p-grid p-col-12 no-padding">
+        <div
+          class="well my-drop-zone p-mt-1"
+          ng2FileDrop
+          [ngClass]="{ 'nv-file-over': hasBaseDropZoneOver }"
+          (fileOver)="fileOverBase($event)"
+          (onFileDrop)="uploadFile()"
+          [uploader]="uploader"
+          (click)="fileUploader.click()"
+          *ngIf="!isReadOnly"
+        >
+          <i class="pi pi-upload"></i>
+          <span class="boldText">{{ 'CONTACTS.DROP_PICTURE_HERE' | translate }}</span>
+        </div>
+        <div class="my-drop-zone p-mt-1" (click)="deleteImage()" *ngIf="!isReadOnly && (data.image != null || imgURL)">
+          <i class="pi pi-trash"></i>
+          <span class="boldText">{{ 'SPV.DELETE_THIS_PICTURE' | translate }}</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<!--Document Upload Ged-->
+<div *ngIf="!isFromChat && isFullDetailsGedMode">
+  <div *ngIf="isLoading">
+    <p-progressSpinner styleClass="w-4rem h-4rem" strokeWidth="8" fill="var(--surface-ground)" animationDuration=".5s">
+    </p-progressSpinner>
+  </div>
+  <div class="p-col-12 global-container">
+    <div [ngClass]="data.documents != null && this.data.documents.length > 0 ? 'p-col-5' : 'p-col-12'">
+      <div class="p-col-12 no-padding">
+        <div
+          class="well my-drop-zone"
+          ng2FileDrop
+          [ngClass]="{ 'nv-file-over': hasBaseDropZoneOver }"
+          (fileOver)="fileOverBase($event)"
+          (onFileDrop)="uploadFile()"
+          [uploader]="uploader"
+          (click)="fileUploader.click()"
+        >
+          <div class="grid" id="localFile">
+            <lord-icon
+              src="assets/icons/smwmetfi.json"
+              trigger="morph"
+              state="hover-upload-2"
+              colors="primary:#66b3d9"
+              class="file-icon-anime"
+            >
+            </lord-icon>
+            <span class="bold">Drop or click to upload file</span>
+            <div class="bold">
+              {{ 'CONTACTS.ADD_ACTIVITY_MAX_FILE_SIZE' | translate }}
+            </div>
+          </div>
+        </div>
+        <div
+          style="margin-top: 3px"
+          class="well my-drop-zone"
+          [ngClass]="{ 'nv-file-over': hasBaseDropZoneOver }"
+          id="driveFile"
+        >
+          <div class="grid" (click)="openGoogleImportWindow()">
+            <lord-icon
+              src="assets/icons/googleDrive.json"
+              trigger="morph"
+              state="hover-upload-2"
+              colors="primary:#66b3d9"
+              class="file-icon-anime"
+            >
+            </lord-icon>
+            <span class="bold">Import file from google drive</span>
+            <!-- <div class="bold">
+              {{ 'CONTACTS.ADD_ACTIVITY_MAX_FILE_SIZE' | translate }}
+            </div> -->
+          </div>
+        </div>
+        <span class="display">
+          <input
+            type="file"
+            #fileUploader
+            ng2FileSelect
+            (onFileSelected)="uploadFile()"
+            [uploader]="uploader"
+            [multiple]="isMultiple"
+            [disabled]="forValidation"
+          />
+        </span>
+      </div>
+      <div class="scroll">
+        <div class="files-list">
+          <div *ngFor="let document of data.documents; let i = index">
+            <div
+              class="single-file"
+              (click)="createEditDocumentWithNoSave(i)"
+              [ngClass]="{ 'selected-file': selectedFile == document }"
+            >
+              <div class="file-icon" style="width: 50px">
+                <i class="fas fa-file-alt fa-3x"></i>
+              </div>
+              <div class="info">
+                <h4 class="name">
+                  {{ document?.documentName }}
+                </h4>
+              </div>
+              <div class="actions">
+                <div><i class="fa fa-eye" (click)="viewFile(document.id, document.documentName)"></i></div>
+                <div><i class="fa fa-times" (click)="deleteFile(document.id)"></i></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div
+      [ngClass]="{ hidden: data.documents == null || this.data.documents.length === 0 }"
+      class="p-col-7 file-infos-form"
+    >
+      <div #EditDocContainer></div>
+    </div>
+  </div>
+</div>
+<!--Chat Document Upload-->
+<div *ngIf="isFromChat">
+  <div
+    ng2FileDrop
+    [ngClass]="{ 'nv-file-over': hasBaseDropZoneOver }"
+    (fileOver)="fileOverBase($event)"
+    (onFileDrop)="uploadFile()"
+    [uploader]="uploader"
+    (click)="fileUploader.click()"
+  >
+    <button
+      (click)="uploadFile()"
+      class="sm-btn p-align-end blue-button"
+      pButton
+      type="submit"
+      pTooltip="Import File"
+      tooltipPosition="top"
+    >
+      <lord-icon
+        src="assets/icons/ezjqphcn.json"
+        trigger="hover"
+        target="button"
+        colors="primary:#ffffff,secondary:#ffffff"
+        class="import-file-icon-anime"
+      >
+      </lord-icon>
+    </button>
+  </div>
+  <span class="display">
+    <input
+      type="file"
+      #fileUploader
+      ng2FileSelect
+      (onFileSelected)="uploadFile()"
+      [uploader]="uploader"
+      [multiple]="isMultiple"
+      [disabled]="forValidation"
+    />
+  </span>
+</div>
+<p-toast></p-toast>

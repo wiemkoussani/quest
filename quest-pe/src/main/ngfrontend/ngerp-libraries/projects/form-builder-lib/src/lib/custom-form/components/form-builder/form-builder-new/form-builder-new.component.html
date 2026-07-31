@@ -1,0 +1,164 @@
+<div class="p-grid form-builder-container">
+  <!--FORM BUILDING BLOCKS SECTION-->
+  <div class="p-col-3">
+    <p-fieldset legend="Form items">
+      <div class="p-grid form-building-blocks-section">
+        <!--MODULES SCOPES DROPDOWN-->
+        <div class="modules-selection-block" id="listItems">
+          <p-dropdown
+            [options]="customFormModules"
+            [(ngModel)]="pickedCustomFormModule"
+            (onChange)="updateCustomSectionsListAndTabViews()"
+            optionLabel="label"
+          >
+          </p-dropdown>
+        </div>
+        <p-accordion expandIcon="" collapseIcon="">
+          <ng-container *ngFor="let section of customSections; let itemIndex = index">
+            <ng-container>
+              <p-accordionTab
+                [ngClass]="{ 'disabled-tab': !section.isEnabled, 'enabled-tab': section.isEnabled }"
+                (click)="section.isEnabled ? executeCommand(section) : null"
+                [selected]="itemIndex == selectedSection"
+                *ngIf="
+                  (featureToggleService.isVisible(section.sectionName) && !section.isDynamicSection) ||
+                  section.isDynamicSection
+                "
+              >
+                <ng-template pTemplate="header">
+                  <div class="header-container">
+                    <span class="menu-title">{{ section.visibilityKey ?? section.sectionName | translate }}</span>
+
+                    <button
+                      pButton
+                      type="button"
+                      icon="fa fa-pencil"
+                      [pTooltip]="'Edit Section'"
+                      (click)="editCustomSection(section, $event)"
+                      class="icon-btn blue-border-btn"
+                      id="editSection"
+                    ></button>
+                    <button
+                      pButton
+                      type="button"
+                      icon="fa fa-trash"
+                      *ngIf="section?.isDynamicSection"
+                      [pTooltip]="'Delete Section'"
+                      (click)="deleteCustomSection(section, $event)"
+                      class="icon-btn blue-border-btn"
+                      id="deleteSection"
+                    ></button>
+                  </div>
+                </ng-template>
+              </p-accordionTab>
+            </ng-container>
+          </ng-container>
+        </p-accordion>
+        <!--ADD NEW SECTION BUTTON-->
+        <div class="new-section-btn">
+          <button
+            type="button"
+            pButton
+            label="Add New Tab"
+            *ngIf="pickedCustomSection?.hasMultipleTabView"
+            (click)="addCustomTabView()"
+            class="orange-btn p-mt-2"
+            icon="pi pi-plus"
+            id="addCustomTabView"
+          ></button>
+          <button
+            type="button"
+            pButton
+            label="Add Section"
+            *ngIf="isVisibleAddSection()"
+            (click)="addCustomSection()"
+            class="orange-btn p-mt-2"
+            icon="pi pi-plus"
+            id="addCustomSection"
+          ></button>
+        </div>
+        <!--DRAGGABLE FORM INPUTS-->
+        <div class="form-items-section" id="form-items-section">
+          <div class="p-col-12 no-padding">
+            <label class="control-label">New Fields: </label>
+          </div>
+
+          <div
+            class="example-list scroll"
+            cdkDropList
+            cdkDropListSortingDisabled
+            #fieldTypeList="cdkDropList"
+            [cdkDropListData]="fieldTypes"
+            [cdkDropListConnectedTo]="LIST_FIELDSET_HTML_IDS"
+          >
+            <ng-container *ngFor="let fieldType of fieldTypes">
+              <div
+                class="example-box"
+                [cdkDragDisabled]="
+                  (fileAndSearchDisabled && (fieldType === 'search' || fieldType === 'file')) ||
+                  isDisabledFieldType(fieldType)
+                "
+                cdkDrag
+              >
+                <span class="example-box-span1" [ngClass]="fieldType | iconByFieldTypePipe"></span>
+                <span class="example-box-span2">{{ fieldType | iconByFieldTypePipe : true }}</span>
+                <i
+                  *ngIf="
+                    (fileAndSearchDisabled && (fieldType === 'search' || fieldType === 'file')) ||
+                    isDisabledFieldType(fieldType)
+                  "
+                  [pTooltip]="'This field is disabled in this Module'"
+                  class="pi pi-exclamation-triangle"
+                ></i>
+              </div>
+            </ng-container>
+          </div>
+        </div>
+      </div>
+    </p-fieldset>
+  </div>
+
+  <!--FORM BUILDER SECTION-->
+  <div class="p-col-9">
+    <p-tabView
+      *ngIf="containsVisibleTabView(customTabviews)"
+      (onChange)="changeTabView(customTabviews[$event.index])"
+      #tabView
+    >
+      <p-tabPanel *ngFor="let item of customTabviews; let i = index" [selected]="i === selectedElement">
+        <ng-template pTemplate="header">
+          <span class="menu-title">{{ item.tabViewName | translate }}</span>
+        </ng-template>
+      </p-tabPanel>
+    </p-tabView>
+    <div #container style="width: 100%"></div>
+  </div>
+
+  <p-footer class="footer-dialog revision">
+    <!--TODO: add a button that shows a preview of the custom fields -->
+    <!--<button type="button" pButton label='Preview'
+                class="blue-btn pull-left"></button>-->
+    <button
+      type="button"
+      pButton
+      label="Reset Changes"
+      (click)="resetChanges(pickedCustomTabView)"
+      class="blue-btn pull-left"
+      iconPos="left"
+      id="Reset"
+    >
+      <script src="assets/icons/lordicon.js"></script>
+      <lord-icon
+        src="assets/icons/rsbokaso.json"
+        trigger="hover"
+        target="button"
+        colors="primary:#ffffff"
+        class="reset-icon"
+      >
+      </lord-icon>
+    </button>
+
+    <button type="button" pButton label="Cancel" (click)="cancel()" class="gray-btn"></button>
+    <button type="button" pButton label="Save" (click)="saveCustomForm()" class="orange-btn"></button>
+  </p-footer>
+</div>

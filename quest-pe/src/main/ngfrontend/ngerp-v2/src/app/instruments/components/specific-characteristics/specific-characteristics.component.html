@@ -1,0 +1,176 @@
+<div class="p-grid">
+  <div class="p-col-4" *ngIf="featureToggleService.isVisible('INSTRUMENT.SPECIFIC_CHARACTERISTICS.PREFERENCES.FIELD')">
+    <label class="control-label">{{ 'INSTRUMENT.SPECIFIC_CHARACTERISTICS.PREFERENCES.FIELD' | translate }}</label>
+    <div class="p-col-12">
+      <p-radioButton
+        [(ngModel)]="preferences"
+        (ngModelChange)="updatePreference()"
+        label="Yes"
+        name="preferences"
+        value="yes"
+      ></p-radioButton>
+      <p-radioButton
+        [(ngModel)]="preferences"
+        (ngModelChange)="updatePreference()"
+        label="No"
+        name="preferences"
+        value="no"
+      ></p-radioButton>
+    </div>
+    <div *ngIf="preferences == 'yes'">
+      <div
+        class="form-group p-col-12"
+        *ngIf="
+          isActionType() && featureToggleService.isVisible('INSTRUMENT.SPECIFIC_CHARACTERISTICS.PREFERENCES.DIVIDENDS')
+        "
+      >
+        <label class="control-label">{{
+          'INSTRUMENT.SPECIFIC_CHARACTERISTICS.PREFERENCES.DIVIDENDS' | translate
+        }}</label>
+        <div class="p-grid" froala-directive [(text)]="instrumentInfo.preference.preferentialDividends"></div>
+      </div>
+      <div
+        class="form-group p-col-12"
+        *ngIf="featureToggleService.isVisible('INSTRUMENT.SPECIFIC_CHARACTERISTICS.PREFERENCES.LIQUIDITY')"
+      >
+        <label class="control-label"
+          >{{ 'INSTRUMENT.SPECIFIC_CHARACTERISTICS.PREFERENCES.LIQUIDITY' | translate }}
+        </label>
+        <div class="p-grid" froala-directive [(text)]="instrumentInfo.preference.preferentialLiquidity"></div>
+      </div>
+      <div
+        class="form-group p-col-12"
+        *ngIf="featureToggleService.isVisible('INSTRUMENT.SPECIFIC_CHARACTERISTICS.PREFERENCES.OTHER_PREFERENCES')"
+      >
+        <label class="control-label">{{
+          'INSTRUMENT.SPECIFIC_CHARACTERISTICS.PREFERENCES.OTHER_PREFERENCES' | translate
+        }}</label>
+        <div class="p-grid" froala-directive [(text)]="instrumentInfo.preference.otherPreferences"></div>
+      </div>
+      <div
+        class="form-group p-col-12"
+        *ngIf="featureToggleService.isVisible('INSTRUMENT.SPECIFIC_CHARACTERISTICS.PREFERENCES.COMMENTS')"
+      >
+        <label class="control-label">{{
+          'INSTRUMENT.SPECIFIC_CHARACTERISTICS.PREFERENCES.COMMENTS' | translate
+        }}</label>
+        <div class="p-grid" froala-directive [(text)]="instrumentInfo.preference.comments"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="p-col-4" *ngIf="featureToggleService.isVisible('INSTRUMENT.SPECIFIC_CHARACTERISTICS.CONVERTIBLES.FIELD')">
+    <label class="control-label">{{ 'INSTRUMENT.SPECIFIC_CHARACTERISTICS.CONVERTIBLES.FIELD' | translate }}</label>
+    <div class="p-col-12">
+      <p-radioButton
+        [(ngModel)]="convertibles"
+        (ngModelChange)="updateConvertible()"
+        label="Yes"
+        name="convertibles"
+        value="yes"
+      ></p-radioButton>
+      <p-radioButton
+        [(ngModel)]="convertibles"
+        (ngModelChange)="updateConvertible()"
+        label="No"
+        name="convertibles"
+        value="no"
+      ></p-radioButton>
+    </div>
+    <div *ngIf="convertibles == 'yes'">
+      <div
+        class="form-group p-col-12"
+        *ngIf="featureToggleService.isVisible('INSTRUMENT.SPECIFIC_CHARACTERISTICS.CONVERTIBLES.PERIOD')"
+      >
+        <label class="control-label">{{ 'INSTRUMENT.SPECIFIC_CHARACTERISTICS.CONVERTIBLES.PERIOD' | translate }}</label>
+        <div class="p-grid" froala-directive [(text)]="instrumentInfo.convertible.convertibilityPeriod"></div>
+      </div>
+      <div
+        class="form-group p-col-12"
+        *ngIf="featureToggleService.isVisible('INSTRUMENT.SPECIFIC_CHARACTERISTICS.CONVERTIBLES.TO')"
+      >
+        <label class="control-label">{{ 'INSTRUMENT.SPECIFIC_CHARACTERISTICS.CONVERTIBLES.TO' | translate }} </label>
+        <div class="p-grid" froala-directive [(text)]="instrumentInfo.convertible.convertibilityTo"></div>
+      </div>
+      <div
+        class="form-group p-col-12"
+        *ngIf="featureToggleService.isVisible('INSTRUMENT.SPECIFIC_CHARACTERISTICS.CONVERTIBLES.FORMULA')"
+      >
+        <label class="control-label">{{
+          'INSTRUMENT.SPECIFIC_CHARACTERISTICS.CONVERTIBLES.FORMULA' | translate
+        }}</label>
+        <div class="p-grid" froala-directive [(text)]="instrumentInfo.convertible.convertibilityFormula"></div>
+      </div>
+      <div
+        class="form-group p-col-12"
+        *ngIf="featureToggleService.isVisible('INSTRUMENT.SPECIFIC_CHARACTERISTICS.CONVERTIBLES.COMMENTS')"
+      >
+        <label class="control-label">{{
+          'INSTRUMENT.SPECIFIC_CHARACTERISTICS.CONVERTIBLES.COMMENTS' | translate
+        }}</label>
+        <div class="p-grid" froala-directive [(text)]="instrumentInfo.convertible.comments"></div>
+      </div>
+    </div>
+  </div>
+
+  <div
+    class="p-col-4"
+    *ngIf="featureToggleService.isVisible('INSTRUMENT.SPECIFIC_CHARACTERISTICS.PARTICIPATORIES.FIELD')"
+  >
+    <label class="control-label">{{ 'INSTRUMENT.SPECIFIC_CHARACTERISTICS.PARTICIPATORIES.FIELD' | translate }}</label>
+    <div class="p-col-12">
+      <p-radioButton
+        [(ngModel)]="participatories"
+        (ngModelChange)="updateParticipatory()"
+        label="Yes"
+        name="participatories"
+        value="yes"
+      ></p-radioButton>
+      <p-radioButton
+        [(ngModel)]="participatories"
+        (ngModelChange)="updateParticipatory()"
+        label="No"
+        name="participatories"
+        value="no"
+      ></p-radioButton>
+    </div>
+    <div *ngIf="participatories == 'yes'">
+      <div
+        class="form-group p-col-12"
+        *ngIf="featureToggleService.isVisible('INSTRUMENT.SPECIFIC_CHARACTERISTICS.PARTICIPATORIES.INDICATOR')"
+      >
+        <label class="control-label">{{
+          'INSTRUMENT.SPECIFIC_CHARACTERISTICS.PARTICIPATORIES.INDICATOR' | translate
+        }}</label>
+        <div class="p-grid" froala-directive [(text)]="instrumentInfo.participatory.indicator"></div>
+      </div>
+      <div
+        class="form-group p-col-12"
+        *ngIf="featureToggleService.isVisible('INSTRUMENT.SPECIFIC_CHARACTERISTICS.PARTICIPATORIES.FORMULA')"
+      >
+        <label class="control-label"
+          >{{ 'INSTRUMENT.SPECIFIC_CHARACTERISTICS.PARTICIPATORIES.FORMULA' | translate }}
+        </label>
+        <div class="p-grid" froala-directive [(text)]="instrumentInfo.participatory.formula"></div>
+      </div>
+      <div
+        class="form-group p-col-12"
+        *ngIf="featureToggleService.isVisible('INSTRUMENT.SPECIFIC_CHARACTERISTICS.PARTICIPATORIES.PERIOD')"
+      >
+        <label class="control-label">{{
+          'INSTRUMENT.SPECIFIC_CHARACTERISTICS.PARTICIPATORIES.PERIOD' | translate
+        }}</label>
+        <div class="p-grid" froala-directive [(text)]="instrumentInfo.participatory.period"></div>
+      </div>
+      <div
+        class="form-group p-col-12"
+        *ngIf="featureToggleService.isVisible('INSTRUMENT.SPECIFIC_CHARACTERISTICS.PARTICIPATORIES.COMMENTS')"
+      >
+        <label class="control-label">{{
+          'INSTRUMENT.SPECIFIC_CHARACTERISTICS.PARTICIPATORIES.COMMENTS' | translate
+        }}</label>
+        <div class="p-grid" froala-directive [(text)]="instrumentInfo.participatory.comments"></div>
+      </div>
+    </div>
+  </div>
+</div>

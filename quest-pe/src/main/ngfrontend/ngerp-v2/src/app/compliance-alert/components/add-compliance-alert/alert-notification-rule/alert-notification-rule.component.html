@@ -1,0 +1,267 @@
+<div>
+  <p-fieldset id="alertRange" legend="Range">
+    <div class="p-grid">
+      <div class="p-col-5 form-group Notif-timerng">
+        <label class="required control-label">Effective Notification Time Range </label>
+        <div class="calender-container">
+          <p-calendar
+            [timeOnly]="true"
+            [disabled]="data?.isReadOnlyAccessRights || data?.isReadOnly"
+            [(ngModel)]="startTime"
+            (ngModelChange)="alert.notificationStartTime = $event?.getTime()"
+          ></p-calendar>
+          <span class="To"> To </span>
+          <p-calendar
+            [timeOnly]="true"
+            [disabled]="data?.isReadOnlyAccessRights || data?.isReadOnly"
+            [(ngModel)]="endTime"
+            (ngModelChange)="alert.notificationEndTime = $event?.getTime()"
+          ></p-calendar>
+        </div>
+      </div>
+      <div class="p-col-5 form-group">
+        <label class="required control-label">Notification Channel </label>
+        <div class="checkbox-group">
+          <p-checkbox
+            value="EMAIL"
+            label="Email"
+            [(ngModel)]="alert.notificationChannels"
+            name="notification"
+            [disabled]="data?.isReadOnlyAccessRights || data?.isReadOnly"
+          ></p-checkbox>
+
+          <p-checkbox
+            value="ALERT"
+            label="Alert"
+            [(ngModel)]="alert.notificationChannels"
+            name="notification"
+            [disabled]="data?.isReadOnlyAccessRights || data?.isReadOnly"
+          ></p-checkbox>
+
+          <div *ngIf="!validNotificationChannels" class="msg">
+            {{ 'REQUIRED.REQUIRED_ALERT_NOTIFICATION_CHANNELS' | translate }}
+          </div>
+        </div>
+      </div>
+    </div>
+  </p-fieldset>
+  <p-fieldset id="alertTargets" legend="Targets">
+    <div class="p-col-12 form-group-container">
+      <div class="form-group p-col-6">
+        <label class="required control-label">Assignee(s)</label>
+        <p-autoComplete
+          name="assignee"
+          #assignee="ngModel"
+          [(ngModel)]="alert.assignees"
+          #searchDirective="searchDirective"
+          search-directive
+          [required]="true"
+          [suggestions]="searchDirective.searchResults"
+          field="name"
+          [forceSelection]="true"
+          (completeMethod)="
+            searchDirective.asyncSearch(
+              $event,
+              searchService.getUsersFundsTeamDealsTeam,
+              null,
+              [],
+              searchService.groupResults
+            )
+          "
+          (ngModelChange)="showUnfilledAssigneesOrRolesMsg(alert.assignees)"
+          [multiple]="true"
+          [size]="30"
+          [minLength]="1"
+          class="selected-item-with-icon"
+          [disabled]="data?.isReadOnlyAccessRights || data?.isReadOnly"
+          [ngClass]="{ 'isInvalid-autocomplete': (submitted || assignee.dirty) && assignee.invalid }"
+          group="true"
+        >
+          <!-- <ng-template let-entry pTemplate="selectedItem">
+                                                                                                                                                                  <span>
+                                                                                                                                                                    <i class="fa fa-user"></i> <span>{{ entry.name }}</span></span
+                                                                                                                                                                  >
+                                                                                                                                                                </ng-template> -->
+          <ng-template let-selected pTemplate="selectedItem">
+            <span *ngIf="selected" class="selected-container">
+              <img [src]="imageEntry[selected.id] || 'assets/img/user-1.png'" class="image-container-selected" />
+
+              <span class="selected">{{ selected.name }}</span>
+            </span>
+          </ng-template>
+          <!-- <ng-template let-entry pTemplate="item">
+                                                                                                                                                                  <div class="p-grid">
+                                                                                                                                                                    <div class="p-col-fixed" width="25px">
+                                                                                                                                                                      <span class="dropdown-icon">
+                                                                                                                                                                        <i *ngIf="entry.type === 'FUND_TEAM'" class="fa fa-money"></i>
+                                                                                                                                                                        <i *ngIf="entry.type === 'DEAL_TEAM'" class="fa fa-building"></i>
+                                                                                                                                                                        <i *ngIf="entry.type === 'USER'" class="fa fa-user"></i>
+                                                                                                                                                                      </span>
+                                                                                                                                                                    </div>
+                                                                                                                                                                    <div class="p-col">
+                                                                                                                                                                      <span>{{ entry.name }}</span>
+                                                                                                                                                                    </div>
+                                                                                                                                                                  </div>
+                                                                                                                                                                </ng-template> -->
+          <ng-template let-entry pTemplate="item">
+            <div class="p-grid search-content">
+              <div class="p-col-fixed" width="25px">
+                <span class="dropdown-icon">
+                  <i *ngIf="entry.type === 'USER'" class="container">
+                    {{ processAutoCompleteEntry(entry.assignee) }}
+                    <img
+                      [src]="imageEntry[entry.assignee.id] || 'assets/img/user-1.png'"
+                      [ngClass]="imageEntry[entry.assignee.id] ? 'image-static-container' : 'image-container'"
+                  /></i>
+                  <i *ngIf="entry.type === 'DEAL_TEAM'" class="container">
+                    <img [src]="'assets/img/user-1.png'" [ngClass]="'image-container'"
+                  /></i>
+                  <i *ngIf="entry.type === 'FUND_TEAM'" class="container">
+                    <img [src]="'assets/img/user-1.png'" [ngClass]="'image-container'"
+                  /></i>
+                </span>
+              </div>
+              <div class="p-col">
+                <span class="name-container" *ngIf="entry.type === 'USER'">
+                  <span class="name">
+                    {{ entry.name }}
+                  </span>
+                  <i class="first-level-description">{{ getDescriptionUser(entry.assignee.id) }}</i>
+                </span>
+                <span class="name-container" *ngIf="entry.type === 'DEAL_TEAM'">
+                  <span class="name">
+                    {{ entry.name }}
+                  </span>
+                </span>
+                <span class="name-container" *ngIf="entry.type === 'FUND_TEAM'">
+                  <span class="name">
+                    {{ entry.name }}
+                  </span>
+                </span>
+              </div>
+            </div>
+          </ng-template>
+        </p-autoComplete>
+        <div *ngIf="unfilledAssigneesOrRolesMsg" class="msg">
+          {{ 'REQUIRED.REQUIRED_ASSIGNEES_OR_ROLE_ALERT' | translate }}
+        </div>
+      </div>
+      <div class="form-group p-col-6">
+        <label class="required control-label">Alert Role(s)</label>
+        <p-autoComplete
+          name="role"
+          #role="ngModel"
+          [(ngModel)]="alert.alertRoles"
+          #searchDirective="searchDirective"
+          search-directive
+          [required]="true"
+          [dropdown]="true"
+          [suggestions]="alertRolesSuggestions"
+          field="fieldName"
+          [forceSelection]="true"
+          (completeMethod)="searchAlertRoles($event.query)"
+          (ngModelChange)="showUnfilledAssigneesOrRolesMsg(alert.assignees)"
+          [multiple]="true"
+          [size]="30"
+          [minLength]="1"
+          class="selected-item-with-icon"
+          [disabled]="data?.isReadOnlyAccessRights || data?.isReadOnly"
+          [ngClass]="{ 'isInvalid-autocomplete': (submitted || assignee.dirty) && assignee.invalid }"
+        >
+          <ng-template let-entry pTemplate="selectedItem">
+            <span>
+              <i class="fa fa-user"></i> <span>{{ entry.fieldName }}</span></span
+            >
+          </ng-template>
+          <ng-template let-entry pTemplate="item">
+            <div class="p-grid">
+              <div class="p-col-fixed" width="25px">
+                <span class="dropdown-icon">
+                  <i class="fa fa-user"></i>
+                </span>
+              </div>
+              <div class="p-col">
+                <span>{{ entry.fieldName }}</span>
+              </div>
+            </div>
+          </ng-template>
+        </p-autoComplete>
+        <div *ngIf="unfilledAssigneesOrRolesMsg" class="msg">
+          {{ 'REQUIRED.REQUIRED_ASSIGNEES_OR_ROLE_ALERT' | translate }}
+        </div>
+      </div>
+    </div>
+  </p-fieldset>
+  <p-fieldset
+    id="alertFrequency"
+    legend="check Frequency"
+    pTooltip="Defines how often the system evaluates this rule to determine whether it is verified or not verified. An alert is triggered immediately when the rule status changes."
+    tooltipPosition="top"
+  >
+    <div class="form-group p-grid">
+      <div class="p-col-6">
+        <label class="required control-label">Alert once Every </label>
+        <div class="control-input">
+          <input
+            input-validation
+            (invalidInput)="duration.invalid = $event"
+            name="duration"
+            #duration="ngModel"
+            type="number"
+            pInputText
+            [(ngModel)]="alert.checkFrequency"
+            [ngClass]="{ isInvalid: (submitted || duration.dirty) && duration.invalid }"
+            required
+            [disabled]="data?.isReadOnlyAccessRights || data?.isReadOnly"
+          />
+        </div>
+      </div>
+      <div class="p-col-6 timeunit-container">
+        <p-dropdown
+          [options]="timeUnitList"
+          [(ngModel)]="alert.checkFrequencyUnit"
+          [disabled]="data?.isReadOnlyAccessRights || data?.isReadOnly"
+        ></p-dropdown>
+      </div>
+      <div *ngIf="!validFrequency" class="msg">
+        {{ 'REQUIRED.REQUIRED_ALERT_FREQUENCY' | translate }}
+      </div>
+    </div>
+  </p-fieldset>
+  <p-fieldset
+    id="alertReminderFrequency"
+    legend="Reminder Frequency"
+    pTooltip="Defines how often a reminder alert is sent while the rule remains verified, until it becomes not verified again."
+    tooltipPosition="top"
+  >
+    <div class="form-group p-grid">
+      <div class="p-col-6">
+        <label class="required control-label">Alert once Every </label>
+        <div class="control-input">
+          <input
+            input-validation
+            (invalidInput)="reminderDuration.invalid = $event"
+            name="reminderDuration"
+            #reminderDuration="ngModel"
+            type="number"
+            pInputText
+            [(ngModel)]="alert.reminderFrequency"
+            [ngClass]="{ isInvalid: (submitted || reminderDuration.dirty) && reminderDuration.invalid }"
+            required
+            [disabled]="data?.isReadOnlyAccessRights || data?.isReadOnly"
+          />
+        </div>
+      </div>
+      <div class="p-col-6 timeunit-container">
+        <p-dropdown
+          [options]="timeUnitList"
+          [(ngModel)]="alert.reminderFrequencyUnit"
+          [disabled]="data?.isReadOnlyAccessRights || data?.isReadOnly"
+        ></p-dropdown>
+      </div>
+      <div *ngIf="!validReminderFrequency" class="msg">
+        {{ 'REQUIRED.REQUIRED_ALERT_FREQUENCY' | translate }}
+      </div>
+    </div>
+  </p-fieldset>
+</div>

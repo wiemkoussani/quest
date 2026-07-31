@@ -1,0 +1,152 @@
+<div class="p-col-12 border no-padding">
+  <div class="header-component p-grid">
+    <div class="p-col-12" align="right" *ngIf="displayActionButtons">
+      <button
+        pButton
+        type="button"
+        (click)="accept()"
+        class="green-border-btn"
+        label="{{ 'EXPENSE.ACCEPT' | translate }}"
+      ></button>
+      <button
+        pButton
+        type="button"
+        (click)="reject()"
+        class="red-border-btn"
+        label="{{ 'EXPENSE.REJECT' | translate }}"
+      ></button>
+    </div>
+  </div>
+  <form #expenseForm="ngForm">
+    <div class="p-col-12">
+      <p-fieldset
+        class="p-col-6 pull-left contact-fieldset details-fieldset"
+        legend="{{ 'MISSION.EXPENSE' | translate }}"
+      >
+        <div class="p-grid">
+          <div class="form-group p-col-6 pull-left input-container">
+            <div class="p-col-12 no-padding">
+              <label class="control-label">{{ 'EXPENSE.LABEL' | translate }}</label>
+              <input
+                class="CDinput"
+                name="label"
+                pInputText
+                [(ngModel)]="expense.label"
+                #label="ngModel"
+                (invalidInput)="label.invalid = $event"
+                type="text"
+              />
+            </div>
+          </div>
+          <div class="form-group p-col-6">
+            <div class="p-col-12 no-padding">
+              <label class="control-label required">{{ 'EXPENSE.CATEGORY' | translate }}</label>
+              <p-autoComplete
+                [dropdown]="true"
+                [minLength]="1"
+                [(ngModel)]="expense.category"
+                name="category"
+                #searchDirective="searchDirective"
+                search-directive
+                [suggestions]="searchDirective.searchResults"
+                field="value"
+                (completeMethod)="searchDirective.syncSearch($event, expenseCategories, 'value')"
+                #category="ngModel"
+                (invalidInput)="category.invalid = $event"
+                required
+              >
+              </p-autoComplete>
+              <div class="msg" *ngIf="category.invalid && (submitted || category.dirty)">
+                {{ 'EXPENSE.REQUIRED_CATEGORY' | translate }}
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="p-grid">
+          <div class="form-group p-col-6 pull-left input-container">
+            <label class="control-label">{{ 'EXPENSE.DATE' | translate }}</label>
+            <p-calendar
+              [showIcon]="true"
+              dateFormat="dd/mm/yy"
+              name="date"
+              [(ngModel)]="expense.date"
+              #date="ngModel"
+              (invalidInput)="date.invalid = $event"
+              required
+            >
+            </p-calendar>
+          </div>
+        </div>
+        <div class="p-grid">
+          <div class="form-group p-col-6 pull-left input-container">
+            <label class="control-label required">{{ 'EXPENSE.CURRENCY' | translate }}</label>
+            <p-autoComplete
+              [dropdown]="true"
+              [minLength]="1"
+              [(ngModel)]="expense.currency"
+              name="currency"
+              #searchDirective="searchDirective"
+              search-directive
+              [suggestions]="searchDirective.searchResults"
+              field="name"
+              #currency="ngModel"
+              (invalidInput)="currency.invalid = $event"
+              (completeMethod)="searchDirective.syncSearch($event, Currencies, 'name')"
+              required
+            >
+            </p-autoComplete>
+            <div class="msg" *ngIf="currency.invalid && (submitted || currency.dirty)">
+              {{ 'REQUIRED.REQUIRED_CURRENCY' | translate }}
+            </div>
+          </div>
+          <div class="form-group p-col-6">
+            <label class="control-label required">{{ 'EXPENSE.COST' | translate }}</label>
+            <input
+              #cost
+              type="text"
+              number-format
+              pInputText
+              name="cost"
+              (number)="expense.cost = $event"
+              [stringToNumber]="expense.cost ? expense.cost.toString() : ''"
+              (invalidInput)="cost.invalid = $event"
+              required
+            />
+            <div class="msg" *ngIf="cost.invalid && (submitted || cost.dirty)">
+              {{ 'REQUIRED.REQUIRED_VALUE' | translate }}
+            </div>
+          </div>
+        </div>
+        <div class="p-grid">
+          <div class="form-group p-col-12">
+            <label class="control-label">{{ 'EXPENSE.BILL' | translate }}</label>
+            <div document-upload [documents]="expense.bill"></div>
+          </div>
+        </div>
+      </p-fieldset>
+    </div>
+  </form>
+</div>
+<p-footer class="footer-dialog revision">
+  <button
+    class="gray-btn ui-button-secondary"
+    pButton
+    type="button"
+    label="{{ 'BUTTON.CANCEL' | translate }}"
+    (click)="cancel()"
+  ></button>
+  <button
+    class="orange-btn"
+    pButton
+    type="button"
+    label="{{ 'BUTTON.SAVE' | translate }}"
+    (click)="save(cost.invalid || currency.invalid || category.invalid, false)"
+  ></button>
+  <button
+    class="blue-btn"
+    pButton
+    type="button"
+    label="{{ 'BUTTON.SUBMIT' | translate }}"
+    (click)="submit(cost.invalid || currency.invalid || category.invalid)"
+  ></button>
+</p-footer>

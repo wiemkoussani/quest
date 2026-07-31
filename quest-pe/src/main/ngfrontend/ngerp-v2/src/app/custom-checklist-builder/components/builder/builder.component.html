@@ -1,0 +1,119 @@
+<div *ngIf="selectedMode === 'Editor'" class="p-grid p-justify-end">
+  <div class="p-col-5 p-grid">
+    <div class="edit-name p-col-9">
+      <label class="edit-label">Name</label>
+      <input
+        id="disabled-input"
+        type="text"
+        size="30"
+        pInputText
+        #checklistTitle="ngModel"
+        name="checklistName"
+        required
+        [ngClass]="{ isInvalid: checklistTitle.dirty && checklistTitle.invalid }"
+        [(ngModel)]="form?.checklistMetaData.name"
+      />
+      <div *ngIf="checklistTitle.invalid && checklistTitle.dirty" class="msg">
+        {{ 'REQUIRED.REQUIRED_CHECKLIST_NAME' | translate }}
+      </div>
+    </div>
+    <!--<div class="p-col-1">
+      <button class="pencil-btn" id="disabled-btn" type="button" (click)="toggleDisabled()" pButton icon="pi pi-pencil"></button>
+    </div>-->
+  </div>
+  <div class="edit-discription p-col-5">
+    <label class="edit-label">Description</label>
+    <div>
+      <div froala-directive [(text)]="form?.checklistMetaData.description"></div>
+    </div>
+  </div>
+
+  <div class="p-col-2">
+    <div class="eye-btn-container">
+      <button class="circle-btn" pTooltip="View Mode" type="button" pButton (click)="selectedMode = 'LivePreview'">
+        <lord-icon src="assets/icons/ccrgnftl.json" trigger="hover" target="button" class="view-mode-icon"> </lord-icon>
+      </button>
+    </div>
+  </div>
+  <!--      <div class="p-col-1">-->
+  <!--        <button icon="fas fa-binoculars" type="button" pButton style="height: 26px;font-size: small;background-color: #2791c5;" (click)="displayJSONSchema()"></button>-->
+  <!--      </div>-->
+</div>
+<br />
+<div class="circle-btn-container">
+  <button
+    class="circle-btn"
+    pTooltip="Edit Mode"
+    *ngIf="selectedMode === 'LivePreview'"
+    id="disabled-btn"
+    type="button"
+    (click)="editMode()"
+    pButton
+  >
+    <lord-icon
+      src="assets/icons/wuvorxbv.json"
+      trigger="hover"
+      state="hover-line"
+      stroke="bold"
+      target="button"
+      colors="primary:#ffffff,secondary:#ffffff"
+      class="edit-mode-icon"
+    >
+    </lord-icon>
+  </button>
+</div>
+
+<p-fieldset legend="Builder">
+  <div class="scroll p-grid">
+    <div class="p-col-12">
+      <app-edit-renderer *ngIf="selectedMode === 'Editor'" [form]="form"> </app-edit-renderer>
+    </div>
+    <div class="p-col-12 p-grid p-justify-center">
+      <button
+        *ngIf="selectedMode === 'Editor'"
+        pButton
+        type="button"
+        icon="pi pi-plus"
+        class="checklist-builder-btn"
+        label="Add Section"
+        (click)="addSection()"
+      ></button>
+    </div>
+    <div class="p-col-12">
+      <app-renderer *ngIf="selectedMode === 'LivePreview'" [form]="form" [mode]="'view'"></app-renderer>
+    </div>
+  </div>
+
+  <p-footer *ngIf="selectedMode === 'Editor'" class="p-col-12 footer-dialog" align="right">
+    <button type="button" pButton (click)="cancel()" label="Cancel" class="gray-btn ui-button-secondary"></button>
+    <button type="button" pButton (click)="saveChecklistInstance()" label="Save" class="orange-btn"></button>
+  </p-footer>
+</p-fieldset>
+
+<p-dialog
+  header="{{ 'WORKFLOW.EDIT_DESCRIPTION' | translate }}"
+  [(visible)]="editDescription"
+  [responsive]="true"
+  #dialog
+  showEffect="fade"
+  [modal]="true"
+  width="370"
+  height="auto"
+  [focusOnShow]="false"
+  appendTo="body"
+  (onShow)="dialog.moveOnTop()"
+  draggable="true"
+  styleClass="dialog-style dialog-workflowedt-max-width"
+>
+  <div class="p-grid">
+    <div class="p-col-12">
+      <label class="control-label"> Description </label>
+      <div>
+        <div froala-directive [(text)]="form?.checklistMetaData.description"></div>
+      </div>
+    </div>
+    <p-footer class="p-col-12 footer-dialog" align="right">
+      <button type="button" pButton (click)="editDescription = false" label="Ok" class="orange-btn"></button>
+    </p-footer>
+  </div>
+</p-dialog>

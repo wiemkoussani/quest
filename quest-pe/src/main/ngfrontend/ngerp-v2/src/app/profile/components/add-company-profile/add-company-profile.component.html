@@ -1,0 +1,190 @@
+<form #addForm="ngForm" id="formaddCompanyProfile">
+  <div class="p-grid">
+    <div id="companyProfileName" class="form-group p-col-12">
+      <label class="required control-label">{{ 'USER_MANAGER.NAME' | translate }} </label>
+      <input
+        #name="ngModel"
+        input-validation
+        (invalidInput)="Name.invalid = $event"
+        name="name"
+        [(ngModel)]="company.name"
+        #Name
+        required
+      />
+      <div *ngIf="submitted && name.invalid" class="msg">
+        {{ 'USER_MANAGER.REQUIRED_NAME' | translate }}
+      </div>
+    </div>
+
+    <!--  <div class="form-group p-col-12">
+                                                            <label class="required control-label">Country/Region</label>
+                                                            <p-autoComplete #Country="ngModel" name="countryHQ" [(ngModel)]="company.country" #searchDirective='searchDirective'
+                                                              search-directive [suggestions]="SearchDirective.searchResults" field="name" [forceSelection]="true"
+                                                              (onClear)="company.country = null" (completeMethod)="SearchDirective.syncSearch($event,countries,'name')"
+                                                              [minLength]="1" [dropdown]="true" [ngClass]="{ 'isInvalid': (submitted||Country.dirty) && Country.invalid }" required>
+                                                            </p-autoComplete>
+                                                            <div *ngIf="Country.invalid && (submitted||Country.dirty)" class="msg">
+                                                                The field Country is required
+                                                               </div>
+                                                          </div> -->
+
+    <div id="companyProfileName" class="form-group p-col-12">
+      <label class="control-label">{{ 'USER_MANAGER.COUNTRY' | translate }}</label>
+      <div
+        #CountryTree="CountriesTree"
+        countries-tree
+        [onlyLowestLevel]="true"
+        [editMode]="true"
+        [(selectedElements)]="company.countries"
+      ></div>
+    </div>
+
+    <div
+      id="companyProfileLocation"
+      class="p-col-12 form-group tree-filter-block no-padding"
+      *featureToggle="'DEAL.OFFICE_IN_CHARGE'"
+    >
+      <label class="control-label">{{ 'DEAL.OFFICE_IN_CHARGE' | translate }}</label>
+      <p-autoComplete
+        #SearchDirective="searchDirective"
+        search-directive
+        [forceSelection]="true"
+        field="officeName"
+        [(ngModel)]="company.office"
+        [suggestions]="SearchDirective.searchResults"
+        name="SelectedOffices"
+        #SelectedOffices="ngModel"
+        [readonly]="data?.readOnly"
+        (completeMethod)="SearchDirective.syncSearch($event, offices, 'officeName')"
+        [dropdown]="true"
+        (onClear)="company.office = null"
+      >
+      </p-autoComplete>
+    </div>
+
+    <div
+      class="form-group p-col-12"
+      *ngIf="
+        this.featureToggleService.isApplicable('SECTORS_MODE.GICS_SECTOR') &&
+        featureToggleService.isVisible('COMPANY.SECTOR_GICS')
+      "
+    >
+      <label class="control-label">{{ 'USER_MANAGER.SECTOR' | translate }}</label>
+      <div
+        #SectorTree
+        sectors-tree
+        [onlyLowestLevel]="false"
+        [editMode]="true"
+        [data]="[]"
+        [withPercentage]="false"
+        [(selectedElements)]="company.sectors"
+        [addSubElements]="true"
+      ></div>
+    </div>
+    <div id="companyProfileClassification" class="p-col-nogutter p-grid p-col-12">
+      <div
+        class="form-group p-col-6"
+        *ngIf="
+          this.featureToggleService.isApplicable('SECTORS_MODE.PRIMARY_SECONDARY_SECTOR') &&
+          featureToggleService.isVisible('COMPANY.PRIMARY_SECTOR')
+        "
+      >
+        <label class="control-label">{{ 'COMPANY.PRIMARY_SECTOR' | translate }}</label>
+        <p-autoComplete
+          #searchDirective="searchDirective"
+          search-directive
+          #sector="ngModel"
+          name="sector"
+          [(ngModel)]="company.sector"
+          [suggestions]="sectorsParams"
+          field="name"
+          [forceSelection]="true"
+          (onUnselect)="unSelectSector()"
+          (completeMethod)="getSectors()"
+          [minLength]="1"
+          [dropdown]="true"
+          (onClear)="(sectorsParams)"
+          multiple="true"
+        >
+        </p-autoComplete>
+      </div>
+      <div
+        class="form-group p-col-6"
+        *ngIf="
+          this.featureToggleService.isApplicable('SECTORS_MODE.PRIMARY_SECONDARY_SECTOR') &&
+          featureToggleService.isVisible('DEAL.GROUP_INDUSTRY_GICS')
+        "
+      >
+        <label class="control-label">{{ 'DEAL.GROUP_INDUSTRY_GICS' | translate }}</label>
+        <p-autoComplete
+          #searchDirective="searchDirective"
+          search-directive
+          #GroupIndustry="ngModel"
+          name="GroupIndustry"
+          [(ngModel)]="company.groupIndustry"
+          [suggestions]="groupIndustry"
+          field="name"
+          [forceSelection]="true"
+          [disabled]="company.sector.length == 0"
+          (completeMethod)="getGroupIndustry()"
+          [minLength]="1"
+          [dropdown]="true"
+          (onClear)="(groupIndustry)"
+          multiple="true"
+        >
+        </p-autoComplete>
+      </div>
+    </div>
+    <div id="companyProfileFunds" class="form-group p-col-12" *featureToggle="'USER_MANAGER.FUNDS'">
+      <label class="control-label">{{ 'USER_MANAGER.FUNDS' | translate }}</label>
+      <div class="p-col-12 no-padding">
+        <div class="p-inputgroup">
+          <span class="p-inputgroup-addon"><i class="fas fa-search"></i></span>
+          <p-autoComplete
+            #searchDirective="searchDirective"
+            search-directive
+            #Fund="ngModel"
+            [required]="true"
+            name="Fund"
+            [(ngModel)]="company.funds"
+            [suggestions]="searchDirective.searchResults"
+            field="name"
+            (completeMethod)="searchDirective.asyncSearch($event, searchService.searchFunds)"
+            [readonly]="data?.readOnly"
+            [size]="30"
+            [minLength]="1"
+            [forceSelection]="true"
+            [multiple]="true"
+            (onClear)="onClearFunds()"
+          >
+            <ng-template let-entry pTemplate="item">
+              <div class="p-grid">
+                <div class="p-col">
+                  <span>{{ entry.name }}</span>
+                </div>
+              </div>
+            </ng-template>
+          </p-autoComplete>
+        </div>
+      </div>
+    </div>
+
+    <div class="form-group p-col-12">
+      <label class="control-label"> Description </label>
+      <div #Desc (invalidPlainText)="Desc.invalid = $event" [(text)]="company.description" froala-directive></div>
+    </div>
+  </div>
+</form>
+
+<p-footer id="companyProfileActions">
+  <button (click)="cancel()" class="gray-btn" label="{{ 'BUTTON.CANCEL' | translate }}" pButton type="button"></button>
+  <button
+    (click)="save(Desc.invalid || Name.invalid)"
+    class="orange-btn"
+    label="{{ 'BUTTON.SAVE' | translate }}"
+    pButton
+    type="submit"
+    id="saveaddCompanyProfile"
+  ></button>
+</p-footer>
+<p-toast></p-toast>

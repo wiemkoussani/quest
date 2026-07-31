@@ -1,0 +1,576 @@
+<p-toast></p-toast>
+<p-accordion *ngIf="financials">
+  <p-accordionTab header="BS indicators">
+    <table class="static-table financial-table checklist-tab">
+      <tbody>
+        <tr>
+          <td>Total assets</td>
+          <td>
+            <input
+              (number)="financials.totalAssets = $event"
+              [stringToNumber]="financials.totalAssets != null ? financials.totalAssets.toString(10) : '0'"
+              number-format
+              (keydown)="onDelete($event); calculateBasedOnField('TotalAssets')"
+              (input)="calculateBasedOnField('TotalAssets')"
+              pInputText
+              type="text"
+            />
+          </td>
+        </tr>
+        <tr>
+          <td>Gross loan portfolio</td>
+          <td>
+            <input
+              (number)="financials.grossLoanPortfolio = $event"
+              [stringToNumber]="
+                financials.grossLoanPortfolio != null ? financials.grossLoanPortfolio.toString(10) : '0'
+              "
+              number-format
+              (keydown)="onDelete($event); calculateBasedOnField('GrossLoanPortfolio')"
+              (input)="calculateBasedOnField('GrossLoanPortfolio')"
+              pInputText
+              type="text"
+            />
+          </td>
+        </tr>
+        <tr>
+          <td>Loss Loan Reserve (LLR)</td>
+          <td>
+            <input
+              (number)="financials.lossLoanReserve = $event"
+              [stringToNumber]="financials.lossLoanReserve != null ? financials.lossLoanReserve.toString(10) : '0'"
+              number-format
+              (keydown)="onDelete($event); calculateBasedOnField('LossLoanReserve')"
+              (input)="calculateBasedOnField('LossLoanReserve')"
+              pInputText
+              type="text"
+            />
+          </td>
+        </tr>
+        <tr>
+          <td>International loans and lines</td>
+          <td>
+            <input
+              (number)="financials.internationalLoansAndLines = $event"
+              [stringToNumber]="
+                financials.internationalLoansAndLines != null ? financials.internationalLoansAndLines.toString(10) : '0'
+              "
+              number-format
+              (keydown)="onDelete($event); calculateBasedOnField('InternationalLoansAndLines')"
+              (input)="calculateBasedOnField('InternationalLoansAndLines')"
+              pInputText
+              type="text"
+            />
+          </td>
+        </tr>
+        <tr>
+          <td>Individual deposits and savings</td>
+          <td>
+            <input
+              (number)="financials.individualDepositsAndSavings = $event"
+              [stringToNumber]="
+                financials.individualDepositsAndSavings != null
+                  ? financials.individualDepositsAndSavings.toString(10)
+                  : '0'
+              "
+              number-format
+              (keydown)="onDelete($event); calculateBasedOnField('IndividualDepositsAndSavings')"
+              (input)="calculateBasedOnField('IndividualDepositsAndSavings')"
+              pInputText
+              type="text"
+            />
+          </td>
+        </tr>
+        <tr>
+          <td>Net equity</td>
+          <td>
+            <input
+              (number)="financials.netEquity = $event"
+              [stringToNumber]="financials.netEquity != null ? financials.netEquity.toString(10) : '0'"
+              number-format
+              (keydown)="onDelete($event); calculateBasedOnField('NetEquity')"
+              (input)="calculateBasedOnField('NetEquity')"
+              pInputText
+              type="text"
+            />
+          </td>
+        </tr>
+        <tr>
+          <td>PAR 30 or Non Performing Loans (NPL)</td>
+          <td>
+            <input
+              (number)="financials.parOrNonPerformingLoans = $event"
+              [stringToNumber]="
+                financials.parOrNonPerformingLoans != null ? financials.parOrNonPerformingLoans.toString(10) : '0'
+              "
+              number-format
+              (keydown)="onDelete($event); calculateBasedOnField('ParOrNonPerformingLoans')"
+              (input)="calculateBasedOnField('ParOrNonPerformingLoans')"
+              pInputText
+              type="text"
+            />
+          </td>
+        </tr>
+        <tr>
+          <td>Net Loan portfolio</td>
+          <td>
+            <input
+              (number)="financials.netLoanPortfolio = $event"
+              [stringToNumber]="financials.netLoanPortfolio != null ? financials.netLoanPortfolio.toString(10) : '0'"
+              number-format
+              (keydown)="onDelete($event); calculateBasedOnField('NetLoanPortfolio')"
+              (input)="calculateBasedOnField('NetLoanPortfolio')"
+              pInputText
+              type="text"
+            />
+          </td>
+        </tr>
+        <tr>
+          <td>Local institutional deposits,savings and loans</td>
+          <td>
+            <input
+              (number)="financials.localInstitutionalDeposits = $event"
+              [stringToNumber]="
+                financials.localInstitutionalDeposits != null ? financials.localInstitutionalDeposits.toString(10) : '0'
+              "
+              number-format
+              (keydown)="onDelete($event); calculateBasedOnField('LocalInstitutionalDeposits')"
+              (input)="calculateBasedOnField('LocalInstitutionalDeposits')"
+              pInputText
+              type="text"
+            />
+          </td>
+        </tr>
+        <tr>
+          <td>Off Balance Sheet Guarantees</td>
+          <td>
+            <input
+              (number)="financials.offBalanceSheetGuarantees = $event"
+              [stringToNumber]="
+                financials.offBalanceSheetGuarantees != null ? financials.offBalanceSheetGuarantees.toString(10) : '0'
+              "
+              number-format
+              (keydown)="onDelete($event)"
+              pInputText
+              type="text"
+            />
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </p-accordionTab>
+  <p-accordionTab header="P&L indicators">
+    <table class="static-table financial-table checklist-tab">
+      <tbody>
+        <tr>
+          <td>Profit after taxes</td>
+          <td>
+            <input
+              (number)="financials.profitAfterTaxes = $event"
+              [stringToNumber]="financials.profitAfterTaxes != null ? financials.profitAfterTaxes.toString(10) : '0'"
+              number-format
+              (keydown)="onDelete($event); calculateBasedOnField('ProfitAfterTaxes')"
+              (input)="calculateBasedOnField('ProfitAfterTaxes')"
+              pInputText
+              type="text"
+            />
+          </td>
+        </tr>
+        <tr>
+          <td>Gross interest expense</td>
+          <td>
+            <input
+              (number)="financials.grossInterestExpense = $event"
+              [stringToNumber]="
+                financials.grossInterestExpense != null ? financials.grossInterestExpense.toString(10) : '0'
+              "
+              number-format
+              (keydown)="onDelete($event); calculateBasedOnField('GrossInterestExpense')"
+              (input)="calculateBasedOnField('GrossInterestExpense')"
+              pInputText
+              type="text"
+            />
+          </td>
+        </tr>
+        <tr>
+          <td>Net banking income</td>
+          <td>
+            <input
+              (number)="financials.netBankingIncome = $event"
+              [stringToNumber]="financials.netBankingIncome != null ? financials.netBankingIncome.toString(10) : '0'"
+              number-format
+              (keydown)="onDelete($event); calculateBasedOnField('NetBankingIncome')"
+              (input)="calculateBasedOnField('NetBankingIncome')"
+              pInputText
+              type="text"
+            />
+          </td>
+        </tr>
+        <tr>
+          <td>Cost of risk</td>
+          <td>
+            <input
+              (number)="financials.costOfRisk = $event"
+              [stringToNumber]="financials.costOfRisk != null ? financials.costOfRisk.toString(10) : '0'"
+              number-format
+              (keydown)="onDelete($event); calculateBasedOnField('CostOfRisk')"
+              (input)="calculateBasedOnField('CostOfRisk')"
+              pInputText
+              type="text"
+            />
+          </td>
+        </tr>
+        <tr>
+          <td>Gross interest income</td>
+          <td>
+            <input
+              (number)="financials.grossInterestIncome = $event"
+              [stringToNumber]="
+                financials.grossInterestIncome != null ? financials.grossInterestIncome.toString(10) : '0'
+              "
+              number-format
+              (keydown)="onDelete($event); calculateBasedOnField('GrossInterestIncome')"
+              (input)="calculateBasedOnField('GrossInterestIncome')"
+              pInputText
+              type="text"
+            />
+          </td>
+        </tr>
+        <tr>
+          <td>Net interest income</td>
+          <td>
+            <input
+              (number)="financials.netInterestIncome = $event"
+              [stringToNumber]="financials.netInterestIncome != null ? financials.netInterestIncome.toString(10) : '0'"
+              number-format
+              (keydown)="onDelete($event); calculateBasedOnField('NetInterestIncome')"
+              (input)="calculateBasedOnField('NetInterestIncome')"
+              pInputText
+              type="text"
+            />
+          </td>
+        </tr>
+        <tr>
+          <td>Operating expense</td>
+          <td>
+            <input
+              (number)="financials.operatingExpense = $event"
+              [stringToNumber]="financials.operatingExpense != null ? financials.operatingExpense.toString(10) : '0'"
+              number-format
+              (keydown)="onDelete($event); calculateBasedOnField('OperatingExpense')"
+              (input)="calculateBasedOnField('OperatingExpense')"
+              pInputText
+              type="text"
+            />
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </p-accordionTab>
+  <p-accordionTab header="Portability & Compliance">
+    <table class="static-table financial-table checklist-tab">
+      <tbody>
+        <tr>
+          <td>Return on assets (annualized)</td>
+          <td>
+            <input
+              (number)="financials.returnOnAssets = $event"
+              [stringToNumber]="financials.returnOnAssets != null ? financials.returnOnAssets.toString(10) : '0'"
+              number-format
+              (keydown)="onDelete($event)"
+              pInputText
+              type="text"
+            />
+          </td>
+        </tr>
+        <tr>
+          <td>Deposits</td>
+          <td>
+            <input
+              (number)="financials.depositsLoans = $event"
+              [stringToNumber]="financials.depositsLoans != null ? financials.depositsLoans.toString(10) : '0'"
+              number-format
+              (keydown)="onDelete($event)"
+              pInputText
+              type="text"
+            />
+          </td>
+        </tr>
+        <tr>
+          <td>PAR 30 or NPL-%</td>
+          <td>
+            <input
+              (number)="financials.parOrNpl = $event"
+              [stringToNumber]="financials.parOrNpl != null ? financials.parOrNpl.toString(10) : '0'"
+              number-format
+              (keydown)="onDelete($event)"
+              pInputText
+              type="text"
+            />
+          </td>
+        </tr>
+        <tr>
+          <td>Other banking income/Net banking income</td>
+          <td>
+            <input
+              (number)="financials.otherBankingIncome = $event"
+              [stringToNumber]="
+                financials.otherBankingIncome != null ? financials.otherBankingIncome.toString(10) : '0'
+              "
+              number-format
+              (keydown)="onDelete($event)"
+              pInputText
+              type="text"
+            />
+          </td>
+        </tr>
+        <tr>
+          <td>Cost of risk/Net banking income</td>
+          <td>
+            <input
+              (number)="financials.costOfRiskOrNetBankingIncome = $event"
+              [stringToNumber]="
+                financials.costOfRiskOrNetBankingIncome != null
+                  ? financials.costOfRiskOrNetBankingIncome.toString(10)
+                  : '0'
+              "
+              number-format
+              (keydown)="onDelete($event)"
+              pInputText
+              type="text"
+            />
+          </td>
+        </tr>
+        <tr>
+          <td>Return on equity</td>
+          <td>
+            <input
+              (number)="financials.returnOnEquity = $event"
+              [stringToNumber]="financials.returnOnEquity != null ? financials.returnOnEquity.toString(10) : '0'"
+              number-format
+              (keydown)="onDelete($event)"
+              pInputText
+              type="text"
+            />
+          </td>
+        </tr>
+        <tr>
+          <td>CAR</td>
+          <td>
+            <input
+              (number)="financials.car = $event"
+              [stringToNumber]="financials.car != null ? financials.car.toString(10) : '0'"
+              number-format
+              (keydown)="onDelete($event)"
+              pInputText
+              type="text"
+            />
+          </td>
+        </tr>
+        <tr>
+          <td>Coverage ratio</td>
+          <td>
+            <input
+              (number)="financials.coverageRatio = $event"
+              [stringToNumber]="financials.coverageRatio != null ? financials.coverageRatio.toString(10) : '0'"
+              number-format
+              (keydown)="onDelete($event)"
+              pInputText
+              type="text"
+            />
+          </td>
+        </tr>
+        <tr>
+          <td>Cost to income ratio</td>
+          <td>
+            <input
+              (number)="financials.costToIncomeRatio = $event"
+              [stringToNumber]="financials.costToIncomeRatio != null ? financials.costToIncomeRatio.toString(10) : '0'"
+              number-format
+              (keydown)="onDelete($event)"
+              pInputText
+              type="text"
+            />
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </p-accordionTab>
+  <p-accordionTab header="Operational indicators">
+    <table class="static-table financial-table checklist-tab">
+      <tbody>
+        <tr>
+          <td>Number of lending rate</td>
+          <td>
+            <input
+              (number)="financials.averageLendingRate = $event"
+              [stringToNumber]="
+                financials.averageLendingRate != null ? financials.averageLendingRate.toString(10) : '0'
+              "
+              number-format
+              (keydown)="onDelete($event)"
+              pInputText
+              type="text"
+            />
+          </td>
+        </tr>
+        <tr>
+          <td>Number of outstanding loans</td>
+          <td>
+            <input
+              (number)="financials.averageOfOutstandingLoans = $event"
+              [stringToNumber]="
+                financials.averageOfOutstandingLoans != null ? financials.averageOfOutstandingLoans.toString(10) : '0'
+              "
+              number-format
+              (keydown)="onDelete($event)"
+              pInputText
+              type="text"
+            />
+          </td>
+        </tr>
+        <tr>
+          <td>Number of employees</td>
+          <td>
+            <input
+              (number)="financials.averageOfEmployees = $event"
+              [stringToNumber]="
+                financials.averageOfEmployees != null ? financials.averageOfEmployees.toString(10) : '0'
+              "
+              number-format
+              (keydown)="onDelete($event)"
+              pInputText
+              type="text"
+            />
+          </td>
+        </tr>
+        <tr>
+          <td>Number of cost of funding</td>
+          <td>
+            <input
+              (number)="financials.averageCostOfFunding = $event"
+              [stringToNumber]="
+                financials.averageCostOfFunding != null ? financials.averageCostOfFunding.toString(10) : '0'
+              "
+              number-format
+              (keydown)="onDelete($event)"
+              pInputText
+              type="text"
+            />
+          </td>
+        </tr>
+        <tr>
+          <td>Number of individual deposit and savings accounts</td>
+          <td>
+            <input
+              (number)="financials.averageOfIndividualDepositAndSavingsAccounts = $event"
+              [stringToNumber]="
+                financials.averageOfIndividualDepositAndSavingsAccounts != null
+                  ? financials.averageOfIndividualDepositAndSavingsAccounts.toString(10)
+                  : '0'
+              "
+              number-format
+              (keydown)="onDelete($event)"
+              pInputText
+              type="text"
+            />
+          </td>
+        </tr>
+        <tr>
+          <td>Number of branches and outlets</td>
+          <td>
+            <input
+              (number)="financials.averageOfBranchesAndOutlets = $event"
+              [stringToNumber]="
+                financials.averageOfBranchesAndOutlets != null
+                  ? financials.averageOfBranchesAndOutlets.toString(10)
+                  : '0'
+              "
+              number-format
+              (keydown)="onDelete($event)"
+              pInputText
+              type="text"
+            />
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </p-accordionTab>
+  <p-accordionTab header="Technical assistance and grants">
+    <table class="static-table financial-table checklist-tab">
+      <tbody>
+        <tr>
+          <td>Total cost of technical assistance</td>
+          <td>
+            <input
+              (number)="financials.totalCostOfTechnicalAssistance = $event"
+              [stringToNumber]="
+                financials.totalCostOfTechnicalAssistance != null
+                  ? financials.totalCostOfTechnicalAssistance.toString(10)
+                  : '0'
+              "
+              number-format
+              (keydown)="onDelete($event); calculateBasedOnField('TotalCostOfTechnicalAssistance')"
+              (input)="calculateBasedOnField('TotalCostOfTechnicalAssistance')"
+              pInputText
+              type="text"
+            />
+          </td>
+        </tr>
+        <tr>
+          <td>Grants received directly by company</td>
+          <td>
+            <input
+              (number)="financials.grantsReceivedDirectlyByCompany = $event"
+              [stringToNumber]="
+                financials.grantsReceivedDirectlyByCompany != null
+                  ? financials.grantsReceivedDirectlyByCompany.toString(10)
+                  : '0'
+              "
+              number-format
+              (keydown)="onDelete($event); calculateBasedOnField('GrantsReceivedDirectlyByCompany')"
+              (input)="calculateBasedOnField('GrantsReceivedDirectlyByCompany')"
+              pInputText
+              type="text"
+            />
+          </td>
+        </tr>
+        <tr>
+          <td>Grants received through holding</td>
+          <td>
+            <input
+              (number)="financials.grantsReceivedThroughHolding = $event"
+              [stringToNumber]="
+                financials.grantsReceivedThroughHolding != null
+                  ? financials.grantsReceivedThroughHolding.toString(10)
+                  : '0'
+              "
+              number-format
+              (keydown)="onDelete($event); calculateBasedOnField('GrantsReceivedThroughHolding')"
+              (input)="calculateBasedOnField('GrantsReceivedThroughHolding')"
+              pInputText
+              type="text"
+            />
+          </td>
+        </tr>
+        <tr>
+          <td>Technical assistance coverage by grants</td>
+          <td>
+            <input
+              (number)="financials.technicalAssistanceCoverageByGrants = $event"
+              [stringToNumber]="
+                financials.technicalAssistanceCoverageByGrants != null
+                  ? financials.technicalAssistanceCoverageByGrants.toString(10)
+                  : '0'
+              "
+              number-format
+              (keydown)="onDelete($event)"
+              pInputText
+              type="text"
+            />
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </p-accordionTab>
+</p-accordion>

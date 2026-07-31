@@ -1,0 +1,160 @@
+<div class="maxheight"></div>
+<div
+  class="container"
+  *ngIf="
+    data.pickedField.fieldType === 'dropdown' ||
+    data.pickedField.fieldType === 'multi_select' ||
+    data.pickedField.fieldType === 'radio'
+  "
+>
+  <div class="label-button-container">
+    <label class="control-label"
+      >Options for <strong>{{ data.pickedField.fieldName }}</strong> dropdown:</label
+    >
+    <button
+      *ngIf="data?.pickedField?.options?.length > 1"
+      pButton
+      icon="pi pi-sort-alpha-down"
+      title="Sort Alphabetically"
+      class="icon-btn orange-border-btn"
+      (click)="sortOption()"
+    ></button>
+  </div>
+  <div class="p-col-12 no-padding">
+    <div class="add-option-container">
+      <div class="p-col-12 no-padding p-inputgroup-container">
+        <div class="p-inputgroup">
+          <input type="text" pInputText [(ngModel)]="newOption" placeholder="Add an Option" />
+          <input
+            type="text"
+            class="p-ml-2"
+            pInputText
+            [(ngModel)]="frenchOptionName"
+            placeholder="French Option Name"
+          />
+          <button pButton icon="fa fa-check" class="icon-btn orange-border-btn" (click)="addOption()"></button>
+        </div>
+      </div>
+    </div>
+
+    <div class="maxHeight">
+      <table class="static-table checklist-tab">
+        <tbody>
+          <tr
+            *ngFor="let option of data.pickedField.options; let i = index"
+            (mouseover)="showPositionButton(i)"
+            (mouseout)="hidePositionButton()"
+          >
+            <td>
+              <input
+                type="text"
+                pInputText
+                [ngModel]="option.optionName"
+                (ngModelChange)="updateCache($event, i)"
+                (focus)="cache = option.optionName"
+                (blur)="updateValue(i, 'en')"
+              />
+            </td>
+            <td>
+              <input
+                type="text"
+                pInputText
+                [ngModel]="option.frenchOptionName"
+                (ngModelChange)="updateCache($event, i)"
+                (focus)="cache = option.frenchOptionName"
+                (blur)="updateValue(i, 'fr')"
+              />
+            </td>
+            <td class="comment-col">
+              <button pButton icon="fa fa-trash" class="icon-btn gray-border-btn" (click)="delete(i)"></button>
+            </td>
+            <td class="comment-col">
+              <div [style.display]="!(hoveredRowIndex == i) ? 'none' : 'inline'">
+                <button
+                  pButton
+                  type="button"
+                  icon="pi pi-caret-up"
+                  class="ui-button-secondary"
+                  (click)="moveUp(i)"
+                ></button>
+                <button
+                  pButton
+                  type="button"
+                  icon="pi pi-caret-down"
+                  class="ui-button-secondary"
+                  (click)="moveDown(i)"
+                ></button>
+                <!--<i class="pi pi-caret-up"  (click)="moveUp(i)" ></i>
+                      <i class="pi pi-caret-down" (click)="moveDown(i)"></i>-->
+              </div>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <small class="msg">{{ errMsg }}</small>
+  </div>
+</div>
+
+<div class="modules-list-container" *ngIf="data.pickedField.fieldType === 'search'">
+  <div class="modules-list">
+    <div class="p-col-12 no-padding">
+      <label class="control-label">Connect this Search field to a Module</label>
+    </div>
+
+    <!--        <p-dropdown name="pickedModule" [options]="searchedModules" [(ngModel)]="pickedModules" optionLabel="value">
+        </p-dropdown>-->
+    <p-multiSelect
+      [options]="searchedModules"
+      [(ngModel)]="pickedModules"
+      optionLabel="value"
+      optionValue="value"
+    ></p-multiSelect>
+  </div>
+</div>
+
+<div *ngIf="data.pickedField.fieldType === 'number'">
+  <label class="control-label">Formula :</label>
+
+  <input
+    type="text"
+    placeholder="Type @ to search..."
+    class="form-control"
+    rows="5"
+    [(ngModel)]="formulaExpression"
+    mwlTextInputAutocomplete
+    [findChoices]="findChoices.bind(this)"
+    [getChoiceLabel]="getChoiceLabel"
+    name="formula"
+  />
+</div>
+<small class="msg">{{ errFormulaMsg }}</small>
+<div class="input-container">
+  <label class="control-label">Description for this Field:</label>
+  <input
+    class="field-name-input"
+    type="text"
+    size="30"
+    placeholder="Describe this Field"
+    pInputText
+    [(ngModel)]="data.pickedField.description"
+    required
+  />
+</div>
+<div class="field-details-section" *ngIf="!disabledRequiredCheckbox">
+  <p-checkbox [(ngModel)]="data.pickedField.required" [binary]="true" label="Is this a Required Field?"></p-checkbox>
+</div>
+<div class="field-details-section">
+  <p-checkbox
+    [(ngModel)]="data.pickedField.updateVisibilityOnChange"
+    [binary]="true"
+    label="Update Visiblity on Data Change?"
+  ></p-checkbox>
+</div>
+
+<p-footer class="footer-dialog revision">
+  <button type="button" pButton label="Cancel" (click)="cancel()" class="gray-btn ui-button-secondary"></button>
+
+  <button type="button" pButton label="Save" (click)="save()" class="orange-btn"></button>
+</p-footer>

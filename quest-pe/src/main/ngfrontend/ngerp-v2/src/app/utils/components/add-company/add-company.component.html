@@ -1,0 +1,184 @@
+<form #addForm="ngForm">
+  <div class="p-grid">
+    <div class="form-group p-col-12">
+      <label class="control-label required">{{ 'CONTACTS.ADD_OTHER_COMPANY_NAME' | translate }}</label>
+      <input
+        #CompanyName
+        pInputText
+        type="text"
+        name="companyName"
+        [(ngModel)]="newCompany.name"
+        (ngModelChange)="validateNameExistence()"
+        #companyName="ngModel"
+        [ngClass]="{ isInvalid: (submitted || companyName.dirty) && companyName.invalid }"
+        input-validation
+        (invalidInput)="CompanyName.invalid = $event"
+        required
+      />
+      <div *ngIf="(submitted || companyName.dirty) && companyName.invalid" class="msg">
+        {{ 'CONTACTS.ADD_OTHER_COMPANY_COMPANY_NAME_REQUIRED' | translate }}
+      </div>
+      <div *ngIf="isDuplicatedName" class="msg">{{ 'CONTACT.OTHER_COMPANY_NAME' | translate }} already exists</div>
+    </div>
+    <div class="form-group p-col-12">
+      <label class="control-label required">{{ 'CONTACTS.COUNTRY' | translate }}</label>
+      <div [ngClass]="{ isInvalid: submitted && newCompany.countries.length == 0 }">
+        <div
+          #CountryTree="CountriesTree"
+          countries-tree
+          [onlyLowestLevel]="true"
+          [editMode]="true"
+          [(selectedElements)]="newCompany.countries"
+        ></div>
+      </div>
+      <div *ngIf="submitted && newCompany.countries.length == 0" class="msg">
+        {{ 'CONTACTS.ADD_OTHER_COMPANY_COMPANY_COUNTRIES_REQUIRED' | translate }}
+      </div>
+    </div>
+
+    <div class="form-group p-col-12">
+      <label class="control-label required">{{ 'CONTACTS.TYPE' | translate }}</label>
+      <p-autoComplete
+        name="Type"
+        #Type="ngModel"
+        field="value"
+        [forceSelection]="true"
+        (onClear)="selectedType = null"
+        [(ngModel)]="selectedType"
+        [suggestions]="filteredTypes"
+        (completeMethod)="filter($event)"
+        [ngClass]="{ 'isInvalid-autocomplete': (submitted || Type.dirty) && Type.invalid }"
+        [size]="15"
+        [minLength]="1"
+        [dropdown]="true"
+        [required]="true"
+      >
+      </p-autoComplete>
+      <div *ngIf="Type.invalid && (submitted || Type.dirty)" class="msg">
+        {{ 'CONTACTS.ADD_OTHER_COMPANY_COMPANY_TYPE_REQUIRED' | translate }}
+      </div>
+    </div>
+
+    <div class="form-group p-col-12">
+      <label class="control-label">{{ 'CONTACTS.ADD_OTHER_COMPANY_PARENT_GROUP_TYPE' | translate }}</label>
+      <p-autoComplete
+        #ParentGroupType="ngModel"
+        name="parentGroupType"
+        #searchDirective="searchDirective"
+        search-directive
+        [(ngModel)]="newCompany.parentGroupType"
+        (completeMethod)="searchDirective.simpleSyncSearch($event, parentGroupTypes)"
+        [dropdown]="true"
+        [required]="true"
+        (onSelect)="getParentGroupType($event)"
+        [suggestions]="searchDirective.searchResults"
+        [forceSelection]="true"
+        (onClear)="newCompany.parentGroupType = null"
+        [minLength]="1"
+        [size]="15"
+      >
+      </p-autoComplete>
+    </div>
+    <div class="form-group p-col-12">
+      <label class="control-label" [ngClass]="{ required: newCompany.parentGroupType != undefined }">{{
+        'CONTACTS.ADD_OTHER_COMPANY_PARENT_GROUP' | translate
+      }}</label>
+      <div class="ui-inputgroup">
+        <span class="ui-inputgroup-addon"><i class="fas fa-search"></i></span>
+        <p-autoComplete
+          name="parentGroup"
+          #ParentGroupe="ngModel"
+          [required]="newCompany.parentGroupType != undefined"
+          [(ngModel)]="newCompany.parentGroup"
+          #searchDirective="searchDirective"
+          search-directive
+          [suggestions]="searchDirective.searchResults"
+          field="name"
+          (onSelect)="setParentGroupType($event)"
+          (completeMethod)="searchDirective.asyncSearch($event, searchParentGroup)"
+          [ngClass]="{
+            'isInvalid-autocomplete': ParentGroupe.invalid && (submitted || ParentGroupe.dirty) && requiredParentGroupe
+          }"
+          [size]="15"
+          [minLength]="1"
+          styleClass="autocomplete"
+        >
+        </p-autoComplete>
+        <div class="inline-block">
+          <button
+            type="button"
+            pTooltip="{{ 'COMPONENT_NAME.ADD_OTHER_COMPANY' | translate }}"
+            tooltipPosition="top"
+            class="icon-btn blue-border-btn"
+            contact-otherCompany-window-display
+            [dataInput]="windowDisplayConfig.OTHER_COMPANY_SINGULAR_CONFIG"
+            [(entity)]="newCompany.parentGroup"
+            pButton
+            icon="far fa-building"
+          ></button>
+        </div>
+      </div>
+      <div *ngIf="ParentGroupe.invalid && (submitted || ParentGroupe.dirty) && requiredParentGroupe" class="msg">
+        {{ 'CONTACTS.ADD_PARENT_GROUP_REQUIRED' | translate }}
+      </div>
+    </div>
+
+    <div class="form-group p-col-12">
+      <label class="control-label">{{ 'CONTACTS.PHONE' | translate }}</label>
+      <app-phone
+        [data]="data"
+        [phones]="newCompany.telephones"
+        [infoDetails]="infoDetails"
+        (phoneList)="onSelectedPhone($event)"
+      ></app-phone>
+    </div>
+
+    <div class="form-group p-col-12" [hidden]="!featureToggleService.isVisible('CONTACTS.EMAIL')">
+      <label class="control-label">{{ 'CONTACTS.EMAIL' | translate }} </label>
+      <input
+        name="email"
+        pInputText
+        #email="ngModel"
+        pattern="[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,4}$"
+        type="email"
+        [(ngModel)]="newCompany.email"
+        (ngModelChange)="validateEmail()"
+        [ngClass]="{ isInvalid: email.invalid && (email.dirty || submitted) }"
+      />
+      <div *ngIf="email.invalid && (email.dirty || submitted)" class="msg">
+        {{ 'CONTACTS.ADD_OTHER_COMPANY_COMPANY_EMAIL_REQUIRED' | translate }}
+      </div>
+      <div *ngIf="alreadyExists" class="msg">
+        {{ 'CONTACTS.ADD_OTHER_COMPANY_COMPANY_EMAIL_EXIST' | translate }}
+      </div>
+    </div>
+    <div class="form-group p-col-12" [hidden]="!featureToggleService.isVisible('CONTACTS.ADDRESS')">
+      <label class="control-label">{{ 'CONTACTS.ADDRESS' | translate }}</label>
+      <input
+        pInputText
+        type="text"
+        name="Address"
+        [(ngModel)]="newCompany.address"
+        #Address="ngModel"
+        input-validation
+        (invalidInput)="Address.invalid = $event"
+      />
+    </div>
+  </div>
+  <p-footer class="footer-dialog">
+    <button
+      type="button"
+      pButton
+      label="{{ 'CONTACTS.CANCEL' | translate }}"
+      (click)="closeEvent.emit('close')"
+      class="gray-btn"
+    ></button>
+    <button
+      type="submit"
+      pButton
+      (click)="onSubmit(CompanyName.invalid || Address.invalid || email.invalid)"
+      label="{{ 'CONTACTS.SAVE' | translate }}"
+      class="orange-btn"
+    ></button>
+  </p-footer>
+</form>

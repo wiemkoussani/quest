@@ -1,0 +1,345 @@
+{
+  "$schema": "./node_modules/@angular/cli/lib/config/schema.json",
+  "cli": {
+    "analytics": false
+  },
+  "version": 1,
+  "newProjectRoot": "projects",
+
+  "projects": {
+    "window-lib": {
+      "projectType": "library",
+      "root": "projects/window-lib",
+      "sourceRoot": "projects/window-lib/src",
+      "prefix": "lib",
+      "schematics": {
+        "@schematics/angular:component": {
+          "standalone": false
+        }
+      },
+      "architect": {
+        "build": {
+          "builder": "@angular-devkit/build-angular:ng-packagr",
+          "options": {
+            "project": "projects/window-lib/ng-package.json"
+          },
+          "configurations": {
+            "production": {
+              "tsConfig": "projects/window-lib/tsconfig.lib.prod.json"
+            },
+            "development": {
+              "tsConfig": "projects/window-lib/tsconfig.lib.json"
+            }
+          },
+          "defaultConfiguration": "development"
+        },
+        "test": {
+          "builder": "@angular-devkit/build-angular:karma",
+          "options": {
+            "main": "projects/window-lib/src/test.ts",
+            "tsConfig": "projects/window-lib/tsconfig.spec.json",
+            "karmaConfig": "projects/window-lib/karma.conf.js"
+          }
+        }
+      }
+    },
+    "utils-lib": {
+      "projectType": "library",
+      "root": "projects/utils-lib",
+      "sourceRoot": "projects/utils-lib/src",
+      "prefix": "lib",
+      "schematics": {
+        "@schematics/angular:component": {
+          "standalone": false
+        }
+      },
+      "architect": {
+        "build": {
+          "builder": "@angular-devkit/build-angular:ng-packagr",
+          "options": {
+            "project": "projects/utils-lib/ng-package.json"
+          },
+          "configurations": {
+            "production": {
+              "tsConfig": "projects/utils-lib/tsconfig.lib.prod.json"
+            },
+            "development": {
+              "tsConfig": "projects/utils-lib/tsconfig.lib.json"
+            }
+          },
+          "defaultConfiguration": "development",
+          "styles":[ 
+            "./node_modules/froala-editor/css/froala_editor.pkgd.min.css",
+            "./node_modules/froala-editor/css/froala_style.min.css"],
+          "scripts": [
+            "./node_modules/jquery/dist/jquery.min.js",
+            "node_modules/froala-editor/js/froala_editor.pkgd.min.js"
+
+          ]
+        },
+        "test": {
+          "builder": "@angular-devkit/build-angular:karma",
+          "options": {
+            "main": "projects/utils-lib/src/test.ts",
+            "tsConfig": "projects/utils-lib/tsconfig.spec.json",
+            "karmaConfig": "projects/utils-lib/karma.conf.js"
+          }
+        }
+      }
+    },
+    "models-lib": {
+      "projectType": "library",
+      "root": "projects/models-lib",
+      "sourceRoot": "projects/models-lib/src",
+      "prefix": "lib",
+      "schematics": {
+        "@schematics/angular:component": {
+          "standalone": false
+        }
+      },
+      "architect": {
+        "build": {
+          "builder": "@angular-devkit/build-angular:ng-packagr",
+          "options": {
+            "project": "projects/models-lib/ng-package.json"
+          },
+          "configurations": {
+            "production": {
+              "tsConfig": "projects/models-lib/tsconfig.lib.prod.json"
+            },
+            "development": {
+              "tsConfig": "projects/models-lib/tsconfig.lib.json"
+            }
+          },
+          "defaultConfiguration": "development"
+        },
+        "test": {
+          "builder": "@angular-devkit/build-angular:karma",
+          "options": {
+            "main": "projects/models-lib/src/test.ts",
+            "tsConfig": "projects/models-lib/tsconfig.spec.json",
+            "karmaConfig": "projects/models-lib/karma.conf.js"
+          }
+        }
+      }
+    },
+    "company-deal-lib": {
+      "projectType": "library",
+      "root": "projects/company-deal-lib",
+      "sourceRoot": "projects/company-deal-lib/src",
+      "prefix": "lib",
+      "schematics": {
+        "@schematics/angular:component": {
+          "standalone": false
+        }
+      },
+      "architect": {
+        "build": {
+          "builder": "@angular-devkit/build-angular:ng-packagr",
+          "options": {
+            "project": "projects/company-deal-lib/ng-package.json"
+          },
+          "configurations": {
+            "production": {
+              "tsConfig": "projects/company-deal-lib/tsconfig.lib.prod.json"
+            },
+            "development": {
+              "tsConfig": "projects/company-deal-lib/tsconfig.lib.json"
+            }
+          },
+          "defaultConfiguration": "development"
+        },
+        "test": {
+          "builder": "@angular-devkit/build-angular:karma",
+          "options": {
+            "main": "projects/company-deal-lib/src/test.ts",
+            "tsConfig": "projects/company-deal-lib/tsconfig.spec.json",
+            "karmaConfig": "projects/company-deal-lib/karma.conf.js"
+          }
+        }
+      }
+    },
+    "form-builder-lib": {
+      "projectType": "library",
+      "root": "projects/form-builder-lib",
+      "sourceRoot": "projects/form-builder-lib/src",
+      "prefix": "lib",
+      "schematics": {
+        "@schematics/angular:component": {
+          "standalone": false
+        }
+      },
+      "architect": {
+        "build": {
+          "builder": "@angular-devkit/build-angular:ng-packagr",
+          "options": {
+            "project": "projects/form-builder-lib/ng-package.json"
+          },
+          "configurations": {
+            "production": {
+              "tsConfig": "projects/form-builder-lib/tsconfig.lib.prod.json"
+            },
+            "development": {
+              "tsConfig": "projects/form-builder-lib/tsconfig.lib.json"
+            }
+          },
+          "defaultConfiguration": "development"
+        },
+        "test": {
+          "builder": "@angular-devkit/build-angular:karma",
+          "options": {
+            "main": "projects/form-builder-lib/src/test.ts",
+            "tsConfig": "projects/form-builder-lib/tsconfig.spec.json",
+            "karmaConfig": "projects/form-builder-lib/karma.conf.js"
+          }
+        }
+      }
+    },
+
+    "chat-lib": {
+      "projectType": "library",
+      "root": "projects/chat-lib",
+      "sourceRoot": "projects/chat-lib/src",
+      "prefix": "lib",
+      "schematics": {
+        "@schematics/angular:component": {
+          "standalone": false
+        }
+      },
+      "architect": {
+        "build": {
+          "builder": "@angular-devkit/build-angular:ng-packagr",
+          "options": {
+            "project": "projects/chat-lib/ng-package.json"
+          },
+          "configurations": {
+            "production": {
+              "tsConfig": "projects/chat-lib/tsconfig.lib.prod.json"
+            },
+            "development": {
+              "tsConfig": "projects/chat-lib/tsconfig.lib.json"
+            }
+          },
+          "defaultConfiguration": "development"
+        },
+        "test": {
+          "builder": "@angular-devkit/build-angular:karma",
+          "options": {
+            "main": "projects/chat-lib/src/test.ts",
+            "tsConfig": "projects/chat-lib/tsconfig.spec.json",
+            "karmaConfig": "projects/chat-lib/karma.conf.js"
+          }
+        }
+      }
+    },
+    "reporting-lib": {
+      "projectType": "library",
+      "root": "projects/reporting-lib",
+      "sourceRoot": "projects/reporting-lib/src",
+      "prefix": "lib",
+      "schematics": {
+        "@schematics/angular:component": {
+          "standalone": false
+        }
+      },
+      "architect": {
+        "build": {
+          "builder": "@angular-devkit/build-angular:ng-packagr",
+          "options": {
+            "project": "projects/reporting-lib/ng-package.json"
+          },
+          "configurations": {
+            "production": {
+              "tsConfig": "projects/reporting-lib/tsconfig.lib.prod.json"
+            },
+            "development": {
+              "tsConfig": "projects/reporting-lib/tsconfig.lib.json"
+            }
+          },
+          "defaultConfiguration": "production"
+        },
+        "test": {
+          "builder": "@angular-devkit/build-angular:karma",
+          "options": {
+            "main": "projects/reporting-lib/src/test.ts",
+            "tsConfig": "projects/reporting-lib/tsconfig.spec.json",
+            "karmaConfig": "projects/reporting-lib/karma.conf.js"
+          }
+        }
+      }
+    },
+    "qt-dashboard": {
+      "projectType": "library",
+      "root": "projects/qt-dashboard",
+      "sourceRoot": "projects/qt-dashboard/src",
+      "prefix": "lib",
+      "schematics": {
+        "@schematics/angular:component": {
+          "standalone": false
+        }
+      },
+      "architect": {
+        "build": {
+          "builder": "@angular-devkit/build-angular:ng-packagr",
+          "options": {
+            "project": "projects/qt-dashboard/ng-package.json"
+          },
+          "configurations": {
+            "production": {
+              "tsConfig": "projects/qt-dashboard/tsconfig.lib.prod.json"
+            },
+            "development": {
+              "tsConfig": "projects/qt-dashboard/tsconfig.lib.json"
+            }
+          },
+          "defaultConfiguration": "production"
+        },
+        "test": {
+          "builder": "@angular-devkit/build-angular:karma",
+          "options": {
+            "main": "projects/qt-dashboard/src/test.ts",
+            "tsConfig": "projects/qt-dashboard/tsconfig.spec.json",
+            "karmaConfig": "projects/qt-dashboard/karma.conf.js"
+          }
+        }
+      }
+    },
+    "screen-lock-lib": {
+      "projectType": "library",
+      "root": "projects/screen-lock-lib",
+      "sourceRoot": "projects/screen-lock-lib/src",
+      "prefix": "lib",
+      "schematics": {
+        "@schematics/angular:component": {
+          "standalone": false
+        }
+      },
+      "architect": {
+        "build": {
+          "builder": "@angular-devkit/build-angular:ng-packagr",
+          "options": {
+            "project": "projects/screen-lock-lib/ng-package.json"
+          },
+          "configurations": {
+            "production": {
+              "tsConfig": "projects/screen-lock-lib/tsconfig.lib.prod.json"
+            },
+            "development": {
+              "tsConfig": "projects/screen-lock-lib/tsconfig.lib.json"
+            }
+          },
+          "defaultConfiguration": "production"
+        },
+        "test": {
+          "builder": "@angular-devkit/build-angular:karma",
+          "options": {
+            "main": "projects/screen-lock-lib/src/test.ts",
+            "tsConfig": "projects/screen-lock-lib/tsconfig.spec.json",
+            "karmaConfig": "projects/screen-lock-lib/karma.conf.js"
+          }
+        }
+      }
+    }
+
+  }
+}

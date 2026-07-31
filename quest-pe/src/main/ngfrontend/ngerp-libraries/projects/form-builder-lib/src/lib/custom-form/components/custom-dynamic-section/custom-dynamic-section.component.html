@@ -1,0 +1,15 @@
+<div>
+  <p-tabView *ngIf="itemsMenu.length > 1" (onChange)="executeCommand(itemsMenu[$event.index])" #tabView>
+    <p-tabPanel
+      *ngFor="let item of itemsMenu; let i = index"
+      [disabled]="item.disabled"
+      [selected]="i === selectedElement"
+    >
+      <ng-template pTemplate="header">
+        <i class="{{ item.icon }}" style="font-size: 1rem"></i>
+        <span class="menu-title">{{ item.label }}</span>
+      </ng-template>
+    </p-tabPanel>
+  </p-tabView>
+  <div #container class="custom-tab"></div>
+</div>

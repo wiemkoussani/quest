@@ -1,0 +1,93 @@
+<page-loader show-loader="loaderPage"></page-loader>
+<scroll-top></scroll-top>
+<div notifybar class="notif-comp"></div>
+<div class="actions-view">
+	<span class="actions-view-container clearfx">
+		<button class="btn btn-default actions-btn" ng-click="addBeneficialOwner()">
+			<i class="fa fa-user-plus" aria-hidden="true"></i>
+			Add beneficial owner
+		</button>	
+	</span>
+</div>
+<div class="investor-management">
+	<div class="actions-results">
+		<custom-grid theme="grid-theme" class="scrollable" ng-if="beneficialOwnerGrid" id="kycGrid" column-defs="columnDefs" data="data" options="options" exporter-file-name="'Beneficial owners'"></custom-grid>
+		<accordion   title="KYC informations" class="main-accordion kyc_main-accordion">
+			<div class="form-inline">					
+			 	<div class="form-group col-md-6 no-padding-right">
+				 	<label class="label-form label-width control-label">FATCA Status</label>
+				 	<input class="form-control text-width" type="text" placeholder="FATCA Status" name="ftcaStatus" ng-model="kycToSave.fatcaStatus"/>
+				</div>
+				<div class="form-group col-md-6 no-padding-right">
+					<label class="label-form label-width control-label">CRS Status</label>				 
+					<input  class="form-control text-width" type="text" name="crsStatus" placeholder=" CRS Status"	ng-model="kycToSave.crsStatus"/>
+				</div>
+			</div>
+			<div class="form-inline pg-upload-file">					 
+				<div class="form-group col-md-6 cmbx-comp no-padding-right">
+					<label class="label-form label-width control-label">KYC/AML Risk</label>
+					<ui-select ng-model="kycToSave.kycRisk" theme="selectize" title="KYC/AML Risk" name="KycAmlRisk">
+					    <ui-select-match placeholder="KYC/AML Risk" ng-click="$select.clear($event)">{{$select.selected.value}}
+					    	                        <a title="Clear" id="cancel" class="fa fa-times clear-button" ng-click="$select.clear($event);"></a></ui-select-match>
+					    </ui-select-match>
+					    <ui-select-choices repeat="item in params | filter: $select.search">
+					   		<span ng-bind-html="item.value"></span>
+					    </ui-select-choices>
+		  			</ui-select>				 
+				</div>
+	 			<div class="form-group col-md-6 no-padding-right ">
+				 	<label class="label-form label-width control-label">Document</label>
+					<span class="btn input-file">
+						<input type="file" name="activityDocuments" id="file" class="inputfile" multiple ng-model="filesToUpload[0].name"/>
+						<label for="file"><i class="fa fa-download" aria-hidden="true"></i> Choose a file ...</label> 
+						<button class="btn btn-default btn-upload" ng-disabled="filesToUpload.length==0" ng-click="uploadFiles()"><i  class="fa fa-upload btn-upload" aria-hidden="true"></i></button>		
+					</span>
+								
+					<!-- files to upload  -->
+					<div class="progress-file" ng-repeat="file in filesToUpload">
+						<div>
+							<span>{{file.name}}</span>
+						        <i ng-click="removeFromUploader(file)" class="fa fa-trash delete-file" aria-hidden="true"></i>
+					            <progress value="{{file.loaded}}" max="{{file.size}}"></progress>
+						        <div class="file-size">
+						           	<span>{{file.humanSize}}</span>
+						        </div>
+						</div>
+					</div>
+					<!-- files to attached  -->
+					<div class="progress-file" ng-repeat="file in kycToSave.documents">
+						<div class="form-group">
+					        <span class="doc-title">{{file.name}}</span>					
+				            <div class="pull-right doc-actions">
+						         <i class="fa fa-trash delete-file" aria-hidden="true" ng-click="deleteDocument(file.id)"></i>
+						         <a ng-href="/africinvest-erp/rest/erp/files/download/{{file.id}}">
+						         <i class="fa fa-download download-file" aria-hidden="true"></i>
+						         </a>
+				     		</div>
+					   </div>
+					</div>
+				</div>
+			
+			</div>
+			<div class="form-inline">
+				<div class="form-group col-md-12 no-padding-right">
+						<label class="label-form label-width control-label">Comment</label>		
+<!-- 						<div style="overflow: auto;width: 69.6% !important;" ng-bind-html="kycToSave.comment" ng-class="{'error-input': kycToSave.comment.length > 1000}" class="form-control textarea-comp scroll-style" name="comment" placeholder="Comment" rows="2"></div> -->
+<!-- 						<a href ng-click="getTextEditor('comment')"><i class="fa fa-ellipsis-h text-editor " aria-hidden="true"   ></i></a> -->
+<!-- 						<i class="fa fa-ellipsis-h text-editor" aria-hidden="true" ng-click="getTextEditor('comment')"></i>		  -->
+						<div class="large froala-editor textarea-comp full">
+							<textarea id="froala-editor" froala="froalaOptions" ng-model="kycToSave.comment"></textarea>
+							<a href ng-click="getTextEditor('comment')"><i class="fa fa-ellipsis-h text-editor" aria-hidden="true"></i></a>
+						</div>
+						<span class="required msg-error"  ng-if="kycToSave.comment.length > 7000">Text too long</span>
+				</div>
+			</div>
+		</accordion>
+		<div class="footer-add-contact" ng-class="{'full-footer':state}">
+			<div class="form-group pull-right">
+				<input type="button" class="btn btn-default btn-form btn-cancel" value="Cancel" ng-click="cancel()"/>
+				<input ng-disabled="profileForm.$invalid||ckycToSave.comment.length > 7000 " type="button" class="btn btn-default btn-form btn-save" ng-click="save()" value="Save" />
+			</div>
+		</div>
+	</div>
+</div>

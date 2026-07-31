@@ -1,0 +1,80 @@
+<p-panel
+  ngClass="panel-metric"
+  header="{{
+    _componentRef.instance.schema.data ? _componentRef.instance.schema.data.name : _componentRef.instance.schema.label
+  }}"
+  [toggleable]="true"
+>
+  <div class="titlePanel" icon="ui-icon ui-icon-down">
+    <i style="font-size: medium; padding-right: 10px" [class]="icon"></i>
+    <label>{{ getTypeLabel(_componentRef.instance.schema.type) }} Properties</label>
+  </div>
+  <div
+    *ngIf="
+      isUndefined(_componentRef.instance.schema.properties) ||
+      (!isUndefined(_componentRef.instance.schema.properties) &&
+        (_componentRef.instance.schema.properties.hasFormula == false ||
+          isUndefined(_componentRef.instance.schema.properties.hasFormula)))
+    "
+  >
+    <div *ngIf="!isUndefined(_componentRef.instance.schema.label)" class="form-group size-item">
+      <div class="p-grid">
+        <div class="p-col-6">
+          <label class="bold"> Label </label>
+        </div>
+        <div class="p-col-6">
+          {{ _componentRef.instance.schema.label }}
+        </div>
+      </div>
+    </div>
+    <div *ngIf="!isUndefined(_componentRef.instance.schema.defaultValue)" class="form-group size-item">
+      <div class="p-grid">
+        <div class="p-col-6">
+          <label class="bold"> Default value </label>
+        </div>
+        <div class="p-col-6">
+          {{ getTypeLabel(_componentRef.instance.schema.defaultValue) }}
+        </div>
+      </div>
+    </div>
+    <div
+      *ngIf="
+        !isUndefined(_componentRef.instance.schema.properties) &&
+        !isUndefined(_componentRef.instance.schema.properties.suggestions)
+      "
+      class="form-group size-item"
+    >
+      <div class="p-grid">
+        <div class="p-col-6">
+          <label class="bold"> Suggestions </label>
+        </div>
+        <div class="p-col-6">
+          <div
+            *ngIf="_componentRef.instance.schema.properties?.suggestions?.length > 0"
+            class="scroll"
+            [froalaView]="extractSuggestionList(_componentRef.instance.schema.properties.suggestions)"
+          ></div>
+          <div *ngIf="_componentRef.instance.schema.properties?.suggestions?.length == 0" class="scroll">
+            <i>empty</i>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div
+    *ngIf="
+      !isUndefined(_componentRef.instance.schema.properties) &&
+      _componentRef.instance.schema.properties.hasFormula == true
+    "
+    class="form-group size-item"
+  >
+    <div class="p-grid">
+      <div
+        align="center"
+        class="p-col-12"
+        [froalaView]="getStyledFormula(_componentRef.instance.schema.properties.formula)"
+      ></div>
+    </div>
+  </div>
+</p-panel>

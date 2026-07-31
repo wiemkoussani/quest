@@ -1,0 +1,825 @@
+<page-loader show-loader="loaderPage"></page-loader>
+<scroll-top></scroll-top>
+<form name="dealForm" novalidate>
+	<div class="deal-management">
+			<div class="header-navigation">
+				<div notifybar class="notif-comp"></div>
+		  		<ul class="header-navigation_menu">
+		  			<li du-smooth-scroll="deal-profile" du-scrollspy offset="{{scrollToOffset}}" ng-click="scrollToContainer();" duration="700">Deal Profile</li>
+		  			<li	du-smooth-scroll="other-information" du-scrollspy offset="{{scrollToOffset}}" ng-click="scrollToContainer();" duration="700">Other information</li>
+		  			<li du-smooth-scroll="ic-appoval" du-scrollspy offset="{{scrollToOffset}}" ng-click="scrollToContainer();" duration="700">IC approval</li>
+		  			<li du-smooth-scroll="summary-legal-terms" du-scrollspy offset="{{scrollToOffset}}" ng-click="scrollToContainer();" duration="700">Summary legal terms</li>
+		  			<li du-smooth-scroll="financials-at-entry" du-scrollspy offset="{{scrollToOffset}}" ng-click="scrollToContainer();" duration="700">Financials at entry</li>
+		  			<li du-smooth-scroll="multiples-at-entry" du-scrollspy offset="{{scrollToOffset}}" ng-click="scrollToContainer();" duration="700">Multiples at entry</li>
+		  		</ul>
+		  	</div>
+			<div>
+			<div ng-if = "sreening || portfolio" class="alert alert-warning">
+					 <strong>Warning!</strong> The following fields are required in about the company: {{fields}}.
+			</div>
+			</br>
+			<div ng-if="(deal.onHold || deal.dealStatus==DEAD) && deal.reasonOfRejection != null" class="alert alert-danger" role="alert">
+			  This deal has been Rejected.  
+			  <p> Reason: <span ng-bind-html="deal.reasonOfRejection"></span></p>
+			</div>
+			<accordion id="deal-profile" title="Deal Profile"
+				class="main-accordion no-margin-top">
+			<div class="form-inline clearfx">
+				<div class="form-group col-md-6 no-padding-right cmbx-comp">
+					<label class="label-form label-width control-label">Investment
+						type <span class="required">*</span>
+					</label>
+					<ui-select ng-model="deal.investmentType" theme="selectize"
+						title="Investement type" name="dealInvestementType"
+						ui-select-open-on-focus ng-disabled="true"> <ui-select-match
+						placeholder="Investement Type">{{investmentTypes[$select.selected]}}</ui-select-match>
+					<ui-select-choices
+						repeat="type in investmentTypesKeys | filter: $select.search">
+					<span
+						ng-bind-html="investmentTypes[type] | highlight: $select.search"></span>
+					</ui-select-choices> </ui-select>
+					<i class="fa fa-exclamation-triangle icon-red"
+						ng-if="dealForm.dealInvestementType.$error.required && !dealForm.dealInvestementType.$pristine"
+						aria-hidden="true"></i> <span class="required msg-error"
+						ng-show="dealForm.dealInvestementType.$error.required && !dealForm.dealInvestementType.$pristine">Investement
+						type is required</span>
+				</div>
+				<div class="form-group col-md-6 no-padding-right cmbx-comp">
+					<label class="label-form label-width control-label">Deal
+						Sub-Status</label>
+					<ui-select ng-model="deal.subStatus" theme="selectize"
+						title="Deal Sub-Status" name="subStatus" ui-select-open-on-focus>
+					<ui-select-match placeholder="Deal Sub-Status" ng-click="$select.clear($event)">{{$select.selected.value}}
+		                        <a title="Clear" id="cancel" class="fa fa-times clear-button" ng-click="$select.clear($event);"></a></ui-select-match>
+					</ui-select-match>
+					<ui-select-choices
+						repeat="probabilityOfClosing in dealParameters.subStatus| filter: $select.search">
+					<span
+						ng-bind-html="probabilityOfClosing.value | highlight: $select.search"></span>
+					</ui-select-choices> </ui-select>
+				</div>
+			</div>
+			<div class="form-inline clearfx">
+				<div class="form-group col-md-6 no-padding-right cmbx-comp">
+					<label class="label-form control-label label-width">Investing
+						entity <span class="required">*</span>
+					</label>
+					<ui-select ng-if="!dividedInputs" class="divided"
+						ng-class="{'error-input':dealForm.dealInvestingEntity.$error.required && !dealForm.dealInvestingEntity.$pristine}"
+						ng-model="deal.firstInvestmentEntity.investmentEntity"
+						theme="selectize" title="Investing entity"
+						name="dealInvestingEntity" ui-select-open-on-focus required>
+					<ui-select-match placeholder="Investing entity">{{$select.selected.name}}
+                        <a title="Clear" id="cancel" class="fa fa-times clear-button" ng-click="$select.clear($event);"></a></ui-select-match>
+					</ui-select-match>
+					<ui-select-choices
+						repeat="fund in dealParameters.funds| filter: $select.search">
+					<span ng-bind-html="fund.name | highlight: $select.search"></span>
+					</ui-select-choices> </ui-select>
+					<span class="divided-group" ng-if="dividedInputs"> <ui-select
+							ng-model="deal.firstInvestmentEntity.investmentEntity"
+							theme="selectize" title="Investing entity"
+							name="dealInvestingEntity" ui-select-open-on-focus required>
+						<ui-select-match placeholder="Investing entity 1">{{$select.selected.name}}
+				        <a title="Clear" id="cancel" class="fa fa-times clear-button" ng-click="$select.clear($event);"></a></ui-select-match>
+						</ui-select-match>
+						<ui-select-choices
+							repeat="fund in dealParameters.funds| filter: $select.search">
+						<span ng-bind-html="fund.name | highlight: $select.search"></span>
+						</ui-select-choices> </ui-select> <ui-select
+							ng-model="deal.secondInvestmentEntity.investmentEntity"
+							theme="selectize" title="Investing entity"
+							name="dealInvestingEntity" ui-select-open-on-focus required>
+						<ui-select-match placeholder="Investing entity 2">{{$select.selected.name}}
+	                        <a title="Clear" id="cancel" class="fa fa-times clear-button" ng-click="$select.clear($event);"></a></ui-select-match>
+						</ui-select-match>
+						<ui-select-choices
+							repeat="fund in dealParameters.funds| filter: $select.search">
+						<span ng-bind-html="fund.name | highlight: $select.search"></span>
+						</ui-select-choices> </ui-select>
+					</span> <span class="required msg-error"
+						ng-if="dealForm.dealInvestingEntity.$error.required && !dealForm.dealInvestingEntity.$pristine">Investing
+						entity is required</span> <span class="required msg-error"
+						ng-show="deal.firstInvestmentEntity.investmentEntity.id == deal.secondInvestmentEntity.investmentEntity.id  && !dealForm.dealInvestingEntity.$error.required">You
+						cannot set the same Fund to both Investing Entity </span>
+				</div>
+				<div class="form-group col-md-6 no-padding-right cmbx-comp">
+					<label class="label-form label-width control-label">Deal Temperature</label>
+					<ui-select ng-model="deal.hotDeal" theme="selectize"
+						title="Hot Deal" name="hotDeal"
+						ui-select-open-on-focus> <ui-select-match
+						placeholder="Hot Deal" ng-click="$select.clear($event)">{{$select.selected.value}}
+	                        <a title="Clear" id="cancel" class="fa fa-times clear-button" ng-click="$select.clear($event);"></a></ui-select-match>
+						</ui-select-match>
+					<ui-select-choices
+						repeat="probabilityOfClosing in dealParameters.hotDeal| filter: $select.search">
+					<span
+						ng-bind-html="probabilityOfClosing.value | highlight: $select.search"></span>
+					</ui-select-choices> </ui-select>
+					<span class="required msg-error"
+						ng-if="duediligence && !deal.hotDeal">This
+						field is required to go to the requested status</span>
+				</div>
+			</div>
+			<div class="form-inline clearfx">
+				<div class="form-group col-md-6 no-padding-right">
+					<label class="label-form label-width control-label">Deal size (in K'Fcy)</label> 
+					<input number-input ng-model="deal.firstInvestmentEntity.investmentSize" class="form-control text-width" ng-if="!dividedInputs" type="text" placeholder="Deal size" name="deal-size" /> <span
+						class="required msg-error"
+						ng-if="sreening && !deal.firstInvestmentEntity.investmentSize">This
+						field is required to go to the requested status</span>
+					<div class="divided-group" ng-if="dividedInputs">
+						<input ng-model="deal.firstInvestmentEntity.investmentSize"
+							number-input class="form-control text-divide" type="text"
+							placeholder="Deal size 1" name="deal-size-1" /> <input
+							ng-model="deal.secondInvestmentEntity.investmentSize"
+							number-input class="form-control text-divide" type="text"
+							placeholder="Deal size 2" name="deal-size-2" />
+					</div>
+				</div>
+				<div class="form-group col-md-6 no-padding-right cmbx-comp">
+					<label class="label-form label-width control-label">Currency</label>
+					<ui-select ng-model="deal.currency" theme="selectize"
+						title="Currency" name="currency" ui-select-open-on-focus>
+					<ui-select-match placeholder="Currency" ng-click="$select.clear($event)" >{{$select.selected.name}}
+			           <a title="Clear" id="cancel" class="fa fa-times clear-button" ng-click="$select.clear($event);"></a></ui-select-match>
+					</ui-select-match>
+					<ui-select-choices
+						repeat="currency in dealParameters.currencies | filter: $select.search">
+					<span ng-bind-html="currency.name | highlight: $select.search"></span>
+					</ui-select-choices> </ui-select>
+					<span class="required msg-error" ng-if="sreening && !deal.currency">This
+						field is required to go to the requested status</span>
+				</div>
+				<div class="form-group col-md-6 no-padding-right">
+					<label class="label-form label-width control-label">Initial ticket (in K'Fcy)</label> 
+					<input number-input ng-model="deal.firstInvestmentEntity.initialTicket" class="form-control text-width" ng-if="!dividedInputs" type="text" placeholder="Initial ticket" name="initialTicket" /> <span
+						class="required msg-error"
+						ng-if="sreening && !deal.firstInvestmentEntity.initialTicket">This
+						field is required to go to the requested status</span>
+					<div class="divided-group" ng-if="dividedInputs">
+						<input ng-model="deal.firstInvestmentEntity.initialTicket"
+							number-input class="form-control text-divide" type="text"
+							placeholder="Initial ticket 1" name="initialTicket-1" /> <input
+							ng-model="deal.secondInvestmentEntity.initialTicket"
+							number-input class="form-control text-divide" type="text"
+							placeholder="Initial ticket 2" name="initialTicket-2" />
+					</div>
+				</div>
+			</div>
+			<div class="form-inline">
+				<div class="form-group col-md-6 no-padding-right cmbx-comp">
+					<label class="label-form label-width control-label">Operation
+						type</label>
+					<ui-select ng-model="deal.operationType" theme="selectize"
+						title="Operation Type" name="operationType"
+						ui-select-open-on-focus> <ui-select-match
+						placeholder="Operation type" ng-click="$select.clear($event)">{{$select.selected.value}}
+			                       <a title="Clear" id="cancel" class="fa fa-times clear-button" ng-click="$select.clear($event);"></a></ui-select-match>
+						</ui-select-match>
+					<ui-select-choices
+						repeat="operationType in  dealParameters.operationTypes| filter: $select.search">
+					<span
+						ng-bind-html="operationType.value | highlight: $select.search"></span>
+					</ui-select-choices> </ui-select>
+					<span class="required msg-error"
+						ng-if="sreening && !deal.operationType">This field is
+						required to go to the requested status</span>
+				</div>
+				<div class="form-group col-md-6 no-padding-right cmbx-comp">
+					<label class="label-form label-width control-label">Deal
+						quality</label>
+					<ui-select ng-model="deal.quality" theme="selectize"
+						title="Deal Quality" name="dealQuality" ui-select-open-on-focus>
+					<ui-select-match placeholder="Deal quality" ng-click="$select.clear($event)" >{{$select.selected.value}}
+		                        <a title="Clear" id="cancel" class="fa fa-times clear-button" ng-click="$select.clear($event);"></a></ui-select-match>			
+					</ui-select-match>
+					<ui-select-choices
+						repeat="dealQuality in dealParameters.dealQualities | filter: $select.search">
+					<span ng-bind-html="dealQuality.value | highlight: $select.search"></span>
+					</ui-select-choices> </ui-select>
+					<span class="required msg-error" ng-if="sreening && !deal.quality">This
+						field is required to go to the requested status</span>
+				</div>
+			</div>
+			<div class="form-inline  clearfix" >
+				<div class="form-group col-md-6 no-padding-right">
+					<label class="label-form label-width control-label">Sought Transaction</label>
+						<div class="froala-editor textarea-comp">
+						 		<textarea froala="froalaOptions" ng-model="deal.soughtTransaction"></textarea>
+								<a href ng-click="getTextEditor('soughtTransaction')"><i class="fa fa-ellipsis-h text-editor" aria-hidden="true"   ></i></a>
+						</div>
+					<span class="required msg-error"
+						ng-if="deal.soughtTransaction.length > 7000">Text too long</span>
+					<span class="required msg-error"
+						ng-if="termsheet && !deal.soughtTransaction">This field is
+						required to go to the requested status</span>
+				</div>
+				<div class="form-group col-md-6 no-padding-right">
+					<label class="label-form label-width control-label">Use of
+						funds</label>
+					<div class="froala-editor textarea-comp">
+						 		<textarea froala="froalaOptions" ng-model="deal.useOfFunds"></textarea>
+								<a href ng-click="getTextEditor('useOfFunds')"><i class="fa fa-ellipsis-h text-editor" aria-hidden="true"   ></i></a>	
+					</div>
+					<span class="required msg-error"
+						ng-if="deal.useOfFunds.length > 7000">Text too long</span> 
+						<span class="required msg-error" ng-if="termsheet && !deal.useOfFunds">This
+						field is required to go to the requested status</span>
+				</div>
+			</div>
+			<div class="form-inline  clearfix">
+				<div class="form-group col-md-6 no-padding-right">
+					<label class="label-form label-width control-label">Investment Thesis</label>
+						<div class="froala-editor textarea-comp">
+					 		<textarea froala="froalaOptions" ng-model="deal.investmentThesis"></textarea>
+							<a href ng-click="getTextEditor('investmentThesis')"><i class="fa fa-ellipsis-h text-editor" aria-hidden="true"   ></i></a>
+						</div>
+					<span class="required msg-error" ng-if="deal.investmentThesis.length > 7000">Text too long</span>
+					<span class="required msg-error" ng-if="termsheet && !deal.investmentThesis">This field is required to go to the requested status</span>
+				</div>
+				<div class="form-group col-md-6 no-padding-right">
+					<label class="label-form label-width control-label">Identified risks</label>
+					<div class="froala-editor textarea-comp">
+				 		<textarea froala="froalaOptions" ng-model="deal.identifiedRisk"></textarea>
+						<a href ng-click="getTextEditor('identifiedRisk')"><i class="fa fa-ellipsis-h text-editor" aria-hidden="true"   ></i></a>	
+					</div>
+					<span class="required msg-error" ng-if="deal.identifiedRisk.length > 7000">Text too long</span> 
+					<span class="required msg-error" ng-if="termsheet && !deal.identifiedRisk">This field is required to go to the requested status</span>
+				</div>
+			</div>
+			<div class="form-inline clearfx">
+				<div class="form-group col-md-6 no-padding-right cmbx-comp">
+					<label class="label-form control-label label-width">Cash In (in K'Fcy) </label>
+					<span class="inputs-checkbox">				
+					    <input type="checkbox" id="check-2" class="checkbox" name="cashIn" ng-model="deal.cashIn"/>
+						<label class="checkbox-label text_label" for="check-2"></label>
+					</span>
+				    <input style="width: 258px !important;" ng-disabled="!deal.cashIn" ng-model="deal.cashInAmount" number-input  class="form-control text-width" type="text" placeholder="Equity in (KFcy)" name="EquityKFcy"/>  
+				</div>
+				<div class="form-group col-md-6 no-padding-right cmbx-comp">
+					<label class="label-form control-label label-width">Cash Out (in K'Fcy) </label>
+					<span class="inputs-checkbox">				
+					    <input type="checkbox" id="check-3" class="checkbox" name="cashOut" ng-model="deal.cashOut"/>
+						<label class="checkbox-label text_label" for="check-3"></label>
+					</span>
+				    <input style="width: 258px !important;" ng-disabled="!deal.cashOut" ng-model="deal.cashOutAmount" number-input  class="form-control text-width" type="text" placeholder="Equity in (KFcy)" name="EquityKFcy"/>  
+				</div>
+			</div>	
+			</accordion>
+			<accordion id="other-information" title="Other Information" class="main-accordion">
+						<div class="form-inline clearfx">
+							<div class="form-group col-md-6 no-padding-right cmbx-comp">
+						  		<label class="label-form label-width control-label">Source type <span class="required">*</span></label>
+								<ui-select ng-model="deal.sourceType" theme="selectize" title="Source type" name="dealSourceType" ui-select-open-on-focus required>
+									<ui-select-match placeholder="Source type">{{$select.selected.value}}
+									         <a title="Clear" id="cancel" class="fa fa-times clear-button" ng-click="$select.clear($event);"></a></ui-select-match>
+									</ui-select-match>
+									<ui-select-choices  repeat="sourceType in  dealParameters.sourceTypes | filter: $select.search">
+										<span ng-bind-html="sourceType.value | highlight: $select.search"></span>
+									</ui-select-choices>
+		  						</ui-select>
+								<span class="required msg-error"  ng-show="dealForm.dealSourceType.$error.required && !dealForm.dealSourceType.$pristine">Source type is required</span>
+						 	</div>
+						 	<div class="form-group col-md-6 no-padding-right">
+						  		<label class="label-form control-label label-width">Source name <span class="required">*</span></label>
+						    	<input class="form-control text-width" type="text" ng-class="{'error-input':dealForm.dealSourceName.$error.required && !dealForm.dealSourceName.$pristine}"  placeholder="Source name" ng-model="deal.sourceName" name="dealSourceName" required/>  
+						    	<i class="fa fa-exclamation-triangle icon-red " ng-if="dealForm.dealSourceName.$error.required && !dealForm.dealSourceName.$pristine" aria-hidden="true" ></i>
+						    	<span class="required msg-error"  ng-show="dealForm.dealSourceName.$error.required && !dealForm.dealSourceName.$pristine">Source name is required</span>
+						 	</div>
+						</div>
+						<div class="form-inline clearfx">
+						<div class="form-group col-md-6 no-padding-right cmbx-comp no-caret">
+								<label class="label-form label-width control-label">Deal owner</label>
+								 <div class="content-ui-select">						  		
+									<ui-select ng-model="deal.dealOwner" theme="selectize" title="Executive Manager" name="dealOwner" ui-select-open-on-focus >
+										<ui-select-match placeholder="Dead owner">{{$select.selected.firstName + " " + $select.selected.lastName}}
+								              <a title="Clear" id="cancel" class="fa fa-times clear-button" ng-click="$select.clear($event);"></a></ui-select-match>		
+										</ui-select-match>
+										<ui-select-choices repeat="user in dealParameters.aiUsers | filter: $select.search">
+											<i class="fa fa-user"></i> 
+											<span ng-bind-html="user.firstName +  '  '+ user.lastName | highlight: $select.search"></span>
+										</ui-select-choices>
+									</ui-select>
+								 </div>
+							</div>
+<!-- 							<div class="form-group col-md-6 no-padding-right cmbx-comp no-caret"> -->
+					  <div class="form-group col-md-6 no-padding-right comp-select">	
+						  		<label class="label-form label-width control-label">Seller</label>
+						  		<div class="content-ui-select">						  		
+									<ui-select multiple ng-model="deal.sellers" custom-option='{"buttonText": "Add Other Company", "control" : "addCompany()"}' theme="bootstrap" title="Seller" name="dealSeller"   ui-select-open-on-focus>
+										<ui-select-match placeholder="Seller" >{{$item.name}}
+										</ui-select-match>
+										<ui-select-choices refresh="refreshSellerParameters($select.search)"  repeat="company in sellerListParameters | filter: $select.search">
+										<i class="fa " aria-hidden="true" ng-class="{'fa-briefcase':company.type == 'INVESTOR', 'fa-user' : company.type =='CONTACT',
+				    					'fa-building-o' : company.type == 'COMPANY' || company.type == 'OTHER_COMPANY', 'fa-money' : company.type == 'FUND'}"></i>
+											<span ng-bind-html="company.name | highlight: $select.search"></span>
+										</ui-select-choices>
+			  						</ui-select>
+			  						<span class="spinner-load-icon" ng-show="showSellerSpinner">
+			  							<i class="fa fa-circle-o-notch fa-spin"></i>
+		  							</span>
+						  		</div>
+						  		
+						 	</div>
+							
+							</div>
+							<div class="form-inline clearfx">
+						 	
+						 	<div class="form-group col-md-6 no-padding-right cmbx-comp">
+						  		<label class="label-form label-width control-label"> SPV </label>
+								<ui-select ng-model="deal.spv" theme="selectize" title="SPV" name="spv" ui-select-open-on-focus>
+									<ui-select-match placeholder="SPV">{{$select.selected.name}}
+			                        <a title="Clear" id="cancel" class="fa fa-times clear-button" ng-click="$select.clear($event);"></a>
+<!-- 			                        <a ng-show="deal.spv.id > 0" href="{{spvUrl}}{{deal.spv.id}} " target="_blank"><i class="fa fa-external-link-square" aria-hidden="true"></i></a> -->
+									</ui-select-match>
+									<ui-select-choices repeat="spv in  dealParameters.spvs | filter: $select.search">
+										<span ng-bind-html="spv.name | highlight: $select.search"></span>
+									</ui-select-choices>
+		  						</ui-select>
+		  						<a ng-show="deal.spv.id > 0" href="{{spvUrl}}{{deal.spv.id}} " target="_blank"><i class="fa fa-external-link" aria-hidden="true"></i></a>
+						 	</div>
+						 	<div class="form-group col-md-6 no-padding-right editable-txt">
+						  		<label class="label-form control-label label-width">Dropbox Link</label>
+						    	<span class="edt-text" ng-if="!showEditLnk">
+						    		<input ng-model="deal.dropboxLink" class="form-control edt-text-width" type="text" placeholder="Dropbox Link" name="dropboxLink"/>  
+						    		<span class="edt-actions">
+						    			<button class="btn btn-success" ng-click="editLink()"><i class="fa fa-check" aria-hidden="true"></i></button>
+						    			<button class="btn btn-danger" ng-click="editLink()"><i class="fa fa-times" aria-hidden="true"></i></button>
+						    		</span>
+						    	</span>
+						    	<span ng-if="showEditLnk">						    	
+							    	<span class="edt-link-label text-primary" ng-click="editLink()">
+							    		{{!deal.dropboxLink ? "add dropbox link" : deal.dropboxLink }}					
+							    	</span>
+							    	<a ng-if="deal.dropboxLink" href="{{deal.dropboxLink}}" disabled="disabled" target="_blank"><i class="fa fa-external-link" aria-hidden="true"></i></a>
+						    	</span>
+						 	</div>
+						</div>
+						<div class="form-inline clearfx">
+							<div class="form-group col-md-12 no-padding-right">
+						  		<label class="label-form label-width control-label">Sourcing Context</label>
+								<div class="large froala-editor textarea-comp full">
+						 			<textarea froala="froalaOptions" ng-model="deal.sourcingContext"></textarea>
+									<a href ng-click="getTextEditor('sourcingContext')"><i class="fa fa-ellipsis-h text-editor" aria-hidden="true"   ></i></a>
+								</div>
+								<span class="required msg-error"  ng-if="sreening && !deal.sourcingContext">This field is required to go to the requested status</span>
+
+						 	</div>
+						 </div>
+
+						
+						
+					</accordion>
+					
+					
+					<accordion id="ic-appoval" title="IC approval {{deal.investmentType == 'COINV' ? (deal.secondInvestmentEntity ? '(' + deal.firstInvestmentEntity.investmentEntity.name + ')' : '') : ''}}" class="main-accordion">
+						<div class="form-inline clearfx">
+							<div class="form-group col-md-6 no-padding-right">
+						  		<label class="label-form label-width control-label">IC approval</label>
+						  		<span class="toggle-container">
+						  			<input type="checkbox" class="tgl tgl-light" id="icApprovalCheck" ng-model="deal.icApproval">
+						  			<label class="tgl-btn toggle" for="icApprovalCheck"></label>
+						  		</span>
+						  		<span class="required msg-error" ng-if="signing && !deal.icApproval">This field is required to go to the requested status</span> 
+						 	</div>
+							<div class="form-group col-md-6 no-padding-right">
+						  		<label class="label-form label-width control-label">Date</label>
+						  		<input type="text" class="form-control date-contact text-width-date" uib-datepicker-popup="dd/MM/yyyy" ui-mask="99/99/9999" model-view-value="true" show-button-bar="false" datepicker-options="{showWeeks:false}" ng-model="deal.icApprovalDate" popup-placement="bottom-left" name="icApprovalDate" is-open="opened1" />
+						        <span class="input-group-btn">
+						      	  <button type="button" class="btn btn-default btn-icon" ng-click="opened1 = !opened1">
+						      	  	<i class="glyphicon glyphicon-calendar"></i>
+						      	  </button>
+						        </span>
+		  						<span class="required msg-error" ng-if="signing && !deal.icApprovalDate">This field is required to go to the requested status</span> 						        
+						 	</div>
+						</div>
+						<div class="form-inline clearfx">
+							<div class="form-group col-md-6 no-padding-right">
+						  		<label class="label-form label-width control-label">Equity (in KLcy)</label>
+						  		<input ng-model="deal.eqLcy" number-input  class="form-control text-width" type="text" placeholder="Equity in (KLcy)" name="EquityKLcy"/>  
+		  						<span class="required msg-error" ng-if="signing && !deal.eqLcy">This field is required to go to the requested status</span> 						 	
+						 	</div>
+							<div class="form-group col-md-6 no-padding-right">
+								<label class="label-form label-width control-label">Equity (in KFcy)</label>
+								<input ng-model="deal.eqFcy" number-input  class="form-control text-width" type="text" placeholder="Equity in (KFcy)" name="EquityKFcy"/>  
+		  						<span class="required msg-error" ng-if="signing && !deal.eqFcy">This field is required to go to the requested status</span> 
+						 	</div>
+						</div>
+						<div class="form-inline clearfx">
+							<div class="form-group col-md-6 no-padding-right">
+						  		<label class="label-form label-width control-label">Quasi-equity (in KLcy)</label>
+						  		<input ng-model ="deal.quasiEqLcy" number-input  class="form-control text-width" type="text" placeholder="Quasi-equity (in KLcy)" name="uasi-equityKLcy)"/>  
+		  						<span class="required msg-error" ng-if="signing && !deal.quasiEqLcy">This field is required to go to the requested status</span> 						 	
+						 	</div>						
+							<div class="form-group col-md-6 no-padding-right">
+								<label class="label-form label-width control-label">Quasi-equity (in KFcy) </label>
+								<input ng-model="deal.quasiEqFcy" number-input  class="form-control text-width" type="text" placeholder="Equity in (KFcy)" name="EquityKFcy"/>  
+		  						<span class="required msg-error" ng-if="signing && !deal.quasiEqFcy">This field is required to go to the requested status</span> 						 	
+						 	</div>
+						</div>
+						<div class="form-inline clearfx">
+							<div class="form-group col-md-6 no-padding-right">
+								<label class="label-form label-width control-label">Total (in KFcy)</label>
+								<input value="{{deal.eqLcy + deal.quasiEqLcy | number}}"  class="form-control text-width" type="text" placeholder="Equity in (KFcy)" name="EquityKFcy" disabled/>  
+						 	</div>
+							<div class="form-group col-md-6 no-padding-right">
+								<label class="label-form label-width control-label">Total (in KLcy)</label>
+								<input value="{{deal.eqFcy + deal.quasiEqFcy | number}}"  class="form-control text-width" type="text" placeholder="Equity in (KFcy)" name="EquityKFcy" disabled/> 
+						 	</div>
+						</div>
+						<div class="form-inline clearfx">
+							<div class="form-group col-md-12 no-padding-right">
+								<label class="label-form label-width control-label">Description Approved transaction</label>
+								<div class="large froala-editor textarea-comp full">
+							 		<textarea froala="froalaOptions" ng-model="deal.descriptionApprovedTransaction"></textarea>
+									<a href ng-click="getTextEditor('descriptionApprovedTransaction')"><i class="fa fa-ellipsis-h text-editor" aria-hidden="true"   ></i></a>
+								</div>
+								<span class="required msg-error"  ng-if="deal.descriptionApprovedTransaction.length > 7000">Text too long</span>
+						 		<span class="required msg-error" ng-if="signing && !deal.descriptionApprovedTransaction">This field is required to go to the requested status</span> 
+						 	</div>
+						</div>
+						
+					</accordion>
+					
+					<accordion ng-if = "deal.investmentType == 'COINV'" id="coInvIc-appoval" title="IC appoval (Co Investment  {{deal.investmentType == 'COINV' ? (deal.secondInvestmentEntity ?  ': ' + deal.secondInvestmentEntity.investmentEntity.name  : ': ' + deal.cofund.name) : ''}})" class="main-accordion">
+						<div class="form-inline clearfx">
+							<div class="form-group col-md-6 no-padding-right">
+						  		<label class="label-form label-width control-label">IC approval</label>
+						  		<span class="toggle-container">
+						  			<input type="checkbox" class="tgl tgl-light" id="coIcApprovalCheck" ng-model="deal.coInvIcApproval">
+						  			<label class="tgl-btn toggle" for="coIcApprovalCheck"></label>
+						  		</span>
+						 	</div>
+							<div class="form-group col-md-6 no-padding-right">
+						  		<label class="label-form label-width control-label">Date</label>
+						  		<input type="text" class="form-control date-contact text-width-date" uib-datepicker-popup="dd/MM/yyyy" ui-mask="99/99/9999" model-view-value="true" show-button-bar="false" datepicker-options="{showWeeks:false}" ng-model="deal.coInvIcApprovalDate" popup-placement="bottom-left" name="icApprovalDate" is-open="opened1" />
+						        <span class="input-group-btn">
+						      	  <button type="button" class="btn btn-default btn-icon" ng-click="opened1 = !opened1">
+						      	  	<i class="glyphicon glyphicon-calendar"></i>
+						      	  </button>
+						        </span>
+						 	</div>
+						</div>
+						<div class="form-inline clearfx">
+							<div class="form-group col-md-6 no-padding-right">
+						  		<label class="label-form label-width control-label">Equity (in KLcy)</label>
+						  		<input ng-model="deal.coInvEqLcy" number-input  class="form-control text-width" type="text" placeholder="Equity in (KLcy)" name="EquityKLcy"/>  
+						 	</div>
+						 	<div class="form-group col-md-6 no-padding-right">
+								<label class="label-form label-width control-label">Equity (in KFcy)</label>
+								<input ng-model="deal.coInvEqFcy" number-input  class="form-control text-width" type="text" placeholder="Equity in (KFcy)" name="EquityKFcy"/>
+						 	</div>
+						</div>
+						<div class="form-inline clearfx">
+							<div class="form-group col-md-6 no-padding-right">
+						  		<label class="label-form label-width control-label">Quasi-equity (in KLcy)</label>
+						  		<input ng-model ="deal.coInvQuasiEqLcy" number-input  class="form-control text-width" type="text" placeholder="Quasi-equity (in KLcy)" name="uasi-equityKLcy)"/>  
+						 	</div>
+						 	<div class="form-group col-md-6 no-padding-right">
+								<label class="label-form label-width control-label">Quasi-equity (in KFcy) </label>
+								<input ng-model="deal.coInvQuasiEqFcy" number-input  class="form-control text-width" type="text" placeholder="Equity in (KFcy)" name="EquityKFcy"/>  
+						 	</div>
+						</div>
+						<div class="form-inline clearfx">
+							<div class="form-group col-md-6 no-padding-right">
+								<label class="label-form label-width control-label">Total (in KFcy)</label>
+								<input value="{{deal.coInvEqLcy + deal.coInvQuasiEqLcy | number}}"  class="form-control text-width" type="text" placeholder="Equity in (KFcy)" name="EquityKFcy" disabled/>  
+						 	</div>
+						 	
+						 	
+							<div class="form-group col-md-6 no-padding-right">
+								<label class="label-form label-width control-label">Total (in KLcy)</label>
+								<input value="{{deal.coInvEqFcy + deal.coInvQuasiEqFcy | number}}" class="form-control text-width" type="text" placeholder="Equity in (KFcy)" name="EquityKFcy" disabled/> 
+						 	</div>
+						</div>
+						<div class="form-inline clearfx">
+							<!-- Desc -->
+							<div class="form-group col-md-12 no-padding-right">
+								<label class="label-form label-width control-label">Description approved transaction</label>
+								<div class="froala-editor textarea-comp full">
+							 		<textarea froala="froalaOptions" ng-model="deal.coInvDescriptionApprovedTransaction"></textarea>
+									<a href ng-click="getTextEditor('coInvDescriptionApprovedTransaction')"><i class="fa fa-ellipsis-h text-editor" aria-hidden="true"   ></i></a>
+								</div>
+								<span class="required msg-error"  ng-if="deal.coInvDescriptionApprovedTransaction.length > 7000">Text too long</span>
+						 	</div>
+						</div>
+					</accordion>
+					
+					
+					<accordion id="summary-legal-terms" title="Summary legal terms" class="main-accordion">
+						<div class="form-inline clearfx">
+							<div class="form-group col-md-12 no-padding-right">
+								<label class="label-form label-width control-label">Shareholders Agreement</label>
+								<div class="large froala-editor textarea-comp full">
+							 		<textarea froala="froalaOptions" ng-model="deal.shareholdersAgr"></textarea>
+									<a href ng-click="getTextEditor('shareholdersAgr')"><i class="fa fa-ellipsis-h text-editor" aria-hidden="true"   ></i></a>
+								</div>
+								<span class="required msg-error"  ng-if="deal.shareholdersAg.length > 7000">Text too long</span>
+						 		<span class="required msg-error" ng-if="signing && !deal.shareholdersAg">This field is required to go to the requested status</span> 
+						 	</div>
+						</div>
+						<div class="form-inline clearfx">
+							<div class="form-group col-md-12 no-padding-right">
+								<label class="label-form label-width control-label">Loan Agreement</label>
+								<div class="large froala-editor textarea-comp full">
+							 		<textarea froala="froalaOptions" ng-model="deal.loanAgr"></textarea>
+									<a href ng-click="getTextEditor('loanAgr')"><i class="fa fa-ellipsis-h text-editor" aria-hidden="true"   ></i></a>
+								</div>
+								<span class="required msg-error"  ng-if="deal.loanAgr.length > 7000">Text too long</span>
+						 		<span class="required msg-error" ng-if="signing && !deal.loanAgr">This field is required to go to the requested status</span> 
+						 	</div>
+						</div>
+						
+					</accordion>
+					
+					
+					<accordion id="financials-at-entry" title="Financials at entry in (K'Lcy)" class="main-accordion">
+						<div class="form-inline clearfx">
+						 	<div class="form-group col-md-6 no-padding-right cmbx-comp">
+						  		<label class="label-form label-width control-label">Currency</label>
+								<ui-select ng-model="deal.financialsCurrency" theme="selectize" title="Currency" name="currency" ui-select-open-on-focus>
+									<ui-select-match placeholder="Currency" ng-click="$select.clear($event)">{{$select.selected.name}}
+				                        <a title="Clear" id="cancel" class="fa fa-times clear-button" ng-click="$select.clear($event);"></a></ui-select-match>
+									</ui-select-match>
+									<ui-select-choices repeat="currency in dealParameters.currencies | filter: $select.search">
+										<span ng-bind-html="currency.name | highlight: $select.search"></span>
+									</ui-select-choices>
+		  						</ui-select>
+						 	</div>
+						 	<div class="form-group col-md-6 no-padding-right cmbx-comp">
+						  		<label class="label-form label-width control-label">As of date</label>
+						  		<input type="text" class="form-control date-contact text-width-date" uib-datepicker-popup="dd/MM/yyyy" ui-mask="99/99/9999" model-view-value="true" show-button-bar="false" datepicker-options="{showWeeks:false}" ng-model="deal.asOfDate" popup-placement="bottom-left" name="asOfDate" is-open="openAsOfDate" />
+						        <span class="input-group-btn">
+						      	  <button type="button" class="btn btn-default btn-icon" ng-click="openAsOfDate = !openAsOfDate">
+						      	  	<i class="glyphicon glyphicon-calendar"></i>
+						      	  </button>
+						        </span>
+						 	</div>
+						</div>
+						
+						<div class="form-inline clearfx">
+							<div class="form-group col-md-6 no-padding-right">
+						  		<label class="label-form label-width control-label">Pre-money Valuation</label>
+						  		<input ng-model="deal.premoneyEval" class="form-control text-width" number-input type="text" placeholder="Pre-money Valuation" name="premoneyEvaluation"/>  
+						 	</div>
+						 	<div class="form-group col-md-6 no-padding-right">
+						  		<label class="label-form label-width control-label">Post-Money Valuation </label>
+						  		<input ng-model="deal.postmoneyEval" class="form-control text-width" number-input type="text" placeholder="Post-Money Valuation" name="dropboxLink"/>  
+						 	</div>						 	
+						</div>
+						
+						<div class="form-inline clearfx">
+							<div class="form-group col-md-6 no-padding-right">
+						  		<label class="label-form label-width control-label">Sales</label>
+						  		<input ng-model="deal.sales" class="form-control text-width" number-input type="text" placeholder="Sales" name="premoneyEvaluation"/>  
+						 	</div>
+						 	<div class="form-group col-md-6 no-padding-right">
+						  		<label class="label-form label-width control-label">EBITDA</label>
+						  		<input ng-model="deal.ebitda" class="form-control text-width" number-input type="text" placeholder="EBITDA" name="EBITDA"/>  
+						 	</div>
+						</div>
+						
+						<div class="form-inline clearfx">
+						 	<div class="form-group col-md-6 no-padding-right cmbx-comp">
+						  		<label class="label-form label-width control-label">Salaries</label>
+								<input ng-model="deal.salaries" class="form-control text-width" number-input type="text" placeholder="Salaries" name="deal-size"/>
+						 	</div>
+						 	<div class="form-group col-md-6 no-padding-right">
+						  		<label class="label-form control-label label-width">Net Income</label>
+						    	<input ng-model="deal.netIncome" class="form-control text-width" number-input type="text" placeholder="Net Income" name="NetIncome"/>  
+						 	</div>
+						 	
+						</div>
+						
+						<div class="form-inline clearfx">
+						 	<div class="form-group col-md-6 no-padding-right">
+						  		<label class="label-form control-label label-width">Net Equity</label>
+						    	<input ng-model="deal.netEquity" class="form-control text-width" number-input type="text" placeholder="Net of Equity" name="dropboxLink"/>  
+						 	</div>
+							<div class="form-group col-md-6 no-padding-right cmbx-comp">
+						  		<label class="label-form label-width control-label">Net Debt</label>
+								<input ng-model="deal.netDebt" class="form-control text-width" number-input type="text" placeholder="Net Debt" name="NetDebt"/>
+						 	</div>
+						</div>
+						
+						<div class="form-inline clearfx">
+							<div class="form-group col-md-6 no-padding-right">
+						  		<label class="label-form control-label label-width">Total Assets</label>
+						    	<input ng-model= "deal.totalAssets" class="form-control text-width" number-input type="text" placeholder="Total Assets" name="totalAssets"/>  
+						 	</div>
+							<div class="form-group col-md-6 no-padding-right">
+						  		<label class="label-form control-label label-width">Number of employees</label>
+						    	<input ng-model="deal.numberOfEmployees" class="form-control text-width" number-input type="text" placeholder="Number of employees" name="Number of employees"/>  
+						 	</div>
+						</div>
+					</accordion>
+					
+					
+					<accordion id="multiples-at-entry" title="Multiples at entry" class="main-accordion">
+						<div class="form-inline clearfx">
+							<div class="form-group col-md-6 no-padding-right">
+						  		<label class="label-form label-width control-label">Sales</label>
+						  		<input ng-model="deal.turnover" class="form-control text-width" number-input type="text" placeholder="Sales" name="dropboxLink"/>  
+						 	</div>
+							<div class="form-group col-md-6 no-padding-right">
+						  		<label class="label-form control-label label-width">P/E</label>
+						    	<input ng-model="deal.priceEarning" class="form-control text-width" number-input type="text" placeholder="P/E" name="dropboxLink"/>  
+						 	</div>
+						</div>
+						<div class="form-inline clearfx">
+							<div class="form-group col-md-6 no-padding-right">
+						  		<label class="label-form label-width control-label">EBITDA</label>
+						  		<input ng-model="deal.multipleEbitda" class="form-control text-width" number-input type="text" placeholder="EBITDA" name="dropboxLink"/>  
+						 	</div>
+							<div class="form-group col-md-6 no-padding-right">
+						  		<label class="label-form control-label label-width">P/B</label>
+						    	<input ng-model="deal.priceToBook" class="form-control text-width" number-input type="text" placeholder="P/B" name="dropboxLink"/>  
+						 	</div>
+						</div>
+						<div class="form-inline clearfx pg-upload-file" >
+							<div class="form-group col-md-6 no-padding-right">
+						  		<label class="label-form label-width control-label">Comments</label>
+								<div class="froala-editor textarea-comp">
+							 		<textarea froala="froalaOptions" ng-model="deal.comments"></textarea>
+									<a href ng-click="getTextEditor('comments')"><i class="fa fa-ellipsis-h text-editor" aria-hidden="true"   ></i></a>
+								</div>
+								<span class="required msg-error"  ng-if="deal.comments.length > 7000">Text too long</span>
+						 	</div>
+						 	<div class="form-group col-md-6 no-padding-right">
+						  		<label class="label-width label-form control-label">Document</label>
+								<span class="btn input-file">
+									<input type="file" name="activityDocuments" id="file" class="inputfile" multiple ng-model="filesToUpload[0].name"/>
+									<label for="file"><i class="fa fa-download" aria-hidden="true"></i> Choose a file ...</label> 
+									<button class="btn btn-default btn-upload" ng-disabled="filesToUpload.length==0" ng-click="uploadFiles()"><i  class="fa fa-upload btn-upload" aria-hidden="true"></i></button>		
+								</span>
+								
+								<!-- files to upload  -->
+								<div class="progress-file" ng-repeat="file in filesToUpload">
+										<span>{{file.name}}</span>
+						                <i ng-click="removeFromUploader(file)" class="fa fa-trash delete-file" aria-hidden="true"></i>
+					             		<progress value="{{file.loaded}}" max="{{file.size}}"></progress>
+						                <div class="file-size">
+						                	<span>{{file.humanSize}}</span>
+						                </div>
+					             </div>
+			
+								<!-- files to attached  -->
+								<div class="progress-file" ng-repeat="file in deal.documents">
+									<div class="form-group">
+					             		<span class="doc-title">{{file.name}}</span>					
+					             		<div class="pull-right doc-actions">
+						             		<i class="fa fa-trash delete-file" aria-hidden="true" ng-click="deleteDocument(file.id)"></i>
+						             		<a ng-href="/africinvest-erp/rest/erp/files/download/{{file.id}}">
+						             			<i class="fa fa-download download-file" aria-hidden="true"></i>
+						             		</a>
+					             		</div>
+					             	</div>
+					            </div>
+						 	</div>
+						</div>
+					</accordion>
+					<div ng-if="deal.dealStatus === 'IN_PORTFOLIO'">
+						<h4 class="section-title-followon">Follow on investement 
+							<span>
+								<i class="fa " ng-class="{'fa-minus': deal.hasFollowOn ,'fa-plus':!deal.hasFollowOn}" aria-hidden="true" ng-click="showFollowOn()"></i>
+							</span>
+						</h4>
+						<div class="section-follow-on clearfx" uib-collapse="!deal.hasFollowOn" >
+							<div class="content-follow-on">
+								<h4 class="followon-title">IC Approval</h4>
+								<div class="folowon-icapproval">
+								  <div class="form-inline clearfx">
+										<div class="form-group col-md-6 no-padding-right">
+									  		<label class="label-form label-width control-label">IC approval</label>
+									  		<span class="toggle-container">
+									  			<input ng-model = "deal.followOnDeal.icApproval" type="checkbox" class="tgl tgl-light" id="icApprovalCheckFollowOn">
+									  			<label class="tgl-btn toggle" for="icApprovalCheckFollowOn"></label>
+									  		</span>
+									 	</div>
+									 	<div class="form-group col-md-6 no-padding-right">
+									  		<label class="label-form label-width control-label">Date</label>
+									  		<input type="text" class="form-control date-contact text-width-date" uib-datepicker-popup="dd/MM/yyyy" ui-mask="99/99/9999" model-view-value="true" show-button-bar="false" datepicker-options="{showWeeks:false}" ng-model="deal.icApprovalDate" popup-placement="bottom-left" name="icApprovalDateFollowOn" is-open="opened2" />
+									        <span class="input-group-btn">
+									      	  <button type="button" class="btn btn-default btn-icon" ng-click="opened2 = !opened2">
+									      	  	<i class="glyphicon glyphicon-calendar"></i>
+									      	  </button>
+									        </span>
+									 	</div>
+								  </div>
+								  <div class="form-inline clearfx">
+										<div class="form-group col-md-6 no-padding-right">
+									  		<label class="label-form label-width control-label">Equity (in KLcy)</label>
+									  		<input ng-model = "deal.followOnDeal.eqLcy" class="form-control text-width" number-input type="text" placeholder="Equity in (KLcy)" name="EquityKLcyFollowOn"/>  
+									 	</div>
+										
+										<div class="form-group col-md-6 no-padding-right">
+											<label class="label-form label-width control-label">Equity (in KFcy)</label>
+											<input ng-model = "deal.followOnDeal.eqFcy" class="form-control text-width" number-input type="text" placeholder="Equity in (KFcy)" name="EquityKFcyFollowOn"/>			
+									 	</div>
+								  </div>
+								  <div class="form-inline clearfx">
+										<div class="form-group col-md-6 no-padding-right">
+									  		<label class="label-form label-width control-label">Quasi-equity (in KLcy)</label>
+									  		<input ng-model = "deal.followOnDeal.quasiEqLcy" class="form-control text-width" number-input type="text" placeholder="Quasi-equity (in KLcy)" name="uasi-equityKLcyFollowOn"/>  
+									 	</div>
+									 	
+										<div class="form-group col-md-6 no-padding-right">
+											<label class="label-form label-width control-label">Quasi-equity (in KFcy) </label>
+											<input ng-model = "deal.followOnDeal.quasiEqFcy" class="form-control text-width" number-input type="text" placeholder="Equity in (KFcy)" name="EquityKFcyFollowOn"/>  
+									 	</div>
+								  </div>
+								  
+									<div class="form-inline clearfx">
+										<div class="form-group col-md-6 no-padding-right">
+											<label class="label-form label-width control-label">Total (in KLcy)</label>
+											<input value="{{deal.followOnDeal.eqLcy + deal.followOnDeal.quasiEqLcy | number}}" class="form-control text-width" type="text" placeholder="Total in (KFcy)" name="EquityKFcyFollowOn" disabled/> 
+									 	</div>
+									 	
+									 	<div class="form-group col-md-6 no-padding-right">
+											<label class="label-form label-width control-label">Total (in KFcy)</label>
+											<input value="{{deal.followOnDeal.eqFcy + deal.followOnDeal.quasiEqFcy | number}}" class="form-control text-width" type="text" placeholder="Total in (KFcy)" name="EquityKFcyFollowOn" disabled/>  
+									 	</div>
+									</div>
+									<div class="form-inline clearfx">
+										<div class="form-group col-md-12 no-padding-right">
+											<label class="label-form label-width control-label"> Description Approved transaction</label>
+											<div class="large froala-editor textarea-comp">
+							 					<textarea froala="froalaOptions" ng-model="deal.followOnDeal.descriptionApprovedTransaction"></textarea>
+												<a href ng-click="getFollowOnDealTextEditor('descriptionApprovedTransaction')"><i class="fa fa-ellipsis-h text-editor" aria-hidden="true"   ></i></a>
+											</div>
+											<span class="required msg-error"  ng-if="deal.followOnDeal.descriptionApprovedTransaction.length > 7000">Text too long</span>
+									 	</div>
+									</div>								
+								</div>
+								<h4 class="followon-title">Summary legal terms</h4>
+								<div class="followon-summary-legal">
+									<div class="form-inline clearfx">
+										<div class="form-group col-md-6 no-padding-right">
+									  		<label class="label-form label-width control-label">Shareholders Agreement</label>
+											<div class="froala-editor textarea-comp">
+							 					<textarea froala="froalaOptions" ng-model="deal.followOnDeal.shareholdersAgr"></textarea>
+												<a href ng-click="getFollowOnDealTextEditor('shareholdersAgr')"><i class="fa fa-ellipsis-h text-editor" aria-hidden="true"   ></i></a>
+											</div>
+											<span class="required msg-error"  ng-if="deal.followOnDeal.shareholdersAgr.length > 7000">Text too long</span>
+									 	</div>
+										<div class="form-group col-md-6 no-padding-right">
+									  		<label class="label-form label-width control-label">Loan Agreement</label>
+											<div class="froala-editor textarea-comp">
+							 					<textarea froala="froalaOptions" ng-model="deal.followOnDeal.loanAgr"></textarea>
+												<a href ng-click="getFollowOnDealTextEditor('loanAgr')"><i class="fa fa-ellipsis-h text-editor" aria-hidden="true"   ></i></a>
+											</div>
+											<span class="required msg-error"  ng-if="deal.followOnDeal.loanAgr.length > 7000">Text too long</span>
+									 	</div>
+									</div>
+								</div>
+								<h4 class="followon-title">Multiples at entry</h4>
+								<div class="followon-multiples-entry">
+									<div class="form-inline clearfx">
+										<div class="form-group col-md-6 no-padding-right">
+									  		<label class="label-form label-width control-label">Sales</label>
+									  		<input ng-model = "deal.followOnDeal.turnover" class="form-control text-width" number-input type="text" placeholder="Sales" name="dropboxLinkFollowOn"/>  
+									 	</div>
+										<div class="form-group col-md-6 no-padding-right">
+									  		<label class="label-form control-label label-width">P/E</label>
+									    	<input ng-model = "deal.followOnDeal.priceEarning" class="form-control text-width" number-input type="text" placeholder="P/E" name="dropboxLinkFollowOn"/>  
+									 	</div>
+									</div>
+									<div class="form-inline clearfx">
+										<div class="form-group col-md-6 no-padding-right">
+									  		<label class="label-form label-width control-label">EBITDA</label>
+									  		<input ng-model = "deal.followOnDeal.ebitda" class="form-control text-width" number-input type="text" placeholder="EBITDA" name="dropboxLinkFollowOn"/>  
+									 	</div>
+										<div class="form-group col-md-6 no-padding-right">
+									  		<label class="label-form control-label label-width">P/B</label>
+									    	<input ng-model = "deal.followOnDeal.priceToBook" class="form-control text-width" number-input type="text" placeholder="P/B" name="dropboxLinkFollowOn"/>  
+									 	</div>
+									</div>
+									<div class="form-inline clearfx">
+										<div class="form-group col-md-12 no-padding-right">
+									  		<label class="label-form label-width control-label">Comments</label>
+											<div class="large froala-editor textarea-comp">
+							 					<textarea froala="froalaOptions" ng-model="deal.followOnDeal.comments"></textarea>
+												<a href ng-click="getFollowOnDealTextEditor('comments')"><i class="fa fa-ellipsis-h text-editor" aria-hidden="true"   ></i></a>
+											</div>
+											<span class="required msg-error"  ng-if="deal.followOnDeal.comments.length > 7000">Text too long</span>
+									 	</div>
+									</div>
+								</div>
+							</div>
+						</div>
+					</div>
+		</div>
+		<div class="footer-add-contact" ng-class="{'full-footer':state}">
+			<div class="form-group pull-right">
+  				<input type="button" class="btn btn-default btn-form btn-cancel" value="Cancel" ng-click="cancel()"/>
+  				<input type="button" class="btn btn-default btn-form btn-save" ng-click="save()" value="Save"  ng-disabled="!dealForm.$valid || deal.firstInvestmentEntity.investmentEntity.id == deal.secondInvestmentEntity.investmentEntity.id||deal.soughtTransaction.length > 7000||
+  				deal.useOfFunds.length > 7000||deal.reasonOfRejection.length > 7000||deal.descriptionApprovedTransaction.length > 7000||deal.coInvDescriptionApprovedTransaction.length > 7000
+  				||deal.shareholdersAgr.length > 7000||deal.loanAgr.length > 7000||deal.comments.length > 7000
+  				||deal.followOnDeal.comments.length > 7000||deal.followOnDeal.loanAgr.length > 7000||deal.followOnDeal.shareholdersAgr.length > 7000
+  				|| deal.followOnDeal.descriptionApprovedTransaction.length >7000"/>
+  				<input type="button" ng-show="deal.dealStatus === 'IN_PORTFOLIO'" class="btn btn-default btn-form btn-print" value="Print Disbursement Sheet" ng-click="print()"/>
+			</div>
+		</div>
+	</div>
+</form>

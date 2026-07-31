@@ -1,0 +1,42 @@
+<div id="investorPortalSection">
+  <div id="formInvestorPortalConfig">
+    <div class="header-component p-grid">
+      <div class="p-col-6">
+        <label class="component-title">Investor Portal Metrics</label>
+      </div>
+    </div>
+    <div id="investorPortalSettings" class="control-label-container">
+      <label class="control-label"> Scenario Visibility: </label>
+      <p-autoComplete
+        #searchDirective="searchDirective"
+        search-directive
+        (completeMethod)="searchDirective.syncSearch($event, allScenarios, 'label')"
+        [(ngModel)]="selectedScenarios"
+        [forceSelection]="true"
+        [minLength]="1"
+        [size]="15"
+        [suggestions]="searchDirective.searchResults"
+        field="label"
+        name="cashflow"
+        multiple="true"
+        [dropdown]="true"
+      >
+      </p-autoComplete>
+
+      <label class="control-label dsply"
+        >Display metrics' period identifier without scenarios. (Example: 1M.2022, 2022)</label
+      >
+      <p-inputSwitch [(ngModel)]="isWithoutScenarioIncluded"></p-inputSwitch>
+    </div>
+  </div>
+  <p-footer id="investorPortalActions">
+    <button
+      pButton
+      type="button"
+      class="orange-btn"
+      (click)="save()"
+      label="Save"
+      id="saveinvestorportalconfig"
+    ></button>
+  </p-footer>
+</div>

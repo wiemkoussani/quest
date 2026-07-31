@@ -1,0 +1,193 @@
+<div class="p-grid no-margin no-padding">
+  <div class="p-col-2 no-margin no-padding shema-container">
+    <i class="fas fa-grip-vertical"></i> <span class="schema-label">{{ _componentRef?.instance.schema.label }} </span>
+  </div>
+  <div id="metricVisibilityControls" class="p-col-2 no-margin no-padding container">
+    <span
+      pTooltip="Excel Like"
+      tooltipPosition="left"
+      pButton
+      icon="fas fa-table"
+      [ngClass]="{
+        'visibility-btn-true': _componentRef?.instance.schema.visible === 'true',
+        'visibility-btn-false': _componentRef?.instance.schema.visible === 'false'
+      }"
+      (click)="
+        _componentRef?.instance.schema.visible = _componentRef?.instance.schema.visible == 'true' ? 'false' : 'true'
+      "
+    ></span>
+    <span
+      pTooltip="Deal Overview"
+      tooltipPosition="bottom"
+      pButton
+      icon="fas fa-tag"
+      [ngClass]="{
+        'visibility-btn-true': _componentRef?.instance.schema.entryVisible === 'true',
+        'visibility-btn-false': _componentRef?.instance.schema.entryVisible === 'false'
+      }"
+      (click)="
+        _componentRef?.instance.schema.entryVisible =
+          _componentRef?.instance.schema.entryVisible == 'true' ? 'false' : 'true'
+      "
+    ></span>
+    <span
+      pTooltip="Investor Portal"
+      tooltipPosition="bottom"
+      pButton
+      icon="fas fa-user-tie"
+      [ngClass]="{
+        'visibility-btn-true':
+          _componentRef?.instance.schema.investor?.visible === 'true' ||
+          _componentRef?.instance.schema.investor?.visible == true,
+        'visibility-btn-false':
+          _componentRef?.instance.schema.investor?.visible === 'false' ||
+          _componentRef?.instance.schema.investor?.visible == false ||
+          _componentRef?.instance.schema.investor == undefined
+      }"
+      (click)="changeInvestorPortalVisibility()"
+    ></span>
+    <span
+      pTooltip="Investor Portal Key Metric"
+      tooltipPosition="right"
+      pButton
+      icon="fas fa-key"
+      [ngClass]="{
+        'visibility-btn-true':
+          _componentRef?.instance.schema.investor?.keyMetric === 'true' ||
+          _componentRef?.instance.schema.investor?.keyMetric == true,
+        'visibility-btn-false':
+          _componentRef?.instance.schema.investor?.keyMetric == false ||
+          _componentRef?.instance.schema.investor?.keyMetric === 'false' ||
+          _componentRef?.instance.schema.investor == undefined
+      }"
+      (click)="changeInvestorPortalKeyMetricVisibility()"
+    ></span>
+    <span
+      pTooltip="Company Portal"
+      tooltipPosition="right"
+      pButton
+      icon="fas fa-building"
+      [ngClass]="{
+        'visibility-btn-true':
+          _componentRef?.instance.schema.companyPortal?.visible === 'true' ||
+          _componentRef?.instance.schema.companyPortal?.visible == true,
+        'visibility-btn-false':
+          _componentRef?.instance.schema.companyPortal?.visible == false ||
+          _componentRef?.instance.schema.companyPortal?.visible === 'false' ||
+          _componentRef?.instance.schema.companyPortal?.visible == undefined
+      }"
+      (click)="changeCompanyPortalVisibility()"
+    ></span>
+  </div>
+  <div class="p-col-3 no-margin no-padding container">
+    <i
+      *ngIf="_componentRef?.instance.schema.properties?.hasFormula"
+      pTooltip="Edit Formula"
+      tooltipPosition="bottom"
+      (click)="emitEditFormula($event)"
+      class="fas fa-calculator pointer"
+    ></i>
+    <i
+      *ngIf="
+        !_componentRef?.instance.schema.properties?.hasFormula &&
+        _componentRef?.instance.schema.data?.definitions?.length > 0 &&
+        _componentRef?.instance.schema.data.definitions[0].definition.length > 0
+      "
+      class="fas fa-question-circle pointer"
+      (click)="toggle($event)"
+      pTooltip="Usage Guidance"
+      tooltipPosition="bottom"
+    ></i>
+    {{
+      _componentRef?.instance.schema.data
+        ? _componentRef?.instance.schema.data?.definitions?.length > 0
+          ? (_componentRef?.instance.schema.data.definitions[0].definition | limitTo : 100)
+          : '-'
+        : _componentRef?.instance.schema.properties?.hasFormula
+        ? (_componentRef?.instance.schema.properties?.formula.formulaExpression | limitTo : 100)
+        : '-'
+    }}
+  </div>
+  <div id="metricProperties" class="p-col-2 no-margin no-padding container">
+    <span
+      pTooltip="Required"
+      tooltipPosition="bottom"
+      pButton
+      icon="fas fa-star-of-life"
+      [ngClass]="{
+        'required-btn-true': _componentRef?.instance.schema.required === 'true',
+        'visibility-btn-false':
+          _componentRef?.instance.schema.required === 'false' || _componentRef?.instance.schema.required == undefined
+      }"
+      (click)="
+        _componentRef?.instance.schema.required = _componentRef?.instance.schema.required == 'true' ? 'false' : 'true'
+      "
+    ></span>
+    <span
+      pTooltip="Percentage"
+      tooltipPosition="bottom"
+      pButton
+      icon="fas fa-percentage"
+      [ngClass]="{
+        'percentage-btn-true': _componentRef?.instance.schema.isPercentage === 'true',
+        'visibility-btn-false':
+          _componentRef?.instance.schema.isPercentage === 'false' ||
+          _componentRef?.instance.schema.isPercentage == undefined
+      }"
+      (click)="
+        _componentRef?.instance.schema.isPercentage =
+          _componentRef?.instance.schema.isPercentage == 'true' ? 'false' : 'true'
+      "
+    ></span>
+  </div>
+  <div class="p-col-1 no-margin no-padding container">
+    {{
+      _componentRef?.instance.schema.properties
+        ? _componentRef?.instance.schema.properties?.hasUnit
+          ? _componentRef?.instance.schema.properties.unit.value?.value
+          : '-'
+        : '-'
+    }}
+  </div>
+  <div class="p-col-2 no-margin no-padding container-2">
+    <span class="container-2-span">
+      <span class="btn">
+        <button pButton class="icon-btn blue-border-btn" (click)="emitEdit($event)" icon="fa fa-pencil"></button>
+      </span>
+      <span class="btn">
+        <button pButton class="icon-btn gray-border-btn" icon="fa fa-trash" (click)="emitDelete($event)"></button>
+      </span>
+    </span>
+  </div>
+</div>
+
+<p-overlayPanel #op styleClass="panel-deal no-padding" [showCloseIcon]="true">
+  <div class="p-grid" *ngIf="definition && definition?.definition !== ''">
+    <div class="p-col-10">
+      <span class="def-us">Definition / Usage Guidance</span>
+    </div>
+    <div class="p-col-2 question-container">
+      <i class="fas fa-question-circle"></i>
+    </div>
+    <div class="p-col-12 def-container">
+      <div [froalaView]="definition.definition"></div>
+    </div>
+    <div class="p-col-3 p-offset-9" *ngIf="definition.multipleLang">
+      <span
+        class="span"
+        [ngClass]="{ 'right-language': definition.language === 'EN', 'other-language': definition.language !== 'EN' }"
+        (click)="changeDefinitionLang('EN')"
+      >
+        Eng
+      </span>
+      <span class="span-2"> | </span>
+      <span
+        class="span"
+        [ngClass]="{ 'right-language': definition.language === 'FR', 'other-language': definition.language !== 'FR' }"
+        (click)="changeDefinitionLang('FR')"
+      >
+        Fr
+      </span>
+    </div>
+  </div>
+</p-overlayPanel>

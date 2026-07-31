@@ -1,0 +1,48 @@
+<p-toast></p-toast>
+<form name="calculatedMetricForm" #calculatedMetricForm="ngForm" id="formSaddCalculatedMetric">
+  <div class="p-grid">
+    <div class="p-col-12">
+      <label class="control-label required"> Calculated metric name </label>
+      <div>
+        <input
+          [(ngModel)]="calculatedDecimal.label"
+          #calculatedMetricModel="ngModel"
+          name="calculatedMetricModel"
+          class="CDinput"
+          type="text"
+          pInputText
+          required
+          [ngClass]="{ isInvalid: (isSaveBtnClicked || calculatedMetricModel.dirty) && calculatedMetricModel.invalid }"
+        />
+        <div *ngIf="calculatedMetricModel.invalid && (isSaveBtnClicked || calculatedMetricModel.dirty)" class="msg">
+          Calculated metric label is required
+        </div>
+      </div>
+    </div>
+
+    <div class="p-col-12">
+      <label class="control-label required">Formula</label>
+      <input
+        #exemple
+        type="text"
+        placeholder="Type @ to search..."
+        class="form-control"
+        rows="5"
+        [(ngModel)]="calculatedDecimal.properties.formula.formulaExpression"
+        mwlTextInputAutocomplete
+        [findChoices]="findChoices.bind(this)"
+        [getChoiceLabel]="getChoiceLabel"
+        (keydown)="checkForCrossFormula($event)"
+        name="formula"
+        (choiceSelected)="setCursor($event)"
+      />
+      <div *ngIf="!validate().response && isSaveBtnClicked" class="msg">
+        {{ validate().message }}
+      </div>
+    </div>
+    <p-footer>
+      <button type="button" pButton (click)="cancel()" label="Cancel" class="gray-btn"></button>
+      <button type="submit" pButton (click)="save()" class="orange-btn" label="Save" id="saveCalculatedMetric"></button>
+    </p-footer>
+  </div>
+</form>

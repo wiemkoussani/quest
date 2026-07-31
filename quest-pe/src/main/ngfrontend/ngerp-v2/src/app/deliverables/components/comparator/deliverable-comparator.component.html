@@ -1,0 +1,297 @@
+<!--suppress HtmlDeprecatedAttribute -->
+<div class="scroll">
+  <div class="p-grid filter-section comparator-filter">
+    <form name="form" #filterForm="ngForm" class="p-col-12 no-padding">
+      <div class="p-grid">
+        <div class="form-group p-col-4">
+          <label class="control-label">{{ 'TABLE.COMPANY' | translate }}</label>
+          <p-autoComplete
+            #sd="searchDirective"
+            search-directive
+            name="Companies"
+            [(ngModel)]="comparatorFilter.companies"
+            [suggestions]="sd.searchResults"
+            field="name"
+            [forceSelection]="true"
+            (completeMethod)="sd.asyncSearch($event, searchCompanies)"
+            [multiple]="true"
+            [size]="30"
+            [minLength]="1"
+            [dropdown]="true"
+            class="selected-item-with-icon"
+          >
+            <ng-template let-entry pTemplate="selectedItem">
+              <span>
+                <i class="fa fa-building-o"></i> <span>{{ entry.name }}</span></span
+              >
+            </ng-template>
+            <ng-template let-entry pTemplate="item">
+              <div class="p-grid">
+                <div class="p-col-fixed">
+                  <span class="dropdown-icon">
+                    <i class="fa fa-building-o"></i>
+                  </span>
+                </div>
+                <div class="p-col">
+                  <span>{{ entry.name }}</span>
+                </div>
+              </div>
+            </ng-template>
+          </p-autoComplete>
+        </div>
+
+        <div class="form-group p-col-4">
+          <label class="control-label">{{ 'COMPANY.SECTOR' | translate }}</label>
+          <div
+            #sectorsTree="SectorsTree"
+            sectors-tree
+            [editMode]="data.config != undefined"
+            [data]="[]"
+            [(selectedElements)]="comparatorFilter.sectors"
+          ></div>
+        </div>
+
+        <div class="form-group p-col-4">
+          <label class="control-label">{{ 'TABLE.FUND' | translate }}</label>
+          <div class="p-inputgroup">
+            <span class="p-inputgroup-addon"><i class="fas fa-search"></i></span>
+            <p-autoComplete
+              name="Funds"
+              [(ngModel)]="comparatorFilter.funds"
+              [suggestions]="sd.searchResults"
+              field="name"
+              [forceSelection]="true"
+              (completeMethod)="sd.asyncSearch($event, searchFunds)"
+              [size]="30"
+              [minLength]="1"
+              [multiple]="true"
+            >
+            </p-autoComplete>
+          </div>
+        </div>
+      </div>
+      <div class="p-grid">
+        <div class="form-group p-col-4">
+          <label class="control-label">{{ 'TABLE.COUNTRY' | translate }}</label>
+          <div
+            #countriesTree="CountriesTree"
+            countries-tree
+            [editMode]="data.config != undefined"
+            [(selectedElements)]="comparatorFilter.countries"
+          ></div>
+        </div>
+        <div class="form-group p-col-4 btn-inline-input">
+          <button
+            pButton
+            type="button"
+            label="{{ 'BUTTON.RESET' | translate }}"
+            (click)="resetFilter(); sectorsTree.resetTree(); countriesTree.resetTree()"
+            class="gray-btn"
+          ></button>
+          <button
+            pButton
+            type="button"
+            label="{{ 'BUTTON.START' | translate }}"
+            class="orange-btn corner-btn"
+            (click)="getComparatorCompanies()"
+          ></button>
+        </div>
+      </div>
+    </form>
+    <app-saved-search
+      #savedSearchComponent
+      [formToSaveAsString]="this.comparatorFilter"
+      [savedSearchType]="'COMPARATOR'"
+      (selectedSavedSearch)="setFormValue($event); countriesTree.selectNodeOfSavedSearch($event.countries)"
+    >
+    </app-saved-search>
+  </div>
+
+  <div class="p-col-12 no-padding">
+    <div class="header-component p-grid">
+      <div class="p-col-6">
+        <label class="component-title">{{ 'METRICS.COMPARATOR' | translate }}</label>
+      </div>
+      <div class="p-col-6" align="right">
+        <button
+          class="orange-border-btn"
+          icon="fa fa-plus"
+          type="button"
+          label="{{ 'COMPONENT_NAME.ADD_NEW_COLUMN' | translate }}"
+          pButton
+          (click)="addColumn()"
+        ></button>
+      </div>
+    </div>
+    <p-table [value]="companiesList" [columns]="columns" styleClass="comparator-table">
+      <ng-template pTemplate="header" let-columns>
+        <tr>
+          <th>
+            {{ 'DELIVRABLES.COMPANY_NAME' | translate }}
+          </th>
+          <th *ngFor="let col of columns; let columnIndex = index">
+            <div class="p-grid">
+              <div class="p-inputgroup head-indicator">
+                <span class="close-indicator" (click)="deleteColumn(columnIndex)">
+                  <i class="fa fa-close"></i>
+                </span>
+                <p-dropdown
+                  [options]="types"
+                  placeholder="{{ 'METRICS.SELECT_TYPE' | translate }}"
+                  [(ngModel)]="col.type"
+                  (onChange)="onTypeChange(columnIndex)"
+                  appendTo="body"
+                >
+                </p-dropdown>
+              </div>
+            </div>
+          </th>
+        </tr>
+      </ng-template>
+
+      <ng-template pTemplate="body" let-rowData let-company let-rowIndex="rowIndex">
+        <tr *ngIf="rowIndex == 0">
+          <td></td>
+          <td class="td" *ngFor="let col of columns; let columnIndex = index">
+            <div class="set-met-container">
+              <div
+                ComparatorDirective
+                [columnType]="col.type"
+                [metricCategory]="data.type"
+                [selectedOptions]="getSelectedObject(col)"
+                (chosenMetric)="setMetric($event, columnIndex)"
+              ></div>
+            </div>
+
+            <div *ngIf="col.type !== 'indicator' && col.type !== ''">
+              <div class="p-grid drag-drop-section">
+                <div
+                  class="p-col-6 drop-metc"
+                  pDroppable="metric"
+                  (drop)="setFirstMetric(columnIndex)"
+                  (dragover)="allowDrop($event)"
+                >
+                  {{ col.firstMetricIdentifier }}
+                </div>
+                <div
+                  class="p-col-6 drop-metc"
+                  pDroppable="metric"
+                  (drop)="setSecondMetric(columnIndex)"
+                  (dragover)="allowDrop($event)"
+                >
+                  {{ col.secondMetricIdentifier }}
+                </div>
+              </div>
+            </div>
+            <div
+              *ngIf="col.type !== ''"
+              class="drag"
+              pDraggable="metric"
+              draggable="true"
+              (dragstart)="dragStarted(col.metric, columnIndex)"
+            >
+              <span>{{ col.metric?.metricIdentifier }}</span>
+            </div>
+          </td>
+        </tr>
+
+        <tr>
+          <td>
+            {{ company.company?.name }}
+          </td>
+          <td *ngFor="let col of columns; let columnIndex = index" class="center">
+            <span *ngIf="metricValues[rowIndex][columnIndex]?.length == 1">{{
+              metricValues[rowIndex][columnIndex][0].value
+            }}</span>
+            <span
+              *ngIf="metricValues[rowIndex][columnIndex]?.length > 1"
+              class="multipleValues badge"
+              (click)="chooseMetricValue(metricValues[rowIndex][columnIndex], rowIndex, columnIndex)"
+              >multiple values !</span
+            >
+          </td>
+        </tr>
+      </ng-template>
+    </p-table>
+    <div class="p-col-12" align="right">
+      <button
+        class="orange-btn"
+        type="button"
+        label="{{ 'BUTTON.SAVE_CONFIGURATION' | translate }}"
+        pButton
+        (click)="displayConfigDialog()"
+      ></button>
+    </div>
+  </div>
+
+  <p-fieldset legend="{{ 'METRICS.CHART' | translate }}" class="p-col-12 no-padding">
+    <div class="p-grid">
+      <div class="p-col-12 no-padding" *ngIf="!showChart">
+        <div class="p-grid">
+          <div class="drag-drop-block">
+            <div id="AxeY" class="axe AxeY" pDroppable="metric" (dragover)="allowDrop($event)" (drop)="setYAxis()">
+              <p>{{ 'METRICS.DROP_Y' | translate }}</p>
+            </div>
+            <div id="AxeX" class="axe AxeX" pDroppable="metric" (dragover)="allowDrop($event)" (drop)="setXAxis()">
+              <p>{{ 'METRICS.DROP_X' | translate }}</p>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="p-col-12" *ngIf="showChart">
+        <div class="p-grid">
+          <div class="p-col-2 Ydrop" pDroppable="metric" (dragover)="allowDrop($event)" (drop)="setYAxis()"></div>
+          <div class="p-col-10">
+            <highcharts-chart
+              [Highcharts]="Highcharts"
+              [constructorType]="chartConstructor"
+              [options]="chartOptions"
+              (chartInstance)="setChartInstance($event)"
+              [(update)]="updateFromInput"
+              class="highcharts"
+            >
+            </highcharts-chart>
+            <div class="Xdrop" pDroppable="metric" (dragover)="allowDrop($event)" (drop)="setXAxis()"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </p-fieldset>
+  <p-dialog
+    appendTo="body"
+    [header]="'Choose Metric Value'"
+    (onShow)="dialog.moveOnTop()"
+    #dialog
+    draggable="true"
+    [(visible)]="displayChooseValue"
+    styleClass="dialog-style"
+  >
+    <div class="p-grid static-table-container">
+      <table class="static-table">
+        <thead>
+          <th>{{ 'TABLE.TEMPLATE' | translate }}</th>
+          <th>{{ 'TABLE.METRIC_VALUE' | translate }}</th>
+        </thead>
+        <tbody>
+          <tr *ngFor="let value of multipleValues">
+            <th>{{ value.template }}</th>
+            <td>
+              <p-radioButton [label]="value.value" [value]="value" [(ngModel)]="chosenValue"></p-radioButton>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="p-col-12">
+      <button
+        class="orange-btn"
+        type="button"
+        label="{{ 'BUTTON.DONE' | translate }}"
+        pButton
+        align="right"
+        (click)="setChosenMetricValue()"
+      ></button>
+    </div>
+  </p-dialog>
+</div>
+<p-toast></p-toast>

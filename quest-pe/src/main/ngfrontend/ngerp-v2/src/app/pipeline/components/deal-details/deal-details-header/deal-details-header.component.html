@@ -1,0 +1,95 @@
+<div class="p-grid header-container">
+  <div class="indicators-section" [ngClass]="{ 'editable-section': component.isOverviewActive() }">
+    <table class="top-value-tab p-5 default" id="v">
+      <tr>
+        <td>
+          <p-tag class="p-mr-2"
+            ><img src="assets/img/Total-value-black.png" /> {{ component.dealShortcut.funds }}</p-tag
+          >
+        </td>
+        <td
+          *ngIf="
+            component.dealShortcut.hotDeal != null &&
+            component.featureToggleService.isVisible('DEAL.DEAL_TEMPERATURE') &&
+            component.overviewFieldsState['hotDeal'].displayed
+          "
+        >
+          <p-tag class="p-mr-2"
+            ><img src="assets/img/temperature-white.png" />{{
+              component.dealShortcut.hotDeal != null ? component.dealShortcut.hotDeal.value : '-'
+            }}</p-tag
+          >
+        </td>
+        <td *ngIf="component.dealShortcut.dealStatus != null">
+          <p-tag class="p-mr-2"
+            ><img src="assets/img/status-black.png" />
+            {{ component.dealShortcut.dealStatus != null ? component.dealShortcut.dealStatus.label : '-' }}</p-tag
+          >
+        </td>
+
+        <td *ngIf="component.dealShortcut.subStatus != null && component.overviewFieldsState['subStatus'].displayed">
+          <p-tag class="p-mr-2"
+            ><img src="assets/img/subStatus-white.png" />
+            {{ component.dealShortcut.subStatus != null ? component.dealShortcut.subStatus.value : '-' }}</p-tag
+          >
+        </td>
+        <td
+          *ngIf="
+            (component.dealShortcut.africinvestSector != null &&
+              component.featureToggleService.isVisible('DEAL.INTERNAL_SECTOR') &&
+              component.overviewFieldsState['africinvestSector'].displayed) ||
+            (component.dealShortcut.sectors?.length > 0 &&
+              component.featureToggleService.isVisible('DEAL.SECTORS') &&
+              component.overviewFieldsState['financialESGSector'].displayed)
+          "
+        >
+          <p-tag class="p-mr-2"
+            ><img src="assets/img/Sector-black.png" />
+            <span
+              class="sector-name"
+              *ngIf="
+                component.dealShortcut.africinvestSector != null &&
+                component.featureToggleService.isVisible('DEAL.INTERNAL_SECTOR') &&
+                component.overviewFieldsState['africinvestSector'].displayed
+              "
+            >
+              {{
+                component.dealShortcut.africinvestSector != null ? component.dealShortcut.africinvestSector.value : '-'
+              }}
+            </span>
+
+            <span
+              class="sector-name"
+              *ngIf="
+                component.overviewFieldsState['financialESGSector'].displayed &&
+                component.featureToggleService.isVisible('DEAL.SECTORS') &&
+                component.dealShortcut.sectors?.length > 0
+              "
+            >
+              <li class="deal-shortcut" *ngFor="let item of component.dealShortcut.sectors">
+                {{ item.name }}
+              </li>
+            </span>
+          </p-tag>
+        </td>
+
+        <td *ngIf="component.overviewFieldsState['countryRegion'].displayed">
+          <p-tag class="p-mr-2">
+            <img src="assets/img/location-black.png" />
+            <span *ngIf="component.overviewFieldsState['countryRegion'].displayed">
+              <span *ngIf="component.dealShortcut.country !== '-'"
+                ><img
+                  class="country-flag"
+                  src="assets/img/countryFlag/{{
+                    component.dealShortcut.country?.name | firstLetterUppercase : '_'
+                  }}.png"
+                  title="{{ component.dealShortcut.country?.name }}"
+              /></span>
+            </span>
+          </p-tag>
+        </td>
+      </tr>
+    </table>
+    <!--  <button pButton (click)="editOverviewIndicators()" class="edit-btn icon-btn transparent-border-btn info" icon="fa fa-pencil"></button> -->
+  </div>
+</div>

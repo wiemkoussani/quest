@@ -1,0 +1,283 @@
+<div class="p-col-12" align="right">
+  <button
+    *ngIf="
+      hasUpdateAccessOperation() &&
+      (data.isGlobal
+        ? featureToggleService.isVisible('RECEIVABLE.RECEIVABLES.ADD_RECEIVABLE_GLOBAL')
+        : featureToggleService.isVisible('RECEIVABLE.RECEIVABLES.ADD_RECEIVABLE')) &&
+      hasPermission('addReceivable')
+    "
+    pButton
+    pRipple
+    class="orange-btn"
+    [label]="
+      data.isGlobal
+        ? ('RECEIVABLE.RECEIVABLES.ADD_RECEIVABLE_GLOBAL' | translate)
+        : ('RECEIVABLE.RECEIVABLES.ADD_RECEIVABLE' | translate)
+    "
+    (click)="addReceivable()"
+    id="addReceivable"
+  ></button>
+</div>
+<p-tabView id="receivablesTabView" [(activeIndex)]="activeIndex" (onChange)="onTabChange($event)">
+  <p-tabPanel header="{{ 'RECEIVABLE.PLURAL_ENTITY' | translate }} Table">
+    <ng-container *ngIf="activeIndex === 0">
+      <div id="receivablesWelcomeSection">
+        <app-table-menu
+          *ngIf="!data?.readOnly && data.isGlobal"
+          (filterButtonClick)="displayFilter = !displayFilter"
+          [filterCounter]="totalOfFilteredElements"
+          [items]="items"
+          [filterElements]="formControlProperties"
+        >
+        </app-table-menu>
+
+        <p-sidebar [(visible)]="displayFilter" position="right" #sidebarRef>
+          <div [ngClass]="{ hide: !displayFilter }" class="p-col-12 filter-section">
+            <div class="filer-header">
+              <button
+                title="close"
+                class="close-sidebar-btn"
+                type="button"
+                (click)="closeFilterSideBar()"
+                pButton
+                icon="pi pi-times"
+              ></button>
+              <div class="filter-title">
+                <span>Receivables Filter</span>
+                <i class="pi pi-filter filter-icon"> </i>
+              </div>
+            </div>
+
+            <app-saved-search-Info
+              (cancel)="onSavedSearchInfoCancel()"
+              [currentSavedSearchName]="currentSavedSearchName"
+              *ngIf="currentSavedSearchName !== ''"
+            >
+            </app-saved-search-Info>
+
+            <form [formGroup]="filterForm">
+              <p-fieldset legend="{{ 'FILTER.CRITERIA' | translate }}">
+                <div class="p-grid">
+                  <div class="form-group p-col-12">
+                    <label class="control-label">{{ 'RECEIVABLE.RECEIVER' | translate }}</label>
+                    <div class="p-inputgroup">
+                      <span class="p-inputgroup-addon"><i class="fas fa-search"></i></span>
+                      <p-autoComplete
+                        formControlName="beneficiaries"
+                        #searchDirective="searchDirective"
+                        search-directive
+                        [suggestions]="searchDirective.searchResults"
+                        [multiple]="true"
+                        field="name"
+                        (completeMethod)="
+                          searchDirective.syncSearch($event, receivableParameters.beneficiaries, 'name')
+                        "
+                        [size]="30"
+                        [minLength]="1"
+                        class="selected-item-with-icon"
+                      >
+                      </p-autoComplete>
+                    </div>
+                  </div>
+                  <div class="form-group p-col-12">
+                    <label class="control-label">{{ 'RECEIVABLE.PAYER' | translate }}</label>
+                    <div class="p-inputgroup">
+                      <span class="p-inputgroup-addon"><i class="fas fa-search"></i></span>
+                      <p-autoComplete
+                        formControlName="lenders"
+                        [suggestions]="searchDirective.searchResults"
+                        [multiple]="true"
+                        field="name"
+                        (completeMethod)="searchDirective.syncSearch($event, receivableParameters.lenders, 'name')"
+                        [size]="30"
+                        [minLength]="1"
+                      >
+                      </p-autoComplete>
+                    </div>
+                  </div>
+                  <div class="form-group p-col-12">
+                    <label class="control-label">Type</label>
+                    <p-autoComplete
+                      formControlName="types"
+                      [suggestions]="searchDirective.searchResults"
+                      [forceSelection]="true"
+                      field="value"
+                      (completeMethod)="
+                        searchDirective.syncSearch($event, receivableParameters.payablesAndReceivablesTypes, 'value')
+                      "
+                      [size]="30"
+                      [minLength]="1"
+                      [dropdown]="true"
+                      [multiple]="true"
+                    >
+                    </p-autoComplete>
+                  </div>
+                </div>
+                <div class="p-grid">
+                  <div class="sm-6 p-col-12 no-padding">
+                    <div class="p-grid">
+                      <div class="form-group sm-6 p-col-6">
+                        <label class="control-label">Invoice Date</label>
+                        <p-calendar
+                          appendTo="body"
+                          formControlName="invoiceDate"
+                          [showIcon]="true"
+                          dateFormat="dd/mm/yy"
+                        ></p-calendar>
+                      </div>
+                      <div class="form-group sm-6 p-col-6">
+                        <label class="control-label">Payment Date</label>
+                        <p-calendar
+                          appendTo="body"
+                          formControlName="paymentDate"
+                          [showIcon]="true"
+                          dateFormat="dd/mm/yy"
+                        ></p-calendar>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="sm-12 p-col-12 form-group btn-inline-input">
+                    <button pButton label="Reset" class="gray-btn" (click)="resetFilter()"></button>
+                    <button pButton label="Filter" class="orange-btn" (click)="onFilterClick()"></button>
+                  </div>
+                </div>
+              </p-fieldset>
+              <app-saved-search
+                #savedSearchComponent
+                [formGroup]="filterForm"
+                [formToSaveAsString]="this.filterForm.value"
+                [savedSearchType]="'RECEIVABLE'"
+                (selectedSavedSearch)="setFormValueOnSavedSearchChange($event)"
+              >
+              </app-saved-search>
+            </form>
+          </div>
+        </p-sidebar>
+
+        <q-table
+          [value]="receivables"
+          [tableUtil]="tableUtil"
+          (onEdit)="
+            !data?.readOnly && hasPermission('editReceivable')
+              ? editDblClickEventHandler($event.entity, $event.index)
+              : null
+          "
+          (td)="tableDirective = $event"
+          id="allReceivables"
+        >
+          <ng-container *ngFor="let receivableTemplate of receivableTemplates">
+            <ng-template
+              *ngIf="receivableTemplate.dtoField != null"
+              let-receivable
+              qTemplate="{{ receivableTemplate.template }}"
+            >
+              {{ ContentUtil.getTransformedValue(receivableTemplate, receivable) }}
+            </ng-template>
+          </ng-container>
+
+          <ng-template qTemplate="payable" let-receivable
+            ><img
+              class="ReceivableNature"
+              [src]="receivable.payable ? 'assets/img/funds.png' : 'assets/img/amount.png'"
+              [title]="receivable.payable ? 'Payable' : 'Receivable'"
+            />
+          </ng-template>
+          <ng-template qTemplate="currency" let-receivable>
+            <div class="currency-flag currency-flag-{{ receivable.currency?.name.toLowerCase() }}"></div>
+            <span class="ccy-name" *ngIf="receivable.currency?.name !== '-'">{{ receivable.currency?.name }}</span>
+          </ng-template>
+          <ng-template qTemplate="amount" let-receivable>{{ receivable.amount | number : '1.3-3' }} </ng-template>
+          <ng-template qTemplate="validated" let-receivable>{{ receivable.validated ? 'Yes' : 'No' }} </ng-template>
+          <ng-template qTemplate="paid" let-receivable>{{ receivable.paid ? 'Yes' : 'No' }}</ng-template>
+          <ng-template qTemplate="invoiceDate" let-receivable
+            >{{ receivable.invoiceDate | date : 'dd/MM/yyyy' }}
+          </ng-template>
+          <ng-template qTemplate="paymentDate" let-receivable
+            >{{ receivable.paymentDate | date : 'dd/MM/yyyy' }}
+          </ng-template>
+          <ng-template qTemplate="description" let-receivable>
+            <div [froalaView]="receivable.description | limitTo : '35'"></div>
+          </ng-template>
+          <ng-template qTemplate="controlButtons" let-receivable let-index="index">
+            <td [ngClass]="featureToggleService.isVisible('AUDIT.VIEW_HISTORY') ? 'tab-col-3btn' : 'tab-col-2btn'">
+              <div id="receivableActionButtons">
+                <button
+                  *ngIf="hasUpdateAccessOperation() && !data.readOnly && hasPermission('editReceivable')"
+                  pButton
+                  icon="fa fa-pencil"
+                  class="icon-btn blue-border-btn"
+                  (click)="editReceivable(receivable, index)"
+                  [disabled]="!isReceivableViewable(receivable)"
+                ></button>
+
+                <button
+                  pButton
+                  class="icon-btn blue-border-btn"
+                  (click)="showPanel($event, op)"
+                  icon="fas fa fa-ellipsis-h"
+                  pTooltip="More options"
+                ></button>
+
+                <p-overlayPanel #op class="panel-deal no-padding panel-snap" [ngStyle]="{ width: '400px' }">
+                  <div
+                    *ngIf="featureToggleService.isVisible('AUDIT.VIEW_HISTORY')"
+                    (click)="viewHistory(receivable)"
+                    class="more-buttons-container"
+                  >
+                    <button
+                      class="blue-border-btn icon-btn More-buttons"
+                      icon="pi pi-file"
+                      pButton
+                      type="button"
+                    ></button>
+                    <span class="More-buttons-text">Audit</span>
+                  </div>
+                  <div
+                    *ngIf="hasUpdateAccessOperation() && !data.readOnly"
+                    #globalDeleteDirective="globalDeleteDirective"
+                    global-delete
+                    (click)="
+                      isReceivableDeletable(receivable)
+                        ? globalDeleteDirective.remove(
+                            receivablesService.checkJointsOnDelete,
+                            receivablesService.deleteReceivable
+                          )
+                        : nope()
+                    "
+                    entityId="{{ receivable.id }}"
+                    type="receivable"
+                    entityName="{{ getReceivableDeleteEntityName(receivable) }}"
+                    class="more-buttons-container"
+                  >
+                    <button
+                      class="icon-btn blue-border-btn More-buttons"
+                      icon="pi pi-trash"
+                      pButton
+                      type="button"
+                      [disabled]="!isReceivableDeletable(receivable)"
+                    ></button>
+
+                    <span class="More-buttons-text">{{ 'TABLE.DELETE' | translate }}</span>
+                  </div>
+                </p-overlayPanel>
+              </div>
+            </td>
+          </ng-template>
+        </q-table>
+      </div>
+    </ng-container>
+  </p-tabPanel>
+  <p-tabPanel header="{{ 'RECEIVABLE.RECEIVABLES.CALENDAR' | translate }}">
+    <ng-container *ngIf="activeIndex === 1">
+      <div #EventsCalendar></div>
+    </ng-container>
+  </p-tabPanel>
+</p-tabView>
+<p-toast></p-toast>
+<app-waiting-state
+  [disappearAfterWithMilliSecond]="5000"
+  [waiting]="waitingForExport"
+  [operation]="Operations.EXPORTING"
+  [Item]="'Receivable.csv'"
+></app-waiting-state>

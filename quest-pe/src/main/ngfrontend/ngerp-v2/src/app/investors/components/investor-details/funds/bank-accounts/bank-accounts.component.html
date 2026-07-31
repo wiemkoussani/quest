@@ -1,0 +1,125 @@
+<div id="bankAccountSection">
+  <div class="p-col-12" align="right">
+    <button
+      *ngIf="hasUpdateAccessOperation()"
+      pButton
+      pRipple
+      type="button"
+      label="{{ 'INVESTORS.ADD_BANK_ACCOUNT' | translate }}"
+      class="orange-btn"
+      (click)="addBankAccount()"
+      id="addBankAccount"
+    ></button>
+  </div>
+  <!-- <div class="empty-msg p-grid">
+        <h4 *ngIf="bankAccountsList.length == 0 ">
+            No Bank Accounts  Found
+        </h4> 
+    </div>-->
+
+  <div class="section-not-found" *ngIf="bankAccountsList?.length == 0">
+    {{ 'INVESTORS.NO_BANK_ACCOUNTS_FOUND' | translate }}
+  </div>
+  <p-table
+    #dt
+    [columns]="cols"
+    *ngIf="bankAccountsList.length != 0"
+    [value]="bankAccountsList"
+    [totalRecords]="totalRecords"
+    (onPage)="getPage($event)"
+    [paginator]="true"
+    [rows]="20"
+    class="scrollable-table"
+    id="allBankAccounts"
+  >
+    <ng-template pTemplate="caption">
+      <div class="table-search-container">
+        <input
+          type="text"
+          pInputText
+          size="50"
+          [(ngModel)]="filterWord"
+          placeholder="{{ 'TABLE.SEARCH' | translate }}"
+          (keyup)="filterDataPage()"
+          class="table-search"
+          id="search"
+        />
+      </div>
+    </ng-template>
+    <ng-template pTemplate="header" let-columns>
+      <tr>
+        <th *ngFor="let col of columns" [pSortableColumn]="col.field" [hidden]="col.visible === false">
+          {{ col.header }}
+          <p-sortIcon [field]="'col.field'"></p-sortIcon>
+        </th>
+        <th *ngIf="hasUpdateAccessOperation()" class="tab-col-2btn"></th>
+      </tr>
+    </ng-template>
+    <ng-template pTemplate="body" let-account>
+      <tr (dblclick)="editDblClickEventHandler(account)">
+        <td *ngIf="!data.isGlobal">
+          {{ account.fundRaising?.fundName.name }}
+        </td>
+        <td *ngIf="!data.isGlobal && !data.isInvestorVehicle">
+          {{ account.investorVehicle?.name }}
+        </td>
+        <td>
+          {{ account.beneficiaryName }}
+        </td>
+        <td>
+          {{ account.beneficiaryBank }}
+        </td>
+        <td>
+          {{ account.ibanNumber }}
+        </td>
+        <td>
+          <div [froalaView]="account.adress | limitTo : limit"></div>
+        </td>
+        <td>
+          {{ account.codeSWIFT }}
+        </td>
+
+        <td
+          *ngIf="hasUpdateAccessOperation()"
+          [ngClass]="featureToggleService.isVisible('AUDIT.VIEW_HISTORY') ? 'tab-col-2btn' : 'tab-col-1btn'"
+        >
+          <div id="bankAccountActionButtons">
+            <button
+              *ngIf="!data.readOnly && !data?.isReadOnlyAccessRights"
+              pButton
+              icon="fa fa-pencil"
+              class="icon-btn blue-border-btn"
+              (click)="editBankAccount(account)"
+            ></button>
+            <button
+              *ngIf="!data.readOnly && !data?.isReadOnlyAccessRights"
+              pButton
+              type="button"
+              (click)="deleteBankAccount(account)"
+              class="icon-btn gray-border-btn"
+              icon="fa fa-trash"
+            ></button>
+            <button
+              *ngIf="featureToggleService.isVisible('AUDIT.VIEW_HISTORY') && !data?.isReadOnlyAccessRights"
+              pButton
+              type="button"
+              icon="pi pi-file"
+              class="ui-button-secondary"
+              (click)="viewHistory(account)"
+              class="gray-border-btn icon-btn"
+            ></button>
+          </div>
+        </td>
+      </tr>
+    </ng-template>
+    <ng-template pTemplate="emptymessage" let-columns>
+      <tr class="no-record-found">
+        <td [attr.colspan]="columns.length">
+          {{ 'INVESTORS.NO_RECORDS_FOUND' | translate }}
+        </td>
+      </tr>
+    </ng-template>
+  </p-table>
+
+  <p-toast></p-toast>
+</div>

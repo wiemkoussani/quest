@@ -1,0 +1,32 @@
+<p-selectButton
+  class="select"
+  (click)="updateMap()"
+  [options]="options"
+  [(ngModel)]="selectedOption"
+  optionLabel="name"
+></p-selectButton>
+
+<!-- <p-selectButton [options]="options" [(ngModel)]="selectedOption">
+        <ng-template let-options>
+          <button class="ui-button mybtn">{{options.name}}
+          </button>
+        </ng-template>
+       </p-selectButton> -->
+<!--
+               <p-selectButton  (click)="updateMap()" [options]="options" [(ngModel)]="selectedOption">   
+        <ng-template let-options>
+        <button class="ui-button mybtn">{{options.name}}
+        </button>
+      </ng-template></p-selectButton>
+       -->
+<highcharts-chart
+  *ngIf="this.mapChart"
+  [Highcharts]="Highcharts"
+  [constructorType]="'mapChart'"
+  [options]="mapChart"
+  (chartInstance)="setMapChartInstance($event)"
+  [(update)]="updateFromInput"
+  class="highcharts"
+></highcharts-chart>
+<loading-spinner *ngIf="isLoading"></loading-spinner>
+<empty-data-set *ngIf="emptyDataSet"></empty-data-set>

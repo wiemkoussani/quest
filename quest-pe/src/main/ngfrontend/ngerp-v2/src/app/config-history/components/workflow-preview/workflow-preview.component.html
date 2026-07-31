@@ -1,0 +1,176 @@
+<p-fieldset legend="{{ 'WORKFLOW.GLOBAL_INFORMATION' | translate }}">
+  <p-tabView styleClass="tab-view deal-tabview">
+    <p-tabPanel header="{{ 'WORKFLOW.TEAMS' | translate }}" [selected]="true">
+      <div class="p-grid">
+        <div
+          *ngFor="
+            let team of this.workflowDetails.workflowDefinition.customWorkflow.teamDefinition?.teamGroupList;
+            let i = index
+          "
+          [class]="i % 2 == 0 && i == numberOfTeams - 1 ? 'p-col-12 team' : 'p-col-6 team'"
+        >
+          <p-fieldset [legend]="team.label">
+            <div class="p-grid">
+              <div *ngFor="let member of team.teamMemberList" class="p-col-4">
+                <span class="member-icon">
+                  <i [class]="member.type === 'Simple' ? 'fas fa-user' : 'fas fa-users'"></i> {{ member.label }}
+                </span>
+              </div>
+            </div>
+          </p-fieldset>
+        </div>
+        <div class="section-not-found" *ngIf="!isTeamsDefined()">{{ 'WORKFLOW.NO_TEAMS_FOUND' | translate }}</div>
+      </div>
+    </p-tabPanel>
+    <p-tabPanel header="{{ 'STATUS.DEAL_STATUS' | translate }}">
+      <div #lifeCycleStepContainerRef></div>
+      <div *ngIf="workflowDetails.workflowDefinition.statusGroup == null" class="p-col-12">
+        <div class="section-not-found">
+          {{ 'STATUS.NO_DEAL_STATUS_FOUND' | translate }}
+        </div>
+      </div>
+    </p-tabPanel>
+    <p-tabPanel header="{{ 'STATUS.COMPANY_STATUS' | translate }}">
+      <div class="p-grid">
+        <s-table
+          *ngIf="workflowDetails.workflowDefinition.companyStatusDefinition != null"
+          [elements]="workflowDetails.workflowDefinition.companyStatusDefinition.companyStatusConfigList"
+          [tableColumns]="tableColumns"
+          [sTableConfig]="sTableConfig"
+          (onTableColumnVisibilityChange)="updateVisibility($event)"
+        >
+          <ng-template qTemplate="companyStatus" let-rule>
+            <div class="container-padding">
+              <i [class]="getCompanyStatusIconClass(rule.companyStatus)" class="company-status-icon"></i>
+              {{ companyStatusEnumToLabel(rule.companyStatus) }}
+            </div>
+          </ng-template>
+
+          <ng-template qTemplate="dealStatus" let-rule>
+            <div class="container-padding">
+              {{
+                rule.companyStatus === 'IDENTIFIED' ? '(Default status)' : displayStagedStatusList(rule.stagedStatuses)
+              }}
+            </div>
+          </ng-template>
+
+          <ng-template qTemplate="dealCardinality" let-rule>
+            <div class="container-padding">
+              {{
+                rule.dealCardinality === 'ONE'
+                  ? 'At least one deal'
+                  : rule.companyStatus === 'IDENTIFIED'
+                  ? '(Default status)'
+                  : "All company's deals"
+              }}
+            </div>
+          </ng-template>
+        </s-table>
+        <div class="section-not-found" *ngIf="workflowDetails.workflowDefinition.companyStatusDefinition == null">
+          {{ 'WORKFLOW.NO_COMPANY_STATUS_CONFIGURATION' | translate }}
+        </div>
+      </div>
+    </p-tabPanel>
+  </p-tabView>
+</p-fieldset>
+<p-fieldset legend="Transitions">
+  <div class="p-grid">
+    <!--        <div *ngIf="workflowDetails.workflowDefinition.statusGroup != null" class="p-col-12" align="right">-->
+    <!--            <button type="button" pButton  (click)="openDiagram()" label="Show Diagram" class="show-diagram-btn"> </button>-->
+    <!--        </div>-->
+    <div class="p-col-12">
+      <p-table
+        *ngIf="workflowDetails.workflowDefinition.statusGroup != null"
+        [columns]="this.workflowDetails.workflowDefinition.transitionSnapshot.statusGroup.status"
+        class="scrollable-table"
+        [value]="this.workflowDetails.workflowDefinition.transitionSnapshot.statusGroup.status"
+        scrollHeight="350px"
+      >
+        <ng-template let-columns pTemplate="header">
+          <tr (mousedown)="unselectTransition()">
+            <th></th>
+            <th *ngFor="let col of columns">
+              <div align="center">
+                {{ col.label }}
+              </div>
+            </th>
+          </tr>
+        </ng-template>
+        <ng-template let-columns="columns" let-r="rowIndex" let-state pTemplate="body">
+          <tr>
+            <td>{{ state['label'] }}</td>
+            <td *ngFor="let col of columns; let c = index">
+              <div *ngIf="c != r" align="center">
+                <button
+                  *ngIf="adjacencyMatrix[r][c]['active'] === false"
+                  pButton
+                  class="icon-btn gray-border-btn"
+                  icon="fas fa-ban"
+                  disabled
+                ></button>
+                <button
+                  *ngIf="adjacencyMatrix[r][c]['active'] === true"
+                  pButton
+                  class="icon-btn blue-border-btn"
+                  icon="fa fa-eye"
+                  (click)="showPanel($event, r, c, op)"
+                ></button>
+              </div>
+            </td>
+          </tr>
+        </ng-template>
+      </p-table>
+    </div>
+    <div *ngIf="workflowDetails.workflowDefinition.statusGroup == null" class="p-col-12 section-container">
+      <div class="section-not-found">
+        {{ 'STATUS.NO_DEAL_STATUS_FOUND' | translate }}
+      </div>
+    </div>
+  </div>
+</p-fieldset>
+
+<p-overlayPanel #op class="panel-deal no-padding">
+  <div class="titlePanel">
+    <label>{{ 'WORKFLOW.TRANSITION_INFORMATION' | translate }}</label>
+  </div>
+  <div class="form-group size-item">
+    <label class="bold"> Source </label>
+    {{ selectedTransition?.source?.label }}
+  </div>
+  <div class="form-group size-item">
+    <label class="bold"> Destination </label>
+    {{ selectedTransition?.destination?.label }}
+  </div>
+  <div class="form-group size-item">
+    <label class="bold"> {{ 'TABLE.CHECKLIST_NAME' | translate }} </label>
+    <span *ngIf="selectedTransition != null"
+      >{{ selectedTransition?.checklistInstance?.checklistMetaData.name }}
+      <span
+        *ngIf="selectedTransition.checklistInstance != null"
+        class="select-transition"
+        (click)="viewChecklist(selectedTransition.checklistInstance)"
+      >
+        View
+      </span></span
+    >
+    <span *ngIf="selectedTransition != null && selectedTransition.checklistInstance == null">None</span>
+  </div>
+  <div class="form-group size-item">
+    <label class="bold"> {{ 'WORKFLOW.VALIDATORS' | translate }} </label>
+    <div class="textSection Desc" [froalaView]="selectedTransition?.validators?.length + ' (Total) '"></div>
+    <div
+      *ngIf="selectedTransition?.validators?.length > 0"
+      class="textSection Desc scroll"
+      [froalaView]="extractValidatorLabelList(selectedTransition?.validators)"
+    ></div>
+  </div>
+  <div class="form-group size-item">
+    <label class="bold"> {{ 'WORKFLOW.MANDATORY_FIELDS' | translate }} </label>
+    <div class="textSection Desc" [froalaView]="selectedTransition?.mandatoryFields?.length + ' (Total) '"></div>
+    <div
+      *ngIf="selectedTransition?.mandatoryFields?.length > 0"
+      class="textSection Desc scroll"
+      [froalaView]="extractMandatoryLabelList(selectedTransition?.mandatoryFields)"
+    ></div>
+  </div>
+</p-overlayPanel>

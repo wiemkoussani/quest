@@ -1,0 +1,17 @@
+<div class="header-component p-grid">
+  <div align="right" class="p-offset-4 p-col-8">
+    <button (click)="addIndicatorGroup()" class="orange-btn" label="Add Indicator Group" pButton type="button"></button>
+  </div>
+</div>
+<div class="section-not-found" style="padding: 250px 0 250px 0" *ngIf="templateSchema.components.length == 0">
+  No indicator group found
+</div>
+<div class="scroll">
+  <ng-container #templateSchemaViewContainerRef></ng-container>
+</div>
+<p-footer>
+  <button type="button" pButton (click)="preview()" label="Preview Template" class="gray-btn"></button>
+  <button type="button" pButton (click)="cancel()" label="Cancel" class="gray-btn"></button>
+  <button type="submit" pButton (click)="save()" class="orange-btn" label="Save"></button>
+</p-footer>
+<p-toast [style]="{ marginTop: '80px' }"></p-toast>

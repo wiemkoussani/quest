@@ -1,0 +1,54 @@
+<div>
+  <div class="container-title">Default affectation for companies that don't belong to any rule:</div>
+  <div id="templateDefaultStrategy" class="p-grid container">
+    <div class="p-col-12">
+      <p-radioButton
+        name="mandatoryFieldsFilter"
+        [value]="'ALL'"
+        [(ngModel)]="defaultStrategy"
+        label="Affect all templates"
+      ></p-radioButton>
+    </div>
+    <div class="p-col-12">
+      <p-radioButton
+        name="mandatoryFieldsFilter"
+        [value]="'NONE'"
+        [(ngModel)]="defaultStrategy"
+        label="Do not affect any template"
+      ></p-radioButton>
+    </div>
+    <div class="p-col-12">
+      <p-radioButton
+        name="mandatoryFieldsFilter"
+        [value]="'CUSTOM'"
+        [(ngModel)]="defaultStrategy"
+        label="Custom Affectation"
+      ></p-radioButton>
+    </div>
+    <div class="p-col-12">
+      <ng-container id="templateDefaultCustomSelection" *ngIf="defaultStrategy == 'CUSTOM'">
+        <label class="control-label">Templates</label>
+        <div class="p-inputgroup">
+          <div class="form-group p-col-12">
+            <p-autoComplete
+              #searchDirective="searchDirective"
+              search-directive
+              [suggestions]="searchDirective.searchResults"
+              field="name"
+              (completeMethod)="searchDirective.syncSearch($event, parameters.templates, 'name')"
+              [forceSelection]="true"
+              [dropdown]="true"
+              [multiple]="true"
+              [(ngModel)]="customAffectationTemplates"
+              name="template"
+              [minLength]="1"
+              styleClass="autocomplete"
+              inputStyleClass="autocomplete-input"
+            >
+            </p-autoComplete>
+          </div>
+        </div>
+      </ng-container>
+    </div>
+  </div>
+</div>

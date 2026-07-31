@@ -1,0 +1,111 @@
+<p-toast></p-toast>
+<div class="header-component p-grid"></div>
+<div class="scroll">
+  <form #missionuestForm="ngForm">
+    <div class="p-col-12 container">
+      <p-fieldset
+        class="p-col-6 pull-left contact-fieldset details-fieldset"
+        legend="{{ 'MISSION_REQUEST.MEANS_OF_TRANSPORT_LIST' | translate }}"
+      >
+        <div class="header-component p-grid">
+          <div class="p-grid p-col-12" align="left"></div>
+          <div class="p-grid p-col-12">
+            <div class="p-col-4">
+              <label class="component-title">{{ 'MISSION_REQUEST.MEANS_OF_TRANSPORT_LIST' | translate }} </label>
+            </div>
+          </div>
+        </div>
+        <div class="p-col-12 no-padding">
+          <div class="section-not-found" *ngIf="transportReservations.length == 0">
+            {{ 'TRASPORT_RESERVATION.NO_RESERVATION' | translate }}
+          </div>
+          <p-table
+            *ngIf="transportReservations.length != 0"
+            #TransportReservationsTable
+            [value]="transportReservations"
+            class="scrollable-table"
+          >
+            <ng-template pTemplate="header">
+              <tr>
+                <th>{{ 'TRASPORT_RESERVATION.DEPARTURE_POINT' | translate }}</th>
+                <th>{{ 'TRASPORT_RESERVATION.ARRIVAL_POINT' | translate }}</th>
+                <th>{{ 'TRASPORT_RESERVATION.DEPARTURE_DATE' | translate }}</th>
+                <th>{{ 'TRASPORT_RESERVATION.TIME_PREFERENCE' | translate }}</th>
+                <th>{{ 'TRASPORT_RESERVATION.CLASS_PREFERENCE' | translate }}</th>
+                <th>{{ 'TRASPORT_RESERVATION.TYPE' | translate }}</th>
+                <th>{{ 'TRASPORT_RESERVATION.BUDGET' | translate }}</th>
+                <th>{{ 'TRASPORT_RESERVATION.CURRENCY' | translate }}</th>
+                <th class="center">{{ 'TRASPORT_RESERVATION.STATUS' | translate }}</th>
+              </tr>
+            </ng-template>
+            <ng-template pTemplate="body" let-transportReservation>
+              <tr>
+                <td>{{ transportReservation.departurePoint?.name }}</td>
+                <td>{{ transportReservation.arrivalPoint?.name }}</td>
+                <td>{{ transportReservation.departureDate | date : 'dd/MM/yyyy' }}</td>
+                <td>{{ transportReservation.timePreference?.value }}</td>
+                <td>{{ transportReservation.classPreference?.value }}</td>
+                <td>{{ transportReservation.type?.value }}</td>
+                <td>{{ transportReservation.budget | numberFormat }}</td>
+                <td>{{ transportReservation.currency?.name }}</td>
+                <td class="center">
+                  <span class="tab-list-tag" [ngClass]="getClassBasedOnValue(transportReservation.status?.value)">{{
+                    transportReservation.status?.value
+                  }}</span>
+                </td>
+              </tr>
+            </ng-template>
+          </p-table>
+        </div>
+      </p-fieldset>
+      <p-fieldset class="p-col-6 pull-left contact-fieldset details-fieldset" legend="Other Reservations">
+        <div class="header-component p-grid">
+          <div class="p-grid p-col-12" align="left"></div>
+          <div class="p-grid p-col-12">
+            <div class="p-col-4">
+              <label class="component-title">{{ 'MISSION_REQUEST.OTHER_RESERVATIONS_LIST' | translate }}</label>
+            </div>
+          </div>
+        </div>
+        <div class="p-col-12 no-padding">
+          <div class="section-not-found" *ngIf="otherReservations.length == 0">
+            {{ 'OTHER_RESERVATION.NO_RESERVATION' | translate }}
+          </div>
+          <p-table
+            *ngIf="otherReservations.length != 0"
+            #OtherReservationsTable
+            [value]="otherReservations"
+            class="scrollable-table"
+          >
+            <ng-template pTemplate="header">
+              <tr>
+                <th>{{ 'OTHER_RESERVATION.PLACE' | translate }}</th>
+                <th>{{ 'OTHER_RESERVATION.START_DATE' | translate }}</th>
+                <th>{{ 'OTHER_RESERVATION.END_DATE' | translate }}</th>
+                <th>{{ 'OTHER_RESERVATION.TYPE' | translate }}</th>
+                <th>{{ 'OTHER_RESERVATION.BUDGET' | translate }}</th>
+                <th>{{ 'OTHER_RESERVATION.CURRENCY' | translate }}</th>
+                <th class="center">{{ 'OTHER_RESERVATION.STATUS' | translate }}</th>
+              </tr>
+            </ng-template>
+            <ng-template pTemplate="body" let-otherReservation>
+              <tr>
+                <td>{{ otherReservation.place?.name }}</td>
+                <td>{{ otherReservation.startDate | date : 'dd/MM/yyyy' }}</td>
+                <td>{{ otherReservation.endDate | date : 'dd/MM/yyyy' }}</td>
+                <td>{{ otherReservation.type?.value }}</td>
+                <td>{{ otherReservation.budget | numberFormat }}</td>
+                <td>{{ otherReservation.currency?.name }}</td>
+                <td class="center">
+                  <span class="tab-list-tag" [ngClass]="getClassBasedOnValue(otherReservation.status?.value)">{{
+                    otherReservation.status?.value
+                  }}</span>
+                </td>
+              </tr>
+            </ng-template>
+          </p-table>
+        </div>
+      </p-fieldset>
+    </div>
+  </form>
+</div>

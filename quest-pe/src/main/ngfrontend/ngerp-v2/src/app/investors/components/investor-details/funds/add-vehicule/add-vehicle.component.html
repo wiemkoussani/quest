@@ -1,0 +1,113 @@
+<form #addForm="ngForm" novalidate id="formvehicle" class="form-scroll">
+  <div id="vehicleIdentityGroup" class="form-group p-grid">
+    <div class="form-group p-col-6">
+      <label class="control-label required"> {{ 'VEHICLES.NAME' | translate }} </label>
+      <input
+        #VehicleName
+        input-validation
+        (invalidInput)="VehicleName.invalid = $event"
+        #newVehicleName="ngModel"
+        [(ngModel)]="investorVehicle.name"
+        name="newVehicleName"
+        [ngClass]="{ isInvalid: (submitted || newVehicleName.dirty) && newVehicleName.invalid }"
+        (ngModelChange)="checkInvestorVehicleNameExistence(investorVehicle)"
+        pInputText
+        required
+        type="text"
+      />
+      <div *ngIf="(submitted || newVehicleName.dirty) && newVehicleName.invalid" class="msg">
+        {{ 'VEHICLES.REQUIRED_INVESTOR_VEHICLE_NAME' | translate }}
+      </div>
+      <div *ngIf="isDuplicatedName && investorVehicle.parentInvestor !== null" class="msg">
+        Investor Vehicle already exists
+      </div>
+    </div>
+    <div class="form-group p-col-6">
+      <label class="control-label required"> {{ 'VEHICLES.TYPE' | translate }} </label>
+      <p-autoComplete
+        #SearchDirective="searchDirective"
+        search-directive
+        #newType="ngModel"
+        (completeMethod)="SearchDirective.syncSearch($event, vehicleTypeList, 'value')"
+        (onClear)="investorVehicle.type = null"
+        [(ngModel)]="investorVehicle.type"
+        [dropdown]="true"
+        [forceSelection]="true"
+        [minLength]="1"
+        [required]="true"
+        [ngClass]="{ 'isInvalid-autocomplete': (submitted || newType.dirty) && newType.invalid }"
+        [size]="15"
+        [suggestions]="SearchDirective.searchResults"
+        field="value"
+        name="investorCategories"
+      >
+      </p-autoComplete>
+      <div *ngIf="(submitted || newType.dirty) && newType.invalid" class="msg">
+        {{ 'VEHICLES.REQUIRED_INVESTOR_VEHICLE_TYPE' | translate }}
+      </div>
+    </div>
+  </div>
+  <div id="vehicleOwnershipGroup" class="form-group p-grid">
+    <div class="form-group p-col-6">
+      <label class="control-label required">{{ 'TABLE.OWNERS' | translate }}</label>
+      <app-search-auto-complete
+        [searchableEntities]="usersList"
+        [(model)]="investorVehicle.owners"
+        [isMultipleSelection]="true"
+        isFieldRequired="true"
+        [requireMessage]="'REQUIRED.REQUIRED_OWNERS' | translate"
+        [isDisabled]="!isOwner"
+      >
+      </app-search-auto-complete>
+    </div>
+    <div class="form-group p-col-6">
+      <label class="control-label required">{{ 'VEHICLES.PARENT_INVESTOR' | translate }} </label>
+
+      <div>
+        <p-autoComplete
+          #searchDirective="searchDirective"
+          search-directive
+          #parentInvestor="ngModel"
+          [(ngModel)]="investorVehicle.parentInvestor"
+          field="name"
+          name="investor"
+          (completeMethod)="SearchDirective.syncSearch($event, investorsList, 'name')"
+          [forceSelection]="true"
+          [required]="true"
+          [dropdown]="true"
+          [disabled]="data.isGlobal == undefined"
+          [suggestions]="SearchDirective.searchResults"
+          (onClear)="investorVehicle.parentInvestor = null; isDuplicatedName = false"
+          [ngClass]="{ 'isInvalid-autocomplete': (submitted || parentInvestor.dirty) && parentInvestor.invalid }"
+          [minLength]="1"
+          (onSelect)="checkInvestorVehicleNameExistence(investorVehicle)"
+        >
+        </p-autoComplete>
+        <div *ngIf="(submitted || parentInvestor.dirty) && parentInvestor.invalid" class="msg">
+          {{ 'VEHICLES.REQUIRED_INVESTOR_VEHICLE_PARENT_INVESTOR' | translate }}
+        </div>
+
+        <div *ngIf="isDuplicatedName && investorVehicle.parentInvestor !== null" class="msg">
+          Investor Vehicle already exists
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <p-fieldset legend="{{ 'CONTACTS.ADDRESS' | translate }}" class="p-col-12" id="address">
+    <div #MultipleAddress></div>
+  </p-fieldset>
+</form>
+<p-footer id="vehicleActionsSection">
+  <button type="button" pButton pRipple label="Cancel" class="gray-btn" (click)="resetFields()"></button>
+
+  <button
+    (click)="saveVehicle(VehicleName.invalid)"
+    class="orange-btn"
+    label="Save"
+    pButton
+    pRipple
+    type="submit"
+  ></button>
+</p-footer>
+<p-toast></p-toast>

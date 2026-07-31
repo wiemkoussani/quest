@@ -1,0 +1,34 @@
+<div class="container">
+  <app-about-deal [aboutDealData]="aboutDealData" [injectedFields]="injectedFields">
+    <div company class="form-group p-col-6">
+      <label class="required control-label required">{{ 'TABLE.COMPANY' | translate }} </label>
+      <app-search-auto-complete
+        [(model)]="company"
+        (onSelect)="sendCompanyData()"
+        [searchableEntities]="searchableEntities"
+        [searchMethod]="searchService.searchCompaniesOtherCategoriesDealCategories"
+        [isDisabled]="!isEditable || isDisableCompany"
+        [requireMessage]="'REQUIRED.REQUIRED_COMPANY' | translate"
+        [isDisplayed]="false"
+      >
+      </app-search-auto-complete>
+      <div *ngIf="company == null && submitted" class="msg">
+        {{ 'REQUIRED.REQUIRED_COMPANY' | translate }}
+      </div>
+    </div>
+  </app-about-deal>
+</div>
+<p-footer>
+  <div class="p-col-12" align="right" *ngIf="isEditable">
+    <button pButton type="button" label="{{ 'CONTACTS.CANCEL' | translate }}" class="gray-btn"></button>
+    <button
+      pButton
+      type="button"
+      label="{{ 'CONTACTS.SAVE' | translate }}"
+      [disabled]="disabledSaveButton"
+      (click)="saveDeal()"
+      id="savecompany"
+      class="orange-btn"
+    ></button>
+  </div>
+</p-footer>

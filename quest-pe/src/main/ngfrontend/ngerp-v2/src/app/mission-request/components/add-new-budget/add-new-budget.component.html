@@ -1,0 +1,125 @@
+<div class="p-col-12 border no-padding">
+  <form #budgetForm="ngForm">
+    <div class="p-col-12">
+      <p-fieldset
+        class="p-col-6 pull-left contact-fieldset details-fieldset"
+        legend="{{ 'MISSION_REQUEST.BUDGET' | translate }}"
+      >
+        <div class="p-grid">
+          <div class="form-group p-col-6 pull-left input-container">
+            <div class="p-col-12 no-padding">
+              <label class="control-label required">{{ 'BUDGET.CATEGORY' | translate }}</label>
+              <p-autoComplete
+                [dropdown]="true"
+                [minLength]="1"
+                [(ngModel)]="budget.category"
+                name="category"
+                #searchDirective="searchDirective"
+                search-directive
+                [suggestions]="searchDirective.searchResults"
+                field="value"
+                (completeMethod)="searchDirective.syncSearch($event, budgetCategories, 'value')"
+                #category="ngModel"
+                (invalidInput)="category.invalid = $event"
+                [disabled]="disableCategory"
+                required
+              >
+              </p-autoComplete>
+              <div class="msg" *ngIf="category.invalid && (submitted || category.dirty)">
+                {{ 'REQUIRED.REQUIRED_CATEGORY' | translate }}
+              </div>
+              <div class="msg" *ngIf="budget.category != null && existCategory()">
+                {{ 'BUDGET.CATEGORY_EXIST' | translate }}
+              </div>
+            </div>
+          </div>
+          <div class="form-group p-col-6">
+            <div class="p-col-12 no-padding">
+              <label class="control-label">{{ 'BUDGET.LABEL' | translate }}</label>
+              <input
+                class="CDinput"
+                name="label"
+                pInputText
+                [(ngModel)]="budget.label"
+                #label="ngModel"
+                (invalidInput)="label.invalid = $event"
+                type="text"
+                [disabled]="existCategory()"
+              />
+            </div>
+          </div>
+        </div>
+        <div class="p-grid">
+          <div class="form-group p-col-12 pull-left input-container">
+            <label class="control-label">{{ 'BUDGET.DESCRIPTION' | translate }}</label>
+            <div
+              class="p-grid froala-max-width"
+              name="description"
+              froala-directive
+              [(text)]="budget.description"
+            ></div>
+          </div>
+        </div>
+        <div class="p-grid">
+          <div class="form-group p-col-6 pull-left input-container">
+            <label class="control-label required">{{ 'BUDGET.CURRENCY' | translate }}</label>
+            <p-autoComplete
+              [dropdown]="true"
+              [minLength]="1"
+              [(ngModel)]="budget.currency"
+              name="currency"
+              #searchDirective="searchDirective"
+              search-directive
+              [suggestions]="searchDirective.searchResults"
+              field="name"
+              #currency="ngModel"
+              (invalidInput)="currency.invalid = $event"
+              (completeMethod)="searchDirective.syncSearch($event, Currencies, 'name')"
+              required
+              [disabled]="existCategory()"
+            >
+            </p-autoComplete>
+            <div class="msg" *ngIf="currency.invalid && (submitted || currency.dirty)">
+              {{ 'REQUIRED.REQUIRED_CURRENCY' | translate }}
+            </div>
+          </div>
+          <div class="form-group p-col-6">
+            <label class="control-label required">{{ 'BUDGET.VALUE' | translate }}</label>
+            <input
+              #value
+              type="text"
+              number-format
+              pInputText
+              name="value"
+              (invalidInput)="value.invalid = $event"
+              (number)="budget.value = $event"
+              [stringToNumber]="budget.value ? budget.value.toString() : ''"
+              (keydown)="onDelete($event)"
+              [disabled]="existCategory()"
+              required
+            />
+            <div class="msg" *ngIf="value.invalid || (submitted && budget.value == null)">
+              {{ 'REQUIRED.REQUIRED_VALUE' | translate }}
+            </div>
+          </div>
+        </div>
+      </p-fieldset>
+    </div>
+  </form>
+</div>
+<p-footer class="footer-dialog revision">
+  <button
+    class="gray-btn ui-button-secondary"
+    (click)="cancel()"
+    pButton
+    type="button"
+    label="{{ 'BUTTON.CANCEL' | translate }}"
+  ></button>
+  <button
+    class="orange-btn"
+    pButton
+    type="button"
+    label="{{ 'BUTTON.SAVE' | translate }}"
+    (click)="save(value.invalid || currency.invalid || category.invalid || existCategory())"
+  ></button>
+</p-footer>

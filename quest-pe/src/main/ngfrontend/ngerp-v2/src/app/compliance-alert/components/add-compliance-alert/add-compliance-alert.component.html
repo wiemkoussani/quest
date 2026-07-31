@@ -1,0 +1,174 @@
+<div id="complianceAlert">
+  <p-steps id="complianceAlertSteps" [model]="steps" [readonly]="true" [(activeIndex)]="selectedStepIndex"></p-steps>
+
+  <app-alert-basic-info
+    id="complianceAlertBasicInfo"
+    #basicInfo
+    [scope]="selectedScope"
+    [alert]="alert"
+    [lock]="lock"
+    *ngIf="selectedStepIndex === 0"
+    [data]="data"
+  ></app-alert-basic-info>
+  <app-alert-monitoring-target
+    id="complianceAlertTarget"
+    #monitoringTarget
+    [scope]="selectedScope"
+    [alert]="alert"
+    *ngIf="selectedStepIndex === 1"
+    [data]="data"
+  ></app-alert-monitoring-target>
+  <div class="p-grid p-col-12 flex-container">
+    <button
+      id="addComplianceRule"
+      pButton
+      type="button"
+      label="Add Rule"
+      class="btn-add"
+      (click)="addRule()"
+      *ngIf="hasPermission('addRule') && selectedStepIndex === 2 && !data?.isReadOnlyAccessRights && !data?.isReadOnly"
+    ></button>
+  </div>
+  <app-alert-alerting-rule
+    id="complianceAlertRules"
+    #alertingRule
+    [scope]="selectedScope"
+    [alert]="alert"
+    *ngIf="selectedStepIndex === 2"
+    [data]="data"
+  ></app-alert-alerting-rule>
+  <app-alert-notification-rule
+    #notificationRule
+    [scope]="selectedScope"
+    [alert]="alert"
+    *ngIf="selectedStepIndex === 3"
+    [data]="data"
+  ></app-alert-notification-rule>
+
+  <p-footer>
+    <div id="complianceAlertFooter" class="footer-actions">
+      <button type="button" pButton (click)="cancel()" label="cancel" class="gray-btn"></button>
+      <button
+        *ngIf="selectedStepIndex > 0"
+        type="button"
+        pButton
+        (click)="back()"
+        label="back"
+        class="orange-btn"
+      ></button>
+      <button
+        *ngIf="selectedStepIndex < 3"
+        type="button"
+        pButton
+        (click)="next()"
+        label="next"
+        class="orange-btn"
+      ></button>
+      <button
+        *ngIf="selectedStepIndex === 3 && !data?.isReadOnlyAccessRights && !data?.isReadonly"
+        type="button"
+        pButton
+        (click)="save()"
+        label="save"
+        class="orange-btn"
+      ></button>
+    </div>
+  </p-footer>
+
+  <!--<p-toast [style]="{marginTop: '80px'}"></p-toast>
+                          <div>
+                              <p-fieldset legend="Alert">
+                                  <div class="form-group p-col-6">
+                                      <label class="required control-label">Alert Type</label>
+                                      <p-autoComplete #type="ngModel" name="type" [(ngModel)]="alert.alertType" [required]="true"
+                                          [suggestions]="alertTypes" [forceSelection]="true" [dropdown]="true"
+                                          [ngClass]="{ 'isInvalid-autocomplete': (submitted || type.dirty) && type.invalid}" [size]="30"
+                                          [minLength]="1" (completeMethod)="searchAlertTypes()">
+                                      </p-autoComplete>
+                                      <div *ngIf="type.invalid && (submitted || type.dirty)" class="msg">
+                                          Alert type is required !
+                                      </div>
+                                  </div>
+                                  <div class="form-group p-col-12">
+                                      <label class="control-label">Description</label>
+                                      <div #Description class="p-grid" froala-directive (invalidPlainText)="Description.invalid=$event"
+                                          [(text)]="alert.description" name="description"></div>
+                                  </div>
+                                  <div class="form-group p-col-6">
+                                      <label class="control-label">Active</label>
+                                      <p-inputSwitch [(ngModel)]="alert.active"></p-inputSwitch>
+                                  </div>
+                          
+                          
+                              </p-fieldset>
+                              <p-fieldset legend="Condition">
+                                  <div class="form-group p-col-6">
+                                      <label class="required control-label">Activation Rule</label>
+                                      <p-autoComplete #rule="ngModel" name="rule" [(ngModel)]="alert.rule" [required]="true" [suggestions]="rules"
+                                          [forceSelection]="true" [dropdown]="true" field="label"
+                                          [ngClass]="{ 'isInvalid-autocomplete': (submitted || rule.dirty) && rule.invalid}" [size]="30"
+                                          [minLength]="1" (completeMethod)="searchRules()">
+                                      </p-autoComplete>
+                                      <div *ngIf="rule.invalid && (submitted || rule.dirty)" class="msg">
+                                          Activation rule is required !
+                                      </div>
+                                  </div>
+                          
+                              </p-fieldset>
+                              <p-fieldset legend="Action">
+                                  <div class="form-group p-col-6">
+                                      <label class="required control-label">Activation Action</label>
+                                      <p-autoComplete #action="ngModel" name="action" [(ngModel)]="alert.action" [required]="true"
+                                          [suggestions]="alertActions" [forceSelection]="true" [dropdown]="true"
+                                          [ngClass]="{ 'isInvalid-autocomplete': (submitted || action.dirty) && action.invalid}" [size]="30"
+                                          [minLength]="1" (completeMethod)="searchActions()">
+                                      </p-autoComplete>
+                                      <div *ngIf="rule.invalid && (submitted || rule.dirty)" class="msg">
+                                          Activation action is required !
+                                      </div>
+                                  </div>
+                          
+                                  <div class="form-group p-col-6">
+                                      <label class="required control-label">Assignee</label>
+                          
+                          
+                                      <p-autoComplete name="assignee" #assignee="ngModel" [(ngModel)]="alert.assignees"
+                                          #searchDirective="searchDirective" search-directive [required]="true"
+                                          [suggestions]="searchDirective.searchResults" field="name" [forceSelection]="true"
+                                          (completeMethod)="searchDirective.asyncSearch($event,searchService.getUsersFundsTeamDealsTeam)"
+                                          [multiple]="true" [size]="30" [minLength]="1" class="selected-item-with-icon"
+                                          [ngClass]="{ 'isInvalid-autocomplete': (submitted || assignee.dirty) && assignee.invalid }">
+                                          <ng-template let-entry pTemplate="selectedItem">
+                                              <span> <i class="fa fa-user"></i> <span>{{entry.name}}</span></span>
+                                          </ng-template>
+                                          <ng-template let-entry pTemplate="item">
+                                              <div class="p-grid">
+                                                  <div class="p-col-fixed" width="25px">
+                                                      <span class="dropdown-icon">
+                                                          <i *ngIf="entry.type==='FUND_TEAM'" class="fa fa-money"></i>
+                                                          <i *ngIf="entry.type==='DEAL_TEAM'" class="fa fa-building"></i>
+                                                          <i *ngIf="entry.type==='USER'" class="fa fa-user"></i>
+                                                      </span>
+                                                  </div>
+                                                  <div class="p-col">
+                                                      <span>{{entry.name}}</span>
+                                                  </div>
+                                              </div>
+                                          </ng-template>
+                                      </p-autoComplete>
+                                  </div>
+                          
+                              </p-fieldset>
+                          
+                          
+                          
+                          
+                          
+                          
+                          
+                          </div>
+                          <p-footer>
+                              <button type="button" pButton (click)="cancel()" label="cancel" class="gray-btn"></button>
+                              <button type="button" pButton (click)="save()" label="save" class="orange-btn"></button>
+                          </p-footer>-->
+</div>

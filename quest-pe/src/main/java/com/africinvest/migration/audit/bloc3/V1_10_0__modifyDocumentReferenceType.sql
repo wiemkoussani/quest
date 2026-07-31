@@ -1,0 +1,1 @@
+ALTER TABLE document_AUD MODIFY COLUMN documentReference varchar(255);

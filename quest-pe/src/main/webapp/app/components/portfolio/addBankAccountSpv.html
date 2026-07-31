@@ -1,0 +1,70 @@
+<form name="bankForm" novalidate>
+	<div class="modal-header">
+		<h5 class="modal-title">{{title}}</h5>
+		<i class="fa fa-times-circle close-btn" aria-hidden="true" ng-click="cancel()"></i>
+	</div>
+	<div class="modal-body">
+		<div class="form-group form-inline form-elements user-col">	
+			<label class="label-width-modal control-label">Beneficiary name <span class="required">*</span></label>
+			<input name="beneficiaryName" ng-class="{'error-input':bankForm.beneficiaryName.$invalid && !bankForm.beneficiaryName.$pristine}" ng-model="bank.beneficiaryName" class="form-control" type="text" placeholder="Beneficiary name" required/>  
+			<i class="fa fa-exclamation-triangle icon-red" ng-show="bankForm.beneficiaryName.$invalid && !bankForm.beneficiaryName.$pristine" aria-hidden="true"></i>
+			<span class="required msg-error"  ng-show="bankForm.beneficiaryName.$invalid && !bankForm.beneficiaryName.$pristine">Beneficiary name is required</span> 
+		</div>
+		<div class="form-group form-inline form-elements user-col">	
+			<label class="label-width-modal control-label">Beneficiary bank <span class="required">*</span></label>
+			<input name="bankName" ng-class="{'error-input':bankForm.bankName.$invalid && !bankForm.bankName.$pristine}" ng-model="bank.beneficiaryBank" class="form-control" type="text" placeholder="Beneficiary bank" required/>  
+			<i class="fa fa-exclamation-triangle icon-red" ng-show="bankForm.bankName.$invalid && !bankForm.bankName.$pristine" aria-hidden="true"></i>
+			<span class="required msg-error"  ng-show="bankForm.bankName.$invalid && !bankForm.bankName.$pristine">Bank name is required</span> 
+		</div>
+		<div class="form-group form-inline form-elements user-col">	
+			<label class="label-width-modal control-label">Account number <span class="required">*</span></label>
+			<input name="accountNumber" ng-class="{'error-input':bankForm.accountNumber.$invalid && !bankForm.accountNumber.$pristine}" ng-model="bank.accountNumber" class="form-control" type="text" pattern="[0-9]*" placeholder="Account number" required/>  
+			<i class="fa fa-exclamation-triangle icon-red" ng-show="bankForm.accountNumber.$invalid && !bankForm.accountNumber.$pristine" aria-hidden="true"></i>
+			<span class="required msg-error"  ng-show="bankForm.accountNumber.$invalid && !bankForm.accountNumber.$pristine">Account number is required</span> 
+		</div>
+		<div class="form-group form-inline form-elements user-col">	
+			<label class="label-width-modal control-label">Code SWIFT </label>
+			<input name="codeSwift"  ng-model="bank.codeSWIFT" class="form-control" type="text" placeholder="Code SWIFT" />  
+		</div>
+		<div class="form-group form-inline form-elements froala-modal">	
+			<label class="label-width-modal control-label">Address </label>
+			<textarea froala="froalaOptions" ng-model="bank.adress"></textarea>
+			<a href ng-click="getTextEditor('adress')"><i class="fa fa-ellipsis-h text-editor" aria-hidden="true"   ></i></a>
+			<span class="required msg-error"  ng-if="bank.adress.length > 7000">Text too long</span>
+		</div>	
+		<div class="form-group form-inline form-elements">	
+			<label class="label-width-modal control-label">Documents</label>
+			<span class="btn modal-file">
+				<input type="file" name="activityDocuments" id="file" class="inputfile" multiple ng-model="filesToUpload[0].name"/>
+				<label for="file"><i class="fa fa-download" aria-hidden="true"></i> Choose a file ...</label> 
+				<button class="btn btn-default btn-upload" ng-disabled="filesToUpload.length==0" ng-click="uploadFiles()"><i  class="fa fa-upload btn-upload" aria-hidden="true"></i></button>		
+				
+			</span>
+			<!-- files to upload  -->
+			<div class="progress-file" ng-repeat="file in filesToUpload">
+				<div>
+					<span>{{file.name}}</span>
+	                <i ng-click="removeFromUploader(file)" class="fa fa-trash delete-file" aria-hidden="true"></i>
+             		<progress style="width:413px;" value="{{file.loaded}}" max="{{file.size}}"></progress>
+             		   <div class="file-size">
+	                	<span>{{file.humanSize}}</span>
+	                </div>
+				</div>
+             </div>
+             <!-- documents attached to this activity  -->
+              <div  class="progress-file"  ng-repeat="document in bank.documents">
+             	<div>
+             		<span>{{document.name}}</span>
+             		<i class="fa fa-trash delete-file" aria-hidden="true" ng-click="deleteDocument(document.id)"></i>
+             		<a ng-href="/africinvest-erp/rest/erp/files/download/{{document.id}}">
+             			<i class="fa fa-download download-file" aria-hidden="true"></i>
+             		</a>
+             	</div>
+             </div> 
+		</div>
+	</div>
+	<div class="modal-footer">
+	 	<button class="btn btn-default" type="submit" ng-click="cancel()" >Cancel</button>
+		<button ng-disabled="bankForm.$invalid||bank.adress.length > 7000" class="btn btn-complete" type="submit"  ng-click="save()">Save</button>
+	</div>
+</form>

@@ -1,0 +1,14 @@
+<div class="p-grid fund-tab-content">
+  <p-tabView (onChange)="onTabChange($event.index)">
+    <p-tabPanel header="Operational Contacts" [selected]="true" [headerStyleClass]="headerStyleClass">
+      <div #allContacts></div>
+    </p-tabPanel>
+
+    <p-tabPanel
+      header="Relation per funds"
+      [selected]="data.isInvestorVehicle || investor.investorEntityType === 'CONTACT'"
+    >
+      <div #relationPerFunds></div>
+    </p-tabPanel>
+  </p-tabView>
+</div>

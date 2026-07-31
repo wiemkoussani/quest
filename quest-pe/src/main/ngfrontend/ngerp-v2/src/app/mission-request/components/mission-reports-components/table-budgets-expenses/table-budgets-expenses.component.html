@@ -1,0 +1,66 @@
+<p-fieldset>
+  <p-header class="header">{{ 'MISSION_REPORTING.BUDGET_EXPENSE_ANALYSIS' | translate }}</p-header>
+  <div class="section-not-found" *ngIf="expenses.length == 0 && budgets.length == 0">
+    {{ 'EXPENSE.NO_EXPENSE_NO_BUDGET' | translate }}
+  </div>
+  <div class="container" [ngClass]="{ hidden: expenses.length == 0 && budgets.length == 0 }">
+    <p-table [value]="[0]" *ngIf="categories.length !== 0">
+      <ng-template pTemplate="header">
+        <tr>
+          <th></th>
+          <th *ngFor="let category of categories">{{ category.name }}</th>
+          <th></th>
+        </tr>
+      </ng-template>
+      <ng-template pTemplate="body">
+        <tr>
+          <td>{{ 'MISSION_REPORTING.BUDGETS' | translate }}</td>
+          <td *ngFor="let category of categories">
+            {{ getBudgetValue(category) }}
+          </td>
+          <td>{{ getTotalBudgetValue() }}</td>
+        </tr>
+        <tr>
+          <td>{{ 'MISSION_REPORTING.EXPENSES' | translate }}</td>
+          <td *ngFor="let category of categories">
+            {{ getExpenseValue(category) }}
+          </td>
+          <td>{{ getTotalExpenseValue() }}</td>
+        </tr>
+        <tr>
+          <td>{{ 'MISSION_REPORTING.EXCEEDED_RESTITUTION' | translate }}</td>
+          <td *ngFor="let category of categories">
+            <i
+              *ngIf="getRestitutionExceededValue(category) == '+'"
+              class="fa fa-plus-circle plus-icon"
+              aria-hidden="true"
+            ></i>
+            <i
+              *ngIf="getRestitutionExceededValue(category) == '-'"
+              class="fa fa-minus-circle minus-icon"
+              aria-hidden="true"
+            ></i>
+          </td>
+          <td>
+            <i *ngIf="getRestitutionExceededTotal() == '+'" class="fa fa-plus-circle plus-icon" aria-hidden="true"></i>
+            <i
+              *ngIf="getRestitutionExceededTotal() == '-'"
+              class="fa fa-minus-circle minus-icon"
+              aria-hidden="true"
+            ></i>
+          </td>
+        </tr>
+        <tr>
+          <td>{{ 'MISSION_REPORTING.DIFFERENCE' | translate }}</td>
+          <td *ngFor="let category of categories">
+            {{ getDifferenceValue(category) }}
+          </td>
+          <td>{{ getTotalBudgetValue() - getTotalExpenseValue() }}</td>
+        </tr>
+      </ng-template>
+    </p-table>
+  </div>
+  <div [ngClass]="{ hidden: expenses.length == 0 && budgets.length == 0 }">
+    <highcharts-chart [Highcharts]="Highcharts" [options]="chartBarOptions"></highcharts-chart>
+  </div>
+</p-fieldset>

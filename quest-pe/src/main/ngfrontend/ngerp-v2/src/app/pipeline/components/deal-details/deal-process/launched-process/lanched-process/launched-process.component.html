@@ -1,0 +1,199 @@
+<p-fieldset class="p-col-12" legend="Information" id="Information">
+  <div class="p-grid">
+    <div class="p-col-3">
+      <label class="control-label">{{ 'PROCESS_DEFINITION_DETAIL.PROCESS' | translate }} Name</label>
+      <label class="marg-left"> {{ process.processDefinition.name }}</label>
+    </div>
+    <div class="p-col-3">
+      <label class="control-label">Process Status</label>
+      <span class="badge badge-pill badge-info marg-left" [ngClass]="getStateClass(process.state)">{{
+        enumToReadable(process.state)
+      }}</span>
+    </div>
+    <div class="p-col-3" *ngIf="!(process.state == 'FINISHED' || process.state == 'DEAD')">
+      <label class="control-label">Operation</label>
+      <span
+        id="pauseProcessLaunchedProcess"
+        (click)="pauseProcessInstance(process)"
+        class="operation-btn marg-left"
+        *ngIf="process.state === 'IN_PROGRESS' && !data?.isReadOnlyAccessRights"
+        pTooltip="Pause"
+      >
+        <i class="fas fa-pause"></i
+      ></span>
+      <span
+        (click)="resumeProcessInstance(process)"
+        class="operation-btn marg-left"
+        *ngIf="process.state === 'PAUSED' && !data?.isReadOnlyAccessRights"
+        pTooltip="Resume"
+      >
+        <i class="fas fa-play"></i
+      ></span>
+      <span
+        *ngIf="process.state !== 'DEAD' && process.state !== 'FINISHED' && !data?.isReadOnlyAccessRights"
+        (click)="killProcessInstance(process)"
+        class="operation-btn"
+        pTooltip="Stop"
+        id="stopProcessLaunchedProcess"
+      >
+        <i class="fas fa-square"></i
+      ></span>
+    </div>
+    <div class="p-col-3">
+      <label class="control-label">Deal Name</label>
+      <label class="marg-left"> {{ data.dealName }}</label>
+    </div>
+  </div>
+</p-fieldset>
+
+<div class="p-grid scroll">
+  <div class="p-col-4">
+    <q-ordered-items
+      [lastReachedRank]="lastReachedRank"
+      [items]="reachedSteps"
+      [isEditMode]="false"
+      [readonly]="true"
+      (onItemChange)="refreshCurrentItem($event)"
+      id="steps"
+    >
+    </q-ordered-items>
+  </div>
+  <div id="stepDetails" class="p-col-8" *ngIf="selectedStep != undefined">
+    <p-fieldset legend="Documents" [ngClass]="{ hidden: selectedStep.type != 'DOCUMENTS' }">
+      <div *ngIf="artifacts.length != 0">
+        <app-artifact-list [data]="data" [artifactList]="selectedStep.reachedArtifactList"></app-artifact-list>
+      </div>
+      <div *ngIf="artifacts.length == 0">
+        <div class="ui-g-12 no-padding fund-tab-content">
+          <p-tabView (onChange)="onTabChange($event)" styleClass="tab-view">
+            <p-tabPanel header="Information" [selected]="true" class="tab_content">
+              <div>
+                <label class="control-label">Comment</label>
+                <div froala-directive [(text)]="selectedStep.comment"></div>
+              </div>
+              <div class="icon-container">
+                <i class="fas fa-info-circle"></i><label>This step has no documents</label>
+              </div>
+            </p-tabPanel>
+            <p-tabPanel header="Discussion">
+              <app-process-discussion
+                [data]="data"
+                [type]="'step'"
+                [stepOrArtifactId]="selectedStep.stepId"
+              ></app-process-discussion>
+            </p-tabPanel>
+            <p-tabPanel *ngIf="selectedStep.status === 'CURRENT'" header="On Going Request">
+              <div>
+                <label class="icon-container-2"><i class="fas fa-clipboard-check"></i>Validation Tasks</label>
+                <p-table [value]="selectedStep.validators">
+                  <ng-template pTemplate="header">
+                    <tr>
+                      <th>User</th>
+                      <th>Team Member</th>
+                      <th>Response</th>
+                    </tr>
+                  </ng-template>
+                  <ng-template pTemplate="body" let-validator>
+                    <tr>
+                      <td>{{ validator.user.concreteUser.firstName }} {{ validator.user.concreteUser.lastName }}</td>
+                      <td>{{ validator.user.teamMember.label }}</td>
+                      <td>
+                        <button
+                          pButton
+                          [icon]="
+                            validator.validResponse == true ? responseIconList('Finished') : responseIconList('Waiting')
+                          "
+                          class="icon-btn icon-state"
+                          [ngClass]="
+                            validator.validResponse == true ? responseClassMap('Finished') : responseClassMap('Waiting')
+                          "
+                          [pTooltip]="validator.validResponse == true ? 'Finished' : 'Pending'"
+                        ></button>
+                      </td>
+                    </tr>
+                  </ng-template>
+                </p-table>
+              </div>
+            </p-tabPanel>
+          </p-tabView>
+        </div>
+      </div>
+    </p-fieldset>
+    <p-fieldset [ngClass]="{ hidden: selectedStep.type != 'MANDATORY_FIELDS_fORM' }" legend="Mandatory fields">
+      <button
+        [disabled]="selectedStep.submissionDate == null"
+        pButton
+        type="button"
+        pTooltip="View details"
+        (click)="op.toggle($event)"
+        tooltipPosition="top"
+        class="icon-btn blue-border-btn"
+        icon="fa fa-eye"
+      ></button>
+      <div #FillMandatoryFieldsFormContainer></div>
+    </p-fieldset>
+
+    <p-fieldset [ngClass]="{ hidden: selectedStep.type != 'VALIDATION' }" legend="Step Validation ">
+      <div class="p-grid">
+        <div *ngIf="selectedStep.validatorName != null" class="p-col-5">
+          <label class="control-label">Validated by </label>
+          <span> {{ selectedStep?.validatorName }}</span>
+        </div>
+
+        <div *ngIf="selectedStep.validationDate != null" class="p-col-5">
+          <label class="control-label">Validation Date</label>
+          <span> {{ selectedStep?.validationDate | date : 'dd/MM/yyyy' }}</span>
+        </div>
+        <div class="p-col-10">
+          <label class="control-label">Comment</label>
+          <div froala-directive [(text)]="selectedStep.comment"></div>
+        </div>
+      </div>
+    </p-fieldset>
+
+    <p-fieldset [ngClass]="{ hidden: selectedStep.type != 'CHECKLIST' }" legend="Checklist">
+      <button
+        [disabled]="selectedStep.submissionDate == null"
+        pButton
+        type="button"
+        pTooltip="View details"
+        (click)="op.toggle($event)"
+        tooltipPosition="top"
+        class="icon-btn blue-border-btn"
+        icon="fa fa-eye"
+      ></button>
+      <div>
+        <label class="control-label">Comment</label>
+        <div froala-directive [(text)]="selectedStep.comment"></div>
+      </div>
+    </p-fieldset>
+  </div>
+</div>
+<p-overlayPanel #op styleClass="panel-deal no-padding">
+  <div class="p-grid">
+    <div *ngIf="selectedStep.assigneeName != null" class="p-col-5">
+      <label class="control-label">Submitted by </label>
+      <span> {{ selectedStep?.assigneeName }}</span>
+    </div>
+
+    <div *ngIf="selectedStep.submissionDate != null" class="p-col-5">
+      <label class="control-label">Submission Date </label>
+      <span> {{ selectedStep?.submissionDate | date : 'dd/MM/yyyy' }}</span>
+    </div>
+  </div>
+  <div class="p-grid">
+    <div *ngIf="selectedStep.validatorName != null" class="p-col-5">
+      <label class="control-label">Validated by </label>
+      <span> {{ selectedStep?.validatorName }}</span>
+    </div>
+
+    <div *ngIf="selectedStep.validationDate != null" class="p-col-5">
+      <label class="control-label">Validation Date</label>
+      <span> {{ selectedStep?.validationDate | date : 'dd/MM/yyyy' }}</span>
+    </div>
+  </div>
+</p-overlayPanel>
+
+<p-footer>
+  <button type="button" pButton (click)="cancel()" label="Close" class="gray-btn ui-button-secondary"></button>
+</p-footer>

@@ -1,0 +1,48 @@
+<p-tabView id="fundRaisingTabView" [(activeIndex)]="activeIndex" (onChange)="onTabChange($event)">
+  <p-tabPanel id="fundRaisingProfileTab" header="{{ 'FUNDRAISING.PROFILE' | translate }}">
+    <!-- <div #profile></div> -->
+    <ng-container *ngIf="activeIndex === 0">
+      <div id="fundRaisingProfileSection" class="p-grid">
+        <div class="scroll p-col-12 lg-12">
+          <p-fieldset
+            id="fundRaisingProfileFieldset"
+            legend="{{ 'FUNDRAISING.PROFILE' | translate }}"
+            class="p-col-12 no-padding"
+          >
+            <div #profile></div>
+          </p-fieldset>
+          <p-fieldset
+            id="fundRaisingActionsFieldset"
+            #actionTab
+            legend="{{ 'FUNDRAISING.NEXT_STEP' | translate }}"
+            class="p-col-12 no-padding"
+          >
+            <div #action></div>
+          </p-fieldset>
+        </div>
+        <p-footer id="fundRaisingFooterActions">
+          <button
+            pButton
+            type="button"
+            label="{{ 'BUTTON.CANCEL' | translate }}"
+            (click)="closeWindow()"
+            class="gray-btn"
+          ></button>
+          <button
+            pButton
+            type="button"
+            label="{{ 'BUTTON.SAVE' | translate }}"
+            (click)="saveFundRaising()"
+            class="orange-btn"
+          ></button>
+        </p-footer>
+      </div>
+    </ng-container>
+  </p-tabPanel>
+  <p-tabPanel header="{{ 'FUNDRAISING.FUNDRAISING_ACTIVITY' | translate }}">
+    <ng-container *ngIf="activeIndex === 1">
+      <div #activities></div>
+    </ng-container>
+  </p-tabPanel>
+</p-tabView>
+<p-toast></p-toast>

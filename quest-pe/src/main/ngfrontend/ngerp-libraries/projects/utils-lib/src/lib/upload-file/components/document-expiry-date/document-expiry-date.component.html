@@ -1,0 +1,145 @@
+<p-fieldset id="expiryDateFieldset">
+  <p-header> Expiry Date</p-header>
+  <div class="p-grid">
+    <div class="form-group p-col-6">
+      <label class="control-label">Expiry Date</label>
+      <div>
+        <p-calendar
+          required
+          [(ngModel)]="document.expireDate"
+          #expiryDateModel="ngModel"
+          [showIcon]="true"
+          dateFormat="dd/mm/yy"
+          name="expiryDate"
+        ></p-calendar>
+      </div>
+      <div *ngIf="expiryDateModel.invalid && (expiryDateModel.dirty || expiryDateModel.touched)">
+        <div class="msg" *ngIf="expiryDateModel.errors.required">Expiry Date is required.</div>
+      </div>
+    </div>
+    <div class="form-group p-col-6">
+      <label class="control-label">Notify Me Before</label>
+      <div>
+        <p-inputNumber
+          placeholder="In days"
+          pattern="^[0-9]*$"
+          [(ngModel)]="document.notifyMe"
+          #notifyMeModel="ngModel"
+          inputStyleClass="inputNumber"
+          name="notifyMe"
+        >
+        </p-inputNumber>
+      </div>
+      <div *ngIf="notifyMeModel.invalid && (notifyMeModel.dirty || notifyMeModel.touched)">
+        <div class="msg" *ngIf="notifyMeModel.errors.pattern">
+          Notify me before expiry date must be a positive number.
+        </div>
+      </div>
+    </div>
+  </div>
+</p-fieldset>
+<p-fieldset id="expiryDatePeriodicityFieldset">
+  <p-header> Periodicity</p-header>
+  <div class="p-grid">
+    <div class="form-group p-col-6">
+      <label class="control-label">Years</label>
+      <div>
+        <p-inputNumber
+          pattern="^[1-9]*$"
+          [(ngModel)]="document.years"
+          #yearsModel="ngModel"
+          inputStyleClass="inputNumber"
+          name="years"
+        >
+        </p-inputNumber>
+        <div *ngIf="yearsModel.invalid && (yearsModel.dirty || yearsModel.touched)">
+          <div class="msg" *ngIf="yearsModel.errors.pattern">Years must be a positive number greater than 0.</div>
+        </div>
+      </div>
+    </div>
+    <div class="form-group p-col-6">
+      <label class="control-label">Months</label>
+      <div>
+        <p-inputNumber
+          pattern="^[1-9]*$"
+          [(ngModel)]="document.months"
+          #monthsModel="ngModel"
+          inputStyleClass="inputNumber"
+          name="months"
+        >
+        </p-inputNumber>
+        <div *ngIf="monthsModel.invalid && (monthsModel.dirty || monthsModel.touched)">
+          <div class="msg" *ngIf="monthsModel.errors.pattern">Months must be a positive number greater than 0.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="p-grid">
+    <div class="form-group p-col-6">
+      <label class="control-label">Weeks</label>
+      <div>
+        <p-inputNumber
+          pattern="^[1-9]*$"
+          [(ngModel)]="document.weeks"
+          #weeksModel="ngModel"
+          inputStyleClass="inputNumber"
+          name="weeks"
+        >
+        </p-inputNumber>
+        <div *ngIf="weeksModel.invalid && (weeksModel.dirty || weeksModel.touched)">
+          <div class="msg" *ngIf="weeksModel.errors.pattern">Weeks must be a positive number greater than 0.</div>
+        </div>
+      </div>
+    </div>
+    <div class="form-group p-col-6">
+      <label class="control-label">Days</label>
+      <div>
+        <p-inputNumber
+          pattern="^[1-9]*$"
+          [(ngModel)]="document.days"
+          #daysModel="ngModel"
+          inputStyleClass="inputNumber"
+          name="days"
+        >
+        </p-inputNumber>
+        <div *ngIf="daysModel.invalid && (daysModel.dirty || daysModel.touched)">
+          <div class="msg" *ngIf="daysModel.errors.pattern">Days must be a positive number greater than 0.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</p-fieldset>
+
+<p-footer id="expiryDateFooter">
+  <button type="button" pButton (click)="cancel()" label="Cancel" class="gray-btn"></button>
+  <button
+    type="button"
+    pButton
+    [disabled]="
+      expiryDateModel.invalid ||
+      notifyMeModel.invalid ||
+      (daysModel.invalid && monthsModel.invalid && weeksModel.invalid && yearsModel.invalid)
+    "
+    (click)="save()"
+    label="Save"
+    class="orange-btn"
+  ></button>
+</p-footer>
+
+<!-- <div>
+    <input
+      name="name"
+      required
+      minlength="4"
+      [(ngModel)]="person.name"
+      #name="ngModel"
+    />
+    <div *ngIf="name.invalid && (name.dirty || name.touched)">
+      <div *ngIf="name.errors.required">
+        Name is required.
+      </div>
+      <div *ngIf="name.errors.minlength">
+        Name must be at least 4 characters long.
+      </div>
+    </div>
+  </div> -->

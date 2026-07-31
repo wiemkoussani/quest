@@ -1,0 +1,52 @@
+<p-fieldset
+  legend="{{ 'CONTACTS.FILTER_SAVED_SEARCH' | translate }}"
+  class="saved-search-wrapper"
+  [ngClass]="savedSearchClass"
+>
+  <app-saved-search-model
+    [savedSearchModel]="currentSearchModel"
+    (saveSearch)="onModelCheckClick()"
+    (cancelSearch)="closeModel()"
+    *ngIf="updating || saving"
+  >
+  </app-saved-search-model>
+  <p-accordion [multiple]="false" [activeIndex]="[0]">
+    <div class="p-col-12 savedSearchContainer">
+      <div class="p-col-12 blue-border">
+        <ul *ngFor="let element of savedSearchList">
+          <li>
+            <span [pTooltip]="element.description" tooltipPosition="top" class="pointer-cursor">
+              {{ element.savedSearchName }}
+            </span>
+
+            <div>
+              <i
+                pTooltip="Delete Search"
+                (click)="onDeleteSearch(element)"
+                class="p-mr-1 pointer-cursor fa-border fa fa-times"
+              >
+              </i>
+              <i
+                pTooltip="Filter With {{ element.savedSearchName }} Properties"
+                (click)="emitSavedSearchOnSelect(element)"
+                class="p-ml-1 pointer-cursor fa-border fa fa-filter"
+              >
+              </i>
+              <i
+                pTooltip="Edit {{ element.savedSearchName }} Properties"
+                (click)="toggleSavedSearchModel(element)"
+                class="p-ml-1 pointer-cursor fa-border fa fa-edit"
+              >
+              </i>
+            </div>
+          </li>
+        </ul>
+
+        <strong *ngIf="savedSearchList.length === 0" class="bold"> Your Search List Is Empty </strong>
+      </div>
+    </div>
+    <div class="content-right btn-inline-input">
+      <button (click)="onSaveNewSearch()" class="orange-btn" label="Save Search" pButton type="button"></button>
+    </div>
+  </p-accordion>
+</p-fieldset>

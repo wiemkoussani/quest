@@ -1,0 +1,72 @@
+<form #expectedExitForm="ngForm" novalidate>
+  <div id="expectedExitDateSection" class="p-grid">
+    <div class="form-group p-col-12">
+      <label class="control-label required">{{ 'EXIT_OUTLOOK.DATE_START_PROCESS' | translate }}</label>
+      <p-calendar
+        #startProcessDate="ngModel"
+        name="date"
+        dateFormat="dd/mm/yy"
+        [(ngModel)]="expectedExitOutlook.startProcessDate"
+        [showIcon]="true"
+        [required]="true"
+        [ngClass]="{ 'isInvalid-autocomplete': startProcessDate.invalid && (submitted || startProcessDate.dirty) }"
+      >
+      </p-calendar>
+      <div *ngIf="startProcessDate.invalid && (submitted || startProcessDate.dirty)" class="msg">
+        {{ 'REQUIRED.REQUIRED_DATE' | translate }}
+      </div>
+    </div>
+  </div>
+  <div id="expectedExitTypesSection" class="p-grid">
+    <div class="form-group p-col-12">
+      <label class="control-label required">{{ 'EXIT_OUTLOOK.EXPECTED_EXIT' | translate }} </label>
+      <p-autoComplete
+        name="existType"
+        #expectedExits="ngModel"
+        [(ngModel)]="expectedExitOutlook.expectedExits"
+        field="value"
+        [multiple]="true"
+        #searchDirective="searchDirective"
+        search-directive
+        [suggestions]="searchDirective.searchResults"
+        [forceSelection]="true"
+        (completeMethod)="searchDirective.syncSearch($event, exitTypes, 'value')"
+        [size]="30"
+        [minLength]="1"
+        [dropdown]="true"
+        (onClear)="expectedExitOutlook.expectedExits = null"
+        [required]="true"
+        [ngClass]="{ 'isInvalid-autocomplete': (submitted || expectedExits.dirty) && expectedExits.invalid }"
+      >
+      </p-autoComplete>
+      <div *ngIf="(submitted || expectedExits.dirty) && expectedExits.invalid" class="msg">
+        {{ 'REQUIRED.REQUIRED_EXIT_TYPE' | translate }}
+      </div>
+    </div>
+  </div>
+  <div id="expectedExitMultipleSection" class="p-grid">
+    <div class="form-group p-col-12">
+      <label class="control-label">{{ 'EXIT_OUTLOOK.EXPECTED_MULTIPLE' | translate }}</label>
+      <div class="froala-max-width">
+        <div
+          #FRMultiples
+          (invalidPlainText)="FRMultiples.invalid = $event"
+          class="p-grid"
+          froala-directive
+          [(text)]="expectedExitOutlook.exitMultiples"
+        ></div>
+      </div>
+    </div>
+  </div>
+</form>
+<p-footer id="expectedExitFooter">
+  <button pButton type="button" label="{{ 'BUTTON.CANCEL' | translate }}" class="gray-btn" (click)="cancel()"></button>
+  <button
+    pButton
+    type="button"
+    label="{{ 'BUTTON.SAVE' | translate }}"
+    (click)="save(FRMultiples.invalid)"
+    class="orange-btn"
+  ></button>
+</p-footer>
+<p-toast></p-toast>

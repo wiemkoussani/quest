@@ -1,0 +1,693 @@
+<p-toast></p-toast>
+<div class="scroll">
+  <div
+    class="p-col-12"
+    *ngIf="isDealValidationTask() || isDealEvaluationTask()"
+    #dealAndCompanyEvaluationOrValidationTask
+  >
+    <div class="p-grid task-detail-info">
+      <div class="p-col-3">
+        <label> Due Date:</label>
+        <span class="deal-detail-name p-col-9">
+          {{ (data.task.deadlineDate != null ? data.task.deadlineDate : data.task.creationDate) | date : 'dd/MM/yyyy' }}
+        </span>
+      </div>
+
+      <div class="p-col-3">
+        <label>Task:</label>
+        <span class="deal-detail-name p-col-9"> {{ taskTypeToString(data.task.type) }} </span>
+      </div>
+
+      <div class="p-col-3">
+        <label>Deal Name:</label>
+        <span class="deal-detail-name p-col-9"> {{ data.task.dealDetails.name }} </span>
+      </div>
+      <div class="p-col-3">
+        <label>Source Name:</label>
+        <span class="deal-detail-name p-col-9"> {{ data.task.sourceName }} </span>
+      </div>
+    </div>
+  </div>
+
+  <div class="p-col-12" *ngIf="isWorkflowTasks()">
+    <div class="p-grid task-detail-grid">
+      <div class="p-grid task-detail-info">
+        <div class="p-col-12 p-grid">
+          <label class="p-col-3">Deal:</label>
+          <span class="deal-detail-name p-col-9">
+            {{
+              data.task.type == 'DYNAMIC_VALIDATION_REQUEST'
+                ? data.task.dealName
+                : data.task.dynamicValidationRequest.dealName
+            }}
+          </span>
+        </div>
+        <div class="p-col-12 p-grid">
+          <label class="p-col-3">From</label>
+          <span class="steps-detail-title p-col-3">
+            {{
+              data.task.type == 'DYNAMIC_VALIDATION_REQUEST'
+                ? data.task.workflowInstance.currentStatus.label
+                : data.task.dynamicValidationRequest.workflowInstance.currentStatus.label
+            }}
+          </span>
+          <label class="p-col-3">To</label>
+          <span class="steps-detail-title p-col-3">
+            {{
+              data.task.type == 'DYNAMIC_VALIDATION_REQUEST'
+                ? data.task.requestedStatus.label
+                : data.task.dynamicValidationRequest.requestedStatus.label
+            }}
+          </span>
+        </div>
+        <div class="p-col-12 p-grid">
+          <label class="p-col-3">Due Date:</label>
+          <span class="steps-detail-title p-col-9">
+            {{
+              (data.task.deadlineDate != null ? data.task.deadlineDate : data.task.creationDate) | date : 'dd/MM/yyyy'
+            }}
+          </span>
+        </div>
+        <div class="p-col-12" *ngIf="data.task.type == 'DYNAMIC_MORE_INFORMATION_REQUEST'">
+          <div class="p-grid answer-block">
+            <p></p>
+            <input
+              type="text"
+              pInputText
+              name="question"
+              class="CDinput"
+              [ngModel]="getRequestText()"
+              [disabled]="true"
+            />
+          </div>
+        </div>
+        <div class="p-col-12 p-inputgroup">
+          <input
+            type="text"
+            pInputText
+            [(ngModel)]="data.task.comment"
+            [placeholder]="getRequestPlaceholder()"
+            class="CDinput"
+          />
+          <button
+            type="button"
+            pButton
+            icon="fa fa-paper-plane"
+            tooltip="send information request"
+            class="icon-btn blue-border-btn"
+            (click)="handleRequestInfo()"
+          ></button>
+        </div>
+        <div class="p-col-12">
+          <p-fieldset [ngClass]="{ hidden: !hasChecklistSection() }" legend="Checklist">
+            <div #ChecklistContainer></div>
+          </p-fieldset>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="p-col-12" *ngIf="isManualTasks()">
+    <div class="p-grid task-detail-info">
+      <div class="p-col-12 p-grid">
+        <label class="p-col-3">Subject:</label>
+        <span class="deal-detail-name p-col-9">
+          {{ data.task.subject }}
+        </span>
+      </div>
+      <div class="p-col-12 p-grid">
+        <label class="p-col-3">Due Date:</label>
+        <span class="steps-detail-title p-col-9">
+          {{ (data.task.deadlineDate != null ? data.task.deadlineDate : data.task.creationDate) | date : 'dd/MM/yyyy' }}
+        </span>
+      </div>
+      <div class="p-col-12">
+        <div class="p-grid answer-block">
+          <p></p>
+          <input
+            type="text"
+            pInputText
+            name="question"
+            class="CDinput"
+            [(ngModel)]="data.task.description"
+            [disabled]="true"
+            placeholder="Description"
+          />
+        </div>
+      </div>
+      <div class="p-col-12">
+        <p-fieldset
+          [ngClass]="{ hidden: data.task.documents.length == 0 || data.task.type != 'MANUAL' }"
+          legend="Documents"
+        >
+          <div #DocumentsContainer></div>
+        </p-fieldset>
+        <p-fieldset [ngClass]="{ hidden: data.task.type != 'RBAC' }" legend="Access Right Configuration">
+          <div #RBACContainer></div>
+        </p-fieldset>
+      </div>
+    </div>
+  </div>
+  <div class="p-col-12" *ngIf="isMissionTasks()">
+    <div class="p-grid task-detail-info">
+      <div class="p-col-12 p-grid">
+        <label class="p-col-3">Subject:</label>
+        <span class="deal-detail-name p-col-9">
+          {{ data.task.subject }}
+        </span>
+      </div>
+      <div class="p-col-12 p-grid">
+        <label class="p-col-3">Due Date:</label>
+        <span class="steps-detail-title p-col-9">
+          {{ (data.task.deadlineDate != null ? data.task.deadlineDate : data.task.creationDate) | date : 'dd/MM/yyyy' }}
+        </span>
+      </div>
+      <div class="p-col-12">
+        <div class="p-grid answer-block">
+          <p></p>
+          <input
+            type="text"
+            pInputText
+            name="question"
+            class="CDinput"
+            [(ngModel)]="data.task.description"
+            [disabled]="true"
+            placeholder="Description"
+          />
+        </div>
+      </div>
+      <div class="p-col-12">
+        <p-fieldset [ngClass]="{ hidden: data.task.type != 'MISSION_REQUEST_VALIDATION_TASK' }" legend="">
+          <div #MissionContainer></div>
+        </p-fieldset>
+      </div>
+    </div>
+  </div>
+  <div class="p-col-12" *ngIf="isExpenseTasks()">
+    <div class="p-grid task-detail-info">
+      <div class="p-col-12 p-grid">
+        <label class="p-col-3">Subject:</label>
+        <span class="deal-detail-name p-col-9">
+          {{ data.task.subject }}
+        </span>
+      </div>
+      <div class="p-col-12 p-grid">
+        <label class="p-col-3">Due Date:</label>
+        <span class="steps-detail-title p-col-9">
+          {{ (data.task.deadlineDate != null ? data.task.deadlineDate : data.task.creationDate) | date : 'dd/MM/yyyy' }}
+        </span>
+      </div>
+      <div class="p-col-12">
+        <div class="p-grid answer-block">
+          <p></p>
+          <input
+            type="text"
+            pInputText
+            name="question"
+            class="CDinput"
+            [(ngModel)]="data.task.description"
+            [disabled]="true"
+            placeholder="Description"
+          />
+        </div>
+      </div>
+      <div class="p-col-12">
+        <p-fieldset [ngClass]="{ hidden: data.task.type != 'EXPENSE_TASK' }" legend="">
+          <div #ExpenseContainer></div>
+        </p-fieldset>
+      </div>
+    </div>
+  </div>
+  <div class="p-col-12" *ngIf="isUpdateDocumentTask()">
+    <div class="p-grid task-detail-info">
+      <div class="p-col-12 p-grid">
+        <label class="p-col-3">Subject:</label>
+        <span class="deal-detail-name p-col-9">
+          {{ data.task.subject }}
+        </span>
+      </div>
+      <div *ngIf="data.task.typeOfRelatedTo === 'DEAL'" class="p-col-12 p-grid">
+        <label class="p-col-3">Related to:</label>
+        <span class="deal deal-detail-name p-col-3"> DEAL </span>
+        <span class="deal-detail-name p-col-6">
+          {{ data.task.relatedToName }}
+        </span>
+      </div>
+      <div *ngIf="data.task.typeOfRelatedTo === 'CONTACT'" class="p-col-12 p-grid">
+        <label class="p-col-3">Related to:</label>
+        <span class="deal-detail-name p-col-3"> CONTACT </span>
+        <span class="deal-detail-name p-col-6">
+          {{ data.task.relatedToName }}
+        </span>
+      </div>
+      <div *ngIf="data.task.typeOfRelatedTo === 'FUND'" class="p-col-12 p-grid">
+        <label class="p-col-3">Related to:</label>
+        <span class="deal-detail-name p-col-3"> FUND </span>
+        <span class="deal-detail-name p-col-6">
+          {{ data.task.relatedToName }}
+        </span>
+      </div>
+      <div *ngIf="data.task.typeOfRelatedTo === 'COMPANY'" class="p-col-12 p-grid">
+        <label class="p-col-3">Related to:</label>
+        <span class="deal-detail-name p-col-3"> COMPANY </span>
+        <span class="deal-detail-name p-col-6">
+          {{ data.task.relatedToName }}
+        </span>
+      </div>
+      <div class="p-col-12 p-grid">
+        <label class="p-col-3">Expiry date:</label>
+        <span class="deal-detail-name p-col-9">
+          {{ data.task.relatedDocument.expireDate | date : 'dd/MM/yyyy' }}
+        </span>
+      </div>
+
+      <div class="p-col-12">
+        <div class="p-grid answer-block">
+          <p></p>
+          <input
+            type="text"
+            pInputText
+            name="question"
+            class="CDinput"
+            [(ngModel)]="data.task.description"
+            [disabled]="true"
+            placeholder="Description"
+          />
+        </div>
+      </div>
+      <div class="p-col-12">
+        <p-fieldset [ngClass]="{ hidden: data.task.type !== 'UPDATE_DOCUMENT' }" legend="Upload Document">
+          <div #UploadDocumentContainer></div>
+        </p-fieldset>
+      </div>
+    </div>
+  </div>
+  <div class="p-col-12" *ngIf="isDeliverableTasks()">
+    <div class="p-grid task-detail-info">
+      <div class="p-col-12 p-grid">
+        <label class="p-col-3">Name:</label>
+        <span class="deal-detail-name p-col-9">
+          {{ data.task.name }}
+        </span>
+      </div>
+      <div class="p-col-12 p-grid">
+        <label class="p-col-3">Due Date:</label>
+        <span class="steps-detail-title p-col-9">
+          {{ (data.task.deadlineDate != null ? data.task.deadlineDate : data.task.creationDate) | date : 'dd/MM/yyyy' }}
+        </span>
+      </div>
+      <div class="p-col-12 p-grid">
+        <label class="p-col-3">Company:</label>
+        <span class="deal-detail-name p-col-9">
+          {{ getCompanyNames(data.task) }}
+        </span>
+      </div>
+      <div class="p-col-12 p-grid" *ngIf="data?.task?.sicarCompany != null">
+        <label class="p-col-3">Origin:</label>
+        <span class="deal-detail-name p-col-9">
+          {{ data.task.sicarCompany != null ? data.task.sicarCompany.name : '' }}
+        </span>
+      </div>
+      <div class="p-col-12">
+        <p-fieldset [ngClass]="{ hidden: data.task.type != 'DELIVERABLE_TASK_DISPATCH' }" legend="Validators">
+          <div #DispatchContainer></div>
+        </p-fieldset>
+        <p-fieldset [ngClass]="{ hidden: data.task.type == 'DELIVERABLE_TASK_DISPATCH' }" legend="Validation">
+          <div #InstanceContainer></div>
+        </p-fieldset>
+      </div>
+    </div>
+  </div>
+  <div class="p-col-12" *ngIf="isProcessTasks()">
+    <div class="p-grid task-detail-info">
+      <div class="p-col-3">
+        <label> Due Date:</label>
+        <span class="deal-detail-name p-col-9">
+          {{ (data.task.deadlineDate != null ? data.task.deadlineDate : data.task.creationDate) | date : 'dd/MM/yyyy' }}
+        </span>
+      </div>
+
+      <div class="p-col-3">
+        <label>Task:</label>
+        <span class="deal-detail-name p-col-9">
+          {{ taskTypeToString(data.task.type) }}
+        </span>
+      </div>
+      <ng-container *ngIf="data.task.type == 'UPDATE_DOCUMENT_REQUEST'">
+        <div class="p-col-3">
+          <label>File Name:</label>
+          <span class="deal-detail-name p-col-9">
+            {{ data.task.toBeObsolete.name }}
+          </span>
+        </div>
+      </ng-container>
+
+      <div class="p-col-3">
+        <label>Deal Name:</label>
+        <span class="deal-detail-name p-col-9">
+          {{ data.task.deal }}
+        </span>
+      </div>
+
+      <div class="p-col-3">
+        <label>Process:</label>
+        <span class="deal-detail-name p-col-9">
+          {{ data.task.process }}
+        </span>
+      </div>
+
+      <div class="p-col-3">
+        <label>Process Step:</label>
+        <span class="deal-detail-name p-col-9">
+          {{ data.task.step }}
+        </span>
+      </div>
+      <div class="p-col-12">
+        <p-fieldset [ngClass]="{ hidden: data.task.type != 'UPLOAD_ARTIFACT_TASK' }" legend="Upload">
+          <div #UploadArtifactContainer></div>
+        </p-fieldset>
+        <p-fieldset [ngClass]="{ hidden: data.task.type != 'VALIDATION_ARTIFACT_TASK' }" legend="Artifact Validation">
+          <div #ValidationArtifactContainer></div>
+        </p-fieldset>
+        <p-fieldset [ngClass]="{ hidden: data.task.type != 'VALIDATION_STEP_TASK' }" legend="Step Validation">
+          <div #ValidationStepContainer></div>
+        </p-fieldset>
+        <p-fieldset [ngClass]="{ hidden: data.task.type != 'UPDATE_DOCUMENT_REQUEST' }" legend="Update Document">
+          <div #UpdateDocumentContainer></div>
+        </p-fieldset>
+        <p-fieldset
+          [ngClass]="{
+            hidden: data.task.type != 'FILL_MANDATORY_FIELDS_FORM_TASK' && data.task.type != 'VALIDATION_FORM_TASK'
+          }"
+          legend="Form"
+        >
+          <div #FillMandatoryFieldsFormContainer></div>
+        </p-fieldset>
+        <p-fieldset
+          [ngClass]="{ hidden: data.task.type != 'CHECKLIST_TASK' && data.task.type != 'VALIDATION_CHECKLIST_TASK' }"
+          legend="Form"
+        >
+          <div #ChecklistTaskContainer></div>
+        </p-fieldset>
+      </div>
+    </div>
+  </div>
+  <div class="p-col-12" *ngIf="isGrantOrderGenerationTasks()">
+    <div class="p-grid task-detail-info">
+      <div class="p-col-3">
+        <label>{{ 'GRANT.RECEPTION_TASK_DATE' | translate }}</label>
+        <span class="deal-detail-name p-col-9">
+          {{ data.task.taskCreationDate | date : 'dd/MM/yyyy' }}
+        </span>
+      </div>
+
+      <div class="p-col-3">
+        <label>{{ 'GRANT.DAO' | translate }}</label>
+        <span class="deal-detail-name p-col-9">
+          {{ data.task.projectBenefitGrantDecisionNumber }}
+        </span>
+      </div>
+
+      <div class="p-col-3">
+        <label>{{ 'GRANT.BLOCK' | translate }}</label>
+        <span class="deal-detail-name p-col-9">
+          <div [ngSwitch]="data.task.requestStatus">
+            <div *ngSwitchCase="1">{{ 'GRANT_PROCESS.FIRST_UNLOCK_REQUEST' | translate }}</div>
+            <div *ngSwitchCase="2">{{ 'GRANT_PROCESS.SECOND_UNLOCK_REQUEST' | translate }}</div>
+          </div>
+        </span>
+      </div>
+
+      <div class="p-col-3">
+        <label>{{ 'GRANT.STEP_NAME' | translate }}</label>
+        <span class="deal-detail-name p-col-9">
+          {{ 'GRANT.GRANT_ORDER_GENERATION' | translate }}
+        </span>
+      </div>
+      <div class="p-col-3">
+        <label>{{ 'GRANT.TASK_RESPONSABLE' | translate }}</label>
+        <span class="deal-detail-name p-col-9">
+          {{ 'GRANT.' + data.task.grantTask.role | translate }}
+        </span>
+      </div>
+      <p-fieldset legend="Form" class="form-group p-col-12">
+        <div class="p-grid">
+          <div class="p-col-12">
+            <div #GrantOrderContainer></div>
+          </div>
+        </div>
+      </p-fieldset>
+    </div>
+  </div>
+  <div class="p-col-12" *ngIf="isGrantStepValidationTasks()">
+    <div class="p-grid task-detail-info">
+      <div class="p-col-3">
+        <label> {{ 'GRANT.RECEPTION_TASK_DATE' | translate }}</label>
+        <span class="deal-detail-name p-col-9">
+          {{ data.task.taskCreationDate | date : 'dd/MM/yyyy' }}
+        </span>
+      </div>
+
+      <div class="p-col-3">
+        <label>{{ 'GRANT.DAO' | translate }}</label>
+        <span class="deal-detail-name p-col-9">
+          {{ data.task.projectBenefitGrantDecisionNumber }}
+        </span>
+      </div>
+
+      <div class="p-col-3">
+        <label>{{ 'GRANT.BLOCK' | translate }}</label>
+        <span class="deal-detail-name p-col-9">
+          <div [ngSwitch]="data.task.requestStatus">
+            <div *ngSwitchCase="1">{{ 'GRANT_PROCESS.FIRST_UNLOCK_REQUEST' | translate }}</div>
+            <div *ngSwitchCase="2">{{ 'GRANT_PROCESS.SECOND_UNLOCK_REQUEST' | translate }}</div>
+          </div>
+        </span>
+      </div>
+
+      <div class="p-col-3">
+        <label>{{ 'GRANT.STEP_NAME' | translate }}</label>
+        <span class="deal-detail-name p-col-9">
+          <div [ngSwitch]="data.task.stepName">
+            <div *ngSwitchCase="'UPLOAD_DOCUMENT'">{{ 'GRANT_PROCESS.UPLOAD_DOCUMENT' | translate }}</div>
+            <div *ngSwitchCase="'CHECKLIST_DOCUMENT_VERIFICATION'">
+              {{ 'GRANT_PROCESS.CHECKLIST_DOCUMENT_VERIFICATION' | translate }}
+            </div>
+            <div *ngSwitchCase="'DATA_VERIFICATION'">
+              {{ 'GRANT_PROCESS.DATA_COMPLIANCE_VERIFICATION' | translate }}
+            </div>
+            <div *ngSwitchCase="'FOLDER_VERIFICATION_FINANCIAL_DIRECTION'">
+              {{ 'GRANT_PROCESS.FINANCIAL_DEPARTMENT_FILE_REVIEW' | translate }}
+            </div>
+            <div *ngSwitchCase="'TRANSFER_ORDER_GENERATION'">
+              {{ 'GRANT_PROCESS.TRANSFER_ORDER_GENERATION' | translate }}
+            </div>
+            <div *ngSwitchCase="'TRANSFER_ORDER_VALIDATION'">
+              {{ 'GRANT_PROCESS.TRANSFER_ORDER_VALIDATION' | translate }}
+            </div>
+          </div>
+        </span>
+      </div>
+
+      <div class="p-col-3">
+        <label>{{ 'GRANT.TASK_RESPONSABLE' | translate }}</label>
+        <span class="deal-detail-name p-col-9">
+          <div [ngSwitch]="data.task.team">
+            <div *ngSwitchCase="0">{{ 'GRANT.INVESTMENT_SUPPORT_MANAGER' | translate }}</div>
+            <div *ngSwitchCase="1">{{ 'GRANT.FINANCIAL_DIRECTION' | translate }}</div>
+            <div *ngSwitchCase="2">{{ 'GRANT.GENERAL_MANAGER' | translate }}</div>
+          </div>
+        </span>
+      </div>
+      <p-fieldset legend="Form" class="form-group p-col-12">
+        <div class="p-grid">
+          <div class="p-col-12">
+            <div #GrantProcessStep></div>
+          </div>
+          <div class="p-col-12">
+            <div #GrantValidationStep></div>
+          </div>
+        </div>
+      </p-fieldset>
+    </div>
+  </div>
+  <div class="p-col-12" *ngIf="isGrantStepXTasks()">
+    <div class="p-grid task-detail-info">
+      <div class="p-col-3">
+        <label> {{ 'GRANT.RECEPTION_TASK_DATE' | translate }}</label>
+        <span class="deal-detail-name p-col-9">
+          {{ data.task.taskCreationDate | date : 'dd/MM/yyyy' }}
+        </span>
+      </div>
+
+      <div class="p-col-3">
+        <label>{{ 'GRANT.DAO' | translate }}</label>
+        <span class="deal-detail-name p-col-9">
+          {{ data.task.projectBenefitGrantDecisionNumber }}
+        </span>
+      </div>
+
+      <div class="p-col-3">
+        <label>{{ 'GRANT.BLOCK' | translate }}</label>
+        <span class="deal-detail-name p-col-9">
+          <div [ngSwitch]="data.task.requestStatus">
+            <div *ngSwitchCase="1">{{ 'GRANT_PROCESS.FIRST_UNLOCK_REQUEST' | translate }}</div>
+            <div *ngSwitchCase="2">{{ 'GRANT_PROCESS.SECOND_UNLOCK_REQUEST' | translate }}</div>
+          </div>
+        </span>
+      </div>
+
+      <div class="p-col-3">
+        <label>{{ 'GRANT.STEP_NAME' | translate }}</label>
+        <span class="deal-detail-name p-col-9">
+          <div [ngSwitch]="data.task.stepName">
+            <div *ngSwitchCase="'UPLOAD_DOCUMENT'">{{ 'GRANT_PROCESS.UPLOAD_DOCUMENT' | translate }}</div>
+            <div *ngSwitchCase="'CHECKLIST_DOCUMENT_VERIFICATION'">
+              {{ 'GRANT_PROCESS.CHECKLIST_DOCUMENT_VERIFICATION' | translate }}
+            </div>
+            <div *ngSwitchCase="'DATA_VERIFICATION'">
+              {{ 'GRANT_PROCESS.DATA_COMPLIANCE_VERIFICATION' | translate }}
+            </div>
+            <div *ngSwitchCase="'FOLDER_VERIFICATION_FINANCIAL_DIRECTION'">
+              {{ 'GRANT_PROCESS.FINANCIAL_DEPARTMENT_FILE_REVIEW' | translate }}
+            </div>
+            <div *ngSwitchCase="'TRANSFER_ORDER_GENERATION'">
+              {{ 'GRANT_PROCESS.TRANSFER_ORDER_GENERATION' | translate }}
+            </div>
+            <div *ngSwitchCase="'TRANSFER_ORDER_VALIDATION'">
+              {{ 'GRANT_PROCESS.TRANSFER_ORDER_VALIDATION' | translate }}
+            </div>
+          </div>
+        </span>
+      </div>
+
+      <div class="p-col-3">
+        <label>{{ 'GRANT.TASK_RESPONSABLE' | translate }}</label>
+        <span class="deal-detail-name p-col-9">
+          <div [ngSwitch]="data.task.team">
+            <div *ngSwitchCase="0">{{ 'GRANT.INVESTMENT_SUPPORT_MANAGER' | translate }}</div>
+            <div *ngSwitchCase="1">{{ 'GRANT.FINANCIAL_DIRECTION' | translate }}</div>
+            <div *ngSwitchCase="2">{{ 'GRANT.GENERAL_MANAGER' | translate }}</div>
+          </div>
+        </span>
+      </div>
+      <p-fieldset legend="Form" class="form-group p-col-12">
+        <div class="p-grid">
+          <div class="p-col-5">
+            <div #GrantProcessStep></div>
+          </div>
+
+          <div class="p-col-7">
+            <p-fieldset>
+              <div #GrantDocumentsVerificationChecklist></div>
+            </p-fieldset>
+          </div>
+        </div>
+      </p-fieldset>
+    </div>
+  </div>
+  <div class="p-col-12" *ngIf="isGrantStepUploadDocumentsTasks()">
+    <div class="p-grid task-detail-info">
+      <div class="p-col-3">
+        <label> {{ 'GRANT.RECEPTION_TASK_DATE' | translate }}</label>
+        <span class="deal-detail-name p-col-9">
+          {{ data.task.taskCreationDate | date : 'dd/MM/yyyy' }}
+        </span>
+      </div>
+
+      <div class="p-col-3">
+        <label>{{ 'GRANT.DAO' | translate }}</label>
+        <span class="deal-detail-name p-col-9">
+          {{ data.task.projectBenefitGrantDecisionNumber }}
+        </span>
+      </div>
+
+      <div class="p-col-3">
+        <label>{{ 'GRANT.BLOCK' | translate }}</label>
+        <span class="deal-detail-name p-col-9">
+          <div [ngSwitch]="data.task.requestStatus">
+            <div *ngSwitchCase="1">{{ 'GRANT_PROCESS.FIRST_UNLOCK_REQUEST' | translate }}</div>
+            <div *ngSwitchCase="2">{{ 'GRANT_PROCESS.SECOND_UNLOCK_REQUEST' | translate }}</div>
+          </div>
+        </span>
+      </div>
+
+      <div class="p-col-3">
+        <label>{{ 'GRANT.STEP_NAME' | translate }}</label>
+        <span class="deal-detail-name p-col-9">
+          <div [ngSwitch]="data.task.stepName">
+            <div *ngSwitchCase="'UPLOAD_DOCUMENT'">{{ 'GRANT_PROCESS.UPLOAD_DOCUMENT' | translate }}</div>
+            <div *ngSwitchCase="'CHECKLIST_DOCUMENT_VERIFICATION'">
+              {{ 'GRANT_PROCESS.CHECKLIST_DOCUMENT_VERIFICATION' | translate }}
+            </div>
+            <div *ngSwitchCase="'DATA_VERIFICATION'">
+              {{ 'GRANT_PROCESS.DATA_COMPLIANCE_VERIFICATION' | translate }}
+            </div>
+            <div *ngSwitchCase="'FOLDER_VERIFICATION_FINANCIAL_DIRECTION'">
+              {{ 'GRANT_PROCESS.FINANCIAL_DEPARTMENT_FILE_REVIEW' | translate }}
+            </div>
+            <div *ngSwitchCase="'TRANSFER_ORDER_GENERATION'">
+              {{ 'GRANT_PROCESS.TRANSFER_ORDER_GENERATION' | translate }}
+            </div>
+            <div *ngSwitchCase="'TRANSFER_ORDER_VALIDATION'">
+              {{ 'GRANT_PROCESS.TRANSFER_ORDER_VALIDATION' | translate }}
+            </div>
+          </div>
+        </span>
+      </div>
+
+      <div class="p-col-3">
+        <label>{{ 'GRANT.TASK_RESPONSABLE' | translate }}</label>
+        <span class="deal-detail-name p-col-9">
+          <div [ngSwitch]="data.task.team">
+            <div *ngSwitchCase="0">{{ 'GRANT.INVESTMENT_SUPPORT_MANAGER' | translate }}</div>
+            <div *ngSwitchCase="1">{{ 'GRANT.FINANCIAL_DIRECTION' | translate }}</div>
+            <div *ngSwitchCase="2">{{ 'GRANT.GENERAL_MANAGER' | translate }}</div>
+          </div>
+        </span>
+      </div>
+      <p-fieldset legend="Form" class="form-group p-col-12">
+        <div class="p-grid">
+          <div class="p-col-5">
+            <div #GrantProcessStep></div>
+          </div>
+
+          <div class="p-col-7">
+            <p-fieldset>
+              <div #GrantDocumentsUploadContainer></div>
+            </p-fieldset>
+          </div>
+        </div>
+      </p-fieldset>
+    </div>
+  </div>
+</div>
+<p-footer class="footer-dialog">
+  <!-- <button pButton
+    *ngIf="(request._type == 'VALIDATION_REQUEST' || request._type == 'ANSWERED_INFORMATION_REQUEST') && (request.dynamicStatusModificationRequest?.checkListData != null || request.dynamicValidationRequest?.dynamicStatusModificationRequest?.checkListData != null)"
+    label="view checklist" class="gray-border-btn" (click)="viewCustomChecklist(request)"></button> -->
+  <button *ngIf="hasRejectOption()" pButton label="Reject" class="red-border-btn" (click)="rejectTask()"></button>
+  <button
+    *ngIf="hasValidationOption() && !hasMissionOption() && !isDealEvaluationTask()"
+    pButton
+    label="Validate"
+    class="green-border-btn"
+    [disabled]="isUploadTask && !uploadDocumentsDone"
+    (click)="validateTask()"
+  ></button>
+  <button
+    *ngIf="!hasValidationOption() && isChecklist() && !hasMissionOption()"
+    pButton
+    label="Save"
+    class="blue-border-btn"
+    (click)="saveChecklist()"
+  ></button>
+  <button
+    *ngIf="(!hasValidationOption() && !isMoreInformationRequest()) || isDealEvaluationTask()"
+    [disabled]="isUploadTask && !uploadDocumentsDone"
+    pButton
+    label="Submit"
+    class="green-border-btn"
+    (click)="validateTask()"
+    id="saveprocess"
+  ></button>
+</p-footer>

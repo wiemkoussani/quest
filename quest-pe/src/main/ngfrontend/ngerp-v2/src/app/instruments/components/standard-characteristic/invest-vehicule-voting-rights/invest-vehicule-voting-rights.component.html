@@ -1,0 +1,54 @@
+<div class="p-grid">
+  <div
+    class="form-group p-col-6"
+    *ngIf="
+      featureToggleService.isVisible(
+        'INSTRUMENT.STANDARD_CHARACTERISTICS.INVEST_VEHICULE_VOTING_RIGHTS.STANDARD_VOTING_RIGHT'
+      )
+    "
+  >
+    <label class="control-label">
+      {{ 'INSTRUMENT.STANDARD_CHARACTERISTICS.INVEST_VEHICULE_VOTING_RIGHTS.STANDARD_VOTING_RIGHT' | translate }}
+    </label>
+    <div>
+      <input
+        pInputText
+        [(ngModel)]="investVehicleVotingRight.standardVotingRightPerUnit"
+        name="label"
+        class="CDinput"
+        type="text"
+      />
+    </div>
+  </div>
+
+  <div
+    class="form-group p-col-6"
+    *ngIf="featureToggleService.isVisible('INSTRUMENT.STANDARD_CHARACTERISTICS.INVEST_VEHICULE_VOTING_RIGHTS.OTHER')"
+  >
+    <label class="control-label">
+      {{ 'INSTRUMENT.STANDARD_CHARACTERISTICS.INVEST_VEHICULE_VOTING_RIGHTS.OTHER' | translate }}
+    </label>
+    <div>
+      <input pInputText [(ngModel)]="investVehicleVotingRight.other" name="label" class="CDinput" type="text" />
+    </div>
+  </div>
+
+  <p-footer class="p-col-12 footer-dialog">
+    <button
+      type="button"
+      pButton
+      pRipple
+      (click)="cancel()"
+      label="{{ 'BUTTON.CANCEL' | translate }}"
+      class="gray-btn"
+    ></button>
+    <button
+      type="button"
+      pButton
+      pRipple
+      (click)="save()"
+      label="{{ 'BUTTON.SAVE' | translate }}"
+      class="orange-btn"
+    ></button>
+  </p-footer>
+</div>

@@ -1,0 +1,237 @@
+<div id="metricsSummaryWelcome" *ngIf="!hideSummary" class="ui-g-12 lg-12 sm-12 no-padding">
+  <!--    <p-fieldset legend="{{ fieldsetTitle}}" *ngIf="withinFieldset" >-->
+  <!--        <ng-container *ngTemplateOutlet="main"></ng-container>-->
+  <!--    </p-fieldset>-->
+  <!--    <ng-container *ngIf="!withinFieldset">-->
+  <!--        <ng-container *ngTemplateOutlet="main"></ng-container>-->
+  <!--    </ng-container>-->
+
+  <div legend="{{ fieldsetTitle }}" *ngIf="withinFieldset">
+    <ng-container *ngTemplateOutlet="main"></ng-container>
+  </div>
+  <ng-container *ngIf="!withinFieldset">
+    <ng-container *ngTemplateOutlet="main"></ng-container>
+  </ng-container>
+  <ng-template #main>
+    <div [ngClass]="'ui-g-' + layout">
+      <div class="block-border widget">
+        <div class="section-not-found" *ngIf="metricSummaryTable.length == 0 && hiddenTable; else table">
+          <i class="fas fa-table"></i> {{ 'TABLE.NO_KEY_METRICS' | translate }}
+        </div>
+        <ng-template #table>
+          <div *ngIf="showCategories" id="metricsCategoryFilter" align="right" class="select-button-block">
+            <!--                        <p-dropdown-->
+            <!--                                [options]="categoriesList"-->
+            <!--                                [(ngModel)]="selectedCategory"-->
+            <!--                                placeholder="Select a category"-->
+            <!--                                (onChange)="changeMetricCategory()"-->
+            <!--                                optionLabel="name"-->
+            <!--                                [showClear]="true">-->
+            <!--                        </p-dropdown>-->
+            <p-selectButton
+              [options]="categoriesList"
+              [(ngModel)]="selectedCategory"
+              (onOptionClick)="setStyle($event)"
+              (ngModelChange)="changeMetricCategory()"
+            >
+            </p-selectButton>
+          </div>
+          <div class="section-not-found" *ngIf="metricSummaryTable.length == 0">
+            <i class="fas fa-table"></i> {{ 'TABLE.NO_KEY_METRICS' | translate }}
+          </div>
+          <table id="metricsSummaryTable" class="static-table" *ngIf="metricSummaryTable.length > 0">
+            <thead>
+              <tr>
+                <th></th>
+                <th>{{ 'TABLE.AT_ENTRY' | translate }}</th>
+                <th>{{ 'TABLE.AS_OF_DATE' | translate }}</th>
+                <th>{{ 'TABLE.GROWTH' | translate }}</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let rowData of metricSummaryTable">
+                <th>
+                  <span [pTooltip]="rowData.template">{{ rowData.label }}</span>
+                </th>
+                <ng-container *ngIf="rowData.format === 'DECIMAL'">
+                  <td>
+                    <span>{{
+                      rowData.values.find(getAtEntryValue)?.value !== 'null'
+                        ? (rowData.values.find(getAtEntryValue)?.value | numberFormat)
+                        : '-'
+                    }}</span>
+                  </td>
+                  <td>
+                    <span
+                      [pTooltip]="
+                        rowData.values.find(getAtAsOfDateValue)
+                          ? rowData.values.find(getAtAsOfDateValue).periodIdentifier
+                          : ''
+                      "
+                      tooltipPosition="right"
+                      >{{
+                        rowData.values.find(getAtAsOfDateValue)?.value !== 'null'
+                          ? (rowData.values.find(getAtAsOfDateValue)?.value | numberFormat)
+                          : '-'
+                      }}</span
+                    >
+                  </td>
+                  <td
+                    *ngIf="
+                      rowData.values.find(getAtAsOfDateValue)?.value / rowData.values.find(getAtEntryValue)?.value == 1
+                    "
+                  >
+                    <span>-</span>
+                  </td>
+                  <td
+                    *ngIf="
+                      rowData.values.find(getAtAsOfDateValue)?.value / rowData.values.find(getAtEntryValue)?.value != 1
+                    "
+                  >
+                    <span
+                      *ngIf="
+                        rowData.values.find(getAtAsOfDateValue)?.value !== 'null' &&
+                        rowData.values.find(getAtEntryValue)?.value !== 'null' &&
+                        rowData.values.find(getAtAsOfDateValue) != undefined &&
+                        rowData.values.find(getAtEntryValue) != undefined &&
+                        rowData.values.find(getAtEntryValue)?.value != 0
+                      "
+                      [ngClass]="{
+                        'greater-than-or-equal-to-1-color':
+                          rowData.values.find(getAtAsOfDateValue)?.value /
+                            rowData.values.find(getAtEntryValue)?.value >=
+                          1,
+                        'less-than-or-equal-to-1-color': !(
+                          rowData.values.find(getAtAsOfDateValue)?.value /
+                            rowData.values.find(getAtEntryValue)?.value >=
+                          1
+                        )
+                      }"
+                    >
+                      <span class="icon-span"
+                        ><i
+                          *ngIf="
+                            rowData.values.find(getAtAsOfDateValue)?.value /
+                              rowData.values.find(getAtEntryValue)?.value >
+                            1
+                          "
+                          class="fas fa-arrow-up"
+                        ></i>
+                        <i
+                          *ngIf="
+                            rowData.values.find(getAtAsOfDateValue)?.value /
+                              rowData.values.find(getAtEntryValue)?.value <
+                            1
+                          "
+                          class="fas fa-arrow-down"
+                        ></i
+                      ></span>
+                      {{
+                        rowData.values.find(getAtAsOfDateValue)?.value / rowData.values.find(getAtEntryValue)?.value >=
+                        1
+                          ? ''
+                          : '-'
+                      }}
+                      {{
+                        rowData.values.find(getAtAsOfDateValue)?.value / rowData.values.find(getAtEntryValue)?.value
+                          | numberFormat
+                      }}
+                      x
+                    </span>
+                    <span
+                      *ngIf="
+                        rowData.values.find(getAtAsOfDateValue)?.value === 'null' ||
+                        rowData.values.find(getAtEntryValue)?.value === 'null'
+                      "
+                      [ngClass]="{
+                        'greater-than-or-equal-to-1-color':
+                          rowData.values.find(getAtAsOfDateValue)?.value / rowData.values.find(getAtEntryValue)?.value >
+                          1,
+                        'less-than-or-equal-to-1-color': !(
+                          rowData.values.find(getAtAsOfDateValue)?.value / rowData.values.find(getAtEntryValue)?.value >
+                          1
+                        )
+                      }"
+                    >
+                      -
+                    </span>
+                  </td>
+                </ng-container>
+                <ng-container *ngIf="rowData.format === 'TEXT'">
+                  <td>
+                    <div
+                      [froalaView]="
+                        rowData.values.find(getAtEntryValue)?.value == null ||
+                        rowData.values.find(getAtEntryValue)?.value === 'null'
+                          ? ''
+                          : rowData.values.find(getAtEntryValue)?.value
+                      "
+                    ></div>
+                  </td>
+                  <td>
+                    <div
+                      [pTooltip]="
+                        rowData.values.find(getAtAsOfDateValue)
+                          ? rowData.values.find(getAtAsOfDateValue).periodIdentifier
+                          : ''
+                      "
+                      tooltipPosition="left"
+                      [froalaView]="
+                        rowData.values.find(getAtAsOfDateValue)?.value == null ||
+                        rowData.values.find(getAtAsOfDateValue)?.value === 'null'
+                          ? ''
+                          : rowData.values.find(getAtAsOfDateValue)?.value
+                      "
+                    ></div>
+                  </td>
+                  <td>-</td>
+                </ng-container>
+                <ng-container *ngIf="rowData.format !== 'DECIMAL' && rowData.format !== 'TEXT'">
+                  <td>
+                    <span>{{
+                      rowData.values.find(getAtEntryValue)?.value !== 'null'
+                        ? rowData.values.find(getAtEntryValue)?.value
+                        : '-'
+                    }}</span>
+                  </td>
+                  <td>
+                    <span
+                      [pTooltip]="
+                        rowData.values.find(getAtAsOfDateValue)
+                          ? rowData.values.find(getAtAsOfDateValue).periodIdentifier
+                          : ''
+                      "
+                      tooltipPosition="right"
+                      >{{
+                        rowData.values.find(getAtAsOfDateValue)?.value !== 'null'
+                          ? rowData.values.find(getAtAsOfDateValue)?.value
+                          : '-'
+                      }}</span
+                    >
+                  </td>
+                  <td>-</td>
+                </ng-container>
+              </tr>
+            </tbody>
+          </table>
+        </ng-template>
+        <!--      <div *ngIf="showMoreDetails" style="text-align: right;"><span class="back-btn" (click)="openExcelLikeReadOnly()"><i class="fas fa-search"></i> More Details</span></div>-->
+      </div>
+    </div>
+    <!--  <div [ngClass]="'ui-g-'+layout" *ngIf="display">-->
+    <!--    <div class="block-border widget">-->
+    <!--      <h4>Chart</h4>-->
+    <!--      <highcharts-chart *ngIf="display && options.series[0].data.length > 0 || options.series[1].data.length > 0"-->
+    <!--                        [Highcharts]="Highcharts"-->
+    <!--                        [options]="options"-->
+    <!--                        style="width: 450px; height: 400px; text-align: center; display: block;">-->
+    <!--      </highcharts-chart>-->
+    <!--      <div class="section-not-found" style="margin-top: 5em" *ngIf="options.series[0].data.length == 0 && options.series[1].data.length == 0">-->
+    <!--        <i class="fas fa-chart-bar"></i> No decimal key metrics found-->
+    <!--      </div>-->
+    <!--    </div>-->
+    <!--  </div>-->
+  </ng-template>
+</div>
+<div #containerRef></div>
+<!--<div style="text-align: right;"><span class="back-btn" *ngIf="hideSummary" (click)="back()"><i class="fas fa-arrow-left"></i> Back to metrics summary</span></div>-->

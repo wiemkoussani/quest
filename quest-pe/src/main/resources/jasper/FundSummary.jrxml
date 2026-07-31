@@ -1,0 +1,474 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Created with Jaspersoft Studio version 6.5.1.final using JasperReports Library version 6.5.1  -->
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="FundSummary_3" pageWidth="842" pageHeight="595" orientation="Landscape" columnWidth="802" leftMargin="20" rightMargin="20" topMargin="20" bottomMargin="20" uuid="a9b1fc2c-b233-48b0-a579-7042d5e30997">
+	<property name="com.jaspersoft.studio.data.defaultdataadapter" value="One Empty Record"/>
+	<field name="name" class="java.lang.String"/>
+	<field name="currency" class="java.lang.String"/>
+	<field name="totalCommitment" class="java.lang.Double"/>
+	<field name="region" class="java.util.List"/>
+	<field name="incorporationNb" class="java.lang.Long"/>
+	<field name="jurisdiction" class="java.lang.String"/>
+	<field name="legalForm" class="java.lang.String"/>
+	<field name="gp" class="java.lang.String"/>
+	<field name="mngtFeesCommit" class="java.lang.String"/>
+	<field name="mngtFeesPost" class="java.lang.String"/>
+	<field name="hundleRate" class="java.lang.Double"/>
+	<field name="lpGp" class="java.lang.String"/>
+	<field name="fstClosing" class="java.lang.String"/>
+	<field name="scdClosing" class="java.lang.String"/>
+	<field name="finalClosing" class="java.lang.String"/>
+	<field name="fundTerm" class="java.lang.String"/>
+	<field name="commPeriod" class="java.lang.String"/>
+	<field name="nbOfCompanies" class="java.lang.Integer"/>
+	<field name="totalInv" class="java.lang.Double"/>
+	<field name="nbOfExits" class="java.lang.Integer"/>
+	<field name="avgInvestmentTicket" class="java.lang.Double"/>
+	<field name="remainingInv" class="java.lang.Double"/>
+	<field name="expectedInv" class="java.lang.String"/>
+	<background>
+		<band height="15" splitType="Stretch"/>
+	</background>
+	<detail>
+		<band height="500" splitType="Stretch">
+			<staticText>
+				<reportElement positionType="FixRelativeToBottom" stretchType="RelativeToBandHeight" x="49" y="0" width="731" height="30" forecolor="#911816" backcolor="#870E0C" uuid="e181e790-d8ec-47d0-a759-adbf18d91041"/>
+				<textElement>
+					<font size="20" isBold="true"/>
+				</textElement>
+				<text><![CDATA[Fund Summary]]></text>
+			</staticText>
+			<frame>
+				<reportElement x="0" y="35" width="780" height="465" uuid="f7e6295c-e8f7-4ed2-a79f-70421718ad58"/>
+				<staticText>
+					<reportElement x="10" y="10" width="760" height="20" forecolor="#DE6F0D" uuid="4fe2dcd4-46c3-4f06-b6d0-c524134e04dd"/>
+					<textElement>
+						<font size="16" isBold="true"/>
+					</textElement>
+					<text><![CDATA[Main Terms]]></text>
+				</staticText>
+				<frame>
+					<reportElement x="0" y="31" width="380" height="198" uuid="f55ae992-326e-4760-a559-051948f53b5a"/>
+					<rectangle>
+						<reportElement positionType="FixRelativeToBottom" mode="Opaque" x="0" y="0" width="380" height="30" forecolor="#7A0F0A" backcolor="#8F0C0A" uuid="b6c45ca0-e657-4dfa-b38c-2188cff53645"/>
+					</rectangle>
+					<staticText>
+						<reportElement x="0" y="0" width="280" height="30" forecolor="#FAF7F7" uuid="3fbc515e-8afc-4f15-89ce-77ff9c1d3810"/>
+						<textElement verticalAlignment="Middle">
+							<font size="14" isBold="true"/>
+						</textElement>
+						<text><![CDATA[  Fund Summary]]></text>
+					</staticText>
+					<frame>
+						<reportElement x="0" y="30" width="380" height="20" uuid="6f5d3c4a-9bbf-437f-9748-e21e3febee89"/>
+						<staticText>
+							<reportElement x="0" y="0" width="180" height="20" uuid="02927aa7-7c2d-4810-9960-00f20338f16d"/>
+							<textElement verticalAlignment="Middle">
+								<font size="11" isBold="true"/>
+							</textElement>
+							<text><![CDATA[Name]]></text>
+						</staticText>
+						<textField>
+							<reportElement x="180" y="0" width="200" height="20" uuid="9d65204b-1294-4e72-85e9-b0f54ec74aba"/>
+							<textElement textAlignment="Right"/>
+							<textFieldExpression><![CDATA[$F{name}]]></textFieldExpression>
+						</textField>
+					</frame>
+					<frame>
+						<reportElement x="0" y="50" width="380" height="20" uuid="9107f33e-e804-45ee-8672-3705f7156fd6"/>
+						<staticText>
+							<reportElement x="0" y="0" width="180" height="20" uuid="635dc312-104b-4873-af0f-ee45b365bc01"/>
+							<textElement verticalAlignment="Middle">
+								<font size="11" isBold="true"/>
+							</textElement>
+							<text><![CDATA[Currency]]></text>
+						</staticText>
+						<textField>
+							<reportElement x="180" y="-1" width="200" height="20" uuid="9c9ffbe3-2aef-440c-bc93-e6870833772b"/>
+							<textElement textAlignment="Right"/>
+							<textFieldExpression><![CDATA[$F{currency}]]></textFieldExpression>
+						</textField>
+					</frame>
+					<frame>
+						<reportElement x="0" y="70" width="380" height="20" uuid="383aeec5-373f-439c-a596-29a71a933204"/>
+						<staticText>
+							<reportElement x="0" y="0" width="180" height="20" uuid="e2701094-967e-41df-87c7-7c6e4ecca5bd"/>
+							<textElement>
+								<font size="11" isBold="true"/>
+							</textElement>
+							<text><![CDATA[TotalCommitments]]></text>
+						</staticText>
+						<textField>
+							<reportElement x="180" y="-1" width="200" height="20" uuid="aec492d8-e666-4692-beb3-f2081875aba2"/>
+							<textElement textAlignment="Right"/>
+							<textFieldExpression><![CDATA[$F{totalCommitment}]]></textFieldExpression>
+						</textField>
+					</frame>
+					<frame>
+						<reportElement x="0" y="90" width="380" height="20" uuid="33213092-c81f-4bea-8111-83466040a2be"/>
+						<staticText>
+							<reportElement x="0" y="0" width="49" height="20" uuid="3cacde42-0c70-43c5-9eb5-b0682cbdab3c"/>
+							<textElement>
+								<font size="11" isBold="true"/>
+							</textElement>
+							<text><![CDATA[Region]]></text>
+						</staticText>
+						<textField>
+							<reportElement positionType="Float" x="49" y="0" width="331" height="20" uuid="19c16807-d796-4b75-a85f-6f27cb5988aa"/>
+							<textElement textAlignment="Right"/>
+							<textFieldExpression><![CDATA[$F{region}]]></textFieldExpression>
+						</textField>
+					</frame>
+					<frame>
+						<reportElement x="0" y="110" width="380" height="20" uuid="7063847d-f1a7-495c-a274-bbb1bee620f1"/>
+						<staticText>
+							<reportElement x="0" y="0" width="180" height="20" uuid="bec8f384-3c51-46ab-98ea-49bc79bba144"/>
+							<textElement>
+								<font size="11" isBold="true"/>
+							</textElement>
+							<text><![CDATA[Incorporation Number]]></text>
+						</staticText>
+						<textField>
+							<reportElement x="180" y="0" width="200" height="20" uuid="6920f098-01e3-4d78-8169-59f22f412403"/>
+							<textElement textAlignment="Right"/>
+							<textFieldExpression><![CDATA[$F{incorporationNb}]]></textFieldExpression>
+						</textField>
+					</frame>
+					<frame>
+						<reportElement x="0" y="130" width="380" height="20" uuid="5860d80d-6e71-4e18-ab94-f209f78f3cbf"/>
+						<staticText>
+							<reportElement x="0" y="0" width="180" height="20" uuid="8b655cf5-5f0f-4e10-a037-1361d6f07dc3"/>
+							<textElement>
+								<font size="11" isBold="true"/>
+							</textElement>
+							<text><![CDATA[Jurisdiction]]></text>
+						</staticText>
+						<textField>
+							<reportElement x="180" y="0" width="200" height="20" uuid="2dd348f8-337b-48c5-8f8e-4cef61b5e92f"/>
+							<textElement textAlignment="Right"/>
+							<textFieldExpression><![CDATA[$F{jurisdiction}]]></textFieldExpression>
+						</textField>
+					</frame>
+					<frame>
+						<reportElement x="0" y="150" width="380" height="20" uuid="7b1cc46e-0018-407a-ab5b-b3a7defb388b"/>
+						<staticText>
+							<reportElement x="0" y="0" width="180" height="20" uuid="e1e49bfe-26d0-4caa-a967-32ac50e207fc"/>
+							<textElement>
+								<font size="11" isBold="true"/>
+							</textElement>
+							<text><![CDATA[Legal Form]]></text>
+						</staticText>
+						<textField>
+							<reportElement x="180" y="0" width="200" height="20" uuid="828030e3-9fee-4a99-9ce7-131335118b71"/>
+							<textElement textAlignment="Right"/>
+							<textFieldExpression><![CDATA[$F{legalForm}]]></textFieldExpression>
+						</textField>
+					</frame>
+					<frame>
+						<reportElement x="0" y="170" width="380" height="20" uuid="bf44c1af-b07a-47dd-bf30-7843117ea2c5"/>
+						<staticText>
+							<reportElement x="0" y="0" width="180" height="20" uuid="c745d121-739e-4c34-952e-dd161e72694f"/>
+							<textElement>
+								<font size="11" isBold="true"/>
+							</textElement>
+							<text><![CDATA[GP]]></text>
+						</staticText>
+						<textField>
+							<reportElement x="180" y="0" width="200" height="20" uuid="bb2d32a3-9015-4867-a777-b33b77d982ba"/>
+							<textElement textAlignment="Right"/>
+							<textFieldExpression><![CDATA[$F{gp}]]></textFieldExpression>
+						</textField>
+					</frame>
+				</frame>
+				<frame>
+					<reportElement x="0" y="230" width="380" height="198" uuid="f55ae992-326e-4760-a559-051948f53b5a"/>
+					<rectangle>
+						<reportElement positionType="FixRelativeToBottom" mode="Opaque" x="0" y="0" width="380" height="30" forecolor="#7A0F0A" backcolor="#8F0C0A" uuid="b6c45ca0-e657-4dfa-b38c-2188cff53645"/>
+					</rectangle>
+					<staticText>
+						<reportElement x="0" y="0" width="380" height="30" forecolor="#FAF7F7" uuid="3fbc515e-8afc-4f15-89ce-77ff9c1d3810"/>
+						<textElement verticalAlignment="Middle">
+							<font size="14" isBold="true"/>
+						</textElement>
+						<text><![CDATA[  Fees]]></text>
+					</staticText>
+					<frame>
+						<reportElement x="0" y="30" width="380" height="40" uuid="6f5d3c4a-9bbf-437f-9748-e21e3febee89"/>
+						<staticText>
+							<reportElement x="0" y="0" width="180" height="40" uuid="02927aa7-7c2d-4810-9960-00f20338f16d"/>
+							<textElement verticalAlignment="Middle">
+								<font size="11" isBold="true"/>
+							</textElement>
+							<text><![CDATA[Mngt Fees Commit Period]]></text>
+						</staticText>
+						<textField>
+							<reportElement x="180" y="0" width="200" height="40" uuid="9d65204b-1294-4e72-85e9-b0f54ec74aba"/>
+							<textElement textAlignment="Right" verticalAlignment="Middle"/>
+							<textFieldExpression><![CDATA[$F{mngtFeesCommit}]]></textFieldExpression>
+						</textField>
+					</frame>
+					<frame>
+						<reportElement x="0" y="70" width="380" height="40" uuid="9107f33e-e804-45ee-8672-3705f7156fd6"/>
+						<staticText>
+							<reportElement x="0" y="0" width="180" height="40" uuid="635dc312-104b-4873-af0f-ee45b365bc01"/>
+							<textElement verticalAlignment="Middle">
+								<font size="11" isBold="true"/>
+							</textElement>
+							<text><![CDATA[Mngt Fees Post Commit Per]]></text>
+						</staticText>
+						<textField>
+							<reportElement x="180" y="0" width="200" height="40" uuid="9c9ffbe3-2aef-440c-bc93-e6870833772b"/>
+							<textElement textAlignment="Right" verticalAlignment="Middle"/>
+							<textFieldExpression><![CDATA[$F{mngtFeesPost}]]></textFieldExpression>
+						</textField>
+					</frame>
+					<frame>
+						<reportElement x="0" y="110" width="380" height="40" uuid="383aeec5-373f-439c-a596-29a71a933204"/>
+						<staticText>
+							<reportElement x="0" y="0" width="180" height="40" uuid="e2701094-967e-41df-87c7-7c6e4ecca5bd"/>
+							<textElement verticalAlignment="Middle">
+								<font size="11" isBold="true"/>
+							</textElement>
+							<text><![CDATA[Hurdle Rate(%)]]></text>
+						</staticText>
+						<textField>
+							<reportElement x="180" y="0" width="200" height="40" uuid="aec492d8-e666-4692-beb3-f2081875aba2"/>
+							<textElement textAlignment="Right" verticalAlignment="Middle"/>
+							<textFieldExpression><![CDATA[$F{hundleRate}]]></textFieldExpression>
+						</textField>
+					</frame>
+					<frame>
+						<reportElement positionType="Float" x="0" y="150" width="380" height="40" uuid="33213092-c81f-4bea-8111-83466040a2be"/>
+						<staticText>
+							<reportElement x="0" y="0" width="180" height="40" uuid="3cacde42-0c70-43c5-9eb5-b0682cbdab3c"/>
+							<textElement verticalAlignment="Middle">
+								<font size="11" isBold="true"/>
+							</textElement>
+							<text><![CDATA[LP/GP split]]></text>
+						</staticText>
+						<textField>
+							<reportElement x="180" y="0" width="200" height="40" uuid="19c16807-d796-4b75-a85f-6f27cb5988aa"/>
+							<textElement textAlignment="Right" verticalAlignment="Middle"/>
+							<textFieldExpression><![CDATA[$F{lpGp}]]></textFieldExpression>
+						</textField>
+					</frame>
+				</frame>
+				<frame>
+					<reportElement x="390" y="30" width="370" height="138" uuid="f55ae992-326e-4760-a559-051948f53b5a"/>
+					<rectangle>
+						<reportElement positionType="FixRelativeToBottom" mode="Opaque" x="0" y="0" width="370" height="30" forecolor="#7A0F0A" backcolor="#8F0C0A" uuid="b6c45ca0-e657-4dfa-b38c-2188cff53645"/>
+					</rectangle>
+					<staticText>
+						<reportElement x="0" y="0" width="280" height="30" forecolor="#FAF7F7" uuid="3fbc515e-8afc-4f15-89ce-77ff9c1d3810"/>
+						<textElement verticalAlignment="Middle">
+							<font size="14" isBold="true"/>
+						</textElement>
+						<text><![CDATA[  Key Dates]]></text>
+					</staticText>
+					<frame>
+						<reportElement x="0" y="30" width="370" height="20" uuid="6f5d3c4a-9bbf-437f-9748-e21e3febee89"/>
+						<staticText>
+							<reportElement x="0" y="0" width="190" height="20" uuid="02927aa7-7c2d-4810-9960-00f20338f16d"/>
+							<textElement verticalAlignment="Middle">
+								<font size="11" isBold="true"/>
+							</textElement>
+							<text><![CDATA[First Closing]]></text>
+						</staticText>
+						<textField>
+							<reportElement x="190" y="0" width="180" height="20" uuid="9d65204b-1294-4e72-85e9-b0f54ec74aba"/>
+							<textElement textAlignment="Right"/>
+							<textFieldExpression><![CDATA[$F{fstClosing}]]></textFieldExpression>
+						</textField>
+					</frame>
+					<frame>
+						<reportElement x="0" y="50" width="370" height="20" uuid="9107f33e-e804-45ee-8672-3705f7156fd6"/>
+						<staticText>
+							<reportElement x="0" y="0" width="190" height="20" uuid="635dc312-104b-4873-af0f-ee45b365bc01"/>
+							<textElement verticalAlignment="Middle">
+								<font size="11" isBold="true"/>
+							</textElement>
+							<text><![CDATA[Second Closing]]></text>
+						</staticText>
+						<textField>
+							<reportElement x="190" y="0" width="180" height="20" uuid="9c9ffbe3-2aef-440c-bc93-e6870833772b"/>
+							<textElement textAlignment="Right"/>
+							<textFieldExpression><![CDATA[$F{scdClosing}]]></textFieldExpression>
+						</textField>
+					</frame>
+					<frame>
+						<reportElement x="0" y="70" width="370" height="20" uuid="383aeec5-373f-439c-a596-29a71a933204"/>
+						<staticText>
+							<reportElement x="0" y="0" width="190" height="20" uuid="e2701094-967e-41df-87c7-7c6e4ecca5bd"/>
+							<textElement>
+								<font size="11" isBold="true"/>
+							</textElement>
+							<text><![CDATA[Final Closing]]></text>
+						</staticText>
+						<textField>
+							<reportElement x="190" y="0" width="180" height="20" uuid="aec492d8-e666-4692-beb3-f2081875aba2"/>
+							<textElement textAlignment="Right"/>
+							<textFieldExpression><![CDATA[$F{finalClosing}]]></textFieldExpression>
+						</textField>
+					</frame>
+					<frame>
+						<reportElement x="0" y="90" width="370" height="20" uuid="33213092-c81f-4bea-8111-83466040a2be"/>
+						<staticText>
+							<reportElement x="0" y="0" width="190" height="20" uuid="3cacde42-0c70-43c5-9eb5-b0682cbdab3c"/>
+							<textElement>
+								<font size="11" isBold="true"/>
+							</textElement>
+							<text><![CDATA[Fund's term]]></text>
+						</staticText>
+						<textField>
+							<reportElement x="190" y="0" width="180" height="20" uuid="19c16807-d796-4b75-a85f-6f27cb5988aa"/>
+							<textElement textAlignment="Right"/>
+							<textFieldExpression><![CDATA[$F{fundTerm}]]></textFieldExpression>
+						</textField>
+					</frame>
+					<frame>
+						<reportElement x="0" y="110" width="370" height="20" uuid="7063847d-f1a7-495c-a274-bbb1bee620f1"/>
+						<staticText>
+							<reportElement x="0" y="0" width="190" height="20" uuid="bec8f384-3c51-46ab-98ea-49bc79bba144"/>
+							<textElement>
+								<font size="11" isBold="true"/>
+							</textElement>
+							<text><![CDATA[Commitment Period]]></text>
+						</staticText>
+						<textField>
+							<reportElement x="190" y="0" width="180" height="20" uuid="6920f098-01e3-4d78-8169-59f22f412403"/>
+							<textElement textAlignment="Right"/>
+							<textFieldExpression><![CDATA[$F{commPeriod}]]></textFieldExpression>
+						</textField>
+					</frame>
+				</frame>
+				<frame>
+					<reportElement x="390" y="180" width="370" height="160" uuid="f55ae992-326e-4760-a559-051948f53b5a"/>
+					<rectangle>
+						<reportElement positionType="FixRelativeToBottom" mode="Opaque" x="0" y="0" width="370" height="30" forecolor="#7A0F0A" backcolor="#8F0C0A" uuid="b6c45ca0-e657-4dfa-b38c-2188cff53645"/>
+					</rectangle>
+					<staticText>
+						<reportElement positionType="FixRelativeToBottom" x="0" y="0" width="370" height="30" forecolor="#FAF7F7" uuid="3fbc515e-8afc-4f15-89ce-77ff9c1d3810"/>
+						<textElement verticalAlignment="Middle">
+							<font size="14" isBold="true"/>
+						</textElement>
+						<text><![CDATA[  Investment Summary]]></text>
+					</staticText>
+					<frame>
+						<reportElement x="0" y="30" width="370" height="20" uuid="6f5d3c4a-9bbf-437f-9748-e21e3febee89"/>
+						<staticText>
+							<reportElement x="0" y="0" width="190" height="20" uuid="02927aa7-7c2d-4810-9960-00f20338f16d"/>
+							<textElement verticalAlignment="Middle">
+								<font size="11" isBold="true"/>
+							</textElement>
+							<text><![CDATA[Number of companies]]></text>
+						</staticText>
+						<textField>
+							<reportElement x="190" y="0" width="180" height="20" uuid="9d65204b-1294-4e72-85e9-b0f54ec74aba"/>
+							<textElement textAlignment="Right"/>
+							<textFieldExpression><![CDATA[$F{nbOfCompanies}]]></textFieldExpression>
+						</textField>
+					</frame>
+					<frame>
+						<reportElement x="0" y="50" width="370" height="20" uuid="9107f33e-e804-45ee-8672-3705f7156fd6"/>
+						<staticText>
+							<reportElement x="0" y="0" width="190" height="20" uuid="635dc312-104b-4873-af0f-ee45b365bc01"/>
+							<textElement verticalAlignment="Middle">
+								<font size="11" isBold="true"/>
+							</textElement>
+							<text><![CDATA[Total invested Amount ]]></text>
+						</staticText>
+						<textField>
+							<reportElement x="190" y="0" width="180" height="20" uuid="9c9ffbe3-2aef-440c-bc93-e6870833772b"/>
+							<textElement textAlignment="Right"/>
+							<textFieldExpression><![CDATA[$F{totalInv}]]></textFieldExpression>
+						</textField>
+					</frame>
+					<frame>
+						<reportElement x="0" y="70" width="370" height="20" uuid="383aeec5-373f-439c-a596-29a71a933204"/>
+						<staticText>
+							<reportElement x="0" y="0" width="190" height="20" uuid="e2701094-967e-41df-87c7-7c6e4ecca5bd"/>
+							<textElement>
+								<font size="11" isBold="true"/>
+							</textElement>
+							<text><![CDATA[Number of exits (incl. partial)]]></text>
+						</staticText>
+						<textField>
+							<reportElement x="190" y="0" width="180" height="20" uuid="aec492d8-e666-4692-beb3-f2081875aba2"/>
+							<textElement textAlignment="Right"/>
+							<textFieldExpression><![CDATA[$F{nbOfExits}]]></textFieldExpression>
+						</textField>
+					</frame>
+					<frame>
+						<reportElement x="0" y="90" width="370" height="20" uuid="33213092-c81f-4bea-8111-83466040a2be"/>
+						<staticText>
+							<reportElement x="0" y="0" width="190" height="20" uuid="3cacde42-0c70-43c5-9eb5-b0682cbdab3c"/>
+							<textElement>
+								<font size="11" isBold="true"/>
+							</textElement>
+							<text><![CDATA[Avg Investment Ticket]]></text>
+						</staticText>
+						<textField>
+							<reportElement x="190" y="0" width="180" height="20" uuid="19c16807-d796-4b75-a85f-6f27cb5988aa"/>
+							<textElement textAlignment="Right"/>
+							<textFieldExpression><![CDATA[$F{avgInvestmentTicket}]]></textFieldExpression>
+						</textField>
+					</frame>
+					<frame>
+						<reportElement x="0" y="110" width="370" height="20" uuid="7063847d-f1a7-495c-a274-bbb1bee620f1"/>
+						<staticText>
+							<reportElement x="0" y="0" width="190" height="20" uuid="bec8f384-3c51-46ab-98ea-49bc79bba144"/>
+							<textElement>
+								<font size="11" isBold="true"/>
+							</textElement>
+							<text><![CDATA[Remaining to be invested]]></text>
+						</staticText>
+						<textField>
+							<reportElement x="190" y="0" width="180" height="20" uuid="6920f098-01e3-4d78-8169-59f22f412403"/>
+							<textElement textAlignment="Right"/>
+							<textFieldExpression><![CDATA[$F{remainingInv}]]></textFieldExpression>
+						</textField>
+					</frame>
+					<frame>
+						<reportElement x="0" y="130" width="370" height="20" uuid="5860d80d-6e71-4e18-ab94-f209f78f3cbf"/>
+						<staticText>
+							<reportElement x="0" y="0" width="190" height="20" uuid="8b655cf5-5f0f-4e10-a037-1361d6f07dc3"/>
+							<textElement>
+								<font size="11" isBold="true"/>
+							</textElement>
+							<text><![CDATA[Expected investment Ratio]]></text>
+						</staticText>
+						<textField>
+							<reportElement x="190" y="0" width="180" height="20" uuid="2dd348f8-337b-48c5-8f8e-4cef61b5e92f"/>
+							<textElement textAlignment="Right"/>
+							<textFieldExpression><![CDATA[$F{expectedInv}]]></textFieldExpression>
+						</textField>
+					</frame>
+				</frame>
+				<frame>
+					<reportElement x="390" y="350" width="370" height="100" uuid="df745823-5f57-49a6-8279-dad489d3803c"/>
+					<frame>
+						<reportElement x="0" y="0" width="370" height="30" uuid="0c38182b-05b1-4132-9084-9775b4a4ee74"/>
+						<rectangle>
+							<reportElement stretchType="RelativeToBandHeight" x="0" y="0" width="370" height="30" forecolor="#8F1210" backcolor="#8A110F" uuid="426aaf0d-d53c-4007-8e74-5323448a3b55"/>
+						</rectangle>
+						<staticText>
+							<reportElement x="0" y="0" width="370" height="30" forecolor="#FCF5F5" uuid="083e1cb6-d7ad-49cb-af49-39506d73b323"/>
+							<textElement verticalAlignment="Middle" markup="styled">
+								<font size="14" isBold="true"/>
+							</textElement>
+							<text><![CDATA[  Concentration limits]]></text>
+						</staticText>
+					</frame>
+					<frame>
+						<reportElement positionType="Float" x="0" y="30" width="370" height="20" uuid="aaa46188-998a-4772-be36-53d53cd1a644"/>
+					</frame>
+					<frame>
+						<reportElement positionType="FixRelativeToBottom" x="0" y="50" width="370" height="20" uuid="d1ebb810-1767-46dc-bc5c-12347e235933"/>
+					</frame>
+					<frame>
+						<reportElement x="0" y="70" width="370" height="20" uuid="930ef977-3de1-4077-a32e-b1664d4f5025"/>
+					</frame>
+				</frame>
+			</frame>
+		</band>
+	</detail>
+</jasperReport>

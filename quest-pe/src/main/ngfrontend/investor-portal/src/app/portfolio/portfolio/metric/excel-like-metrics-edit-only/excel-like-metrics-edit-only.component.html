@@ -1,0 +1,311 @@
+<div (mousewheel)="onMouseWheel()" class="no-padding">
+  <div align="right" class="select-button-block" style="margin-bottom: 15px; margin-top: 10px">
+    <p-selectButton
+      [options]="categoriesList"
+      [(ngModel)]="selectedCategory"
+      (onOptionClick)="setStyle($event)"
+      (ngModelChange)="changeMetricCategory()"
+    >
+    </p-selectButton>
+  </div>
+  <p-toolbar>
+    <div class="ui-toolbar-group-right">
+      <button
+        pButton
+        label="Filter"
+        icon="pi pi-filter"
+        Class="blue-border-btn filter-btn"
+        iconPos="right"
+        (click)="displayFilter = !displayFilter"
+      ></button>
+    </div>
+  </p-toolbar>
+  <div class="filter-section mutation" [hidden]="displayFilter">
+    <form [formGroup]="filterForm">
+      <div class="p-grid">
+        <div class="form-group select-button-block" [ngClass]="'p-col-3'">
+          <div>
+            <label class="control-label">Templates</label>
+            <span class="p-col-2"
+              ><i
+                *ngIf="true"
+                class="filter-remove fa fa-times"
+                title="Filter-remove"
+                (click)="clearFilter('templates')"
+              ></i
+            ></span>
+          </div>
+          <p-selectButton
+            class="vignette"
+            [options]="params.templates"
+            formControlName="templates"
+            (onChange)="onTemplateChange($event)"
+            multiple="multiple"
+          >
+            <ng-template let-item>
+              <div>
+                <span>{{ item.name }}</span>
+                <span class="p-col-2"
+                  ><i
+                    *ngIf="true"
+                    class="filter-remove fa fa-times"
+                    title="Filter-remove"
+                    (click)="onItemCancel(item, 'templates'); $event.stopPropagation()"
+                  ></i
+                ></span>
+              </div>
+            </ng-template>
+          </p-selectButton>
+        </div>
+
+        <div class="form-group mutation select-button-block" [ngClass]="'p-col-3'">
+          <div>
+            <label class="control-label">Scenario</label>
+            <span class="p-col-2"
+              ><i
+                *ngIf="true"
+                class="filter-remove fa fa-times"
+                title="Filter-remove"
+                (click)="clearFilter('scenarios')"
+              ></i
+            ></span>
+          </div>
+          <p-selectButton
+            class="vignette"
+            [options]="params.scenarios"
+            formControlName="scenarios"
+            (onChange)="onScenarioChange($event)"
+            multiple="multiple"
+          >
+            <ng-template let-item>
+              <div>
+                <span>{{ item.value }}</span>
+                <span class="p-col-2"
+                  ><i
+                    *ngIf="true"
+                    class="filter-remove fa fa-times"
+                    title="Filter-remove"
+                    (click)="onItemCancel(item, 'scenarios'); $event.stopPropagation()"
+                  ></i
+                ></span>
+              </div>
+            </ng-template>
+          </p-selectButton>
+        </div>
+
+        <div class="p-col-3 form-group years-filter-block">
+          <div>
+            <label class="control-label">Year</label>
+            <span class="p-col-2"
+              ><i
+                *ngIf="true"
+                class="filter-remove fa fa-times"
+                title="Filter-remove"
+                (click)="clearFilter('years')"
+              ></i
+            ></span>
+            <div class="p-col-12 no-padding"></div>
+            <div class="p-grid">
+              <div class="p-col-fixed arrow-slider" width="20px">
+                <button
+                  pButton
+                  icon="fa fa-caret-left"
+                  [style.color]="leftButtonVisible ? '#3399cc' : '#7fbcda'"
+                  (click)="previousPageYearsFilter()"
+                ></button>
+              </div>
+              <div class="p-col" style="border: 1px solid #a7d3e9">
+                <div class="p-grid">
+                  <div class="p-col-auto" style="padding: 0 10px" *ngFor="let year of params.years">
+                    <p-checkbox
+                      name="year1"
+                      [value]="year.value"
+                      [label]="year.label"
+                      [formControl]="filterForm.controls['years']"
+                    ></p-checkbox>
+                  </div>
+                </div>
+              </div>
+              <div class="p-col-fixed arrow-slider" width="20px">
+                <button
+                  pButton
+                  icon="fa fa-caret-right"
+                  [style.color]="rightButtonVisible ? '#3399cc' : '#7fbcda'"
+                  (click)="nextPageYearsFilter()"
+                ></button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="p-col-3 form-group select-button-block">
+          <div>
+            <label class="control-label">Periodicity</label>
+            <span class="p-col-2"
+              ><i
+                *ngIf="true"
+                class="filter-remove fa fa-times"
+                title="Filter-remove"
+                (click)="clearFilter('periodicity')"
+              ></i
+            ></span>
+          </div>
+          <p-selectButton
+            class="vignette"
+            [options]="params.periodicity"
+            formControlName="periodicity"
+            (onChange)="onPeriodicityChange($event)"
+            multiple="multiple"
+          >
+            <ng-template let-item>
+              <div>
+                <span>{{ item.label }}</span>
+                <span class="p-col-2"
+                  ><i
+                    *ngIf="true"
+                    class="filter-remove fa fa-times"
+                    title="Filter-remove"
+                    (click)="onItemCancel(item, 'periodicity'); $event.stopPropagation()"
+                  ></i
+                ></span>
+              </div>
+            </ng-template>
+          </p-selectButton>
+        </div>
+      </div>
+    </form>
+  </div>
+
+  <div *ngIf="emptyTable && excelMode" class="section-not-found">No Records Found</div>
+
+  <div *ngIf="!emptyTable && excelMode">
+    <p-table [value]="metrics" #MetricsTable [resizableColumns]="true" class="mutation">
+      <ng-template pTemplate="header" name="header">
+        <tr class="mutation">
+          <th pResizableColumn class="mutation"></th>
+          <th *ngFor="let header of headers; let ind = index" class="mutation" pResizableColumn>
+            <div class="p-grid">
+              <span class="p-col-10">{{ header }}</span>
+            </div>
+          </th>
+        </tr>
+      </ng-template>
+      <ng-template pTemplate="body" let-rowData let-index="rowIndex">
+        <tr
+          class="group-row ui-widget-header"
+          style="background-color: #ffffff"
+          *ngIf="rowData.groupIndicator != undefined"
+        >
+          <td class="metric-group" [attr.colspan]="getRowGroupLength()">
+            <span style="font-weight: bold">{{ rowData.groupIndicator }}</span>
+          </td>
+        </tr>
+        <tr *ngIf="rowData.groupIndicator == undefined">
+          <td class="mutation">
+            {{ rowData.metric }} {{ rowData.required ? '*' : '' }}
+            <span class="definition-btn"
+              ><i
+                class="fas fa-question-circle"
+                *ngIf="!rowData.hasFormula && hasDefinition(rowData)"
+                (click)="toggle($event, rowData)"
+              ></i
+            ></span>
+            <i
+              *ngIf="hasHistory(rowData) != null"
+              [pTooltip]="getHistory(rowData)"
+              class="metric-history fas fa-info-circle"
+            ></i>
+            <img class="formula-metric" *ngIf="rowData.hasFormula" src="assets/img/formula.png" />
+          </td>
+          <ng-container *ngFor="let header of headers; let i = index">
+            <td *ngIf="!hasMetricsByPeriod(header)" class="mutation"></td>
+            <td
+              [ngStyle]="{
+                'background-color': allInvalidCells.includes(rowData.key + header) ? '#eb1f1f52' : 'inherit'
+              }"
+              id="td-{{ ID }}-{{ i }}-{{ index }}"
+              *ngIf="hasMetricsByPeriod(header)"
+              class="mutation"
+            >
+              <ng-container *ngIf="!['DATE', 'TEXT', 'DECIMAL'].includes(getNgModel(rowData, header, index)?.format)">
+                <span>
+                  {{ getNgModel(rowData, header, index).value }}
+                </span>
+              </ng-container>
+
+              <ng-container *ngIf="getNgModel(rowData, header, index)?.format == 'DATE'">
+                <span>
+                  {{
+                    getNgModel(rowData, header, index).value == null
+                      ? '-'
+                      : (getNgModel(rowData, header, index).value | date : 'dd/MM/yyyy')
+                  }}
+                </span>
+              </ng-container>
+
+              <ng-container *ngIf="getNgModel(rowData, header, index)?.format == 'TEXT'">
+                <div [froalaView]="getNgModel(rowData, header, index).value"></div>
+              </ng-container>
+
+              <ng-container *ngIf="getNgModel(rowData, header, index)?.format == 'DECIMAL'">
+                <span>
+                  {{ getNgModel(rowData, header, index).value | numberFormat }}
+                </span>
+              </ng-container>
+            </td>
+          </ng-container>
+        </tr>
+      </ng-template>
+    </p-table>
+  </div>
+  <div [hidden]="excelMode">
+    <div #container></div>
+  </div>
+
+  <div class="hidden">
+    <ng-container #templateSchemaViewContainerRef></ng-container>
+  </div>
+  <p-toast [style]="{ marginTop: '80px' }"></p-toast>
+  <p-overlayPanel
+    appendTo="body"
+    #op
+    class="panel-deal no-padding"
+    [showCloseIcon]="true"
+    [ngStyle]="{ width: '400px', 'min-width': '400px' }"
+  >
+    <div class="p-grid" *ngIf="definition && definition?.definition != ''">
+      <div class="p-col-10">
+        <span style="color: #3299cd; font-weight: bolder">Definition / Usage Guidance</span>
+      </div>
+      <div class="p-col-2" style="text-align: right">
+        <i style="font-size: x-large; color: #a7d3e9" class="fas fa-question-circle"></i>
+      </div>
+      <div class="p-col-12" [ngStyle]="{ 'padding-left': '10px' }">
+        <div [froalaView]="definition.definition"></div>
+      </div>
+      <div class="p-col-3 p-offset-9" *ngIf="definition.multipleLang" style="text-align: right">
+        <span
+          style="font-size: 10px; cursor: pointer"
+          [ngStyle]="{
+            color: definition.language == 'EN' ? '#434343' : '#3299cd',
+            'text-decoration': definition.language == 'EN' ? 'none' : 'underline'
+          }"
+          (click)="changeDefinitionLang('EN')"
+        >
+          Eng
+        </span>
+        <span style="font-size: 10px"> | </span>
+        <span
+          style="font-size: 10px; cursor: pointer"
+          [ngStyle]="{
+            color: definition.language == 'FR' ? '#434343' : '#3299cd',
+            'text-decoration': definition.language == 'FR' ? 'none' : 'underline'
+          }"
+          (click)="changeDefinitionLang('FR')"
+        >
+          Fr
+        </span>
+      </div>
+    </div>
+  </p-overlayPanel>
+</div>

@@ -1,0 +1,416 @@
+<!-- <form #addForm="ngForm"> -->
+<div class="p-grid" id="formcompany">
+  <div class="p-grid">
+    <div class="form-group p-col-6">
+      <label class="control-label required">{{ 'COMPANY.NAME' | translate }}</label>
+      <input
+        #name="ngModel"
+        [(ngModel)]="company.name"
+        (ngModelChange)="
+          nameChanged($event); updateCompanyShortName(); updateCompanyUniqueIdentifier(); validateExistence(false)
+        "
+        name="name"
+        [ngClass]="{ isInvalid: (companyState.submitted || name.dirty) && name.invalid }"
+        pInputText
+        required
+        type="text"
+        [disabled]="!isEditable"
+      />
+      <div *ngIf="companyState.isDuplicatedName" class="msg">Company Name already exists</div>
+      <div *ngIf="name.invalid && (companyState.submitted || name.dirty)" class="msg">
+        {{ 'COMPANY.NAME_REQUIRED' | translate }}
+      </div>
+    </div>
+    <div class="form-group p-col-6">
+      <label class="control-label required">{{ 'COMPANY.SHORT_NAME' | translate }}</label>
+      <input
+        #shortName="ngModel"
+        [(ngModel)]="company.shortName"
+        [ngClass]="{ isInvalid: (companyState.submitted || shortName.dirty) && shortName.invalid }"
+        name="shortName"
+        pInputText
+        required
+        (ngModelChange)="
+          validateExistence(false); updateCompanyName(); updateCompanyUniqueIdentifier(); validateExistence(true)
+        "
+        type="text"
+        [disabled]="!isEditable"
+      />
+      <div *ngIf="companyState.isDuplicatedShortName" class="msg">Company shortName already exists</div>
+      <div *ngIf="shortName.invalid && (companyState.submitted || shortName.dirty)" class="msg">
+        {{ 'INVESTORS.SHORT_NAME_REQUIRED' | translate }}
+      </div>
+    </div>
+
+    <div class="form-group p-col-6" *featureToggle="'COMPANY.ID'">
+      <label class="control-label">{{ 'COMPANY.ID' | translate }}</label>
+      <input
+        #UniqueIdentifier="ngModel"
+        type="text"
+        pInputText
+        name="UniqueIdentifier"
+        [(ngModel)]="company.uniqueIdentifier"
+        (ngModelChange)="companyIdChanged($event); updateCompanyNameAndShortName($event)"
+        [ngClass]="{ isInvalid: UniqueIdentifier.invalid && (companyState.submitted || UniqueIdentifier.dirty) }"
+      />
+      <div *ngIf="isDuplicatedCompanyId" class="msg">
+        {{ 'COMPANY.COMPANY_ID_ALREADY_EXISTS' | translate }}
+      </div>
+    </div>
+
+    <div id="companyCategory" class="form-group p-col-6">
+      <label class="control-label required">
+        {{ 'CONTACTS.CATEGORY' | translate }}
+      </label>
+
+      <div class="auto-complete-header">
+        <p-autoComplete
+          #SearchDirective="searchDirective"
+          search-directive
+          [forceSelection]="true"
+          [required]="true"
+          (onClear)="companyCategory = null; companyState.displayType = false"
+          field="value"
+          [(ngModel)]="companyCategory"
+          (ngModelChange)="$event != null ? categoryChanged($event) : true"
+          #companyCatgory="ngModel"
+          name="companyCategory"
+          [suggestions]="SearchDirective.searchResults"
+          [ngClass]="{ 'isInvalid-autocomplete': companyState.submitted && companyCatgory.invalid }"
+          (completeMethod)="SearchDirective.syncSearch($event, categories, 'value')"
+          [size]="15"
+          [minLength]="1"
+          [dropdown]="true"
+          [disabled]="companyState.disabledCategory || !isEditable"
+        >
+        </p-autoComplete>
+        <div *ngIf="companyCatgory.invalid && companyState.submitted" class="msg">
+          {{ 'DELIVRABLES.CATEGORY_IS_REQUIRED' | translate }}
+        </div>
+      </div>
+    </div>
+
+    <div class="form-group p-col-6" *ngIf="companyState.displayType">
+      <label class="control-label required"> Type </label>
+
+      <div class="auto-complete-header">
+        <p-autoComplete
+          #SearchDirective="searchDirective"
+          search-directive
+          [forceSelection]="true"
+          [required]="true"
+          (onClear)="company.companyType = null"
+          field="value"
+          [(ngModel)]="company.companyType"
+          [disabled]="!isEditable"
+          #type="ngModel"
+          name="companyType"
+          [suggestions]="SearchDirective.searchResults"
+          [ngClass]="{ 'isInvalid-autocomplete': companyState.submitted && type.invalid }"
+          (completeMethod)="SearchDirective.syncSearch($event, typeParameter.companyTypes, 'value')"
+          [size]="15"
+          [minLength]="1"
+          [dropdown]="true"
+        >
+        </p-autoComplete>
+        <div *ngIf="type.invalid && companyState.submitted" class="msg">
+          {{ 'INVESTORS.TYPE_REQUIRED' | translate }}
+        </div>
+      </div>
+    </div>
+
+    <div class="form-group p-col-6">
+      <label class="control-label">{{ 'INVESTORS.WEBSITE' | translate }}</label>
+      <div *ngIf="company.website != null && !companyState.showWebsiteSection" class="p-grid">
+        <div class="p-col-10">
+          <span class="p-col-4 text-primary" (click)="isEditable ? showLinkSection() : null">{{
+            company.website
+          }}</span>
+        </div>
+        <div class="p-col-2">
+          <a
+            *ngIf="!companyState.showWebsiteSection && company.website != null && isEditable"
+            [href]="company.website"
+            target="_blank"
+          >
+            <button pButton type="button" class="icon-btn blue-border-btn" icon="pi pi-external-link"></button>
+          </a>
+        </div>
+      </div>
+      <div *ngIf="company.website == null && !companyState.showWebsiteSection" class="p-col-12">
+        <span class="editable-link text-primary" (click)="isEditable ? showLinkSection() : null">{{
+          'COMPANY.ADD_WEBSITE_LINK' | translate
+        }}</span>
+      </div>
+      <div *ngIf="companyState.showWebsiteSection" class="p-grid">
+        <div class="p-col-8 pull-left no-padding">
+          <input type="text" name="website" pInputText [(ngModel)]="websiteLink" />
+        </div>
+        <div class="p-col-4 pull-left no-padding">
+          <button
+            pButton
+            type="button"
+            icon="pi pi-check"
+            (click)="saveLink()"
+            class="icon-btn blue-border-btn"
+          ></button>
+          <button
+            pButton
+            type="button"
+            icon="pi pi-times"
+            (click)="companyState.showWebsiteSection = false"
+            class="icon-btn blue-border-btn"
+          ></button>
+        </div>
+      </div>
+    </div>
+    <div id="companyOwners" class="form-group p-col-6">
+      <label class="control-label required">{{ 'COMPANY.COMPANY_OWNER' | translate }}</label>
+      <app-search-auto-complete
+        [searchableEntities]="userSearchEntity"
+        [(model)]="company.companyOwners"
+        [isMultipleSelection]="true"
+        [searchMethod]="searchService.searchUsers"
+        [isFieldRequired]="true"
+        [requireMessage]="'COMPANY.OWNER_REQUIRED' | translate"
+      >
+      </app-search-auto-complete>
+      <!-- <p-autoComplete
+          name="Owner"
+          #owner="ngModel"
+          [(ngModel)]="company.companyOwner"
+          #searchDirective="searchDirective"
+          search-directive
+          [suggestions]="searchDirective.searchResults"
+          field="name"
+          (completeMethod)="searchDirective.asyncSearch($event,searchService.searchUsers)"
+          [ngClass]="{ 'isInvalid-autocomplete': owner.invalid && (companyState.submitted || owner.dirty)}"
+          [required]="true"
+          [forceSelection]="true"
+          [size]="15"
+          [minLength]="1"
+          (onClear)="company.companyOwner = null"
+        >
+        </p-autoComplete>
+        <div
+          *ngIf="owner.invalid && (companyState.submitted || owner.dirty)"
+          class="msg"
+        >
+          {{"COMPANY.OWNER_REQUIRED"| translate}}
+        </div> -->
+    </div>
+
+    <div class="form-group p-col-6" *ngIf="this.featureToggleService.isVisible('DEAL.OFFICE_IN_CHARGE')">
+      <label class="control-label required">{{ 'DEAL.OFFICE_IN_CHARGE' | translate }}</label>
+      <p-autoComplete
+        #searchDirective="searchDirective"
+        search-directive
+        [disabled]="!isEditable"
+        #Office="ngModel"
+        name="office"
+        [(ngModel)]="company.office"
+        [suggestions]="searchDirective.searchResults"
+        field="officeName"
+        [forceSelection]="true"
+        [required]="true"
+        (completeMethod)="searchDirective.syncSearch($event, officesInCharge, 'officeName')"
+        [minLength]="1"
+        [dropdown]="true"
+        (onClear)="company.office = null"
+        [ngClass]="{ 'isInvalid-autocomplete': (companyState.submitted || Office.dirty) && Office.invalid }"
+      >
+      </p-autoComplete>
+      <div *ngIf="Office.invalid && (companyState.submitted || Office.dirty)" class="msg">
+        {{ 'REQUIRED.REQUIRED_OFFICE_IN_CHARGE' | translate }}
+      </div>
+    </div>
+
+    <div id="companyMainContacts" class="form-group p-col-6">
+      <label class="control-label">Main Contact(s)</label>
+      <app-search-auto-complete
+        [searchableEntities]="ContactSearchEntity"
+        [(model)]="company.contacts"
+        [searchMethod]="searchService.getContacts"
+        isMultipleSelection="true"
+      >
+      </app-search-auto-complete>
+      <!-- <div class="p-inputgroup">
+          <span class="p-inputgroup-addon"><i class="fas fa-search"></i></span>
+          <p-autoComplete name="contact"
+          [(ngModel)]="company.contacts"
+          #searchDirective='searchDirective'
+            search-directive
+            [suggestions]="searchDirective.searchResults"
+            (completeMethod)="searchDirective.asyncSearch($event,searchService.getContacts)"
+            field="name"
+            [multiple]="true"
+            [forceSelection]="true"
+            [size]="15"
+            [minLength]="1"
+            (onClear)="company.contacts = null" >
+          </p-autoComplete>
+           <button type="button" pButton icon="fas fa-user-plus" pTooltip="Add Contact" tooltipPosition="top"
+              contact-otherCompany-window-display [dataInput]="windowDisplayConfig.CONTACT_MULTIPLE_CONFIG"
+              [(entity)]="company.contacts" class="icon-btn blue-border-btn"id="addcontactcompany"></button>
+      </div> -->
+    </div>
+    <div id="companyTags" class="form-group p-col-6">
+      <label class="control-label">Tags</label>
+      <div class="p-inputgroup">
+        <span class="p-inputgroup-addon"><i class="fas fa-search"></i></span>
+        <p-autoComplete
+          name="Tag"
+          [(ngModel)]="company.tags"
+          #autoComplete
+          [disabled]="!isEditable"
+          [suggestions]="tagParam.filteredTag"
+          field="name"
+          (completeMethod)="search($event)"
+          (onUnselect)="unSelectTag($event)"
+          (keydown.enter)="transformTagToTagObject($event)"
+          [forceSelection]="true"
+          [multiple]="true"
+          [size]="30"
+          [minLength]="1"
+          class="selected-item-with-icon"
+        >
+          <ng-template let-entry pTemplate="selectedItem">
+            <span>
+              <i *ngIf="entry.type === 'FUND'" class="fa fa-money"></i>
+              <i *ngIf="entry.type === 'INVESTOR'" class="fa fa-briefcase"></i>
+              <i *ngIf="entry.type === 'OTHER_COMPANY' || entry.type === 'COMPANY'" class="fa fa-building"></i>
+              <i *ngIf="entry.type === 'CONTACT' || entry.type === 'USER'" class="fa fa-user"></i>
+              <span>{{ entry.name }}</span></span
+            >
+          </ng-template>
+          <ng-template let-entry pTemplate="item">
+            <div class="p-grid">
+              <div class="p-col-fixed" style="width: 25px">
+                <span class="dropdown-icon">
+                  <i *ngIf="entry.type === 'FUND'" class="fa fa-money"></i>
+                  <i *ngIf="entry.type === 'INVESTOR'" class="fa fa-briefcase"></i>
+                  <i *ngIf="entry.type === 'OTHER_COMPANY' || entry.type === 'COMPANY'" class="fa fa-building"></i>
+                  <i *ngIf="entry.type === 'CONTACT' || entry.type === 'USER'" class="fa fa-user"></i>
+                </span>
+              </div>
+              <div class="p-col">
+                <span>{{ entry.name }}</span>
+              </div>
+            </div>
+          </ng-template>
+        </p-autoComplete>
+      </div>
+    </div>
+
+    <div class="form-group p-col-6">
+      <label class="control-label">{{ 'DEAL_AND_COMPANY.NUM_TELS' | translate }} </label>
+      <input
+        #phone
+        name="phone"
+        class="CDinput"
+        type="text"
+        pInputText
+        [(ngModel)]="company.phone"
+        [disabled]="!isEditable"
+      />
+    </div>
+
+    <div class="form-group p-col-6">
+      <label class="control-label">{{ 'CONTACTS.CITY' | translate }}</label>
+      <input
+        #cities="ngModel"
+        input-validation
+        [(ngModel)]="company.fullAddress.city"
+        [disabled]="!isEditable"
+        name="city"
+        class="CDinput"
+        type="text"
+        pInputText
+      />
+    </div>
+    <div class="form-group p-col-6">
+      <label
+        class="control-label {{
+          featureToggleService.isApplicable('ADD_COMPANY_REQUIRED_COUNTRY.YES') ? 'required' : ''
+        }}"
+        >{{ 'CONTACTS.COUNTRY' | translate }}</label
+      >
+      <p-autoComplete
+        #CountryHQ="ngModel"
+        name="countryHQ"
+        field="name"
+        [(ngModel)]="company.fullAddress.country"
+        [suggestions]="SearchDirective.searchResults"
+        [forceSelection]="true"
+        [required]="featureToggleService.isApplicable('ADD_COMPANY_REQUIRED_COUNTRY.YES')"
+        (completeMethod)="SearchDirective.syncSearch($event, countries, 'name')"
+        [minLength]="1"
+        [dropdown]="true"
+        [ngClass]="{
+          'isInvalid-autocomplete':
+            companyState.submitted &&
+            CountryHQ.invalid &&
+            featureToggleService.isApplicable('ADD_COMPANY_REQUIRED_COUNTRY.YES')
+        }"
+        (onClear)="company.fullAddress.country = null"
+        [disabled]="!isEditable"
+      >
+      </p-autoComplete>
+      <div
+        *ngIf="
+          CountryHQ.invalid &&
+          companyState.submitted &&
+          featureToggleService.isApplicable('ADD_COMPANY_REQUIRED_COUNTRY.YES')
+        "
+        class="msg"
+      >
+        {{ 'REQUIRED.REQUIRED_COUNTRY' | translate }}
+      </div>
+    </div>
+    <div class="form-group p-col-6">
+      <label class="control-label">{{ 'CONTACTS.STATE' | translate }}</label>
+      <input
+        #state
+        [(ngModel)]="company.fullAddress.state"
+        [disabled]="!isEditable"
+        name="state"
+        class="CDinput"
+        type="text"
+        pInputText
+      />
+    </div>
+    <div class="form-group p-col-6">
+      <label class="control-label">{{ 'CONTACTS.ZIP_CODE' | translate }}</label>
+      <input
+        #zipCode
+        [(ngModel)]="company.fullAddress.zip"
+        [disabled]="!isEditable"
+        name="zipCode"
+        class="CDinput"
+        type="text"
+        pInputText
+      />
+    </div>
+  </div>
+</div>
+<p-footer>
+  <button pButton type="button" class="gray-btn" label="{{ 'BUTTON.CANCEL' | translate }}" *ngIf="isEditable"></button>
+  <button
+    pButton
+    type="submit"
+    (click)="saveCompany()"
+    class="orange-btn"
+    label="{{ saveButtonLabel }}"
+    id="savecompany"
+    *ngIf="isEditable"
+  ></button>
+  <!-- <button
+      pButton
+      *ngIf="companyState.displayProceedToDealBtn"
+      type="button"
+      (click)="proceedToCreateDeal()"
+      class="orange-btn"
+      label='Proceed to create deal'
+    ></button> -->
+</p-footer>
+<!-- </form> -->

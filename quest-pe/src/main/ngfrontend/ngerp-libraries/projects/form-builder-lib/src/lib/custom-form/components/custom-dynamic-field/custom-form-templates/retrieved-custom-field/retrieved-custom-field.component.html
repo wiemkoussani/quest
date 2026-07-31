@@ -1,0 +1,37 @@
+<input
+  [(ngModel)]="fieldValue.value"
+  [disabled]="true"
+  *ngIf="fieldValue?.fieldType === 'String'"
+  class="CDinput"
+  type="text"
+/>
+<p-calendar [showIcon]="true" *ngIf="fieldValue?.fieldType == 'Date'" [(ngModel)]="fieldValue.value" disabled>
+</p-calendar>
+<input
+  (number)="(fieldValue.value)"
+  *ngIf="fieldValue?.fieldType === 'Number'"
+  [disabled]="true"
+  [stringToNumber]="fieldValue.value != null ? fieldValue.value.toString(10) : ''"
+  number-format
+  pInputText
+  type="text"
+/>
+<p-radioButton
+  [(ngModel)]="fieldValue.value"
+  [value]="true"
+  *ngIf="fieldValue.fieldType === 'Boolean'"
+  disabled
+  inputId="femaleopt1"
+  label="{{ 'DEAL.YES' | translate }}"
+  name="fYes"
+></p-radioButton>
+<p-radioButton
+  [(ngModel)]="fieldValue.value"
+  [value]="false"
+  *ngIf="fieldValue.fieldType === 'Boolean'"
+  disabled
+  inputId="femaleopt2"
+  label="{{ 'DEAL.NO' | translate }}"
+  name="fNo"
+>
+</p-radioButton>

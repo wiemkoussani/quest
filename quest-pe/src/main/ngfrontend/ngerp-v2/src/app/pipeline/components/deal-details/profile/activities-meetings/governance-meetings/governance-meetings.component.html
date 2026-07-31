@@ -1,0 +1,96 @@
+<p-toast></p-toast>
+<div class="section-not-found" *ngIf="meetings.length == 0">{{ 'DEAL.NO_MEETING_FOUND' | translate }}</div>
+<div [ngClass]="{ hidden: meetings.length == 0 }" class="p-grid">
+  <p-table
+    #MeetingsTable
+    [value]="meetings"
+    [scrollable]="false"
+    [paginator]="true"
+    [rows]="5"
+    [totalRecords]="meetings.length"
+    class="transaction-meetings"
+  >
+    <ng-template pTemplate="caption">
+      <div class="table-search-container">
+        <input
+          type="text"
+          pInputText
+          size="50"
+          TableFilter
+          [configuration]="filterConfig"
+          placeholder="{{ 'TABLE.SEARCH' | translate }}"
+          class="table-search"
+        />
+      </div>
+    </ng-template>
+    <ng-template pTemplate="header">
+      <tr>
+        <th class="date-col" [pSortableColumn]="'meetingDate'">
+          Date
+          <p-sortIcon [field]="'meetingDate'"></p-sortIcon>
+        </th>
+        <th [pSortableColumn]="'type.value'">
+          Type
+          <p-sortIcon [field]="'type.value'"></p-sortIcon>
+        </th>
+        <th [pSortableColumn]="'subject'">
+          {{ 'TABLE.SUBJECT' | translate }}
+          <p-sortIcon [field]="'subject'"></p-sortIcon>
+        </th>
+        <th [pSortableColumn]="''">
+          {{ 'DEAL.ATTACHEMENT' | translate }}
+          <p-sortIcon [field]="''"></p-sortIcon>
+        </th>
+        <th *ngIf="hasUpdateAccessOperation()" class="tab-col-3btn"></th>
+      </tr>
+    </ng-template>
+    <ng-template pTemplate="body" let-meeting>
+      <tr (dblclick)="!data?.readOnly ? editDblClickEventHandler(meeting) : null">
+        <td class="date-col">{{ meeting.meetingDate | date : 'dd/MM/yyyy' }}</td>
+        <td>{{ meeting.type.value }}</td>
+        <td>
+          <div [froalaView]="meeting.subject"></div>
+        </td>
+        <td>
+          <div *ngIf="meeting.attachments != null && meeting.attachments.length > 0">
+            <!--            <button-->
+            <!--              pButton-->
+            <!--              icon="fa fa-download"-->
+            <!--              class="icon-btn blue-border-btn"-->
+            <!--              (click)="downloadFile(meeting.attachment.id, meeting.attachment.name)"-->
+            <!--              pTooltip="Download attachement"-->
+            <!--              tooltipPosition="top"-->
+            <!--            ></button>-->
+            <div multiple-values-grid-column [valuesGridColumns]="meeting.attachments"></div>
+          </div>
+        </td>
+        <td *ngIf="hasUpdateAccessOperation()" class="tab-col-2btn">
+          <button
+            pButton
+            icon="fa fa-pencil"
+            class="icon-btn blue-border-btn"
+            *ngIf="!data?.readOnly"
+            (click)="editMeeting(meeting)"
+          ></button>
+          <button
+            pButton
+            icon="fa fa-trash"
+            class="icon-btn gray-border-btn"
+            [disabled]="data?.isReadOnlyAccessRights"
+            *ngIf="!data?.readOnly"
+            (click)="deleteMeeting(meeting)"
+          ></button>
+          <button
+            *ngIf="featureToggleService.isVisible('AUDIT.VIEW_HISTORY')"
+            pButton
+            type="button"
+            icon="pi pi-file"
+            class="ui-button-secondary"
+            (click)="viewHistory(meeting)"
+            class="gray-border-btn icon-btn"
+          ></button>
+        </td>
+      </tr>
+    </ng-template>
+  </p-table>
+</div>

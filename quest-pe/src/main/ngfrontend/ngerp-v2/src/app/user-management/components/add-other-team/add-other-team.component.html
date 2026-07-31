@@ -1,0 +1,61 @@
+<form #teamForm="ngForm" #TeamForm id="addotherTeamform">
+  <div class="form-group p-col-12">
+    <label class="control-label required">{{ 'TEAM.TEAM_NAME' | translate }}</label>
+    <input
+      #TeamName
+      input-validation
+      (invalidInput)="teamName.invalid = $event"
+      pInputText
+      [(ngModel)]="team.name"
+      name="teamName"
+      #teamName="ngModel"
+      [ngClass]="{ isInvalid: (submitted || teamName.dirty) && teamName.invalid }"
+      required
+    />
+    <div *ngIf="(submitted || teamName.dirty) && teamName.invalid" class="msg">
+      {{ 'REQUIRED.REQUIRED_TEAM_NAME' | translate }}
+    </div>
+  </div>
+
+  <div class="form-group p-col-12">
+    <label class="required control-label">Email</label>
+    <input
+      pInputText
+      name="email"
+      #email="ngModel"
+      [(ngModel)]="team.email"
+      email
+      required
+      [ngClass]="{ isInvalid: !email.valid && (submitted || email.dirty) }"
+      (ngModelChange)="validateEmail()"
+    />
+  </div>
+  <div *ngIf="!email.valid && (submitted || email.dirty)" class="msg">
+    {{ 'REQUIRED.REQUIRED_EMAIL' | translate }}
+  </div>
+  <div *ngIf="alreadyExists" class="msg">
+    {{ 'TEAM.EMAIL_ALREADY_EXISTS' | translate }}
+  </div>
+
+  <div class="form-group p-col-12">
+    <label class="control-label">Description</label>
+    <div
+      #OtherTeam
+      (invalidPlainText)="OtherTeam.invalid = $event"
+      class="p-grid"
+      froala-directive
+      [(text)]="team.description"
+    ></div>
+  </div>
+</form>
+<p-footer>
+  <button type="button" pButton (click)="cancel()" label="{{ 'BUTTON.CANCEL' | translate }}" class="gray-btn"></button>
+  <button
+    type="button"
+    pButton
+    (click)="save(teamName.invalid || email.invalid)"
+    label="{{ 'BUTTON.SAVE' | translate }}"
+    class="orange-btn"
+    id="saveaddotherTeam"
+  ></button>
+</p-footer>

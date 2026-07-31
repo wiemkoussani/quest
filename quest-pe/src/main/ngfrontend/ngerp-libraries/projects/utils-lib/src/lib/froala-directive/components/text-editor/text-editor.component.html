@@ -1,0 +1,44 @@
+<div class="froala-editor p-inputgroup" [style.height.px]="height">
+  <div [froalaEditor]="options" [(froalaModel)]="content" (froalaModelChange)="OnFroalaModelChange($event)"></div>
+  <button pButton type="button" icon="fa fa-ellipsis-h" class="view-more-input" (click)="showDialog()"></button>
+</div>
+
+<p-dialog
+  header="{{ 'TEXT_EDITOR.LABEL' | translate }}"
+  [(visible)]="display"
+  [responsive]="true"
+  showEffect="fade"
+  [modal]="true"
+  [focusOnShow]="false"
+  appendTo="body"
+  (onShow)="dialog.moveOnTop()"
+  #dialog
+  draggable="true"
+  [style]="{ width: '790px', top: '72px', left: '120px' }"
+>
+  <ng-container>
+    <div
+      [froalaEditor]="options2"
+      [(froalaModel)]="dialogContent"
+      (froalaModelChange)="OnFroalaModelChange($event)"
+    ></div>
+  </ng-container>
+  <div class="footer-dialog" [hidden]="disableFroala || data?.readOnly">
+    <button
+      type="button"
+      label="{{ 'BUTTON.CANCEL' | translate }}"
+      title="Cancel"
+      pButton
+      (click)="cancel()"
+      class="gray-btn"
+    ></button>
+    <button
+      type="button"
+      label="{{ 'BUTTON.SAVE' | translate }}"
+      title="Save"
+      pButton
+      (click)="hideDialog()"
+      class="orange-btn"
+    ></button>
+  </div>
+</p-dialog>

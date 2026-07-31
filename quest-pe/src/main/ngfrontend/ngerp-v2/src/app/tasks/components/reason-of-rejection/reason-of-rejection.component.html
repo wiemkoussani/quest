@@ -1,0 +1,22 @@
+<div class="form-group p-col-12">
+  <label class="control-label">Reason Of Rejection</label>
+  <div class="p-grid" froala-directive [(text)]="reasonOfRejection"></div>
+  <div
+    class="p-grid taskType"
+    *ngIf="
+      this.data.taskType === 'DELIVERABLE_TASK_INSTANCE_VALIDATION' || this.data.taskType === 'DEAL_VALIDATION_TASK'
+    "
+  >
+    <p-checkbox
+      name="reSend"
+      binary="true"
+      [(ngModel)]="isReSend"
+      class="ui-checkbox checkbox"
+      label="Re-send the task to Company"
+    ></p-checkbox>
+  </div>
+  <p-footer>
+    <button type="button" pButton (click)="exitWindow()" label="Cancel" class="gray-btn"></button>
+    <button type="button" pButton (click)="sendTaskRejection()" label="Save" class="orange-btn"></button>
+  </p-footer>
+</div>

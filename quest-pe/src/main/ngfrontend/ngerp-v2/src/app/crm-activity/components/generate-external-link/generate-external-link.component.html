@@ -1,0 +1,59 @@
+<div id="generateExternalLinkRoot">
+  <div [class.content-blur]="isLoading">
+    <div class="form-group p-col-12">Pick An Account</div>
+    <div class="form-group p-col-12 margin-top" id="accountSelectWrapper">
+      <p-dropdown
+        name="configurationsOptions"
+        [options]="configurationsOptions"
+        [(ngModel)]="pickedConfiguraiton"
+        (onChange)="chooseConfiguration($event)"
+        appendTo="body"
+        placeholder="Select an account"
+        class="calendar-dropdown"
+      >
+        <ng-template let-item pTemplate="selectedItem">
+          <img src="{{ item.img }}" class="item-img" />
+          <span class="item-label">{{ item.label }}</span>
+        </ng-template>
+        <ng-template let-item pTemplate="item">
+          <div class="p-helper-clearfix">
+            <img src="{{ item.img }}" />
+            <div class="meeting-txt">{{ item.label }}</div>
+          </div>
+        </ng-template>
+      </p-dropdown>
+    </div>
+  </div>
+  <!-- <div *ngIf="!isOnlineEventAndPickedCalendarExists" class="msg">
+          No external calendar picked yet, consider finishing third party configuration and picking an external calendar.
+        </div> -->
+
+  <p-footer>
+    <button
+      *ngIf="!data?.readOnly"
+      type="button"
+      pButton
+      pRipple
+      (click)="cancel()"
+      label="{{ 'CONTACTS.CANCEL' | translate }}"
+      class="gray-btn"
+    ></button>
+    <button
+      *ngIf="!data?.readOnly"
+      type="button"
+      pButton
+      pRipple
+      (click)="save()"
+      label="{{ 'CONTACTS.GENERATE' | translate }}"
+      class="orange-btn"
+      id="generateLinkButton"
+    ></button>
+  </p-footer>
+  <p-progressSpinner
+    styleClass="w-4rem h-4rem"
+    strokeWidth="8"
+    *ngIf="isLoading"
+    aria-label="Loading"
+    class="spinner-overlay"
+  ></p-progressSpinner>
+</div>

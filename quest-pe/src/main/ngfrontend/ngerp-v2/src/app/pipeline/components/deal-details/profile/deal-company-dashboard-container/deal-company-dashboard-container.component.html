@@ -1,0 +1,72 @@
+<div>
+  <div class="custom-tabs">
+    <p-tabView id="dealOverviewTabs" (onChange)="executeCommand(itemsMenu[$event.index])" #tabView style="flex: 1">
+      <ng-container *ngFor="let item of itemsMenu; let i = index">
+        <ng-container *ngIf="item.visible">
+          <p-tabPanel [disabled]="item.disabled" [selected]="i === 0">
+            <ng-template pTemplate="header">
+              <i class="{{ item.icon }} home-icon"></i>
+              <span class="menu-title">{{ item.label | translate }}</span>
+              <i
+                class="fa fa-pencil p-ml-3 transparent-border-btn"
+                *ngIf="item.label !== undefined && item.label.length > 0"
+              ></i>
+            </ng-template>
+          </p-tabPanel>
+        </ng-container>
+      </ng-container>
+    </p-tabView>
+
+    <button
+      id="aiInsightButton"
+      pTooltip="AI Insight"
+      tooltipPosition="top"
+      pButton
+      icon="fas fa-robot"
+      type="button"
+      class="floating-button icon-btn icon-30 blue-border-icon ai-feature"
+      (click)="onToggle($event, op)"
+      style="flex-shrink: 0; margin-left: auto"
+    ></button>
+  </div>
+
+  <div #Container style="width: 100%"></div>
+</div>
+<p-overlayPanel
+  [dismissable]="true"
+  [baseZIndex]="9999"
+  #op
+  styleClass="overlayPanel"
+  [showCloseIcon]="true"
+  (onShow)="onPanelShow()"
+>
+  <div class="content-container">
+    <ng-container *ngIf="isGptLoading; else contentTemplate">
+      <div class="bot-thinking-container">
+        <div class="bot-thinking">
+          <img class="bot-thinking-img" src="assets/img/bot-thinking.webp" alt="Bot Thinking" />
+        </div>
+      </div>
+    </ng-container>
+    <ng-template #contentTemplate>
+      <ng-container *ngIf="dealAiAnalysis; else noDataTemplate">
+        <div id="metricsAnalysisContentWrapper" class="metrics-wrapper">
+          <!-- Buttons at top-right -->
+
+          <div class="top-right-buttons">
+            <i (click)="copyMetrics()" class="pi pi-copy" style="font-size: 1rem"></i>
+            <div *ngIf="copied" class="bubble">Copied!</div>
+            <i (click)="saveMetrics()" class="pi pi-download" style="font-size: 1rem"></i>
+            <div *ngIf="saved" class="bubble">Saved!</div>
+          </div>
+
+          <!--deal Content -->
+          <div id="metricsAnalysisContent" class="preformatted-text" [innerHTML]="dealAiAnalysis"></div>
+        </div>
+      </ng-container>
+      <ng-template #noDataTemplate>
+        <p>No data available.</p>
+      </ng-template>
+    </ng-template>
+  </div>
+</p-overlayPanel>

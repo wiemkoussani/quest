@@ -1,0 +1,52 @@
+import { Address, Document, AfricinvestEntity, Parameter, CompanyKeyDate } from 'models-lib';
+import { OverviewCompanyKeyDate } from './overview-company-key-date';
+
+export class CompanyProfile {
+  company: any;
+  companyLogo: Document;
+  name: string;
+  shortName: string;
+  alias: string;
+  sectors: any[];
+  parentGroup: any;
+  address: string;
+  fullAddress: Address = new Address();
+  phone: string;
+  countriesOfOperations: any[] = [];
+  companyDescription: string;
+  femaleLed: boolean;
+  youthLed: boolean;
+  spv: any;
+  businessModelType: any;
+  website: string;
+  dropboxLink: string;
+  monitoringCategory: any;
+  sector: any[] = [];
+  groupIndustry: any[] = [];
+  industry: any[] = [];
+  subIndustry: any[] = [];
+  smeMfi: string;
+  delegation: any;
+  companyProfileparams: any[] = [];
+  financialESGSector: Parameter;
+  financialsCurrency: any;
+  currency: any;
+  sectorsDisplayName: string = '';
+  countriesDisplayName: string = '';
+  tagsDisplayName: string = '';
+  sectorDisplayName: string = '';
+  groupIndustryDisplayName: string = '';
+  contact: any;
+  companyKeys: CompanyKeyDate[] = [];
+  legalForm: any;
+  tags: any[] = [];
+  contacts: AfricinvestEntity[] = [];
+  displayMainContacts: string = '';
+  closingDate: any;
+  predominantPrimarySectorId: number;
+  predominantSecondarySectorId: number;
+  uniqueIdentifier: string = '';
+  rib: string;
+  hasGrant: boolean;
+  constructor() {}
+}

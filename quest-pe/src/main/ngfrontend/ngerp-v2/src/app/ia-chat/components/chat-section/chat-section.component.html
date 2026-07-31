@@ -1,0 +1,340 @@
+<p-toast></p-toast>
+<section class="section-chat" xmlns="http://www.w3.org/1999/html">
+  <!-- Middle column: Chat -->
+  <div class="chat">
+    <div class="p-fluid mb-4 conversation-title">
+      <div class="input-name">
+        <input (keydown.enter)="onEnterKey()" [(ngModel)]="editedName" autocomplete="off" id="name" pInputText />
+      </div>
+      <div *ngIf="!(editedName === conversation?.name || !editedName?.trim())" class="save-button">
+        <button
+          (click)="editConversationName(conversation?.id, editedName)"
+          [disabled]="editedName === conversation?.name || !editedName?.trim()"
+          icon="pi pi-check"
+        >
+          Save
+        </button>
+      </div>
+    </div>
+
+    <div #chatHistory class="chat-history">
+      <div
+        *ngFor="let message of messages"
+        [ngClass]="{ user: message.sender === 'USER', bot: message.sender === 'BOT' }"
+        class="message"
+      >
+        <p>{{ message.content }}</p>
+
+        <div *ngIf="message.attachedFiles?.length" class="attached-files">
+          <ul>
+            <li *ngFor="let file of message.attachedFiles">{{ file.fileName }}</li>
+          </ul>
+        </div>
+
+        <!-- Timestamp display -->
+        <div class="timestamp">
+          {{ message.timestamp | date : 'short' }}
+        </div>
+      </div>
+
+      <div *ngIf="isResponding">
+        <lord-icon
+          class="loader-dots"
+          src="https://cdn.lordicon.com/izqdfqdl.json"
+          state="loop-transparency"
+          trigger="loop"
+        >
+        </lord-icon>
+      </div>
+    </div>
+
+    <div class="chat-input-container">
+      <!-- Show selected documents chips above input -->
+      <div
+        *ngIf="conversationMode === ConversationMode.SELECT && selectedDocumentIds.size > 0"
+        class="selected-docs-input-area"
+      >
+        <div class="selected-docs-chips">
+          <div *ngFor="let doc of selectedDocuments" class="selected-doc-chip" [title]="doc.name">
+            <i class="pi pi-file"></i>
+            <div class="doc-name-text">{{ doc.name }}</div>
+            <div class="chip-action-area">
+              <button class="remove-chip-btn" type="button" tabindex="-1" (click)="removeDocumentFromSelection(doc.id)">
+                <i class="pi pi-times"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div *ngIf="conversationMode === ConversationMode.ALL" class="card thin-black-progress-card">
+        <p-toast />
+        <p-progressBar
+          [value]="value"
+          [style]="{ height: '15px', 'border-radius': '4px', 'background-color': '#e0e0e0' }"
+        />
+      </div>
+
+      <!-- Input area with dynamic placeholder -->
+      <div class="chat-input">
+        <input
+          (keyup.enter)="sendMessage()"
+          [(ngModel)]="userInput"
+          class="chat-text-input"
+          [placeholder]="getInputPlaceholder()"
+          type="text"
+        />
+
+        <button (click)="sendMessage()" icon="pi pi-send" label="Send" pButton></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Right column: Document -->
+  <div class="document" *ngIf="conversation?.conversationMode !== ConversationMode.ALL">
+    <!--     display document if you choose to upload instead of using the existing documents   -->
+    <div [hidden]="conversationMode != ConversationMode.UPLOAD" class="document-content">
+      <ng-container #Container></ng-container>
+    </div>
+
+    <!--     display table of documents if you choose to ask about the existing documents   -->
+    <div *ngIf="conversationMode === ConversationMode.SELECT" class="display-base">
+      <div class="base-title">
+        <h2>Select a document source</h2>
+      </div>
+
+      <div class="filterButtonAndFilterModules">
+        <div class="filter">
+          <button
+            (click)="openSideBar()"
+            class="blue-border-btn filter-btn"
+            icon="pi pi-filter"
+            label="{{ 'FILTER.LABEL' | translate }}"
+            pButton
+          ></button>
+        </div>
+
+        <div class="filter">
+          <p-treeSelect
+            (onNodeSelect)="onModuleSelect($event)"
+            (onNodeUnselect)="onModuleUnselect($event)"
+            [filter]="true"
+            [metaKeySelection]="false"
+            [ngModel]="selectedModules"
+            [options]="ModulesData"
+            appendTo="body"
+            class="w-full md:w-80"
+            containerStyleClass="w-full"
+            dir="rtl"
+            display="chip"
+            placeholder="Select Item"
+            scrollHeight="200px"
+            selectionMode="checkbox"
+          >
+          </p-treeSelect>
+        </div>
+      </div>
+
+      <!--     diplay filtered documents       -->
+      <div>
+        <q-table
+          (onPage)="onPageStartLoading($event)"
+          (onPageLoad)="onPageEndLoading($event)"
+          (td)="tableDirective = $event"
+          [rowsNumber]="10"
+          [tableUtil]="tableUtil"
+          [value]="documents"
+        >
+          <!-- checkbox column template -->
+          <ng-template let-item qTemplate="selection">
+            <p-checkbox
+              [binary]="true"
+              [ngModel]="documentSelectionMap[item.id]"
+              (onChange)="handleDocumentCheckboxChange($event.checked, item)"
+              [disabled]="!documentSelectionMap[item.id] && selectedDocumentIds.size >= maxSelection"
+            >
+            </p-checkbox>
+          </ng-template>
+          <!-- Document Columns with Custom Templates -->
+          <ng-template let-item qTemplate="name"
+            >{{ item?.documentName != null ? item?.documentName : item?.name }}
+          </ng-template>
+          <ng-template let-item qTemplate="categories">
+            <div [valuesGridColumns]="item.categories" multiple-values-grid-column></div>
+          </ng-template>
+          <ng-template let-item qTemplate="fund">{{ item?.africInvestEntityDto?.name }}</ng-template>
+          <ng-template let-item qTemplate="relatedTo">
+            <div
+              (onComponentClick)="onViewRelatedTo($event)"
+              [classMode]="classModeEnum.clickable"
+              [valuesGridColumns]="item.relatedTo"
+              multiple-values-grid-column
+            ></div>
+          </ng-template>
+          <!-- Description Column with Froala View for rich text rendering -->
+          <ng-template let-item qTemplate="description">
+            <div [froalaView]="item?.description"></div>
+          </ng-template>
+        </q-table>
+        <div *ngIf="selectedDocumentIds.size > 0" class="selected-docs-info">
+          <span>{{ selectedDocumentIds.size }} document(s) selected</span>
+        </div>
+      </div>
+
+      <!--          sidebar filter             -->
+      <div>
+        <p-sidebar [(visible)]="openedSideBar" position="right">
+          <div *ngIf="openedSideBar" class="p-col-12 filter-section">
+            <!-- Filter Header with Close Button and Title -->
+            <div class="filer-header">
+              <button
+                (click)="closeSideBar()"
+                class="close-sidebar-btn"
+                icon="pi pi-times"
+                pButton
+                title="close"
+                type="button"
+              ></button>
+              <div class="filter-title">
+                <span>Documents Filter</span>
+                <i class="pi pi-filter filter-icon"> </i>
+              </div>
+            </div>
+
+            <!-- Filter Criteria Fieldset -->
+            <p-fieldset legend="{{ 'FILTER.CRITERIA' | translate }}">
+              Related To Filter (shown if fundDocuments is not available)
+              <div class="p-col-12 form-group tree-filter-block">
+                <label class="control-label"> {{ 'FILTER.RELATED_TO' | translate }} </label>
+                <div class="p-inputgroup">
+                  <!-- Search Input with AutoComplete for "Related To" filter -->
+                  <span class="p-inputgroup-addon"><i class="fas fa-search"></i></span>
+                  <p-autoComplete
+                    #autoComplete
+                    (completeMethod)="searchRelatedToField($event)"
+                    (onSelect)="addRelatedToFilter($event)"
+                    (onUnselect)="addRelatedToFilter($event)"
+                    [(ngModel)]="documentFilterForm.relatedToList"
+                    [forceSelection]="true"
+                    [minLength]="1"
+                    [multiple]="true"
+                    [size]="30"
+                    [suggestions]="relatedToParam.filteredRelatedTo"
+                    class="selected-item-with-icon"
+                    field="name"
+                    name="relatedTo"
+                  >
+                    <!-- Template for selected items showing type-based icons -->
+                    <ng-template let-entry pTemplate="selectedItem">
+                      <span>
+                        <i *ngIf="entry.type === 'FUND'" class="fa fa-money"></i>
+                        <i *ngIf="entry.type === 'INVESTOR'" class="fa fa-briefcase"></i>
+                        <i
+                          *ngIf="entry.type === 'OTHER_COMPANY' || entry.type === 'COMPANY'"
+                          class="fa fa-building"
+                        ></i>
+                        <i *ngIf="entry.type === 'CONTACT' || entry.type === 'USER'" class="fa fa-user"></i>
+                        <span>{{ entry.name }}</span></span
+                      >
+                    </ng-template>
+                    <ng-template let-entry pTemplate="item">
+                      <div class="p-grid">
+                        <div class="p-col-fixed" width="25px">
+                          <span class="dropdown-icon">
+                            <i *ngIf="entry.type === 'FUND'" class="fa fa-money"></i>
+                            <i *ngIf="entry.type === 'INVESTOR'" class="fa fa-briefcase"></i>
+                            <i
+                              *ngIf="entry.type === 'OTHER_COMPANY' || entry.type === 'COMPANY'"
+                              class="fa fa-building"
+                            ></i>
+                            <i *ngIf="entry.type === 'CONTACT' || entry.type === 'USER'" class="fa fa-user"></i>
+                          </span>
+                        </div>
+                        <div class="p-col">
+                          <span>{{ entry.name }}</span>
+                        </div>
+                      </div>
+                    </ng-template>
+                  </p-autoComplete>
+                </div>
+              </div>
+
+              <!-- Category Tree Filter for selecting document categories -->
+              <div class="p-col-12 form-group">
+                <label class="control-label"> {{ 'FILTER.CATEGORIES' | translate }}</label>
+                <div
+                  #categories="CategoriesTree"
+                  (selectedElementsChange)="addCategoriesToFilter()"
+                  [(selectedElements)]="documentFilterForm.categories"
+                  [editMode]="true"
+                  [onlyLowestLevel]="true"
+                  categories-tree
+                ></div>
+              </div>
+
+              <!-- Year Filter with Pagination for navigating through years -->
+              <div class="p-col-12 form-group years-filter-block">
+                <label class="control-label">{{ 'FILTER.YEARS' | translate }}</label>
+                <div class="p-col-12 no-padding">
+                  <div class="p-grid">
+                    <div class="p-col-fixed arrow-slider" width="1.25rem">
+                      <!-- Previous Year Button -->
+                      <button
+                        (click)="previousPageYearsFilter()"
+                        [style.color]="leftButtonVisible ? '#3399cc' : '#7fbcda'"
+                        icon="fa fa-caret-left"
+                        pButton
+                      ></button>
+                    </div>
+                    <!-- Year Checkboxes -->
+                    <div class="p-col container">
+                      <div class="p-grid">
+                        <div *ngFor="let year of yearsFilter" class="p-col-auto year-check">
+                          <p-checkbox
+                            (onChange)="addDatesToFilter($event)"
+                            [(ngModel)]="documentFilterForm.years"
+                            [label]="year.toString()"
+                            [value]="year"
+                          ></p-checkbox>
+                        </div>
+                      </div>
+                    </div>
+                    <div class="p-col-fixed arrow-slider" width="1.25rem">
+                      <!-- Next Year Button -->
+                      <button
+                        (click)="nextPageYearsFilter()"
+                        [style.color]="rightButtonVisible ? '#3399cc' : '#7fbcda'"
+                        icon="fa fa-caret-right"
+                        pButton
+                      ></button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Filter Action Buttons: Reset and Apply Filters -->
+              <div align="right" class="content-right btn-inline-input">
+                <button
+                  (click)="resetFilter()"
+                  class="gray-btn"
+                  label="{{ 'FILTER.RESET' | translate }}"
+                  pButton
+                  type="button"
+                ></button>
+                <button
+                  #filterButton
+                  (click)="filterAll()"
+                  class="orange-btn"
+                  label="{{ 'FILTER.LABEL' | translate }}"
+                  pButton
+                  type="button"
+                ></button>
+              </div>
+            </p-fieldset>
+          </div>
+        </p-sidebar>
+      </div>
+    </div>
+  </div>
+</section>
+
+<ng-template #chatSection></ng-template>

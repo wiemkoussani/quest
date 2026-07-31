@@ -1,0 +1,86 @@
+<form #addForm="ngForm">
+  <div class="p-grid">
+    <div class="form-groupe p-col-12">
+      <label class="required control-label">Company Profile</label>
+      <p-autoComplete
+        #searchDirective="searchDirective"
+        search-directive
+        [suggestions]="searchDirective.searchResults"
+        field="name"
+        (completeMethod)="searchDirective.syncSearch($event, parameters.companyProfiles, 'name')"
+        [forceSelection]="true"
+        [dropdown]="true"
+        [(ngModel)]="configuration.companyProfile"
+        name="CompanyProfile"
+        [minLength]="1"
+        styleClass="autocomplete"
+        (onSelect)="verifyCompanyProfileExist($event.id)"
+        required
+      >
+      </p-autoComplete>
+      <div
+        *ngIf="submitted && (configuration.companyProfile == null || configuration.companyProfile == undefined)"
+        class="msg"
+      >
+        Company Profile is required
+      </div>
+      <div *ngIf="dublicatedCompanyProfile" class="msg">
+        The choosen Company Profile is already used in other configuration
+      </div>
+    </div>
+
+    <div class="form-group p-col-12">
+      <div class="p-grid">
+        <div class="p-col-6">
+          <label class="control-label"> Number Of Column </label>
+          <input type="number" [(ngModel)]="configuration.numberOfColumn" name="numberOfColumn" max="20" />
+        </div>
+        <div class="p-col-6">
+          <div class="p-grid">
+            <div class="p-col-6">
+              <label class="control-label"> Sort Column </label>
+              <div>
+                <p-checkbox [(ngModel)]="configuration.sortColumn" [binary]="true" name="sortColumn"></p-checkbox>
+              </div>
+            </div>
+            <div class="p-col-6">
+              <label class="control-label"> Adaptable </label>
+              <div>
+                <p-checkbox [(ngModel)]="configuration.adaptable" [binary]="true" name="adaptable"></p-checkbox>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="form-group p-col-12">
+      <label class="control-label"> Template </label>
+
+      <p-autoComplete
+        #searchDirective="searchDirective"
+        search-directive
+        [suggestions]="searchDirective.searchResults"
+        field="name"
+        (completeMethod)="searchDirective.syncSearch($event, parameters.templates, 'name')"
+        [forceSelection]="true"
+        [dropdown]="true"
+        [multiple]="true"
+        [(ngModel)]="configuration.templates"
+        name="template"
+        [minLength]="1"
+        styleClass="autocomplete"
+        inputStyleClass="autocomplete-input"
+      >
+      </p-autoComplete>
+      <div *ngIf="submitted && (configuration.templates == null || configuration.templates.length == 0)" class="msg">
+        Company Profile is required
+      </div>
+    </div>
+  </div>
+</form>
+
+<p-footer>
+  <button label="{{ 'BUTTON.CANCEL' | translate }}" class="gray-btn" type="button" pButton (click)="cancel()"></button>
+  <button label="{{ 'BUTTON.SAVE' | translate }}" class="orange-btn" type="button" pButton (click)="save()"></button>
+</p-footer>

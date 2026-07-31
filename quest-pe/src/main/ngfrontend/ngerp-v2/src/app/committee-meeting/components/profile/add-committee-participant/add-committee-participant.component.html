@@ -1,0 +1,45 @@
+<form id="participantForm" #PF="ngForm">
+  <div class="p-grid">
+    <div id="participantSelector" class="form-group p-col-12">
+      <label class="control-label">Participant</label>
+      <p-autoComplete
+        name="participant"
+        #Participant="ngModel"
+        [(ngModel)]="participant"
+        [dropdown]="true"
+        #searchDirective="searchDirective"
+        search-directive
+        [suggestions]="searchDirective.searchResults"
+        field="fullName"
+        (completeMethod)="searchDirective.syncSearch($event, participants, 'fullName')"
+        [forceSelection]="true"
+        (onClear)="participant = null"
+        [required]="true"
+        [size]="15"
+        [minLength]="1"
+        styleClass="Participant"
+      >
+      </p-autoComplete>
+    </div>
+  </div>
+</form>
+<p-footer id="participantFooter">
+  <div>
+    <button
+      *ngIf="!data?.isReadOnlyAccessRights"
+      class="gray-btn"
+      type="button"
+      label="{{ 'BUTTON.CANCEL' | translate }}"
+      pButton
+      (click)="close()"
+    ></button>
+    <button
+      *ngIf="!data?.isReadOnlyAccessRights"
+      class="orange-btn"
+      type="button"
+      label="{{ 'BUTTON.SAVE' | translate }}"
+      pButton
+      (click)="submitParticipant()"
+    ></button>
+  </div>
+</p-footer>

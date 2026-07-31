@@ -1,0 +1,71 @@
+<p-table #dt [columns]="cols" [value]="fundlist" [exportFilename]="'Fund List'" [paginator]="true" [rows]="20">
+  <ng-template pTemplate="caption">
+    <div class="p-grid">
+      <div class="p-col-5 p-offset-7 no-padding">
+        <div class="p-inputgroup">
+          <span *featureToggle="'INVESTOR_PORTAL.FUND.CUTOFFDATE'" class="cut-off-date">
+            <i class="fa fa-calendar cut-off-date-calendar" aria-hidden="true"></i>Cut-off Date
+            <span class="badge-info">{{ cutOffDate | date : 'dd/MM/yyyy' }}</span>
+          </span>
+          <input
+            type="text"
+            pInputText
+            placeholder="Global Filter"
+            (input)="dt.filterGlobal($event.target.value, 'contains'); getSearchTerm($event.target.value)"
+          />
+          <button
+            type="button"
+            style="width: 150px"
+            class="blue-btn"
+            pButton
+            icon="fas fa-file-download"
+            iconPos="left"
+            label="Export"
+            (click)="customExport()"
+          ></button>
+        </div>
+      </div>
+    </div>
+  </ng-template>
+  <ng-template pTemplate="header" let-columns>
+    <tr>
+      <th *ngFor="let col of columns" [pSortableColumn]="col.field" [class]="col.style">
+        {{ col.header }}
+        <p-sortIcon
+          [field]="col.field"
+          ariaLabel="Activate to sort"
+          ariaLabelDesc="Activate to sort in descending order"
+          ariaLabelAsc="Activate to sort in ascending order"
+        ></p-sortIcon>
+      </th>
+      <th class="action" *featureToggle="'INVESTOR_PORTAL.FUND.EYE_ICON'"></th>
+    </tr>
+  </ng-template>
+  <ng-template pTemplate="body" let-rowData let-columns="cols">
+    <tr>
+      <td *ngFor="let col of cols" [class]="col.style">
+        {{ rowData[col.field] }}
+      </td>
+      <td class="action" *featureToggle="'INVESTOR_PORTAL.FUND.EYE_ICON'">
+        <!---->
+        <button class="btn-view" (click)="showDetails(rowData)"><i class="fa fa-eye"></i></button>
+      </td>
+    </tr>
+  </ng-template>
+  <ng-template pTemplate="footer" let-columns="cols" *featureToggle="'INVESTOR_PORTAL.FUND.TOTAL_ROW'">
+    <tr>
+      <th>Totals</th>
+      <ng-container *ngFor="let col of cols">
+        <th *ngIf="col.skipForTotalsRow == null || col.skipForTotalsRow === false">
+          {{ totals[col.field] }}
+        </th>
+      </ng-container>
+      <th class="action" *featureToggle="'INVESTOR_PORTAL.FUND.EYE_ICON'"></th>
+    </tr>
+  </ng-template>
+  <ng-template pTemplate="emptymessage" let-columns>
+    <tr>
+      <td [attr.colspan]="columns.length" style="text-align: center">No records found</td>
+    </tr>
+  </ng-template>
+</p-table>

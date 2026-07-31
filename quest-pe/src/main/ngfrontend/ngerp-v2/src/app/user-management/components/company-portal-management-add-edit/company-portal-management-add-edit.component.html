@@ -1,0 +1,147 @@
+<form #addForm="ngForm" #portalForm id="formAddUser">
+  <div class="form-group p-col-12">
+    <label class="control-label required"> {{ 'USER_MANAGER.FIRST_NAME' | translate }} </label>
+    <input
+      #FirstName
+      input-validation
+      (invalidInput)="FirstName.invalid = $event"
+      pInputText
+      [(ngModel)]="company.firstName"
+      name="firstName"
+      #firstName="ngModel"
+      [ngClass]="{ isInvalid: (submitted || firstName.dirty) && firstName.invalid }"
+      required
+    />
+    <div *ngIf="(submitted || firstName.dirty) && firstName.invalid" class="msg">
+      {{ 'USER_MANAGER.FIRST_NAME_REQUIRED' | translate }}
+    </div>
+  </div>
+  <div class="form-group p-col-12">
+    <label class="control-label required">{{ 'USER_MANAGER.LAST_NAME' | translate }}</label>
+    <input
+      #LastName
+      input-validation
+      (invalidInput)="LastName.invalid = $event"
+      pInputText
+      [(ngModel)]="company.lastName"
+      name="lastName"
+      #lastName="ngModel"
+      [ngClass]="{ isInvalid: (submitted || lastName.dirty) && lastName.invalid }"
+      required
+    />
+    <div *ngIf="(submitted || lastName.dirty) && lastName.invalid" class="msg">
+      {{ 'USER_MANAGER.LAST_NAME_REQUIRED' | translate }}
+    </div>
+  </div>
+  <div class="form-group p-col-12">
+    <label class="control-label required">{{ 'USER_MANAGER.USERNAME' | translate }}</label>
+    <input
+      pInputText
+      [(ngModel)]="company.userName"
+      name="userName"
+      #userName="ngModel"
+      (ngModelChange)="validateUserName()"
+      [ngClass]="{ isInvalid: (submitted || userName.dirty) && userName.invalid }"
+      required
+    />
+    <div *ngIf="(submitted || userName.dirty) && userName.invalid" class="msg">
+      {{ 'USER_MANAGER.USER_NAME_REQUIRED' | translate }}
+    </div>
+    <div *ngIf="alreadyExistsUserName" class="msg">
+      {{ 'USER_MANAGER.USER_NAME_ALREADY_EXISTS' | translate }}
+    </div>
+  </div>
+  <div class="form-group p-col-4">
+    <label class="control-label required">Type</label>
+    <p-dropdown
+      [options]="rowsOptions"
+      placeholder="--    select a type   --"
+      [(ngModel)]="selectedType"
+      name="selectedValue"
+      #selectedValue="ngModel"
+      [required]="true"
+      [readonly]="readOnly"
+      (onChange)="chooseType()"
+    >
+    </p-dropdown>
+    <div *ngIf="(submitted || selectedValue.dirty) && selectedValue.invalid" class="msg">type is required</div>
+  </div>
+  <div class="form-group p-col-12" *ngIf="isVisibleSelectedCompany">
+    <label class="control-label required">{{ 'USER_MANAGER.COMPANY' | translate }}</label>
+    <div class="p-inputgroup">
+      <span class="p-inputgroup-addon"><i class="fas fa-search"></i></span>
+      <p-autoComplete
+        [disabled]="readOnly"
+        [(ngModel)]="company.company"
+        name="company"
+        [required]="true"
+        #selectedCompany="ngModel"
+        #searchDirective="searchDirective"
+        search-directive
+        [suggestions]="searchDirective.searchResults"
+        field="name"
+        (completeMethod)="searchDirective.asyncSearch($event, searchMethode)"
+        [forceSelection]="true"
+        (onClear)="company.company = null"
+        [ngClass]="{ 'isInvalid-autocomplete': (submitted || selectedCompany.dirty) && selectedCompany.invalid }"
+        [size]="30"
+        [minLength]="1"
+      >
+        <ng-template let-entry pTemplate="item">
+          <div class="p-grid">
+            <div class="p-col-fixed" width="25px">
+              <span class="dropdown-icon">
+                <i class="fa fa-building-o"></i>
+              </span>
+            </div>
+            <div class="p-col">
+              <span>{{ entry.name }}</span>
+            </div>
+          </div>
+        </ng-template>
+      </p-autoComplete>
+    </div>
+    <div *ngIf="(submitted || selectedCompany.dirty) && selectedCompany.invalid" class="msg">
+      {{ 'REQUIRED.REQUIRED_COMPANY' | translate }}
+    </div>
+  </div>
+  <div class="form-group p-col-12">
+    <label class="control-label required">Email </label>
+    <input
+      [(ngModel)]="company.email"
+      (ngModelChange)="validateEmail()"
+      pInputText
+      pattern="[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,4}$"
+      type="email"
+      #email="ngModel"
+      name="email"
+      [ngClass]="{ isInvalid: (email.invalid && (email.dirty || submitted)) || alreadyExists }"
+      required
+    />
+    <div *ngIf="email.invalid && (email.dirty || submitted)" class="msg">
+      {{ 'USER_MANAGER.EMAIL_REQUIRED' | translate }}
+    </div>
+    <div *ngIf="alreadyExists" class="msg">
+      {{ 'USER_MANAGER.EMAIL_EXIST' | translate }}
+    </div>
+  </div>
+</form>
+<p-footer>
+  <button
+    class="gray-btn"
+    type="button"
+    label="{{ 'BUTTON.CANCEL' | translate }}"
+    class="gray-btn"
+    pButton
+    (click)="cancel()"
+  ></button>
+  <button
+    class="orange-btn"
+    type="button"
+    label="{{ 'BUTTON.SAVE' | translate }}"
+    class="orange-btn"
+    pButton
+    (click)="addCompany(FirstName.invalid || LastName.invalid)"
+    id="saveUser"
+  ></button>
+</p-footer>

@@ -1,0 +1,166 @@
+
+<div class="{{theme}} grid-tpl " ng-style="{'height':divHeight}">	
+<!--*****************		Case type 	is list	****************-->
+	<div  class="menu-list" ng-if="isVisible && currentCol.colDef.type== 'object'" ng-style={left:leftMenu,top:topMenu} >
+		<ul class="criteria">
+			<li>
+				<a href="#">Filter</a>
+			</li>
+			<li>
+				<span class="filter-input">
+					<input type="text" class ="search-criteria" ng-model="multipleFilter.searchFieldOfListFilter"/>
+					<i class="fa fa-search search-icon" aria-hidden="true"></i>
+				</span>
+			</li>
+			<li> 
+				<button class="btn btn-primary btn-filter" ng-click="searchInColumnList()">OK</button>
+				<button class="btn btn-filter" ng-click="cancel()">Cancel</button>
+			</li>
+		</ul>
+	</div>
+
+<!--*******************		Case type is Number	************-->
+	<div  class="menu-list" ng-if="isVisible && currentCol.colDef.type=='number'" ng-style={left:leftMenu,top:topMenu}>		
+		<ul class="criteria">
+<!-- 			<li> -->
+<!-- 				<a ng-show="currentGroupping !=currentCol.colDef.name" ng-click="groupByColumn()">Group by this column</a> -->
+<!-- 				<a ng-show="currentGroupping ==currentCol.colDef.name" ng-click="unGroup()">Ungroup</a> -->
+<!-- 			</li> -->
+			<li>
+				<span class="filter-collapse">Filter</span>
+				<div class="filter-values">
+					<label for="min">Min</label>
+					<input type="number" name="min"  ng-model="numberFilter.min" />
+					<label for="max">Max</label>
+					<input type="number" name="max" ng-model="numberFilter.max" />
+				</div>
+			</li>
+			<li> 
+				<button class="btn btn-primary btn-filter" ng-click="searchByNumberRange()">OK</button>
+				<button class="btn btn-filter" ng-click="cancel()">Cancel</button>
+			</li>
+		</ul>
+	</div>
+	
+	<!--*******************		Case type is string	************-->
+	<div  class="menu-list" ng-if="isVisible && currentCol.colDef.type=='string'" ng-style={left:leftMenu,top:topMenu}>
+		<ul class="criteria">
+			<li>
+				<a ng-show="currentGroupping !=currentCol.colDef.name" ng-click="groupByColumn()">Group by this column</a>
+				<a ng-show="currentGroupping ==currentCol.colDef.name" ng-click="unGroup()">Ungroup by this column</a>
+			</li>
+			<li>
+				<span class="filter-collapse">Filter</span>
+				<div class="filter-values">
+					<span class="filter-input">
+						<input type="text" class ="search-criteria" ng-model="stringFilter.searchField" ng-change="selectAllItems(stringFilter.searchField)"/> 
+						<i class="fa fa-search search-icon" aria-hidden="true"></i>
+					</span>
+					<span class="filter-elements">
+						<ul class="list-input">
+							<li>
+								<input type="checkbox" ng-model="stringFilter.checkAll" ng-change="selectAllItems()" id="select_all"/>
+								<label for="select_all" class="item-val">Select All</label>
+							</li>
+							<li ng-repeat="itemInput in (stringFilter.filteredItems = (stringFilter.checkboxVals |filter:stringFilter.searchField))">
+								<input id="id_{{$index}}" type="checkbox" ng-model="itemInput.isChecked" ng-click="disableSelectAll(itemInput)" class="check-input"/>
+								<label for="id_{{$index}}" class="item-val">{{itemInput.name}}</label>
+							</li>
+							
+						</ul>
+					</span>
+				</div>
+			</li>
+			<li> 
+				<button class="btn btn-primary btn-filter" ng-click="searchBySelectedItems()">OK</button>
+				<button class="btn btn-filter" ng-click="cancel()">Cancel</button>
+			</li>
+		</ul>
+	</div>
+
+							<!--*******************		Case type is Date	************-->
+	<div  class="menu-list" ng-if="isVisible && currentCol.colDef.type=='date'" ng-style={left:leftMenu,top:topMenu}>
+		<ul class="criteria">
+			<li>
+				<a ng-show="currentGroupping !=currentCol.colDef.name" ng-click="groupByColumn()">Group by this column</a>
+				<a ng-show="currentGroupping ==currentCol.colDef.name" ng-click="unGroup()">Ungroup by this column</a>
+			</li>
+			<li>
+				<span class="filter-collapse" href="#">Filter</span>
+				<div ng-show="currentCol.colDef.type == 'date'" class="filter-values">
+					<label for="date">Start Date</label>
+					<div class="content-datepicker">
+						<input type="text" class="form-control"   uib-datepicker-popup="dd/MM/yyyy" ui-mask="99/99/9999" ng-change="changeModal(dateFilter.startDate)" model-view-value="true" show-button-bar="false" datepicker-options="dateOptions" ng-model="dateFilter.startDate" is-open="opened" />
+				        <button type="button" class="btn btn-default open-date" ng-click="opened = !opened"><i class="glyphicon glyphicon-calendar"></i></button>
+				   </div>
+				   <label for="date">End Date</label>
+				   <div class="content-datepicker">
+						<input type="text" class="form-control"   uib-datepicker-popup="dd/MM/yyyy" ui-mask="99/99/9999" ng-change="changeModal(dateFilter.startDate)" model-view-value="true"  show-button-bar="false" datepicker-options="dateOptions" ng-model="dateFilter.endDate" is-open="opened2" />
+				        <button type="button" class="btn btn-default open-date" ng-click="opened2 = !opened2"><i class="glyphicon glyphicon-calendar"></i></button>
+				   </div>
+				   <span class="required msg-error" style="right: 147px;" ng-show="dateFilter.startDate > dateFilter.endDate">Invalid Date</span>
+				</div>
+			</li>
+			<li> 
+				<button class="btn btn-primary btn-filter" ng-disabled="dateFilter.startDate > dateFilter.endDate" ng-click="searchByDateRange()">OK</button>
+				<button class="btn btn-filter" ng-click="cancel()">Cancel</button>
+			</li>
+		</ul>
+	</div>
+	
+	<div class="header-group-container" ng-if="options.headerGroupping">
+		<div class="header-group-item header-grp-name" ng-init="count = 0" ng-class="{'hidden-cell':headerGroupItem.category =='none' || headerGroupItem.category =='options'}" ng-repeat="headerGroupItem in headerGroupNames" ng-if="headerGroupItem.visible" ng-style="{'width': headerGroupItem.width + 'px'}">{{headerGroupItem.category }}</div>
+		<div class="header-group-item hidden-cell">Options</div>
+	</div>
+	
+	<!--*******************		ui grid	************-->
+	<div ng-if="gridOptions.data.length > 0" ng-style="{'height':gridHeight}" id="id" ui-grid="gridOptions" ng-class="{'grid': false}" ui-grid-auto-resize ui-grid-grouping ui-grid-pinning ui-grid-pagination ui-grid-resize-columns ui-grid-exporter></div>
+	
+	 <div class="empty-data" ng-if="gridOptions.data.length == 0 && filtersMap.size == 0">
+		<div class="empty-container">
+			<div class="empty-content">
+				<i class="fa fa-exclamation-triangle" aria-hidden="true"></i>
+					<h4 class="title-content">No {{ options.title }} found</h4>
+					<p class="add-content" ng-if="options.content && options.content != 'checklist'" >Add new <a href="#" ng-click="$event.preventDefault();options.add();"> {{options.content}} </a></p>
+			</div>
+		</div>
+	</div>
+	<div class="empty-data" ng-if="gridOptions.data.length == 0 && filtersMap.size !== 0">
+		<div class="empty-container">
+			<span class="reset-grid">
+				<i ng-click="resetGrid()" class="fa fa-times" aria-hidden="true"></i>
+			</span>
+			<div class="empty-content">
+				<h1 class="msg-content">
+					Oops <i class="fa fa-exclamation" aria-hidden="true"></i>
+				</h1>
+				<h4 class="title-content">No <b class="not-found">data</b> found</h4>
+			</div>
+		</div>
+	</div>  
+	
+<!-- <div class="loader-content">
+		<svg class="spinner" viewBox="0 0 50 50">
+			<circle class="path" cx="25" cy="25" r="20" fill="none" stroke-width="5"></circle>
+		</svg>		
+	</div> 
+ -->	
+	<div class="pagination-container clearfx" ng-if="totalPages && gridOptions.data.length > 0" >
+		<div class="pagination-pred" ng-click="gridApi.pagination.previousPage()">
+			<i class="fa fa-angle-left" aria-hidden="true"></i>
+		</div>
+		<div class="pagination-items">
+			<ul class="page-number-container">
+					<li class="ellipsis-item" ng-click="predStepPagination()" ng-if="prevEllipsis" >...</li>
+					<li class="page-number" ng-class="{'active-number': currentPage == p }" ng-click="gridApi.pagination.seek(p)" ng-repeat="p in pages track by $index" ng-if="p !== 0">{{p}}</li>
+					<li class="ellipsis-item" ng-click="nextStepPagination()" ng-if="nextEllipsis && totalPages > pages[pages.length-1]" >...</li>
+			</ul>
+		</div>
+		<div class="pagination-next" ng-click="gridApi.pagination.nextPage()">
+			<i class="fa fa-angle-right" aria-hidden="true"></i>
+		</div>
+		<div class="items-perpage">
+			<select class="form-control" ng-model="paginationPerPage.items" ng-options="currOption for currOption in optionsPages" ng-change="reloadGrid()"></select>
+		</div>
+	</div>
+</div>

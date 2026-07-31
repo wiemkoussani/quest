@@ -1,0 +1,94 @@
+<page-loader show-loader="loaderPage"></page-loader>
+<scroll-top></scroll-top>
+<div class="container-fluid height-all">
+<div notifybar class="notif-comp"></div>
+<div notifybar class="notif-comp"></div>
+	<div class="row">
+		<div class="header-view">
+			<h4 class="header-view_title">Capital Call & Dist</h4>
+		</div>
+		<div class="content-view height-all">
+<div class="actions-view">
+	<div class="form-inline clearfx advanced-search-container">
+	    <div class="pull-right">
+	    	<button class="btn advanced-search" ng-click="exportData()">
+					<span><i class="fa fa-cloud-download" aria-hidden="true"></i></span>
+				</button>
+			<button class="btn advanced-search" ng-click="getCapitalCallAndDistParameters()">
+				<span><i class="fa fa-search-plus" aria-hidden="true"></i></span>
+	    	</button>
+	    </div>
+    </div>
+   <!-- ------------------research-------------- -->	
+   <div class="container-filter ">			
+		<div class="container-form" uib-collapse="!filterElement">
+			<div class="form-inline search-row clearfx">	
+			<div class="form-group no-padding-right comp-select">
+					<label class="label-form control-label label-width">Fund</label>			 
+					<div class="content-ui-select" >
+						<ui-select multiple ng-model="filter.funds" theme="bootstrap" sortable="true" close-on-select="false" ui-select-open-on-focus>
+		    	 			<ui-select-match placeholder="Fund">{{$item.name}}</ui-select-match>
+							<ui-select-choices refresh="refreshFundsParameters($select.search)" repeat="fund in funds | filter: {name: $select.search}">
+								<i class="fa fa-building"></i>
+								<span>{{fund.name}}</span>
+							</ui-select-choices>
+						</ui-select>
+						<div class="linear-activity" ng-show="showFundLoader">
+				  			<div class="indeterminate"></div>
+						</div>
+					</div>	
+				</div>				 
+				<div class="form-group no-padding-right comp-select">
+					<label class="label-form control-label label-width">Investor</label>				 
+					<div class="content-ui-select">
+						<ui-select multiple ng-model="filter.investors" theme="bootstrap" sortable="true" close-on-select="false" ui-select-open-on-focus>
+		    	 			<ui-select-match placeholder="Investor">{{$item.name}}</ui-select-match>
+							<ui-select-choices refresh="refreshInvestorsParameters($select.search)" repeat="investor in investors | filter: {name: $select.search}">
+								<i class="fa fa-building"></i>
+								<span>{{investor.name}}</span>
+							</ui-select-choices>
+						</ui-select>
+						<div class="linear-activity" ng-show="showInvestorLoader">
+				  			<div class="indeterminate"></div>
+						</div>
+					</div>	
+				</div>
+				<div class="form-group no-padding-right comp-select">
+					<label class="label-form control-label label-width">Start Date</label>
+					<input type="text" class="form-control date-contact text-width-date" style="width : 185px !important;" uib-datepicker-popup="dd/MM/yyyy" ui-mask="99/99/9999" model-view-value="true" show-button-bar="false" datepicker-options="{showWeeks:false}" ng-model="filter.startDate" ng-change="changeModel(filter.startDate)" name="alertStartDate" popup-placement="bottom-left" is-open="firstOpened" />
+					<span class="input-group-btn">
+						<button type="button" class="btn btn-default btn-icon" ng-click="firstOpened = !firstOpened"><i class="glyphicon glyphicon-calendar"></i></button>
+					</span>
+				</div>
+				<div class="form-group no-padding-right comp-select">
+					<label class="label-form control-label label-width">End Date</label>
+					<input type="text" class="form-control date-contact text-width-date" style="width : 185px !important;" uib-datepicker-popup="dd/MM/yyyy" ui-mask="99/99/9999" model-view-value="true" show-button-bar="false" datepicker-options="{showWeeks:false}" ng-model="filter.endDate" ng-change="changeModel(filter.endDate)" name="alertEndDate" popup-placement="bottom-left" is-open="opened" />
+					<span class="input-group-btn">
+						<button type="button" class="btn btn-default btn-icon" ng-click="opened = !opened"><i class="glyphicon glyphicon-calendar"></i></button>
+					</span>
+				</div>
+				<div class="form-group no-padding-right comp-select ">
+					<label class="label-form control-label label-width">Type Cashflow</label>
+				    <ui-select multiple ng-model="filter.typeCashflow" theme="bootstrap" sortable="true" close-on-select="false" title="types" name="types" ui-select-open-on-focus >
+						<ui-select-match placeholder="Type">{{$item.value}}</ui-select-match>
+						<ui-select-choices repeat="type in capitalCallParam.typeCashflow| filter: {value: $select.search}">
+							<i class="fa fa-building-o"></i>
+						    <span>{{type.value}}</span>
+						</ui-select-choices>
+					</ui-select>				 
+				</div>
+			</div>
+			<div class="btn-filter-search clearfx">
+				<div class="pull-right">					
+			    	<input type="reset" class="btn btn-filter-tab" value="Reset" ng-click="resetFilter()">
+					<input type="submit" class="btn btn-filter-tab btn-proceed-filter" value="Filter" ng-click="filterResult(itemsPerPage)">
+				</div>
+			</div>
+		</div>
+	</div>	
+</div>
+<div class="actions-results">
+	<custom-grid theme="grid-theme" class="scrollable" ng-if="showGrid" show-footer="true" column-defs="columnDefs" data="data" options="options" pagination-options="paginationOptions" exporter-file-name="'Capital calls and dists'"></custom-grid>
+</div>
+</div>
+</div>

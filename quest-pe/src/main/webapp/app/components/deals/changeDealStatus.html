@@ -1,0 +1,30 @@
+<form name="actionForm" novalidate>
+	<div class="modal-header">
+		<h5 class="modal-title">Change deal Status </h5>
+		<i class="fa fa-times-circle close-btn" aria-hidden="true" ng-click="cancel()"></i>
+	</div>
+	<div class="modal-body" >
+		<label class="msg-confirmation">{{messageToShow}}</label>
+		<ul >
+  			<li ng-repeat = "field in requiredFields[newStatus]" class="col-md-4"><label class="msg-confirmation">{{field}}</label></li>
+		</ul>
+		<div ng-show="showReasonOfRejection " class="form-group form-inline form-elements froala-modal">
+	 		<label style="width: 200px;" class="label-width-modal control-label">{{"Reason for Rejection / On-hold"| limitTo:20}}
+	 			<i class="fa fa-ellipsis-h more-information" uib-tooltip="Reason for Rejection / On-hold" 
+	 			tooltip-placement="top-right" tooltip-trigger="'mouseenter'" aria-hidden="true">
+	 			</i>
+	 		</label>
+		
+		 		<textarea froala="froalaOptions" ng-model="reasonOfRejection"></textarea>
+				<a href ng-click="getTextEditor('reasonOfRejection')"><i class="fa fa-ellipsis-h text-editor" aria-hidden="true"   ></i></a>
+			<span class="required msg-error"  ng-if="reasonOfRejection.length > 7000">Text too long</span>
+		</div>
+	</div>
+	<div ng-if="popupType==1" class="modal-footer">
+	 	<button class="btn btn-default"  ng-click="cancel()" >No</button>
+		<button class="btn btn-complete" ng-click="changeStatus()">Yes</button>
+	</div>	
+	<div ng-if="popupType==0" class="modal-footer">
+	 	<button class="btn btn-complete"  ng-click="changeStatus()" >OK</button>
+	</div>	
+</form>

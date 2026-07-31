@@ -1,0 +1,46 @@
+<!-- <form [ngClass]="{'hidden': data.step != 'Validation'}" name="FormApp" #periodForm="ngForm">
+  <app-scenario-period #scenarioPeriodComponent [submitted]="submitted" [scenarioPeriod]="scenarioPeriod"></app-scenario-period>
+</form>
+<ng-container #TemplateForm></ng-container> -->
+<label class="component-title">• {{ data.company.shortName }}</label>
+<q-metric-excel-like
+  [deliverableTaskInstanceId]="data.taskId"
+  [data]="data"
+  [states]="excelLikeStates"
+></q-metric-excel-like>
+<p-footer class="p-col-12 footer-dialog" *ngIf="footerShown">
+  <button type="button" pButton (click)="closeWindow()" label="Cancel" class="gray-btn"></button>
+  <!--  <button type="button" pButton (click)="rejectTask()" label="Reject" class="red-btn"></button>-->
+  <button
+    *ngIf="data.step === 'Validation'"
+    type="button"
+    pButton
+    (click)="closeWindow()"
+    label="Save"
+    class="orange-btn"
+  ></button>
+  <button
+    *ngIf="data.step === 'Validation'"
+    type="button"
+    pButton
+    (click)="excelLikeStates.next('request excel-like states')"
+    label="Submit"
+    class="orange-btn"
+  ></button>
+  <button
+    *ngIf="data.step === 'After Validation'"
+    type="button"
+    pButton
+    (click)="rejectTask()"
+    label="Reject"
+    class="red-btn"
+  ></button>
+  <button
+    *ngIf="data.step === 'After Validation'"
+    type="button"
+    pButton
+    (click)="confirmTask()"
+    label="Confirm"
+    class="orange-btn"
+  ></button>
+</p-footer>

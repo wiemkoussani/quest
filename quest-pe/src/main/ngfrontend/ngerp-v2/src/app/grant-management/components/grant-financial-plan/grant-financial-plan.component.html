@@ -1,0 +1,35 @@
+<div class="overview">
+  <p-treeTable
+    #finanacialPlanTable
+    [columns]="financialPlanColumns"
+    [rows]="6"
+    [scrollable]="true"
+    styleClass="tree-table-style"
+    [value]="financialPlanTree"
+    scrollHeight="18.125rem"
+  >
+    <ng-template pTemplate="header">
+      <tr>
+        <th *ngFor="let col of financialPlanColumns">
+          {{ col.header }}
+        </th>
+      </tr>
+    </ng-template>
+    <ng-template let-rowData="rowData" let-rowNode pTemplate="body">
+      <tr>
+        <td>
+          {{ rowNode.node.label }}
+        </td>
+        <td>{{ rowNode.node.amount }}</td>
+        <td>{{ rowNode.node.percentage }} %</td>
+      </tr>
+    </ng-template>
+    <ng-template let-columns pTemplate="footer">
+      <tr>
+        <th class="footer">{{ 'TABLE.TOTAL' | translate }}</th>
+        <th class="footer">{{ calculateTotal('amount', financialPlanTree) }}</th>
+        <th class="footer">{{ calculateTotal('percentage', financialPlanTree) }} %</th>
+      </tr>
+    </ng-template>
+  </p-treeTable>
+</div>

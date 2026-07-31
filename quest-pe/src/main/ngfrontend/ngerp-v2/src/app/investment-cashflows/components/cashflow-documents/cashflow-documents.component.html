@@ -1,0 +1,25 @@
+<p-table
+  [value]="documents"
+  [totalRecords]="documents.length"
+  [paginator]="true"
+  [rows]="10"
+  [scrollable]="true"
+  scrollHeight="150px"
+>
+  <ng-template pTemplate="header" let-columns>
+    <tr>
+      <th>{{ 'CASHFLOW.TITLE' | translate }}</th>
+      <th class="tab-col-btn"></th>
+    </tr>
+  </ng-template>
+  <ng-template pTemplate="body" let-doc>
+    <tr>
+      <td>
+        {{ doc.name }}
+      </td>
+      <td class="tab-col-btn">
+        <button pButton class="icon-btn blue-border-btn" icon="fa fa-download" (click)="downloadDocument(doc)"></button>
+      </td>
+    </tr>
+  </ng-template>
+</p-table>

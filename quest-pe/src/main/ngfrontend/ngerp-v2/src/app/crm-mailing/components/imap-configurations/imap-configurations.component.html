@@ -1,0 +1,40 @@
+<label class="label-title">{{ 'IMAP_CONFIG.CONFIGURATION_LIST' | translate }}</label>
+<div align="right">
+  <button pButton type="button" class="orange-btn" (click)="add()" label="Add" id="addConfig"></button>
+</div>
+<q-table
+  [value]="configurationsList"
+  [tableUtil]="tableUtil"
+  [showSearchBar]="false"
+  (td)="tableDirective = $event"
+  id="allConfigs"
+>
+  <ng-template qTemplate="host" let-item>{{ item?.host }}</ng-template>
+  <ng-template qTemplate="port" let-item> {{ item?.port }} </ng-template>
+  <ng-template qTemplate="protocol" let-item> {{ item?.protocol }} </ng-template>
+  <ng-template qTemplate="domain" let-item> {{ item?.domain }} </ng-template>
+
+  <ng-template qTemplate="controlButtons" let-item>
+    <td class="tab-col-3btn">
+      <p-inputSwitch
+        [ngModel]="item?.defaultConfig"
+        (ngModelChange)="onDefaultConfigChange($event, item)"
+      ></p-inputSwitch>
+      <button
+        pButton
+        type="button"
+        icon="fa fa-pencil"
+        class="icon-btn blue-border-btn"
+        (click)="editConfig(item)"
+        id="editConfig"
+      ></button>
+      <button
+        pButton
+        class="icon-btn blue-border-btn"
+        (click)="deleteConfig(item)"
+        icon="pi pi-trash"
+        pTooltip="More options"
+      ></button>
+    </td>
+  </ng-template>
+</q-table>

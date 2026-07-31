@@ -1,0 +1,25 @@
+<!-- <input type="file" (change)="fileChangeEvent($event)" /> -->
+<div class="p-grid p-col-12 container">
+  <div class="p-col-6 img-cooper-container">
+    <image-cropper
+      [imageChangedEvent]="imageChangedEvent"
+      [maintainAspectRatio]="false"
+      format="png"
+      output="base64"
+      [cropperMinWidth]="50"
+      [style.display]="showCropper ? null : 'none'"
+      (imageCropped)="imageCropped($event)"
+      (imageLoaded)="imageLoaded()"
+      (cropperReady)="cropperReady($event)"
+      (loadImageFailed)="loadImageFailed()"
+    ></image-cropper>
+  </div>
+  <div class="p-col-6">
+    <img class="img" [src]="croppedImage" />
+  </div>
+</div>
+
+<p-footer class="footer-dialog">
+  <button type="button" pButton label="Cancel" (click)="close()" class="gray-btn"></button>
+  <button type="button" pButton (click)="saveCroppedImage()" label="Save" class="orange-btn"></button>
+</p-footer>

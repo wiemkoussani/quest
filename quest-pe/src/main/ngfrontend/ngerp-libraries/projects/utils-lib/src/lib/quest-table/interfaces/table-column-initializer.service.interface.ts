@@ -1,0 +1,29 @@
+export interface TableColumnInitializerServiceInterface {
+  initAllTableColumns();
+  initializeContactTableColumnConfig();
+  initializeDealTableColumnConfig();
+  initializeCommitteeTableColumnConfig();
+  initializeCompaniesTableColumnConfig();
+  initializeInvestorVehicleTableColumnConfig();
+  initializeFundInvestorTableColumnConfig();
+  initializeFundRaisingTableColumnConfig();
+  initializeEsgMcpTableColumnConfig();
+  initializeEsgIAndPTableColumnConfig();
+  initializeEsgOtherTableColumnConfig();
+  initializeInvestorTableColumnConfig();
+  initializeVehicleTableColumnConfig();
+  initializeMissionTableColumnConfig();
+  initializeMissionRequestTableColumnConfig();
+  initializeDocumentsTableColumnConfig();
+  initializeFundDocumentsTableColumnConfig();
+  initializeReceivableTableColumnConfig();
+  initializeCashFlowTableColumnConfig();
+  initializeCapitalCallsTableColumnConfig();
+  initializeAlertTableColumnConfig();
+  initializeFeesColumnConfig();
+  initializeFeesDealColumnConfig();
+  initializeWatchListColumnConfig();
+  initializeLoanColumnConfig();
+  initializeFundColumnConfig();
+  initializePortfolioColumnConfig();
+}

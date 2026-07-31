@@ -1,0 +1,23 @@
+<form name="form" #metricForm="ngForm" id="formSection">
+  <div class="p-grid">
+    <div id="nameSection" class="form-group p-col-12">
+      <label class="control-label required">{{ 'REQUIRED.NAME.NAME' | translate }}</label>
+      <input
+        #name="ngModel"
+        [(ngModel)]="label"
+        name="name"
+        [ngClass]="{ isInvalid: name.dirty && name.invalid }"
+        pInputText
+        required
+        type="text"
+      />
+      <div *ngIf="name.invalid && name.dirty" class="msg">
+        {{ 'REQUIRED.NAME.REQUIRED_NAME' | translate }}
+      </div>
+    </div>
+  </div>
+</form>
+<p-footer id="formActions">
+  <button type="button" pButton (click)="cancel()" label="{{ 'BUTTON.CANCEL' | translate }}" class="gray-btn"></button>
+  <button type="button" pButton (click)="save()" label="{{ 'BUTTON.SAVE' | translate }}" class="orange-btn"></button>
+</p-footer>

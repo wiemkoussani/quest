@@ -1,0 +1,28 @@
+<form #SaveForm="ngForm">
+  <div class="form-group">
+    <label class="control-label">{{ 'REQUIRED.NAME.NAME' | translate }}</label>
+    <input
+      #ConfigName="ngModel"
+      required
+      name="ConfigName"
+      type="text"
+      size="30"
+      pInputText
+      [(ngModel)]="configName"
+      [ngClass]="{ isInvalid: (submitted || ConfigName.dirty) && ConfigName.invalid }"
+    />
+    <div *ngIf="ConfigName.invalid && (submitted || ConfigName.dirty)" class="msg">
+      {{ 'REQUIRED.NAME.CONFIG_NAME' | translate }}
+    </div>
+  </div>
+</form>
+<p-footer>
+  <button type="button" pButton (click)="cancel()" label="{{ 'BUTTON.CANCEL' | translate }}" class="gray-btn"></button>
+  <button
+    type="button"
+    pButton
+    (click)="saveConfiguration()"
+    label="{{ 'BUTTON.SAVE' | translate }}"
+    class="orange-btn"
+  ></button>
+</p-footer>

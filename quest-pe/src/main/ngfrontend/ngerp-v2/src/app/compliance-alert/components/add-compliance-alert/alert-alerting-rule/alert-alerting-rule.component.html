@@ -1,0 +1,74 @@
+<div class="rule-list-container">
+  <p-fieldset legend="Rules List">
+    <div class="p-inputgroup">
+      <span class="p-inputgroup-addon"><i class="fas fa-search"></i></span>
+      <input
+        placeholder="Search Rule"
+        type="text"
+        class="searchbar"
+        pInputText
+        [(ngModel)]="searchTerm"
+        (ngModelChange)="search()"
+      />
+    </div>
+    <div class="example-list scroll" *ngIf="ruleList && ruleList.length > 0">
+      <ng-container *ngFor="let rule of ruleList">
+        <div [ngClass]="{ selected: rule.id == this.alert?.rule?.id }" class="example-box" (click)="selectRule(rule)">
+          <div class="check-container">
+            <lord-icon src="assets/icons/system-regular-31-check-in-check.json" trigger="in" class="check-icon">
+            </lord-icon>
+          </div>
+
+          <div class="form-group">
+            <label class="control-label">Label : </label>
+            <span>{{ rule.label }}</span>
+          </div>
+          <div class="form-group">
+            <label class="control-label">Description : </label>
+            <span class="description">{{ formatHtmlToString(rule.description) }}</span>
+          </div>
+          <div class="form-group">
+            <label class="control-label">Related Fields : </label>
+            <span>{{ getRelatedFields(rule) }}</span>
+          </div>
+        </div>
+      </ng-container>
+    </div>
+  </p-fieldset>
+  <p-fieldset legend="Selected Rule">
+    <div class="p-grid">
+      <ng-container *ngIf="this.alert.rule != null">
+        <div class="p-col-12">
+          <div class="form-group">
+            <label class="control-label">Label : </label>
+            <span>{{ this.alert.rule.label }}</span>
+          </div>
+          <div class="form-group">
+            <label class="control-label">Description : </label>
+            <span class="description">{{ formatHtmlToString(this.alert.rule.description) }}</span>
+          </div>
+          <div class="form-group">
+            <label class="control-label">Related Fields : </label>
+            <span>{{ getRelatedFields(this.alert.rule) }}</span>
+          </div>
+          <!-- <div class="form-group">
+            <label class="control-label">Severity : </label>
+            <p-dropdown [options]="severityList" [(ngModel)]="alert.alertSeverity"></p-dropdown>
+          </div> -->
+        </div>
+      </ng-container>
+    </div>
+  </p-fieldset>
+</div>
+
+<ng-template #emptyRulesList>
+  <p-messages severity="error" class="p-col-10" *ngIf="showNoRuleErrorMsg">
+    <ng-template pTemplate>
+      <div class="p-ml-2">
+        There are no Rules to select from !
+        <br />
+        Navigate to Rules engine window to create rules of this scope: {{ scope.name }}.
+      </div>
+    </ng-template>
+  </p-messages>
+</ng-template>

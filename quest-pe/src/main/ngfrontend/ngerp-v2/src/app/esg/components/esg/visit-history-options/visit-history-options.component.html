@@ -1,0 +1,114 @@
+<div class="p-grid" id="formVisitHistory">
+  <div class="form-group p-col-12">
+    <label class="control-label required">Date </label>
+    <p-calendar
+      [showIcon]="true"
+      [(ngModel)]="visitHistory.date"
+      dateFormat="dd/mm/yy"
+      #Date="ngModel"
+      required
+      [ngClass]="{ 'isInvalid-autocomplete': Date.invalid && (Date.dirty || submitted) }"
+    ></p-calendar>
+    <div *ngIf="Date.invalid && (Date.dirty || submitted)" class="msg">
+      {{ 'REQUIRED.REQUIRED_DATE' | translate }}
+    </div>
+  </div>
+  <div class="form-group p-col-12">
+    <label class="control-label"> {{ 'ESG.VISIT_MADE_BY' | translate }}</label>
+    <div class="attached-container">
+      <custom-search-auto-complete
+        [searchMethod]="searchService.searchContactUsers"
+        [coverter]="searchService.groupResults"
+        [(model)]="visitHistory.madeBy"
+        [isMultipleSelection]="true"
+        class="attached-search"
+      >
+      </custom-search-auto-complete>
+      <!-- <span class="p-inputgroup-addon"><i class="fas fa-search"></i></span>
+      <p-autoComplete
+        #SearchDirective="searchDirective"
+        search-directive
+        [(ngModel)]="visitHistory.madeBy"
+        [suggestions]="SearchDirective.searchResults"
+        [forceSelection]="true"
+        (completeMethod)="SearchDirective.asyncSearch($event, searchService.searchContactUsers)"
+        styleClass="wid100"
+        [minLength]="1"
+        field="name"
+        [multiple]="true"
+      >
+      </p-autoComplete> -->
+
+      <button
+        type="button"
+        pButton
+        icon="fas fa-user-plus"
+        pTooltip="Add Contact"
+        tooltipPosition="top"
+        (click)="addContact()"
+        class="icon-btn blue-border-btn attached-button"
+        id="addcontactVisitHistory"
+      ></button>
+    </div>
+  </div>
+  <div class="form-group p-col-12">
+    <label class="control-label required"> {{ 'ESG.VISIT_QUESTIONNAIRE' | translate }} </label>
+    <div class="p-grid">
+      <p-radioButton
+        name="group1"
+        value="Visit"
+        label="{{ 'ESG.VISIT' | translate }}"
+        [(ngModel)]="visitHistory.visitQues"
+        inputId="opt1"
+      ></p-radioButton>
+    </div>
+    <div class="p-grid">
+      <p-radioButton
+        name="group2"
+        value="Questionnaire"
+        label="Questionnaire"
+        [(ngModel)]="visitHistory.visitQues"
+        inputId="opt2"
+      ></p-radioButton>
+    </div>
+    <!-- [ngClass]="{ 'isInvalid-autocomplete': year.invalid && (year.dirty||submitted) }" required/> -->
+    <div *ngIf="isInvalidModel(visitHistory.visitQues) && submitted" class="msg">
+      {{ 'REQUIRED.REQUIRED_VISIT' | translate }}
+    </div>
+  </div>
+  <div class="form-group p-col-12">
+    <label class="control-label required"> {{ 'ESG.DILIGENCE_MONITORING' | translate }} </label>
+    <div class="p-grid">
+      <p-radioButton
+        name="group3"
+        value="Due_Diligence"
+        label="{{ 'ESG.DUE_DILIGENCE' | translate }}"
+        [(ngModel)]="visitHistory.dueDilMon"
+        inputId="opt1"
+      ></p-radioButton>
+    </div>
+    <div class="p-grid">
+      <p-radioButton
+        name="group4"
+        value="Monitoring"
+        label="{{ 'ESG.MONITORING' | translate }}"
+        [(ngModel)]="visitHistory.dueDilMon"
+        inputId="opt2"
+      ></p-radioButton>
+    </div>
+    <div *ngIf="isInvalidModel(visitHistory.dueDilMon) && submitted" class="msg">
+      {{ 'REQUIRED.REQUIRED_DILIGENCE' | translate }}
+    </div>
+  </div>
+</div>
+<p-footer class="p-col-12 footer-dialog">
+  <button type="button" pButton (click)="cancel()" label="{{ 'BUTTON.CANCEL' | translate }}" class="gray-btn"></button>
+  <button
+    type="button"
+    pButton
+    (click)="addVisitHistory()"
+    class="orange-btn"
+    label="{{ 'BUTTON.ADD' | translate }}"
+    id="saveVisitHistory"
+  ></button>
+</p-footer>

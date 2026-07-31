@@ -1,0 +1,41 @@
+<p-table [value]="mailJobs" [responsive]="true" [scrollable]="true" scrollHeight="550px">
+  <ng-template pTemplate="header">
+    <tr>
+      <th>Subject</th>
+      <th>Creation Date</th>
+      <th>Status</th>
+      <th>Progress</th>
+      <th>Preview</th>
+      <th>More Info</th>
+    </tr>
+  </ng-template>
+  <ng-template pTemplate="body" let-mailJob>
+    <tr (dblclick)="openMassMailInfoDisplay(mailJob.id)">
+      <td>{{ mailJob.subject }}</td>
+      <td>{{ mailJob.creationDate | date : 'yyyy-MM-dd HH:mm:ss' }}</td>
+      <td class="status-cell {{ mailJob.status }}">{{ mailJob.status }}</td>
+      <td>{{ mailJob.progress }}%</td>
+      <td class="centered-td">
+        <button
+          pButton
+          type="button"
+          icon="fas fa-eye"
+          class="icon-btn blue-border-btn"
+          (click)="preview(mailJob.templateId)"
+        ></button>
+      </td>
+      <td>
+        <button
+          pButton
+          type="button"
+          icon="fas fa-info"
+          class="icon-btn blue-border-btn"
+          (click)="openMassMailInfoDisplay(mailJob.id)"
+        ></button>
+      </td>
+    </tr>
+  </ng-template>
+</p-table>
+<p-footer class="p-col-12 footer-dialog">
+  <button type="button" pButton label="close" class="gray-btn" (click)="closeWindow()"></button>
+</p-footer>

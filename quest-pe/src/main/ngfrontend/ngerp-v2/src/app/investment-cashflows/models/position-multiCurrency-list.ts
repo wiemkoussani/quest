@@ -1,0 +1,56 @@
+export class PositionMultiCurrencyList {
+  public static get PositionMultiCurrencyList(): string[] {
+    return [
+      'softAmountCommitted',
+      'hardAmountCommitted',
+      'amountCalled',
+      'softCommittedUncalled',
+      'hardCommittedUncalled',
+      'amountDisbursed',
+      'amountCalledNotDisbursed',
+      'hardCommittedNotDisbursed',
+      'nominalAcquired',
+      'totalAcquisitionFees',
+      'totalAmountPaid',
+      'totalAmountSold',
+      'totalTransferCosts',
+      'totalAmountCeded',
+      'nominalAmountCeded',
+      'totalNominalRemaining',
+      'totalNominalValueOfSharesPaid',
+      'totalPremiumValueOfSharesPaid',
+      'outstandingTotalValueOfSharesHeldAtCost',
+      'totalValueOfSharesSubscribedVsTotalValueOfSharesPaid',
+      'averageAcquisitionValuePerSharePaid',
+      'totalValueOfSharesExitedCommitted',
+      'totalValueOfSharesExitedPerceived',
+      'totalNominalValueOfSharesExitedPerceived',
+      'totalPremiumValueOfSharesExitedPerceived',
+      'totalCapitalGainOrLossBasedOnTheTransactionBasedMethod',
+      'totalCapitalGainOrLossBasedOnTheWeightedAverageCostMethod',
+      'outstandingTotalValueOfSharesSubscribed',
+      'outstandingAmountCalled',
+      'totalCapitalGainOrLossOnSharesExitedDue',
+      'transactionFeeDueProceeds',
+      'dividendsDueProceeds',
+      'boardAllowanceFeeDue',
+      'totalRevenuesDue',
+      'transactionFeeDueVsTransactionFeePerceived',
+      'dividendsDueVsDividendsPerceived',
+      'boardAllowanceFeeDueVsBoardAllowanceFeePerceived',
+      'totalRevenuesDueVsTotalRevenuesPerceived',
+      'transactionFeePerceived',
+      'dividendsPerceived',
+      'boardAllowanceFeePerceived',
+      'totalRevenuesPerceived',
+      'totalCapitalGainOrLossOnSharesExitedReceived',
+      'totalCapitalGainOrLossOnSharesExitedDueVsTotalCapitalGainOrLossOnSharesExitedReceived',
+      'totalCapitalGainOrLossOnSharesExitedCommittedTransactionMethod',
+      'totalCapitalGainOrLossOnSharesExitedCommittedWeightedCostMethod',
+
+
+    ];
+  }
+
+  constructor() {}
+}

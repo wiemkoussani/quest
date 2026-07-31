@@ -1,0 +1,11 @@
+<q-table
+  [value]="companies"
+  [showSearchBar]="showSearchBar"
+  [tableUtil]="tableUtil"
+  (onEdit)="editDblClickEventHandler($event.entity)"
+>
+  <ng-template qTemplate="companyId" let-company>{{ company?.uniqueIdentifier }}</ng-template>
+  <ng-template qTemplate="companyName" let-company>{{ company?.name }}</ng-template>
+  <ng-template qTemplate="legalForm" let-company>{{ company?.legalForm?.value }} </ng-template>
+  <ng-template qTemplate="address" let-company>{{ company?.address }}</ng-template>
+</q-table>

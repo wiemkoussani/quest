@@ -1,0 +1,83 @@
+<!-- <div class="p-col-12 global-toolbar-section"> -->
+<!-- <div class="ui-toolbar-group-right">
+    <button pButton type="button" class="btn-add" (click)="addFinancial()" label="Add Financial"></button>
+
+      <button pButton icon="fa fa-cloud-upload" Class="blue-border-btn filter-btn" (click)="showUploadSection()"></button>
+    
+  </div> -->
+
+<div class="header-component p-grid form-group">
+  <div class="p-col-6">
+    <label class="component-title">{{ 'METRICS.FINANCIAL.LIST' | translate }}</label>
+  </div>
+  <div class="p-col-6" align="right">
+    <button
+      *ngIf="hasUpdateAccessOperation()"
+      pButton
+      pRipple
+      type="button"
+      class="btn-add"
+      (click)="addMetric()"
+      label="{{ 'COMPONENT_NAME.ADD_FINANCIAL' | translate }}"
+    ></button>
+    <!-- <button pButton icon="fa fa-cloud-upload" Class="blue-border-btn filter-btn" (click)="showUploadSection()"></button> -->
+  </div>
+</div>
+<div #MetricsContainer></div>
+<!-- <div *ngIf="uploadOn" appImportFile [type]="'FINANCIAL'" [dynamic]="false" class="p-grid"></div>
+
+<div class="section-not-found" *ngIf="financialList!=undefined && financialList.length==0">
+  No financials found
+</div>
+<div *ngIf="financialList!=undefined && financialList.length!=0" class="p-col-12">
+  <p-table #financialsTable [columns]="cols" [value]="financialList" sortMode="multiple" 
+  [totalRecords]="financialList.length" (onPage)="onPageChange($event)" [paginator]="true" [rows]="10">
+    <ng-template pTemplate="caption">
+      <div style="text-align: right">
+          <input type="text" pInputText size="50" [(ngModel)]="filterWord" placeholder="Search" (keyup)="filterDataPage()" style="width:auto">
+      </div>
+  </ng-template>
+  <ng-template pTemplate="colgroup" let-columns>
+      <colgroup>
+          <col *ngFor="let col of columns" [style.width]="col.width">
+      </colgroup>
+  </ng-template>
+    <ng-template pTemplate="header" let-columns>
+      <tr>
+        <th *ngFor="let col of columns" [pSortableColumn]="col.field">
+          {{col.header}}
+          <p-sortIcon *ngIf="(col.header != 'Options')" [field]="col.field"></p-sortIcon>
+        </th>
+        <th class="tab-col-2btn"></th>
+      </tr>
+    </ng-template>
+    <ng-template pTemplate="body" let-financial let-columns="columns">
+      <tr (dblclick)="editFinancial(financial)">
+        <td class="dash-company-col">{{financial.financialSector.value}}</td>
+        <td>{{financial.financialStatus!=null?financial.financialStatus.value:null}}</td>
+        <td>
+          <div class="fa fa-check" *ngIf="financial.consolidated"></div>
+          <div class="fa fa-times" *ngIf="!financial.consolidated"></div>
+        </td>
+        <td> {{financial.financialType.value}}</td>
+        <td>{{financial.year}}</td>
+        <td >
+            <div class="currency-flag currency-flag-{{financial.currency.name.toLowerCase()}}"></div>
+            <span class="ccy-name" *ngIf="financial.currency!=null">{{financial.currency.name}}</span>
+        </td>
+        <td class="tab-col-2btn">
+          <button pButton icon="fa fa-pencil" class="icon-btn blue-border-btn" (click)="editFinancial(financial)"></button>
+          <button pButton icon="fa fa-trash" class="icon-btn gray-border-btn" (click)="deleteFinancial(financial)"></button>
+        </td>
+      </tr>
+
+    </ng-template>
+    <ng-template pTemplate="emptymessage" let-columns>
+      <tr class="no-record-found">
+        <td [attr.colspan]="columns.length">No records found</td>
+      </tr>
+    </ng-template>
+  </p-table>
+
+
+</div> -->

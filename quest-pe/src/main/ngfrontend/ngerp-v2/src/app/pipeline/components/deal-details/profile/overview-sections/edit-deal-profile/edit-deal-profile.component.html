@@ -1,0 +1,115 @@
+<div id="editDealProfileForm">
+  <form #DealInfo="ngForm">
+    <div class="scroll">
+      <p-fieldset>
+        <p-header> Main Information</p-header>
+        <app-overview-fields
+          [keys]="data.keys"
+          [overviewFieldsState]="data.overviewFieldsState"
+          (invalidCountryOfOperationPercentage)="invalidCountryOfOperationPercentage = $event"
+          [overviewMainTerms]="overviewMainTerms"
+          (overviewMainTermsUpdated)="updateOverviewMainTerms($event)"
+          (invalidOverviewMainTermsSave)="invalidOverviewMainTermsSave = $event"
+          [companySize]="companySize"
+          (companySizeUpdated)="updateCompanySize($event)"
+          [multiples]="multiples"
+          (multiplesUpdated)="updateMultiples($event)"
+          (invalidMultiplesSave)="invalidMultiplesSave = $event"
+          [dealInfo]="dealInfo"
+          (dealInfoUpdated)="updateDealInfo($event)"
+          (invalidDealInfoSave)="invalidDealInfoSave = $event"
+          [cashInOut]="cashInOut"
+          (cashInOutUpdated)="updateCashInOut($event)"
+          [mainInformations]="mainInformations"
+          (mainInformationsUpdated)="updateMainInformations($event); updateDealShortcut()"
+          [companyProfile]="companyProfile"
+          (companyProfileUpdated)="updateCompanyProfile($event)"
+          (invalidCompanyProfileSave)="invalidCompanyProfileSave = $event"
+          [data]="{ isCoInvestedDeal: isCoInvestedDeal, parameters: parameters }"
+          [canUpdateOwnerField]="data?.isOwner"
+          [showFundInChargeForCoinv]="true"
+        ></app-overview-fields>
+
+        <div
+          class="form-group p-col-12"
+          *ngIf="featureToggleService.isVisible('DEAL.OFFICE_IN_CHARGE') && overviewFieldsState['office'].displayed"
+        >
+          <label class="control-label" [ngClass]="{ required: overviewFieldsState['office'].mandatory }">
+            {{ 'DEAL.OFFICE_IN_CHARGE' | translate }}
+          </label>
+          <p-autoComplete
+            #searchDirective="searchDirective"
+            search-directive
+            #Office="ngModel"
+            name="office"
+            [(ngModel)]="mainInformations.office"
+            [suggestions]="searchDirective.searchResults"
+            field="officeName"
+            [forceSelection]="true"
+            (completeMethod)="searchDirective.syncSearch($event, parameters.OfficesInCharge, 'officeName')"
+            [minLength]="1"
+            [dropdown]="true"
+            (onClear)="mainInformations.office = null"
+            [required]="overviewFieldsState['office'].mandatory"
+            [ngClass]="{
+              'isInvalid-autocomplete':
+                overviewFieldsState['office'].mandatory && (submitted || Office.dirty) && Office.invalid
+            }"
+          >
+          </p-autoComplete>
+          <div
+            *ngIf="overviewFieldsState['office'].mandatory && (submitted || Office.dirty) && Office.invalid"
+            class="msg"
+          >
+            {{ 'REQUIRED.REQUIRED_OFFICE_IN_CHARGE' | translate }}
+          </div>
+        </div>
+        <app-deal-overview-indicators-dialog
+          id="dealOverviewIndicatorsDialog"
+          #overview
+          [submitted]="submitted"
+          [data]="buildData(data, isCoInvestedDeal)"
+        ></app-deal-overview-indicators-dialog>
+
+        <div *ngFor="let param of dealInfo.dealInfoparams; let i = index" class="form-group p-col-6">
+          <label class="control-label">{{ param.otherParameter.value }}</label>
+          <input [(ngModel)]="param.value" name="{{ 'dealParam' + i }}" pInputText type="text" />
+        </div>
+      </p-fieldset>
+      <app-form-renderer
+        [entityId]="getDealOverviewId()"
+        (isValidOutput)="validCustomFields = $event"
+        (outputValue)="dealOverview.submittedForm = $event"
+        *ngIf="dealOverviewFormLoaded"
+        [data]="dealOverview.submittedForm"
+        [statusConfig]="customDealOverviewsConfigMap"
+        [submitted]="submitted"
+        [customTabViewId]="customTabView.id"
+        [customFormModuleName]="'DEAL'"
+        [customSectionName]="data?.customSectionName"
+        [relatedToEntity]="data?.relatedToEntity"
+        class="form-renderer"
+      >
+      </app-form-renderer>
+    </div>
+  </form>
+
+  <p-footer id="generalFooter">
+    <button
+      (click)="cancel()"
+      *ngIf="hasUpdateAccess"
+      class="gray-btn"
+      label="{{ 'BUTTON.CANCEL' | translate }}"
+      pButton
+      type="button"
+    ></button>
+    <button
+      (click)="saveDealProfile()"
+      *ngIf="hasUpdateAccess"
+      class="orange-btn"
+      label="{{ 'BUTTON.SAVE' | translate }}"
+      pButton
+      type="button"
+    ></button>
+  </p-footer>
+</div>

@@ -1,0 +1,643 @@
+<p-toast></p-toast>
+<div id="cashflowWelcome">
+  <div class="header-component p-grid">
+    <div class="p-col-4">
+      <label class="component-title">{{ getRelatedComponentListTitle() }}</label>
+    </div>
+    <div class="p-col-8" align="right">
+      <button
+        *ngIf="isAddButtonVisible()"
+        pButton
+        pRipple
+        type="button"
+        [label]="getAddButtonLabel()"
+        class="orange-btn"
+        (click)="addCashflow()"
+        id="addCashflow"
+      ></button>
+    </div>
+  </div>
+
+  <p-toolbar>
+    <app-table-menu
+      (filterButtonClick)="displayFilter = !displayFilter; initVisibilityConfigs()"
+      [filterCounter]="totalOfFilteredElements"
+      [items]="items"
+      [filterElements]="formControlProperties"
+      demoFilterId="transactionFilter"
+      speedDialId="transactionSpeedDial"
+    >
+    </app-table-menu>
+
+    <div
+      class="p-toolbar-group-right"
+      *ngIf="data.dealRelated && !isExitTermsCashflows() && isValuationCashflows() && cashflows?.length != 0"
+    >
+      <div class="p-grid" *ngIf="isValuationCashflows()">
+        <div class="p-col-2">
+          <p-checkbox
+            formControlName="lastValuation"
+            binary="true"
+            (onChange)="filter(true, false, $event)"
+          ></p-checkbox>
+        </div>
+        <div class="p-col-10 left-text">
+          <div class="p-inputgroup">
+            <label class="control-label"> {{ 'CASHFLOW.MEASSAGE' | translate }} </label>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="sm-btns p-toolbar-group-right" *ngIf="!isValuationCashflows() && data.dealRelated">
+      <button
+        id="aiInsightBtn"
+        pTooltip="AI Insight"
+        tooltipPosition="top"
+        pButton
+        icon="fas fa-robot"
+        type="button"
+        class="icon-btn icon-30 blue-border-icon ai-feature"
+        (click)="onToggle($event, op)"
+      ></button>
+    </div>
+  </p-toolbar>
+
+  <p-overlayPanel
+    [dismissable]="true"
+    [baseZIndex]="9999"
+    #op
+    styleClass="overlayPanel"
+    [showCloseIcon]="true"
+    (onShow)="onPanelShow()"
+  >
+    <div class="content-container">
+      <ng-container *ngIf="isGptLoading; else contentTemplate">
+        <div class="bot-thinking-container">
+          <div class="bot-thinking">
+            <img class="bot-thinking-img" src="assets/img/bot-thinking.webp" alt="Bot Thinking" />
+          </div>
+        </div>
+      </ng-container>
+      <ng-template #contentTemplate>
+        <ng-container *ngIf="cashflowAiAnalysis; else noDataTemplate">
+          <div class="preformatted-text" [innerHTML]="cashflowAiAnalysis"></div>
+        </ng-container>
+        <ng-template #noDataTemplate>
+          <p>No data available.</p>
+        </ng-template>
+      </ng-template>
+    </div>
+  </p-overlayPanel>
+  <!--<div *ngIf="uploadOn" appImportFile [type]="'FUNDCASHFLOW'" [dynamic]="true" class="p-col-12"></div>-->
+
+  <!--filter-->
+  <p-sidebar [(visible)]="displayFilter" position="right" #sidebarRef>
+    <div class="filter-section">
+      <div class="filer-header">
+        <button
+          title="close"
+          class="close-sidebar-btn"
+          type="button"
+          (click)="closeSideBar()"
+          pButton
+          icon="pi pi-times"
+        ></button>
+        <div class="filter-title">
+          <span>{{ 'CASHFLOW.FILTER' | translate }}</span>
+          <i class="pi pi-filter filter-icon"> </i>
+        </div>
+      </div>
+      <form [formGroup]="filterForm">
+        <app-saved-search-Info
+          (cancel)="onSavedSearchInfoCancel()"
+          [currentSavedSearchName]="currentSavedSearchName"
+          *ngIf="currentSavedSearchName !== ''"
+        >
+        </app-saved-search-Info>
+        <p-fieldset legend="{{ 'FILTER.CRITERIA' | translate }}">
+          <div class="p-grid">
+            <div class="form-group p-col-12">
+              <label class="control-label">{{ 'TABLE.START_DATE' | translate }}</label>
+              <p-calendar
+                appendTo="body"
+                formControlName="startDate"
+                [showIcon]="true"
+                dateFormat="dd/mm/yy"
+              ></p-calendar>
+            </div>
+            <div class="p-col-12 form-group">
+              <label class="control-label">{{ 'TABLE.END_DATE' | translate }}</label>
+              <p-calendar
+                appendTo="body"
+                formControlName="endDate"
+                [showIcon]="true"
+                dateFormat="dd/mm/yy"
+              ></p-calendar>
+            </div>
+            <div class="p-col-12 form-group">
+              <label class="control-label">{{ 'FILTER.TRANSACTION_NATURE' | translate }}</label>
+              <p-autoComplete
+                #searchDirective="searchDirective"
+                search-directive
+                formControlName="transactionNature"
+                [suggestions]="searchDirective.searchResults"
+                field="code"
+                [forceSelection]="true"
+                (completeMethod)="
+                  searchDirective.syncSearch($event, cashflowsParameters.investmentCashflowTypes, 'code')
+                "
+                [minLength]="1"
+                [dropdown]="true"
+                [multiple]="true"
+              >
+              </p-autoComplete>
+            </div>
+
+            <div class="form-group p-col-12">
+              <label class="control-label">{{ 'INSTRUMENT.INSTRUMENT_TYPE' | translate }}</label>
+              <p-autoComplete
+                appendTo="body"
+                #searchDirective="searchDirective"
+                search-directive
+                field="label"
+                formControlName="instrumentType"
+                [suggestions]="searchDirective.searchResults"
+                [forceSelection]="true"
+                (completeMethod)="searchDirective.syncSearch($event, instrumentTypes, 'label')"
+                [minLength]="1"
+                [dropdown]="true"
+                [multiple]="true"
+              >
+              </p-autoComplete>
+            </div>
+
+            <div
+              *ngIf="featureToggleService.isVisible('CASHFLOW.CASHFLOW_DIALOG.INSTRUMENT')"
+              class="form-group p-col-12"
+            >
+              <label class="control-label">{{ 'CASHFLOW.CASHFLOW_DIALOG.INSTRUMENT' | translate }}</label>
+              <div>
+                <div class="p-inputgroup">
+                  <span class="p-inputgroup-addon"><i class="fas fa-search"></i></span>
+                  <p-autoComplete
+                    appendTo="body"
+                    #searchDirective="searchDirective"
+                    search-directive
+                    formControlName="instruments"
+                    [suggestions]="searchDirective.searchResults"
+                    [forceSelection]="true"
+                    field="name"
+                    (completeMethod)="searchDirective.syncSearch($event, instrumentsList, 'name')"
+                    [minLength]="1"
+                    [dropdown]="true"
+                    [multiple]="true"
+                  >
+                    <ng-template let-entry pTemplate="item">
+                      <div class="p-grid">
+                        <div class="p-col">
+                          <span
+                            >{{ entry.name }} ({{ entry.company.shortName }}_{{ entry.instrumentType }}_{{
+                              entry.shortCode
+                            }})</span
+                          >
+                        </div>
+                      </div>
+                    </ng-template>
+                  </p-autoComplete>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="p-grid">
+            <div class="p-col-12 form-group">
+              <label class="control-label">{{ 'FILTER.FUND' | translate }}</label>
+              <div class="p-inputgroup">
+                <span class="p-inputgroup-addon"><i class="fas fa-search"></i></span>
+                <p-autoComplete
+                  [suggestions]="searchDirective.searchResults"
+                  field="name"
+                  formControlName="fund"
+                  (completeMethod)="searchDirective.asyncSearch($event, searchService.searchFunds)"
+                  [size]="30"
+                  [minLength]="1"
+                  [multiple]="true"
+                  [forceSelection]="true"
+                  [disabled]="!data.isGlobal"
+                  class="selected-item-with-icon"
+                >
+                  <ng-template let-entry pTemplate="selectedItem">
+                    <span>
+                      <i class="fa fa-briefcase"></i> <span>{{ entry?.name }}</span></span
+                    >
+                  </ng-template>
+                  <ng-template let-entry pTemplate="item">
+                    <div class="p-grid">
+                      <div class="p-col-fixed" width="25px">
+                        <span class="dropdown-icon">
+                          <i class="fa fa-briefcase"></i>
+                        </span>
+                      </div>
+                      <div class="p-col">
+                        <span>{{ entry.name }}</span>
+                      </div>
+                    </div>
+                  </ng-template>
+                </p-autoComplete>
+              </div>
+            </div>
+            <div class="p-col-12 form-group" *ngIf="featureToggleService.isVisible('FILTER.SUB_FUND')">
+              <label class="control-label">{{ 'FILTER.SUB_FUND' | translate }}</label>
+              <p-autoComplete
+                #searchDirective="searchDirective"
+                search-directive
+                formControlName="subFund"
+                [suggestions]="searchDirective.searchResults"
+                field="displayedValue"
+                [forceSelection]="true"
+                (completeMethod)="searchDirective.syncSearch($event, subFundList, 'displayedValue')"
+                [minLength]="1"
+                [dropdown]="true"
+                [multiple]="true"
+              >
+              </p-autoComplete>
+            </div>
+            <div class="p-col-12 form-group">
+              <label class="control-label">{{ 'FILTER.COMPANY' | translate }}</label>
+              <div class="p-inputgroup">
+                <span class="p-inputgroup-addon"><i class="fas fa-search"></i></span>
+                <p-autoComplete
+                  [suggestions]="searchDirective.searchResults"
+                  formControlName="companies"
+                  field="name"
+                  (completeMethod)="searchDirective.asyncSearch($event, searchService.searchCompanies)"
+                  [size]="30"
+                  [minLength]="1"
+                  [multiple]="true"
+                  [forceSelection]="true"
+                  class="selected-item-with-icon"
+                >
+                  <ng-template let-entry pTemplate="selectedItem">
+                    <span>
+                      <i class="fa fa-building-o"></i> <span>{{ entry.name }}</span></span
+                    >
+                  </ng-template>
+                  <ng-template let-entry pTemplate="item">
+                    <div class="p-grid">
+                      <div class="p-col-fixed" width="25px">
+                        <span class="dropdown-icon">
+                          <i class="fa fa-building-o"></i>
+                        </span>
+                      </div>
+                      <div class="p-col">
+                        <span>{{ entry.name }}</span>
+                      </div>
+                    </div>
+                  </ng-template>
+                </p-autoComplete>
+              </div>
+            </div>
+            <div class="p-col-12 form-group" *ngIf="featureToggleService.isVisible('FILTER.INVESTMNT_SCOPE')">
+              <label class="control-label">{{ 'FILTER.INVESTMNT_SCOPE' | translate }}</label>
+              <p-autoComplete
+                #searchDirective="searchDirective"
+                search-directive
+                formControlName="investmentScope"
+                [suggestions]="searchDirective.searchResults"
+                field="label"
+                [forceSelection]="true"
+                (completeMethod)="searchDirective.syncSearch($event, investmentScopeList, 'label')"
+                [minLength]="1"
+                [dropdown]="true"
+                [multiple]="true"
+              >
+              </p-autoComplete>
+            </div>
+            <div class="p-col-12 p-grid form-group">
+              <div *ngIf="!isValuationCashflows() && !isExitTermsCashflows()" class="p-col-12 form-group">
+                <label class="control-label"> Include valuation cashflows </label>
+                <div class="p-inputgroup">
+                  <p-checkbox
+                    formControlName="includeValuation"
+                    binary="true"
+                    (onChange)="onValuationInclusion($event)"
+                  ></p-checkbox>
+                </div>
+              </div>
+              <div *ngIf="isValuationCashflows() || isLastValuationShownForCashflows()" class="p-col-12 form-group">
+                <div class="p-grid">
+                  <div class="p-col-2">
+                    <p-checkbox formControlName="lastValuation" binary="true"></p-checkbox>
+                  </div>
+                  <div class="p-col-10 left-text">
+                    <div class="p-inputgroup">
+                      <label class="control-label"> {{ 'CASHFLOW.MEASSAGE' | translate }} </label>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="p-grid">
+              <div class="p-col-12 form-group visiblity-conf">
+                <label class="control-label">Visiblity Configuration</label>
+                <p-autoComplete
+                  appendTo="body"
+                  #searchDirective="searchDirective"
+                  search-directive
+                  formControlName="visibilityConfig"
+                  [suggestions]="searchDirective.searchResults"
+                  field="label"
+                  [forceSelection]="true"
+                  (completeMethod)="searchDirective.syncSearch($event, visibilityConfigs, 'label')"
+                  [minLength]="1"
+                  [dropdown]="true"
+                >
+                </p-autoComplete>
+              </div>
+            </div>
+            <div id="cashflowFilter" class="right">
+              <div class="btn-inline-input no-padding no-margin">
+                <button type="button" pButton class="gray-btn" (click)="onResetFilter()" label="Reset"></button>
+                <button type="button" pButton class="orange-btn" (click)="onFilterClick()" label="Filter"></button>
+              </div>
+            </div>
+          </div>
+        </p-fieldset>
+
+        <app-saved-search
+          #savedSearchComponent
+          [formGroup]="filterForm"
+          [formToSaveAsString]="this.filterForm?.value"
+          [savedSearchType]="'VALUATION'"
+          (selectedSavedSearch)="setFormValueOnSavedSearchChange($event)"
+        >
+        </app-saved-search>
+      </form>
+    </div>
+  </p-sidebar>
+
+  <q-table
+    [ngClass]="{ 'hide-table': !tableMode }"
+    *ngIf="displayList && cashflowFieldsList?.length"
+    [value]="cashflows"
+    [tableUtil]="tableUtil"
+    (onEdit)="!data?.readOnly && !data?.isReadOnlyAccessRights ? editDblClickEventHandler($event.entity) : null"
+    (onPageLoad)="calculateTotals($event); refresh($event)"
+    (td)="tableDirective = $event"
+    id="allCashflows"
+  >
+    <ng-template qTemplate="company" let-cashflow>{{ cashflow?.company.name }}</ng-template>
+    <ng-template qTemplate="fundName" let-cashflow>{{ cashflow?.fund?.name }}</ng-template>
+    <ng-template qTemplate="subFund" let-cashflow>{{ cashflow?.subFund?.releaseYear }}</ng-template>
+    <ng-template qTemplate="committee" let-cashflow
+      >{{ cashflow?.committeeMeeting?.committeeType?.value }} -{{
+        cashflow?.committeeMeeting?.date | date : 'dd/MM/yyyy'
+      }}
+    </ng-template>
+    <ng-template qTemplate="sector" let-cashflow>{{ getSector(cashflow?.company) }}</ng-template>
+    <ng-template qTemplate="instrument" let-cashflow>{{ cashflow?.instrument?.name }}</ng-template>
+    <ng-template qTemplate="scope" let-cashflow>{{ snakeToTitleCase(cashflow?.investmentScope) }}</ng-template>
+    <ng-template qTemplate="date" let-cashflow>{{ cashflow?.date | date : 'dd/MM/yyyy' }}</ng-template>
+    <ng-template qTemplate="transactionNature" let-cashflow>{{ cashflow?.transactionNature.code }}</ng-template>
+    <ng-template qTemplate="description" let-cashflow>
+      <div [froalaView]="cashflow?.desciption"></div>
+    </ng-template>
+    <ng-template qTemplate="docs" let-cashflow>{{ cashflow?.docs | limitTo : '20' }}</ng-template>
+
+    <ng-container *ngFor="let field of cashflowFieldsList">
+      <ng-template *ngIf="field.fieldType === 'NUMBER'" [qTemplate]="getTemplateNameFromLabel(field.label)" let-cashflow
+        >{{ getFieldValue(cashflow, field.labelKey) | numberFormat }}
+      </ng-template>
+
+      <ng-container *ngIf="field.fieldType === 'MULTICURRENCY'">
+        <ng-template [qTemplate]="getTemplateNameFromLabel(field.label, 'INSTRUMENT')" let-cashflow
+          >{{ getFieldValue(cashflow, field.labelKey, 'INSTRUMENT') | numberFormat }}
+        </ng-template>
+        <ng-template [qTemplate]="getTemplateNameFromLabel(field.label, 'FUND')" let-cashflow
+          >{{ getFieldValue(cashflow, field.labelKey, 'FUND') | numberFormat }}
+        </ng-template>
+        <ng-template [qTemplate]="getTemplateNameFromLabel(field.label, 'COMPANY')" let-cashflow
+          >{{ getFieldValue(cashflow, field.labelKey, 'COMPANY') | numberFormat }}
+        </ng-template>
+      </ng-container>
+      <ng-template *ngIf="field.fieldType == 'DATE'" [qTemplate]="getTemplateNameFromLabel(field.label)" let-cashflow
+        >{{ getFieldValue(cashflow, field.labelKey) | date : 'dd/MM/yyyy' }}
+      </ng-template>
+      <ng-template *ngIf="field.fieldType == 'FILE'" [qTemplate]="getTemplateNameFromLabel(field.label)" let-cashflow>
+        <button
+          pButton
+          [disabled]="getFieldValue(cashflow, field.labelKey, 'FILE')?.length == 0"
+          icon="fa fa-eye"
+          class="icon-btn blue-border-btn"
+          (click)="showDocumentsList(getFieldValue(cashflow, field.labelKey, 'FILE'))"
+          pTooltip="show attachements "
+          tooltipPosition="top"
+        ></button>
+      </ng-template>
+
+      <ng-template
+        *ngIf="field.fieldType === 'RADIO' || field.fieldType === 'SEARCH' || field.fieldType === 'TEXT'"
+        [qTemplate]="getTemplateNameFromLabel(field.label)"
+        let-cashflow
+      >
+        <ng-container *ngIf="field.labelKey == 'CASHFLOW.CASHFLOW_DIALOG.CALCULATION_METHOD'">
+          {{ snakeToTitleCase(getFieldValue(cashflow, field.labelKey)) }}
+        </ng-container>
+
+        <ng-container *ngIf="field.labelKey != 'CASHFLOW.CASHFLOW_DIALOG.CALCULATION_METHOD'">
+          {{ getFieldValue(cashflow, field.labelKey) }}
+        </ng-container>
+      </ng-template>
+    </ng-container>
+
+    <ng-template qTemplate="controlButtons" let-cashflow>
+      <td [ngClass]="featureToggleService.isVisible('AUDIT.VIEW_HISTORY') ? 'tab-col-3btn' : 'tab-col-2btn'">
+        <div id="cashflowActions">
+          <button
+            *ngIf="
+              hasPermissionToEdit() &&
+              !data?.readOnly &&
+              (((data.isGlobal || (data.fundRelated && hasUpdateOperationAccess())) && !isValuationCashflows()) ||
+                ((data.isGlobal || ((data.dealRelated || isValuationCashflows()) && hasUpdateOperationAccess())) &&
+                  !isExitTermsCashflows()))
+            "
+            pButton
+            icon="fa fa-pencil"
+            class="icon-btn blue-border-btn"
+            (click)="editCashflow(cashflow)"
+            [disabled]="!isCashflowViewable(cashflow)"
+          ></button>
+          <button
+            pButton
+            class="icon-btn blue-border-btn"
+            (click)="showPanel($event, op)"
+            icon="fas fa fa-ellipsis-h"
+            pTooltip="More options"
+          ></button>
+
+          <p-overlayPanel #op class="panel-deal no-padding panel-snap" [ngStyle]="{ width: '400px' }">
+            <div
+              *ngIf="featureToggleService.isVisible('AUDIT.VIEW_HISTORY')"
+              (click)="viewHistory(cashflow)"
+              class="more-buttons-container"
+            >
+              <button class="blue-border-btn icon-btn More-buttons" icon="pi pi-file" pButton type="button"></button>
+              <span class="More-buttons-text">Audit</span>
+            </div>
+            <div
+              *ngIf="
+                hasPermissionToDelete() &&
+                !data?.readOnly &&
+                (((data.isGlobal || (data.fundRelated && hasUpdateOperationAccess())) && !isValuationCashflows()) ||
+                  ((data.isGlobal || ((data.dealRelated || isValuationCashflows()) && hasUpdateOperationAccess())) &&
+                    !isExitTermsCashflows()))
+              "
+              (click)="isCashflowDeletable(cashflow) ? deleteCashflow(cashflow) : null"
+              class="more-buttons-container"
+            >
+              <button
+                class="icon-btn blue-border-btn More-buttons"
+                icon="pi pi-trash"
+                pButton
+                type="button"
+                [disabled]="!isCashflowDeletable(cashflow)"
+              ></button>
+
+              <span class="More-buttons-text">Delete</span>
+            </div>
+
+            <div
+              *ngIf="isExitTermsCashflows()"
+              [ngClass]="{ 'disabled-div': hasNoAttachements(cashflow) }"
+              (click)="hasNoAttachements(cashflow) ? nope() : downloadAttachements(cashflow)"
+              class="more-buttons-container"
+            >
+              <button
+                class="blue-border-btn icon-btn More-buttons"
+                icon="fas fa-file-download"
+                pButton
+                type="button"
+              ></button>
+              <span class="More-buttons-text">Attachements</span>
+            </div>
+          </p-overlayPanel>
+        </div>
+      </td>
+    </ng-template>
+
+    <ng-template *ngIf="!data.dealRelated" qTemplate="footer">
+      <tr #tr>
+        <ng-container *ngFor="let tableColumn of tableColumnsAsInput">
+          <th *ngIf="isEmptyFooterVisible(tableColumn, specialCashFlowFooterConfig)"></th>
+
+          <th
+            *ngIf="isFooterSpecialVisible(tableColumn, specialCashFlowFooterConfig)"
+            pTooltip="{{ tableColumn.header | translate }}"
+          >
+            {{
+              getTransformedValue(
+                sumsMap,
+                tableColumn.template,
+                getFooterTransformer(tableColumn, specialCashFlowFooterConfig)
+              )
+            }}
+          </th>
+        </ng-container>
+
+        <th class="tab-col-2btn"></th>
+      </tr>
+    </ng-template>
+  </q-table>
+
+  <div class="timeline">
+    <p-timeline *ngIf="!tableMode" [value]="timeLineCashFlows" align="alternate">
+      <ng-template pTemplate="marker" let-cashflow>
+        <span class="custom-marker p-shadow-2" [style.backgroundColor]="getIconColor(cashflow)">
+          <i [ngClass]="getIcon(cashflow)"></i>
+        </span>
+      </ng-template>
+      <ng-template pTemplate="content" let-cashflow>
+        <p-card [header]="cashflow?.transactionNature.code" [subheader]="cashflow?.transactionNature.type">
+          <div class="card-buttons">
+            <button
+              *ngIf="
+                !data?.readOnly &&
+                (((data.isGlobal || (data.fundRelated && hasUpdateOperationAccess())) && !isValuationCashflows()) ||
+                  ((data.isGlobal || ((data.dealRelated || isValuationCashflows()) && hasUpdateOperationAccess())) &&
+                    !isExitTermsCashflows()))
+              "
+              pButton
+              icon="fa fa-pencil"
+              class="icon-btn blue-border-btn"
+              (click)="editCashflow(cashflow)"
+              id="editCashflow"
+            ></button>
+            <button
+              *ngIf="isExitTermsCashflows()"
+              pButton
+              icon="fa fa-file"
+              class="icon-btn blue-border-btn"
+              [disabled]="hasNoAttachements(cashflow)"
+              (click)="downloadAttachements(cashflow)"
+            ></button>
+            <button
+              *ngIf="
+                !data?.readOnly &&
+                (((data.isGlobal || (data.fundRelated && hasUpdateOperationAccess())) && !isValuationCashflows()) ||
+                  ((data.isGlobal || ((data.dealRelated || isValuationCashflows()) && hasUpdateOperationAccess())) &&
+                    !isExitTermsCashflows()))
+              "
+              pButton
+              icon="fa fa-trash"
+              class="icon-btn gray-border-btn"
+              (click)="deleteCashflow(cashflow)"
+              id="removeCashflow"
+            ></button>
+
+            <button
+              *ngIf="featureToggleService.isVisible('AUDIT.VIEW_HISTORY')"
+              pButton
+              type="button"
+              icon="fa fa-file"
+              (click)="viewHistory(cashflow)"
+              class="gray-border-btn icon-btn"
+            ></button>
+          </div>
+          <div class="container">
+            <div class="p-grid">
+              <div class="p-col" *featureToggle="'CASHFLOW.AMOUNT_IN_FCY'">
+                {{ cashflowTranslationData.AMOUNT_IN_FCY + ' : ' }}{{ cashflow?.amountInFcy | numberFormat }}
+              </div>
+              <div class="p-col">
+                {{ cashflowTranslationData.AMOUNT_IN_LCY + ' : ' }}{{ cashflow?.amountInLcy | numberFormat }}
+              </div>
+            </div>
+            <div class="p-grid">
+              <div class="p-col" *featureToggle="'fCASHFLOW.REALIZED'">
+                {{ cashflowTranslationData.REALIZED + ' : ' }}{{ cashflow?.realized | numberFormat }}
+              </div>
+            </div>
+            <div class="p-grid">
+              <div class="p-col">
+                {{ cashflowTranslationData.NUMBER_SHARES + ' : ' }}{{ cashflow?.numberOfShares | numberFormat }}
+              </div>
+              <div class="p-col">
+                {{ cashflowTranslationData.EX_RATE + ' : ' }}{{ cashflow?.exchangeRate | numberFormat }}
+              </div>
+            </div>
+          </div>
+        </p-card>
+      </ng-template>
+      <ng-template pTemplate="opposite" let-cashflow>
+        <div class="opposite-date">
+          {{ cashflow?.date | date : 'dd/MM/yyyy' }}
+        </div>
+      </ng-template>
+    </p-timeline>
+  </div>
+  <app-waiting-state
+    [disappearAfterWithMilliSecond]="5000"
+    [waiting]="waitingForExport"
+    [operation]="Operations.EXPORTING"
+    [Item]="'Cashflows.csv'"
+  ></app-waiting-state>
+</div>

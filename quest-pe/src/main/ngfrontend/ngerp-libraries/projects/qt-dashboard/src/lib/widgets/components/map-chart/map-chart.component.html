@@ -1,0 +1,10 @@
+<highcharts-chart
+        [Highcharts]="Highcharts"
+        [constructorType]="'mapChart'"
+        [options]="mapChart"
+        (chartInstance)="setMapChartInstance($event)"
+        [(update)]="updateFromInput"
+        style="display: block;width:100%;height: 100%;position: absolute ;"
+></highcharts-chart>
+<loading-spinner *ngIf="isLoading"></loading-spinner>
+<empty-data-set *ngIf="emptyDataSet"></empty-data-set>

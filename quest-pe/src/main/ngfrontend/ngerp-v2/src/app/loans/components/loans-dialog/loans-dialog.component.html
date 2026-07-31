@@ -1,0 +1,583 @@
+<div class="scroll">
+  <form #LoanForm="ngForm" id="form">
+    <p-fieldset id="loanMainInfoSection" legend="{{ 'LOANS.LOAN_MAIN_INFO' | translate }}">
+      <div class="p-grid">
+        <div class="form-group p-col-6">
+          <label class="required control-label">{{ 'LOANS.LOAN_NAME' | translate }}</label>
+          <input
+            #LoanName
+            #name="ngModel"
+            (invalidInput)="LoanName.invalid = $event"
+            (ngModelChange)="checkUniqueName()"
+            [(ngModel)]="loan.name"
+            [ngClass]="{ isInvalid: ((addState.submitted || name.dirty) && name.invalid) || !uniqueName }"
+            id="input"
+            input-validation
+            name="name"
+            pInputText
+            required
+            size="30"
+            type="text"
+          />
+          <div *ngIf="name.invalid && (addState.submitted || name.dirty)" class="msg">
+            {{ 'REQUIRED.REQUIRED_LOAN_NAME' | translate }}
+          </div>
+          <div *ngIf="!uniqueName" class="msg">
+            {{ 'REQUIRED.DUPLICATE_LOAN_NAME' | translate }}
+          </div>
+        </div>
+        <div class="form-group p-col-4">
+          <label class="required control-label">{{ 'LOANS.AMOUNT' | translate }}</label>
+          <input
+            (emptyNumber)="addState.emptyAmount = $event"
+            (keydown)="onDelete($event)"
+            (number)="loan.amount = $event"
+            [ngClass]="{ isInvalid: (addState.submitted && addState.emptyAmount) || addState.emptyAmount }"
+            [stringToNumber]="loan.amount != null ? loan.amount.toString(10) : ''"
+            number-format
+            pInputText
+            type="text"
+          />
+          <div *ngIf="addState.emptyAmount || (addState.submitted && addState.emptyAmount)" class="msg">
+            {{ 'REQUIRED.REQUIRED_LOAN_AMOUNT' | translate }}
+          </div>
+        </div>
+        <div class="form-group p-col-2">
+          <label class="required control-label">{{ 'LOANS.CURRENCY' | translate }}</label>
+          <p-autoComplete
+            #Currency="ngModel"
+            (completeMethod)="searchDirective.syncSearch($event, parameters.currencies, 'name')"
+            (onClear)="loan.currency = null"
+            [(ngModel)]="loan.currency"
+            [dropdown]="true"
+            [forceSelection]="true"
+            [minLength]="1"
+            [ngClass]="{ 'isInvalid-autocomplete': (addState.submitted || Currency.dirty) && Currency.invalid }"
+            [required]="true"
+            [size]="15"
+            [suggestions]="searchDirective.searchResults"
+            field="name"
+            name="Currency"
+          >
+          </p-autoComplete>
+          <div *ngIf="Currency.invalid && (Currency.dirty || addState.submitted)" class="msg">
+            {{ 'REQUIRED.REQUIRED_CURRENCY' | translate }}
+          </div>
+        </div>
+
+        <div class="form-group p-col-6">
+          <label class="required control-label">{{ 'LOANS.INTEREST_RATE_PERCENTAGE' | translate }}</label>
+          <input
+            (emptyNumber)="addState.emptyRatePercentage = $event"
+            (keydown)="onDelete($event)"
+            (number)="loan.ratePercentage = $event"
+            [ngClass]="{
+              isInvalid: (addState.submitted && addState.emptyRatePercentage) || addState.emptyRatePercentage
+            }"
+            [stringToNumber]="loan.ratePercentage != null ? loan.ratePercentage.toString(10) : ''"
+            number-format
+            pInputText
+            type="text"
+          />
+          <div *ngIf="addState.emptyRatePercentage || (addState.submitted && addState.emptyRatePercentage)" class="msg">
+            {{ 'REQUIRED.REQUIRED_INTEREST_RATE_POURCENTAGE' | translate }}
+          </div>
+        </div>
+        <div class="form-group p-col-6">
+          <label class="required control-label">Type</label>
+          <p-autoComplete
+            #searchDirective="searchDirective"
+            #type="ngModel"
+            (completeMethod)="searchDirective.syncSearch($event, loanTypes, 'value')"
+            (onClear)="loan.type = null"
+            (onSelect)="onTypeChange()"
+            [(ngModel)]="loan.type"
+            [dropdown]="true"
+            [forceSelection]="true"
+            [minLength]="1"
+            [ngClass]="{ 'isInvalid-autocomplete': (addState.submitted || type.dirty) && type.invalid }"
+            [required]="true"
+            [suggestions]="searchDirective.searchResults"
+            field="label"
+            name="type"
+            search-directive
+          ></p-autoComplete>
+          <div *ngIf="type.invalid && (addState.submitted || type.dirty)" class="msg">
+            {{ 'REQUIRED.REQUIRED_TYPE' | translate }}
+          </div>
+        </div>
+      </div>
+      <div class="p-grid">
+        <div *ngIf="data.isGlobal" class="form-group p-col-6">
+          <label class="required control-label">{{ 'LOANS.BENEFICIARY' | translate }}</label>
+          <p-autoComplete
+            #benificiary="ngModel"
+            #searchDirective2="searchDirective"
+            (completeMethod)="getBeneficiaries($event)"
+            (onClear)="loan.beneficiary = null"
+            (onSelect)="checkCombination()"
+            (onUnSelect)="canGenerateCashflow = false"
+            [(ngModel)]="loan.beneficiary"
+            [disabled]="data.beneficiary != null"
+            [dropdown]="true"
+            [forceSelection]="true"
+            [minLength]="1"
+            [ngClass]="{ 'isInvalid-autocomplete': (addState.submitted || benificiary.dirty) && benificiary.invalid }"
+            [required]="true"
+            [suggestions]="searchDirective2.searchResults"
+            field="name"
+            name="benif"
+            search-directive
+          ></p-autoComplete>
+          <div *ngIf="isPortfolioLoans && benificiary.invalid && (addState.submitted || benificiary.dirty)" class="msg">
+            {{ 'REQUIRED.REQUIRED_COMPANY' | translate }}
+          </div>
+          <div *ngIf="isInvestorsLoans && benificiary.invalid && (addState.submitted || benificiary.dirty)" class="msg">
+            {{ 'REQUIRED.REQUIRED_FUND' | translate }}
+          </div>
+          <div [hidden]="addState.isValidCombination" class="msg">
+            {{ 'REQUIRED.MESSAGE_COMBINATION' | translate }}
+          </div>
+          <div *ngIf="addState.isValidCombination && !loanAndCashflowEnabled" class="msg">
+            {{ 'REQUIRED.MESSAGE_LOAN_CASHFLOW_ENABLED' | translate }}
+          </div>
+          <div
+            *ngIf="loan.lender != null && loan.beneficiary != null && !addState.isFundInvestorValidCombination"
+            class="msg"
+          >
+            {{ 'REQUIRED.INVESTOR_FUND_COMBINATION_NOT_VERIFIED' | translate }}
+          </div>
+        </div>
+        <div class="form-group p-col-6">
+          <label class="control-label required">{{ 'LOAN.LENDER' | translate }} </label>
+          <p-autoComplete
+            #searchDirective3="searchDirective"
+            #selectedfund="ngModel"
+            (completeMethod)="getLenders($event)"
+            (onClear)="loan.lender = null"
+            (onSelect)="checkCombination()"
+            [(ngModel)]="loan.lender"
+            [disabled]="data.lender != null && !(data.lenderList?.length > 1)"
+            [dropdown]="true"
+            [forceSelection]="true"
+            [minLength]="1"
+            [ngClass]="{ 'isInvalid-autocomplete': (addState.submitted || selectedfund.dirty) && selectedfund.invalid }"
+            [required]="true"
+            [size]="30"
+            [suggestions]="lenders"
+            field="name"
+            name="loanFund"
+            search-directive
+          >
+          </p-autoComplete>
+          <div
+            *ngIf="isPortfolioLoans && (addState.submitted || selectedfund.dirty) && selectedfund.invalid"
+            class="msg"
+          >
+            {{ 'REQUIRED.REQUIRED_FUND' | translate }}
+          </div>
+          <div
+            *ngIf="isInvestorsLoans && (addState.submitted || selectedfund.dirty) && selectedfund.invalid"
+            class="msg"
+          >
+            {{ 'REQUIRED.REQUIRED_INVESTOR' | translate }}
+          </div>
+          <div [hidden]="addState.isValidCombination" class="msg">
+            {{ 'REQUIRED.MESSAGE_COMBINATION' | translate }}
+          </div>
+          <div *ngIf="addState.isValidCombination && !loanAndCashflowEnabled" class="msg">
+            {{ 'REQUIRED.MESSAGE_LOAN_CASHFLOW_ENABLED' | translate }}
+          </div>
+          <div
+            *ngIf="loan.lender != null && loan.beneficiary != null && !addState.isFundInvestorValidCombination"
+            class="msg"
+          >
+            {{ 'REQUIRED.INVESTOR_FUND_COMBINATION_NOT_VERIFIED' | translate }}
+          </div>
+        </div>
+        <div class="p-col-6 form-group">
+          <label class="control-label">Spv</label>
+          <div class="p-inputgroup">
+            <p-autoComplete
+              #searchDirective="searchDirective"
+              (completeMethod)="searchDirective.syncSearch($event, parameters.spvs, 'name')"
+              (onClear)="loan.spv = null"
+              [(ngModel)]="loan.spv"
+              [dropdown]="true"
+              [forceSelection]="true"
+              [minLength]="1"
+              [size]="15"
+              [suggestions]="searchDirective.searchResults"
+              field="name"
+              name="SPV"
+              search-directive
+            >
+            </p-autoComplete>
+          </div>
+        </div>
+        <div class="p-col-6 form-group">
+          <label class="control-label">{{ 'LOANS.COMMENT' | translate }}</label>
+          <div #Comment (invalidPlainText)="Comment.invalid = $event" [(text)]="loan.comment" froala-directive></div>
+        </div>
+      </div>
+    </p-fieldset>
+    <app-form-renderer
+      (isValidOutput)="validCustomFields = $event"
+      (outputValue)="loan.submittedForm = $event"
+      [autoLoad]="false"
+      [customForm]="customForm"
+      [data]="loan.submittedForm"
+      [entityId]="loan.id"
+      [submitted]="addState.submitted"
+      class="custom-fieldsets-wrapper"
+      [customTabViewId]="customTabView?.id"
+      [customFormModuleName]="'LOAN'"
+      [customSectionName]="customSection?.sectionName"
+      fieldsLayout="form-group  p-col-6 pull-left"
+      fieldsetsLayout="p-col-12"
+    ></app-form-renderer>
+
+    <p-fieldset id="loanDatesSection" legend="{{ 'LOANS.PERIODS_AND_DATES' | translate }}">
+      <div class="p-grid">
+        <div class="form-group p-col-6">
+          <label class="required control-label">{{ 'LOANS.DURATION_MONTHS' | translate }}</label>
+          <input
+            (emptyNumber)="addState.emptyDuration = $event"
+            (keydown)="onDelete($event)"
+            (number)="loan.duration = $event"
+            [ngClass]="{ isInvalid: (addState.submitted && addState.emptyDuration) || addState.emptyDuration }"
+            [stringToNumber]="loan.duration != null ? loan.duration.toString(10) : ''"
+            number-format
+            pInputText
+            type="text"
+          />
+          <div *ngIf="addState.emptyDuration || (addState.submitted && addState.emptyDuration)" class="msg">
+            {{ 'REQUIRED.REQUIRED_DURATION' | translate }}
+          </div>
+        </div>
+        <div class="form-group p-col-6" [hidden]="isBullet()">
+          <label class="control-label">{{ 'LOANS.GRACE_PERIOD' | translate }}</label>
+          <input
+            #loanGracePerid
+            name="gracePeriod"
+            [(ngModel)]="loan.gracePeriod"
+            (emptyNumber)="addState.emptyGracePeriod = $event"
+            (keydown)="onDelete($event); updateCapitalizedIntersetState()"
+            [stringToNumber]="loan.gracePeriod != null ? loan.gracePeriod.toString(10) : ''"
+            (number)="loan.gracePeriod = $event"
+            number-format
+            pInputText
+            (ngModelChange)="checkValidityOfGracePeriod(); updateCapitalizedIntersetState()"
+            type="text"
+          />
+          <div *ngIf="addState.submitted && !isGracePeriodMultipleOfPeriodicity" class="msg">
+            {{ 'LOAN.GRACE_PERIOD_MULTIPLE_OF_PERIODICITY' | translate }}
+          </div>
+          <div *ngIf="addState.submitted && !isGracePeriodShorterThanDuration" class="msg">
+            {{ 'LOAN.GRACE_PERIOD_SHORTER_THAN_DURATION' | translate }}
+          </div>
+        </div>
+        <div class="form-group p-col-6">
+          <label class="required control-label">{{ 'LOANS.PAYMENT_PERIODICITY' | translate }}</label>
+          <input
+            (emptyNumber)="addState.emptyPeriodicity = $event"
+            (keydown)="onDelete($event)"
+            (number)="loan.periodicity = $event"
+            [disabled]="isBullet()"
+            [ngClass]="{ isInvalid: (addState.submitted && addState.emptyPeriodicity) || addState.emptyPeriodicity }"
+            [stringToNumber]="loan.periodicity != null ? loan.periodicity.toString(10) : ''"
+            number-format
+            pInputText
+            (input)="calculateRows()"
+            type="text"
+          />
+          <div *ngIf="addState.emptyPeriodicity || (addState.submitted && addState.emptyPeriodicity)" class="msg">
+            {{ 'REQUIRED.REQUIRED_PERIODICITY' | translate }}
+          </div>
+          <div *ngIf="addState.submitted && !isValidPeriodicity()" class="msg">
+            {{ 'REQUIRED.PERIODICITY_VALUE' | translate }}
+          </div>
+        </div>
+        <div class="form-group p-col-6">
+          <label class="required control-label">{{ 'LOANS.SIGNATURE_DATE' | translate }}</label>
+          <p-calendar
+            #SignatureDate="ngModel"
+            [(ngModel)]="loan.signatureDate"
+            [ngClass]="{
+              'isInvalid-autocomplete': (addState.submitted || SignatureDate.dirty) && SignatureDate.invalid
+            }"
+            [required]="true"
+            [showIcon]="true"
+            dateFormat="dd/mm/yy"
+            name="SignatureDate"
+          ></p-calendar>
+          <div *ngIf="SignatureDate.invalid && (addState.submitted || SignatureDate.dirty)" class="msg">
+            {{ 'REQUIRED.REQUIRED_SIGNATURE_DATE' | translate }}
+          </div>
+        </div>
+      </div>
+      <div class="p-grid">
+        <div *ngIf="loan.regularPayment || !isDividerOfTwelve(loan.periodicity)" class="form-group p-col-6">
+          <label class="required control-label">{{ 'LOANS.FIRST_PAYEMENT_DATE' | translate }}</label>
+          <p-calendar
+            #PayDate="ngModel"
+            (onSelect)="changeFirstPaymentDate($event)"
+            [(ngModel)]="loan.firstPayDate"
+            [ngClass]="{ 'isInvalid-autocomplete': (addState.submitted || PayDate.dirty) && PayDate.invalid }"
+            [required]="true"
+            [showIcon]="true"
+            dateFormat="dd/mm/yy"
+            name="PayDate"
+          ></p-calendar>
+          <div *ngIf="PayDate.invalid && (addState.submitted || PayDate.dirty) && loan.regularPayment" class="msg">
+            {{ 'REQUIRED.REQUIRED_FIRST_PAY' | translate }}
+          </div>
+          <div *ngIf="!isFirstPayDateAfterSignatureDate() && addState.submitted" class="msg">
+            {{ 'LOAN.FIRSTPAYMENTDATE_AND_SIGNATUREDATE_ORDERCHECK' | translate }}
+          </div>
+        </div>
+        <div class="form-group p-col-6">
+          <label class="control-label">{{ 'LOANS.MATURITY_DATE' | translate }}</label>
+          <p-calendar
+            #MaturityDate="ngModel"
+            [(ngModel)]="loan.maturityDate"
+            [disabled]="true"
+            [showIcon]="true"
+            dateFormat="dd/mm/yy"
+            name="MaturityDate"
+          ></p-calendar>
+        </div>
+      </div>
+      <div class="p-grid">
+        <div class="p-col-6">
+          <label class="control-label p-col-5">{{ 'LOANS.REGULAR_PAYMENT_DATES' | translate }}</label>
+          <div class="p-grid">
+            <div class="p-col-7 p-inputgroup">
+              <p-radioButton
+                [(ngModel)]="loan.regularPayment"
+                [value]="true"
+                inputId="regPaym"
+                label="{{ 'LOANS.REGULAR' | translate }}"
+                name="RegPaym"
+              ></p-radioButton>
+              <p-radioButton
+                [(ngModel)]="loan.regularPayment"
+                [value]="false"
+                inputId="irregPaym"
+                label="{{ 'LOANS.IRREGULAR' | translate }}"
+                name="IrregPaym"
+              ></p-radioButton>
+            </div>
+          </div>
+        </div>
+        <div class="p-col-6" *ngIf="displayIrregularPaymentDatesTable()">
+          <p-table #IrregularPaymentTable [value]="irregularLoanPortions" class="scrollable-table">
+            <ng-template pTemplate="header">
+              <tr>
+                <th class="date-col">Portion N°</th>
+                <th>Date</th>
+              </tr>
+            </ng-template>
+            <ng-template pTemplate="body" let-portion let-rowIndex="rowIndex">
+              <tr>
+                <td class="date-col">{{ rowIndex + 1 }}</td>
+                <td id="td-{{ ID }}-date-{{ rowIndex }}" pEditableColumn>
+                  <p-cellEditor class="mutation">
+                    <ng-template pTemplate="input">
+                      <p-calendar
+                        #portionDate="ngModel"
+                        [(ngModel)]="portion.date"
+                        name="portionDate"
+                        dateFormat="dd/mm/yy"
+                        appendTo="body"
+                        (ngModelChange)="checkDatesInOrder()"
+                      ></p-calendar>
+                    </ng-template>
+                    <ng-template pTemplate="output">
+                      {{ portion.date | date : 'dd/MM/yyyy' }}
+                    </ng-template>
+                  </p-cellEditor>
+                  <div *ngIf="portion.outOfOrder" class="msg">
+                    {{ 'PORTIONS.DATE_OUT_OF_ORDER' | translate }}
+                  </div>
+                </td>
+              </tr>
+            </ng-template>
+          </p-table>
+          <div *ngIf="datesOutOfOrder" class="msg">
+            {{ 'PORTIONS.DATES_OUT_OF_ORDER' | translate }}
+          </div>
+          <div *ngIf="allIrregularDatesRequired" class="msg">
+            {{ 'PORTIONS.DATES_REQUIRED' | translate }}
+          </div>
+          <div *ngIf="!isFirstPayDateAfterSignatureDate() && addState.submitted" class="msg">
+            {{ 'LOAN.FIRSTPAYMENTDATE_AND_SIGNATUREDATE_ORDERCHECK' | translate }}
+          </div>
+        </div>
+      </div>
+    </p-fieldset>
+    <p-fieldset id="loanAdvancedSettingsSection" legend="{{ 'LOANS.ADVANCED_PARAMETERS' | translate }}">
+      <div class="p-grid">
+        <div class="p-col-6">
+          <div class="p-grid">
+            <label class="control-label p-col-5">{{ 'LOANS.DATES_EFFECT_CALCULATION' | translate }}</label>
+          </div>
+          <div class="p-grid">
+            <div class="p-col-7 p-inputgroup">
+              <p-radioButton
+                [(ngModel)]="loan.datesEffectCalculation"
+                [value]="true"
+                inputId="effectYes"
+                label="{{ 'LOANS.YES' | translate }}"
+                name="EffectYes"
+              ></p-radioButton>
+              <p-radioButton
+                [(ngModel)]="loan.datesEffectCalculation"
+                [value]="false"
+                inputId="effectNo"
+                label="{{ 'LOANS.NO' | translate }}"
+                name="EffectNo"
+              ></p-radioButton>
+            </div>
+          </div>
+        </div>
+        <div class="p-col-6">
+          <div class="p-grid">
+            <label class="control-label p-col-5">{{ 'LOANS.CAPITALIZER_INTEREST' | translate }}</label>
+          </div>
+          <div class="p-grid">
+            <div class="p-col-7 p-inputgroup">
+              <p-radioButton
+                (onClick)="setInterestCapitalization($event)"
+                [(ngModel)]="loan.capitalizedInterest"
+                [disabled]="loan['type']?.value === 'CONSTANT'"
+                [value]="true"
+                inputId="yes"
+                label="{{ 'LOANS.YES' | translate }}"
+                name="Yes"
+              ></p-radioButton>
+              <p-radioButton
+                (onClick)="setInterestCapitalization($event)"
+                [(ngModel)]="loan.capitalizedInterest"
+                [disabled]="loan['type']?.value === 'CONSTANT'"
+                [value]="false"
+                inputId="no"
+                label="{{ 'LOANS.NO' | translate }}"
+                name="No"
+              ></p-radioButton>
+            </div>
+          </div>
+        </div>
+        <div *ngIf="isVisibleCapitalisationInterestGracePeriodField()" class="p-col-6" [hidden]="isBullet()">
+          <div class="p-grid">
+            <label class="control-label p-col-5">{{
+              'LOANS.INTEREST_CAPITALIZATION_DURING_GRACE_PERIOD' | translate
+            }}</label>
+          </div>
+          <div class="p-grid">
+            <div class="p-col-7 p-inputgroup">
+              <p-radioButton
+                [(ngModel)]="loan.interestCapitalization"
+                [value]="true"
+                inputId="capitInterYes"
+                label="{{ 'LOANS.YES' | translate }}"
+                name="CapitInterYes"
+              ></p-radioButton>
+              <p-radioButton
+                [(ngModel)]="loan.interestCapitalization"
+                [value]="false"
+                inputId="capitInterNO"
+                label="{{ 'LOANS.NO' | translate }}"
+                name="CapitInterNO"
+              ></p-radioButton>
+            </div>
+          </div>
+        </div>
+        <div class="p-col-6">
+          <div class="p-grid">
+            <label *ngIf="isPortfolioLoans" class="control-label p-col-5">{{
+              'LOANS.GENERATE_CASHFLOW' | translate
+            }}</label>
+            <label *ngIf="isInvestorsLoans" class="control-label p-col-5">{{
+              'LOANS.GENERATE_CAPITAL_CALLS' | translate
+            }}</label>
+          </div>
+          <div class="p-grid">
+            <div class="p-col-7 p-inputgroup">
+              <p-checkbox
+                [(ngModel)]="loan.generateCashflow"
+                [disabled]="editMode || !canGenerateCashflowOrContribution"
+                binary="true"
+                name="generateCashflow"
+              ></p-checkbox>
+              <!-- (onChange)="changeKYCDescriptions('PEP')" -->
+            </div>
+          </div>
+        </div>
+        <div class="p-col-6">
+          <div class="p-grid">
+            <label class="control-label p-col-5">{{ 'LOANS.CONVERTIBLE_LOAN' | translate }}</label>
+          </div>
+          <div class="p-grid">
+            <div class="p-col-7 p-inputgroup">
+              <p-radioButton
+                [(ngModel)]="loan.convertible"
+                [value]="true"
+                inputId="convYes"
+                label="{{ 'LOANS.YES' | translate }}"
+                name="ConvYes"
+              ></p-radioButton>
+              <p-radioButton
+                [(ngModel)]="loan.convertible"
+                [value]="false"
+                inputId="convNo"
+                label="{{ 'LOANS.NO' | translate }}"
+                name="ConvNo"
+              ></p-radioButton>
+            </div>
+          </div>
+        </div>
+      </div>
+    </p-fieldset>
+  </form>
+
+  <div #ScheduleContainer></div>
+</div>
+<p-footer id="loanFormActions" class="p-col-12 footer-dialog revision">
+  <button
+    (click)="cancel()"
+    class="gray-btn"
+    label="{{ 'BUTTON.CANCEL' | translate }}"
+    pButton
+    pRipple
+    type="button"
+  ></button>
+  <button
+    (click)="simulate()"
+    *ngIf="!canReschedule()"
+    class="orange-btn"
+    id="schedule"
+    label="{{ 'BUTTON.SCHEDULE' | translate }}"
+    pButton
+    pRipple
+    type="button"
+  ></button>
+  <button
+    (click)="simulate()"
+    *ngIf="canReschedule()"
+    class="red-btn"
+    label="{{ 'BUTTON.RESCHEDULE' | translate }}"
+    pButton
+    pRipple
+    type="button"
+  ></button>
+  <button
+    (click)="save()"
+    class="orange-btn"
+    id="save"
+    label="{{ 'BUTTON.SAVE' | translate }}"
+    pButton
+    pRipple
+    type="button"
+  ></button>
+</p-footer>

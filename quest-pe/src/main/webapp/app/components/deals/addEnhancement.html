@@ -1,0 +1,41 @@
+<form name="enhancementForm" novalidate>
+	<div class="modal-header">
+		<h5 class="modal-title">{{title}}</h5>
+		<i class="fa fa-times-circle close-btn" aria-hidden="true" ng-click="cancel()"></i>
+	</div>
+	<div class="modal-body">
+	
+		<div class="form-group form-inline form-elements company-col no-margin-bottom ">					 
+		 	<label class="label-width-modal control-label">Type<span class="required">*</span></label>
+		 	<ui-select ng-model="enhance.type" theme="selectize"    title="Choose enhancemenet type" name="type" ui-select-open-on-focus required>
+			    <ui-select-match placeholder="Type">{{$select.selected.value}}
+                        <a title="Clear" id="cancel" class="fa fa-times clear-button" ng-click="$select.clear($event);"></a></ui-select-match>
+			    </ui-select-match>
+			    <ui-select-choices repeat="typ in enhancementParameters.enhancementTypes  | filter: $select.search">
+			   		<span ng-bind-html="typ.value | highlight: $select.search"></span>
+			    </ui-select-choices>
+			</ui-select>
+			<span class="required msg-error"  ng-show="enhancementForm.type.$error.required && !enhancementForm.type.$pristine">Type is required</span>
+		</div>
+		<div class="form-group form-inline form-elements company-col no-margin-bottom ">					 
+		 	<label class="label-width-modal control-label">Year<span class="required">*</span></label>
+		 	<input name="year" ng-class="{'error-input':enhancementForm.year.$invalid && !enhancementForm.year.$pristine}" ng-model="enhance.year" class="form-control" type="number" placeholder="Year" required/>  
+			<i class="fa fa-exclamation-triangle icon-red" ng-show="enhancementForm.year.$invalid && !enhancementForm.year.$pristine" aria-hidden="true"></i>
+			<span class="required msg-error"  ng-show="enhancementForm.year.$error.required && !enhancementForm.year.$pristine">year is required</span>
+		</div>
+		<div class="form-group form-inline form-elements froala-modal">	
+			<label class="label-width-modal control-label">Description</label>
+<!-- 			<div style="overflow: auto;" ng-bind-html="enhance.description" ng-class="{'error-input': enhance.description.length > 1000}" class="form-control textarea-comp scroll-style" name="description" placeholder="Description" rows="2"></div> -->
+			<textarea froala="froalaOptions" ng-model="enhance.description"></textarea>
+			<a href ng-click="getTextEditor('description')"><i class="fa fa-ellipsis-h text-editor " aria-hidden="true"   ></i></a>
+<!-- 			<i class="fa fa-ellipsis-h text-editor" aria-hidden="true" ng-click="getTextEditor('description')"></i> -->
+<!-- 			<textarea name="description" class="form-control area-width scroll-style" ng-class="{'error-input': enhance.description.length > 1000}" placeholder="Description" ng-model="enhance.description"></textarea>  -->
+			<span class="required msg-error"  ng-if="enhance.description.length > 7000">Text too long</span> 
+		</div>
+
+	</div>
+	<div class="modal-footer">
+	 	<button type="button" class="btn btn-default"  ng-click="cancel()" >Cancel</button>
+		<button type="submit"ng-disabled="enhancementForm.$invalid||enhance.description.length > 7000" class="btn btn-complete" ng-click="save()">Save</button>
+	</div>
+</form>

@@ -1,0 +1,26 @@
+<div id="kycDocumentSection">
+  <div id="kycDocumentUploadGroup" class="p-col-12">
+    <div
+      *ngIf="data.isInvestorVehicle == undefined"
+      document-upload
+      [withPrivate]="true"
+      [documents]="this.investor.documents"
+      [isReadOnly]="data?.readOnly || data?.isReadOnlyAccessRights"
+      (onUploadFinished)="uploadInvestorDocsFinishedEvent($event)"
+      (onDocumentsChange)="uploadInvestorDocsFinishedEvent($event)"
+    ></div>
+    <div
+      *ngIf="data.isInvestorVehicle"
+      document-upload
+      [withPrivate]="true"
+      [documents]="this.investorVehicle.documents"
+      [isReadOnly]="data?.readOnly || data?.isReadOnlyAccessRights"
+      (onUploadFinished)="uploadVehicleDocsFinishedEvent($event)"
+      (onDocumentsChange)="uploadVehicleDocsFinishedEvent($event)"
+    ></div>
+  </div>
+
+  <p-footer id="kycDocumentActionsSection" class="footer-dialog" *ngIf="!data?.readOnly">
+    <button type="button" pButton (click)="onSubmit()" label="Save" class="orange-btn"></button>
+  </p-footer>
+</div>

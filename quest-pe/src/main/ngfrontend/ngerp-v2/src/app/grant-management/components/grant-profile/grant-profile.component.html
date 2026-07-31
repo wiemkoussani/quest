@@ -1,0 +1,82 @@
+<div class="scroll">
+  <div class="p-grid">
+    <div class="p-col-6">
+      <app-promoter-details [promoter]="promoter"></app-promoter-details>
+    </div>
+    <div class="p-col-6">
+      <app-grant-company-details [company]="company"></app-grant-company-details>
+    </div>
+  </div>
+
+  <div class="p-grid">
+    <div class="p-col-6">
+      <app-economic-performance-info
+        *ngIf="benefitName == 'ECONOMIC_PERFORMANCE'"
+        [grant]="data"
+      ></app-economic-performance-info>
+      <app-economic-sectors-info *ngIf="benefitName == 'ECONOMIC_SECTORS'" [grant]="data"></app-economic-sectors-info>
+      <app-national-interest-project-info
+        *ngIf="benefitName == 'NATIONAL_INTEREST_PROJECT'"
+        [grant]="data"
+      ></app-national-interest-project-info>
+      <app-priority-sectors-info *ngIf="benefitName == 'PRIORITY_SECTORS'" [grant]="data"></app-priority-sectors-info>
+      <app-regional-development-grant-info
+        #RegionalDevelopmentComponentRef
+        *ngIf="benefitName === 'REGIONAL_DEVELOPMENT_GRANT' || benefitName === 'INFRASTRUCTURE_EXPENSES'"
+        [data]="dataForRegionalDevelopmentGrantType"
+      ></app-regional-development-grant-info>
+      <app-sustainable-development-info
+        *ngIf="benefitName == 'SUSTAINABLE_DEVELOPMENT'"
+        [grant]="data"
+      ></app-sustainable-development-info>
+      <p-table [value]="grantFirstAndSecondSliceDeblockedAmounts" class="p-col-6">
+        <ng-template pTemplate="header">
+          <tr>
+            <th></th>
+            <th>{{ 'GRANT.UNLOCKED' | translate }}</th>
+            <th>{{ 'GRANT.UNLOCKING' | translate }}</th>
+          </tr>
+        </ng-template>
+        <ng-template pTemplate="body" let-val>
+          <tr>
+            <td>{{ val.title }}</td>
+            <td>{{ val.unlocked }}</td>
+            <td>{{ val.unlocking }}</td>
+          </tr>
+        </ng-template>
+      </p-table>
+    </div>
+
+    <div class="p-col-6">
+      <app-project-details [project]="project"></app-project-details>
+    </div>
+  </div>
+  <div class="p-grid">
+    <div class="p-col-6">
+      <app-grant-investment-plan [investmentPlan]="investmentPlan"></app-grant-investment-plan>
+    </div>
+    <div class="p-col-6">
+      <app-grant-financial-plan [financialPlan]="financialPlan"></app-grant-financial-plan>
+    </div>
+  </div>
+</div>
+
+<p-footer class="p-col-12 footer-dialog" *ngIf="data.editInfrastructure || benefitName === 'INFRASTRUCTURE_EXPENSES'">
+  <button type="button" pButton (click)="cancel()" label="{{ 'BUTTON.CANCEL' | translate }}" class="gray-btn"></button>
+  <button
+    *ngIf="data.editInfrastructure"
+    type="button"
+    pButton
+    (click)="saveGrant()"
+    label="{{ 'BUTTON.SAVE' | translate }}"
+    class="orange-btn"
+  ></button>
+  <button
+    *ngIf="benefitName === 'INFRASTRUCTURE_EXPENSES'"
+    type="button"
+    pButton
+    (click)="updateGrant()"
+    label="{{ 'ACCESS_RIGHTS.UPDATE' | translate }}"
+    class="orange-btn"
+  ></button>
+</p-footer>

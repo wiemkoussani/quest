@@ -1,0 +1,73 @@
+<ng-container *ngIf="extraConfig == null || extraConfig?.chartsDefinition.length == 0">
+  <div class="clickable n1" (click)="openWidgetBuilderWindow()">
+    <span class="setting-btn">
+      <div class="p-grid">
+        <div class="p-col-12 no-padding"><i class="fas fa-cogs"></i></div>
+        <div class="p-col-12 add-chart">Click here to add charts</div>
+      </div>
+    </span>
+  </div>
+</ng-container>
+<ng-container *ngIf="extraConfig?.chartsDefinition.length > 0">
+  <div class="clickable n2" (click)="openWidgetBuilderWindow()">
+    <span class="icon-container"><i class="fas fa-cogs"></i></span>
+  </div>
+</ng-container>
+<ng-container *ngIf="extraConfig?.chartsDefinition.length > 1">
+  <p-tabView styleClass="tab-view deal-tabview" (onChange)="reflow()" orientation="bottom">
+    <ng-container *ngFor="let chartConfig of extraConfig.chartsDefinition; let index = index">
+      <p-tabPanel [header]="'Widget ' + (index + 1)">
+        <grouped-column-chart
+          *ngIf="chartConfig.chartType === 'BAR'"
+          [reflowSubject]="reflowSubject"
+          [chartConfig]="chartConfig"
+          [dataSource]="dataSource[index] | async"
+          [isLoading]="isLoading[index] | async"
+          xyFormat="true"
+        ></grouped-column-chart>
+        <basic-line
+          *ngIf="chartConfig.chartType === 'LINE'"
+          [reflowSubject]="reflowSubject"
+          [chartConfig]="chartConfig"
+          [dataSource]="dataSource[index] | async"
+          [isLoading]="isLoading[index] | async"
+        ></basic-line>
+        <stacked-column-chart
+          *ngIf="chartConfig.chartType === 'EXPOSURE' && !isSingleBar[index]"
+          xyFormat="true"
+          [reflowSubject]="reflowSubject"
+          [chartConfig]="chartConfig"
+          [dataSource]="dataSource[index] | async"
+          [isLoading]="isLoading[index] | async"
+        ></stacked-column-chart>
+      </p-tabPanel>
+    </ng-container>
+  </p-tabView>
+</ng-container>
+<ng-container *ngIf="extraConfig?.chartsDefinition.length == 1">
+  <ng-container *ngFor="let chartConfig of extraConfig.chartsDefinition; let index = index">
+    <grouped-column-chart
+      *ngIf="chartConfig.chartType === 'BAR'"
+      [reflowSubject]="reflowSubject"
+      xyFormat="true"
+      [chartConfig]="chartConfig"
+      [dataSource]="dataSource[index] | async"
+      [isLoading]="isLoading[index] | async"
+    ></grouped-column-chart>
+    <basic-line
+      *ngIf="chartConfig.chartType === 'LINE'"
+      [reflowSubject]="reflowSubject"
+      [chartConfig]="chartConfig"
+      [dataSource]="dataSource[index] | async"
+      [isLoading]="isLoading[index] | async"
+    ></basic-line>
+    <stacked-column-chart
+      *ngIf="chartConfig.chartType === 'EXPOSURE' && !isSingleBar[index]"
+      [reflowSubject]="reflowSubject"
+      xyFormat="true"
+      [chartConfig]="chartConfig"
+      [dataSource]="dataSource[index] | async"
+      [isLoading]="isLoading[index] | async"
+    ></stacked-column-chart>
+  </ng-container>
+</ng-container>

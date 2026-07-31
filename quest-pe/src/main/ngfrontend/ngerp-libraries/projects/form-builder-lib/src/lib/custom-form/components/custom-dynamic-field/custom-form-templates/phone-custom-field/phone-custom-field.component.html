@@ -1,0 +1,21 @@
+<ng-container *ngIf="!isDisabled; else disabledPhone">
+  <lib-custom-input
+    #phoneNumber="ngModel"
+    [(ngModel)]="phoneValue"
+    (ngModelChange)="sendData($event)"
+    [maxlength]="20"
+    [ngClass]="{ 'disabled-custom-input': isDisabled }"
+    [required]="fieldInfo.required || isMandatoryOverview"
+    class="phone"
+    name="phone_number"
+    placeholder="Enter phone number"
+  ></lib-custom-input>
+  <div *ngIf="phoneNumber.invalid && (phoneNumber.dirty || submitted)" class="msg">
+    <div>*Invalid phone number.</div>
+    <div *ngIf="phoneNumber.errors?.['required']">*This field is required.</div>
+  </div>
+</ng-container>
+
+<ng-template #disabledPhone>
+  <input [ngModel]="phoneValue" [disabled]="isDisabled" class="CDinput" pInputText type="text" />
+</ng-template>

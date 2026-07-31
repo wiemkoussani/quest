@@ -1,0 +1,24 @@
+<p-table [value]="configs" [paginator]="true" [rows]="5">
+  <ng-template pTemplate="header">
+    <tr>
+      <th>Name</th>
+      <th>Action</th>
+    </tr>
+  </ng-template>
+  <ng-template pTemplate="body" let-config>
+    <tr>
+      <td>{{ config.name }}</td>
+      <td>
+        <button
+          pButton
+          icon="fa fa-eye"
+          type="button"
+          title="Open configuration"
+          (click)="loadComparatorConfig(config)"
+        ></button>
+      </td>
+    </tr>
+  </ng-template>
+</p-table>
+
+<div #component></div>

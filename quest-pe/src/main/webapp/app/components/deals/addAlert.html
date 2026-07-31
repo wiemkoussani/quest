@@ -1,0 +1,61 @@
+<form name="alertForm" novalidate>
+	<div class="modal-header">
+		<h5 class="modal-title">{{title}}</h5>
+		<i class="fa fa-times-circle close-btn" aria-hidden="true" ng-click="cancel()"></i>
+	</div>
+	<div class="modal-body alert-modal">
+		<div class="form-group form-inline form-elements company-col no-margin-bottom">
+	     	<label class="label-width-modal control-label">Type<span class="required">*</span></label>
+			<ui-select ng-model="alert.type" theme="selectize" title="Type" name="type" ui-select-open-on-focus required>
+			    <ui-select-match placeholder="Type">{{$select.selected.value}}</ui-select-match>
+			    <ui-select-choices repeat="type in alertParameters.types | filter: $select.search">
+			      <span ng-bind-html="type.value | highlight: $select.search"></span>
+			    </ui-select-choices>
+  			</ui-select>
+  			<span class="required msg-error"  ng-show="alertForm.type.$invalid && !alertForm.type.$pristine">Type is required</span> 
+		</div>
+			
+		<div class="form-group form-inline form-elements company-col no-margin-bottom">
+	     	<label class="label-width-modal control-label">Fund</label>
+			<ui-select ng-model="alert.fund" theme="selectize" title="Fund" name="Fund" ui-select-open-on-focus>
+			    <ui-select-match placeholder="Fund" ng-click="$select.clear($event)">{{$select.selected.name}}</ui-select-match>
+			    <ui-select-choices repeat="fund in alertParameters.funds | filter: $select.search">
+			      <span ng-bind-html="fund.name | highlight: $select.search"></span>
+			    </ui-select-choices>
+  			</ui-select>
+		</div>	
+		
+		<div class="form-group form-inline form-elements modal-input-date">
+		    <label class="label-width-modal control-label">Start date</label>
+			<input name="shareholdersDate" type="text" class="form-control" uib-datepicker-popup="dd/MM/yyyy" ui-mask="99/99/9999" model-view-value="true" show-button-bar="false" datepicker-options="{showWeeks:false}" ng-model="alert.startDate" popup-placement="bottom-left" is-open="opened"  />
+			<span class="input-group-btn">
+				<button type="button" class="btn btn-default" ng-click="opened = !opened"><i class="glyphicon glyphicon-calendar"></i></button>
+			</span>
+		</div>
+		
+		<div class="form-group form-inline form-elements modal-input-date">
+		    <label class="label-width-modal control-label">End date </label>
+			<input name="shareholdersDate" type="text" class="form-control" uib-datepicker-popup="dd/MM/yyyy" ui-mask="99/99/9999" model-view-value="true" show-button-bar="false" datepicker-options="{showWeeks:false}" ng-model="alert.endDate" popup-placement="bottom-left" is-open="opened1"  />
+			<span class="input-group-btn">
+				<button type="button" class="btn btn-default" ng-click="opened1 = !opened1"><i class="glyphicon glyphicon-calendar"></i></button>
+			</span>
+		</div>
+		
+		<div class="form-group form-inline form-elements">	
+			<label class="label-width-modal control-label">Reminder before</label>
+			<input name="reminderBefore"  class="form-control" type="number" placeholder="Reminder before" ng-model="alert.reminderBefore"/>
+		</div>
+		
+		<div class="form-group form-inline form-elements froala-modal">	
+			<label class="label-width-modal control-label">Description</label>
+<!-- 			<div style="overflow: auto;" ng-bind-html="alert.description" ng-class="{'error-input': alert.description.length > 1000}" class="form-control textarea-comp scroll-style" name="description" placeholder="Description" rows="2"></div> -->
+			<textarea froala="froalaOptions" ng-model="alert.description"></textarea>
+			<a href ng-click="getTextEditor('description')"><i class="fa fa-ellipsis-h text-editor" aria-hidden="true"   ></i></a>
+<!-- 			<i class="fa fa-ellipsis-h text-editor" aria-hidden="true" ng-click="getTextEditor('description')"></i> -->
+		</div>
+	</div>
+	<div class="modal-footer">
+	 	<button class="btn btn-default"  ng-click="cancel()" >Cancel</button>
+		<button  ng-disabled="alertForm.$invalid" class="btn btn-complete" ng-click="save()">Save</button>
+	</div>
+</form>

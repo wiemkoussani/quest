@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Quest</title>
+  <base href="/quest-pe/">
+  <link rel="stylesheet" href="https://use.fontawesome.com/releases/v5.6.3/css/all.css" integrity="sha384-UHRtZLI+pbxtHCWp1t77Bi1L4ZtiqrqD80Kn4Z8NTSRyMA2Fd33n5dQ8lWUE00s/" crossorigin="anonymous">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" type="image/x-icon" href="assets/img/quantara-logo.ico">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/tributejs@3.5.3/dist/tribute.css">
+</head>
+<body>
+  <app-root></app-root>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/proj4js/2.19.10/proj4.js" type="module"></script>
+  <script src="https://cdn.jsdelivr.net/npm/tributejs@3.5.3/dist/tribute.js" type="module"></script>
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+  <script>
+      mermaid.initialize({
+          startOnLoad: false,
+          theme: 'base',
+          themeVariables: {
+              primaryColor:         '#eff6ff',
+              primaryBorderColor:   '#1d4ed8',
+              primaryTextColor:     '#0b1220',
+              secondaryColor:       '#f0fdf4',
+              secondaryBorderColor: '#0f766e',
+              secondaryTextColor:   '#0b1220',
+              tertiaryColor:        '#f5f3ff',
+              tertiaryBorderColor:  '#7c3aed',
+              tertiaryTextColor:    '#0b1220',
+              lineColor:            '#1d4ed8',
+              edgeLabelBackground:  '#ffffff',
+              clusterBkg:           '#f8fafc',
+              clusterBorder:        '#e2e8f0',
+              titleColor:           '#0b1220',
+              nodeBorder:           '#1d4ed8',
+              nodeTextColor:        '#0b1220',
+              fontSize:             '14px',
+              fontFamily:           "Inter, 'Segoe UI', Roboto, Arial, sans-serif"
+          }
+      });
+  </script>
+
+  <!-- Force Mermaid node styles to match your design system -->
+  <style>
+      /* ── Flowchart nodes ── */
+      .mermaid .node rect,
+      .mermaid .node polygon,
+      .mermaid .node circle,
+      .mermaid .node ellipse {
+          fill:         #eff6ff !important;
+          stroke:       #1d4ed8 !important;
+          stroke-width: 2px    !important;
+      }
+
+      /* ── Node text ── */
+      .mermaid .node .label,
+      .mermaid .node text,
+      .mermaid span.nodeLabel {
+          color:       #0b1220 !important;
+          fill:        #0b1220 !important;
+          font-family: Inter, 'Segoe UI', Roboto, Arial, sans-serif !important;
+          font-size:   13px !important;
+          font-weight: 600  !important;
+      }
+
+      /* ── Decision diamond — give it a distinct teal tint ── */
+      .mermaid .node.rhombus rect,
+      .mermaid .node polygon {
+          fill:   #f0fdf4 !important;
+          stroke: #0f766e !important;
+      }
+
+      /* ── Edges / arrows ── */
+      .mermaid .edgePath .path,
+      .mermaid .flowchart-link {
+          stroke:       #1d4ed8 !important;
+          stroke-width: 1.8px   !important;
+      }
+
+      .mermaid .arrowheadPath,
+      .mermaid marker path {
+          fill:   #1d4ed8 !important;
+          stroke: #1d4ed8 !important;
+      }
+
+      /* ── Edge labels (Yes / No) ── */
+      .mermaid .edgeLabel,
+      .mermaid .edgeLabel p,
+      .mermaid .edgeLabel span {
+          background-color: #ffffff  !important;
+          color:            #1d4ed8  !important;
+          font-weight:      700      !important;
+          font-size:        12px     !important;
+          font-family:      Inter, 'Segoe UI', Roboto, Arial, sans-serif !important;
+          border-radius:    4px      !important;
+          padding:          1px 4px  !important;
+      }
+
+      /* ── State diagram nodes ── */
+      .mermaid .state-start,
+      .mermaid .state-end {
+          fill:   #1d4ed8 !important;
+          stroke: #1d4ed8 !important;
+      }
+
+      .mermaid .stateGroup rect,
+      .mermaid .stateGroup .composit {
+          fill:   #eff6ff !important;
+          stroke: #1d4ed8 !important;
+      }
+
+      /* ── Sequence diagram ── */
+      .mermaid .actor {
+          fill:   #eff6ff !important;
+          stroke: #1d4ed8 !important;
+      }
+
+      .mermaid .actor-line {
+          stroke: #94a3b8 !important;
+      }
+
+      .mermaid .messageLine0,
+      .mermaid .messageLine1 {
+          stroke: #1d4ed8 !important;
+      }
+
+      .mermaid .note {
+          fill:   #fff7ed !important;
+          stroke: #fed7aa !important;
+      }
+
+      /* ── Cluster / subgraph ── */
+      .mermaid .cluster rect {
+          fill:   #f8fafc !important;
+          stroke: #e2e8f0 !important;
+      }
+
+      .mermaid .cluster text {
+          fill:      #334155 !important;
+          font-weight: 700   !important;
+      }
+  </style>
+</body>
+</html>

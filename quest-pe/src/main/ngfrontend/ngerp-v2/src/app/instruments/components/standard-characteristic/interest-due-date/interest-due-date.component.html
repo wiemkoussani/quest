@@ -1,0 +1,117 @@
+<div id="interestRateGroup" class="p-grid">
+  <div
+    class="form-group p-col-6"
+    *ngIf="featureToggleService.isVisible('INSTRUMENT.STANDARD_CHARACTERISTICS.INTEREST_DUE_DATE.RATE_TYPE')"
+  >
+    <label class="control-label">
+      {{ 'INSTRUMENT.STANDARD_CHARACTERISTICS.INTEREST_DUE_DATE.RATE_TYPE' | translate }}
+    </label>
+    <div>
+      <input pInputText [(ngModel)]="interestDueDate.rateType" name="label" class="CDinput" type="text" />
+    </div>
+  </div>
+  <div
+    class="form-group p-col-6"
+    *ngIf="featureToggleService.isVisible('INSTRUMENT.STANDARD_CHARACTERISTICS.INTEREST_DUE_DATE.RATE')"
+  >
+    <label class="control-label">
+      {{ 'INSTRUMENT.STANDARD_CHARACTERISTICS.INTEREST_DUE_DATE.RATE' | translate }}
+    </label>
+    <div>
+      <p-inputNumber [(ngModel)]="interestDueDate.rate" name="label" prefix="%" :min="0"></p-inputNumber>
+    </div>
+  </div>
+</div>
+<div id="interestScheduleGroup" class="p-grid">
+  <div
+    class="form-group p-col-6"
+    *ngIf="featureToggleService.isVisible('INSTRUMENT.STANDARD_CHARACTERISTICS.INTEREST_DUE_DATE.FROM')"
+  >
+    <label class="control-label">{{ 'INSTRUMENT.STANDARD_CHARACTERISTICS.INTEREST_DUE_DATE.FROM' | translate }}</label>
+    <p-calendar
+      #from="ngModel"
+      name="date"
+      dateFormat="dd/mm/yy"
+      [(ngModel)]="interestDueDate.fromDate"
+      [ngClass]="{
+        'isInvalid-autocomplete': (submitted || from.dirty) && from.invalid
+      }"
+      [showIcon]="true"
+    >
+    </p-calendar>
+  </div>
+
+  <div
+    class="form-group p-col-6"
+    *ngIf="featureToggleService.isVisible('INSTRUMENT.STANDARD_CHARACTERISTICS.INTEREST_DUE_DATE.TO')"
+  >
+    <label class="control-label">{{ 'INSTRUMENT.STANDARD_CHARACTERISTICS.INTEREST_DUE_DATE.TO' | translate }}</label>
+    <p-calendar
+      #to="ngModel"
+      name="date"
+      dateFormat="dd/mm/yy"
+      [(ngModel)]="interestDueDate.toDate"
+      [ngClass]="{
+        'isInvalid-autocomplete': (submitted || to.dirty) && to.invalid
+      }"
+      [showIcon]="true"
+    >
+    </p-calendar>
+  </div>
+</div>
+<div class="p-grid">
+  <div
+    id="interestPeriodicityField"
+    class="form-group p-col-6"
+    *ngIf="featureToggleService.isVisible('INSTRUMENT.STANDARD_CHARACTERISTICS.INTEREST_DUE_DATE.PERIODICITY')"
+  >
+    <label class="control-label">{{
+      'INSTRUMENT.STANDARD_CHARACTERISTICS.INTEREST_DUE_DATE.PERIODICITY' | translate
+    }}</label>
+    <p-autoComplete
+      #searchDirective="searchDirective"
+      search-directive
+      #periodicity="ngModel"
+      name="periodicity"
+      [(ngModel)]="interestDueDate.periodicity"
+      [suggestions]="searchDirective.searchResults"
+      [forceSelection]="true"
+      (completeMethod)="searchDirective.simpleSyncSearch($event, periodicityList)"
+      [minLength]="1"
+      [dropdown]="true"
+      (onClear)="interestDueDate.periodicity = null"
+    >
+    </p-autoComplete>
+  </div>
+
+  <div
+    id="interestCommentsSection"
+    class="form-group p-col-6"
+    *ngIf="featureToggleService.isVisible('INSTRUMENT.STANDARD_CHARACTERISTICS.INTEREST_DUE_DATE.COMMENTS')"
+  >
+    <label class="control-label">
+      {{ 'INSTRUMENT.STANDARD_CHARACTERISTICS.INTEREST_DUE_DATE.COMMENTS' | translate }}
+    </label>
+    <div>
+      <div class="p-grid" froala-directive [(text)]="interestDueDate.comments"></div>
+    </div>
+  </div>
+</div>
+<p-footer id="interestFooterSection" class="p-col-12 footer-dialog">
+  <button
+    type="button"
+    pButton
+    pRipple
+    (click)="cancel()"
+    label="{{ 'BUTTON.CANCEL' | translate }}"
+    class="gray-btn"
+  ></button>
+  <button
+    type="button"
+    pButton
+    pRipple
+    (click)="save()"
+    label="{{ 'BUTTON.SAVE' | translate }}"
+    class="orange-btn"
+  ></button>
+</p-footer>

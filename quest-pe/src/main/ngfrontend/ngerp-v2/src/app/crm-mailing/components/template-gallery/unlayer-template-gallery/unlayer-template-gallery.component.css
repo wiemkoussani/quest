@@ -1,0 +1,262 @@
+.title {
+      margin-bottom: .625rem;
+      padding-bottom: 2.5rem;
+      text-align: center;
+      position: relative;
+  }
+
+
+
+
+.title::before {
+    content: "";
+    width: 12.5rem;
+    height: .188rem;
+    background: #dbdbdb;
+    opacity: 0.6;
+    position: absolute;
+    bottom: 15%;
+    left: 50%;
+    transform: translateX(-50%);
+}
+
+.title::after {
+    font-family: FontAwesome;
+    color: #dbdbdb;
+    width: 3.125rem;
+    height: 1.25rem;
+    text-align: center;
+    line-height: 20px;
+    position: absolute;
+    bottom: 10%;
+    left: 50%;
+    background: #eee;
+    transform: translateX(-50%);
+    font-size: 16px;
+}
+.title:nth-child(1)::after {
+    content: "\f005";
+}
+.title:nth-child(2)::after {
+    content: "\f005";
+}
+
+.title p {
+    color: #999;
+    font-style: italic;
+    font-weight: 700;
+    margin-top: 0;
+    margin-bottom: 1rem;
+}
+
+.title h2 {
+    font-size: 38px;
+    color: #131313;
+    font-weight: 700;
+    text-align: center;
+    text-transform: uppercase;
+}
+
+.title span {
+    color: #3399cc;
+}
+
+.row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 40px;
+    justify-content: space-around;
+}
+
+.col-md-3 {
+    flex: 0 0 calc(25% - 30px);
+    margin-bottom: 30px;
+}
+
+.card {
+    transition: all 0.2s ease-in-out;
+    border-radius: 3px;
+    overflow: hidden;
+}
+
+
+.card-main {
+    position: relative;
+    /* overflow: hidden; */
+}
+
+.discount {
+    background: #3399cc;
+    z-index: 3;
+    position: relative;
+    font-weight: 700;
+    color: #fff;
+    text-align: center;
+    display: block;
+    text-transform: uppercase;
+    width: 4.375rem;
+    height: 1.875rem;
+    border-radius: 0 15px 15px 0;
+    line-height: 30px;
+    font-style: italic;
+    left: -.563rem;
+    top: 1.875rem;
+}
+
+.discount::after {
+    border-top: 6px solid #3399cc;
+    content: "";
+    position: absolute;
+    left: 0;
+    bottom: -.375rem;
+    border-left: 8px solid transparent;
+    border-right: 0px solid transparent;
+}
+
+.label {
+    position: absolute;
+    bottom: 5.25rem;
+    left: .625rem;
+    font-size: 10px;
+    font-weight: 400;
+    text-transform: uppercase;
+    z-index: 2;
+    line-height: 100%;
+    color: #fff;
+    border-radius: 3px;
+}
+
+.image img {
+    width: 100%;
+    height: 100%;
+}
+
+.cart-line {
+    height: .125rem;
+    background: #f1f1f1;
+}
+
+.cart-item {
+    text-align: center;
+    line-height: 45px;
+    background-color: #111;
+    transition: all 1s ease-in-out;
+    opacity: 0;
+    position: relative;
+    top: -1.875rem;
+}
+
+.cart-item ul {
+    padding: 0;
+    margin: 0;
+}
+
+.cart-item ul li {
+    display: inline-block;
+    list-style-type: none;
+    position: relative;
+}
+
+.cart-item ul li::after {
+    content: "";
+    width: .063rem;
+    height: 1.125rem;
+    background: rgba(255, 255, 255, 0.15);
+    position: absolute;
+    left: -.125rem;
+    top: .625rem;
+}
+
+.cart-item ul li:first-child:after {
+    display: none;
+}
+
+.cart-item ul li a {
+    padding: 0 1.125rem;
+    color: #ccc;
+}
+
+.cart-item ul li a:hover {
+    color: #3399cc;
+}
+
+.product-container {
+    position: absolute;
+    right: -2.5rem;
+    top: .625rem;
+    z-index: 4;
+    transition: 0.6s;
+    opacity: 0;
+}
+
+.card:hover .product-container {
+    opacity: 1;
+    right: .625rem;
+}
+
+.card:hover .cart-item {
+    opacity: 1;
+    top: 0;
+}
+
+.p {
+    border: 2px;
+    border: 1px solid rgb(233, 233, 233);
+    height: 2.5rem;
+    width: 2.5rem;
+    cursor: pointer;
+}
+
+.p img {
+    width: 100%;
+    height: 100%;
+    opacity: 0.8;
+}
+
+.p img:hover {
+    opacity: 1;
+}
+
+.content {
+    padding: 1rem 0;
+    text-align: center;
+}
+
+.content a {
+    font-size: 16px;
+    color: #555;
+    font-weight: 700;
+    text-transform: capitalize;
+    transition: all 0.3s;
+}
+
+.content a:hover {
+    color: #3399cc;
+    text-decoration: none;
+}
+
+.content p {
+    margin-bottom: 0;
+}
+
+.rating i {
+    color: #3399cc;
+    line-height: 22px;
+    margin: 0 .125rem;
+    font-size: 12px;
+}
+.button {
+    display: inline-block;
+    padding: .375rem .75rem;
+    font-size: 16px;
+    font-weight: 400;
+    line-height: 1.42857143;
+    text-align: center;
+    white-space: nowrap;
+    vertical-align: middle;
+    cursor: pointer;
+    background-image: none;
+    border: 1px solid transparent;
+    border-radius: 4px;
+    color: #fff;
+} 

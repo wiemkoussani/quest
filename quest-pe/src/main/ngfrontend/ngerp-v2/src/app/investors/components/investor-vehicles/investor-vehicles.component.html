@@ -1,0 +1,207 @@
+<!--title + add button-->
+<div>
+  <div class="header-component p-grid">
+    <div class="p-col-4">
+      <label class="component-title">{{ 'VEHICLES.VEHICLES' | translate }}</label>
+    </div>
+    <div align="right" class="p-col-8">
+      <button
+        (click)="addInvestorVehicle()"
+        [disabled]="addDisabled"
+        class="orange-btn"
+        label="{{ 'VEHICLES.ADD_VEHICLE' | translate }}"
+        pButton
+        pRipple
+        type="button"
+        id="addInvestorVehicle"
+      ></button>
+    </div>
+  </div>
+
+  <app-table-menu
+    (filterButtonClick)="displaySearch = !displaySearch"
+    [filterCounter]="totalOfFilteredElements"
+    [items]="items"
+    [filterElements]="formControlProperties"
+    demoFilterId="investorsVehiclesFilter"
+    speedDialId="investorsVehiclesSpeedDial"
+  >
+  </app-table-menu>
+
+  <!-- filter -->
+  <p-sidebar [(visible)]="displaySearch" position="right" #sidebarRef>
+    <div class="p-col-12 filter-section">
+      <div class="filer-header">
+        <button
+          title="close"
+          class="close-sidebar-btn"
+          type="button"
+          (click)="closeFilterSideBar()"
+          pButton
+          icon="pi pi-times"
+        ></button>
+        <div class="filter-title">
+          <span>Investor vehicles Filter</span>
+          <i class="pi pi-filter filter-icon"> </i>
+        </div>
+      </div>
+      <form [formGroup]="filterForm">
+        <app-saved-search-Info
+          (cancel)="onSavedSearchInfoCancel()"
+          [currentSavedSearchName]="currentSavedSearchName"
+          *ngIf="currentSavedSearchName !== ''"
+        >
+        </app-saved-search-Info>
+
+        <p-fieldset legend="{{ 'FILTER.CRITERIA' | translate }}">
+          <div class="p-grid">
+            <div class="form-group p-col-12">
+              <label class="control-label">types</label>
+              <p-autoComplete
+                #searchDirective="searchDirective"
+                search-directive
+                field="value"
+                formControlName="types"
+                (completeMethod)="searchDirective.syncSearch($event, investorTypes, 'value')"
+                [suggestions]="searchDirective.searchResults"
+                [forceSelection]="true"
+                [multiple]="true"
+                [dropdown]="true"
+              >
+              </p-autoComplete>
+            </div>
+            <div class="p-col-12 form-group">
+              <label class="control-label">{{ 'FILTER.COUNTRY' | translate }}</label>
+              <country-tree #countryTreeComponent formControlName="locations"></country-tree>
+            </div>
+            <div class="form-group p-col-12">
+              <label class="control-label">{{ 'VEHICLES.PARENT_INVESTORS' | translate }}</label>
+              <p-autoComplete
+                appendTo="body"
+                #searchDirective="searchDirective"
+                search-directive
+                field="name"
+                formControlName="parentInvestors"
+                (completeMethod)="searchDirective.syncSearch($event, parentInvestors, 'name')"
+                [suggestions]="searchDirective.searchResults"
+                [forceSelection]="true"
+                [multiple]="true"
+                [dropdown]="true"
+              >
+              </p-autoComplete>
+            </div>
+            <div class="form-group p-col-12 sm-12">
+              <div class="form-group btn-inline-input">
+                <button
+                  type="button"
+                  pButton
+                  label="{{ 'FILTER.RESET' | translate }}"
+                  class="gray-btn"
+                  (click)="onResetFilter()"
+                ></button>
+                <button
+                  pButton
+                  label="{{ 'FILTER.LABEL' | translate }}"
+                  class="orange-btn"
+                  (click)="onFilterClick()"
+                ></button>
+              </div>
+            </div>
+          </div>
+        </p-fieldset>
+        <app-saved-search
+          #savedSearchComponent
+          [formGroup]="filterForm"
+          [formToSaveAsString]="this.filterForm.value"
+          [savedSearchType]="'VEHICLES'"
+          (selectedSavedSearch)="setFormValue($event)"
+          class="p-colo-3"
+        >
+        </app-saved-search>
+      </form>
+    </div>
+  </p-sidebar>
+</div>
+<!--table-->
+<q-table
+  [value]="investorVehiclesList"
+  [showSearchBar]="data.ruleId == null"
+  [tableUtil]="tableUtil"
+  (onEdit)="editInvestorVehicle($event.entity)"
+  (td)="tableDirective = $event"
+  id="allInvestorsVehicles"
+>
+  <ng-container *ngFor="let vehicleTemplate of vehicleTemplates">
+    <ng-template
+      *ngIf="vehicleTemplate.dtoField != null"
+      let-investorVehicle
+      qTemplate="{{ vehicleTemplate.template }}"
+    >
+      {{ ContentUtil.getTransformedValue(vehicleTemplate, investorVehicle) }}
+    </ng-template>
+  </ng-container>
+
+  <ng-template qTemplate="address" let-investorVehicle>
+    <div [froalaView]="investorVehicle?.fullAddress?.address | limitTo : '50'"></div>
+  </ng-template>
+  <ng-template qTemplate="countries" let-investorVehicle>
+    <div multiple-values-grid-column [valuesGridColumns]="getVehicleCountries(investorVehicle)"></div>
+  </ng-template>
+  <ng-template qTemplate="controlButtons" let-investorVehicle>
+    <td [ngClass]="featureToggleService.isVisible('AUDIT.VIEW_HISTORY') ? 'tab-col-3btn' : 'tab-col-2btn'">
+      <div id="investorVehiclesActions">
+        <button
+          pButton
+          class="icon-btn blue-border-btn"
+          (click)="editInvestorVehicle(investorVehicle)"
+          icon="fa fa-pencil"
+          id="editInvestor"
+        ></button>
+
+        <button
+          pButton
+          class="icon-btn blue-border-btn"
+          (click)="showPanel($event, op, investorVehicle)"
+          icon="fas fa fa-ellipsis-h"
+          pTooltip="More options"
+        ></button>
+
+        <p-overlayPanel #op class="panel-deal no-padding panel-snap" [ngStyle]="{ width: '400px' }">
+          <div
+            *ngIf="featureToggleService.isVisible('AUDIT.VIEW_HISTORY')"
+            (click)="viewHistory(investorVehicle)"
+            class="more-buttons-container"
+            id="auditInvestor"
+          >
+            <button class="blue-border-btn icon-btn More-buttons" icon="pi pi-file" pButton type="button"></button>
+            <span class="More-buttons-text">Audit</span>
+          </div>
+          <div class="more-buttons-container">
+            <button
+              #globalDeleteDirective="globalDeleteDirective"
+              global-delete
+              (click)="
+                globalDeleteDirective.remove(
+                  investorsService.verifyInvestorVehicleExistence,
+                  investorsService.removeInvestorFundVehicle
+                )
+              "
+              entityId="{{ investorVehicle.id }}"
+              type="investor vehicle"
+              entityName="{{ investorVehicle?.name }}"
+              id="removeInvestorFundVehicle"
+              [disabled]="!isInvestorVehicleDeletable(investorVehicle)"
+              class="icon-btn blue-border-btn More-buttons"
+              icon="pi pi-trash"
+              pButton
+            ></button>
+
+            <span class="More-buttons-text">{{ 'TABLE.DELETE' | translate }}</span>
+          </div>
+        </p-overlayPanel>
+      </div>
+    </td>
+  </ng-template>
+</q-table>
+
+<p-toast></p-toast>

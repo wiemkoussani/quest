@@ -1,0 +1,1344 @@
+<div class="no-padding scroll-inside scroll">
+  <div class="container">
+    <div class="container">
+      <div class="container">
+        <div class="form-group" *ngIf="!isFillMandatoryMode">
+          <label class="control-label">Investment Type</label>
+          <p-autoComplete
+            #invType="ngModel"
+            [(ngModel)]="viewModel.investmentType"
+            [disabled]="true"
+            readonly="true"
+            [dropdown]="false"
+            [minLength]="1"
+            [required]="true"
+            [size]="15"
+            field="displayName"
+            name="investmentType"
+          >
+          </p-autoComplete>
+        </div>
+        <div
+          class="form-group"
+          *ngIf="(dealUnfilledKeys.investmentEntity && isFillMandatoryMode) || !isFillMandatoryMode"
+        >
+          <label class="control-label">Investment Entity</label>
+          <div [ngClass]="{ Hidden: isCoInvestedDeal() }">
+            <p-autoComplete
+              #investmentEntity="ngModel"
+              (onClear)="dealDetails.firstInvestmentEntity.investmentEntity = null"
+              readonly="true"
+              [(ngModel)]="dealDetails.firstInvestmentEntity.investmentEntity"
+              [dropdown]="false"
+              [forceSelection]="true"
+              [minLength]="1"
+              [required]="true"
+              [size]="15"
+              field="name"
+              name="investmentEntity"
+              (onSelect)="verifyNameExistence()"
+            >
+            </p-autoComplete>
+          </div>
+          <div [ngClass]="{ Hidden: !isCoInvestedDeal() }" class="">
+            <div class="no-padding only-pr">
+              <p-autoComplete
+                #investmentEntity="ngModel"
+                (onClear)="dealDetails.firstInvestmentEntity.investmentEntity = null; equalInvestmentEntities = false"
+                (onSelect)="changeInvestmentEntity()"
+                [(ngModel)]="dealDetails.firstInvestmentEntity.investmentEntity"
+                [dropdown]="false"
+                readonly="true"
+                [forceSelection]="true"
+                [minLength]="1"
+                [required]="true"
+                [size]="15"
+                field="name"
+                name="investmentEntity"
+                (onSelect)="verifyNameExistence()"
+              >
+              </p-autoComplete>
+            </div>
+            <div class="no-padding" *ngIf="isCoInvestedDeal()">
+              <p-autoComplete
+                #secondInvestmentEntity="ngModel"
+                (onClear)="dealDetails.secondInvestmentEntity.investmentEntity = null; equalInvestmentEntities = false"
+                (onSelect)="changeInvestmentEntity()"
+                readonly="true"
+                [(ngModel)]="dealDetails.secondInvestmentEntity.investmentEntity"
+                [dropdown]="false"
+                [forceSelection]="true"
+                [minLength]="1"
+                [required]="true"
+                [size]="15"
+                field="name"
+                name="secondInvestmentEntity"
+                (onSelect)="verifyNameExistence()"
+              >
+              </p-autoComplete>
+            </div>
+          </div>
+        </div>
+        <div
+          class="fund-investment-container"
+          *ngIf="(dealUnfilledKeys.investmentSize && isFillMandatoryMode) || !isFillMandatoryMode"
+        >
+          <label class="control-label">Fund Investment Size (In FCY)</label>
+          <div [ngClass]="{ Hidden: isCoInvestedDeal() }">
+            <input
+              readonly
+              [stringToNumber]="
+                dealDetails.firstInvestmentEntity.investmentSize
+                  ? dealDetails.firstInvestmentEntity.investmentSize
+                  : '0'
+              "
+              name="cashInAmount"
+              number-format
+              pInputText
+              type="text"
+            />
+          </div>
+          <div [ngClass]="{ Hidden: !isCoInvestedDeal() }">
+            <div class="">
+              <input
+                readonly
+                (number)="dealDetails.firstInvestmentEntity.investmentSize = $event"
+                [ngModel]="
+                  dealDetails.firstInvestmentEntity.investmentSize
+                    ? dealDetails.firstInvestmentEntity.investmentSize.toString(10)
+                    : '0'
+                "
+                name="dealSize"
+                number-format
+                pInputText
+                type="text"
+              />
+            </div>
+            <div class="" *ngIf="isCoInvestedDeal()">
+              <input
+                readonly
+                (number)="dealDetails.secondInvestmentEntity.investmentSize = $event"
+                [ngModel]="
+                  dealDetails.secondInvestmentEntity.investmentSize
+                    ? dealDetails.secondInvestmentEntity.investmentSize.toString()
+                    : '0'
+                "
+                name="dealSize"
+                number-format
+                pInputText
+                type="text"
+              />
+            </div>
+          </div>
+        </div>
+        <div class="form-group" *ngIf="(dealUnfilledKeys.initialTicket && isFillMandatoryMode) || !isFillMandatoryMode">
+          <label class="control-label">Total Transaction Size (In FCY)</label>
+          <div [ngClass]="{ Hidden: isCoInvestedDeal() }">
+            <input
+              readonly
+              (number)="dealDetails.firstInvestmentEntity.initialTicket = $event"
+              [ngModel]="
+                dealDetails.firstInvestmentEntity.initialTicket
+                  ? dealDetails.firstInvestmentEntity.initialTicket.toString()
+                  : '0'
+              "
+              name="initialTicket"
+              number-format
+              pInputText
+              type="text"
+            />
+          </div>
+          <div [ngClass]="{ Hidden: !isCoInvestedDeal() }" class="" div>
+            <div class="no-padding only-pr">
+              <input
+                readonly
+                (number)="dealDetails.firstInvestmentEntity.initialTicket = $event"
+                [ngModel]="
+                  dealDetails.firstInvestmentEntity.initialTicket
+                    ? dealDetails.firstInvestmentEntity.initialTicket.toString()
+                    : '0'
+                "
+                name="initialTicket"
+                number-format
+                pInputText
+                type="text"
+              />
+            </div>
+            <div class="no-padding" *ngIf="isCoInvestedDeal()">
+              <input
+                readonly
+                (number)="dealDetails.secondInvestmentEntity.initialTicket = $event"
+                [ngModel]="
+                  dealDetails.secondInvestmentEntity.initialTicket
+                    ? dealDetails.secondInvestmentEntity.initialTicket.toString()
+                    : '0'
+                "
+                name="secondInitialTicket"
+                number-format
+                pInputText
+                type="text"
+              />
+            </div>
+          </div>
+        </div>
+        <div
+          class="form-group"
+          *ngIf="(dealUnfilledKeys.potentialFollowOnInvestment && isFillMandatoryMode) || !isFillMandatoryMode"
+        >
+          <label class="control-label">Potential Follow-on Invest.(In FCY) </label>
+          <div [ngClass]="{ Hidden: isCoInvestedDeal() }">
+            <input
+              readonly
+              (number)="dealDetails.firstInvestmentEntity.potentialFollowOnInvestment = $event"
+              [ngModel]="
+                dealDetails.firstInvestmentEntity.potentialFollowOnInvestment
+                  ? dealDetails.firstInvestmentEntity.potentialFollowOnInvestment.toString(10)
+                  : '0'
+              "
+              name="dealSize"
+              number-format
+              pInputText
+              type="text"
+            />
+          </div>
+          <div [ngClass]="{ Hidden: !isCoInvestedDeal() }" class="">
+            <div class="">
+              <input
+                readonly
+                (number)="dealDetails.firstInvestmentEntity.potentialFollowOnInvestment = $event"
+                [ngModel]="
+                  dealDetails.firstInvestmentEntity.potentialFollowOnInvestment
+                    ? dealDetails.firstInvestmentEntity.potentialFollowOnInvestment.toString(10)
+                    : '0'
+                "
+                name="dealSize"
+                number-format
+                pInputText
+                type="text"
+              />
+            </div>
+            <div class="" *ngIf="isCoInvestedDeal()">
+              <input
+                readonly
+                (number)="dealDetails.secondInvestmentEntity.potentialFollowOnInvestment = $event"
+                [ngModel]="
+                  dealDetails.secondInvestmentEntity.potentialFollowOnInvestment
+                    ? dealDetails.secondInvestmentEntity.potentialFollowOnInvestment.toString()
+                    : '0'
+                "
+                name="dealSize"
+                number-format
+                pInputText
+                type="text"
+              />
+            </div>
+          </div>
+        </div>
+        <div class="form-group">
+          <div class="form-group" *ngIf="(dealUnfilledKeys.currency && isFillMandatoryMode) || !isFillMandatoryMode">
+            <label class="control-label">Currency</label>
+            <p-autoComplete
+              (onClear)="dealDetails.currency = null"
+              [(ngModel)]="dealDetails.currency"
+              [dropdown]="false"
+              [forceSelection]="true"
+              [minLength]="1"
+              [size]="15"
+              field="name"
+              name="Currency"
+              readonly="true"
+            >
+            </p-autoComplete>
+          </div>
+          <div *ngIf="(dealUnfilledKeys.operationType && isFillMandatoryMode) || !isFillMandatoryMode">
+            <label class="control-label">{{ 'EDIT_DEAL_COMPANY_OVERVIEW.OPERATION_TYPE' | translate }}</label>
+            <p-autoComplete
+              (onClear)="dealDetails.operationType = null"
+              readonly="true"
+              [(ngModel)]="dealDetails.operationType"
+              [dropdown]="false"
+              [forceSelection]="true"
+              [minLength]="1"
+              [size]="15"
+              field="value"
+              name="OperationType"
+            >
+            </p-autoComplete>
+          </div>
+        </div>
+
+        <div class="form-group" *ngIf="(dealUnfilledKeys.cashInAmount && isFillMandatoryMode) || !isFillMandatoryMode">
+          <div class="">
+            <!-- <div class="p-col-8 no-padding">
+
+                                <p-checkbox [(ngModel)]="dealDetails.cashIn" binary="true" class="checkbox-input"
+                                    label="Cash In (in FCY)" name="cashIn"></p-checkbox>
+                            </div>
+                            <div class="p-col-4 no-padding">
+                                <input readonly #CashIn (invalidNumber)="CashIn.invalid = $event"
+                                    (number)="dealDetails.cashInAmount = $event" [disabled]="!dealDetails.cashIn"
+                                    [ngModel]="dealDetails.cashInAmount?dealDetails.cashInAmount.toString(10):'0'"
+                                    name="cashInAmount" number-format pInputText type="text" />
+                            </div> -->
+          </div>
+        </div>
+        <div class="form-group" *ngIf="(dealUnfilledKeys.cashOutAmount && isFillMandatoryMode) || !isFillMandatoryMode">
+          <div class="">
+            <!-- <div class="p-col-8 no-padding">
+
+                                <p-checkbox [(ngModel)]="dealDetails.cashOut" binary="true" class="checkbox-input"
+                                    label="Cash Out (in FCY)" name="cashOut"></p-checkbox>
+                            </div>
+                            <div class="p-col-4 no-padding">
+                                <input readonly #CashOut (invalidNumber)="CashOut.invalid = $event"
+                                    (number)="dealDetails.cashOutAmount = $event" [disabled]="!dealDetails.cashOut"
+                                    [ngModel]="dealDetails.cashOutAmount?dealDetails.cashOutAmount.toString(10):'0'"
+                                    name="cashInAmount" number-format pInputText type="text" />
+                            </div> -->
+          </div>
+        </div>
+
+        <div class="form-group" *ngIf="(dealUnfilledKeys.hotDeal && isFillMandatoryMode) || !isFillMandatoryMode">
+          <label class="control-label">Deal Temp.</label>
+
+          <p-autoComplete
+            (onClear)="dealDetails.hotDeal = null"
+            [(ngModel)]="dealDetails.hotDeal"
+            readonly="true"
+            [dropdown]="false"
+            [forceSelection]="true"
+            [minLength]="1"
+            [size]="15"
+            field="value"
+            name="DealTemperature"
+          >
+          </p-autoComplete>
+        </div>
+        <div class="no-padding">
+          <div class="">
+            <div class="form-group" *ngIf="(dealUnfilledKeys.subStatus && isFillMandatoryMode) || !isFillMandatoryMode">
+              <label class="control-label">Deal Sub Status </label>
+              <p-autoComplete
+                (onClear)="dealDetails.subStatus = null"
+                [(ngModel)]="dealDetails.subStatus"
+                [dropdown]="false"
+                [forceSelection]="true"
+                [minLength]="1"
+                [size]="15"
+                field="value"
+                name="DealSubStatus"
+                readonly="true"
+              >
+              </p-autoComplete>
+            </div>
+            <div class="form-group" *ngIf="(dealUnfilledKeys.quality && isFillMandatoryMode) || !isFillMandatoryMode">
+              <label class="control-label">Deal Quality</label>
+
+              <p-autoComplete
+                (onClear)="dealDetails.quality = null"
+                [(ngModel)]="dealDetails.quality"
+                [dropdown]="false"
+                [forceSelection]="true"
+                [minLength]="1"
+                [size]="15"
+                field="value"
+                name="DealQuality"
+                readonly="true"
+              >
+              </p-autoComplete>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <div
+          class="form-group"
+          *ngIf="(dealUnfilledKeys.investmentThesis && isFillMandatoryMode) || !isFillMandatoryMode"
+        >
+          <label class="control-label">Investment Thesis</label>
+          <div
+            [froalaView]="dealDetails.investmentThesis ? dealDetails.investmentThesis : '_'"
+            class="textSection Desc"
+          ></div>
+        </div>
+        <div
+          class="form-group"
+          *ngIf="(dealUnfilledKeys.sourcingContext && isFillMandatoryMode) || !isFillMandatoryMode"
+        >
+          <label class="control-label">Sourcing Context</label>
+
+          <div
+            class="textSection Desc"
+            [froalaView]="dealDetails.sourcingContext ? dealDetails.sourcingContext : '_'"
+          ></div>
+        </div>
+
+        <div class="form-group" *ngIf="(dealUnfilledKeys.useOfFunds && isFillMandatoryMode) || !isFillMandatoryMode">
+          <label class="control-label">Use of funds</label>
+
+          <div class="textSection Desc" [froalaView]="dealDetails.useOfFunds ? dealDetails.useOfFunds : '_'"></div>
+        </div>
+        <div
+          class="form-group"
+          *ngIf="(dealUnfilledKeys.identifiedRisk && isFillMandatoryMode) || !isFillMandatoryMode"
+        >
+          <label class="control-label">Identified risks</label>
+          <div
+            class="textSection Desc"
+            [froalaView]="dealDetails.identifiedRisk ? dealDetails.identifiedRisk : '_'"
+          ></div>
+        </div>
+
+        <div
+          class="form-group"
+          *ngIf="(dealUnfilledKeys.soughtTransaction && isFillMandatoryMode) || !isFillMandatoryMode"
+        >
+          <label class="control-label">Sought Transaction</label>
+          <div
+            class="textSection Desc"
+            [froalaView]="dealDetails.soughtTransaction ? dealDetails.soughtTransaction : '_'"
+          ></div>
+        </div>
+        <div
+          class="form-group"
+          *ngIf="(dealUnfilledKeys.descriptionApprovedTransaction && isFillMandatoryMode) || !isFillMandatoryMode"
+        >
+          <label class="control-label">Description Approved transaction</label>
+          <div
+            class="textSection Desc"
+            [froalaView]="dealDetails.descriptionApprovedTransaction ? dealDetails.descriptionApprovedTransaction : '_'"
+          ></div>
+        </div>
+
+        <div class="form-group" *ngFor="let mainTerm of unfilledDealDynamicMainTerms">
+          <label class="control-label">{{ mainTerm.mainTermParameter.value }}</label>
+          <div class="textSection Desc" [froalaView]="mainTerm.value ? mainTerm.value : '_'"></div>
+        </div>
+      </div>
+
+      <div class="container">
+        <!-- <div class="form-group "
+                    *ngIf="((dealUnfilledKeys.icApproval && isFillMandatoryMode)||!isFillMandatoryMode)">
+                    <div class=" btn-inline-input">
+                        <div class="p-col-2 no-padding">
+                            <p-inputSwitch [(ngModel)]="dealDetails.icApproval" name="icApproval">
+                            </p-inputSwitch>
+                        </div>
+                        <label class="control-label p-col-10">IC Approval</label>
+                    </div>
+                </div> -->
+        <div
+          class="form-group"
+          *ngIf="(dealUnfilledKeys.icApprovalDate && isFillMandatoryMode) || !isFillMandatoryMode"
+        >
+          <label class="control-label">Date</label>
+
+          <p-calendar
+            [(ngModel)]="dealDetails.icApprovalDate"
+            [showIcon]="true"
+            dateFormat="dd/mm/yy"
+            name="icApprovalDate"
+          ></p-calendar>
+        </div>
+
+        <div *ngIf="(dealUnfilledKeys.eqLcy && isFillMandatoryMode) || !isFillMandatoryMode">
+          <label class="control-label">Equity (in LCY)</label>
+
+          <input
+            readonly
+            (number)="dealDetails.eqLcy = $event; getTotal('Lcy')"
+            [ngModel]="dealDetails.eqLcy ? dealDetails.eqLcy.toString(10) : '0'"
+            name="equityLcy"
+            number-format
+            pInputText
+            type="text"
+          />
+        </div>
+        <div *ngIf="(dealUnfilledKeys.quasiEqLcy && isFillMandatoryMode) || !isFillMandatoryMode">
+          <label class="control-label">Quasi-Equity (in LCY)</label>
+          <input
+            readonly
+            (number)="dealDetails.quasiEqLcy = $event; getTotal('Lcy')"
+            [ngModel]="dealDetails.quasiEqLcy != null ? dealDetails.quasiEqLcy.toString(10) : '0'"
+            name="quasiLcy"
+            number-format
+            pInputText
+            type="text"
+          />
+        </div>
+
+        <div *ngIf="!isFillMandatoryMode">
+          <label class="control-label">Total (in LCY)</label>
+
+          <input
+            readonly
+            [ngModel]="totalByConfig.get('Lcy').total.toString(10)"
+            disabled
+            name="totalLcy"
+            number-format
+            pInputText
+            type="text"
+          />
+        </div>
+
+        <div *ngIf="(dealUnfilledKeys.eqFcy && isFillMandatoryMode) || !isFillMandatoryMode">
+          <label class="control-label">Equity (in FCY)</label>
+
+          <input
+            readonly
+            (number)="dealDetails.eqFcy = $event; getTotal('Fcy')"
+            [ngModel]="dealDetails.eqFcy != null ? dealDetails.eqFcy.toString(10) : '0'"
+            name="equityLcy"
+            number-format
+            pInputText
+            type="text"
+          />
+        </div>
+        <div *ngIf="(dealUnfilledKeys.quasiEqFcy && isFillMandatoryMode) || !isFillMandatoryMode">
+          <label class="control-label">Quasi-Equity (in FCY)</label>
+          <input
+            readonly
+            (number)="dealDetails.quasiEqFcy = $event; getTotal('Fcy')"
+            [ngModel]="dealDetails.quasiEqFcy != null ? dealDetails.quasiEqFcy.toString(10) : '0'"
+            name="quasiLcy"
+            number-format
+            pInputText
+            type="text"
+          />
+        </div>
+        <div *ngIf="!isFillMandatoryMode">
+          <label class="control-label">Total (in FCY)</label>
+
+          <input
+            readonly
+            [ngModel]="totalByConfig.get('Fcy').total.toString(10)"
+            disabled
+            name="totalFcy"
+            number-format
+            pInputText
+            type="text"
+          />
+        </div>
+      </div>
+    </div>
+    <div class="sm-12">
+      <div class="">
+        <div class="form-group" *ngIf="(dealUnfilledKeys.asOfDate && isFillMandatoryMode) || !isFillMandatoryMode">
+          <label class="control-label">As of Date</label>
+          <div>
+            <input
+              readonly
+              type="text"
+              [ngModel]="dealDetails.asOfDate != null ? dealDetails.asOfDate.toLocaleDateString('en-US') : ''"
+            />
+          </div>
+        </div>
+        <div
+          class="form-group"
+          *ngIf="(dealUnfilledKeys.financialsCurrency && isFillMandatoryMode) || !isFillMandatoryMode"
+        >
+          <label class="control-label">Currency</label>
+          <p-autoComplete
+            (onClear)="dealDetails.financialsCurrency = null"
+            [(ngModel)]="dealDetails.financialsCurrency"
+            [dropdown]="false"
+            [forceSelection]="true"
+            [minLength]="1"
+            [size]="15"
+            field="name"
+            name="CurrencyFinancials"
+            readonly="true"
+          >
+          </p-autoComplete>
+        </div>
+
+        <div class="form-group" *ngIf="(dealUnfilledKeys.premoneyEval && isFillMandatoryMode) || !isFillMandatoryMode">
+          <label class="control-label">Pre-money Valuation</label>
+
+          <input
+            readonly
+            (number)="dealDetails.premoneyEval = $event"
+            [ngModel]="dealDetails.premoneyEval ? dealDetails.premoneyEval.toString(10) : '0'"
+            name="premoneyEval"
+            number-format
+            pInputText
+            type="text"
+          />
+        </div>
+        <div class="form-group" *ngIf="(dealUnfilledKeys.postmoneyEval && isFillMandatoryMode) || !isFillMandatoryMode">
+          <label class="control-label">Post Money Valuation</label>
+          <input
+            readonly
+            (number)="dealDetails.postmoneyEval = $event"
+            [ngModel]="dealDetails.postmoneyEval ? dealDetails.postmoneyEval.toString(10) : '0'"
+            name="PostMoneyValuation"
+            number-format
+            pInputText
+            type="text"
+          />
+        </div>
+
+        <div class="form-group" *ngIf="(dealUnfilledKeys.sales && isFillMandatoryMode) || !isFillMandatoryMode">
+          <label class="control-label">Sales</label>
+          <input
+            readonly
+            (number)="dealDetails.sales = $event"
+            [ngModel]="dealDetails.sales ? dealDetails.sales.toString(10) : '0'"
+            name="Sales"
+            number-format
+            pInputText
+            type="text"
+          />
+        </div>
+        <div class="form-group" *ngIf="(dealUnfilledKeys.ebitda && isFillMandatoryMode) || !isFillMandatoryMode">
+          <label class="control-label">EBITDA</label>
+
+          <input
+            readonly
+            (number)="dealDetails.ebitda = $event"
+            [ngModel]="dealDetails.ebitda ? dealDetails.ebitda.toString(10) : '0'"
+            name="ebitda"
+            number-format
+            pInputText
+            type="text"
+          />
+        </div>
+
+        <div class="form-group" *ngIf="(dealUnfilledKeys.netIncome && isFillMandatoryMode) || !isFillMandatoryMode">
+          <label class="control-label">Net Income</label>
+
+          <input
+            readonly
+            (number)="dealDetails.netIncome = $event"
+            [ngModel]="dealDetails.netIncome ? dealDetails.netIncome.toString(10) : '0'"
+            name="netIncome"
+            number-format
+            pInputText
+            type="text"
+          />
+        </div>
+        <div class="form-group" *ngIf="(dealUnfilledKeys.netEquity && isFillMandatoryMode) || !isFillMandatoryMode">
+          <label class="control-label">Net Equity</label>
+
+          <input
+            readonly
+            (number)="dealDetails.netEquity = $event"
+            [ngModel]="dealDetails.netEquity ? dealDetails.netEquity.toString(10) : '0'"
+            name="NetEquity"
+            number-format
+            pInputText
+            type="text"
+          />
+        </div>
+        <div class="form-group" *ngIf="(dealUnfilledKeys.netDebt && isFillMandatoryMode) || !isFillMandatoryMode">
+          <label class="control-label">Net Debt</label>
+          <input
+            readonly
+            (number)="dealDetails.netDebt = $event"
+            [ngModel]="dealDetails.netDebt ? dealDetails.netDebt.toString(10) : '0'"
+            name="netDebt"
+            number-format
+            type="text"
+          />
+        </div>
+        <div class="form-group" *ngIf="(dealUnfilledKeys.totalAssets && isFillMandatoryMode) || !isFillMandatoryMode">
+          <label class="control-label">Total Assets</label>
+
+          <input
+            readonly
+            (number)="dealDetails.totalAssets = $event"
+            [ngModel]="dealDetails.totalAssets ? dealDetails.totalAssets.toString(10) : '0'"
+            name="totalAssets"
+            number-format
+            pInputText
+            type="text"
+          />
+        </div>
+
+        <div class="form-group" *ngIf="(dealUnfilledKeys.salaries && isFillMandatoryMode) || !isFillMandatoryMode">
+          <label class="control-label">Salaries</label>
+
+          <input
+            readonly
+            (number)="dealDetails.salaries = $event"
+            [ngModel]="dealDetails.salaries ? dealDetails.salaries.toString(10) : '0'"
+            name="Salaries"
+            number-format
+            pInputText
+            type="text"
+          />
+        </div>
+        <div
+          class="form-group"
+          *ngIf="(dealUnfilledKeys.numberOfEmployees && isFillMandatoryMode) || !isFillMandatoryMode"
+        >
+          <label class="control-label">Number of employees</label>
+          <input
+            readonly
+            (number)="dealDetails.numberOfEmployees = $event"
+            [ngModel]="dealDetails.numberOfEmployees ? dealDetails.numberOfEmployees.toString(10) : '0'"
+            name="numberOfEmployees"
+            number-format
+            pInputText
+            type="text"
+          />
+        </div>
+      </div>
+
+      <div>
+        <div class="form-group" *ngIf="(dealUnfilledKeys.priceEarning && isFillMandatoryMode) || !isFillMandatoryMode">
+          <label class="control-label">P/E</label>
+
+          <input
+            readonly
+            (number)="dealDetails.priceEarning = $event"
+            [ngModel]="dealDetails.priceEarning ? dealDetails.priceEarning.toString(10) : '0'"
+            name="priceEarning"
+            number-format
+            pInputText
+            type="text"
+          />
+        </div>
+        <div class="form-group" *ngIf="(dealUnfilledKeys.priceToBook && isFillMandatoryMode) || !isFillMandatoryMode">
+          <label class="control-label">P/B</label>
+          <input
+            readonly
+            (number)="dealDetails.priceToBook = $event"
+            [ngModel]="dealDetails.priceToBook ? dealDetails.priceToBook.toString(10) : '0'"
+            name="priceToBook"
+            number-format
+            pInputText
+            type="text"
+          />
+        </div>
+
+        <div class="form-group" *ngIf="(dealUnfilledKeys.comments && isFillMandatoryMode) || !isFillMandatoryMode">
+          <label class="control-label">Comments</label>
+
+          <div class="textSection Desc" [froalaView]="dealDetails.comments ? dealDetails.comments : '_'"></div>
+        </div>
+
+        <div class="form-group" *ngIf="(dealUnfilledKeys.documents && isFillMandatoryMode) || !isFillMandatoryMode">
+          <label class="control-label">Documents</label>
+          <div [documents]="dealDetails.documents" document-upload></div>
+        </div>
+      </div>
+
+      <div class="">
+        <div class="form-group" *ngIf="(dealUnfilledKeys.dealOwners && isFillMandatoryMode) || !isFillMandatoryMode">
+          <label class="control-label">Deal Owner</label>
+
+          <p-autoComplete
+            [(ngModel)]="dealDetails.dealOwners"
+            [multiple]="true"
+            [dropdown]="false"
+            [forceSelection]="true"
+            [minLength]="1"
+            [size]="15"
+            field="fullName"
+            name="DealOwner"
+            readonly="true"
+            search-directive
+          >
+          </p-autoComplete>
+        </div>
+        <div class="form-group" *ngIf="(dealUnfilledKeys.sourceType && isFillMandatoryMode) || !isFillMandatoryMode">
+          <label class="control-label">Source Type</label>
+
+          <p-autoComplete
+            #sourceType="ngModel"
+            (onClear)="dealDetails.sourceType = null"
+            [(ngModel)]="dealDetails.sourceType"
+            [dropdown]="false"
+            [forceSelection]="true"
+            [minLength]="1"
+            [size]="15"
+            field="value"
+            name="sourceType"
+            readonly="true"
+          >
+          </p-autoComplete>
+        </div>
+
+        <div class="form-group" *ngIf="(dealUnfilledKeys.sellers && isFillMandatoryMode) || !isFillMandatoryMode">
+          <label class="control-label">Seller</label>
+          <div class="p-inputgroup">
+            <p-autoComplete
+              (onClear)="dealDetails.seller = null"
+              [(ngModel)]="dealDetails.sellers"
+              [forceSelection]="true"
+              [minLength]="1"
+              [size]="15"
+              field="name"
+              name="Seller"
+              multiple="true"
+              readonly="true"
+            >
+            </p-autoComplete>
+          </div>
+        </div>
+        <div class="form-group" *ngIf="(dealUnfilledKeys.sourceName && isFillMandatoryMode) || !isFillMandatoryMode">
+          <label class="control-label">Source Name</label>
+
+          <input
+            readonly
+            input-validation
+            (invalidInput)="inputValidationState.isValidSourceName = !$event"
+            #sourceName="ngModel"
+            [(ngModel)]="dealDetails.sourceName"
+            name="sourceName"
+            pInputText
+            type="text"
+          />
+        </div>
+
+        <div class="form-group" *ngIf="(dealUnfilledKeys.dropboxLink && isFillMandatoryMode) || !isFillMandatoryMode">
+          <label class="control-label">Dropbox Link</label>
+          <div>
+            <div>
+              <span class="text-primary">{{ dealDetails.dropboxLink ? dealDetails.dropboxLink : '_' }}</span>
+            </div>
+          </div>
+        </div>
+        <div class="form-group" *ngIf="(dealUnfilledKeys.spv && isFillMandatoryMode) || !isFillMandatoryMode">
+          <label class="control-label">SPV</label>
+          <div *ngIf="dealDetails.spv == null"><span class="text-primary">_</span></div>
+          <div *ngIf="dealDetails.spv != null" class="p-inputgroup">
+            <p-autoComplete
+              (onClear)="dealDetails.spv = null"
+              [(ngModel)]="dealDetails.spv"
+              [dropdown]="false"
+              [forceSelection]="true"
+              [minLength]="1"
+              [size]="15"
+              field="name"
+              name="SPV"
+              readonly="true"
+            >
+            </p-autoComplete>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div>
+    <div *ngFor="let element of icApprovals">
+      <div class="control-label-container">
+        <label class="control-label">{{ element.label }} </label>
+        <input
+          readonly
+          pInputText
+          number-format
+          (number)="element.value = $event"
+          [ngModel]="element.value ? element.value.toString(10) : '0'"
+          type="text"
+          name="Fcy"
+        />
+      </div>
+    </div>
+  </div>
+
+  <!-- //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////// -->
+
+  <div class="container">
+    <div class="container">
+      <div>
+        <div class="form-group" *ngIf="(companyUnfilledKeys.name && isFillMandatoryMode) || !isFillMandatoryMode">
+          <label class="control-label">{{ 'COMPANY.NAME' | translate }}</label>
+          <input
+            input-validation
+            (invalidInput)="inputValidationState.isValidCompanyName = !$event"
+            readonly
+            #Name="ngModel"
+            name="Name"
+            required
+            type="text"
+            pInputText
+            [(ngModel)]="company.name"
+          />
+        </div>
+        <div class="form-group" *ngIf="(companyUnfilledKeys.shortName && isFillMandatoryMode) || !isFillMandatoryMode">
+          <label class="control-label">{{ 'COMPANY.SHORT_NAME' | translate }}</label>
+          <input
+            input-validation
+            (invalidInput)="inputValidationState.isValidShortName = !$event"
+            readonly
+            #ShortName="ngModel"
+            name="ShortName"
+            type="text"
+            pInputText
+            [(ngModel)]="company.shortName"
+            (ngModelChange)="verifyShortNameExistence()"
+          />
+        </div>
+
+        <div class="form-group" *ngIf="(companyUnfilledKeys.alias && isFillMandatoryMode) || !isFillMandatoryMode">
+          <label class="control-label">Alias</label>
+          <input
+            input-validation
+            (invalidInput)="inputValidationState.isValidAlias = !$event"
+            readonly
+            name="Alias"
+            type="text"
+            pInputText
+            [(ngModel)]="company.alias"
+          />
+        </div>
+        <div class="form-group" *ngIf="!isFillMandatoryMode">
+          <label class="control-label">{{ 'COMPANY.COMPANY_STATUS' | translate }} </label>
+          <input
+            name="companyStatus"
+            type="text"
+            pInputText
+            [(ngModel)]="companyStatus[company.status]"
+            readonly
+            [disabled]="true"
+          />
+        </div>
+        <div
+          class="form-group"
+          *ngIf="(companyUnfilledKeys.parentGroup && isFillMandatoryMode) || !isFillMandatoryMode"
+        >
+          <label class="control-label">{{ 'COMPANY.PARENT_GROUP' | translate }}</label>
+          <div class="p-inputgroup">
+            <p-autoComplete
+              name="parentGroup"
+              [(ngModel)]="company.parentGroup"
+              field="name"
+              readonly="true"
+              [forceSelection]="true"
+              [minLength]="1"
+              (onClear)="company.parentGroup = null"
+            >
+              <ng-template let-entry pTemplate="item">
+                <div>
+                  <div class="p-col-fixed" width="25px">
+                    <span class="dropdown-icon">
+                      <i *ngIf="entry.type === 'INVESTOR'" class="fa fa-briefcase"></i>
+                      <i *ngIf="entry.type === 'OTHER_COMPANY'" class="fa fa-building"></i>
+                      <i *ngIf="entry.type === 'COMPANY'" class="fa fa-building-o"></i>
+                    </span>
+                  </div>
+                  <div class="p-col">
+                    <span>{{ entry.name }}</span>
+                  </div>
+                </div>
+              </ng-template>
+            </p-autoComplete>
+          </div>
+        </div>
+        <div
+          class="form-group"
+          *ngIf="
+            ((companyUnfilledKeys.monitoringCategory && isFillMandatoryMode) || !isFillMandatoryMode) &&
+            featureToggleService.isVisible('COMPANY.MONITORING_CATEGORY')
+          "
+        >
+          <label class="control-label">{{ 'COMPANY.MONITORING_CATEGORY' | translate }}</label>
+          <p-autoComplete
+            name="type"
+            [(ngModel)]="company.monitoringCategory"
+            field="value"
+            [forceSelection]="true"
+            [minLength]="1"
+            [dropdown]="false"
+            readonly="true"
+            (onClear)="company.monitoringCategory = null"
+          >
+          </p-autoComplete>
+        </div>
+
+        <!-- <div class="form-group  p-col-6">
+                                    <label class="control-label">Main Contact</label>
+                                    <div class="p-inputgroup">
+                                      <span class="p-inputgroup-addon"><i class="fas fa-search"></i></span>
+                                      <p-autoComplete name="contact"
+                                      [(ngModel)]="company.contact"
+                                      #searchDirective='searchDirective'
+                                        search-directive
+                                        [suggestions]="searchDirective.searchResults"
+                                        (completeMethod)="searchDirective.asyncSearch($event,searchService.getContacts)"
+                                        field="name"
+                                        [forceSelection]="true"
+                                        [size]="15"
+                                        [minLength]="1"
+                                        (onClear)="company.contact = null" >
+                                      </p-autoComplete>
+                                      <button type="button" pButton icon="fas fa-user-plus" pTooltip="Add Contact" tooltipPosition="top"
+                                          contact-otherCompany-window-display [dataInput]="windowDisplayConfig.CONTACT_SINGULAR_CONFIG"
+                                          [(entity)]="company.contact" class="icon-btn blue-border-btn"></button>
+                                    </div>
+                                  </div> -->
+      </div>
+
+      <div>
+        <div class="form-group" *ngIf="(companyUnfilledKeys.office && isFillMandatoryMode) || !isFillMandatoryMode">
+          <label class="control-label">{{ 'FILTER.OFFICE_IN_CHARGE' | translate }}</label>
+          <p-autoComplete
+            #Office="ngModel"
+            name="office"
+            [(ngModel)]="company.office"
+            field="officeName"
+            readonly="true"
+            [forceSelection]="true"
+            [minLength]="1"
+            [dropdown]="false"
+            (onClear)="company.office = null"
+          >
+          </p-autoComplete>
+        </div>
+        <div class="form-group" *ngIf="(companyUnfilledKeys.country && isFillMandatoryMode) || !isFillMandatoryMode">
+          <label class="control-label">{{ 'COMPANY.COUNTRY_REGION' | translate }} </label>
+          <p-autoComplete
+            #CountryHQ="ngModel"
+            name="countryHQ"
+            [(ngModel)]="company.country"
+            field="name"
+            [forceSelection]="true"
+            [minLength]="1"
+            [dropdown]="false"
+            readonly="true"
+            (onClear)="company.country = null"
+          >
+          </p-autoComplete>
+        </div>
+        <div class="form-group" *ngIf="(companyUnfilledKeys.address && isFillMandatoryMode) || !isFillMandatoryMode">
+          <label class="control-label">{{ 'COMPANY.ADDRESS' | translate }}</label>
+          <input
+            input-validation
+            (invalidInput)="inputValidationState.isValidAddress = !$event"
+            readonly
+            name="Address"
+            type="text"
+            pInputText
+            [(ngModel)]="company.address"
+          />
+        </div>
+        <div
+          class="form-group"
+          *ngIf="(companyUnfilledKeys.countriesOfOperations && isFillMandatoryMode) || !isFillMandatoryMode"
+        >
+          <label class="control-label"> {{ 'COMPANY.COUNTRIES_OF_OPERATION' | translate }} </label>
+          <span *ngFor="let company of company.countriesOfOperations">
+            <li class="locationDto">
+              {{ company.locationDto.name }}
+            </li>
+          </span>
+        </div>
+      </div>
+
+      <div>
+        <!-- <div class="form-group p-col-6">
+                                <div class="p-grid ">
+                                    <label class="control-label p-col-5">{{"COMPANY.FEMALE_LED" | translate}}</label>
+                                </div>
+                                <div class="p-grid">
+                                    <div class="p-col-7  p-inputgroup">
+                                        <p-radioButton [(ngModel)]="company.femaleLed" [value]="true"
+                                            inputId="femaleopt1" label="Yes" name="fYes"></p-radioButton>
+                                        <p-radioButton [(ngModel)]="company.femaleLed" [value]="false"
+                                            inputId="femaleopt2" label="No" name="fNo">
+                                        </p-radioButton>
+                                    </div>
+                                </div>
+                            </div> -->
+        <!-- <div class="form-group p-col-6">
+                                <div class="p-grid ">
+                                    <label class="control-label p-col-5">{{"COMPANY.YOUTH_LED" | translate}}</label>
+                                </div>
+                                <div class="p-grid">
+                                    <div class="p-col-7  p-inputgroup">
+                                        <p-radioButton [(ngModel)]="company.youthLed" [value]="true" inputId="youthopt1"
+                                            label="Yes" name="Yes">
+                                        </p-radioButton>
+                                        <p-radioButton [(ngModel)]="company.youthLed" [value]="false"
+                                            inputId="youthopt2" label="No" name="No">
+                                        </p-radioButton>
+                                    </div>
+                                </div>
+                            </div> -->
+        <div
+          class="form-group"
+          *ngIf="(companyUnfilledKeys.eAndgCategory && isFillMandatoryMode) || !isFillMandatoryMode"
+        >
+          <label class="control-label">{{ 'COMPANY.E&S_CATEGORY' | translate }}</label>
+          <div class="">
+            <div class="p-inputgroup">
+              <p-autoComplete
+                [(ngModel)]="company.eAndgCategory"
+                field="value"
+                [forceSelection]="true"
+                [minLength]="1"
+                [dropdown]="false"
+                readonly="true"
+                (onClear)="company.eAndgCategory = null"
+              >
+              </p-autoComplete>
+            </div>
+          </div>
+        </div>
+        <div class="form-group" *ngIf="companyUnfilledKeys.businessModelType">
+          <label class="control-label">{{ 'COMPANY.BUSINESS_MODEL_TYPE' | translate }}</label>
+          <div class="p-inputgroup">
+            <p-autoComplete
+              #businessModelType="ngModel"
+              name="businessModelType"
+              readonly="true"
+              [(ngModel)]="company.businessModelType"
+              field="value"
+              [forceSelection]="true"
+              [dropdown]="false"
+              (onClear)="company.businessModelType = null"
+              [minLength]="1"
+              [size]="15"
+            >
+            </p-autoComplete>
+          </div>
+        </div>
+        <div class="form-group" *ngIf="(companyUnfilledKeys.website && isFillMandatoryMode) || !isFillMandatoryMode">
+          <label class="control-label">Website</label>
+          <div>
+            <div>
+              <span class="text-primary" (click)="showLinkSection()">{{
+                company.website ? company.website : '_'
+              }}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="sm-12">
+      <div>
+        <div
+          class="form-group"
+          *ngIf="
+            featureToggleService.isVisible('COMPANY.SECTOR_GICS') &&
+            ((companyUnfilledKeys.sectors && isFillMandatoryMode) || !isFillMandatoryMode)
+          "
+        >
+          <label class="control-label">{{ 'COMPANY.SECTOR_GICS' | translate }}</label>
+          <div *ngIf="company.sectors.length == 0"><span class="text-primary">_</span></div>
+          <span *ngFor="let sector of company.sectors">
+            <li class="sectorDto">
+              {{ sector.sectorDto.name }}
+            </li>
+          </span>
+        </div>
+        <div
+          class="form-group"
+          *ngIf="
+            ((companyUnfilledKeys.financialESGSector && isFillMandatoryMode) || !isFillMandatoryMode) &&
+            featureToggleService.isVisible('COMPANY.FINANCIAL_SECTOR')
+          "
+        >
+          <label class="control-label">{{ 'COMPANY.FINANCIAL_SECTOR' | translate }}</label>
+          <p-autoComplete
+            #financialType="ngModel"
+            name="financialType"
+            readonly="true"
+            [(ngModel)]="company.financialESGSector"
+            field="value"
+            [forceSelection]="true"
+            [minLength]="1"
+            [dropdown]="false"
+            (onClear)="company.financialESGSector = null"
+          >
+          </p-autoComplete>
+        </div>
+
+        <div
+          class="form-group"
+          *ngIf="
+            ((companyUnfilledKeys.africinvestSector && isFillMandatoryMode) || !isFillMandatoryMode) &&
+            featureToggleService.isVisible('COMPANY.SECTOR')
+          "
+        >
+          <label class="control-label">{{ 'COMPANY.SECTOR' | translate }}</label>
+          <p-autoComplete
+            name="africinvestSector"
+            [(ngModel)]="company.africinvestSector"
+            field="value"
+            [forceSelection]="true"
+            [minLength]="1"
+            [dropdown]="false"
+            readonly="true"
+            (onClear)="company.africinvestSector = null"
+          >
+          </p-autoComplete>
+        </div>
+
+        <div
+          class="company-busns-container"
+          *ngIf="(companyUnfilledKeys.businessDescription && isFillMandatoryMode) || !isFillMandatoryMode"
+        >
+          <label class="control-label"> {{ 'COMPANY.BUSINESS_DESCRIPTION' | translate }} </label>
+          <div
+            class="textSection Desc"
+            [froalaView]="company.businessDescription ? company.businessDescription : '_'"
+          ></div>
+        </div>
+      </div>
+
+      <div>
+        <div class="form-group" *ngIf="(companyUnfilledKeys.asOfYear && isFillMandatoryMode) || !isFillMandatoryMode">
+          <label class="control-label"> {{ 'COMPANY.AS_OF_DATE' | translate }} </label>
+          <input pInputText [(ngModel)]="company.asOfYear" type="number" readonly />
+        </div>
+        <div class="form-group" *ngIf="(companyUnfilledKeys.currency && isFillMandatoryMode) || !isFillMandatoryMode">
+          <label class="control-label"> {{ 'DEAL.CURRENCY' | translate }} </label>
+          <p-autoComplete
+            [(ngModel)]="company.currency"
+            field="name"
+            [forceSelection]="true"
+            [minLength]="1"
+            [dropdown]="false"
+            (onClear)="company.currency = null"
+            readonly="true"
+          >
+          </p-autoComplete>
+        </div>
+        <div class="form-group" *ngIf="(companyUnfilledKeys.turnover && isFillMandatoryMode) || !isFillMandatoryMode">
+          <label class="control-label"> {{ 'COMPANY.TURNOVER' | translate }} </label>
+          <input
+            (number)="company.turnover = $event"
+            (keydown)="onDelete($event)"
+            [stringToNumber]="company.turnover != null ? company.turnover.toString(10) : ''"
+            number-format
+            readonly
+            pInputText
+            type="text"
+          />
+        </div>
+        <div
+          class="form-group"
+          *ngIf="(companyUnfilledKeys.numberOfEmployees && isFillMandatoryMode) || !isFillMandatoryMode"
+        >
+          <label class="control-label"> {{ 'COMPANY.NUMBER_OF_EMPLOYEES' | translate }} </label>
+          <input
+            (number)="company.numberOfEmployees = $event"
+            (keydown)="onDelete($event)"
+            readonly
+            [stringToNumber]="company.numberOfEmployees != null ? company.numberOfEmployees.toString(10) : ''"
+            number-format
+            pInputText
+            type="text"
+          />
+        </div>
+        <div
+          class="form-group"
+          *ngIf="(companyUnfilledKeys.totalAssets && isFillMandatoryMode) || !isFillMandatoryMode"
+        >
+          <label class="control-label">{{ 'COMPANY.TOTAL_ASSETS' | translate }} </label>
+          <input
+            (number)="company.totalAssets = $event"
+            (keydown)="onDelete($event)"
+            [stringToNumber]="company.totalAssets != null ? company.totalAssets.toString(10) : ''"
+            number-format
+            pInputText
+            type="text"
+            readonly
+          />
+        </div>
+        <div class="no-padding">
+          <div>
+            <div class="form-group" *ngIf="(companyUnfilledKeys.ebitda && isFillMandatoryMode) || !isFillMandatoryMode">
+              <label class="control-label">EBITDA</label>
+              <input
+                (number)="company.ebitda = $event"
+                (keydown)="onDelete($event)"
+                readonly
+                [stringToNumber]="company.ebitda != null ? company.ebitda.toString(10) : ''"
+                number-format
+                pInputText
+                type="text"
+              />
+            </div>
+            <div
+              class="form-group"
+              *ngIf="(companyUnfilledKeys.netIncome && isFillMandatoryMode) || !isFillMandatoryMode"
+            >
+              <label class="control-label"> {{ 'COMPANY.NET_INCOME' | translate }} </label>
+              <input
+                (number)="company.netIncome = $event"
+                (keydown)="onDelete($event)"
+                readonly
+                [stringToNumber]="company.netIncome != null ? company.netIncome.toString(10) : ''"
+                number-format
+                pInputText
+                type="text"
+              />
+            </div>
+          </div>
+        </div>
+        <div class="no-padding">
+          <div>
+            <div
+              class="form-group"
+              *ngIf="(companyUnfilledKeys.netDebt && isFillMandatoryMode) || !isFillMandatoryMode"
+            >
+              <label class="control-label"> {{ 'COMPANY.NET_DEBT' | translate }} </label>
+              <input
+                (number)="company.netDebt = $event"
+                (keydown)="onDelete($event)"
+                readonly
+                [stringToNumber]="company.netDebt != null ? company.netDebt.toString(10) : ''"
+                number-format
+                pInputText
+                type="text"
+              />
+            </div>
+            <div class="form-group" *ngIf="(companyUnfilledKeys.equity && isFillMandatoryMode) || !isFillMandatoryMode">
+              <label class="control-label"> {{ 'COMPANY.EQUITY' | translate }} </label>
+              <input
+                (number)="company.equity = $event"
+                (keydown)="onDelete($event)"
+                readonly
+                [stringToNumber]="company.equity != null ? company.equity.toString(10) : ''"
+                number-format
+                pInputText
+                type="text"
+              />
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div *ngIf="companyUnfilledKeys.description">
+        <div class="form-group">
+          <label class="control-label"> {{ 'COMPANY.COMPANY_DESCRIPTION' | translate }} </label>
+          <div
+            class="textSection Desc"
+            [froalaView]="company.companyDescription ? company.companyDescription : '_'"
+          ></div>
+        </div>
+      </div>
+      <div *ngIf="companyUnfilledKeys.stakeholders">
+        <div class="form-group">
+          <label class="control-label"> {{ 'COMPANY.KEY_STAKEHOLDERS' | translate }} </label>
+          <div class="textSection Desc" [froalaView]="company.keyStakeholders ? company.keyStakeholders : '_'"></div>
+        </div>
+      </div>
+
+      <div>
+        <div
+          class="form-group"
+          *ngIf="(companyUnfilledKeys.shareholdingText && isFillMandatoryMode) || !isFillMandatoryMode"
+        >
+          <label class="control-label"> {{ 'COMPANY.INDICATIVE_SHAREHOLDING' | translate }} </label>
+          <div class="textSection Desc" [froalaView]="company.shareholdingText ? company.shareholdingText : '_'"></div>
+        </div>
+      </div>
+
+      <div *ngIf="items.length > 0">
+        <div>
+          <div class="control-label-container" *ngFor="let item of items">
+            <label class="control-label"> {{ item.label }}</label>
+            <input readonly *ngIf="item.type == 'Date'" type="text" [ngModel]="item.value" />
+            <input readonly *ngIf="item.type == 'Number'" type="number" [ngModel]="item.value" />
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

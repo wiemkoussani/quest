@@ -1,0 +1,62 @@
+<div class="template-phase-container">
+  <!-- Header with step indicator -->
+  <div class="phase-header">
+    <h2>Select Your Template</h2>
+    <p>Choose the visual style for your report.</p>
+  </div>
+
+  <!-- Carousel section -->
+  <div class="carousel-wrapper">
+    <button class="carousel-arrow carousel-arrow-prev" (click)="prevTemplate()" aria-label="Previous template">
+      <span>&lt;</span>
+    </button>
+
+    <div class="templates-carousel">
+      <div
+        *ngFor="let template of getVisibleTemplates()"
+        class="template-card"
+        [class.selected]="selectedTemplate?.id === template.id"
+        (click)="selectTemplate(template)"
+      >
+        <!-- Template Preview -->
+        <div
+          class="template-preview"
+          [style.background-color]="template.primaryColor"
+          [style.color]="template.textColor"
+        >
+          <div class="preview-content">
+            <div class="mock-header" [style.background-color]="template.accentColor">Logo Area</div>
+            <div class="mock-body">
+              <div class="mock-line" [style.width]="'80%'"></div>
+              <div class="mock-line" [style.width]="'90%'"></div>
+              <div class="mock-line" [style.width]="'70%'"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Template Info -->
+        <div class="template-info">
+          <h3>{{ template.name }}</h3>
+          <p class="template-description">{{ template.description }}</p>
+          <div class="template-details">
+            <span class="layout-badge">{{ template.layoutStyle }}</span>
+          </div>
+        </div>
+
+        <!-- Selection indicator -->
+        <div class="selection-indicator" *ngIf="selectedTemplate?.id === template.id">
+          <span class="checkmark">✓</span>
+        </div>
+      </div>
+    </div>
+
+    <button class="carousel-arrow carousel-arrow-next" (click)="nextTemplate()" aria-label="Next template">
+      <span>&gt;</span>
+    </button>
+  </div>
+
+  <!-- Action buttons -->
+  <div class="action-buttons">
+    <button class="btn btn-continue" [disabled]="!selectedTemplate" (click)="onContinue()">Continue to Generate</button>
+  </div>
+</div>

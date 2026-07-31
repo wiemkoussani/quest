@@ -1,0 +1,34 @@
+<page-loader show-loader="loaderPage"></page-loader>
+<scroll-top></scroll-top>
+<div class="actions-view">
+	<div notifybar class="notif-comp"></div>
+	<span class="actions-view-container clearfx">
+		<button class="btn btn-default actions-btn" ng-click="addAlert()">
+			<i class="fa fa-bell-o" aria-hidden="true"></i>
+			Add alert
+		</button>	
+	</span>
+</div>
+<div class="actions-view" ng-show="showFilterButton">
+				<div class="actions-view-container clearfx">
+					<div class="simulate-container pull-right" >
+						<div class="modal-input-date">
+							<span class="input-group-btn">
+								<button style="padding: 0 10px;" class="btn" ng-click="getAllAlerts()" ng-class="{'alertType-activated':allAlertsSelected}">
+								All Alerts
+								</button>
+								<button style="padding: 0 10px;" class="btn" ng-click="getPreviousAlerts()" ng-class="{'alertType-activated':previousAlertsSelected}">
+								Previous Alerts
+								</button>
+								<button style="padding: 0 10px;" class="btn" ng-click="getUpComingAlerts()" ng-class="{'alertType-activated':upcomingAlertsSelected}">
+								Upcoming Alerts
+								</button>
+							</span>
+						</div>		
+					</div>
+				</div>
+			</div>
+
+<div class="actions-results">
+	<custom-grid theme="grid-theme" class="scrollable" id="alertGrid" ng-if="showGrid" column-defs="columnDefs" data="data" options="options" pagination-options="paginationOptions" control="gridDetailsAlerts" exporter-file-name="'Alerts'" ></custom-grid>
+</div>

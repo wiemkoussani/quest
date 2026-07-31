@@ -1,0 +1,103 @@
+<p-toast></p-toast>
+<div id="managementFeesWelcome">
+  <div class="p-col-12" align="right">
+    <button
+      id="managementFeesSimulationPerYear"
+      pButton
+      pRipple
+      label="{{ 'FUND.SIMULATION_PER_YEAR' | translate }}"
+      class="orange-btn"
+      (click)="manageConfigurations()"
+    ></button>
+  </div>
+  <div class="p-col-12" align="right">
+    <div id="managementFeesYear" class="p-grid p-col-4">
+      <form [formGroup]="filterForm" class="form">
+        <p-autoComplete
+          #searchDirective="searchDirective"
+          search-directive
+          name="type"
+          formControlName="years"
+          [suggestions]="searchDirective.searchResults"
+          field="label"
+          [multiple]="true"
+          [forceSelection]="true"
+          (completeMethod)="searchDirective.syncSearch($event, years, 'label')"
+          [minLength]="1"
+          [dropdown]="true"
+        >
+        </p-autoComplete>
+      </form>
+    </div>
+  </div>
+  <div class="section-not-found" *ngIf="investorContributions.length == 0">
+    {{ 'TABLE.NO_CONTRIBUTION_FOUND' | translate }}
+  </div>
+  <div id="managementFeesTable" class="p-grid" *ngIf="investorContributions.length != 0">
+    <p-table
+      id="ContributionTable"
+      [value]="investorContributions"
+      class="scrollable-table"
+      [paginator]="true"
+      [rows]="nbOfContributions"
+      [totalRecords]="totalContributions"
+      (onPage)="onPageChange($event)"
+    >
+      <ng-template pTemplate="header">
+        <tr>
+          <th class="width-1" colspan="3"></th>
+          <ng-container *ngFor="let year of displayedYears">
+            <th class="width-2"></th>
+            <th class="width-2-center">{{ year }}</th>
+            <th class="width-2"></th>
+          </ng-container>
+          <th class="width-2"></th>
+        </tr>
+        <tr>
+          <th class="width-2" [pSortableColumn]="'invesor.shortName'">
+            {{ 'TABLE.INVESTOR' | translate }}
+            <p-sortIcon [field]="'invesor.shortName'"></p-sortIcon>
+          </th>
+          <th class="width-2" [pSortableColumn]="'totalCommitment'">
+            {{ 'TABLE.COMMITMENT_FCY' | translate }}
+            <p-sortIcon [field]="'totalCommitment'"></p-sortIcon>
+          </th>
+          <th class="width-2" [pSortableColumn]="'commitmentPercentage'">
+            {{ 'TABLE.COMMITMENT_RATE' | translate }}
+            <p-sortIcon [field]="'commitmentPercentage'"></p-sortIcon>
+          </th>
+          <ng-container *ngFor="let year of displayedYears">
+            <th class="width-2">{{ 'FEES.MANAGEMENT_FEES_RATE' | translate }}</th>
+            <th class="width-2">S1 {{ year }} {{ 'FEES.MANAGEMENT_FEES' | translate }}</th>
+            <th class="width-2">S2 {{ year }} {{ 'FEES.MANAGEMENT_FEES' | translate }}</th>
+          </ng-container>
+          <th class="width-2">{{ 'TABLE.TOTAL' | translate }}</th>
+        </tr>
+      </ng-template>
+      <ng-template pTemplate="body" let-contribution>
+        <tr>
+          <td class="width-2">{{ contribution.investor.name }}</td>
+          <td class="width-2">{{ contribution.totalCommitment | numberFormat }}</td>
+          <td class="width-2">{{ contribution.commitmentPercentage | numberFormat }}</td>
+          <ng-container *ngFor="let year of displayedYears">
+            <td class="width-2">{{ getStatModel(contribution, year).managementFeesPercentage | numberFormat }}</td>
+            <td class="width-2">{{ getStatModel(contribution, year).firstSemesterAmount | numberFormat }}</td>
+            <td class="width-2">{{ getStatModel(contribution, year).secondSemesterAmount | numberFormat }}</td>
+          </ng-container>
+          <td class="width-2">{{ getTotalByInvestor(contribution) | numberFormat }}</td>
+        </tr>
+      </ng-template>
+      <ng-template pTemplate="footer">
+        <th class="width-2"></th>
+        <th class="width-2"></th>
+        <th class="width-2"></th>
+        <ng-container *ngFor="let year of displayedYears">
+          <th class="width-2">{{ getTotalPerStat('managementFeesPercentage', year) | numberFormat }}</th>
+          <th class="width-2">{{ getTotalPerStat('firstSemesterAmount', year) | numberFormat }}</th>
+          <th class="width-2">{{ getTotalPerStat('secondSemesterAmount', year) | numberFormat }}</th>
+        </ng-container>
+        <th class="width-2">{{ getSumOfTotalsPerInvestor() | numberFormat }}</th>
+      </ng-template>
+    </p-table>
+  </div>
+</div>

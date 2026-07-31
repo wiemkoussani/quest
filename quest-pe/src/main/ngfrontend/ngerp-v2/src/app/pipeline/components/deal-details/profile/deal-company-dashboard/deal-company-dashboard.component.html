@@ -1,0 +1,820 @@
+<div class="p-grid no-padding scroll">
+  <div class="p-col-6 sm-12">
+    <p-fieldset id="Companyprofile">
+      <p-header>
+        {{ 'DEAL.COMPANY_PROFILE' | translate }}
+        <button
+          (click)="editCompanyProfile()"
+          *ngIf="hasUpdateOperationAccess()"
+          class="icon-btn transparent-border-btn"
+          icon="fa fa-pencil"
+          pButton
+        ></button>
+      </p-header>
+
+      <div class="p-grid">
+        <table class="details-value-tab p-10">
+          <tr>
+            <td *ngIf="overviewFieldsState['companyLogo'].displayed" class="companyLogo">
+              <img
+                *ngIf="dealOverview.companyProfile.companyLogo == null"
+                class="default-logo"
+                src="assets/img/image.png"
+              />
+              <img *ngIf="dealOverview.companyProfile.companyLogo != null" [src]="imageToShow" class="img-logo" />
+            </td>
+            <td class="td-1">
+              <span class="td-1-span"
+                >{{ dealOverview.companyProfile.company?.name }} ({{
+                  dealOverview.companyProfile.company?.shortName
+                }})</span
+              >
+              <span *ngIf="dealOverview.status === 'IDENTIFIED'" class="badge badge-pill badge-default">{{
+                dealOverview.status
+              }}</span>
+              <span *ngIf="dealOverview.status === 'PIPELINE'" class="badge badge-pill badge-success">{{
+                dealOverview.status
+              }}</span>
+              <span *ngIf="dealOverview.status === 'IN_PORTFOLIO'" class="badge badge-pill badge-danger">{{
+                dealOverview.status
+              }}</span>
+              <span *ngIf="dealOverview.status === 'EXITED'" class="badge badge-pill badge-info">{{
+                dealOverview.status
+              }}</span>
+            </td>
+            <td *ngIf="overviewFieldsState['dropboxLink'].displayed" align="right" class="td-2">
+              <a
+                *ngIf="dealOverview.companyProfile.dropboxLink != null"
+                [href]="dealOverview.companyProfile.dropboxLink"
+                target="_blank"
+              >
+                <button
+                  class="icon-btn blue-border-btn"
+                  icon="fa fa-dropbox"
+                  pButton
+                  pTooltip="{{ 'FUND.DROPBOX_LINK' | translate }}"
+                  type="button"
+                ></button>
+              </a>
+            </td>
+          </tr>
+          <tr>
+            <td *ngIf="overviewFieldsState['companyDescription'].displayed" colspan="3">
+              <div [froalaView]="dealOverview.companyProfile.companyDescription" class="p-grid"></div>
+            </td>
+          </tr>
+        </table>
+      </div>
+      <div class="p-grid">
+        <p-accordion [multiple]="true">
+          <p-accordionTab header="{{ 'DEAL.OTHER_COMPANY_INFO' | translate }}">
+            <div class="p-grid">
+              <app-deal-company-dashboard-fields
+                [overviewMainTerms]="dealOverview.overviewMainTerms"
+                [companySize]="dealOverview.companySize"
+                [multiples]="dealOverview.multiples"
+                [dealInfo]="dealOverview.dealInfo"
+                [cashInOut]="dealOverview.cashInOut"
+                [mainInformations]="dealOverview.mainInformations"
+                [companyProfile]="dealOverview.companyProfile"
+                [overviewFieldsState]="overviewFieldsState"
+                [keys]="companyProfileKeys"
+                [data]="{ fullAddress: fullAddress }"
+              ></app-deal-company-dashboard-fields>
+              <div *ngIf="featureToggleService.isVisible('DEAL.REGIONAL_DEVELOPMENT')" class="form-group p-col-6">
+                <div class="p-grid">
+                  <div class="p-col-6">
+                    <label class="control-label">{{ 'DEAL.REGIONAL_DEVELOPMENT' | translate }}</label>
+                  </div>
+                  <div class="p-col-6">
+                    <label class="value-label">{{
+                      dealOverview.companyProfile.delegation != null
+                        ? dealOverview.companyProfile.delegation.regionalDevelopmentArea == true
+                          ? 'Yes'
+                          : 'No'
+                        : '-'
+                    }}</label>
+                  </div>
+                </div>
+              </div>
+
+              <div *ngFor="let param of dealOverview.companyProfile.companyProfileparams" class="form-group p-col-6">
+                <div class="p-grid">
+                  <div class="p-col-6">
+                    <label class="control-label">{{ param.otherParameter.value }}</label>
+                  </div>
+                  <div class="p-col-6">
+                    <label class="value-label">{{ param.value != null ? param.value : '-' }}</label>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div *ngIf="parameters.companyKeyDate.length > 0" class="p-grid">
+              <div class="custom-steps-container" class="p-col-12">
+                <custom-steps [activeIndex]="1" [model]="items" [readonly]="false"></custom-steps>
+              </div>
+            </div>
+          </p-accordionTab>
+        </p-accordion>
+      </div>
+    </p-fieldset>
+    <div>
+      <p-tabView styleClass="dashboard-tab">
+        <p-tabPanel *ngIf="showKeyFigures()">
+          <ng-template pTemplate="header">
+            <span>
+              {{ 'DEAL.COMPANYSIZE' | translate
+              }}<!-- editSection('CompanySize') -->
+              <button
+                (click)="editCompanySize()"
+                *ngIf="hasUpdateOperationAccess() && !data.isReadOnlyAccessRights"
+                class="icon-btn transparent-border-btn"
+                icon="fa fa-pencil"
+                pButton
+              ></button>
+            </span>
+          </ng-template>
+          <div class="overview">
+            <p-table [value]="values">
+              <ng-template pTemplate="header">
+                <tr>
+                  <th
+                    *ngIf="
+                      overviewFieldsState['asOfYear'].displayed && featureToggleService.isVisible('COMPANY.AS_OF_YEAR')
+                    "
+                  >
+                    {{ 'COMPANY.AS_OF_YEAR' | translate }}
+                  </th>
+                  <th
+                    *ngIf="
+                      overviewFieldsState['asOfDate'].displayed && featureToggleService.isVisible('COMPANY.AS_OF_DATE')
+                    "
+                  >
+                    {{ 'COMPANY.AS_OF_DATE' | translate }}
+                  </th>
+                  <th *ngIf="overviewFieldsState['financialsCurrency'].displayed">
+                    {{ 'DEAL.DASHBOARD_CURRENCY' | translate }}
+                  </th>
+
+                  <th
+                    *ngIf="
+                      overviewFieldsState['revenue'].displayed && featureToggleService.isVisible('COMPANY.REVENUE')
+                    "
+                  >
+                    {{ revenueTitle | translate }}
+                  </th>
+                  <th *ngIf="overviewFieldsState['ebitda'].displayed">{{ ebitdaTitle | translate }}</th>
+                </tr>
+              </ng-template>
+              <ng-template let-val pTemplate="body">
+                <tr>
+                  <td
+                    *ngIf="
+                      overviewFieldsState['asOfYear'].displayed && featureToggleService.isVisible('COMPANY.AS_OF_YEAR')
+                    "
+                  >
+                    {{ dealOverview.companySize.asOfYear }}
+                  </td>
+                  <td
+                    *ngIf="
+                      overviewFieldsState['asOfDate'].displayed && featureToggleService.isVisible('COMPANY.AS_OF_DATE')
+                    "
+                  >
+                    {{ dealOverview.companySize.asOfDate | date : 'dd/MM/yyyy' }}
+                  </td>
+                  <td *ngIf="overviewFieldsState['financialsCurrency'].displayed">
+                    {{ dealOverview.companySize.financialsCurrency?.name }}
+                  </td>
+
+                  <td
+                    *ngIf="
+                      overviewFieldsState['revenue'].displayed && featureToggleService.isVisible('COMPANY.REVENUE')
+                    "
+                  >
+                    {{
+                      dealOverview.companySize?.revenue == 0 ? 0 : (dealOverview.companySize?.revenue | numberFormat)
+                    }}
+                  </td>
+                  <td *ngIf="overviewFieldsState['ebitda'].displayed">
+                    {{ dealOverview.companySize.ebitda == 0 ? 0 : (dealOverview.companySize.ebitda | numberFormat) }}
+                  </td>
+                </tr>
+              </ng-template>
+            </p-table>
+          </div>
+          <div class="overview">
+            <p-table [value]="values">
+              <ng-template pTemplate="header">
+                <tr>
+                  <th *ngIf="overviewFieldsState['netIncome'].displayed">{{ 'DEAL.NET_INCOME' | translate }}</th>
+                  <th *ngIf="overviewFieldsState['netEquity'].displayed">{{ 'DEAL.NET_EQUITY' | translate }}</th>
+                  <th
+                    *ngIf="overviewFieldsState['netDebt'].displayed && featureToggleService.isVisible('DEAL.NET_DEBT')"
+                  >
+                    {{ 'DEAL.NET_DEBT' | translate }}
+                  </th>
+                  <th *ngIf="overviewFieldsState['totalAssets'].displayed">{{ 'DEAL.TOTAL_ASSETS' | translate }}</th>
+                  <th
+                    *ngIf="overviewFieldsState['salaries'].displayed && featureToggleService.isVisible('DEAL.SALARIES')"
+                  >
+                    {{ 'DEAL.SALARIES' | translate }}
+                  </th>
+                  <th
+                    *ngIf="
+                      overviewFieldsState['numberOfEmployees'].displayed &&
+                      featureToggleService.isVisible('DEAL.NB_EMPLOYEES')
+                    "
+                  >
+                    {{ 'DEAL.NB_EMPLOYEES' | translate }}
+                  </th>
+                  <th
+                    *ngIf="overviewFieldsState['turnover'].displayed && featureToggleService.isVisible('DEAL.TURNOVER')"
+                  >
+                    {{ 'COMPANY.TURNOVER' | translate }}
+                  </th>
+                </tr>
+              </ng-template>
+              <ng-template pTemplate="body">
+                <tr>
+                  <td *ngIf="overviewFieldsState['netIncome'].displayed">
+                    {{
+                      dealOverview.companySize.netIncome == 0 ? 0 : (dealOverview.companySize.netIncome | numberFormat)
+                    }}
+                  </td>
+                  <td *ngIf="overviewFieldsState['netEquity'].displayed">
+                    {{
+                      dealOverview.companySize.netEquity == 0 ? 0 : (dealOverview.companySize.netEquity | numberFormat)
+                    }}
+                  </td>
+                  <td
+                    *ngIf="overviewFieldsState['netDebt'].displayed && featureToggleService.isVisible('DEAL.NET_DEBT')"
+                  >
+                    {{ dealOverview.companySize.netDebt == 0 ? 0 : (dealOverview.companySize.netDebt | numberFormat) }}
+                  </td>
+                  <td *ngIf="overviewFieldsState['totalAssets'].displayed">
+                    {{
+                      dealOverview.companySize.totalAssets == 0
+                        ? 0
+                        : (dealOverview.companySize.totalAssets | numberFormat)
+                    }}
+                  </td>
+                  <td
+                    *ngIf="overviewFieldsState['salaries'].displayed && featureToggleService.isVisible('DEAL.SALARIES')"
+                  >
+                    {{
+                      dealOverview.companySize.salaries == 0 ? 0 : (dealOverview.companySize.salaries | numberFormat)
+                    }}
+                  </td>
+                  <td
+                    *ngIf="
+                      overviewFieldsState['numberOfEmployees'].displayed &&
+                      featureToggleService.isVisible('DEAL.NB_EMPLOYEES')
+                    "
+                  >
+                    {{
+                      dealOverview.companySize.numberOfEmployees == 0
+                        ? 0
+                        : (dealOverview.companySize.numberOfEmployees | numberFormat)
+                    }}
+                  </td>
+                  <td
+                    *ngIf="overviewFieldsState['turnover'].displayed && featureToggleService.isVisible('DEAL.TURNOVER')"
+                  >
+                    {{
+                      dealOverview.companySize.turnover == 0 ? 0 : (dealOverview.companySize.turnover | numberFormat)
+                    }}
+                  </td>
+                </tr>
+              </ng-template>
+            </p-table>
+          </div>
+
+          <div *ngFor="let dynamicKeyFiguresArray of dynamicKeyFigures" class="overview">
+            <p-table [value]="values">
+              <ng-template pTemplate="header">
+                <tr>
+                  <th *ngFor="let elt of dynamicKeyFiguresArray">{{ elt.label }}</th>
+                </tr>
+              </ng-template>
+              <ng-template pTemplate="body">
+                <tr>
+                  <td *ngFor="let elt of dynamicKeyFiguresArray">
+                    {{ elt.value == 0 ? 0 : (elt.value | numberFormat) }}
+                  </td>
+                </tr>
+              </ng-template>
+            </p-table>
+          </div>
+
+          <!--CUSTOM FIELDS FOR KEY FIGURES-->
+          <div class="overview custom-keyfigures-tables-content">
+            <ng-container *ngFor="let customKey of customKeyFiguresList">
+              <p-table
+                *ngIf="
+                  customKeyFiguresConfigMap.get(customKey.id) && customKeyFiguresConfigMap.get(customKey.id).displayed
+                "
+                [value]="values"
+                class="custom-keyfigures-table"
+              >
+                <ng-template pTemplate="header">
+                  <tr>
+                    <th>{{ customKey.fieldName }}</th>
+                  </tr>
+                </ng-template>
+                <ng-template pTemplate="body">
+                  <tr *ngIf="customKeyFiguresValuesMap.get(customKey.id); else emptyKeyFigureValue">
+                    <td>{{ customKeyFiguresValuesMap.get(customKey.id).values | customFieldValue : customKey }}</td>
+                  </tr>
+                  <ng-template #emptyKeyFigureValue>
+                    <tr>
+                      <td>-</td>
+                    </tr>
+                  </ng-template>
+                </ng-template>
+              </p-table>
+            </ng-container>
+          </div>
+        </p-tabPanel>
+        <p-tabPanel *ngIf="showCashInCashOut()">
+          <ng-template pTemplate="header"
+            ><!-- editSection('CashInCashOut') -->
+            <span>
+              {{ 'DEAL.CASH_IN_OUT' | translate }}
+              <button
+                (click)="editCashInOut()"
+                *ngIf="hasUpdateOperationAccess() && !data.isReadOnlyAccessRights"
+                class="icon-btn transparent-border-btn"
+                icon="fa fa-pencil"
+                pButton
+              ></button>
+            </span>
+          </ng-template>
+          <app-deal-company-dashboard-fields
+            [overviewMainTerms]="dealOverview.overviewMainTerms"
+            [companySize]="dealOverview.companySize"
+            [multiples]="dealOverview.multiples"
+            [dealInfo]="dealOverview.dealInfo"
+            [cashInOut]="dealOverview.cashInOut"
+            [mainInformations]="dealOverview.mainInformations"
+            [companyProfile]="dealOverview.companyProfile"
+            [overviewFieldsState]="overviewFieldsState"
+            [keys]="fieldSetsWithRelatedFields['DEAL_CASH_IN_OUT']['ALL_FIELDS']"
+            [data]="{ fullAddress: fullAddress }"
+          ></app-deal-company-dashboard-fields>
+        </p-tabPanel>
+        <p-tabPanel *ngIf="showValuationAtEntry()">
+          <ng-template pTemplate="header">
+            <span>
+              {{ 'DEAL.MULTIPLES_ENTRY' | translate
+              }}<!-- editSection('Multiples') -->
+              <button
+                (click)="editMultiples()"
+                *ngIf="hasUpdateOperationAccess() && !data.isReadOnlyAccessRights"
+                class="icon-btn transparent-border-btn"
+                icon="fa fa-pencil"
+                pButton
+              ></button>
+            </span>
+          </ng-template>
+          <app-deal-company-dashboard-fields
+            [overviewMainTerms]="dealOverview.overviewMainTerms"
+            [companySize]="dealOverview.companySize"
+            [multiples]="dealOverview.multiples"
+            [dealInfo]="dealOverview.dealInfo"
+            [cashInOut]="dealOverview.cashInOut"
+            [mainInformations]="dealOverview.mainInformations"
+            [companyProfile]="dealOverview.companyProfile"
+            [overviewFieldsState]="overviewFieldsState"
+            [keys]="fieldSetsWithRelatedFields['DEAL_MULTIPLES_AT_ENTRY']['ALL_FIELDS']"
+            [data]="{ fullAddress: fullAddress }"
+          ></app-deal-company-dashboard-fields>
+          <div class="p-grid">
+            <div *ngFor="let param of dealOverview?.multiples?.valuationAtEntry" class="form-group p-col-6">
+              <div class="p-grid">
+                <div class="p-col-6">
+                  <label class="control-label"> {{ param.parameter.value }}</label>
+                </div>
+                <div class="p-col-6">
+                  <label class="value-label"> {{ param.value | numberFormat }}</label>
+                </div>
+              </div>
+            </div>
+
+            <!--CUSTOM FIELDS FOR VALUATION AT ENTRY-->
+            <ng-container *ngFor="let customValuation of customValuationAtEntryList">
+              <div
+                *ngIf="
+                  customValuationAtEntryConfigMap.get(customValuation.id) &&
+                  customValuationAtEntryConfigMap.get(customValuation.id).displayed
+                "
+                class="form-group p-col-6"
+              >
+                <div class="p-grid">
+                  <div class="p-col-6">
+                    <label class="control-label">{{ customValuation.fieldName }}</label>
+                  </div>
+                  <div class="p-col-6">
+                    <label
+                      *ngIf="customValuationAtEntryValuesMap.get(customValuation.id); else emptyValuationAtEntryValue"
+                      class="value-label"
+                    >
+                      <span>{{
+                        customValuationAtEntryValuesMap.get(customValuation.id).values
+                          | customFieldValue : customValuation
+                      }}</span>
+                    </label>
+                    <ng-template #emptyValuationAtEntryValue>
+                      <label class="value-label">-</label>
+                    </ng-template>
+                  </div>
+                </div>
+              </div>
+            </ng-container>
+          </div>
+        </p-tabPanel>
+      </p-tabView>
+    </div>
+
+    <p-fieldset>
+      <p-header
+        >{{ 'DEAL.OTHER_DEAL_INFO' | translate
+        }}<!-- editSection('DealInfo') -->
+        <button
+          (click)="editDealInfo()"
+          *ngIf="hasUpdateOperationAccess() && !data.isReadOnlyAccessRights"
+          class="icon-btn transparent-border-btn"
+          icon="fa fa-pencil"
+          pButton
+        ></button>
+      </p-header>
+      <app-deal-company-dashboard-fields
+        [overviewMainTerms]="dealOverview.overviewMainTerms"
+        [companySize]="dealOverview.companySize"
+        [multiples]="dealOverview.multiples"
+        [dealInfo]="dealOverview.dealInfo"
+        [cashInOut]="dealOverview.cashInOut"
+        [mainInformations]="dealOverview.mainInformations"
+        [companyProfile]="dealOverview.companyProfile"
+        [overviewFieldsState]="overviewFieldsState"
+        [keys]="fieldSetsWithRelatedFields['DEAL_OTHER_INFORMATION']['ALL_FIELDS']"
+        [data]="{ fullAddress: fullAddress }"
+      ></app-deal-company-dashboard-fields>
+      <div class="form-group p-grid">
+        <div *ngFor="let param of dealOverview.dealInfo.dealInfoparams" class="form-group p-col-6">
+          <div class="p-grid">
+            <div class="p-col-6">
+              <label class="control-label">{{ param.otherParameter.value }}</label>
+            </div>
+            <div class="p-col-6">
+              <label class="value-label">{{ param.value != null ? param.value : '-' }}</label>
+            </div>
+          </div>
+        </div>
+      </div>
+      <!--CUSTOM FIELDS FOR OTHER DEAL INFO-->
+      <ng-container *ngFor="let customDealInfoFieldset of customDealInfoForm.fieldSets">
+        <p-fieldset
+          *ngIf="customDealInfoFieldset.fields.length > 0"
+          [legend]="customDealInfoFieldset.fieldsetName"
+          class="p-col-12"
+        >
+          <div class="form-group p-grid">
+            <ng-container *ngFor="let customDealInfo of customDealInfoFieldset.fields">
+              <ng-container
+                *ngIf="
+                  customDealInfoConfigMap.get(customDealInfo.id) &&
+                  customDealInfoConfigMap.get(customDealInfo.id).displayed
+                "
+              >
+                <div class="p-grid p-col-6">
+                  <div class="p-col-6">
+                    <label class="control-label">{{ customDealInfo.fieldName }}</label>
+                  </div>
+                  <div class="p-col-6">
+                    <label
+                      *ngIf="customDealInfoValuesMap.get(customDealInfo.id); else emptyOtherDealInfoValue"
+                      class="value-label"
+                    >
+                      <span>{{
+                        customDealInfoValuesMap.get(customDealInfo.id).values | customFieldValue : customDealInfo
+                      }}</span>
+                    </label>
+                    <ng-template #emptyOtherDealInfoValue>
+                      <label class="value-label">-</label>
+                    </ng-template>
+                  </div>
+                </div>
+              </ng-container>
+            </ng-container>
+          </div>
+        </p-fieldset>
+      </ng-container>
+    </p-fieldset>
+  </div>
+  <div class="p-col-6 sm-12">
+    <p-fieldset id="Mainterms">
+      <p-header
+        >{{ 'DEAL.MAIN_TERMS' | translate
+        }}<!-- editSection('MainTerms') -->
+        <button
+          (click)="editOverviewMainTerms(false)"
+          *ngIf="hasUpdateOperationAccess() && !data.isReadOnlyAccessRights"
+          class="icon-btn transparent-border-btn"
+          icon="fa fa-pencil"
+          pButton
+        ></button>
+      </p-header>
+      <div class="form-group">
+        <div class="p-col-12 no-padding mainterm">
+          <span *ngFor="let item of mainTermsItems">
+            <button
+              (click)="changeMainTerms($event, item, op)"
+              *ngIf="item.displayed"
+              [disabled]="item.disabled"
+              class="mainterm-btn"
+              icon="fas fa-angle-right"
+              iconPos="right"
+              label="{{ item.label }}"
+              pButton
+            ></button>
+          </span>
+        </div>
+      </div>
+    </p-fieldset>
+    <p-overlayPanel #op styleClass="panel-deal no-padding panel-snap">
+      <div class="desc-group">
+        <div [froalaView]="mainTerm" class="textSection desc">
+          {{ mainTerm }}
+        </div>
+      </div>
+    </p-overlayPanel>
+    <p-fieldset class="Hidden">
+      <p-header>
+        {{ 'DEAL.SUMMARY_LEGAL_TERMS' | translate
+        }}<!-- editSection('SummaryLegalTerms') -->
+        <button
+          (click)="editOverviewMainTerms(true)"
+          *ngIf="hasUpdateOperationAccess() && !data.isReadOnlyAccessRights"
+          class="icon-btn transparent-border-btn"
+          icon="fa fa-pencil"
+          pButton
+        ></button>
+      </p-header>
+      <div class="form-group">
+        <p-accordion [multiple]="true">
+          <p-accordionTab
+            [disabled]="
+              dealOverview.overviewMainTerms.shareholdersAgr == null ||
+              dealOverview.overviewMainTerms.shareholdersAgr.length == 0
+            "
+            header="{{ 'DEAL.SHAREHOLDERS_AGREEMENT' | translate }}"
+          >
+            <div [froalaView]="dealOverview.overviewMainTerms.shareholdersAgr" class="p-grid"></div>
+          </p-accordionTab>
+
+          <p-accordionTab
+            [disabled]="
+              dealOverview.overviewMainTerms.loanAgr == null || dealOverview.overviewMainTerms.loanAgr.length == 0
+            "
+            header="{{ 'DEAL.LOAN_AGREEMENT' | translate }}"
+          >
+            <div [froalaView]="dealOverview.overviewMainTerms.loanAgr" class="p-grid"></div>
+          </p-accordionTab>
+        </p-accordion>
+      </div>
+    </p-fieldset>
+
+    <p-tabView styleClass="dashboard-tab" *ngIf="showIcApproval()" id="ICapproval">
+      <p-tabPanel *featureToggle="'DEAL.IC_APPROVAL_HEADER'">
+        <ng-template pTemplate="header">
+          <span>
+            {{ 'DEAL.IC_APPROVAL_HEADER' | translate }}{{ viewModel.icApprovalHeader
+            }}<!-- editSection('ICApproval') -->
+            <button
+              (click)="editIcApproval(false)"
+              *ngIf="hasUpdateOperationAccess() && !data.isReadOnlyAccessRights"
+              class="icon-btn transparent-border-btn"
+              icon="fa fa-pencil"
+              pButton
+            ></button>
+          </span>
+        </ng-template>
+        <div>
+          <div class="overview">
+            <div *ngIf="overviewFieldsState['icApproval'].displayed" class="p-grid icAproval">
+              <div class="form-group p-col-6">
+                <div class="p-grid btn-inline-input">
+                  <div class="p-col-2 no-padding">
+                    <p-inputSwitch
+                      [(ngModel)]="dealOverview.overviewIcApproval.icApproval"
+                      [disabled]="true"
+                      name="icApproval"
+                    ></p-inputSwitch>
+                  </div>
+                  <label class="control-label p-col-10">{{ 'DEAL.IC_APPROVAL' | translate }}</label>
+                </div>
+              </div>
+            </div>
+            <!-- try treetable -->
+            <p-treeTable
+              #icApprovalTable
+              [columns]="icApprovalColumns"
+              [rows]="6"
+              [scrollable]="true"
+              styleClass="tree-table-style"
+              [totalRecords]="parameters.icApprovalInstrumentTypes.length"
+              [value]="icApprovalTree"
+              scrollHeight="21.875rem"
+            >
+              <ng-template pTemplate="header">
+                <tr>
+                  <th *ngFor="let col of icApprovalColumns">
+                    {{ col.header }}
+                  </th>
+                </tr>
+              </ng-template>
+              <ng-template let-rowData="rowData" let-rowNode pTemplate="body">
+                <tr
+                  (dblclick)="consolLog(rowNode, rowData)"
+                  *ngIf="
+                    configurableFieldsMap.get(rowData.value)?.displayed ||
+                    configurableFieldsMap.get(rowNode.parent?.data.value)?.displayed
+                  "
+                >
+                  <td>
+                    <p-treeTableToggler [rowNode]="rowNode"></p-treeTableToggler>
+                    {{ rowData.value }}
+                  </td>
+                  <td>
+                    {{
+                      (rowNode.level == 0
+                        ? getIcApprovalModelValue(rowData, false, 0)
+                        : getSubIcApprovalModelValue(rowData, rowNode.parent.data, false, 0)
+                      ) | number
+                    }}
+                  </td>
+                  <td *ngIf="state.hasAtLeastOneInstrumentFcy">
+                    {{
+                      (rowNode.level == 0
+                        ? rowData.hasFcy
+                          ? getIcApprovalModelValue(rowData, false, 1)
+                          : ''
+                        : rowNode.parent.data.hasFcy
+                        ? getSubIcApprovalModelValue(rowData, rowNode.parent.data, false, 1)
+                        : ''
+                      ) | number
+                    }}
+                  </td>
+                </tr>
+              </ng-template>
+              <ng-template let-columns pTemplate="footer">
+                <tr>
+                  <th class="footer">{{ 'TABLE.TOTAL' | translate }}</th>
+                  <th class="footer">{{ icApprovalInstrumentTotals.lcyTotal | number }}</th>
+                  <th *ngIf="state.hasAtLeastOneInstrumentFcy" class="footer">
+                    {{ icApprovalInstrumentTotals.fcyTotal | number }}
+                  </th>
+                </tr>
+              </ng-template>
+            </p-treeTable>
+            <!-- end -->
+          </div>
+        </div>
+      </p-tabPanel>
+      <p-tabPanel *ngIf="isCoInvestedDeal()">
+        <ng-template pTemplate="header">
+          <span>
+            {{ 'DEAL.IC_APPROVAL_HEADER' | translate }}{{ viewModel.icApprovalCoHeader
+            }}<!-- editSection('CoInvIcApproval') -->
+            <button
+              (click)="editIcApproval(true)"
+              *ngIf="hasUpdateOperationAccess() && !data.isReadOnlyAccessRights"
+              class="icon-btn transparent-border-btn"
+              icon="fa fa-pencil"
+              pButton
+            ></button>
+          </span>
+        </ng-template>
+        <div class="overview">
+          <!-- try treetable -->
+          <p-treeTable
+            #coicApprovalTable
+            [columns]="icApprovalColumns"
+            [rows]="6"
+            [scrollable]="true"
+            styleClass="tree-table-style"
+            [totalRecords]="parameters.icApprovalInstrumentTypes.length"
+            [value]="icApprovalTree"
+            scrollHeight="21.875rem"
+          >
+            <ng-template pTemplate="header">
+              <tr>
+                <th *ngFor="let col of icApprovalColumns">
+                  {{ col.header }}
+                </th>
+              </tr>
+            </ng-template>
+            <ng-template let-rowData="rowData" let-rowNode pTemplate="body">
+              <tr
+                (dblclick)="consolLog(rowNode, rowData)"
+                *ngIf="
+                  configurableFieldsMap.get(rowData.value)?.displayed ||
+                  configurableFieldsMap.get(rowNode.parent?.data.value)?.displayed
+                "
+              >
+                <td>
+                  <p-treeTableToggler [rowNode]="rowNode"></p-treeTableToggler>
+                  {{ rowData.value }}
+                </td>
+                <td>
+                  {{
+                    (rowNode.level == 0
+                      ? getIcApprovalModelValue(rowData, true, 0)
+                      : getSubIcApprovalModelValue(rowData, rowNode.parent.data, true, 0)
+                    ) | number
+                  }}
+                </td>
+                <td *ngIf="state.hasAtLeastOneInstrumentFcy">
+                  {{
+                    (rowNode.level == 0
+                      ? rowData.hasFcy
+                        ? getIcApprovalModelValue(rowData, true, 1)
+                        : ''
+                      : rowNode.parent.data.hasFcy
+                      ? getSubIcApprovalModelValue(rowData, rowNode.parent.data, true, 1)
+                      : ''
+                    ) | number
+                  }}
+                </td>
+              </tr>
+            </ng-template>
+            <ng-template let-columns pTemplate="footer">
+              <tr>
+                <th class="footer">{{ 'TABLE.TOTAL' | translate }}</th>
+                <th class="footer">{{ icApprovalInstrumentTotals.coLcyTotal | number }}</th>
+                <th *ngIf="state.hasAtLeastOneInstrumentFcy" class="footer">
+                  {{ icApprovalInstrumentTotals.coFcyTotal | number }}
+                </th>
+              </tr>
+            </ng-template>
+          </p-treeTable>
+          <!-- end -->
+        </div>
+      </p-tabPanel>
+    </p-tabView>
+
+    <ng-container #MetricsAtEntry></ng-container>
+  </div>
+  <app-form-renderer
+    [entityId]="getDealId()"
+    (isValidOutput)="validCustomFields = $event"
+    (outputValue)="dealOverview.submittedForm = $event"
+    *ngIf="dealOverviewFormLoaded"
+    [data]="dealOverview.submittedForm"
+    [formScope]="'DEAL_OVERVIEW'"
+    [statusConfig]="customDealOverviewsConfigMap"
+    [submitted]="submitted"
+    class="form-renderer"
+  >
+  </app-form-renderer>
+
+  <div class="p-col-12">
+    <p-accordion (onOpen)="onTabExpand()">
+      <p-accordionTab>
+        <ng-template pTemplate="header">
+          <i class="fas fa-robot"></i>
+          <span>AI Insights</span>
+        </ng-template>
+        <ng-template pTemplate="content">
+          <div class="content-container">
+            <ng-container *ngIf="isGptLoading; else contentTemplate">
+              <div class="spinner-container">
+                <p-progressSpinner></p-progressSpinner>
+              </div>
+            </ng-container>
+            <ng-template #contentTemplate>
+              <ng-container *ngIf="dealAiAnalysis; else noDataTemplate">
+                <div class="preformatted-text" [innerHTML]="dealAiAnalysis"></div>
+              </ng-container>
+              <ng-template #noDataTemplate>
+                <p>No data available.</p>
+              </ng-template>
+            </ng-template>
+          </div>
+        </ng-template>
+      </p-accordionTab>
+    </p-accordion>
+  </div>
+</div>
+
+<p-footer *ngIf="hasUpdateOperationAccess()">
+  <button
+    (click)="saveCustomFields()"
+    class="orange-btn"
+    label="{{ 'BUTTON.SAVE' | translate }}"
+    pButton
+    pRipple
+    type="submit"
+    id="submit"
+  ></button>
+</p-footer>

@@ -1,0 +1,22 @@
+<div class="container" (mouseleave)="this.isMoseEnter = false" (mouseenter)="this.isMoseEnter = true">
+  <span [ngClass]="styleClass">
+    {{ entityName | translate }}
+  </span>
+
+  <span
+    class="pointer-cursor"
+    [pTooltip]="translatedKeyBeforeEntityName + ' ' + entityName + ' '"
+    tooltipPosition="right"
+  >
+    <i (click)="iconClick.emit()" *ngIf="isIconAppear && isMoseEnter" class="pi pi-external-link"></i>
+  </span>
+
+  <span
+    class="pointer-cursor"
+    *ngIf="!isIconAppear && isMoseEnter"
+    [pTooltip]="'This Item Is Not Clickable'"
+    tooltipPosition="right"
+  >
+    <i (click)="iconClick.emit()" *ngIf="!isIconAppear && isMoseEnter" class="pi pi-exclamation-triangle"></i>
+  </span>
+</div>

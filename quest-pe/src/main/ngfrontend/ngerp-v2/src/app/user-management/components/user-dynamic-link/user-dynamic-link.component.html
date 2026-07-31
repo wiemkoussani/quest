@@ -1,0 +1,154 @@
+<p-toast></p-toast>
+<div id="dynamicLinkSection">
+  <div class="dynamic-menu">
+    <app-table-menu
+      demoFilterId="userDynamicLinkFilter"
+      (filterButtonClick)="displaySearch = !displaySearch"
+    ></app-table-menu>
+  </div>
+  <p-sidebar [(visible)]="displaySearch" position="right">
+    <!--contact Filter-section-->
+    <div class="p-col-12 filter-section">
+      <div class="filer-header">
+        <button
+          title="close"
+          class="close-sidebar-btn"
+          type="button"
+          (click)="closeFilterSideBar()"
+          pButton
+          icon="pi pi-times"
+        ></button>
+
+        <div class="filter-title">
+          <span>Contact Filter</span>
+          <i class="pi pi-filter filter-icon"> </i>
+        </div>
+      </div>
+      <form [formGroup]="userDynamicLinksFilterForm">
+        <div class="p-col-12 no-padding">
+          <p-fieldset legend="{{ 'FILTER.CRITERIA' | translate }}">
+            <div class="p-grid">
+              <div class="form-group p-col-12">
+                <label class="control-label">{{ 'FILTER.RELATED_ENTITY' | translate }}</label>
+                <p-autoComplete
+                  #searchDirective="searchDirective"
+                  (completeMethod)="SearchDirective.syncSearch($event, namesValue, 'value')"
+                  [dropdown]="true"
+                  [minLength]="1"
+                  [multiple]="true"
+                  [suggestions]="SearchDirective.searchResults"
+                  field="value"
+                  formControlName="relatedEntity"
+                  name="relatedEntity"
+                  search-directive
+                  appendTo="body"
+                >
+                </p-autoComplete>
+              </div>
+
+              <div class="form-group p-col-12">
+                <label class="control-label">{{ 'FILTER.ENTITY_TYPE' | translate }}</label>
+                <p-autoComplete
+                  #SearchDirective="searchDirective"
+                  (completeMethod)="SearchDirective.syncSearch($event, typesValue, 'value')"
+                  (onUnselect)="unSelectType($event)"
+                  [dropdown]="true"
+                  [minLength]="1"
+                  [multiple]="true"
+                  [suggestions]="SearchDirective.searchResults"
+                  field="value"
+                  formControlName="entityTypes"
+                  name="types"
+                  search-directive
+                >
+                </p-autoComplete>
+              </div>
+              <div class="form-group p-col-12">
+                <label class="control-label">{{ 'FILTER.RELATION_TYPE' | translate }}</label>
+                <p-autoComplete
+                  #SearchDirective="searchDirective"
+                  (completeMethod)="SearchDirective.syncSearch($event, relationsValue, 'value')"
+                  (onUnselect)="unSelectType($event)"
+                  [dropdown]="true"
+                  [minLength]="1"
+                  [multiple]="true"
+                  [suggestions]="SearchDirective.searchResults"
+                  field="value"
+                  formControlName="relationTypes"
+                  name="types"
+                  search-directive
+                  appendTo="body"
+                >
+                </p-autoComplete>
+              </div>
+            </div>
+            <div class="content-right btn-inline-input">
+              <button
+                (click)="resetFilter()"
+                class="gray-btn"
+                label="{{ 'FILTER.RESET' | translate }}"
+                pButton
+                type="button"
+              ></button>
+              <button
+                (click)="onFilterClick()"
+                class="orange-btn"
+                label="{{ 'FILTER.LABEL' | translate }}"
+                pButton
+                type="button"
+              ></button>
+            </div>
+          </p-fieldset>
+        </div>
+      </form>
+    </div>
+  </p-sidebar>
+  <div class="small-margin">
+    <q-table id="userDynamicLinkTable" (td)="tableDirective = $event" [tableUtil]="tableUtil" [showSearchBar]="false">
+      <ng-template let-link qTemplate="entityName">{{ link.entityName }}</ng-template>
+      <ng-template let-link qTemplate="entityType">{{ link.entityType }}</ng-template>
+      <ng-template let-link qTemplate="linkType">
+        {{ link.linkType | translate }}
+        <span *ngIf="link.linkSubType">{{ link.linkSubType | translate }}</span>
+      </ng-template>
+      <ng-template let-link qTemplate="description">
+        <div [innerHTML]="link.description"></div>
+      </ng-template>
+
+      <ng-template let-relation qTemplate="controlButtons">
+        <ng-container>
+          <div id="userDynamicLinkActions" class="button-cell-container">
+            <button
+              pButton
+              type="button"
+              icon="pi pi-pencil"
+              *ngIf="!data?.readOnly"
+              (click)="editRelation(relation)"
+              class="icon-btn blue-border-btn"
+              id="editrelation"
+            ></button>
+            <button
+              pButton
+              class="icon-btn blue-border-btn"
+              (click)="showPanel($event, op)"
+              icon="fas fa fa-ellipsis-h"
+              id="infoPortfolio"
+              pTooltip="More options"
+            ></button>
+            <p-overlayPanel #op class="panel-deal no-padding panel-snap width-400">
+              <div
+                *ngIf="featureToggleService.isVisible('AUDIT.VIEW_HISTORY')"
+                (click)="viewHistory(relation)"
+                class="more-buttons-container"
+              >
+                <button class="blue-border-btn icon-btn More-buttons" icon="pi pi-file" pButton type="button"></button>
+
+                <span class="More-buttons-text">Audit</span>
+              </div>
+            </p-overlayPanel>
+          </div>
+        </ng-container>
+      </ng-template>
+    </q-table>
+  </div>
+</div>

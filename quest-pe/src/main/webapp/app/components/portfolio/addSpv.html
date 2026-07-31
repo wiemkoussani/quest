@@ -1,0 +1,173 @@
+<form name="fundForm" novalidate>
+	<div class="container-fluid height-all">
+		<div notifybar class="notif-comp"></div>
+		<div class="row">
+			<div class="header-view">
+				<h4 class="header-view_title">New SPV</h4>
+			</div>
+			<div class="header-navigation">
+				<ul class="header-navigation_menu">
+					<li du-smooth-scroll="spv_profile" du-scrollspy offset="{{scrollToOffset}}" ng-click="scrollToContainer();"duration="700">Profile</li>
+				   	<li du-smooth-scroll="banking" du-scrollspy offset="{{scrollToOffset}}" ng-click="scrollToContainer();"duration="700">Banking</li>
+				   	<li du-smooth-scroll="kycDocuments" du-scrollspy offset="{{scrollToOffset}}" ng-click="scrollToContainer();"duration="700">KYC documents</li>
+				</ul>
+			</div>
+	<div class="content-view height-all-spv clearfx">
+		<accordion id="spv_profile" title="SPV Profile" class="main-accordion">
+				<div class="form-inline clearfx">
+					<div class="form-group col-md-6 no-padding-right">
+						<label class="label-form label-width control-label">Legal Name <span class="required">*</span>
+						</label> <input class="form-control text-width"
+							ng-class="{'error-input':fundForm.spvLegalName.$error.required && !fundForm.spvLegalName.$pristine}"
+							type="text" placeholder="Legal Name" name="spvLegalName"
+							ng-model="spvToSave.legalName" required /> <i
+							class="fa fa-exclamation-triangle icon-red"
+							ng-if="fundForm.spvLegalName.$error.required && !fundForm.spvLegalName.$pristine"
+							aria-hidden="true"></i> <span class="required msg-error"
+							ng-show="fundForm.spvLegalName.$error.required && !fundForm.spvLegalName.$pristine">Legal Name is required</span>
+					</div>
+					<div class="form-group col-md-6 no-padding-right">
+						<label class="label-form label-width control-label">Short Name <span class="required">*</span>
+						</label> <input class="form-control text-width"
+							ng-class="{'error-input':fundForm.spvShortName.$error.required && !fundForm.spvShortName.$pristine}"
+							type="text" placeholder="Short Name" name="spvShortName"
+							ng-model="spvToSave.shortName" required /> <i
+							class="fa fa-exclamation-triangle icon-red"
+							ng-if="fundForm.spvShortName.$error.required && !fundForm.spvShortName.$pristine"
+							aria-hidden="true"></i> <span class="required msg-error"
+							ng-show="fundForm.spvShortName.$error.required && !fundForm.spvShortName.$pristine">Short Name name is required</span>
+					</div>
+				</div>
+				<div class="form-inline clearfx">					 
+						  <div class="form-group col-md-6 no-padding-right comp-select">					  
+							<label class="label-form label-width control-label">Directors</label>
+						  	<div class="content-ui-select">					  	
+							  	<ui-select multiple ng-model="spvToSave.directors" tagging="false" theme="bootstrap" sortable="true" tagging tagging-label="false" tab-hide-component=".ui-select-choices" custom-option='{"buttonText": "Add Contact","control" : "addSummarizedContact(\"directors\")"}' close-on-select="true" ui-select-open-on-focus>
+								    <ui-select-match placeholder="Directors">{{$item.name}}</ui-select-match>
+								    <ui-select-choices refresh="refreshDirectorsParameters($select.search)"  repeat="person in directors |   filter: $select.search">
+								    <i class="fa " aria-hidden="true" ng-class="{'fa-user' : person.type =='CONTACT'}"></i> 	
+								     	<span>{{person.name}}</span>
+								    </ui-select-choices>
+								</ui-select>
+								<div class="linear-activity" ng-show="showDirectorLoader">
+	    							<div class="indeterminate"></div>
+								</div>
+						  	</div>
+						  </div>
+						  <div class="form-group col-md-6 no-padding-right comp-select">					  
+							<label class="label-form label-width control-label">Authorized signatories </label>
+						  	<div class="content-ui-select">					  	
+							  	<ui-select multiple ng-model="spvToSave.authorizedSignatories" tagging="false" theme="bootstrap" sortable="true" tagging tagging-label="false" tab-hide-component=".ui-select-choices" custom-option='{"buttonText": "Add Contact","control" : "addSummarizedContact(\"authorizedSignatories\")"}' close-on-select="true" ui-select-open-on-focus>
+								    <ui-select-match placeholder="Authorized signatories">{{$item.name}}</ui-select-match>
+								    <ui-select-choices refresh="refreshAuthorizedSignatoriesParameters($select.search)"  repeat="person in authorizedSignatories |   filter: $select.search">
+								    <i class="fa " aria-hidden="true" ng-class="{'fa-user' : person.type =='CONTACT'}"></i> 	
+								     	<span>{{person.name}}</span>
+								    </ui-select-choices>
+								</ui-select>
+								<div class="linear-activity" ng-show="showAuthorizedSignatoriesLoader">
+	    							<div class="indeterminate"></div>
+								</div>
+						  	</div>
+						  </div>
+				</div>
+				<div class="form-group col-md-6 no-padding-right comp-select">
+						    <label class="label-form label-width control-label">Address</label>
+							<div class="froala-editor  textarea-comp " >
+						 		<textarea froala="froalaOptions" ng-model="spvToSave.address"></textarea>
+								<a href ng-click="getTextEditor('address')"><i class="fa fa-ellipsis-h text-editor" aria-hidden="true"></i></a>
+							</div>
+							<span class="required msg-error"  ng-if="spvToSave.regionDescription.length > 7000">Text too long</span>
+				</div>
+				<div class="form-inline clearfx">
+				<div class="form-group col-md-6 no-padding-right comp-select">
+							<div class="cmbx-comp" style="padding: 0px 0px 0px 0px;">
+							<label class="label-form label-width control-label">Juridiction</label>
+							<input class="form-control text-width"
+							
+							type="text" placeholder="spv's Juridiction"
+							name="spvJuridiction" ng-model="spvToSave.juridiction" />
+	 					<br>						
+					  		<label class="label-form label-width control-label">Active ? </label>
+					  		<span class="ch-radio-input">
+					  			<input id="checkbox-3" class="radio" type="radio" name="optradio2" ng-model="spvToSave.active" ng-value="true">
+								<label for="checkbox-3" class="radio-label" >Yes</label>
+								<input id="checkbox-4" class="radio" type="radio" name="optradio2" ng-model="spvToSave.active" ng-value="false">
+								<label for="checkbox-4" class="radio-label">No</label>
+					  		</span>
+					  	    </div>
+				</div>
+				</div>
+		        <div class="form-inline clearfx">					 
+		 	    <div class="form-group col-md-12 no-padding-right">
+		 	 	    <label class="label-form label-width control-label">Object</label>
+					   <div class="large froala-editor textarea-comp full">
+						<textarea id="froala-editor" froala="froalaOptions" ng-model="spvToSave.object"></textarea>
+			 			<a href ng-click="getTextEditor('object')"><i class="fa fa-ellipsis-h text-editor" aria-hidden="true"   ></i></a>				
+			 		   </div>
+		 	 	   <span class="required msg-error"  ng-if="spvToSave.object.length > 7000">Text too long</span>
+		 	    </div>
+		        </div>
+        <div class="form-inline clearfx">					 
+		     <div class="form-group col-md-12 no-padding-right">
+		 	     	<label class="label-form label-width control-label">Local Administrator role</label>				
+					<div class="large froala-editor textarea-comp full">
+						<textarea id="froala-editor" froala="froalaOptions" ng-model="spvToSave.localAdministratorRole"></textarea>
+			 			<a href ng-click="getTextEditor('localAdministratorRole')"><i class="fa fa-ellipsis-h text-editor" aria-hidden="true"   ></i></a>				
+			 		</div>
+		 	 	<span class="required msg-error"  ng-if="spvToSave.localAdministratorRole.length > 7000">Text too long</span>
+		 	</div>
+		</div>
+	</accordion>
+	<accordion id="banking" title="Banking" class="main-accordion-small-shareholders  inner-grid" control="bankControl">
+ 			<div class="form-inline clearfx spv-margin-top">					 
+						    <div class="form-group col-md-12 no-padding-right comp-select full">					  
+								<label class="label-form label-width control-label">{{"Names Signatories on bank accounts"| limitTo:20}}<i
+					                                    class="fa fa-ellipsis-h more-information"
+					                                    uib-tooltip="Names Signatories on bank accounts"
+				     	                                tooltip-placement="top-right" tooltip-trigger="'mouseenter'"
+				      	                                aria-hidden="true"></i></label>
+						  	 <div class="no-padding full-ui-select-content  spv-select">					  	
+							  	<ui-select multiple ng-model="spvToSave.namesSignatoriesOnBankAccounts" theme="bootstrap" sortable="true" tagging tagging-label="false" tab-hide-component=".ui-select-choices" custom-option='{"buttonText": "Add Contact","control" : "addSummarizedContact(\"namesSignatoriesOnBankAccounts\")"}' close-on-select="true" ui-select-open-on-focus>
+								    <ui-select-match placeholder="Names Signatories">{{$item.name}}</ui-select-match>
+								    <ui-select-choices refresh="refreshNamesSignatoriesParameters($select.search)"  repeat="person in namesSignatories |   filter: $select.search">
+								    <i class="fa " aria-hidden="true" ng-class="{'fa-user' : person.type =='CONTACT'}"></i> 	
+								     	<span>{{person.name}}</span>
+								    </ui-select-choices>
+								</ui-select>
+								<div class="linear-activity-spv" ng-show="showNamesSignatoriesLoader">
+	    							<div class="indeterminate"></div>
+								</div>
+						  	 </div>
+						    </div>
+			 </div>
+			 <div class="form-inline clearfx">					 
+		     <div class="form-group col-md-12 no-padding-right">
+		 	     	<label class="label-form label-width control-label">Description signature rule</label>				
+					<div class="large-spv froala-editor textarea-comp full">
+						<textarea id="froala-editor" froala="froalaOptions" ng-model="spvToSave.descriptionSignatureRule"></textarea>
+			 			<a href ng-click="getTextEditor('descriptionSignatureRule')"><i class="fa fa-ellipsis-h text-editor" aria-hidden="true"   ></i></a>				
+			 		</div>
+		 	 	    <span class="required msg-error"  ng-if="spvToSave.descriptionSignatureRule.length > 7000">Text too long</span>
+		 	 </div>
+		     </div>
+	         <custom-grid theme="grid-theme" class="scrollableSmall"  id="activities" column-defs="banksColumnDefs" data="spvToSave.bankAccounts" pagination-options="paginationOptions" options="banksOptions" exporter-file-name="'Funds Bank Account'"></custom-grid>  	
+    </accordion>
+	<accordion id="kycDocuments" title="KYC documents " class="main-accordion-small inner-grid" control="documentControl">
+         <div class="actions-results">
+	        <custom-grid theme="grid-theme" class="scrollableSmall" id="documentGrid" column-defs="columnDefsDocumentList" data="spvToSave.documents" options="documentGridOptions" exporter-file-name="'Documents'"></custom-grid>
+         </div>              
+	</accordion>
+    </div>
+	</div>
+	</div>
+	<div class="footer-add-contact" ng-class="{'full-footer':state}">
+		<div class="form-group pull-right">
+			<input type="button" class="btn btn-default btn-form btn-cancel"
+				value="Cancel" ng-click="cancel()" /> <input
+				ng-disabled="fundForm.$invalid || spvToSave.regionDescription.length > 7000 || row.description.length > 7000"
+				type="button" class="btn btn-default btn-form btn-save"
+				ng-click="save()" value="Save" />
+		</div>
+	</div>
+	</div>
+</form>

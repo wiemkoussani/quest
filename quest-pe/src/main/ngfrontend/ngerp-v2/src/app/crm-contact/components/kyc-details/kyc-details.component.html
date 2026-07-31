@@ -1,0 +1,209 @@
+<div id="kycWelcome" class="p-grid">
+  <div class="p-col-12">
+    <div class="p-col-12 scroll">
+      <p-fieldset legend="KYC" id="kyc">
+        <div class="p-grid">
+          <div class="form-group p-col-12 check-input">
+            <div class="p-col-12 no-padding">
+              <div class="no-padding checkbox-container">
+                <p-checkbox
+                  id="kycPepCheckbox"
+                  [(ngModel)]="contactKyc.pep"
+                  name="pep"
+                  binary="true"
+                  [disabled]="data?.readOnly || data?.isReadOnlyAccessRights"
+                  (onChange)="changeKYCDescriptions('PEP')"
+                ></p-checkbox>
+                <label
+                  class="control-label"
+                  [ngClass]="{ 'active-label': contactKyc.pep, 'custom-checkbox-label': !contactKyc.pep }"
+                >
+                  PEP
+                </label>
+              </div>
+              <div id="kycPepDescription" class="p-col-12 no-padding" [ngClass]="{ disabled: !contactKyc.pep }">
+                <div
+                  #PEP
+                  class="p-grid"
+                  froala-directive
+                  (invalidPlainText)="PEP.invalid = $event"
+                  [(text)]="contactKyc.pepDescription"
+                  [ngClass]="{ isInvalid: !validatePep() }"
+                  name="pepDescription"
+                  class="CDinput"
+                  contenteditable="false"
+                ></div>
+
+                <div *ngIf="!validatePep()" class="msg">Pep description is required</div>
+              </div>
+            </div>
+          </div>
+          <div id="kycReputationBlock" class="form-group p-col-12 check-input">
+            <div class="no-padding checkbox-container">
+              <p-checkbox
+                value="Reputation"
+                [(ngModel)]="contactKyc.haveReputationIssues"
+                [disabled]="data?.readOnly || data?.isReadOnlyAccessRights"
+                name="haveReputationIssues"
+                binary="true"
+                (onChange)="changeKYCDescriptions('ReputationIssue')"
+              >
+              </p-checkbox>
+              <label
+                class="control-label"
+                [ngClass]="{
+                  'active-label': contactKyc.haveReputationIssues,
+                  'custom-checkbox-label': !contactKyc.haveReputationIssues
+                }"
+              >
+                {{ 'CONTACTS.KYC_REPUTATION' | translate }}
+              </label>
+            </div>
+            <div class="p-col-12 no-padding" [ngClass]="{ disabled: !contactKyc.haveReputationIssues }">
+              <div
+                #FRReputation
+                class="p-grid"
+                froala-directive
+                (invalidPlainText)="FRReputation.invalid = $event"
+                [(text)]="contactKyc.issuesDescription"
+                [ngClass]="{ isInvalid: !validateReputation() }"
+              ></div>
+              <div *ngIf="!validateReputation()" class="msg">Reputation issues required</div>
+            </div>
+          </div>
+        </div>
+        <div class="p-grid">
+          <div id="kycFatcaBlock" class="form-group p-col-12 form-group-radio">
+            <div class="p-grid align-items-center">
+              <div class="p-col-1">
+                <label class="control-label custom-checkbox-label">FATCA</label>
+              </div>
+              <div class="p-col-11 form-group-radio no-padding">
+                <div class="radio-container">
+                  <div class="custom-radio" (click)="contactKyc.fatcaStatusType = 'US'">
+                    <div
+                      class="radio-icon"
+                      [ngClass]="{
+                        active: contactKyc.fatcaStatusType === 'US',
+                        inactive: contactKyc.fatcaStatusType !== 'US'
+                      }"
+                    >
+                      <i class="pi pi-check" [ngClass]="{ visible: contactKyc.fatcaStatusType === 'US' }"></i>
+                    </div>
+                    <span [ngClass]="{ 'active-label': contactKyc.fatcaStatusType === 'US' }">US</span>
+                  </div>
+                  <div class="custom-radio" (click)="contactKyc.fatcaStatusType = 'NON_US'">
+                    <div
+                      class="radio-icon"
+                      [ngClass]="{
+                        active: contactKyc.fatcaStatusType === 'NON_US',
+                        inactive: contactKyc.fatcaStatusType !== 'NON_US'
+                      }"
+                    >
+                      <i class="pi pi-check" [ngClass]="{ visible: contactKyc.fatcaStatusType === 'NON_US' }"></i>
+                    </div>
+                    <span [ngClass]="{ 'active-label': contactKyc.fatcaStatusType === 'NON_US' }">Non US</span>
+                  </div>
+                  <div class="custom-radio" (click)="contactKyc.fatcaStatusType = 'MAY_BE_US'">
+                    <div
+                      class="radio-icon"
+                      [ngClass]="{
+                        active: contactKyc.fatcaStatusType === 'MAY_BE_US',
+                        inactive: contactKyc.fatcaStatusType !== 'MAY_BE_US'
+                      }"
+                    >
+                      <i class="pi pi-check" [ngClass]="{ visible: contactKyc.fatcaStatusType === 'MAY_BE_US' }"></i>
+                    </div>
+                    <span [ngClass]="{ 'active-label': contactKyc.fatcaStatusType === 'MAY_BE_US' }"
+                      >{{ 'CONTACTS.MAYBE' | translate }} US</span
+                    >
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="p-col-12 no-padding pull-left">
+            <!-- <label class="control-label" >Pep Description</label> -->
+            <div class="form-group p-col-12 no-padding froala-max-width">
+              <div
+                #FRFATCA
+                class="p-grid kyc-dscription"
+                froala-directive
+                (invalidPlainText)="FRFATCA.invalid = $event"
+                [(text)]="contactKyc.fatcaDescription"
+              ></div>
+            </div>
+          </div>
+        </div>
+
+        <app-form-renderer
+          [customForm]="customForm"
+          [autoLoad]="false"
+          [isStatic]="true"
+          [entityId]="getContactId()"
+          [staticFieldsetHTML_ID]="'Contact KYC'"
+          (isValidOutput)="validCustomFields = $event"
+          [formScope]="'CONTACT_KYC'"
+          [data]="contactKyc.submittedForm"
+          [submitted]="submitted"
+          (outputValue)="contactKyc.submittedForm = $event"
+          [relatedToEntity]="data?.relatedToEntity"
+        >
+        </app-form-renderer>
+      </p-fieldset>
+      <div class="margin-top">
+        <p-fieldset id="kycDocuments" legend="Documents">
+          <div class="p-grid">
+            <label class="control-label custom-checkbox-label">Documents</label>
+            <div class="p-col-12">
+              <div
+                document-upload
+                [withPrivate]="true"
+                [documents]="contactKyc.documents"
+                [isReadOnly]="data?.readOnly || data?.isReadOnlyAccessRights"
+                (onDocumentDelete)="contactKyc.deletedDocs = $event"
+                (onUploadFinished)="uploadFinishedEvent($event)"
+                (onDocumentsChange)="uploadFinishedEvent($event)"
+              ></div>
+            </div>
+          </div>
+        </p-fieldset>
+      </div>
+      <app-form-renderer
+        [customForm]="customForm"
+        [autoLoad]="false"
+        class="p-col-12"
+        [entityId]="getContactId()"
+        (isValidOutput)="validCustomFields = $event"
+        [formScope]="'CONTACT_KYC'"
+        [data]="contactKyc.submittedForm"
+        [submitted]="submitted"
+        (outputValue)="contactKyc.submittedForm = $event"
+        [relatedToEntity]="data?.relatedToEntity"
+      >
+      </app-form-renderer>
+      <p-accordion styleClass="accordion-header-btn" *ngIf="isVisible" id="listhistory">
+        <p-accordionTab>
+          <p-header>
+            <div class="p-grid">
+              <div class="p-col-8 accordion-header-title">Revisions</div>
+            </div>
+          </p-header>
+          <div #revisionModule></div>
+        </p-accordionTab>
+      </p-accordion>
+    </div>
+
+    <p-footer class="footer-dialog" *ngIf="!data?.readOnly && !data?.isReadOnlyAccessRights">
+      <button
+        id="saveKycButton"
+        type="button"
+        pButton
+        pRipple
+        (click)="saveKyc()"
+        label="Save"
+        class="orange-btn"
+      ></button>
+    </p-footer>
+  </div>
+</div>

@@ -1,0 +1,112 @@
+<div align="left" class="select-button-block p-grid" id="CapitlizationTable">
+  <p-fieldset legend="Capitalization Table(s)" class="p-col-12">
+    <p-selectButton
+      *ngIf="!isSpv"
+      [options]="structuresList"
+      [(ngModel)]="selectedStructure"
+      (onOptionClick)="setStyle($event)"
+      (ngModelChange)="changeCapitalesStructure()"
+    >
+      <ng-template let-item>
+        <div class="edit-name-container">
+          {{ item.value }}
+          <span
+            pTooltip="Edit Name"
+            tooltipPosition="bottom"
+            class="edit-container"
+            (click)="editStructureName(item)"
+            *ngIf="!readOnly"
+          >
+            &nbsp; <i class="fas fa-edit"></i
+          ></span>
+        </div>
+        <button
+          pButton
+          *ngIf="!isSpv && !readOnly"
+          pTooltip="{{ 'COMPANY.DELETE_CURRENT_CAPTABLE' | translate }}"
+          tooltipPosition="bottom"
+          (click)="deleteCaptable(item)"
+          class="icon-btn gray-border-btn delete-cap"
+          icon="fa fa-trash"
+        ></button>
+      </ng-template>
+    </p-selectButton>
+  </p-fieldset>
+  <!--<div  *ngIf="data?.readOnly" >
+        <button pButton type="button" label="{{data.capTable.name}}" style="background-color: #3399cc;"></button>
+    </div>!-->
+  <button
+    *ngIf="!isSpv && !readOnly"
+    pTooltip="{{ 'COMPANY.ADD_NEW_CAPTABLE' | translate }}"
+    pButton
+    class="icon-btn blue-border-btn p-col-1"
+    icon="fas fa-plus"
+    (click)="addNewStructureName()"
+  ></button>
+</div>
+<p-toolbar *ngIf="(structuresList.length != 0 || isSpv) && !data?.readOnly">
+  <div class="p-toolbar-group-right">
+    <button
+      pTooltip="{{ 'GENERAL_BUTTONS.EXPORT' | translate }}"
+      tooltipPosition="top"
+      pButton
+      (click)="exportCapTable()"
+      class="icon-btn icon-30 blue-border-btn"
+      icon="fas fa-download"
+    ></button>
+    <button
+      pTooltip="{{ 'GENERAL_BUTTONS.IMPORT' | translate }}"
+      tooltipPosition="top"
+      pButton
+      type="button"
+      icon="fa fa-cloud-upload"
+      Class="icon-btn icon-30 blue-border-btn"
+      (click)="openFileImportWindow()"
+      *ngIf="!readOnly"
+    ></button>
+    <!-- <button pButton *ngIf="!isSpv && !readOnly" pTooltip='{{"COMPANY.DELETE_CURRENT_CAPTABLE" | translate}}' (click)="deleteCaptable()" class="icon-btn gray-border-btn" icon="fa fa-trash" ></button> -->
+    <button
+      pButton
+      class="orange-btn n1"
+      label="{{ 'COMPANY.ADD_SHAREHOLDERS' | translate }}"
+      *ngIf="!readOnly"
+      (click)="openAddShareholdersWindow()"
+    ></button>
+    <button
+      pButton
+      class="orange-btn n2"
+      label="{{ 'COMPANY.ADD_EVENTS' | translate }}"
+      *ngIf="!readOnly"
+      (click)="openAddOperationsWindow()"
+      [disabled]="shareholders.length === 0"
+    ></button>
+    <!--<button pButton label="View History" class="ui-button-rounded blue-btn" *ngIf='featureToggleService.isEnabledFields("audit.viewHistory")' (click)="viewHistory()"></button>!-->
+  </div>
+</p-toolbar>
+
+<!--<div *ngIf="uploadOn" appImportFile [data]="selectedStructure" [type]="'SHAREHOLDING'" [dynamic]="false" class="p-col-12" (refresh)="ngOnInit(); uploadOn = false"></div>-->
+
+<app-shareholders-tree-table
+  (addShareholder)="openAddShareholdersWindow()"
+  [data]="selectedStructure"
+  [shareholders]="shareholders"
+  [events]="events"
+  [entityId]="this.data.entity?.id"
+  [entityType]="this.data.entityType"
+  [readonly]="data?.readOnly || readOnly"
+  (eventsChange)="events = $event; ngOnInit()"
+  (onSelectEvent)="reloadPieChart($event)"
+></app-shareholders-tree-table>
+<div class="container">
+  <div class="highchart-container">
+    <highcharts-chart
+      *ngIf="pieOptions.series.length > 0"
+      [Highcharts]="Highcharts"
+      [options]="pieOptions"
+      [(update)]="updateFromInput"
+      class="highcharts"
+    >
+    </highcharts-chart>
+  </div>
+</div>
+<p-toast></p-toast>

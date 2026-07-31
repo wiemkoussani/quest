@@ -1,0 +1,20 @@
+<div class="m-5">
+  <div class="scroll">
+    <p-fieldset>
+      <p-tabView (onChange)="executeCommand(itemsMenu[$event.index])" #tabView>
+        <ng-container *ngFor="let item of itemsMenu; let i = index">
+          <ng-container *ngIf="item.visible">
+            <p-tabPanel [disabled]="item.disabled" [selected]="i === 0">
+              <ng-template pTemplate="header">
+                <i class="{{ item.icon }}"></i>
+                <span class="menu-title">{{ item.label | translate }}</span>
+                <i class="pi pi-angle-right" *ngIf="item.items !== undefined && item.items.length > 0"></i>
+              </ng-template>
+            </p-tabPanel>
+          </ng-container>
+        </ng-container>
+      </p-tabView>
+      <div #Container style="width: 100%"></div>
+    </p-fieldset>
+  </div>
+</div>

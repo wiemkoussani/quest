@@ -1,0 +1,365 @@
+<p-toast></p-toast>
+
+<ng-container *ngIf="vue == 'PARAMS'">
+  <div class="p-grid">
+    <div class="p-col-12">
+      <p-fieldset id="queryParametersSection" legend="Query Parameters">
+        <div id="queryParametersForm">
+          <div id="queryGroupBy" class="p-grid">
+            <div class="p-col-2 form-group">
+              <label class="control-label">Group By: </label>
+            </div>
+            <div class="p-col-10 form-group">
+              <p-radioButton
+                value="OFFICE_IN_CHARGE"
+                label="Office in charge"
+                [(ngModel)]="criteria"
+                name="criteria"
+              ></p-radioButton>
+              <p-radioButton value="REGION" label="Region" [(ngModel)]="criteria" name="criteria"></p-radioButton>
+              <p-radioButton value="FUND" label="Fund" [(ngModel)]="criteria" name="criteria"></p-radioButton>
+              <p-radioButton value="SECTOR" label="Sector" [(ngModel)]="criteria" name="criteria"></p-radioButton>
+              <p-radioButton
+                value="INTERNAL_SECTOR"
+                label="Internal Sector"
+                [(ngModel)]="criteria"
+                name="criteria"
+              ></p-radioButton>
+            </div>
+          </div>
+          <div id="queryAggregation" class="p-grid">
+            <div class="p-col-2 form-group">
+              <label class="control-label">Aggregation: </label>
+            </div>
+            <div class="p-col-10 form-group">
+              <p-radioButton value="MAX" label="Max" [(ngModel)]="operation" name="operation"></p-radioButton>
+              <p-radioButton value="MIN" label="Min" [(ngModel)]="operation" name="operation"></p-radioButton>
+              <p-radioButton value="SUM" label="Sum" [(ngModel)]="operation" name="operation"></p-radioButton>
+              <p-radioButton value="AVG" label="Avg" [(ngModel)]="operation" name="operation"></p-radioButton>
+            </div>
+          </div>
+          <div id="queryPeriods" class="p-grid">
+            <div class="p-col-2 form-group">
+              <label class="control-label">Periods: </label>
+            </div>
+            <div class="p-col-10 form-group">
+              <ng-container *ngFor="let period of selectedPeriods; let i = index">
+                <span class="icon-container-1"
+                  ><i class="far fa-calendar-alt"></i> {{ period
+                  }}{{ i == selectedPeriods.length - 1 ? '' : ',' }}</span
+                >
+              </ng-container>
+              <ng-container *ngIf="selectedPeriods.length == 0">
+                <span class="icon-container-2"
+                  ><i class="far fa-question-circle"></i> No periods has been selected</span
+                >
+              </ng-container>
+              <span (click)="openAddPeriodWindow()" class="edit-btn" pTooltip="Edit Periods"
+                ><i class="fas fa-edit"></i
+              ></span>
+            </div>
+          </div>
+          <div id="queryMetrics" class="p-grid">
+            <div class="p-col-2 form-group">
+              <label class="control-label">Metrics: </label>
+            </div>
+            <div class="p-col-10 form-group">
+              <div class="scroll max-width-500px">
+                <ng-container *ngFor="let metric of selectedMetrics; let i = index">
+                  <span class="icon-container-1"
+                    ><i class="fas fa-chart-line"></i> {{ metric.label
+                    }}{{ i == selectedMetrics.length - 1 ? '' : ',' }}</span
+                  >
+                </ng-container>
+                <ng-container *ngIf="selectedMetrics.length == 0">
+                  <span class="icon-container-2"
+                    ><i class="far fa-question-circle"></i> No metrics has been selected</span
+                  >
+                </ng-container>
+                <span (click)="openAddMetricsWindow()" class="edit-btn" pTooltip="Edit Metrics"
+                  ><i class="fas fa-edit"></i
+                ></span>
+              </div>
+            </div>
+          </div>
+          <div id="queryCompanies" class="p-grid">
+            <div class="p-col-2 form-group">
+              <label class="control-label">
+                <ng-container *ngIf="selectedCompanies.unselected.length > 0">Excluded</ng-container>
+                Companies:
+              </label>
+            </div>
+            <div class="p-col-10 form-group">
+              <ng-container *ngIf="selectedCompanies.selected.length > 0">
+                <ng-container *ngFor="let company of selectedCompanies.selected; let i = index">
+                  <span class="icon-container-1"
+                    ><i class="far fa-building"></i> {{ company.name
+                    }}{{ i == selectedCompanies.selected.length - 1 ? '' : ',' }}</span
+                  >
+                </ng-container>
+              </ng-container>
+              <ng-container *ngIf="selectedCompanies.unselected.length > 0">
+                <ng-container *ngFor="let company of selectedCompanies.unselected; let i = index">
+                  <span class="icon-container-1"
+                    ><i class="far fa-building"></i> {{ company.name
+                    }}{{ i == selectedCompanies.unselected.length - 1 ? '' : ',' }}</span
+                  >
+                </ng-container>
+              </ng-container>
+              <ng-container *ngIf="selectedCompanies.unselected.length == 0 && selectedCompanies.selected.length == 0">
+                <span class="icon-container-1"><i class="far fa-building"></i> All Companies</span>
+              </ng-container>
+              <span (click)="openAddCompaniesWindow()" class="edit-btn" pTooltip="Edit Companies"
+                ><i class="fas fa-edit"></i
+              ></span>
+            </div>
+          </div>
+          <div class="p-col-12 form-group apply-container">
+            <!--            <button pButton class="orange-btn" label="Add Period" (click)="openAddPeriodWindow()"></button>-->
+            <!--            <button pButton class="orange-btn" label="Add Metrics" (click)="openAddMetricsWindow()"></button>-->
+            <!--            <button pButton class="orange-btn" label="Add Companies" (click)="openAddCompaniesWindow()"></button>-->
+            <button
+              id="queryActions"
+              pButton
+              class="blue-btn"
+              label="Apply"
+              (click)="apply()"
+              icon="fas fa-search"
+            ></button>
+          </div>
+        </div>
+      </p-fieldset>
+    </div>
+  </div>
+</ng-container>
+
+<ng-container *ngIf="vue == 'RESULT'">
+  <p-toolbar>
+    <div class="ui-toolbar-group-right">
+      <button
+        pButton
+        icon="fa fa-cloud-download"
+        class="icon-btn icon-30 blue-border-icon"
+        (click)="exportTable()"
+      ></button>
+      <div class="ui-toolbar-group-right">
+        <button
+          pButton
+          label="Query Parameters"
+          icon="pi pi-filter"
+          Class="blue-border-btn query-btn"
+          iconPos="right"
+          (click)="backToQueryParameters()"
+        ></button>
+      </div>
+      <!--      <button pButton class="blue-btn" label="Query Parameters" icon="fas fa-sliders-h"-->
+      <!--              (click)="backToQueryParameters()"></button>-->
+    </div>
+  </p-toolbar>
+  <div *ngIf="isParametersVisible" class="p-grid filter-section">
+    <ng-container>
+      <div class="p-grid">
+        <div class="p-col-12">
+          <p-fieldset legend="Query Parameters" id="QueryParameters">
+            <div class="p-grid">
+              <div class="p-col-2 form-group">
+                <label class="control-label">Group By: </label>
+              </div>
+              <div class="p-col-10 form-group">
+                <p-radioButton
+                  value="OFFICE_IN_CHARGE"
+                  label="Office in charge"
+                  [(ngModel)]="criteria"
+                  name="criteria"
+                ></p-radioButton>
+                <p-radioButton value="REGION" label="Region" [(ngModel)]="criteria" name="criteria"></p-radioButton>
+                <p-radioButton value="FUND" label="Fund" [(ngModel)]="criteria" name="criteria"></p-radioButton>
+                <p-radioButton value="SECTOR" label="Sector" [(ngModel)]="criteria" name="criteria"></p-radioButton>
+                <p-radioButton
+                  value="INTERNAL_SECTOR"
+                  label="Internal Sector"
+                  [(ngModel)]="criteria"
+                  name="criteria"
+                ></p-radioButton>
+              </div>
+
+              <div class="p-col-2 form-group">
+                <label class="control-label">Aggregation: </label>
+              </div>
+              <div class="p-col-10 form-group">
+                <p-radioButton value="MAX" label="Max" [(ngModel)]="operation" name="operation"></p-radioButton>
+                <p-radioButton value="MIN" label="Min" [(ngModel)]="operation" name="operation"></p-radioButton>
+                <p-radioButton value="SUM" label="Sum" [(ngModel)]="operation" name="operation"></p-radioButton>
+                <p-radioButton value="AVG" label="Avg" [(ngModel)]="operation" name="operation"></p-radioButton>
+              </div>
+
+              <div class="p-col-2 form-group">
+                <label class="control-label">Periods: </label>
+              </div>
+              <div class="p-col-10 form-group">
+                <ng-container *ngFor="let period of selectedPeriods; let i = index">
+                  <span class="icon-container-1"
+                    ><i class="far fa-calendar-alt"></i> {{ period
+                    }}{{ i == selectedPeriods.length - 1 ? '' : ',' }}</span
+                  >
+                </ng-container>
+                <ng-container *ngIf="selectedPeriods.length == 0">
+                  <span class="icon-container-2"
+                    ><i class="far fa-question-circle"></i> No periods has been selected</span
+                  >
+                </ng-container>
+                <span (click)="openAddPeriodWindow()" class="edit-btn" pTooltip="Edit Periods"
+                  ><i class="fas fa-edit"></i
+                ></span>
+              </div>
+
+              <div class="p-col-2 form-group">
+                <label class="control-label">Metrics: </label>
+              </div>
+              <div class="p-col-10 form-group">
+                <div class="scroll max-width-500px">
+                  <ng-container *ngFor="let metric of selectedMetrics; let i = index">
+                    <span class="icon-container-1"
+                      ><i class="fas fa-chart-line"></i> {{ metric.label
+                      }}{{ i == selectedMetrics.length - 1 ? '' : ',' }}</span
+                    >
+                  </ng-container>
+                  <ng-container *ngIf="selectedMetrics.length == 0">
+                    <span class="icon-container-2"
+                      ><i class="far fa-question-circle"></i> No metrics has been selected</span
+                    >
+                  </ng-container>
+                  <span (click)="openAddMetricsWindow()" class="edit-btn" pTooltip="Edit Metrics"
+                    ><i class="fas fa-edit"></i
+                  ></span>
+                </div>
+              </div>
+
+              <div class="p-col-2 form-group">
+                <label class="control-label">
+                  <ng-container *ngIf="selectedCompanies.unselected.length > 0">Excluded </ng-container>
+                  Companies:
+                </label>
+              </div>
+              <div class="p-col-10 form-group">
+                <ng-container *ngIf="selectedCompanies.selected.length > 0">
+                  <ng-container *ngFor="let company of selectedCompanies.selected; let i = index">
+                    <span class="icon-container-1"
+                      ><i class="far fa-building"></i> {{ company.name
+                      }}{{ i == selectedCompanies.selected.length - 1 ? '' : ',' }}</span
+                    >
+                  </ng-container>
+                </ng-container>
+                <ng-container *ngIf="selectedCompanies.unselected.length > 0">
+                  <ng-container *ngFor="let company of selectedCompanies.unselected; let i = index">
+                    <span class="icon-container-1"
+                      ><i class="far fa-building"></i> {{ company.name
+                      }}{{ i == selectedCompanies.unselected.length - 1 ? '' : ',' }}</span
+                    >
+                  </ng-container>
+                </ng-container>
+                <ng-container
+                  *ngIf="selectedCompanies.unselected.length == 0 && selectedCompanies.selected.length == 0"
+                >
+                  <span class="icon-container-1"><i class="far fa-building"></i> All Companies</span>
+                </ng-container>
+                <span (click)="openAddCompaniesWindow()" class="edit-btn" pTooltip="Edit Companies"
+                  ><i class="fas fa-edit"></i
+                ></span>
+              </div>
+
+              <div class="p-col-12 form-group apply-container">
+                <!--            <button pButton class="orange-btn" label="Add Period" (click)="openAddPeriodWindow()"></button>-->
+                <!--            <button pButton class="orange-btn" label="Add Metrics" (click)="openAddMetricsWindow()"></button>-->
+                <!--            <button pButton class="orange-btn" label="Add Companies" (click)="openAddCompaniesWindow()"></button>-->
+                <button
+                  pButton
+                  class="blue-btn"
+                  label="Apply"
+                  (click)="apply()"
+                  icon="fas fa-search"
+                  id="Apply"
+                ></button>
+              </div>
+            </div>
+          </p-fieldset>
+        </div>
+      </div>
+    </ng-container>
+  </div>
+  <p-table id="queryResultTable" [columns]="cols" [value]="flatted" [scrollable]="true">
+    <ng-template pTemplate="colgroup" let-columns>
+      <colgroup>
+        <col
+          *ngFor="let col of columns"
+          [ngClass]="{
+            'header-criteria-company': col.header == 'Criteria' || col.header == 'Company',
+            'other-header': !(col.header == 'Criteria' || col.header == 'Company')
+          }"
+        />
+      </colgroup>
+    </ng-template>
+    <ng-template pTemplate="header">
+      <tr>
+        <th class="white-bg"></th>
+        <th class="white-bg"></th>
+        <ng-container *ngFor="let period of selectedPeriods">
+          <th [colSpan]="selectedMetrics.length" class="th-period">{{ period }}</th>
+        </ng-container>
+        <th class="white-bg"></th>
+      </tr>
+      <tr>
+        <th>{{ criteria | criteriaLabel }}</th>
+        <th>Company</th>
+        <ng-container *ngFor="let period of selectedPeriods">
+          <ng-container *ngFor="let metric of selectedMetrics">
+            <th class="accent-bg">{{ metric.label }}</th>
+          </ng-container>
+        </ng-container>
+        <th>{{ operation | operationLabel }}</th>
+      </tr>
+    </ng-template>
+    <ng-template pTemplate="body" let-row let-rowIndex="rowIndex">
+      <tr>
+        <ng-container *ngIf="rowIndex == 0 || flatted[rowIndex - 1].group != flatted[rowIndex].group">
+          <td [ngClass]="{ 'aggregation-cell-dark': row.company == 'v' && row.group == 'v' }" [rowSpan]="row.groupSize">
+            {{ row.group == 'v' ? (operation | operationLabel) : row.group }}
+          </td>
+        </ng-container>
+        <td
+          [ngClass]="{
+            'aggregation-cell': row.company == 'v' && row.group != 'v',
+            'aggregation-cell-dark': row.company == 'v' && row.group == 'v'
+          }"
+        >
+          {{ row.company == 'v' ? (operation | operationLabel) : row.company }}
+        </td>
+        <ng-container *ngFor="let period of selectedPeriods">
+          <ng-container *ngFor="let metric of selectedMetrics">
+            <td
+              [ngClass]="{
+                'aggregation-cell': row.company == 'v' && row.group != 'v',
+                'aggregation-cell-dark': row.company == 'v' && row.group == 'v'
+              }"
+            >
+              {{ row[period + '_' + metric.key] | displayMetricValue | numberFormat }}
+            </td>
+          </ng-container>
+        </ng-container>
+        <td
+          class="aggregation-cell"
+          [ngClass]="{
+            'aggregation-cell': row.company != 'v' && row.group != 'v',
+            'aggregation-cell-dark': row.company == 'v' && row.group != 'v',
+            'aggregation-cell-darker': row.company == 'v' && row.group == 'v'
+          }"
+        >
+          {{ row.hAggregation | displayMetricValue | numberFormat }}
+        </td>
+      </tr>
+    </ng-template>
+  </p-table>
+</ng-container>
+<!--<div (click)="log()">-->
+<!--  log-->
+<!--</div>-->

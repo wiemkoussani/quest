@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<link rel="shortcut icon" href="../../assets/img/favicon.ico" />
+<link rel="stylesheet" type="text/css" href="../../../rest/resources/assets/bower_components/normalize-css/normalize.css">
+<link rel="stylesheet" type="text/css" href="../../../rest/resources/assets/bower_components/bootstrap/dist/css/bootstrap.min.css" />
+<link rel="stylesheet" type="text/css" href="../../../rest/resources/assets/bower_components/components-font-awesome/css/font-awesome.min.css" />
+<link rel="stylesheet" type="text/css" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/3.7.2/animate.css" />
+<link rel="stylesheet" type="text/css" href="../../../rest/resources/assets/libs/angular-notify/angular-notify-flat.min.css" />
+<link rel="stylesheet" type="text/css" href="https://fonts.googleapis.com/icon?family=Material+Icons" />
+
+<!-- CSS LIBRARIES JS -->
+<link rel="stylesheet" type="text/css" href="../../../rest/resources/assets/libs/ui-grid/ui-grid.min.css">
+<link rel="stylesheet" type="text/css" href="../../../rest/resources/assets/bower_components/angular-ui-select/dist/select.css">
+<link rel="stylesheet" type="text/css" href="https://cdnjs.cloudflare.com/ajax/libs/select2/3.5.4/select2.css">    
+<link rel="stylesheet" type="text/css" href="https://cdnjs.cloudflare.com/ajax/libs/selectize.js/0.8.5/css/selectize.default.css">
+<link rel="stylesheet" type="text/css" href="../../../rest/resources/assets/bower_components/angular-tree-control/css/tree-control.css">
+<link rel="stylesheet" type="text/css" href="../../../rest/resources/assets/bower_components/angular-tree-control/css/tree-control-attribute.css">
+
+<!-- CSS GENERALS -->
+<link rel="stylesheet" type="text/css" href="../../../rest/resources/assets/css/fonts.css" />
+<link rel="stylesheet" type="text/css" href="../../../rest/resources/assets/css/forms.css" />
+<link rel="stylesheet" type="text/css" href="../../../rest/resources/assets/css/homeLayout.css" />
+<link rel="stylesheet" type="text/css" href="../../../rest/resources/assets/css/components.css">
+
+<!-- CSS VIEWS -->
+<link rel="stylesheet" type="text/css" href="../../../rest/resources/assets/css/investor/investor.css">
+<link rel="stylesheet" type="text/css" href="../../../rest/resources/assets/css/crm/addContact.css"/>
+
+<!-- CSS DIRECTIVES -->
+<link rel="stylesheet" type="text/css" href="../../../rest/resources/app/shared/autocomplete/autocomplete.css">
+<link rel="stylesheet" type="text/css" href="../../../rest/resources/app/shared/accordion/accordion.css">
+<link rel="stylesheet" type="text/css" href="../../../rest/resources/app/shared/wizard/wizard.css">
+<link rel="stylesheet" type="text/css" href="../../../rest/resources/app/shared/tooltip/tooltip.css">
+<link rel="stylesheet" type="text/css" href="../../../rest/resources/app/shared/customGrid/customGrid.css">
+<link rel="stylesheet" type="text/css" href="../../../rest/resources/assets/bower_components/angular/angular-csp.css">
+
+<!-- <!-- FROALA TEXT EDITOR -->
+<link rel="stylesheet" type="text/css" href="../../../rest/resources/assets/bower_components/froala-wysiwyg-editor/css/froala_editor.min.css"/>
+<link rel="stylesheet" type="text/css" href="../../../rest/resources/assets/bower_components/froala-wysiwyg-editor/css/froala_style.min.css"/>
+<link rel="stylesheet" type="text/css" href="../../../rest/resources/assets/bower_components/froala-wysiwyg-editor/css/plugins/colors.min.css"/>
+<link rel="stylesheet" type="text/css" href="../../../rest/resources/assets/bower_components/froala-wysiwyg-editor/css/plugins/char_counter.min.css"/>
+<link rel="stylesheet" type="text/css" href="../../../rest/resources/assets/bower_components/froala-wysiwyg-editor/css/plugins/code_view.min.css"/>
+<link rel="stylesheet" type="text/css" href="../../../rest/resources/assets/bower_components/froala-wysiwyg-editor/css/plugins/draggable.min.css"/>
+<link rel="stylesheet" type="text/css" href="../../../rest/resources/assets/bower_components/froala-wysiwyg-editor/css/plugins/emoticons.min.css"/>
+<link rel="stylesheet" type="text/css" href="../../../rest/resources/assets/bower_components/froala-wysiwyg-editor/css/plugins/table.min.css"/>
+<link rel="stylesheet" type="text/css" href="../../../rest/resources/assets/bower_components/froala-wysiwyg-editor/css/plugins/line_breaker.min.css"/>
+<link rel="stylesheet" type="text/css" href="../../../rest/resources/assets/bower_components/froala-wysiwyg-editor/css/plugins/special_characters.min.css"/>
+<link rel="stylesheet" type="text/css" href="../../../rest/resources/assets/bower_components/froala-wysiwyg-editor/css/plugins/quick_insert.min.css"/>
+
+<title>AfricInvest Intranet</title>
+</head>
+<body ng-app="africinvestInvestorsApp" ng-cloak ng-controller="appInvestorsController" class="background-app">
+  <!-------------------------------------------------  MAIN LAYOUT ------------------------------------------------->
+  <div class="main-content-layout">
+      <!------------------------------------------------- LEFT MENU ------------------------------------------------->
+      <div class="sidebar-col"  sidebar-directive="state" id="sidebar">
+      	<div class="logo-container clearfx" ng-class="{'collapse-logo-container':state}">
+	        <a href="../../erp/crm/crmIndex.html#/dashboard" ng-class="{'collapse-brand':state}">
+	          <img alt="Brand" class="logo-img" src="../../resources/assets/img/logo_img.png">
+<!-- 	          <img alt="Brand" class="logo-text" src="../../assets/img/logo_text_blanc.png" ng-show="!state"> -->
+	        </a>
+	    </div>
+      	<div ng-include="'../../resources/app/shared/sidebar/sidebar.html'"></div>
+      </div>
+      
+      <!-- Content -->
+      <div class="content-layout" ng-class="{'fluid-content':state}">
+		  <header></header>
+		  <div ui-view></div>
+      </div>
+  </div>
+
+
+
+<!-- 	This is the crm index -->
+	<script type="text/javascript" src="../../../rest/resources/assets/bower_components/jquery/dist/jquery.min.js"></script>
+	<script type="text/javascript" src="../../../rest/resources/assets/bower_components/angular/angular.min.js"></script>
+	<script type="text/javascript" src="../../../rest/resources/assets/bower_components/bootstrap/dist/js/bootstrap.min.js"></script>
+	<script type="text/javascript" src="../../../rest/resources/assets/bower_components/angular-cookies/angular-cookies.js"></script>
+	<script type="text/javascript" src="../../../rest/resources/assets/bower_components/angular-animate/angular-animate.min.js"></script>
+	<script type="text/javascript" src="../../../rest/resources/assets/bower_components/angular-resource/angular-resource.min.js"></script>
+	<script type="text/javascript" src="../../../rest/resources/assets/bower_components/angular-route/angular-route.min.js"></script>
+	<script type="text/javascript" src="../../../rest/resources/assets/bower_components/angular-sanitize/angular-sanitize.js"></script>
+	<script type="text/javascript" src="../../../rest/resources/assets/bower_components/angular-ui-router/release/angular-ui-router.min.js"></script>
+	<script type="text/javascript" src="../../../rest/resources/assets/bower_components/jquery-ui/jquery-ui.min.js"></script>
+	<script type="text/javascript" src="../../../rest/resources/assets/bower_components/angular-bootstrap/ui-bootstrap-tpls.min.js"></script>
+	<script type="text/javascript" src="../../../rest/resources/assets/bower_components/angular-ui-mask/dist/mask.min.js"></script>
+	<script type="text/javascript" src="../../../rest/resources/assets/bower_components/angular-ui-uploader/dist/uploader.min.js"></script>
+	<script type="text/javascript" src="../../../rest/resources/assets/bower_components/angular-scroll/angular-scroll.min.js"></script>
+	
+	<!-- uiGrid -->
+	<script type="text/javascript" src="../../../rest/resources/assets/bower_components/angular-ui-grid/ui-grid.min.js"></script>	
+	<!-- ui-select -->
+	<script type="text/javascript" src="../../../rest/resources/assets/bower_components/angular-ui-select/dist/select.js"></script>
+	<!-- file Saver -->
+	<script type="text/javascript" src="../../../rest/resources/assets/libs/fileSaver/FileSaver.js"></script>
+	<!-- autocomplete -->
+	<script type="text/javascript" src="../../../rest/resources/assets/libs/autocomplete/angucomplete-alt.min.js"></script> 
+	<!-- tree control -->
+	<script type="text/javascript" src="../../../rest/resources/assets/bower_components/angular-tree-control/angular-tree-control.js"></script>
+	<!-- msg Service -->
+	<script type="text/javascript" src="../../../rest/resources/assets/libs/angular-notify/angular-notify.min.js"></script>
+	<!--  export pdf & csv -->
+	<script type="text/javascript" src="../../../rest/resources/assets/bower_components/pdfmake/build/pdfmake.min.js"></script>
+	<script type="text/javascript" src="../../../rest/resources/assets/bower_components/pdfmake/build/vfs_fonts.js"></script>
+	<script type="text/javascript" src="../../../rest/resources/assets/bower_components/csv-js/csv.js"></script>
+	<!-- froala control -->
+	<script type="text/javascript" src="../../../rest/resources/assets/bower_components/froala-wysiwyg-editor/js/froala_editor.min.js"></script>
+	<script type="text/javascript" src="../../../rest/resources/assets/bower_components/froala-wysiwyg-editor/js/plugins/colors.min.js"></script>
+	<script type="text/javascript" src="../../../rest/resources/assets/bower_components/froala-wysiwyg-editor/js/plugins/font_family.min.js"></script>
+	<script type="text/javascript" src="../../../rest/resources/assets/bower_components/froala-wysiwyg-editor/js/plugins/font_size.min.js"></script>
+	<script type="text/javascript" src="../../../rest/resources/assets/bower_components/froala-wysiwyg-editor/js/plugins/char_counter.min.js"></script>
+	<script type="text/javascript" src="../../../rest/resources/assets/bower_components/froala-wysiwyg-editor/js/plugins/code_beautifier.min.js"></script>
+	<script type="text/javascript" src="../../../rest/resources/assets/bower_components/froala-wysiwyg-editor/js/plugins/code_view.min.js"></script>
+	<script type="text/javascript" src="../../../rest/resources/assets/bower_components/froala-wysiwyg-editor/js/plugins/draggable.min.js"></script>
+	<script type="text/javascript" src="../../../rest/resources/assets/bower_components/froala-wysiwyg-editor/js/plugins/emoticons.min.js"></script>
+	<script type="text/javascript" src="../../../rest/resources/assets/bower_components/froala-wysiwyg-editor/js/plugins/forms.min.js"></script>
+	<script type="text/javascript" src="../../../rest/resources/assets/bower_components/froala-wysiwyg-editor/js/plugins/table.min.js"></script>
+	<script type="text/javascript" src="../../../rest/resources/assets/bower_components/froala-wysiwyg-editor/js/plugins/lists.min.js"></script>
+	<script type="text/javascript" src="../../../rest/resources/assets/bower_components/froala-wysiwyg-editor/js/plugins/paragraph_format.min.js"></script>
+	<script type="text/javascript" src="../../../rest/resources/assets/bower_components/froala-wysiwyg-editor/js/plugins/paragraph_style.min.js"></script>
+	<script type="text/javascript" src="../../../rest/resources/assets/bower_components/froala-wysiwyg-editor/js/plugins/special_characters.min.js"></script>
+	<script type="text/javascript" src="../../../rest/resources/assets/bower_components/froala-wysiwyg-editor/js/plugins/quick_insert.min.js"></script>
+	<script type="text/javascript" src="../../../rest/resources/assets/bower_components/froala-wysiwyg-editor/js/plugins/line_breaker.min.js"></script>
+	<script type="text/javascript" src="../../../rest/resources/assets/bower_components/froala-wysiwyg-editor/js/plugins/inline_style.min.js"></script>
+	<script type="text/javascript" src="../../../rest/resources/assets/bower_components/froala-wysiwyg-editor/js/plugins/link.min.js"></script>
+	<script type="text/javascript" src="../../../rest/resources/assets/bower_components/angular-froala/src/angular-froala.js"></script>
+	
+	
+	<!-- src js -->
+	<!-- investorApp.js  -->
+	<script src="investorsApp.js"></script>
+	
+	<!-- Controllers -->
+	<script src="investorListController.js"></script>
+	<script src="addInvestorController.js"></script>
+	<script src="profileController.js"></script>
+	<script src="addVehicleController.js"></script>
+	<script src="addFundController.js"></script>
+	<script src="addRelationController.js"></script>
+	<script src="addActivityController.js"></script>
+	<script src="addBankController.js"></script>
+	<script src="addInvestorContactsController.js"></script>
+	<script src="addSummarizedContactController.js"></script>
+	<script src="investorsManagementController.js"></script>
+	<script src="addDocumentsController.js"></script>
+	
+	<script src="investorFundsController.js"></script>
+	<script src="investorContactsController.js"></script>
+	<script src="investorFundRaisingController.js"></script>
+	<script src="investorContactsController.js"></script>
+	<script src="investorActivitiesController.js"></script>
+	<script src="profileKycController.js"></script>
+	<script src="profileKycDocumentsController.js"></script>
+	<script src="profileFundsSummaryController.js"></script>
+	<script src="profileFundsVehiclesController.js"></script>
+	<script src="profileFundsBankAccountsController.js"></script>
+	<script src="addBeneficialOwnerController.js"></script>
+	<script src="profileAllContactsController.js"></script>
+	<script src="profileRelationPerfundsController.js"></script>
+	<script src="profileFundRaisingActivitiesController.js"></script>
+	<script src="profileFundRaisingOpportunitiesController.js"></script>
+	<script src="addOtherCompanyController.js"></script>
+	<script src="addFundRaisingController.js"></script>
+	<script src="alertDeleteInvestorController.js"></script>
+	<script src="alertInvestorListController.js"></script>
+	<script src="froalaTextEditorController.js"></script>
+	<script src="currentInvestorsController.js"></script>
+	<script src="prospectiveInvestorsController.js"></script>
+	
+	
+	
+	<!-- Factories -->
+	<script src="Investor.js"></script>
+	<script src="InvestorsResources.js"></script>
+	<script src="Contact.js"></script>
+	<script src="AfricinvestEntity.js"></script>
+	<script src="OtherCompany.js"></script>
+	<script src="FundRaising.js"></script>
+	
+
+	<script src="../userManagement/UserManagementResources.js"></script>
+	<script src="../userManagement/User.js"></script>
+	<script src="../search/SearchResources.js"></script>
+	<script src="../search/GlobalSearch.js"></script>
+	<script src="../notification/NotificationResources.js"></script>
+	<script src="../notification/Notification.js"></script>
+	
+	<!-- Directives  -->
+	<script type="text/javascript" src="../../../rest/resources/app/shared/notification/notificationService.js"></script>
+	<script type="text/javascript" src="../../../rest/resources/app/shared/autocomplete/autocomplete.js"></script>
+	<script type="text/javascript" src="../../../rest/resources/app/shared/uiSelectFooter/uiSelectFooter.js"></script>
+	<script type="text/javascript" src="../../../rest/resources/app/shared/uiSelectOpenOnFocus/uiSelectOpenOnFocus.js"></script>
+	<script type="text/javascript" src="../../../rest/resources/app/shared/sidebar/sidebar.js"></script>
+	<script type="text/javascript" src="../../../rest/resources/app/shared/accordion/counter.js"></script>
+	<script type="text/javascript" src="../../../rest/resources/app/shared/accordion/accordion.js"></script>
+	<script type="text/javascript" src="../../../rest/resources/app/shared/wizard/wizard.js"></script>
+	<script type="text/javascript" src="../../../rest/resources/app/shared/customGrid/customGrid.js"></script>
+	<script type="text/javascript" src="../../../rest/resources/app/shared/customGrid/customGridService.js"></script>
+	<script type="text/javascript" src="../../../rest/resources/app/shared/treeCountryComponent/treeCountryComponent.js"></script>
+	<script type="text/javascript" src="../../../rest/resources/app/shared/pageLoader/pageLoader.js"></script>
+	<script type="text/javascript" src="../../../rest/resources/app/shared/header/searchResultDirective.js"></script>
+	<script type="text/javascript" src="../../../rest/resources/app/shared/header/headerDirective.js"></script>
+	<script type="text/javascript" src="../../../rest/resources/app/shared/scrollTopComponent/scrollTop.js"></script>
+	<script type="text/javascript" src="../../../rest/resources/app/shared/formatters/numberInputDirective.js"></script>
+	
+	
+	
+	<!-- Services -->
+	<script type="text/javascript" src="../../../rest/resources/app/shared/redirection/RedirectionFactory.js"></script>
+</body>
+</html>

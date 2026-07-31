@@ -1,0 +1,69 @@
+<div id="ruleCriteriaManagement" class="container">
+  <p-fieldset legend="Criterias List">
+    <div
+      id="availableCriteriaList"
+      class="example-list scroll"
+      cdkDropList
+      cdkDropListSortingDisabled
+      #fields="cdkDropList"
+      [cdkDropListConnectedTo]="[selectedFields]"
+      [cdkDropListData]="data"
+    >
+      <ng-container *ngFor="let field of data">
+        <div class="example-box" cdkDrag>
+          <span class="example-box-span1" [ngClass]="field | fieldToIconPipe"></span>
+          <span class="example-box-span2">{{
+            field.customField == null
+              ? field.fieldName
+              : lang === 'en'
+              ? field.customField.fieldName
+              : field.customField.frenchFieldName
+          }}</span>
+        </div>
+      </ng-container>
+    </div>
+  </p-fieldset>
+  <p-fieldset legend="Selected Criterias">
+    <div
+      id="selectedCriteriaList"
+      class="example-list scroll selected-crit"
+      cdkDropList
+      #selectedFields="cdkDropList"
+      [cdkDropListConnectedTo]="[selectedFields]"
+      (cdkDropListDropped)="selectField($event)"
+      [cdkDropListData]="selectedEntityFields"
+    >
+      <ng-container *ngFor="let field of selectedEntityFields; let index = index">
+        <div class="field-details" cdkDrag>
+          <div cdkDragHandle>
+            <span class="example-box-span1" [ngClass]="field | fieldToIconPipe"></span>
+            <span class="example-box-span2">{{
+              field.customField == null
+                ? field.fieldName
+                : lang === 'en'
+                ? field.customField.fieldName
+                : field.customField.frenchFieldName
+            }}</span>
+          </div>
+          <div id="selectedCriteriaActions" class="btn-container">
+            <button pButton type="button" class="p-button p-button-icon-only" (click)="deleteField(index)">
+              <lord-icon
+                src="assets/icons/wpyrrmcq.json"
+                trigger="hover"
+                colors="primary:#e83a30"
+                style="width: 1.3rem; height: 1.3rem"
+              >
+              </lord-icon>
+            </button>
+          </div>
+        </div>
+      </ng-container>
+    </div>
+  </p-fieldset>
+</div>
+
+<p-footer id="ruleCriteriaFooter" class="footer-dialog revision">
+  <button type="button" pButton label="Cancel" (click)="cancel()" class="gray-btn ui-button-secondary"></button>
+
+  <button type="button" pButton label="Save" (click)="save()" class="orange-btn"></button>
+</p-footer>

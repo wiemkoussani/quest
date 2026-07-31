@@ -1,0 +1,72 @@
+<div class="p-grid" align="right">
+  <div class="p-col-12 ui-toolbar-group-right">
+    <button
+      pButton
+      label="View History"
+      class="ui-button-rounded blue-btn"
+      *ngIf="featureToggleService.isVisible('AUDIT.VIEW_HISTORY')"
+      (click)="viewHistory()"
+      id="auditLoanConfiguration"
+    ></button>
+  </div>
+</div>
+<form #ConfigForm="ngForm" id="loanConfigurationForm">
+  <div class="p-grid">
+    <div class="form-group p-col-12">
+      <label class="control-label required"> {{ 'LOANS.LOAN_CONFIG.PAYABLE_DEFAULT_TYPE' | translate }} </label>
+      <p-autoComplete
+        #searchDirective="searchDirective"
+        search-directive
+        [required]="true"
+        name="PayableDefType"
+        #selectedPayableType="ngModel"
+        [(ngModel)]="config.payableDefaultType"
+        [suggestions]="searchDirective.searchResults"
+        field="value"
+        [forceSelection]="true"
+        (completeMethod)="searchDirective.syncSearch($event, parameters.payableTypes, 'value')"
+        [size]="30"
+        [minLength]="1"
+        [ngClass]="{
+          'isInvalid-autocomplete': (submitted || selectedPayableType.dirty) && selectedPayableType.invalid
+        }"
+        [dropdown]="true"
+        (onClear)="config.receivableDefaultType = null"
+      >
+      </p-autoComplete>
+      <div *ngIf="(submitted || selectedPayableType.dirty) && selectedPayableType.invalid" class="msg">
+        {{ 'LOANS.LOAN_CONFIG.REQUIRED_PAYABLE_DEFAULT_TYPE' | translate }}
+      </div>
+    </div>
+    <div class="form-group p-col-12">
+      <label class="control-label required">{{ 'LOANS.LOAN_CONFIG.LOAN_CASHFLOW_TYPE' | translate }}</label>
+      <p-autoComplete
+        #searchDirective="searchDirective"
+        search-directive
+        [required]="true"
+        name="investorCashflowType"
+        #selectedInvestorCashflowType="ngModel"
+        [(ngModel)]="config.investorCashflowType"
+        [suggestions]="searchDirective.searchResults"
+        field="code"
+        [forceSelection]="true"
+        (completeMethod)="searchDirective.syncSearch($event, parameters.investorCashflowTypes, 'code')"
+        [size]="30"
+        [minLength]="1"
+        [ngClass]="{
+          'isInvalid-autocomplete':
+            (submitted || selectedInvestorCashflowType.dirty) && selectedInvestorCashflowType.invalid
+        }"
+        [dropdown]="true"
+        (onClear)="config.investorCashflowType = null"
+      >
+      </p-autoComplete>
+      <div
+        *ngIf="(submitted || selectedInvestorCashflowType.dirty) && selectedInvestorCashflowType.invalid"
+        class="msg"
+      >
+        {{ 'LOANS.LOAN_CONFIG.REQUIRED_RECEIVABLE_DEFAULT_TYPE' | translate }}
+      </div>
+    </div>
+  </div>
+</form>

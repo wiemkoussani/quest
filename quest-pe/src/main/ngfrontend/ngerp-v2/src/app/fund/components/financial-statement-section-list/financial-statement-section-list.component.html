@@ -1,0 +1,118 @@
+<p-toast></p-toast>
+<div id="statementWelcome">
+  <p-toolbar *ngIf="hasUpdateOperationAccess()">
+    <div class="ui-toolbar-group-right">
+      <button
+        id="addStatement"
+        pButton
+        pRipple
+        type="button"
+        label="Add Statement"
+        class="orange-btn"
+        (click)="manageStatement()"
+      ></button>
+    </div>
+  </p-toolbar>
+
+  <q-table
+    id="statementTable"
+    [value]="financialStatements"
+    [tableUtil]="tableUtil"
+    (onEdit)="!data?.readOnly ? editDblClickEventHandler($event.entity) : null"
+    (td)="tableDirective = $event"
+  >
+    <ng-template qTemplate="issueDate" let-statement>{{ statement.issueDate | date : 'dd/MM/yyyy' }}</ng-template>
+
+    <ng-template *ngIf="data.section === 'FINANCIAL_POSITION'" qTemplate="totalAssets" let-statement
+      >{{ statement.totalAssets | number : '' : 'en-EN' }}
+    </ng-template>
+    <ng-template *ngIf="data.section === 'FINANCIAL_POSITION'" qTemplate="totalLiabilities" let-statement
+      >{{ statement.totalLiabilities | number : '' : 'en-EN' }}
+    </ng-template>
+    <ng-template *ngIf="data.section === 'FINANCIAL_POSITION'" qTemplate="netAssets" let-statement>
+      {{ statement.netAssets | number : '' : 'en-EN' }}
+    </ng-template>
+
+    <ng-template *ngIf="data.section === 'COMPREHENSIVE_INCOME'" qTemplate="totalNetIncome" let-statement
+      >{{ statement.totalNetIncome | number : '' : 'en-EN' }}
+    </ng-template>
+    <ng-template *ngIf="data.section === 'COMPREHENSIVE_INCOME'" qTemplate="totalOperatingExpenses" let-statement
+      >{{ statement.totalOperatingExpenses | number : '' : 'en-EN' }}
+    </ng-template>
+    <ng-template *ngIf="data.section === 'COMPREHENSIVE_INCOME'" qTemplate="netMovementInNetAssets" let-statement>
+      {{ statement.netMovementInNetAssets | number : '' : 'en-EN' }}
+    </ng-template>
+
+    <ng-template
+      *ngIf="data.section === 'CHANGES_IN_NET_ASSETS'"
+      qTemplate="netIncreaseFromShareTransactions"
+      let-statement
+      >{{ statement.netIncreaseFromShareTransactions | number : '' : 'en-EN' }}
+    </ng-template>
+    <ng-template
+      *ngIf="data.section === 'CHANGES_IN_NET_ASSETS'"
+      qTemplate="netIncreaseOrDecreaseInNetAssets"
+      let-statement
+      >{{ statement.netIncreaseOrDecreaseInNetAssets | number : '' : 'en-EN' }}
+    </ng-template>
+    <ng-template
+      *ngIf="data.section === 'CHANGES_IN_NET_ASSETS'"
+      qTemplate="netAssetsAttributableToPartners"
+      let-statement
+    >
+      {{ statement.netAssetsAttributableToPartners | number : '' : 'en-EN' }}
+    </ng-template>
+
+    <ng-template *ngIf="data.section === 'CASHFLOWS'" qTemplate="netCashInOperatingActivities" let-statement
+      >{{ statement.netCashInOperatingActivities | number : '' : 'en-EN' }}
+    </ng-template>
+    <ng-template *ngIf="data.section === 'CASHFLOWS'" qTemplate="netCashFromFinancingActivities" let-statement
+      >{{ statement.netCashFromFinancingActivities | number : '' : 'en-EN' }}
+    </ng-template>
+    <ng-template *ngIf="data.section === 'CASHFLOWS'" qTemplate="movementsInCashAndCashEquivalents" let-statement>
+      {{ statement.movementsInCashAndCashEquivalents | number : '' : 'en-EN' }}
+    </ng-template>
+    <ng-template *ngIf="data.section === 'CASHFLOWS'" qTemplate="cashAndCashEqAtBoP" let-statement>
+      {{ statement.cashAndCashEqAtBoP | number : '' : 'en-EN' }}
+    </ng-template>
+    <ng-template *ngIf="data.section === 'CASHFLOWS'" qTemplate="cashAndCashEqAtEoP" let-statement>
+      {{ statement.cashAndCashEqAtEoP | number : '' : 'en-EN' }}
+    </ng-template>
+
+    <ng-template qTemplate="controlButtons" let-event>
+      <td
+        *ngIf="hasUpdateOperationAccess()"
+        [ngClass]="featureToggleService.isVisible('AUDIT.VIEW_HISTORY') ? 'tab-col-3btn' : 'tab-col-2btn'"
+      >
+        <div id="statementActionButton">
+          <button
+            pButton
+            *ngIf="!data?.readOnly"
+            class="orange-btn"
+            icon="fa fa-pencil"
+            class="icon-btn blue-border-btn"
+            (click)="manageStatement(event)"
+          ></button>
+          <button
+            pButton
+            *ngIf="!data?.readOnly"
+            [disabled]="data?.isReadOnlyAccessRights"
+            class="gray-btn"
+            icon="fa fa-trash"
+            class="icon-btn gray-border-btn"
+            (click)="deleteStatement(event)"
+          ></button>
+          <button
+            pButton
+            type="button"
+            icon="pi pi-file"
+            class="ui-button-secondary"
+            *ngIf="featureToggleService.isVisible('AUDIT.VIEW_HISTORY')"
+            (click)="viewHistory(event)"
+            class="gray-border-btn icon-btn"
+          ></button>
+        </div>
+      </td>
+    </ng-template>
+  </q-table>
+</div>

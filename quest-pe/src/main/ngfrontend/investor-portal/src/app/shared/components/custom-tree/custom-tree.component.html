@@ -1,0 +1,45 @@
+<div class="p-inputgroup">
+  <p-autoComplete
+    #elements
+    field="displayLabel"
+    [(ngModel)]="selectedElements"
+    [multiple]="true"
+    (onSelect)="updateSelectedElements(true, $event, 'auto complete')"
+    (onUnselect)="removeChip($event)"
+    (onBlur)="touched = true"
+    appendTo="body"
+  >
+    <ng-template let-element pTemplate="item">
+      {{ element.label }}
+    </ng-template>
+  </p-autoComplete>
+  <button
+    *ngIf="!show"
+    pButton
+    type="button"
+    class="edit-country"
+    icon="pi pi-chevron-down"
+    (click)="show = !show; panel.toggle($event, elements)"
+  ></button>
+  <button
+    *ngIf="show"
+    pButton
+    type="button"
+    class="edit-country"
+    icon="fa fa-close"
+    (click)="show = !show; panel.toggle($event, elements)"
+  ></button>
+</div>
+<p-overlayPanel appendTo="elements" styleClass="overlay-tree" [dismissable]="true" #panel>
+  <p-tree styleClass="dropdown-tree" [style]="{ width: '100%' }" [value]="treeData">
+    <ng-template let-node pTemplate="default">
+      <p-checkbox
+        *ngIf="node.checkable"
+        [(ngModel)]="node.selectable"
+        binary="true"
+        (onChange)="updateSelectedElements($event, node, 'tree')"
+      ></p-checkbox>
+      <span>{{ node.label }}</span>
+    </ng-template>
+  </p-tree>
+</p-overlayPanel>

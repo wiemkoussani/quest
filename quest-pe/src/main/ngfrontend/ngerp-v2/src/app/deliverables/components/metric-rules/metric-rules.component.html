@@ -1,0 +1,235 @@
+<form #ruleForm>
+  <p-fieldset legend="Rules">
+    <label class="control-label required">name</label>
+    <div class="p-inputgroup">
+      <input
+        name="ruleName"
+        #name="ngModel"
+        [(ngModel)]="rule.name"
+        input-validation
+        (invalidInput)="Name.invalid = $event"
+        #Name
+        [ngClass]="{ isInvalid: submitted && name.invalid }"
+        required
+      />
+    </div>
+    <div *ngIf="submitted && name.invalid" class="msg">The name field is required</div>
+    <div *ngIf="submitted && Name.invalid" class="msg">please enter a valid name</div>
+  </p-fieldset>
+
+  <p-fieldset legend="Companies">
+    <div class="form-groupe p-col-12">
+      <label class="control-label">Company Profile</label>
+      <p-autoComplete
+        #searchDirective="searchDirective"
+        search-directive
+        [suggestions]="searchDirective.searchResults"
+        field="name"
+        (completeMethod)="searchDirective.syncSearch($event, parameters.companyProfiles, 'name')"
+        [forceSelection]="true"
+        [dropdown]="true"
+        [multiple]="true"
+        [(ngModel)]="rule.companyProfiles"
+        name="CompanyProfile"
+        [minLength]="1"
+        styleClass="autocomplete"
+        required
+      >
+      </p-autoComplete>
+      <!-- (onSelect)='verifyCompanyProfileExist($event.id)' -->
+      <!--    <div *ngIf="dublicatedCompanyProfile" class="msg">The choosen Company Profile is already used in other configuration
+                 </div> -->
+    </div>
+
+    <div class="form-groupe p-col-12">
+      <label class="control-label">Included Companies</label>
+      <p-autoComplete
+        #IncludedCompanies="ngModel"
+        name="includedCompanies"
+        [(ngModel)]="rule.includedCompanies"
+        [suggestions]="searchDirective.searchResults"
+        field="name"
+        [forceSelection]="true"
+        (completeMethod)="searchDirective.asyncSearch($event, searchService.searchCompanies)"
+        [minLength]="1"
+        (onClear)="rule.includedCompanies = null"
+        [multiple]="true"
+      >
+      </p-autoComplete>
+    </div>
+    <div class="form-groupe p-col-12">
+      <label class="control-label">Excluded Companies</label>
+      <p-autoComplete
+        #ExcludedCompanies="ngModel"
+        name="excludedCompanies"
+        [(ngModel)]="rule.excludedCompanies"
+        [suggestions]="searchDirective.searchResults"
+        field="name"
+        [forceSelection]="true"
+        (completeMethod)="searchDirective.asyncSearch($event, searchService.searchCompanies)"
+        [minLength]="1"
+        (onClear)="rule.excludedCompanies = null"
+        [multiple]="true"
+      >
+      </p-autoComplete>
+    </div>
+  </p-fieldset>
+  <p-fieldset legend="Rules Options">
+    <div class="p-grid">
+      <div class="p-col-6 select-button-block">
+        <label class="control-label">Configuration update strategy: </label>
+        <div class="p-inputgroup YN">
+          <p-selectButton
+            name="overwriteStrategy"
+            [options]="overwriteStrategies"
+            [(ngModel)]="overwriteStrategy"
+            (onChange)="updateRule()"
+          ></p-selectButton>
+        </div>
+      </div>
+      <div class="p-col-6 select-button-block">
+        <label class="control-label">Not mentioned templates visibility: </label>
+        <div class="p-inputgroup YN">
+          <p-selectButton
+            name="visibility"
+            [options]="visibilityStrategies"
+            [(ngModel)]="visibilityStrategy"
+            (onChange)="updateRule()"
+          ></p-selectButton>
+        </div>
+      </div>
+    </div>
+  </p-fieldset>
+</form>
+<!-- <p-fieldset legend="Associated Template & Period & Scenario"> -->
+<br />
+<p-carousel #carousel class="associatedTemplate" [value]="parameters.categories" numVisible="1">
+  <ng-template let-item pTemplate="item">
+    <legend align="right">
+      <button class="gray-btn" icon="pi pi-plus" type="button" pButton (click)="addSection(item)"></button>
+    </legend>
+    <div *ngFor="let associatedTempl of getElements(item); let index = index">
+      <div class="p-grid">
+        <div class="form-groupe p-col-4">
+          <label class="control-label">Template</label>
+          <p-autoComplete
+            #searchDirective="searchDirective"
+            search-directive
+            [suggestions]="searchDirective.searchResults"
+            field="name"
+            name="template-{{ index }}"
+            (completeMethod)="searchDirective.syncSearch($event, templateByCategory.get(item), 'name')"
+            [forceSelection]="true"
+            [dropdown]="true"
+            [(ngModel)]="associatedTempl.template"
+            [minLength]="1"
+            styleClass="autocomplete"
+            inputStyleClass="autocomplete-input"
+            (onClear)="associatedTempl.template = null"
+          >
+          </p-autoComplete>
+        </div>
+        <div class="form-groupe p-col-4">
+          <label class="control-label">Period</label>
+          <p-autoComplete
+            #period="ngModel"
+            name="period-{{ index }}"
+            [(ngModel)]="associatedTempl.period"
+            [suggestions]="searchDirective.searchResults"
+            [forceSelection]="true"
+            (completeMethod)="searchDirective.simpleSyncSearch($event, periodTypes)"
+            [minLength]="1"
+            [dropdown]="true"
+            (onClear)="associatedTempl.period = null"
+          >
+          </p-autoComplete>
+        </div>
+        <div class="form-groupe p-col-3">
+          <label class="control-label">Scenario</label>
+          <p-autoComplete
+            #scenario="ngModel"
+            name="scenario-{{ index }}"
+            [(ngModel)]="associatedTempl.scenario"
+            [suggestions]="searchDirective.searchResults"
+            [forceSelection]="true"
+            (completeMethod)="searchDirective.syncSearch($event, parameters.scenarios, 'value')"
+            field="value"
+            [minLength]="1"
+            [dropdown]="true"
+            (onClear)="associatedTempl.scenario = null"
+          >
+          </p-autoComplete>
+        </div>
+        <div align="right" class="form-groupe p-col-1">
+          <label class="control-label"></label>
+          <button
+            pButton
+            class="gray-btn"
+            icon="fa fa-trash"
+            class="icon-btn gray-border-btn"
+            (click)="deleteSection(item, index)"
+          ></button>
+        </div>
+      </div>
+      <br />
+    </div>
+    <br />
+  </ng-template>
+</p-carousel>
+
+<!-- <p-tabView styleClass="dashboard-tab">
+  <p-tabPanel *ngFor="let category of parameters.categories">
+      <ng-template pTemplate="header">
+          <span> {{category.value}} </span>
+      </ng-template>
+        <legend align="right"><button class="gray-btn" icon="pi pi-plus" type="button" pButton
+          (click)="addSection(category)"></button></legend>
+      <div *ngFor="let associatedTempl of getElements(category); let index = index;">
+        <div class="p-grid">
+          <div class="form-groupe p-col-4">
+            <label class="control-label">Template</label>
+            <p-autoComplete #searchDirective='searchDirective' search-directive
+              [suggestions]="searchDirective.searchResults" field="name" name="template-{{index}}"
+              (completeMethod)="searchDirective.syncSearch($event,templateByCategory.get(category), 'name')" [forceSelection]="true"
+              [dropdown]="true" [(ngModel)]="getModel(category,index).template" [minLength]="1" [style]="{'width':'100%'}"
+              [inputStyle]="{'width':'80%'}" (onClear)="associatedTempl.template=null">
+            </p-autoComplete>
+          </div>
+          <div class="form-groupe p-col-4">
+            <label class="control-label">Period</label>
+            <p-autoComplete #period="ngModel" name="period-{{index}}" [(ngModel)]="getModel(category,index).period"
+              [suggestions]="searchDirective.searchResults" [forceSelection]="true"
+              (completeMethod)="searchDirective.simpleSyncSearch($event,periodTypes)" [minLength]="1" [dropdown]="true"
+              (onClear)="associatedTempl.period=null">
+            </p-autoComplete>
+          </div>
+          <div class="form-groupe p-col-3">
+            <label class="control-label">Scenario</label>
+            <p-autoComplete #scenario="ngModel" name="scenario-{{index}}" [(ngModel)]="getModel(category,index).scenario"
+              [suggestions]="searchDirective.searchResults" [forceSelection]="true"
+              (completeMethod)="searchDirective.syncSearch($event,parameters.scenarios, 'value')" field="value"
+              [minLength]="1" [dropdown]="true" (onClear)="associatedTempl.scenario=null">
+            </p-autoComplete>
+          </div>
+          <div align="right" class="form-groupe p-col-1">
+            <label class="control-label"></label>
+            <button pButton class="gray-btn" icon="fa fa-trash" class="icon-btn gray-border-btn"
+              (click)="deleteSection(category,index)"></button>
+          </div>
+        </div>
+        <br>
+      </div>
+  </p-tabPanel>
+</p-tabView> -->
+
+<p-footer>
+  <button label="{{ 'BUTTON.RESET' | translate }}" class="gray-btn" type="button" pButton (click)="reset()"></button>
+  <button
+    label="{{ 'BUTTON.SAVE' | translate }}"
+    class="orange-btn"
+    type="button"
+    pButton
+    (click)="save(Name.invalid)"
+  ></button>
+</p-footer>
+<p-toast></p-toast>

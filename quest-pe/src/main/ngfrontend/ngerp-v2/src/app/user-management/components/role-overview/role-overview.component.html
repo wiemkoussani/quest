@@ -1,0 +1,14 @@
+<p-tabView>
+  <p-tabPanel
+    header="{{ 'USER_MANAGER.STATIC' | translate }}"
+    *ngIf="featureToggleService.isVisible('USER_MANAGER.STATIC')"
+  >
+    <div #staticContainer></div>
+  </p-tabPanel>
+  <p-tabPanel
+    header="{{ 'USER_MANAGER.DYNAMIC' | translate }}"
+    *ngIf="featureToggleService.isVisible('USER_MANAGER.DYNAMIC')"
+  >
+    <div #dynamicContainer></div>
+  </p-tabPanel>
+</p-tabView>

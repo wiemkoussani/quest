@@ -1,0 +1,18 @@
+<p-calendar
+  #date_input="ngModel"
+  [(ngModel)]="dateValue"
+  (ngModelChange)="sendData($event)"
+  [disabled]="isDisabled"
+  [ngClass]="{ isInvalid: (submitted || date_input.dirty) && date_input.invalid }"
+  [required]="fieldInfo.required || isMandatoryOverview"
+  [showIcon]="true"
+  [monthNavigator]="true"
+  [yearNavigator]="true"
+  yearRange="1900:2100"
+  dateFormat="dd/mm/yy"
+  [appendTo]="'body'"
+></p-calendar>
+
+<div *ngIf="date_input.invalid && (date_input.dirty || submitted)" class="msg">
+  <div *ngIf="date_input.errors?.['required']">This field is required.</div>
+</div>

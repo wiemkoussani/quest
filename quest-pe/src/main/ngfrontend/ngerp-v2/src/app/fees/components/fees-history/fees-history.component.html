@@ -1,0 +1,65 @@
+<div class="p-grid fees-history">
+  <div class="p-col-12 p-toolbar-group-right" align="right">
+    <button
+      id="feesHistoryExportBtn"
+      *ngIf="feesHistories.length != 0"
+      pButton
+      icon="fa fa-cloud-download"
+      type="button"
+      Class="icon-btn icon-30 blue-border-icon"
+      (click)="exportFeesHistory()"
+    ></button>
+    <button
+      id="feesHistoryAddBtn"
+      class="p-col-4 orange-btn"
+      pButton
+      type="button"
+      (click)="addHistory()"
+      label="Add"
+    ></button>
+  </div>
+  <div>
+    <s-table
+      id="feesHistoryTable"
+      [sTableConfig]="sTableConfig"
+      [tableColumns]="tableColumns"
+      [elements]="feesHistories"
+    >
+      <ng-template qTemplate="date" let-history>
+        <td>{{ history.date | date : 'dd/MM/yyyy' }}</td>
+      </ng-template>
+      <ng-template appTableButtons [buttonNumber]="3" let-history let-rowIndex="index">
+        <td
+          id="feesHistoryActionButtons"
+          [ngClass]="featureToggleService.isVisible('AUDIT.VIEW_HISTORY') ? 'tab-col-3btn' : 'tab-col-2btn'"
+        >
+          <button
+            pButton
+            icon="fa fa-pencil"
+            class="icon-btn blue-border-btn"
+            (click)="editHistory(history, rowIndex)"
+          ></button>
+          <button
+            pButton
+            icon="fa fa-trash"
+            class="icon-btn gray-border-btn"
+            (click)="removeHistory(rowIndex)"
+          ></button>
+          <button
+            *ngIf="featureToggleService.isVisible('AUDIT.VIEW_HISTORY')"
+            pButton
+            type="button"
+            icon="pi pi-file"
+            class="ui-button-secondary"
+            (click)="viewHistory(history)"
+            class="gray-border-btn icon-btn"
+          ></button>
+        </td>
+      </ng-template>
+    </s-table>
+    <p-footer id="feesHistoryFooter">
+      <button pButton type="button" class="gray-btn" (click)="cancel()" label="Cancel"></button>
+      <button pButton type="button" class="orange-btn" (click)="save()" label="Save"></button>
+    </p-footer>
+  </div>
+</div>

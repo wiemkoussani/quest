@@ -1,0 +1,24 @@
+<app-about-company [aboutCompanyData]="combinedData">
+  <div edit-company-footer>
+    <p-footer>
+      <div class="p-col-12" align="right">
+        <button
+          *ngIf="displayProceedToDealBtn"
+          pButton
+          type="button"
+          label="{{ 'CONTACTS.CANCEL' | translate }}"
+          class="gray-btn"
+        ></button>
+        <button
+          *ngIf="displayProceedToDealBtn"
+          pButton
+          type="button"
+          label="Proceed to create deal"
+          (click)="procceedToCreateDeal()"
+          id="savecompany"
+          class="orange-btn"
+        ></button>
+      </div>
+    </p-footer>
+  </div>
+</app-about-company>

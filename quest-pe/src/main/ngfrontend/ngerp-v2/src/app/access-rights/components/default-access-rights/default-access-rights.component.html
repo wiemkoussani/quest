@@ -1,0 +1,51 @@
+<div class="access-rights-matrix">
+  <p-table *ngIf="currentModule" [value]="[currentModule]">
+    <ng-template pTemplate="header">
+      <tr>
+        <th>{{ getFirstColumnLabel() }}</th>
+        <th>{{ getSecondColumnLabel() }}</th>
+        <th *ngIf="!isCommitteeModule() && !isFundModule()">{{ getThirdColumnLabel() }}</th>
+        <th>{{ getForthColumnLabel() }}</th>
+      </tr>
+    </ng-template>
+    <ng-template pTemplate="body" let-row let-rowIndex="rowIndex">
+      <tr>
+        <td>
+          <app-privilege
+            [readOnly]="this.data?.readOnly"
+            [parentsPrivilege]="[]"
+            [subModuleList]="currentModule?.subModuleSet"
+            [privilege]="row.ownerPrivilege"
+            [childrenPrivilege]="[row.fundTeamPrivilege, row.dealTeamPrivilege, row.publicPrivilege]"
+          ></app-privilege>
+        </td>
+        <td>
+          <app-privilege
+            [readOnly]="this.data?.readOnly"
+            [subModuleList]="currentModule?.subModuleSet"
+            [privilege]="row.fundTeamPrivilege"
+            [parentsPrivilege]="[row.ownerPrivilege]"
+            [childrenPrivilege]="[row.publicPrivilege]"
+          ></app-privilege>
+        </td>
+        <td *ngIf="!isCommitteeModule() && !isFundModule()">
+          <app-privilege
+            [readOnly]="this.data?.readOnly"
+            [subModuleList]="currentModule?.subModuleSet"
+            [privilege]="row.dealTeamPrivilege"
+            [parentsPrivilege]="[row.ownerPrivilege]"
+            [childrenPrivilege]="[row.publicPrivilege]"
+          ></app-privilege>
+        </td>
+        <td>
+          <app-privilege
+            [readOnly]="this.data?.readOnly"
+            [subModuleList]="currentModule?.subModuleSet"
+            [privilege]="row.publicPrivilege"
+            [parentsPrivilege]="[row.ownerPrivilege, row.fundTeamPrivilege, row.dealTeamPrivilege]"
+          ></app-privilege>
+        </td>
+      </tr>
+    </ng-template>
+  </p-table>
+</div>

@@ -1,0 +1,46 @@
+<form name="riskRatingForm" novalidate>
+	<div class="modal-header">
+		<h5 class="modal-title">{{title}}</h5>
+		<i class="fa fa-times-circle close-btn" aria-hidden="true" ng-click="cancel()"></i>
+	</div>
+	<div class="modal-body">
+	
+		<div class="form-group form-inline form-elements user-col">	
+			<label class="label-width-modal control-label">Name <span class="required">*</span></label>
+			<input name="name" ng-class="{'error-input':riskRatingForm.name.$invalid && !riskRatingForm.name.$pristine}" ng-model="riskRating.name" class="form-control" type="text" placeholder="Name" required/>  
+			<i class="fa fa-exclamation-triangle icon-red" ng-show="riskRatingForm.name.$invalid && !riskRatingForm.name.$pristine" aria-hidden="true"></i>
+			<span class="required msg-error"  ng-show="riskRatingForm.name.$invalid && !riskRatingForm.name.$pristine">Name is required</span> 
+		</div>
+		
+		<div class="form-group form-inline form-elements company-col no-margin-bottom">
+			<label class="label-width-modal control-label">Level at entry<span class="required">*</span></label>
+			<ui-select ng-model="riskRating.entryLevel" theme="selectize" title="Parent group" name="entryLevel" ui-select-open-on-focus  required>
+			    <ui-select-match placeholder="Select level at entry ">{{$select.selected.value}}
+			         <a title="Clear" id="cancel" class="fa fa-times clear-button" ng-click="$select.clear($event);"></a></ui-select-match>
+			    </ui-select-match>
+			    <ui-select-choices repeat="level in riskRatingParameters.levels | filter: $select.search">
+			   		<span ng-bind-html="level.value| highlight: $select.search"></span>
+			    </ui-select-choices>
+			</ui-select>
+			<span class="required msg-error"  ng-show="riskRatingForm.entryLevel.$invalid && !riskRatingForm.entryLevel.$pristine">Level is required</span> 
+		</div>
+		
+		<div class="form-group form-inline form-elements company-col">
+			<label class="label-width-modal control-label">Current/exit level <span class="required">*</span></label>
+			<ui-select ng-model="riskRating.currExitLevel" theme="selectize" title="Parent group" name="exitLevel" ui-select-open-on-focus  required>
+			    <ui-select-match placeholder="Select level at entry ">{{$select.selected.value}}
+				        <a title="Clear" id="cancel" class="fa fa-times clear-button" ng-click="$select.clear($event);"></a></ui-select-match>
+			    </ui-select-match>
+			    <ui-select-choices repeat="level in riskRatingParameters.levels | filter: $select.search">
+			   		<span ng-bind-html="level.value| highlight: $select.search"></span>
+			    </ui-select-choices>
+			</ui-select>
+			<span class="required msg-error" ng-show="riskRatingForm.exitLevel.$invalid && !riskRatingForm.exitLevel.$pristine">Current/exit level is required</span> 
+		</div>
+		
+	</div>
+	<div class="modal-footer">
+	 	<button type="button" class="btn btn-default"  ng-click="cancel()" >Cancel</button>
+		<button type="submit" ng-disabled="riskRatingForm.$invalid" class="btn btn-complete" ng-click="save()">Save</button>
+	</div>
+</form>

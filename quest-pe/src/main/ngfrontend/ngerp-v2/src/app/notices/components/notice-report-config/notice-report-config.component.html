@@ -1,0 +1,172 @@
+<p-fieldset legend="Details">
+  <form>
+    <p-accordion styleClass="accordion-header-btn" [multiple]="true">
+      <p-accordionTab>
+        <p-header>
+          <div class="p-grid">
+            <div class="p-col-8 accordion-header-title">
+              {{ 'NOTICE.NOTICE_OPENING' | translate }}
+            </div>
+          </div>
+        </p-header>
+        <div
+          #Representation
+          [placeholder]="'Notice opening ...'"
+          (invalidPlainText)="Representation.invalid = $event"
+          class="p-grid"
+          froala-directive
+          [(text)]="reportConfig.opening"
+        ></div>
+      </p-accordionTab>
+      <p-accordionTab>
+        <p-header>
+          <div class="p-grid">
+            <div class="p-col-8 accordion-header-title">Representation</div>
+          </div>
+        </p-header>
+        <div
+          #Representation
+          [placeholder]="'representation ...'"
+          (invalidPlainText)="Representation.invalid = $event"
+          class="p-grid"
+          froala-directive
+          [(text)]="reportConfig.representation"
+        ></div>
+      </p-accordionTab>
+      <p-accordionTab>
+        <p-header>
+          <div class="p-grid">
+            <div class="p-col-8 accordion-header-title">Signature</div>
+            <div class="p-col-4 no-padding" align="right">
+              <button
+                pButton
+                class="orange-border-btn icon-btn"
+                icon="pi pi-plus"
+                (click)="addSectionSignature(); $event.stopPropagation()"
+              ></button>
+            </div>
+          </div>
+        </p-header>
+
+        <div *ngFor="let signature of signatures; let index = index">
+          <div class="p-grid">
+            <div class="form-group p-col-6">
+              <label class="required control-label">{{ 'TABLE.FULL_NAME' | translate }}</label>
+              <input
+                #NoticeSubject
+                input-validation
+                (invalidInput)="Name.invalid = $event"
+                #Name="ngModel"
+                name="signatureName-{{ index }}"
+                type="text"
+                size="30"
+                pInputText
+                [(ngModel)]="signature.fullName"
+              />
+              <!-- <div *ngIf="subject.invalid && (state.submitted||subject.dirty)" class="msg">
+                    Notice subject is required
+                  </div> -->
+            </div>
+            <div class="form-group p-col-5">
+              <label class="required control-label">Position</label>
+              <input
+                #NoticeSubject
+                input-validation
+                (invalidInput)="NoticeSubject.invalid = $event"
+                #Position="ngModel"
+                name="signaturePosition-{{ index }}"
+                type="text"
+                size="30"
+                pInputText
+                [(ngModel)]="signature.position"
+              />
+              <!-- <div *ngIf="subject.invalid && (state.submitted||subject.dirty)" class="msg">
+                    Notice subject is required
+                  </div> -->
+            </div>
+            <div align="right" class="form-groupe p-col-1">
+              <label class="control-label"></label>
+              <button
+                pButton
+                class="gray-btn"
+                icon="fa fa-trash"
+                class="icon-btn gray-border-btn"
+                (click)="deleteSignatureSection(index)"
+              ></button>
+            </div>
+          </div>
+        </div>
+      </p-accordionTab>
+      <p-accordionTab>
+        <p-header>
+          <div class="p-grid">
+            <div class="p-col-8 accordion-header-title">contacts</div>
+            <div class="p-col-4 no-padding" align="right">
+              <button
+                pButton
+                class="orange-border-btn icon-btn"
+                icon="pi pi-plus"
+                (click)="addSectionContact(); $event.stopPropagation()"
+              ></button>
+            </div>
+          </div>
+        </p-header>
+
+        <div *ngFor="let contact of contacts; let index = index">
+          <div class="p-grid">
+            <div class="form-group p-col-3">
+              <label class="required control-label">{{ 'TABLE.FULL_NAME' | translate }}</label>
+              <input
+                #NoticeSubject
+                input-validation
+                (invalidInput)="NoticeSubject.invalid = $event"
+                name="name-{{ index }}"
+                #fullName="ngModel"
+                required
+                type="text"
+                size="30"
+                pInputText
+                [(ngModel)]="contact.fullName"
+              />
+              <!--  [ngClass]="{ 'isInvalid': (state.submitted||subject.dirty) && subject.invalid }" -->
+              <!-- <div *ngIf="contact.invalid && (state.submitted||subject.dirty)" class="msg">
+                    Notice subject is required
+                  </div> -->
+            </div>
+            <div class="form-group p-col-4">
+              <label class="required control-label">{{ 'TABLE.EMAIL' | translate }} </label>
+              <app-mail
+                (addEmail)="log($event)"
+                [myemails]="contact.emailsInfo"
+                (emailsList)="contact.emailsInfo = $event; log($event)"
+              ></app-mail>
+            </div>
+            <div class="form-group p-col-4">
+              <label class="control-label">{{ 'TABLE.PHONE' | translate }} </label>
+              <app-phone
+                [phones]="contact?.phoneNumbersInfo"
+                [infoDetails]="infoDetails"
+                (phoneList)="onSelectedPhone($event, index); log($event)"
+              ></app-phone>
+            </div>
+            <div align="right" class="form-groupe p-col-1">
+              <label class="control-label color"> {{ 'NOTICE.DELETE' | translate }}</label>
+              <button
+                pButton
+                class="gray-btn"
+                icon="fa fa-trash"
+                class="icon-btn gray-border-btn"
+                (click)="deleteContactSection(index)"
+              ></button>
+            </div>
+          </div>
+        </div>
+      </p-accordionTab>
+    </p-accordion>
+  </form>
+</p-fieldset>
+
+<p-footer class="p-col-12 footer-dialog">
+  <button type="button" pButton (click)="cancel()" label="{{ 'BUTTON.CANCEL' | translate }}" class="gray-btn"></button>
+  <button type="button" pButton (click)="save()" label="{{ 'BUTTON.SAVE' | translate }}" class="orange-btn"></button>
+</p-footer>

@@ -1,0 +1,47 @@
+<p-toast></p-toast>
+<div id="templateAffectationRulesSection">
+  <div id="affectationCategory" align="right" class="select-button-block">
+    <p-selectButton
+      [options]="categoriesList"
+      [(ngModel)]="selectedCategory"
+      (onOptionClick)="categoryClickHandler($event)"
+    >
+      <!--                (ngModelChange)="changeMetricCategory()">-->
+    </p-selectButton>
+  </div>
+  <div class="scroll">
+    <div class="p-grid">
+      <div class="p-col-8 sm-12">
+        <p-fieldset id="affectationRulesContainer" [legend]="selectedCategory.value + ' Template Affectation Rules'">
+          <div #affectationRules></div>
+        </p-fieldset>
+      </div>
+      <div class="p-col-4 sm-12">
+        <p-fieldset id="defaultAffectationContainer" legend="Default Affectation">
+          <div #defaultAffectation></div>
+        </p-fieldset>
+        <div id="affectationActions" class="p-grid buttons-container">
+          <div class="p-col-12 btn-container">
+            <button
+              icon="fas fa-exclamation-circle"
+              label="Save & Apply to all companies"
+              class="orange-btn"
+              type="button"
+              pButton
+              (click)="applyToAll()"
+            ></button>
+          </div>
+          <div class="p-col-12 btn-container">
+            <button
+              label="Save & Apply to new companies only"
+              class="orange-btn"
+              type="button"
+              pButton
+              (click)="applyNewCompaniesOnly()"
+            ></button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

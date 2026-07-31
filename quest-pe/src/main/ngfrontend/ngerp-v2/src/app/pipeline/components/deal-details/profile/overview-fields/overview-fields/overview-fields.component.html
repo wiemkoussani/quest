@@ -1,0 +1,3644 @@
+<!-- Company size-->
+
+<div class="p-grid">
+  <div
+    class="form-group p-col-6"
+    *ngIf="
+      overviewFieldsState['asOfYear'].displayed && featureToggleService.isVisible('COMPANY.AS_OF_YEAR') && keys.asOfYear
+    "
+  >
+    <label class="control-label" [ngClass]="{ required: overviewFieldsState['asOfYear'].mandatory }">{{
+      'COMPANY.AS_OF_YEAR' | translate
+    }}</label>
+    <input
+      pInputText
+      #year="ngModel"
+      name="year"
+      [(ngModel)]="companySize.asOfYear"
+      (ngModelChange)="updateCompanySize()"
+      type="number"
+      [required]="overviewFieldsState['asOfYear'].mandatory"
+    />
+    <div *ngIf="overviewFieldsState['asOfYear'].mandatory && year.invalid && (submitted || year.dirty)" class="msg">
+      {{ 'COMPANY.AS_OF_YEAR' | translate }}
+      {{ 'REQUIRED.IS_REQUIRED' | translate }}
+    </div>
+  </div>
+  <div
+    class="form-group p-col-6"
+    *ngIf="
+      overviewFieldsState['asOfDate'].displayed &&
+      featureToggleService.isVisible('EDIT_DEAL_COMPANY_OVERVIEW.AS_OF_DATE') &&
+      keys.asOfDate
+    "
+  >
+    <label class="control-label" [ngClass]="{ required: overviewFieldsState['asOfDate'].mandatory }"
+      >{{ 'EDIT_DEAL_COMPANY_OVERVIEW.AS_OF_DATE' | translate }}
+    </label>
+    <p-calendar
+      #AsOfDate="ngModel"
+      dateFormat="dd/mm/yy"
+      [yearNavigator]="true"
+      yearRange="2000:2030"
+      [ngClass]="{ 'isInvalid-autocomplete': (submitted || AsOfDate.dirty) && AsOfDate.invalid }"
+      [required]="overviewFieldsState['asOfDate'].mandatory"
+      name="asOfDate"
+      [(ngModel)]="companySize.asOfDate"
+      (ngModelChange)="updateCompanySize()"
+      [showIcon]="true"
+    >
+    </p-calendar>
+    <div
+      *ngIf="overviewFieldsState['asOfDate'].mandatory && AsOfDate.invalid && (submitted || AsOfDate.dirty)"
+      class="msg"
+    >
+      {{ 'EDIT_DEAL_COMPANY_OVERVIEW.AS_OF_DATE' | translate }}
+      {{ 'REQUIRED.IS_REQUIRED' | translate }}
+    </div>
+  </div>
+  <div
+    id="companyCurrencyInput"
+    class="form-group p-col-6"
+    *ngIf="
+      overviewFieldsState['financialsCurrency'].displayed &&
+      featureToggleService.isVisible('COMPANY.FINANCIAL_CURRENCY') &&
+      keys.financialsCurrency
+    "
+  >
+    <label class="control-label" [ngClass]="{ required: overviewFieldsState['financialsCurrency'].mandatory }">{{
+      'COMPANY.FINANCIAL_CURRENCY' | translate
+    }}</label>
+    <p-autoComplete
+      #searchDirective="searchDirective"
+      search-directive
+      [(ngModel)]="companySize.financialsCurrency"
+      (ngModelChange)="updateCompanySize()"
+      name="CurrencyFinancials"
+      #CurrencyFinancials="ngModel"
+      (completeMethod)="searchDirective.syncSearch($event, parameters.currencies, 'name')"
+      (onClear)="companySize.financialsCurrency = null"
+      [dropdown]="true"
+      [forceSelection]="true"
+      [minLength]="1"
+      [size]="15"
+      [suggestions]="searchDirective.searchResults"
+      field="name"
+      [required]="overviewFieldsState['financialsCurrency'].mandatory"
+      [ngClass]="{
+        'isInvalid-autocomplete':
+          overviewFieldsState['financialsCurrency'].mandatory &&
+          (submitted || CurrencyFinancials.dirty) &&
+          CurrencyFinancials.invalid
+      }"
+    >
+    </p-autoComplete>
+    <div
+      *ngIf="
+        overviewFieldsState['financialsCurrency'].mandatory &&
+        CurrencyFinancials.invalid &&
+        (submitted || CurrencyFinancials.dirty)
+      "
+      class="msg"
+    >
+      {{ 'REQUIRED.REQUIRED_CURRENCY' | translate }}
+    </div>
+  </div>
+
+  <div
+    class="form-group p-col-6"
+    *ngIf="
+      overviewFieldsState['revenue'].displayed && featureToggleService.isVisible('COMPANY.REVENUE') && keys.revenue
+    "
+  >
+    <label class="control-label" [ngClass]="{ required: overviewFieldsState['revenue'].mandatory }">
+      {{ revenueTitle | translate }}
+    </label>
+    <input
+      (keydown)="onDelete($event)"
+      (number)="companySize.revenue = $event"
+      (changedNumber)="updateCompanySize()"
+      [stringToNumber]="companySize.revenue != null ? companySize.revenue.toString(10) : ''"
+      name="Revenue"
+      number-format
+      pInputText
+      type="text"
+    />
+    <div *ngIf="overviewFieldsState['revenue'].mandatory && submitted && companySize.revenue === null" class="msg">
+      {{ revenueTitle | translate }}
+      {{ 'REQUIRED.IS_REQUIRED' | translate }}
+    </div>
+  </div>
+
+  <div class="form-group p-col-6" *ngIf="overviewFieldsState['ebitda'].displayed && keys.ebitda">
+    <label class="control-label" [ngClass]="{ required: overviewFieldsState['ebitda'].mandatory }">{{
+      ebitdaTitle | translate
+    }}</label>
+
+    <input
+      (keydown)="onDelete($event)"
+      (number)="companySize.ebitda = $event"
+      (changedNumber)="updateCompanySize()"
+      [stringToNumber]="companySize.ebitda != null ? companySize.ebitda.toString(10) : ''"
+      name="ebitda"
+      number-format
+      pInputText
+      type="text"
+    />
+    <div *ngIf="overviewFieldsState['ebitda'].mandatory && submitted && companySize.ebitda === null" class="msg">
+      {{ ebitdaTitle | translate }}
+      {{ 'REQUIRED.IS_REQUIRED' | translate }}
+    </div>
+  </div>
+
+  <div
+    class="form-group p-col-6"
+    *ngIf="
+      overviewFieldsState['netIncome'].displayed &&
+      featureToggleService.isVisible('COMPANY.NET_INCOME') &&
+      keys.netIncome
+    "
+  >
+    <label class="control-label" [ngClass]="{ required: overviewFieldsState['netIncome'].mandatory }">{{
+      'COMPANY.NET_INCOME' | translate
+    }}</label>
+
+    <input
+      (keydown)="onDelete($event)"
+      (number)="companySize.netIncome = $event"
+      (changedNumber)="updateCompanySize()"
+      [stringToNumber]="companySize.netIncome != null ? companySize.netIncome.toString(10) : ''"
+      name="netIncome"
+      number-format
+      pInputText
+      type="text"
+    />
+    <div *ngIf="overviewFieldsState['netIncome'].mandatory && submitted && companySize.netIncome === null" class="msg">
+      {{ 'COMPANY.NET_INCOME' | translate }}
+      {{ 'REQUIRED.IS_REQUIRED' | translate }}
+    </div>
+  </div>
+  <div
+    class="form-group p-col-6"
+    *ngIf="
+      overviewFieldsState['netEquity'].displayed && featureToggleService.isVisible('DEAL.NET_EQUITY') && keys.netEquity
+    "
+  >
+    <label class="control-label" [ngClass]="{ required: overviewFieldsState['netEquity'].mandatory }"
+      >{{ 'DEAL.NET_EQUITY' | translate }}
+    </label>
+
+    <input
+      (keydown)="onDelete($event)"
+      (number)="companySize.netEquity = $event"
+      (changedNumber)="updateCompanySize()"
+      [stringToNumber]="companySize.netEquity != null ? companySize.netEquity.toString(10) : ''"
+      name="NetEquity"
+      number-format
+      pInputText
+      type="text"
+    />
+    <div *ngIf="overviewFieldsState['netEquity'].mandatory && submitted && companySize.netEquity === null" class="msg">
+      {{ 'DEAL.NET_EQUITY' | translate }}
+      {{ 'REQUIRED.IS_REQUIRED' | translate }}
+    </div>
+  </div>
+  <div
+    class="form-group p-col-6"
+    *ngIf="
+      overviewFieldsState['netDebt'].displayed && featureToggleService.isVisible('COMPANY.NET_DEBT') && keys.netDebt
+    "
+  >
+    <label class="control-label" [ngClass]="{ required: overviewFieldsState['netDebt'].mandatory }"
+      >{{ 'COMPANY.NET_DEBT' | translate }}
+    </label>
+    <input
+      (keydown)="onDelete($event)"
+      (number)="companySize.netDebt = $event"
+      (changedNumber)="updateCompanySize()"
+      [stringToNumber]="companySize.netDebt != null ? companySize.netDebt.toString(10) : ''"
+      name="netDebt"
+      number-format
+      pInputText
+      type="text"
+    />
+    <div *ngIf="overviewFieldsState['netDebt'].mandatory && submitted && companySize.netDebt === null" class="msg">
+      {{ 'COMPANY.NET_DEBT' | translate }}
+      {{ 'REQUIRED.IS_REQUIRED' | translate }}
+    </div>
+  </div>
+  <div
+    class="form-group p-col-6"
+    *ngIf="
+      overviewFieldsState['totalAssets'].displayed &&
+      featureToggleService.isVisible('DEAL.TOTAL_ASSETS') &&
+      keys.totalAssets
+    "
+  >
+    <label class="control-label" [ngClass]="{ required: overviewFieldsState['totalAssets'].mandatory }">{{
+      'DEAL.TOTAL_ASSETS' | translate
+    }}</label>
+
+    <input
+      (keydown)="onDelete($event)"
+      (number)="companySize.totalAssets = $event"
+      (changedNumber)="updateCompanySize()"
+      [stringToNumber]="companySize.totalAssets != null ? companySize.totalAssets.toString(10) : ''"
+      name="totalAssets"
+      number-format
+      pInputText
+      type="text"
+    />
+    <div
+      *ngIf="overviewFieldsState['totalAssets'].mandatory && submitted && companySize.totalAssets === null"
+      class="msg"
+    >
+      {{ 'DEAL.TOTAL_ASSETS' | translate }}
+      {{ 'REQUIRED.IS_REQUIRED' | translate }}
+    </div>
+  </div>
+
+  <div
+    class="form-group p-col-6"
+    *ngIf="
+      overviewFieldsState['salaries'].displayed && featureToggleService.isVisible('DEAL.SALARIES') && keys.salaries
+    "
+  >
+    <label class="control-label" [ngClass]="{ required: overviewFieldsState['salaries'].mandatory }">{{
+      'DEAL.SALARIES' | translate
+    }}</label>
+
+    <input
+      (keydown)="onDelete($event)"
+      (number)="companySize.salaries = $event"
+      (changedNumber)="updateCompanySize()"
+      [stringToNumber]="companySize.salaries != null ? companySize.salaries.toString(10) : ''"
+      name="Salaries"
+      number-format
+      pInputText
+      type="text"
+    />
+    <div *ngIf="overviewFieldsState['salaries'].mandatory && submitted && companySize.salaries === null" class="msg">
+      {{ 'DEAL.SALARIES' | translate }}
+      {{ 'REQUIRED.IS_REQUIRED' | translate }}
+    </div>
+  </div>
+  <div
+    class="form-group p-col-6"
+    *ngIf="
+      overviewFieldsState['numberOfEmployees'].displayed &&
+      featureToggleService.isVisible('DEAL.NUMBER_EMPLOYEES') &&
+      keys.numberOfEmployees
+    "
+  >
+    <label class="control-label" [ngClass]="{ required: overviewFieldsState['numberOfEmployees'].mandatory }">{{
+      'DEAL.NUMBER_EMPLOYEES' | translate
+    }}</label>
+    <input
+      (keydown)="onDelete($event)"
+      (number)="companySize.numberOfEmployees = $event"
+      (changedNumber)="updateCompanySize()"
+      [stringToNumber]="companySize.numberOfEmployees != null ? companySize.numberOfEmployees.toString(10) : ''"
+      name="numberOfEmployees"
+      number-format
+      pInputText
+      type="text"
+    />
+    <div
+      *ngIf="overviewFieldsState['numberOfEmployees'].mandatory && submitted && companySize.numberOfEmployees === null"
+      class="msg"
+    >
+      {{ 'DEAL.NUMBER_EMPLOYEES' | translate }}
+      {{ 'REQUIRED.IS_REQUIRED' | translate }}
+    </div>
+  </div>
+
+  <div
+    class="form-group p-col-12"
+    *ngIf="
+      overviewFieldsState['turnover'].displayed && featureToggleService.isVisible('COMPANY.TURNOVER') && keys.turnover
+    "
+  >
+    <label class="control-label" [ngClass]="{ required: overviewFieldsState['turnover'].mandatory }">{{
+      'COMPANY.TURNOVER' | translate
+    }}</label>
+    <input
+      (keydown)="onDelete($event)"
+      (number)="companySize.turnover = $event"
+      (changedNumber)="updateCompanySize()"
+      [stringToNumber]="companySize.turnover != null ? companySize.turnover.toString(10) : ''"
+      name="turnover"
+      number-format
+      pInputText
+      type="text"
+    />
+    <div *ngIf="overviewFieldsState['turnover'].mandatory && submitted && companySize.turnover === null" class="msg">
+      {{ 'COMPANY.TURNOVER' | translate }}
+      {{ 'REQUIRED.IS_REQUIRED' | translate }}
+    </div>
+  </div>
+
+  <!-- Multiples-->
+
+  <div
+    class="form-group p-col-12"
+    *ngIf="overviewFieldsState['sales'].displayed && featureToggleService.isVisible('DEAL.SALES') && keys.sales"
+  >
+    <label class="control-label" [ngClass]="{ required: overviewFieldsState['sales'].mandatory }">{{
+      'DEAL.SALES' | translate
+    }}</label>
+    <input
+      (keydown)="onDelete($event)"
+      (number)="multiples.sales = $event"
+      (changedNumber)="updateMultiples()"
+      [stringToNumber]="multiples.sales != null ? multiples.sales.toString(10) : ''"
+      name="Sales"
+      number-format
+      pInputText
+      type="text"
+    />
+    <div *ngIf="overviewFieldsState['sales'].mandatory && submitted && multiples.sales === null" class="msg">
+      {{ 'REQUIRED.SALES' | translate }}
+    </div>
+  </div>
+
+  <div
+    *ngIf="
+      overviewFieldsState['priceEarning'].displayed &&
+      featureToggleService.isVisible('DEAL.PRICE_EARNING') &&
+      keys.priceEarning
+    "
+    class="form-group p-col-6"
+  >
+    <label [ngClass]="{ required: overviewFieldsState['priceEarning'].mandatory }" class="control-label">{{
+      'DEAL.PRICE_EARNING' | translate
+    }}</label>
+
+    <input
+      (keydown)="onDelete($event)"
+      (number)="multiples.priceEarning = $event"
+      (changedNumber)="updateMultiples()"
+      [stringToNumber]="multiples.priceEarning != null ? multiples.priceEarning.toString(10) : ''"
+      name="priceEarning"
+      number-format
+      pInputText
+      type="text"
+    />
+    <div
+      *ngIf="overviewFieldsState['priceEarning'].mandatory && submitted && multiples.priceEarning === null"
+      class="msg"
+    >
+      {{ 'DEAL.PRICE_EARNING' | translate }} {{ 'REQUIRED.IS_REQUIRED' | translate }}
+    </div>
+  </div>
+  <div
+    *ngIf="
+      overviewFieldsState['priceToBook'].displayed &&
+      featureToggleService.isVisible('DEAL.PRICE_TO_BOOK') &&
+      keys.priceToBook
+    "
+    class="form-group p-col-6"
+  >
+    <label [ngClass]="{ required: overviewFieldsState['priceToBook'].mandatory }" class="control-label">{{
+      'DEAL.PRICE_TO_BOOK' | translate
+    }}</label>
+    <input
+      (keydown)="onDelete($event)"
+      (number)="multiples.priceToBook = $event"
+      (changedNumber)="updateMultiples()"
+      [stringToNumber]="multiples.priceToBook != null ? multiples.priceToBook.toString(10) : ''"
+      name="priceToBook"
+      number-format
+      pInputText
+      type="text"
+    />
+    <div
+      *ngIf="overviewFieldsState['priceToBook'].mandatory && submitted && multiples.priceToBook === null"
+      class="msg"
+    >
+      {{ 'DEAL.PRICE_TO_BOOK' | translate }} {{ 'REQUIRED.IS_REQUIRED' | translate }}
+    </div>
+  </div>
+
+  <div
+    *ngIf="featureToggleService.isVisible('DEAL.COMMENTS') && keys.comments"
+    [ngClass]="{ hidden: !overviewFieldsState['comments'].displayed }"
+    class="form-group p-col-6"
+  >
+    <label [ngClass]="{ required: overviewFieldsState['comments'].mandatory }" class="control-label">{{
+      'DEAL.COMMENTS' | translate
+    }}</label>
+    <div
+      #FRComment
+      (invalidPlainText)="FRComment.invalid = $event; invalidFRComment = FRComment.invalid"
+      [(text)]="multiples.comments"
+      (textChange)="updateMultiples()"
+      class="p-grid"
+      froala-directive
+    ></div>
+    <div
+      *ngIf="
+        overviewFieldsState['comments'].mandatory &&
+        submitted &&
+        (multiples.comments == null || multiples.comments.length == 0)
+      "
+      class="msg"
+    >
+      {{ 'DEAL.COMMENTS' | translate }} {{ 'REQUIRED.IS_REQUIRED' | translate }}
+    </div>
+  </div>
+  <div
+    *ngIf="
+      overviewFieldsState['premoneyEval'].displayed &&
+      featureToggleService.isVisible('DEAL.PRE_MONEY_VALUATION') &&
+      keys.premoneyEval
+    "
+    class="form-group p-col-6"
+  >
+    <label [ngClass]="{ required: overviewFieldsState['premoneyEval'].mandatory }" class="control-label"
+      >{{ 'DEAL.PRE_MONEY_VALUATION' | translate }}
+    </label>
+
+    <input
+      (keydown)="onDelete($event)"
+      (number)="multiples.premoneyEval = $event"
+      (changedNumber)="updateMultiples()"
+      [stringToNumber]="multiples.premoneyEval != null ? multiples.premoneyEval.toString(10) : ''"
+      name="PremoneyEval"
+      number-format
+      pInputText
+      type="text"
+    />
+    <div
+      *ngIf="overviewFieldsState['premoneyEval'].mandatory && submitted && multiples.premoneyEval === null"
+      class="msg"
+    >
+      {{ 'DEAL.PRE_MONEY_VALUATION' | translate }} {{ 'REQUIRED.IS_REQUIRED' | translate }}
+    </div>
+  </div>
+  <div
+    *ngIf="
+      overviewFieldsState['postmoneyEval'].displayed &&
+      featureToggleService.isVisible('DEAL.POST_MONEY_VALUATIONDEAL.POST_MONEY_VALUATION') &&
+      keys.postmoneyEval
+    "
+    class="form-group p-col-6"
+  >
+    <label [ngClass]="{ required: overviewFieldsState['postmoneyEval'].mandatory }" class="control-label"
+      >{{ 'DEAL.POST_MONEY_VALUATION' | translate }}
+    </label>
+    <input
+      (keydown)="onDelete($event)"
+      (number)="multiples.postmoneyEval = $event"
+      (changedNumber)="updateMultiples()"
+      [stringToNumber]="multiples.postmoneyEval != null ? multiples.postmoneyEval.toString(10) : ''"
+      name="PostMoneyValuation"
+      number-format
+      pInputText
+      type="text"
+    />
+    <div
+      *ngIf="overviewFieldsState['postmoneyEval'].mandatory && submitted && multiples.postmoneyEval === null"
+      class="msg"
+    >
+      {{ 'DEAL.POST_MONEY' | translate }} {{ 'REQUIRED.IS_REQUIRED' | translate }}
+    </div>
+  </div>
+
+  <!--Deal info-->
+
+  <div
+    id="developmentStageInput"
+    *ngIf="
+      overviewFieldsState['operationType'].displayed &&
+      featureToggleService.isVisible('EDIT_DEAL_COMPANY_OVERVIEW.OPERATION_TYPE') &&
+      keys.operationType
+    "
+    class="form-group p-col-6"
+  >
+    <label [ngClass]="{ required: overviewFieldsState['operationType'].mandatory }" class="control-label">
+      {{ 'EDIT_DEAL_COMPANY_OVERVIEW.OPERATION_TYPE' | translate }}
+    </label>
+    <p-autoComplete
+      #OperationType="ngModel"
+      #schDirective="searchDirective"
+      (completeMethod)="searchName($event)"
+      (onClear)="dealInfo.operationType = null"
+      (onSelect)="onSelectOperationType($event)"
+      [(ngModel)]="dealInfo.operationType"
+      (ngModelChange)="updateDealInfo()"
+      [dropdown]="true"
+      [forceSelection]="true"
+      [minLength]="1"
+      [ngClass]="{
+        'isInvalid-autocomplete':
+          overviewFieldsState['operationType'].manEdatory && (submitted || OperationType.dirty) && OperationType.invalid
+      }"
+      [required]="overviewFieldsState['operationType'].mandatory"
+      [size]="15"
+      [suggestions]="schDirective.searchResults"
+      field="value"
+      name="OperationType"
+      search-directive
+    >
+    </p-autoComplete>
+
+    <div
+      *ngIf="
+        overviewFieldsState['operationType'].mandatory && OperationType.invalid && (submitted || OperationType.dirty)
+      "
+      class="msg"
+    >
+      {{ 'EDIT_DEAL_COMPANY_OVERVIEW.OPERATION_TYPE' | translate }}
+      {{ 'REQUIRED.IS_REQUIRED' | translate }}
+    </div>
+  </div>
+
+  <div *ngIf="overviewFieldsState['dealSources'].displayed && keys.dealSources" class="form-group p-mt-2 p-col-6">
+    <lib-deal-sources-table
+      [required]="overviewFieldsState['dealSources'].mandatory"
+      [readOnly]="data.readOnly"
+      [dealId]="data.dealId"
+      [(dealSources)]="dealInfo.dealSources"
+    >
+    </lib-deal-sources-table>
+  </div>
+
+  <div
+    *ngIf="overviewFieldsState['sellers'].displayed && keys.sellers && featureToggleService.isVisible('DEAL.SELLER')"
+    class="form-group p-col-6"
+  >
+    <label [ngClass]="{ required: overviewFieldsState['sellers'].mandatory }" class="control-label"
+      >{{ 'DEAL.SELLER' | translate }}
+    </label>
+    <div class="p-inputgroup">
+      <span class="p-inputgroup-addon"><i class="fas fa-search"></i></span>
+      <p-autoComplete
+        #Seller="ngModel"
+        #searchDirective="searchDirective"
+        (completeMethod)="searchDirective.asyncSearch($event, searchService.searchInvestorsCompaniesOtherCompanies)"
+        (onClear)="dealInfo.sellers = null"
+        [(ngModel)]="dealInfo.sellers"
+        (ngModelChange)="updateDealInfo()"
+        [forceSelection]="true"
+        [minLength]="1"
+        [ngClass]="{
+          'isInvalid-autocomplete':
+            overviewFieldsState['sellers'].mandatory && (submitted || Seller.dirty) && Seller.invalid
+        }"
+        [required]="overviewFieldsState['sellers'].mandatory"
+        [size]="15"
+        [suggestions]="searchDirective.searchResults"
+        field="name"
+        multiple="true"
+        name="Seller"
+        search-directive
+      >
+      </p-autoComplete>
+      <button
+        [(entity)]="dealInfo.sellers"
+        [dataInput]="windowDisplayConfig.OTHER_COMPANY_MULTIPLE_CONFIG"
+        class="icon-btn blue-border-btn"
+        pTooltip="{{ 'CONTACTS.ADD_OTHER_COMPANY' | translate }}"
+        tooltipPosition="right"
+        contact-otherCompany-window-display
+        icon="far fa-building"
+        pButton
+        type="button"
+      ></button>
+    </div>
+
+    <div *ngIf="overviewFieldsState['sellers'].mandatory && Seller.invalid && (submitted || Seller.dirty)" class="msg">
+      {{ 'REQUIRED.REQUIRED_SELLER' | translate }}
+    </div>
+  </div>
+
+  <div
+    *ngIf="
+      overviewFieldsState['interestedLPs'].displayed &&
+      featureToggleService.isVisible('DEAL.INTERESTED_LPS') &&
+      keys.interestedLPs
+    "
+    class="form-group p-col-6"
+  >
+    <label [ngClass]="{ required: overviewFieldsState['interestedLPs'].mandatory }" class="control-label"
+      >{{ 'DEAL.INTERESTED_LPS' | translate }}
+    </label>
+    <div class="p-inputgroup">
+      <span class="p-inputgroup-addon"><i class="fas fa-search"></i></span>
+      <p-autoComplete
+        #interestedLPs="ngModel"
+        #searchDirective="searchDirective"
+        (completeMethod)="searchDirective.asyncSearch($event, searchService.getInvestorSearchResults)"
+        (onClear)="dealInfo.interestedLPs = null"
+        [(ngModel)]="dealInfo.interestedLPs"
+        (ngModelChange)="updateDealInfo()"
+        [forceSelection]="true"
+        [minLength]="1"
+        [ngClass]="{
+          'isInvalid-autocomplete':
+            overviewFieldsState['interestedLPs'].mandatory &&
+            (submitted || interestedLPs.dirty) &&
+            interestedLPs.invalid
+        }"
+        [required]="overviewFieldsState['interestedLPs'].mandatory"
+        [size]="15"
+        [suggestions]="searchDirective.searchResults"
+        field="institutionName"
+        multiple="true"
+        name="InterestedLPs"
+        search-directive
+      >
+      </p-autoComplete>
+    </div>
+
+    <div
+      *ngIf="
+        overviewFieldsState['interestedLPs'].mandatory && interestedLPs.invalid && (submitted || interestedLPs.dirty)
+      "
+      class="msg"
+    >
+      {{ 'REQUIRED.REQUIRED_INTERESTED_LPS' | translate }}
+    </div>
+  </div>
+  <div
+    *ngIf="
+      overviewFieldsState['equityCapitalRepresentative'].displayed &&
+      this.featureToggleService.isVisible('DEAL.EKUITY_CAPITAL') &&
+      keys.equityCapitalRepresentative
+    "
+  >
+    class="p-col-6">
+    <label [ngClass]="{ required: overviewFieldsState['equityCapitalRepresentative'].mandatory }" class="control-label"
+      >{{ 'DEAL.EKUITY_CAPITAL' | translate }}
+    </label>
+    <div class="p-inputgroup">
+      <span class="p-inputgroup-addon"><i class="fas fa-search"></i></span>
+      <p-autoComplete
+        #equityCapitalRepresentative="ngModel"
+        #searchDirective="searchDirective"
+        (completeMethod)="searchDirective.asyncSearch($event, searchService.foundContactsUsers)"
+        (onClear)="dealInfo.equityCapitalRepresentative = null"
+        [(ngModel)]="dealInfo.equityCapitalRepresentative"
+        (ngModelChange)="updateDealInfo()"
+        [forceSelection]="true"
+        [minLength]="1"
+        [ngClass]="{
+          'isInvalid-autocomplete':
+            overviewFieldsState['equityCapitalRepresentative'].mandatory &&
+            (submitted || equityCapitalRepresentative.dirty) &&
+            equityCapitalRepresentative.invalid
+        }"
+        [required]="overviewFieldsState['equityCapitalRepresentative'].mandatory"
+        [size]="15"
+        [suggestions]="searchDirective.searchResults"
+        field="name"
+        name="equityCapitalRepresentative"
+        search-directive
+      >
+      </p-autoComplete>
+    </div>
+    <div
+      *ngIf="
+        overviewFieldsState['equityCapitalRepresentative'].mandatory &&
+        equityCapitalRepresentative.invalid &&
+        (submitted || equityCapitalRepresentative.dirty)
+      "
+      class="msg"
+    >
+      {{ 'REQUIRED.REQUIRED_EKUITY_CAPITAL' | translate }}
+    </div>
+  </div>
+  <div *ngIf="keys.expectedInvestmentDate" class="hidden p-grid">
+    <div
+      *ngIf="
+        featureToggleService.isVisible('DEAL.EXPECTED_INVESTMENT') &&
+        overviewFieldsState['expectedInvestmentDate'].displayed
+      "
+      class="p-col-6"
+    >
+      <label [ngClass]="{ required: overviewFieldsState['expectedInvestmentDate'].mandatory }" class="control-label"
+        >{{ 'DEAL.EXPECTED_INVESTMENT' | translate }} date</label
+      >
+      <p-calendar
+        #ExpectedInvestmentDate="ngModel"
+        [(ngModel)]="dealInfo.expectedInvestmentDate"
+        (ngModelChange)="updateDealInfo()"
+        [ngClass]="{
+          'isInvalid-autocomplete':
+            overviewFieldsState['expectedInvestmentDate'].mandatory &&
+            (submitted || ExpectedInvestmentDate.dirty) &&
+            ExpectedInvestmentDate.invalid
+        }"
+        [required]="overviewFieldsState['expectedInvestmentDate'].mandatory"
+        [showIcon]="true"
+        dateFormat="dd/mm/yy"
+        name="expectedInvestmentDate"
+      ></p-calendar>
+      <div
+        *ngIf="
+          overviewFieldsState['expectedInvestmentDate'].mandatory &&
+          ExpectedInvestmentDate.invalid &&
+          (submitted || ExpectedInvestmentDate.dirty)
+        "
+        class="msg"
+      >
+        {{ 'REQUIRED.REQUIRED_EXPECTED_INVESTMENT' | translate }}
+      </div>
+    </div>
+    <div
+      *ngIf="
+        overviewFieldsState['investmentDate'].displayed &&
+        featureToggleService.isVisible('DEAL.INVESTMENT_DATE') &&
+        keys.investmentDate
+      "
+      class="p-col-6"
+    >
+      <label [ngClass]="{ required: overviewFieldsState['investmentDate'].mandatory }" class="control-label"
+        >{{ 'DEAL.INVESTMENT_DATE' | translate }}
+      </label>
+      <p-calendar
+        #InvestmentDate="ngModel"
+        [(ngModel)]="dealInfo.investmentDate"
+        (ngModelChange)="updateDealInfo()"
+        [ngClass]="{
+          'isInvalid-autocomplete':
+            overviewFieldsState['investmentDate'].mandatory &&
+            (submitted || InvestmentDate.dirty) &&
+            InvestmentDate.invalid
+        }"
+        [required]="overviewFieldsState['investmentDate'].mandatory"
+        [showIcon]="true"
+        [yearNavigator]="true"
+        dateFormat="dd/mm/yy"
+        name="investmentDate"
+      >
+      </p-calendar>
+    </div>
+    <div
+      *ngIf="
+        overviewFieldsState['associate'].displayed && featureToggleService.isVisible('DEAL.ASSOCIATE') && keys.associate
+      "
+      class="p-col-6"
+    >
+      <label [ngClass]="{ required: overviewFieldsState['associate'].mandatory }" class="control-label"
+        >{{ 'DEAL.ASSOCIATE' | translate }}
+      </label>
+      <div class="p-inputgroup">
+        <span class="p-inputgroup-addon"><i class="fas fa-search"></i></span>
+        <p-autoComplete
+          #Associate="ngModel"
+          #searchDirective="searchDirective"
+          (completeMethod)="searchDirective.syncSearch($event, parameters.users, 'fullName', createFullName)"
+          (onClear)="dealInfo.associate = null"
+          [(ngModel)]="dealInfo.associate"
+          (ngModelChange)="updateDealInfo()"
+          [forceSelection]="true"
+          [minLength]="1"
+          [ngClass]="{
+            'isInvalid-autocomplete':
+              overviewFieldsState['associate'].mandatory && (submitted || Associate.dirty) && Associate.invalid
+          }"
+          [required]="overviewFieldsState['associate'].mandatory"
+          [size]="15"
+          [suggestions]="searchDirective.searchResults"
+          field="fullName"
+          name="Associate"
+          search-directive
+        >
+        </p-autoComplete>
+      </div>
+      <div
+        *ngIf="overviewFieldsState['associate'].mandatory && Associate.invalid && (submitted || Associate.dirty)"
+        class="msg"
+      >
+        {{ 'REQUIRED.REQUIRED_ASSOCIATE' | translate }}
+      </div>
+    </div>
+
+    <div
+      *ngIf="overviewFieldsState['analyst'].displayed && featureToggleService.isVisible('DEAL.ANALYST') && keys.analyst"
+      class="p-col-6"
+    >
+      <label [ngClass]="{ required: overviewFieldsState['analyst'].mandatory }" class="control-label">{{
+        'DEAL.ANALYST' | translate
+      }}</label>
+      <div class="p-inputgroup">
+        <span class="p-inputgroup-addon"><i class="fas fa-search"></i></span>
+        <p-autoComplete
+          #Analyst="ngModel"
+          #searchDirective="searchDirective"
+          (completeMethod)="searchDirective.syncSearch($event, parameters.users, 'fullName', createFullName)"
+          (onClear)="dealInfo.analyst = null"
+          [(ngModel)]="dealInfo.analyst"
+          (ngModelChange)="updateDealInfo()"
+          [forceSelection]="true"
+          [minLength]="1"
+          [ngClass]="{
+            'isInvalid-autocomplete':
+              overviewFieldsState['analyst'].mandatory && (submitted || Analyst.dirty) && Analyst.invalid
+          }"
+          [required]="overviewFieldsState['analyst'].mandatory"
+          [size]="15"
+          [required]="overviewFieldsState['analyst'].mandatory"
+          [size]="15"
+          [suggestions]="searchDirective.searchResults"
+          field="fullName"
+          name="Analyst"
+          search-directive
+        >
+        </p-autoComplete>
+      </div>
+
+      <div
+        *ngIf="overviewFieldsState['analyst'].mandatory && Analyst.invalid && (submitted || Analyst.dirty)"
+        class="msg"
+      >
+        {{ 'REQUIRED.REQUIRED_ANALYST' | translate }}
+      </div>
+    </div>
+
+    <div
+      *ngIf="featureToggleService.isVisible('DEAL.COMMENT') && keys.comments"
+      [ngClass]="{ hidden: !overviewFieldsState['comments'].displayed }"
+      class="p-col-6"
+    >
+      <label [ngClass]="{ required: overviewFieldsState['comments'].mandatory }" class="control-label"
+        >{{ 'DEAL.COMMENT' | translate }}
+      </label>
+      <div
+        #Comment
+        (invalidPlainText)="Comment.invalid = $event; invalidComment = Comment.invalid"
+        [(text)]="dealInfo.comments"
+        (textChange)="updateDealInfo()"
+        class="p-grid"
+        froala-directive
+      ></div>
+    </div>
+    <div
+      [ngClass]="{
+        hidden:
+          !overviewFieldsState['reasonOfRejection'].displayed &&
+          featureToggleService.isVisible('DEAL.REASON_REJECTION') &&
+          keys.reasonOfRejection
+      }"
+      class="p-col-6"
+    >
+      <label [ngClass]="{ required: overviewFieldsState['reasonOfRejection'].mandatory }" class="control-label">{{
+        'DEAL.REASON_REJECTION' | translate
+      }}</label>
+      <div
+        #ReasonOfRejection
+        (invalidPlainText)="ReasonOfRejection.invalid = $event; invalidReasonOfRejection = ReasonOfRejection.invalid"
+        [(text)]="dealInfo.reasonOfRejection"
+        (textChange)="updateDealInfo()"
+        class="p-grid"
+        froala-directive
+      ></div>
+    </div>
+    <div
+      *ngIf="
+        overviewFieldsState['confidential'].displayed &&
+        featureToggleService.isVisible('DEAL.CONFIDENTIAL') &&
+        keys.confidential
+      "
+      class="p-col-6"
+    >
+      <label [ngClass]="{ required: overviewFieldsState['confidential'].mandatory }" class="control-label"
+        >{{ 'DEAL.CONFIDENTIAL' | translate }}
+      </label>
+      <div class="p-col-7 p-inputgroup">
+        <p-radioButton
+          [(ngModel)]="dealInfo.confidential"
+          (ngModelChange)="updateDealInfo()"
+          [value]="true"
+          inputId="confidential1"
+          label="Yes"
+          name="Yes"
+        >
+        </p-radioButton>
+        <p-radioButton
+          [(ngModel)]="dealInfo.confidential"
+          (ngModelChange)="updateDealInfo()"
+          [value]="false"
+          inputId="confidential2"
+          label="No"
+          name="No"
+        >
+        </p-radioButton>
+      </div>
+      <div
+        *ngIf="overviewFieldsState['confidential'].mandatory && submitted && dealInfo.reasonOfRejection == null"
+        class="msg"
+      >
+        {{ 'REQUIRED.REQUIRED_CONFIDENTIAL' | translate }}
+      </div>
+    </div>
+  </div>
+
+  <div
+    id="singleMultiCountrySection"
+    *ngIf="
+      overviewFieldsState['singleOrMultiCountryInvestment'].displayed &&
+      featureToggleService.isVisible('COMPANY.SINGLEMULTICOUNTRYINVEST') &&
+      keys.singleInvestment
+    "
+    class="p-col-6"
+  >
+    <label
+      [ngClass]="{ required: overviewFieldsState['singleOrMultiCountryInvestment'].mandatory }"
+      class="control-label"
+      >{{ 'COMPANY.SINGLEMULTICOUNTRYINVEST' | translate }}</label
+    >
+    <div class="p-col-8 p-inputgroup">
+      <p-radioButton
+        [(ngModel)]="dealInfo.singleCountryInvest"
+        (ngModelChange)="updateDealInfo()"
+        [value]="true"
+        inputId="confidential11"
+        label="Single"
+        name="s"
+      >
+      </p-radioButton>
+      <p-radioButton
+        [(ngModel)]="dealInfo.singleCountryInvest"
+        (ngModelChange)="updateDealInfo()"
+        [value]="false"
+        inputId="confidential12"
+        label="Multi"
+        name="m"
+      >
+      </p-radioButton>
+    </div>
+    <div
+      *ngIf="
+        overviewFieldsState['singleOrMultiCountryInvestment'].mandatory &&
+        submitted &&
+        dealInfo.singleCountryInvest == null
+      "
+      class="msg n1"
+    >
+      {{ 'COMPANY.SINGLEMULTICOUNTRYINVEST' | translate }} {{ 'REQUIRED.IS_REQUIRED' | translate }}
+    </div>
+  </div>
+  <div
+    *ngIf="
+      overviewFieldsState['allocationCriteria'].displayed &&
+      featureToggleService.isVisible('COMPANY.ALLOCATIONCRITERIA') &&
+      keys.allocationCriteria
+    "
+    class="p-col-6"
+  >
+    <label [ngClass]="{ required: overviewFieldsState['allocationCriteria'].mandatory }" class="control-label">{{
+      'COMPANY.ALLOCATIONCRITERIA' | translate
+    }}</label>
+    <input
+      [(ngModel)]="dealInfo.allocationCriteria"
+      (ngModelChange)="updateDealInfo()"
+      name="allocationCriteria"
+      pInputText
+      type="text"
+    />
+    <div
+      *ngIf="
+        overviewFieldsState['allocationCriteria'].mandatory &&
+        submitted &&
+        (dealInfo.allocationCriteria == null || dealInfo.allocationCriteria == '')
+      "
+      class="msg n1"
+    >
+      {{ 'COMPANY.ALLOCATIONCRITERIA' | translate }} {{ 'REQUIRED.IS_REQUIRED' | translate }}
+    </div>
+  </div>
+  <div
+    *ngIf="
+      overviewFieldsState['countriesOfOperations'].displayed &&
+      featureToggleService.isVisible('COMPANY.COUNTRIES_OF_OPERATION') &&
+      keys.countriesOfOperations
+    "
+    class="form-group p-col-12"
+  >
+    <label [ngClass]="{ required: overviewFieldsState['countriesOfOperations'].mandatory }" class="control-label">{{
+      'COMPANY.COUNTRIES_OF_OPERATION' | translate
+    }}</label>
+    <div
+      #countriesTree
+      (isValid)="invalidCountriesPer = !$event; emitInvalidCountryOfOperationPercentage(invalidCountriesPer)"
+      [(selectedElements)]="companyProfile.countriesOfOperations"
+      [editMode]="true"
+      [onlyLowestLevel]="true"
+      (selectedElementsChange)="updateCompanyProfile()"
+      [withPercentage]="true"
+      countries-tree
+    ></div>
+    <div *ngIf="invalidCountriesPer" class="msg">{{ 'COMPANY.MESSAGE' | translate }}</div>
+    <div
+      id="countriesOfOperationSection"
+      *ngIf="
+        overviewFieldsState['countriesOfOperations'].mandatory &&
+        submitted &&
+        companyProfile.countriesOfOperations.length == 0
+      "
+      class="msg"
+    >
+      {{ 'DEAL.REQUIRED_COUNTRIES_OF_OPERATION' | translate }}
+    </div>
+  </div>
+  <div
+    class="form-group p-col-6"
+    *ngIf="overviewFieldsState['spv'].displayed && featureToggleService.isVisible('DEAL_AND_COMPANY.SPV') && keys.spv"
+  >
+    <label class="control-label" [ngClass]="{ required: overviewFieldsState['spv'].mandatory }">{{
+      'DEAL_AND_COMPANY.SPV' | translate
+    }}</label>
+    <div class="p-col-12">
+      <div class="p-inputgroup">
+        <p-autoComplete
+          #searchDirective="searchDirective"
+          search-directive
+          #SPV="ngModel"
+          name="SPV"
+          [(ngModel)]="dealInfo.spv"
+          (ngModelChange)="updateDealInfo()"
+          [suggestions]="searchDirective.searchResults"
+          field="name"
+          [forceSelection]="true"
+          (completeMethod)="searchDirective.syncSearch($event, parameters.spvs, 'name')"
+          [dropdown]="true"
+          (onClear)="dealInfo.spv = null"
+          [minLength]="1"
+          [size]="15"
+          [required]="overviewFieldsState['spv'].mandatory"
+          [ngClass]="{
+            'isInvalid-autocomplete': overviewFieldsState['spv'].mandatory && (submitted || SPV.dirty) && SPV.invalid
+          }"
+        >
+        </p-autoComplete>
+      </div>
+      <div *ngIf="overviewFieldsState['spv'].mandatory && SPV.invalid && (submitted || SPV.dirty)" class="msg">
+        {{ 'REQUIRED.REQUIRED_SPV' | translate }}
+      </div>
+    </div>
+  </div>
+
+  <!--    Cash in/ Cash out -->
+
+  <div
+    class="form-group"
+    *ngIf="
+      overviewFieldsState['cashIn'].displayed &&
+      featureToggleService.isVisible('DEAL_AND_COMPANY.CASH_IN') &&
+      keys.cashInAmount
+    "
+  >
+    <div class="p-grid">
+      <div class="p-col-6 no-padding">
+        <p-checkbox
+          [(ngModel)]="cashInOut.cashIn"
+          (ngModelChange)="updateCashInOut()"
+          binary="true"
+          class="checkbox-input"
+          label="{{ 'DEAL_AND_COMPANY.CASH_IN' | translate }}"
+          name="cashIn"
+        ></p-checkbox>
+        <label *ngIf="overviewFieldsState['cashIn'].mandatory" class="control-label required"></label>
+      </div>
+      <div class="p-col-6 no-padding">
+        <input
+          #CashIn
+          (invalidNumber)="CashIn.invalid = $event"
+          (keydown)="onDelete($event)"
+          (number)="cashInOut.cashInAmount = $event"
+          [disabled]="!cashInOut.cashIn"
+          (changedNumber)="updateCashInOut()"
+          [stringToNumber]="cashInOut.cashInAmount != null ? cashInOut.cashInAmount.toString(10) : ''"
+          name="cashInAmount"
+          number-format
+          pInputText
+          type="text"
+        />
+        <div *ngIf="overviewFieldsState['cashIn'].mandatory && submitted && cashInOut.cashInAmount == null" class="msg">
+          {{ 'DEAL_AND_COMPANY.CASH_IN' | translate }} {{ 'REQUIRED.IS_REQUIRED' | translate }}
+        </div>
+      </div>
+    </div>
+  </div>
+  <div
+    class="form-group"
+    *ngIf="
+      overviewFieldsState['cashOut'].displayed &&
+      featureToggleService.isVisible('DEAL_AND_COMPANY.CASH_OUT') &&
+      keys.cashOutAmount
+    "
+  >
+    <div class="p-grid">
+      <div class="p-col-6 no-padding">
+        <p-checkbox
+          [(ngModel)]="cashInOut.cashOut"
+          (ngModelChange)="updateCashInOut()"
+          binary="true"
+          class="checkbox-input"
+          label="{{ 'DEAL_AND_COMPANY.CASH_OUT' | translate }}"
+          name="cashOut"
+        ></p-checkbox>
+        <label *ngIf="overviewFieldsState['cashOut'].mandatory" class="control-label required"></label>
+      </div>
+      <div class="p-col-6 no-padding">
+        <input
+          #CashOut
+          (invalidNumber)="CashOut.invalid = $event"
+          (keydown)="onDelete($event)"
+          (number)="cashInOut.cashOutAmount = $event"
+          [disabled]="!cashInOut.cashOut"
+          (changedNumber)="updateCashInOut()"
+          [stringToNumber]="cashInOut.cashOutAmount != null ? cashInOut.cashOutAmount.toString(10) : ''"
+          name="cashInAmount"
+          number-format
+          pInputText
+          type="text"
+        />
+        <div
+          *ngIf="overviewFieldsState['cashOut'].mandatory && submitted && cashInOut.cashOutAmount == null"
+          class="msg"
+        >
+          {{ 'DEAL_AND_COMPANY.CASH_OUT' | translate }} {{ 'REQUIRED.IS_REQUIRED' | translate }}
+        </div>
+      </div>
+    </div>
+  </div>
+  <div
+    class="form-group"
+    *ngIf="
+      overviewFieldsState['anticipatedOwnership'].displayed &&
+      featureToggleService.isVisible('DEAL.ANTICIPATED_OWNERSHIP') &&
+      keys.anticipatedOwnership
+    "
+  >
+    <div class="p-grid">
+      <label
+        class="control-label p-col-6 no-padding"
+        [ngClass]="{ required: overviewFieldsState['anticipatedOwnership'].mandatory }"
+        >{{ 'DEAL.ANTICIPATED_OWNERSHIP' | translate }}</label
+      >
+      <div class="p-col-6 no-padding">
+        <input
+          #AnticipatedOwnership
+          input-validation
+          (invalidInput)="AnticipatedOwnership.invalid = $event"
+          #ownership="ngModel"
+          [(ngModel)]="cashInOut.anticipatedOwnership"
+          name="antOwnership"
+          pInputText
+          type="text"
+          [required]="overviewFieldsState['anticipatedOwnership'].mandatory"
+          (ngModelChange)="updateCashInOut()"
+          [ngClass]="{
+            'isInvalid-autocomplete':
+              overviewFieldsState['anticipatedOwnership'].mandatory &&
+              (submitted || ownership.dirty) &&
+              ownership.invalid
+          }"
+        />
+      </div>
+      <div
+        *ngIf="
+          overviewFieldsState['anticipatedOwnership'].mandatory && (submitted || ownership.dirty) && ownership.invalid
+        "
+        class="msg"
+      >
+        {{ 'REQUIRED.REQUIRED_ANTICIPATED_OWNERSHIP' | translate }}
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Main Information  -->
+
+<div class="p-grid">
+  <div
+    id="CurrencyInput"
+    class="form-group p-col-6"
+    *ngIf="
+      overviewFieldsState['currency'].displayed && featureToggleService.isVisible('TABLE.CURRENCY') && keys.currency
+    "
+  >
+    <label class="control-label" [ngClass]="{ required: overviewFieldsState['currency'].mandatory }"
+      >{{ 'TABLE.CURRENCY' | translate }}
+    </label>
+    <p-autoComplete
+      #searchDirective="searchDirective"
+      search-directive
+      (completeMethod)="searchDirective.syncSearch($event, parameters.currencies, 'name')"
+      (onClear)="mainInformations.currency = null"
+      [(ngModel)]="mainInformations.currency"
+      [dropdown]="true"
+      (ngModelChange)="updateMainInformations()"
+      [forceSelection]="true"
+      [minLength]="1"
+      [size]="15"
+      [suggestions]="searchDirective.searchResults"
+      field="name"
+      name="Currency"
+      #currency="ngModel"
+      [disabled]="disabledCurrency"
+      [required]="overviewFieldsState['currency'].mandatory"
+      [ngClass]="{
+        'isInvalid-autocomplete':
+          overviewFieldsState['currency'].mandatory && (submitted || currency.dirty) && currency.invalid
+      }"
+    >
+    </p-autoComplete>
+    <div
+      *ngIf="overviewFieldsState['currency'].mandatory && (submitted || currency.dirty) && currency.invalid"
+      class="msg n1"
+    >
+      {{ 'TABLE.CURRENCY' | translate }} {{ 'REQUIRED.IS_REQUIRED' | translate }}
+    </div>
+  </div>
+  <div
+    id="ExchangeRateInput"
+    class="form-group p-col-6"
+    *ngIf="
+      overviewFieldsState['exchangeRate'].displayed &&
+      featureToggleService.isVisible('DEAL.EXCHANGE_RATE') &&
+      keys.exchangeRate
+    "
+  >
+    <label class="control-label" [ngClass]="{ required: overviewFieldsState['exchangeRate'].mandatory }">
+      {{ 'DEAL.EXCHANGE_RATE' | translate
+      }}<i
+        [pTooltip]="
+          mainInformations.exchangeRate
+            ? '1 FCY = ' + mainInformations.exchangeRate + ' LCY'
+            : '1 FCY = Exchange Rate LCY'
+        "
+        class="pi pi-info-circle"
+      ></i>
+    </label>
+    <input
+      (keydown)="onDelete($event)"
+      (number)="mainInformations.exchangeRate = $event"
+      (changedNumber)="updateMainInformations()"
+      [stringToNumber]="mainInformations.exchangeRate != null ? mainInformations.exchangeRate.toString(10) : ''"
+      name="dealExchangeRate"
+      number-format
+      pInputText
+      type="text"
+      [ngClass]="{
+        'isInvalid-autocomplete':
+          overviewFieldsState['exchangeRate'].mandatory && submitted && mainInformations.exchangeRate == null
+      }"
+    />
+    <div
+      *ngIf="overviewFieldsState['exchangeRate'].mandatory && submitted && mainInformations.exchangeRate == null"
+      class="msg n1"
+    >
+      {{ 'DEAL.EXCHANGE_RATE' | translate }} {{ 'REQUIRED.IS_REQUIRED' | translate }}
+    </div>
+  </div>
+</div>
+<div class="p-grid" [ngClass]="{ Hidden: data.isCoInvestedDeal }">
+  <div
+    id="ticketSizeFCY"
+    class="form-group p-col-6"
+    *ngIf="
+      overviewFieldsState['investmentSize'].displayed &&
+      featureToggleService.isVisible('EDIT_DEAL_COMPANY_OVERVIEW.FUND_INVESTMENT_SIZE') &&
+      keys.investmentSize
+    "
+  >
+    <label class="control-label" [ngClass]="{ required: overviewFieldsState['investmentSize'].mandatory }">
+      {{ 'EDIT_DEAL_COMPANY_OVERVIEW.FUND_INVESTMENT_SIZE' | translate }}</label
+    >
+    <div>
+      <input
+        (keydown)="onDelete($event)"
+        (userInput)="updateInvestmentInvestmentSizeFCY($event, mainInformations.firstInvestmentEntity)"
+        (changedNumber)="updateMainInformations()"
+        [stringToNumber]="
+          mainInformations.firstInvestmentEntity.investmentSize != null
+            ? mainInformations.firstInvestmentEntity.investmentSize.toString(10)
+            : ''
+        "
+        name="dealSize"
+        number-format
+        pInputText
+        type="text"
+        [ngClass]="{
+          'isInvalid-autocomplete':
+            overviewFieldsState['investmentSize'].mandatory &&
+            submitted &&
+            mainInformations.firstInvestmentEntity.investmentSize == null
+        }"
+      />
+      <div
+        *ngIf="
+          overviewFieldsState['investmentSize'].mandatory &&
+          submitted &&
+          mainInformations.firstInvestmentEntity.investmentSize == null
+        "
+        class="msg n1"
+      >
+        {{ 'EDIT_DEAL_COMPANY_OVERVIEW.FUND_INVESTMENT_SIZE' | translate }} {{ 'REQUIRED.IS_REQUIRED' | translate }}
+      </div>
+    </div>
+  </div>
+  <div
+    id="ticketSizeLCY"
+    class="form-group p-col-6"
+    *ngIf="
+      overviewFieldsState['investmentSizeLcy'].displayed &&
+      featureToggleService.isVisible('EDIT_DEAL_COMPANY_OVERVIEW.FUND_INVESTMENT_SIZE_LCY') &&
+      keys.investmentSizeLcy
+    "
+  >
+    <label class="control-label" [ngClass]="{ required: overviewFieldsState['investmentSizeLcy'].mandatory }">{{
+      'EDIT_DEAL_COMPANY_OVERVIEW.FUND_INVESTMENT_SIZE_LCY' | translate
+    }}</label>
+    <div>
+      <!-- [ngClass]="{'Hidden': isCoInvestedDeal}" -->
+      <input
+        (keydown)="onDelete($event)"
+        (userInput)="updateInvestmentInvestmentSizeLCY($event, mainInformations.firstInvestmentEntity)"
+        (changedNumber)="updateMainInformations()"
+        [stringToNumber]="
+          mainInformations.firstInvestmentEntity.investmentSizeLcy != null
+            ? mainInformations.firstInvestmentEntity.investmentSizeLcy.toString()
+            : ''
+        "
+        name="initialTicket"
+        number-format
+        pInputText
+        type="text"
+        [ngClass]="{
+          'isInvalid-autocomplete':
+            overviewFieldsState['investmentSizeLcy'].mandatory &&
+            submitted &&
+            mainInformations.firstInvestmentEntity.investmentSizeLcy == null
+        }"
+      />
+    </div>
+    <div
+      *ngIf="
+        overviewFieldsState['investmentSizeLcy'].mandatory &&
+        submitted &&
+        mainInformations.firstInvestmentEntity.investmentSizeLcy == null
+      "
+      class="msg n1"
+    >
+      {{ 'EDIT_DEAL_COMPANY_OVERVIEW.FUND_INVESTMENT_SIZE_LCY' | translate }} {{ 'REQUIRED.IS_REQUIRED' | translate }}
+    </div>
+  </div>
+  <div
+    id="totalTransactionSizeFCY"
+    class="form-group p-col-6"
+    *ngIf="
+      overviewFieldsState['initialTicket'].displayed &&
+      featureToggleService.isVisible('DEAL_AND_COMPANY.TOTAL_TRANSACTION_SIZE') &&
+      keys.initialTicket
+    "
+  >
+    <label class="control-label" [ngClass]="{ required: overviewFieldsState['initialTicket'].mandatory }">{{
+      'DEAL_AND_COMPANY.TOTAL_TRANSACTION_SIZE' | translate
+    }}</label>
+    <div>
+      <input
+        (keydown)="onDelete($event)"
+        (userInput)="updateInvestmentTicketFCY($event, mainInformations.firstInvestmentEntity)"
+        (changedNumber)="updateMainInformations()"
+        [stringToNumber]="
+          mainInformations.firstInvestmentEntity.initialTicket != null
+            ? mainInformations.firstInvestmentEntity.initialTicket.toString()
+            : ''
+        "
+        name="initialTicket"
+        number-format
+        pInputText
+        type="text"
+        [ngClass]="{
+          'isInvalid-autocomplete':
+            overviewFieldsState['initialTicket'].mandatory &&
+            submitted &&
+            mainInformations.firstInvestmentEntity.initialTicket == null
+        }"
+      />
+      <div
+        *ngIf="
+          overviewFieldsState['initialTicket'].mandatory &&
+          submitted &&
+          mainInformations.firstInvestmentEntity.initialTicket == null
+        "
+        class="msg n1"
+      >
+        {{ 'DEAL_AND_COMPANY.TOTAL_TRANSACTION_SIZE' | translate }} {{ 'REQUIRED.IS_REQUIRED' | translate }}
+      </div>
+    </div>
+  </div>
+
+  <div
+    id="totalSizeLCY"
+    class="form-group p-col-6"
+    *ngIf="
+      overviewFieldsState['initialTicketLcy'].displayed &&
+      featureToggleService.isVisible('DEAL_AND_COMPANY.TOTAL_TRANSACTION_SIZE_LCY') &&
+      keys.initialTicketLcy
+    "
+  >
+    <label class="control-label" [ngClass]="{ required: overviewFieldsState['initialTicketLcy'].mandatory }">{{
+      'DEAL_AND_COMPANY.TOTAL_TRANSACTION_SIZE_LCY' | translate
+    }}</label>
+    <div>
+      <input
+        (keydown)="onDelete($event)"
+        (userInput)="updateInvestmentTicketLCY($event, mainInformations.firstInvestmentEntity)"
+        (changedNumber)="updateMainInformations()"
+        [stringToNumber]="
+          mainInformations.firstInvestmentEntity.initialTicketLcy != null
+            ? mainInformations.firstInvestmentEntity.initialTicketLcy.toString()
+            : ''
+        "
+        name="initialTicketLcy"
+        number-format
+        pInputText
+        type="text"
+        [ngClass]="{
+          'isInvalid-autocomplete':
+            overviewFieldsState['initialTicketLcy'].mandatory &&
+            submitted &&
+            mainInformations.firstInvestmentEntity.initialTicketLcy == null
+        }"
+      />
+      <div
+        *ngIf="
+          overviewFieldsState['initialTicketLcy'].mandatory &&
+          submitted &&
+          mainInformations.firstInvestmentEntity.initialTicketLcy == null
+        "
+        class="msg n1"
+      >
+        {{ 'DEAL_AND_COMPANY.TOTAL_TRANSACTION_SIZE_LCY' | translate }} {{ 'REQUIRED.IS_REQUIRED' | translate }}
+      </div>
+    </div>
+  </div>
+
+  <div
+    class="form-group p-col-6"
+    *ngIf="keys.potentialFollowOnInvestment && featureToggleService.isVisible('DEAL_AND_COMPANY.POTENTIAL_FOLLOW_ON')"
+  >
+    <label class="control-label" [ngClass]="{ required: overviewFieldsState['potentialFollowOnInvestment'].mandatory }"
+      >{{ 'DEAL_AND_COMPANY.POTENTIAL_FOLLOW_ON' | translate }}
+    </label>
+    <div>
+      <input
+        (keydown)="onDelete($event)"
+        (number)="mainInformations.firstInvestmentEntity.potentialFollowOnInvestment = $event"
+        (changedNumber)="updateMainInformations()"
+        [stringToNumber]="
+          mainInformations.firstInvestmentEntity.potentialFollowOnInvestment != null
+            ? mainInformations.firstInvestmentEntity.potentialFollowOnInvestment.toString(10)
+            : ''
+        "
+        name="dealSize"
+        number-format
+        pInputText
+        type="text"
+        [required]="overviewFieldsState['potentialFollowOnInvestment'].mandatory"
+        [ngClass]="{
+          'isInvalid-autocomplete':
+            overviewFieldsState['potentialFollowOnInvestment'].mandatory &&
+            submitted &&
+            mainInformations.firstInvestmentEntity.potentialFollowOnInvestment == null
+        }"
+      />
+      <div
+        *ngIf="
+          overviewFieldsState['potentialFollowOnInvestment'].mandatory &&
+          submitted &&
+          mainInformations.firstInvestmentEntity.potentialFollowOnInvestment == null
+        "
+        class="msg n1"
+      >
+        {{ 'DEAL_AND_COMPANY.POTENTIAL_FOLLOW_ON' | translate }} {{ 'REQUIRED.IS_REQUIRED' | translate }}
+      </div>
+    </div>
+  </div>
+</div>
+
+<div
+  id="investmentEntitiesSection"
+  *ngIf="mainInformations?.coInvestmentEntities != null"
+  [ngClass]="{ Hidden: !data.isCoInvestedDeal }"
+>
+  <div class="p-grid">
+    <div class="p-grid p-col-12">
+      <div class="header-component p-col-4">
+        <label class="component-title">{{ 'EDIT_DEAL_COMPANY_OVERVIEW.INVESTMENT_LIST' | translate }}</label>
+      </div>
+      <div align="right" class="p-col-8">
+        <button
+          id="addInvestmentEntityButton"
+          *ngIf="showFundInChargeForCoinv"
+          (click)="addInvestmentEntity()"
+          class="btn-add"
+          pButton
+          pRipple
+          type="button"
+        >
+          {{ 'EDIT_DEAL_COMPANY_OVERVIEW.ADD_INVESTMENT' | translate }}
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <p-table id="investmentEntitiesTable" [value]="investmentEntities" class="scrollable-table">
+    <ng-template pTemplate="header">
+      <tr>
+        <th
+          class="control-label"
+          *ngIf="
+            overviewFieldsState['investmentSize'].displayed &&
+            featureToggleService.isVisible('EDIT_DEAL_COMPANY_OVERVIEW.FUND_INVESTMENT_SIZE') &&
+            keys.investmentSize
+          "
+          [ngClass]="{ required: overviewFieldsState['investmentSize'].mandatory }"
+        >
+          {{ 'EDIT_DEAL_COMPANY_OVERVIEW.FUND_INVESTMENT_SIZE' | translate }}
+        </th>
+        <th
+          class="control-label"
+          *ngIf="
+            overviewFieldsState['investmentSizeLcy'].displayed &&
+            featureToggleService.isVisible('EDIT_DEAL_COMPANY_OVERVIEW.FUND_INVESTMENT_SIZE_LCY') &&
+            keys.investmentSizeLcy
+          "
+          [ngClass]="{ required: overviewFieldsState['investmentSize'].mandatory }"
+        >
+          {{ 'EDIT_DEAL_COMPANY_OVERVIEW.FUND_INVESTMENT_SIZE_LCY' | translate }}
+        </th>
+
+        <th
+          class="control-label"
+          *ngIf="
+            overviewFieldsState['initialTicket'].displayed &&
+            featureToggleService.isVisible('DEAL_AND_COMPANY.TOTAL_TRANSACTION_SIZE') &&
+            keys.initialTicket
+          "
+          [ngClass]="{ required: overviewFieldsState['initialTicket'].mandatory }"
+        >
+          {{ 'DEAL_AND_COMPANY.TOTAL_TRANSACTION_SIZE' | translate }}
+        </th>
+
+        <th
+          class="control-label"
+          *ngIf="
+            overviewFieldsState['initialTicketLcy'].displayed &&
+            featureToggleService.isVisible('DEAL_AND_COMPANY.TOTAL_TRANSACTION_SIZE_LCY') &&
+            keys.initialTicketLcy
+          "
+          [ngClass]="{ required: overviewFieldsState['initialTicketLcy'].mandatory }"
+        >
+          {{ 'DEAL_AND_COMPANY.TOTAL_TRANSACTION_SIZE_LCY' | translate }}
+        </th>
+
+        <th
+          class="control-label"
+          *ngIf="
+            keys.potentialFollowOnInvestment && featureToggleService.isVisible('DEAL_AND_COMPANY.POTENTIAL_FOLLOW_ON')
+          "
+          [ngClass]="{ required: overviewFieldsState['potentialFollowOnInvestment'].mandatory }"
+        >
+          {{ 'DEAL_AND_COMPANY.POTENTIAL_FOLLOW_ON' | translate }}
+        </th>
+
+        <th
+          *ngIf="keys.investmentEntity && showFundInChargeForCoinv"
+          [ngClass]="{
+            'control-label': true,
+            required: overviewFieldsState['investmentEntity']?.mandatory
+          }"
+        >
+          {{ 'DEAL.INVEST_ENTITY' | translate }}
+        </th>
+
+        <th class="tab-col-2btn" *ngIf="showFundInChargeForCoinv"></th>
+      </tr>
+    </ng-template>
+    <ng-template pTemplate="body" let-investment let-rowIndex="rowIndex">
+      <tr>
+        <td
+          *ngIf="
+            overviewFieldsState['investmentSize'].displayed &&
+            featureToggleService.isVisible('EDIT_DEAL_COMPANY_OVERVIEW.FUND_INVESTMENT_SIZE') &&
+            keys.investmentSize
+          "
+        >
+          <input
+            (keydown)="onDelete($event)"
+            (userInput)="updateInvestmentInvestmentSizeFCY($event, investment)"
+            (changedNumber)="updateMainInformations()"
+            [stringToNumber]="investment.investmentSize != null ? investment.investmentSize.toString(10) : ''"
+            name="dealSize"
+            number-format
+            pInputText
+            type="text"
+            [ngClass]="{
+              'isInvalid-autocomplete':
+                overviewFieldsState['investmentSize'].mandatory && submitted && investment.investmentSize == null
+            }"
+          />
+        </td>
+        <td
+          *ngIf="
+            overviewFieldsState['investmentSizeLcy'].displayed &&
+            featureToggleService.isVisible('EDIT_DEAL_COMPANY_OVERVIEW.FUND_INVESTMENT_SIZE_LCY') &&
+            keys.investmentSizeLcy
+          "
+        >
+          <input
+            (keydown)="onDelete($event)"
+            (userInput)="updateInvestmentInvestmentSizeLCY($event, investment)"
+            (changedNumber)="updateMainInformations()"
+            [stringToNumber]="investment.investmentSizeLcy != null ? investment.investmentSizeLcy.toString(10) : ''"
+            name="dealSize"
+            number-format
+            pInputText
+            type="text"
+            [ngClass]="{
+              'isInvalid-autocomplete':
+                overviewFieldsState['investmentSizeLcy'].mandatory && submitted && investment.investmentSizeLcy == null
+            }"
+          />
+        </td>
+        <td
+          *ngIf="
+            overviewFieldsState['initialTicket'].displayed &&
+            featureToggleService.isVisible('DEAL_AND_COMPANY.TOTAL_TRANSACTION_SIZE') &&
+            keys.initialTicket
+          "
+        >
+          <input
+            (keydown)="onDelete($event)"
+            (userInput)="updateInvestmentTicketFCY($event, investment)"
+            (changedNumber)="updateMainInformations()"
+            [stringToNumber]="investment.initialTicket != null ? investment.initialTicket.toString() : ''"
+            name="initialTicket"
+            number-format
+            pInputText
+            type="text"
+            [ngClass]="{
+              'isInvalid-autocomplete':
+                overviewFieldsState['initialTicket'].mandatory && submitted && investment.initialTicket == null
+            }"
+          />
+        </td>
+
+        <td
+          *ngIf="
+            overviewFieldsState['initialTicketLcy'].displayed &&
+            featureToggleService.isVisible('DEAL_AND_COMPANY.TOTAL_TRANSACTION_SIZE_LCY') &&
+            keys.initialTicketLcy
+          "
+        >
+          <input
+            (keydown)="onDelete($event)"
+            (userInput)="updateInvestmentTicketLCY($event, investment)"
+            (changedNumber)="updateMainInformations()"
+            [stringToNumber]="investment.initialTicketLcy != null ? investment.initialTicketLcy.toString() : ''"
+            name="initialTicketLcy"
+            number-format
+            pInputText
+            type="text"
+            [ngClass]="{
+              'isInvalid-autocomplete':
+                overviewFieldsState['initialTicketLcy'].mandatory && submitted && investment.initialTicketLcy == null
+            }"
+          />
+        </td>
+
+        <td
+          *ngIf="
+            keys.potentialFollowOnInvestment && featureToggleService.isVisible('DEAL_AND_COMPANY.POTENTIAL_FOLLOW_ON')
+          "
+        >
+          <input
+            (keydown)="onDelete($event)"
+            (number)="investment.potentialFollowOnInvestment = $event"
+            (changedNumber)="updateMainInformations()"
+            [stringToNumber]="
+              investment.potentialFollowOnInvestment != null ? investment.potentialFollowOnInvestment.toString(10) : ''
+            "
+            name="dealSize"
+            number-format
+            pInputText
+            type="text"
+            [required]="overviewFieldsState['potentialFollowOnInvestment'].mandatory"
+            [ngClass]="{
+              'isInvalid-autocomplete':
+                overviewFieldsState['potentialFollowOnInvestment'].mandatory &&
+                submitted &&
+                investment.potentialFollowOnInvestment == null
+            }"
+          />
+        </td>
+
+        <td *ngIf="keys.investmentEntity && showFundInChargeForCoinv">
+          <p-autoComplete
+            #searchDirective="searchDirective"
+            search-directive
+            #investmentEntity="ngModel"
+            (completeMethod)="searchDirective.syncSearch($event, fundList, 'name')"
+            (onClear)="investment.investmentEntity = null"
+            [(ngModel)]="investment.investmentEntity"
+            (ngModelChange)="updateMainInformations()"
+            [dropdown]="true"
+            [ngClass]="{
+              'isInvalid-autocomplete':
+                overviewFieldsState['investmentEntity'].mandatory &&
+                (submitted || investmentEntity.dirty) &&
+                investmentEntity.invalid
+            }"
+            [forceSelection]="true"
+            [minLength]="1"
+            [required]="true"
+            [size]="15"
+            [suggestions]="searchDirective.searchResults"
+            field="name"
+            name="investmentEntity"
+            (onSelect)="verifyNameExistence()"
+            required
+            appendTo="body"
+          >
+          </p-autoComplete>
+        </td>
+
+        <td class="tab-col-2btn" align="right" *ngIf="showFundInChargeForCoinv">
+          <button
+            *ngIf="rowIndex != 0"
+            pButton
+            type="button"
+            icon="pi pi-trash"
+            class="icon-btn gray-border-btn"
+            (click)="deleteInvestmentEntity(investment)"
+          ></button>
+        </td>
+      </tr>
+    </ng-template>
+  </p-table>
+</div>
+
+<div
+  id="investmentRangeSection"
+  class="form-group p-col-6"
+  *ngIf="
+    overviewFieldsState['investmentRange'].displayed &&
+    featureToggleService.isVisible('DEAL.RANGE') &&
+    keys.investmentRange
+  "
+>
+  <label class="control-label" [ngClass]="{ required: overviewFieldsState['investmentRange'].mandatory }">
+    {{ 'DEAL.RANGE' | translate }}
+  </label>
+  <p-autoComplete
+    #searchDirective="searchDirective"
+    search-directive
+    (completeMethod)="searchDirective.syncSearch($event, parameters.investmentRange, 'value')"
+    (onClear)="mainInformations.investmentRange = null"
+    [(ngModel)]="mainInformations.investmentRange"
+    [dropdown]="true"
+    (ngModelChange)="updateMainInformations()"
+    [forceSelection]="true"
+    [minLength]="1"
+    [size]="15"
+    [suggestions]="searchDirective.searchResults"
+    field="value"
+    name="range"
+    [ngClass]="{
+      'isInvalid-autocomplete':
+        overviewFieldsState['investmentRange'].mandatory && submitted && mainInformations.investmentRange == null
+    }"
+  >
+  </p-autoComplete>
+  <div
+    *ngIf="overviewFieldsState['investmentRange'].mandatory && submitted && mainInformations.investmentRange == null"
+    class="msg n1"
+  >
+    {{ 'DEAL.RANGE' | translate }} {{ 'REQUIRED.IS_REQUIRED' | translate }}
+  </div>
+</div>
+<div class="p-grid">
+  <div
+    id="dealOwnersInput"
+    class="form-group p-col-12"
+    *ngIf="
+      overviewFieldsState['dealOwners'].displayed &&
+      featureToggleService.isVisible('EDIT_DEAL_COMPANY_OVERVIEW.DEAL_OWNER') &&
+      keys.dealOwners
+    "
+  >
+    <label class="control-label" [ngClass]="{ required: overviewFieldsState['dealOwners'].mandatory }">{{
+      'EDIT_DEAL_COMPANY_OVERVIEW.DEAL_OWNER' | translate
+    }}</label>
+
+    <p-autoComplete
+      #searchDirective="searchDirective"
+      #dealOwner="ngModel"
+      (completeMethod)="searchDirective.syncSearch($event, parameters.users, 'fullName', createFullName)"
+      [(ngModel)]="mainInformations.dealOwners"
+      [dropdown]="true"
+      [multiple]="true"
+      (ngModelChange)="updateMainInformations()"
+      [forceSelection]="true"
+      [minLength]="1"
+      [size]="15"
+      [suggestions]="searchDirective.searchResults"
+      field="fullName"
+      name="DealOwner"
+      search-directive
+      [required]="overviewFieldsState['dealOwners'].mandatory"
+      [ngClass]="{
+        'isInvalid-autocomplete':
+          overviewFieldsState['dealOwners'].mandatory && (submitted || dealOwner.dirty) && dealOwner.invalid
+      }"
+      [disabled]="!canUpdateOwnerField"
+    >
+    </p-autoComplete>
+    <div
+      *ngIf="overviewFieldsState['dealOwners'].mandatory && (submitted || dealOwner.dirty) && dealOwner.invalid"
+      class="msg"
+    >
+      {{ 'EDIT_DEAL_COMPANY_OVERVIEW.DEAL_OWNER' | translate }} {{ 'REQUIRED.IS_REQUIRED' | translate }}
+    </div>
+  </div>
+</div>
+
+<!-- company main info -->
+<div class="p-grid">
+  <div class="p-col-12" *ngIf="overviewFieldsState['companyLogo'].displayed && keys.logo">
+    <div class="form-group p-col-5">
+      <div
+        (modifiedImage)="handleCompanyLogo($event)"
+        [image]="companyLogoPicture"
+        [imageType]="'Logo'"
+        [isReadOnly]="data?.readOnly"
+        image-crop-resize
+      ></div>
+    </div>
+    <div *ngIf="overviewFieldsState['companyLogo'].mandatory && submitted && companyLogoDoc == null" class="msg">
+      {{ 'REQUIRED.REQUIRED_COMPANY_LOGO' | translate }}
+    </div>
+  </div>
+</div>
+<div class="p-grid">
+  <div
+    class="form-group p-col-6"
+    *ngIf="overviewFieldsState['name'].displayed && featureToggleService.isVisible('COMPANY.NAME') && keys.name"
+  >
+    <label class="control-label required">{{ 'COMPANY.NAME' | translate }}</label>
+    <input
+      #CompanyName
+      input-validation
+      (invalidInput)="CompanyName.invalid = $event"
+      #Name="ngModel"
+      name="Name"
+      type="text"
+      pInputText
+      [(ngModel)]="companyProfile.name"
+      (ngModelChange)="
+        verifyNameExistence();
+        updateCompanyShortName();
+        updateCompanyUniqueIdentifier();
+        verifyShortNameExistence();
+        updateCompanyProfile()
+      "
+      required
+      [disabled]="companyProfile.hasGrant"
+      [ngClass]="{ isInvalid: overviewFieldsState['name'].mandatory && (submitted || Name.dirty) && Name.invalid }"
+    />
+    <div *ngIf="Name.invalid && (submitted || Name.dirty)" class="msg">
+      {{ 'REQUIRED.REQUIRED_NAME' | translate }}
+    </div>
+    <div *ngIf="isDuplicateName" class="msg">
+      {{ 'COMPANY.NAME' | translate }} {{ 'DUPLICATED.ALREADY_EXIST' | translate }}
+    </div>
+  </div>
+  <div
+    class="form-group p-col-6"
+    *ngIf="
+      overviewFieldsState['shortName'].displayed &&
+      featureToggleService.isVisible('COMPANY.SHORT_NAME') &&
+      keys.shortName
+    "
+  >
+    <label class="control-label required">{{ 'COMPANY.SHORT_NAME' | translate }} </label>
+    <input
+      input-validation
+      (invalidInput)="ShortName.invalid = $event"
+      #ShortName="ngModel"
+      name="ShortName"
+      type="text"
+      pInputText
+      [(ngModel)]="companyProfile.shortName"
+      (ngModelChange)="
+        verifyShortNameExistence(); updateCompanyName(); updateCompanyUniqueIdentifier(); verifyNameExistence()
+      "
+      [required]="true"
+      [disabled]="companyProfile.hasGrant"
+      [ngClass]="{ isInvalid: (submitted || ShortName.dirty) && ShortName.invalid }"
+    />
+    <div *ngIf="ShortName.invalid && (submitted || ShortName.dirty)" class="msg">
+      {{ 'REQUIRED.REQUIRED_COMPANY_SHORTNAME' | translate }}
+    </div>
+    <div *ngIf="isDuplicateShortName" class="msg">
+      {{ 'DEAL.COMPANY_FUND_EXISTS' | translate }}
+    </div>
+  </div>
+  <div
+    class="form-group p-col-6"
+    *ngIf="
+      overviewFieldsState['uniqueIdentifier'].displayed &&
+      keys.uniqueIdentifier &&
+      featureToggleService.isVisible('COMPANY.ID')
+    "
+  >
+    <label class="control-label" [ngClass]="{ required: overviewFieldsState['uniqueIdentifier'].mandatory }">{{
+      'COMPANY.ID' | translate
+    }}</label>
+    <input
+      #UniqueIdentifier="ngModel"
+      type="text"
+      pInputText
+      name="UniqueIdentifier"
+      [(ngModel)]="companyProfile.uniqueIdentifier"
+      (ngModelChange)="companyIdChanged($event); updateCompanyNameAndShortName($event)"
+      [ngClass]="{
+        isInvalid:
+          overviewFieldsState['uniqueIdentifier'].mandatory &&
+          UniqueIdentifier.invalid &&
+          (submitted || UniqueIdentifier.dirty)
+      }"
+      [required]="overviewFieldsState['uniqueIdentifier'].mandatory"
+      [disabled]="companyProfile.hasGrant"
+    />
+    <div *ngIf="isDuplicatedCompanyId" class="msg">
+      {{ 'COMPANY.COMPANY_ID_ALREADY_EXISTS' | translate }}
+    </div>
+    <div
+      *ngIf="
+        overviewFieldsState['uniqueIdentifier'].mandatory &&
+        UniqueIdentifier.invalid &&
+        (submitted || UniqueIdentifier.dirty)
+      "
+      class="msg"
+    >
+      {{ 'REQUIRED.REQUIRED_COMPANY_ID' | translate }}
+    </div>
+  </div>
+  <div
+    class="form-group p-col-6"
+    *ngIf="overviewFieldsState['alias'].displayed && featureToggleService.isVisible('COMPANY.ALIAS') && keys.alias"
+  >
+    <label class="control-label" [ngClass]="{ required: overviewFieldsState['alias'].mandatory }">{{
+      'COMPANY.ALIAS' | translate
+    }}</label>
+    <input
+      #Alias="ngModel"
+      input-validation
+      (invalidInput)="Alias.invalid = $event"
+      name="Alias"
+      type="text"
+      pInputText
+      [(ngModel)]="companyProfile.alias"
+      (ngModelChange)="updateCompanyProfile()"
+      [required]="overviewFieldsState['alias'].mandatory"
+      [ngClass]="{ isInvalid: overviewFieldsState['alias'].mandatory && Alias.invalid && (submitted || Alias.dirty) }"
+    />
+    <div *ngIf="overviewFieldsState['alias'].mandatory && Alias.invalid && (submitted || Alias.dirty)" class="msg">
+      {{ 'REQUIRED.REQUIRED_ALIAS' | translate }}
+    </div>
+  </div>
+  <div
+    class="form-group p-col-6"
+    *ngIf="
+      overviewFieldsState['parentGroup'].displayed &&
+      featureToggleService.isVisible('COMPANY.PARENT_GROUP') &&
+      keys.parentGroup
+    "
+  >
+    <label class="control-label" [ngClass]="{ required: overviewFieldsState['parentGroup'].mandatory }">{{
+      'COMPANY.PARENT_GROUP' | translate
+    }}</label>
+    <div class="p-inputgroup">
+      <span class="p-inputgroup-addon"><i class="fas fa-search"></i></span>
+      <p-autoComplete
+        #searchDirective="searchDirective"
+        search-directive
+        name="parentGroup"
+        #parentGroup="ngModel"
+        [(ngModel)]="companyProfile.parentGroup"
+        [suggestions]="searchDirective.searchResults"
+        field="name"
+        (completeMethod)="searchDirective.asyncSearch($event, searchService.searchCompanies)"
+        [forceSelection]="true"
+        (onClear)="companyProfile.parentGroup = null"
+        [minLength]="1"
+        [required]="overviewFieldsState['name'].mandatory"
+        [ngClass]="{
+          'isInvalid-autocomplete':
+            overviewFieldsState['parentGroup'].mandatory && (submitted || parentGroup.dirty) && parentGroup.invalid
+        }"
+      >
+        <ng-template let-entry pTemplate="item">
+          <div class="p-grid">
+            <div class="p-col-fixed" width="25px">
+              <span class="dropdown-icon">
+                <i *ngIf="entry.type === 'INVESTOR'" class="fa fa-briefcase"></i>
+                <i *ngIf="entry.type === 'OTHER_COMPANY'" class="fa fa-building"></i>
+                <i *ngIf="entry.type === 'COMPANY'" class="fa fa-building-o"></i>
+              </span>
+            </div>
+            <div class="p-col">
+              <span>{{ entry.name }}</span>
+            </div>
+          </div>
+        </ng-template>
+      </p-autoComplete>
+    </div>
+    <div
+      *ngIf="overviewFieldsState['parentGroup'].mandatory && parentGroup.invalid && (submitted || parentGroup.dirty)"
+      class="msg"
+    >
+      {{ 'REQUIRED.REQUIRED_PARENT_GROUP' | translate }}
+    </div>
+  </div>
+  <div
+    class="form-group p-col-6"
+    *ngIf="featureToggleService.isVisible('DEAL_AND_COMPANY.MAIN_CONTACT') && keys.mainContacts"
+    [ngClass]="{ hidden: !overviewFieldsState['mainContacts'].displayed }"
+  >
+    <label class="control-label" [ngClass]="{ required: overviewFieldsState['mainContacts'].mandatory }">
+      {{ 'DEAL_AND_COMPANY.MAIN_CONTACT' | translate }}</label
+    >
+    <div class="p-inputgroup">
+      <span class="p-inputgroup-addon"><i class="fas fa-search"></i></span>
+      <p-autoComplete
+        name="contact"
+        [(ngModel)]="companyProfile.contacts"
+        #searchDirective="searchDirective"
+        search-directive
+        [suggestions]="searchDirective.searchResults"
+        (completeMethod)="searchDirective.asyncSearch($event, searchService.getContacts)"
+        field="name"
+        [multiple]="true"
+        [forceSelection]="true"
+        [size]="15"
+        [minLength]="1"
+        (onClear)="companyProfile.contacts = null"
+        [ngClass]="{
+          'isInvalid-autocomplete':
+            overviewFieldsState['mainContacts'].mandatory && submitted && companyProfile.contacts.length == 0
+        }"
+      >
+      </p-autoComplete>
+      <button
+        pTooltip="{{ 'CONTACTS.ADD_CONTACT' | translate }}"
+        tooltipPosition="top"
+        type="button"
+        pButton
+        icon="fas fa-user-plus"
+        contact-otherCompany-window-display
+        [dataInput]="windowDisplayConfig.CONTACT_MULTIPLE_CONFIG"
+        [(entity)]="companyProfile.contacts"
+        [relatedEntity]="companyProfile.company"
+        class="icon-btn blue-border-btn"
+      ></button>
+    </div>
+    <div
+      *ngIf="overviewFieldsState['mainContacts'].mandatory && submitted && companyProfile.contacts.length == 0"
+      class="msg"
+    >
+      {{ 'DEAL_AND_COMPANY.MAIN_CONTACT' | translate }} {{ 'REQUIRED.IS_REQUIRED' | translate }}
+    </div>
+  </div>
+  <div
+    class="form-group p-col-6"
+    *ngIf="overviewFieldsState['tags'].displayed && featureToggleService.isVisible('COMPANY.TAGS') && keys.tags"
+  >
+    <label class="control-label" [ngClass]="{ required: overviewFieldsState['tags'].mandatory }">{{
+      'COMPANY.TAGS' | translate
+    }}</label>
+    <div class="p-inputgroup">
+      <span class="p-inputgroup-addon"><i class="fas fa-search"></i></span>
+      <p-autoComplete
+        name="Tag"
+        [(ngModel)]="companyProfile.tags"
+        #autoComplete
+        [suggestions]="tagParam.filteredTag"
+        field="name"
+        (completeMethod)="search($event)"
+        (onUnselect)="unSelectTag($event)"
+        (keydown.enter)="transformTagToTagObject($event)"
+        [forceSelection]="true"
+        [multiple]="true"
+        [size]="30"
+        [minLength]="1"
+        class="selected-item-with-icon"
+      >
+        <ng-template let-entry pTemplate="selectedItem">
+          <span>
+            <i *ngIf="entry.type === 'FUND'" class="fa fa-money"></i>
+            <i *ngIf="entry.type === 'INVESTOR'" class="fa fa-briefcase"></i>
+            <i *ngIf="entry.type === 'OTHER_COMPANY' || entry.type === 'COMPANY'" class="fa fa-building"></i>
+            <i *ngIf="entry.type === 'CONTACT' || entry.type === 'USER'" class="fa fa-user"></i>
+            <span>{{ entry.name }}</span></span
+          >
+        </ng-template>
+        <ng-template let-entry pTemplate="item">
+          <div class="p-grid">
+            <div class="p-col-fixed" width="25px">
+              <span class="dropdown-icon">
+                <i *ngIf="entry.type === 'FUND'" class="fa fa-money"></i>
+                <i *ngIf="entry.type === 'INVESTOR'" class="fa fa-briefcase"></i>
+                <i *ngIf="entry.type === 'OTHER_COMPANY' || entry.type === 'COMPANY'" class="fa fa-building"></i>
+                <i *ngIf="entry.type === 'CONTACT' || entry.type === 'USER'" class="fa fa-user"></i>
+              </span>
+            </div>
+            <div class="p-col">
+              <span>{{ entry.name }}</span>
+            </div>
+          </div>
+        </ng-template>
+      </p-autoComplete>
+    </div>
+  </div>
+  <div
+    class="form-group p-col-6"
+    *ngIf="
+      overviewFieldsState['monitoringCategory'].displayed &&
+      keys.monitoringCategory &&
+      featureToggleService.isVisible('COMPANY.MONITORING_CATEGORY')
+    "
+  >
+    <label class="control-label" [ngClass]="{ required: overviewFieldsState['monitoringCategory'].mandatory }"
+      >{{ 'COMPANY.MONITORING_CATEGORY' | translate }}
+    </label>
+    <p-autoComplete
+      #searchDirective="searchDirective"
+      search-directive
+      name="type"
+      #type="ngModel"
+      [(ngModel)]="companyProfile.monitoringCategory"
+      [suggestions]="searchDirective.searchResults"
+      field="value"
+      [forceSelection]="true"
+      (completeMethod)="searchDirective.syncSearch($event, parameters.monitoringCategories, 'value')"
+      [minLength]="1"
+      [dropdown]="true"
+      (onClear)="companyProfile.monitoringCategory = null"
+      [required]="overviewFieldsState['monitoringCategory'].mandatory"
+      [ngClass]="{
+        'isInvalid-autocomplete':
+          overviewFieldsState['monitoringCategory'].mandatory && (submitted || type.dirty) && type.invalid
+      }"
+    >
+    </p-autoComplete>
+    <div
+      *ngIf="overviewFieldsState['monitoringCategory'].mandatory && type.invalid && (submitted || type.dirty)"
+      class="msg"
+    >
+      {{ 'REQUIRED.REQUIRED_MONITORING_CATEGORY' | translate }}
+    </div>
+  </div>
+  <div
+    class="form-group p-col-6"
+    *ngIf="
+      overviewFieldsState['legalForm'].displayed &&
+      featureToggleService.isVisible('COMPANY.LEGAL_FORM') &&
+      keys.legalForm
+    "
+  >
+    <label class="control-label" [ngClass]="{ required: overviewFieldsState['legalForm'].mandatory }"
+      >{{ 'COMPANY.LEGAL_FORM' | translate }}
+    </label>
+    <p-autoComplete
+      [(ngModel)]="companyProfile.legalForm"
+      name="legalForm"
+      #searchDirective="searchDirective"
+      search-directive
+      [suggestions]="searchDirective.searchResults"
+      field="value"
+      [forceSelection]="true"
+      (completeMethod)="searchDirective.syncSearch($event, parameters.legalForms, 'value')"
+      [minLength]="1"
+      [disabled]="companyProfile.hasGrant"
+      [dropdown]="true"
+      (onClear)="companyProfile.legalForm = null"
+      [ngClass]="{
+        'isInvalid-autocomplete':
+          overviewFieldsState['legalForm'].mandatory && submitted && companyProfile.legalForm == null
+      }"
+    >
+    </p-autoComplete>
+    <div
+      *ngIf="overviewFieldsState['legalForm'].mandatory && submitted && companyProfile.legalForm == null"
+      class="msg"
+    >
+      {{ 'COMPANY.LEGAL_FORM' | translate }} {{ 'REQUIRED.IS_REQUIRED' | translate }}
+    </div>
+  </div>
+
+  <div
+    class="form-group p-col-6"
+    *ngIf="
+      overviewFieldsState['phone'].displayed &&
+      featureToggleService.isVisible('DEAL_AND_COMPANY.NUM_TELS') &&
+      keys.phone
+    "
+  >
+    <label class="control-label" [ngClass]="{ required: overviewFieldsState['phone'].mandatory }"
+      >{{ 'DEAL_AND_COMPANY.NUM_TELS' | translate }}
+    </label>
+    <input #phone name="phone" class="CDinput" type="text" pInputText [(ngModel)]="companyProfile.phone" />
+  </div>
+
+  <div
+    class="form-group p-col-6"
+    *ngIf="
+      overviewFieldsState['companyCurrency'].displayed &&
+      featureToggleService.isVisible('COMPANY.CURRENCY') &&
+      keys.companyCurrency
+    "
+  >
+    <label class="control-label" [ngClass]="{ required: overviewFieldsState['companyCurrency'].mandatory }"
+      >{{ 'COMPANY.CURRENCY' | translate }}
+    </label>
+    <p-autoComplete
+      #searchDirective="searchDirective"
+      search-directive
+      (completeMethod)="searchDirective.syncSearch($event, parameters.currencies, 'name')"
+      (onClear)="companyProfile.currency = null"
+      [(ngModel)]="companyProfile.currency"
+      [dropdown]="true"
+      (ngModelChange)="updateCompanyProfile()"
+      [forceSelection]="true"
+      [minLength]="1"
+      [size]="15"
+      [suggestions]="searchDirective.searchResults"
+      field="name"
+      name="Currency"
+      #companyCurrency="ngModel"
+      [disabled]="disabledCurrency"
+      [required]="overviewFieldsState['companyCurrency'].mandatory"
+      [ngClass]="{
+        'isInvalid-autocomplete':
+          overviewFieldsState['companyCurrency'].mandatory &&
+          (submitted || companyCurrency.dirty) &&
+          companyCurrency.invalid
+      }"
+    >
+    </p-autoComplete>
+    <div
+      *ngIf="
+        overviewFieldsState['companyCurrency'].mandatory &&
+        (submitted || companyCurrency.dirty) &&
+        companyCurrency.invalid
+      "
+      class="msg n1"
+    >
+      {{ 'COMPANY.CURRENCY' | translate }} {{ 'REQUIRED.IS_REQUIRED' | translate }}
+    </div>
+  </div>
+
+  <div
+    class="form-group p-col-6"
+    *ngIf="overviewFieldsState['rib'].displayed && keys.rib && featureToggleService.isVisible('COMPANY.RIB')"
+  >
+    <label class="control-label" [ngClass]="{ required: overviewFieldsState['rib'].mandatory }">
+      {{ 'COMPANY.RIB' | translate }}
+    </label>
+    <input
+      name="Rib"
+      type="number"
+      pInputText
+      [(ngModel)]="companyProfile.rib"
+      [required]="overviewFieldsState['rib'].mandatory"
+      [disabled]="companyProfile.hasGrant"
+      [ngClass]="{ isInvalid: submitted && overviewFieldsState['rib'].mandatory && companyProfile.rib == null }"
+    />
+    <div *ngIf="submitted && overviewFieldsState['rib'].mandatory && companyProfile.rib == null" class="msg">
+      {{ 'REQUIRED.REQUIRED_COMPANY_RIB' | translate }}
+    </div>
+  </div>
+</div>
+
+<!-- Company region-->
+
+<div class="p-grid">
+  <div
+    class="form-group p-col-12"
+    *ngIf="
+      overviewFieldsState['office'].displayed && featureToggleService.isVisible('DEAL.OFFICE_IN_CHARGE') && keys.office
+    "
+  >
+    <label class="control-label" [ngClass]="{ required: overviewFieldsState['office'].mandatory }">
+      {{ 'DEAL.OFFICE_IN_CHARGE' | translate }}
+    </label>
+    <p-autoComplete
+      #searchDirective="searchDirective"
+      search-directive
+      #Office="ngModel"
+      name="office"
+      [(ngModel)]="mainInformations.office"
+      [suggestions]="searchDirective.searchResults"
+      field="officeName"
+      [forceSelection]="true"
+      (completeMethod)="searchDirective.syncSearch($event, parameters.OfficesInCharge, 'officeName')"
+      [minLength]="1"
+      [dropdown]="true"
+      (onClear)="mainInformations.office = null"
+      [required]="overviewFieldsState['office'].mandatory"
+      [ngClass]="{
+        'isInvalid-autocomplete':
+          overviewFieldsState['office'].mandatory && (submitted || Office.dirty) && Office.invalid
+      }"
+    >
+    </p-autoComplete>
+    <div *ngIf="overviewFieldsState['office'].mandatory && (submitted || Office.dirty) && Office.invalid" class="msg">
+      {{ 'REQUIRED.REQUIRED_OFFICE_IN_CHARGE' | translate }}
+    </div>
+  </div>
+  <div
+    [ngClass]="{ 'form-group': true, 'p-col-12': true }"
+    *ngIf="
+      overviewFieldsState['address'].displayed && featureToggleService.isVisible('COMPANY.ADDRESS') && keys.address
+    "
+  >
+    <label class="control-label" [ngClass]="{ required: overviewFieldsState['address'].mandatory }">{{
+      'COMPANY.ADDRESS' | translate
+    }}</label>
+    <input
+      #Address="ngModel"
+      input-validation
+      (invalidInput)="Address.invalid = $event"
+      name="Address"
+      type="text"
+      [disabled]="companyProfile.hasGrant"
+      pInputText
+      [(ngModel)]="companyProfile.fullAddress.address"
+      (ngModelChange)="updateCompanyProfile()"
+      [required]="overviewFieldsState['address'].mandatory"
+      [ngClass]="{
+        isInvalid: overviewFieldsState['address'].mandatory && Address.invalid && (submitted || Address.dirty)
+      }"
+    />
+    <div
+      *ngIf="overviewFieldsState['address'].mandatory && Address.invalid && (submitted || Address.dirty)"
+      class="msg"
+    >
+      {{ 'REQUIRED.REQUIRED_ADDRESS' | translate }}
+    </div>
+  </div>
+  <div
+    class="form-group p-col-6"
+    *ngIf="overviewFieldsState['city'].displayed && featureToggleService.isVisible('CONTACTS.CITY') && keys.city"
+  >
+    <label class="control-label" [ngClass]="{ required: overviewFieldsState['city'].mandatory }">{{
+      'CONTACTS.CITY' | translate
+    }}</label>
+    <input
+      #cities="ngModel"
+      input-validation
+      [(ngModel)]="companyProfile.fullAddress.city"
+      (ngModelChange)="updateCompanyProfile()"
+      name="city"
+      class="CDinput"
+      type="text"
+      pInputText
+      #city="ngModel"
+      input-validation
+      (invalidInput)="city.invalid = $event"
+      [ngClass]="{
+        'isInvalid-autocomplete':
+          overviewFieldsState['city'].mandatory &&
+          submitted &&
+          (companyProfile.fullAddress.city == null || companyProfile.fullAddress.city == '')
+      }"
+    />
+    <div
+      *ngIf="
+        overviewFieldsState['city'].mandatory &&
+        submitted &&
+        (companyProfile.fullAddress.city == null || companyProfile.fullAddress.city == '')
+      "
+      class="msg"
+    >
+      {{ 'CONTACTS.CITY' | translate }} {{ 'REQUIRED.IS_REQUIRED' | translate }}
+    </div>
+  </div>
+  <div
+    class="form-group p-col-6"
+    *ngIf="
+      overviewFieldsState['countryRegion'].displayed &&
+      featureToggleService.isVisible('CONTACTS.COUNTRY') &&
+      keys.country
+    "
+  >
+    <label class="control-label" [ngClass]="{ required: overviewFieldsState['countryRegion'].mandatory }">{{
+      'CONTACTS.COUNTRY' | translate
+    }}</label>
+    <p-autoComplete
+      #searchDirective="searchDirective"
+      search-directive
+      #CountryHQ="ngModel"
+      name="countryHQ"
+      field="name"
+      [(ngModel)]="companyProfile.fullAddress.country"
+      (ngModelChange)="updateCompanyProfile()"
+      [suggestions]="searchDirective.searchResults"
+      [forceSelection]="true"
+      (completeMethod)="searchDirective.syncSearch($event, parameters.countryHQ, 'name')"
+      [minLength]="1"
+      [dropdown]="true"
+      (onClear)="companyProfile.fullAddress.country = null"
+      [ngClass]="{
+        'isInvalid-autocomplete':
+          overviewFieldsState['countryRegion'].mandatory &&
+          submitted &&
+          (companyProfile.fullAddress.country == null || companyProfile.fullAddress.country == '')
+      }"
+    >
+    </p-autoComplete>
+    <div
+      *ngIf="
+        overviewFieldsState['countryRegion'].mandatory &&
+        submitted &&
+        (companyProfile.fullAddress.country == null || companyProfile.fullAddress.country == '')
+      "
+      class="msg"
+    >
+      {{ 'CONTACTS.COUNTRY' | translate }} {{ 'REQUIRED.IS_REQUIRED' | translate }}
+    </div>
+  </div>
+  <div
+    class="form-group p-col-6"
+    *ngIf="overviewFieldsState['state'].displayed && featureToggleService.isVisible('CONTACTS.STATE') && keys.state"
+  >
+    <label class="control-label" [ngClass]="{ required: overviewFieldsState['state'].mandatory }">{{
+      'CONTACTS.STATE' | translate
+    }}</label>
+    <input
+      #state
+      [(ngModel)]="companyProfile.fullAddress.state"
+      (ngModelChange)="updateCompanyProfile()"
+      name="state"
+      class="CDinput"
+      type="text"
+      pInputText
+      [ngClass]="{
+        'isInvalid-autocomplete':
+          overviewFieldsState['state'].mandatory &&
+          submitted &&
+          (companyProfile.fullAddress.state == null || companyProfile.fullAddress.state == '')
+      }"
+    />
+    <div
+      *ngIf="
+        overviewFieldsState['state'].mandatory &&
+        submitted &&
+        (companyProfile.fullAddress.state == null || companyProfile.fullAddress.state == '')
+      "
+      class="msg"
+    >
+      {{ 'CONTACTS.STATE' | translate }} {{ 'REQUIRED.IS_REQUIRED' | translate }}
+    </div>
+  </div>
+  <div
+    class="form-group p-col-6"
+    *ngIf="overviewFieldsState['zip'].displayed && featureToggleService.isVisible('CONTACTS.ZIP_CODE') && keys.zipcode"
+  >
+    <label class="control-label" [ngClass]="{ required: overviewFieldsState['zip'].mandatory }">{{
+      'CONTACTS.ZIP_CODE' | translate
+    }}</label>
+    <input
+      #zipCode
+      [(ngModel)]="companyProfile.fullAddress.zip"
+      (ngModelChange)="updateCompanyProfile()"
+      name="zipCode"
+      class="CDinput"
+      type="text"
+      pInputText
+      [ngClass]="{
+        'isInvalid-autocomplete':
+          overviewFieldsState['zip'].mandatory &&
+          submitted &&
+          (companyProfile.fullAddress.zipCode == null || companyProfile.fullAddress.zipCode == '')
+      }"
+    />
+    <div
+      *ngIf="
+        overviewFieldsState['zip'].mandatory &&
+        submitted &&
+        (companyProfile.fullAddress.zipCode == null || companyProfile.fullAddress.zipCode == '')
+      "
+      class="msg"
+    >
+      {{ 'CONTACTS.ZIP_CODE' | translate }} {{ 'REQUIRED.IS_REQUIRED' | translate }}
+    </div>
+  </div>
+</div>
+
+<!--Company Other Information-->
+<div class="p-grid">
+  <div
+    class="form-group p-col-6"
+    *ngIf="
+      overviewFieldsState['website'].displayed && featureToggleService.isVisible('COMPANY.WEBSITE') && keys.website
+    "
+  >
+    <label class="control-label" [ngClass]="{ required: overviewFieldsState['website'].mandatory }">{{
+      'COMPANY.WEBSITE' | translate
+    }}</label>
+    <div *ngIf="companyProfile.website != null && !showWebsiteSection" class="p-grid">
+      <div class="p-col-10">
+        <span class="p-col-4 text-primary" (click)="showLinkSection()">{{ companyProfile.website }}</span>
+      </div>
+      <div class="p-col-2">
+        <a
+          *ngIf="!showWebsiteSection && companyProfile.website != null"
+          [href]="companyProfile.website"
+          target="_blank"
+        >
+          <button pButton type="button" class="icon-btn blue-border-btn" icon="pi pi-external-link"></button>
+        </a>
+      </div>
+    </div>
+    <div *ngIf="companyProfile.website == null && !showWebsiteSection" class="p-col-12">
+      <span class="editable-link text-primary" (click)="showLinkSection()"
+        >{{ 'COMPANY.ADD_WEBSITE_LINK' | translate }}
+      </span>
+    </div>
+    <div *ngIf="showWebsiteSection" class="p-grid">
+      <div class="p-col-8 pull-left no-padding">
+        <input
+          type="text"
+          #Website="ngModel"
+          name="website"
+          pInputText
+          [(ngModel)]="websiteLink"
+          input-validation
+          (invalidInput)="Website.invalid = $event"
+          [required]="overviewFieldsState['website'].mandatory"
+          [ngClass]="{
+            'isInvalid-autocomplete':
+              overviewFieldsState['website'].mandatory && (submitted || Website.dirty) && Website.invalid
+          }"
+        />
+      </div>
+      <div class="p-col-4 pull-left no-padding">
+        <button pButton type="button" icon="pi pi-check" (click)="saveLink()" class="icon-btn blue-border-btn"></button>
+        <button
+          pButton
+          type="button"
+          icon="pi pi-times"
+          (click)="showWebsiteSection = false"
+          class="icon-btn blue-border-btn"
+        ></button>
+      </div>
+      <!--  <div *ngIf="overviewFieldsState['website'].mandatory &&(Website.invalid && (submitted||Website.dirty))"
+                                                                                                                                                                                                                                                                                                                                           class="msg">
+                                                                                                                                                                                                                                                                                                                                           {{'REQUIRED.REQUIRED_WEBSITE' |translate}}
+                                                                                                                                                                                                                                                                                                                                         </div>  -->
+    </div>
+    <div
+      *ngIf="overviewFieldsState['website'].mandatory && submitted && (websiteLink == null || websiteLink.length == 0)"
+      class="msg"
+    >
+      {{ 'REQUIRED.REQUIRED_WEBSITE' | translate }}
+    </div>
+  </div>
+  <div
+    class="form-group p-col-6"
+    *ngIf="
+      overviewFieldsState['dropboxLink'].displayed &&
+      featureToggleService.isVisible('FUND.DROPBOX_LINK') &&
+      keys.dropboxLink
+    "
+  >
+    <label class="control-label" [ngClass]="{ required: overviewFieldsState['dropboxLink'].mandatory }"
+      >{{ 'FUND.DROPBOX_LINK' | translate }}
+    </label>
+    <div *ngIf="companyProfile.dropboxLink != null && !showDrpBoxLinkSection" class="p-grid">
+      <div class="p-col-10">
+        <span class="p-col-4 text-primary" (click)="showDpBoxLinkSection()">{{ companyProfile.dropboxLink }}</span>
+      </div>
+      <div class="p-col-2">
+        <a
+          *ngIf="!showDrpBoxLinkSection && companyProfile.dropboxLink != null"
+          [href]="companyProfile.dropboxLink"
+          target="_blank"
+        >
+          <button pButton type="button" class="icon-btn blue-border-btn" icon="pi pi-external-link"></button>
+        </a>
+      </div>
+    </div>
+    <div *ngIf="companyProfile.dropboxLink == null && !showDrpBoxLinkSection" class="p-col-12">
+      <span class="editable-link text-primary" (click)="showDpBoxLinkSection()">{{
+        'FUND.ADD_DROPBOX_LINK' | translate
+      }}</span>
+    </div>
+    <div *ngIf="showDrpBoxLinkSection" class="p-grid">
+      <div class="p-col-8 pull-left no-padding">
+        <input
+          type="text"
+          #DpBox
+          name="dropbox"
+          pInputText
+          [(ngModel)]="dropboxLink"
+          input-validation
+          (invalidInput)="DpBox.invalid = $event"
+          [required]="overviewFieldsState['dropboxLink'].mandatory"
+          [ngClass]="{
+            'isInvalid-autocomplete':
+              overviewFieldsState['dropboxLink'].mandatory && (submitted || DpBox.dirty) && DpBox.invalid
+          }"
+        />
+        <div
+          *ngIf="overviewFieldsState['dropboxLink'].mandatory && DpBox.invalid && (submitted || DpBox.dirty)"
+          class="msg"
+        >
+          {{ 'REQUIRED.REQUIRED_DROPBOX_LINK' | translate }}
+        </div>
+      </div>
+      <div class="p-col-4 pull-left no-padding">
+        <button
+          pButton
+          type="button"
+          icon="pi pi-check"
+          (click)="saveDrpBoxLink()"
+          class="icon-btn blue-border-btn"
+        ></button>
+        <button
+          pButton
+          type="button"
+          icon="pi pi-times"
+          (click)="showDrpBoxLinkSection = false"
+          class="icon-btn blue-border-btn"
+        ></button>
+      </div>
+    </div>
+    <div
+      *ngIf="overviewFieldsState['dropboxLink'].mandatory && submitted && companyProfile.dropboxLink == null"
+      class="msg"
+    >
+      {{ 'REQUIRED.REQUIRED_DROPBOX_LINK' | translate }}
+    </div>
+  </div>
+</div>
+<div class="p-grid">
+  <div
+    [ngClass]="{
+      'form-group': true,
+      'p-col-6': !featureToggleService.isVisible('DEAL_AND_COMPANY.SME_MFI'),
+      'p-col-4': featureToggleService.isVisible('DEAL_AND_COMPANY.SME_MFI')
+    }"
+    *ngIf="
+      featureToggleService.isVisible('COMPANY.FEMALE_LED') &&
+      overviewFieldsState['femaleLed'].displayed &&
+      keys.femaleLed
+    "
+  >
+    <div class="p-grid">
+      <label class="control-label p-col-5" [ngClass]="{ required: overviewFieldsState['femaleLed'].mandatory }">{{
+        'COMPANY.FEMALE_LED' | translate
+      }}</label>
+    </div>
+    <div class="p-grid">
+      <div class="p-col-7 p-inputgroup">
+        <p-radioButton
+          [(ngModel)]="companyProfile.femaleLed"
+          [value]="true"
+          inputId="femaleopt1"
+          (ngModelChange)="updateCompanyProfile()"
+          label="{{ 'DEAL.YES' | translate }}"
+          name="fYes"
+        ></p-radioButton>
+        <p-radioButton
+          [(ngModel)]="companyProfile.femaleLed"
+          [value]="false"
+          inputId="femaleopt2"
+          (ngModelChange)="updateCompanyProfile()"
+          label="{{ 'DEAL.NO' | translate }}"
+          name="fNo"
+        >
+        </p-radioButton>
+      </div>
+      <div
+        *ngIf="overviewFieldsState['femaleLed'].mandatory && submitted && companyProfile.femaleLed == null"
+        class="msg"
+      >
+        {{ 'REQUIRED.REQUIRED_FEMALE_LED' | translate }}
+      </div>
+    </div>
+  </div>
+  <div
+    [ngClass]="{
+      'form-group': true,
+      'p-col-6': !featureToggleService.isVisible('DEAL_AND_COMPANY.SME_MFI'),
+      'p-col-4': featureToggleService.isVisible('DEAL_AND_COMPANY.SME_MFI')
+    }"
+    *ngIf="
+      featureToggleService.isVisible('COMPANY.YOUTH_LED') && overviewFieldsState['youthLed'].displayed && keys.youthLed
+    "
+  >
+    <div class="p-grid">
+      <label class="control-label p-col-5" [ngClass]="{ required: overviewFieldsState['youthLed'].mandatory }"
+        >{{ 'COMPANY.YOUTH_LED' | translate }}
+      </label>
+    </div>
+    <div class="p-grid">
+      <div class="p-col-7 p-inputgroup">
+        <p-radioButton
+          [(ngModel)]="companyProfile.youthLed"
+          (ngModelChange)="updateCompanyProfile()"
+          [value]="true"
+          inputId="youthopt1"
+          label="{{ 'DEAL.YES' | translate }}"
+          name="Yes"
+        >
+        </p-radioButton>
+        <p-radioButton
+          [(ngModel)]="companyProfile.youthLed"
+          (ngModelChange)="updateCompanyProfile()"
+          [value]="false"
+          inputId="youthopt2"
+          label="{{ 'DEAL.NO' | translate }}"
+          name="No"
+        >
+        </p-radioButton>
+      </div>
+      <div
+        *ngIf="overviewFieldsState['youthLed'].mandatory && submitted && companyProfile.youthLed == null"
+        class="msg"
+      >
+        {{ 'REQUIRED.REQUIRED_YOUTH_LED' | translate }}
+      </div>
+    </div>
+  </div>
+  <div
+    class="form-group p-col-4"
+    *ngIf="
+      featureToggleService.isVisible('DEAL_AND_COMPANY.SME_MFI') &&
+      overviewFieldsState['smeMfi'].displayed &&
+      (keys.femaleLed || keys.youthLed)
+    "
+  >
+    <div class="p-grid">
+      <label class="control-label p-col-5" [ngClass]="{ required: overviewFieldsState['smeMfi'].mandatory }">
+        {{ 'DEAL_AND_COMPANY.SME_MFI' | translate }} {{ 'REQUIRED.IS_REQUIRED' | translate }}
+      </label>
+    </div>
+    <div class="p-grid">
+      <div class="p-col-7 p-inputgroup">
+        <p-radioButton
+          [(ngModel)]="companyProfile.smeMfi"
+          (ngModelChange)="updateCompanyProfile()"
+          value="SME"
+          inputId="sme"
+          label="SME"
+          name="smeMfi"
+        >
+        </p-radioButton>
+        <p-radioButton
+          [(ngModel)]="companyProfile.smeMfi"
+          (ngModelChange)="updateCompanyProfile()"
+          value="MFI"
+          inputId="mfi"
+          label="MFI"
+          name="smeMfi"
+        >
+        </p-radioButton>
+      </div>
+      <div *ngIf="overviewFieldsState['smeMfi'].mandatory && submitted && companyProfile.smeMfi == null" class="msg">
+        {{ 'DEAL_AND_COMPANY.SME_MFI' | translate }}
+      </div>
+    </div>
+  </div>
+</div>
+<div class="p-grid">
+  <div
+    class="form-group p-col-6"
+    *ngIf="
+      overviewFieldsState['businessModelType'].displayed &&
+      featureToggleService.isVisible('COMPANY.BUSINESS_MODEL_TYPE') &&
+      keys.businessModelType
+    "
+  >
+    <label class="control-label" [ngClass]="{ required: overviewFieldsState['businessModelType'].mandatory }">{{
+      'COMPANY.BUSINESS_MODEL_TYPE' | translate
+    }}</label>
+    <div class="p-col-12">
+      <div class="p-inputgroup">
+        <p-autoComplete
+          #searchDirective="searchDirective"
+          search-directive
+          #businessModelType="ngModel"
+          name="businessModelType"
+          [(ngModel)]="companyProfile.businessModelType"
+          (ngModelChange)="updateCompanyProfile()"
+          [suggestions]="searchDirective.searchResults"
+          field="value"
+          [forceSelection]="true"
+          (completeMethod)="searchDirective.syncSearch($event, parameters.businessModelType, 'value')"
+          [dropdown]="true"
+          (onClear)="companyProfile.businessModelType = null"
+          [minLength]="1"
+          [size]="15"
+          [required]="overviewFieldsState['businessModelType'].mandatory"
+          [ngClass]="{
+            'isInvalid-autocomplete':
+              overviewFieldsState['businessModelType'].mandatory &&
+              (submitted || businessModelType.dirty) &&
+              businessModelType.invalid
+          }"
+        >
+        </p-autoComplete>
+      </div>
+      <div
+        *ngIf="
+          overviewFieldsState['businessModelType'].mandatory &&
+          businessModelType.invalid &&
+          (submitted || businessModelType.dirty)
+        "
+        class="msg"
+      >
+        {{ 'REQUIRED.REQUIRED_BUSINESS_MODEL_TYPE' | translate }}
+      </div>
+    </div>
+  </div>
+</div>
+
+<!--Company Activity-->
+
+<div class="p-grid">
+  <div
+    class="form-group p-col-6"
+    *ngIf="
+      overviewFieldsState['financialESGSector'].displayed &&
+      featureToggleService.isVisible('COMPANY.FINANCIAL_SECTOR') &&
+      keys.financialESGSector
+    "
+  >
+    <label class="control-label" [ngClass]="{ required: overviewFieldsState['financialESGSector'].mandatory }">{{
+      'COMPANY.FINANCIAL_SECTOR' | translate
+    }}</label>
+    <p-autoComplete
+      #searchDirective="searchDirective"
+      search-directive
+      #financialType="ngModel"
+      name="financialType"
+      [(ngModel)]="companyProfile.financialESGSector"
+      (ngModelChange)="updateCompanyProfile()"
+      [suggestions]="searchDirective.searchResults"
+      field="value"
+      [forceSelection]="true"
+      (completeMethod)="searchDirective.syncSearch($event, parameters.financialSectors, 'value')"
+      [minLength]="1"
+      [dropdown]="true"
+      (onClear)="companyProfile.financialESGSector = null"
+      [required]="overviewFieldsState['name'].mandatory"
+      [ngClass]="{
+        'isInvalid-autocomplete':
+          overviewFieldsState['financialESGSector'].mandatory &&
+          financialType.invalid &&
+          (submitted || financialType.dirty)
+      }"
+    >
+    </p-autoComplete>
+    <div
+      *ngIf="
+        overviewFieldsState['financialESGSector'].mandatory &&
+        financialType.invalid &&
+        (submitted || financialType.dirty)
+      "
+      class="msg"
+    >
+      {{ 'REQUIRED.REQUIRED_FINANCIAL_SECTOR' | translate }}
+    </div>
+  </div>
+  <div
+    class="form-group p-col-12"
+    *ngIf="
+      overviewFieldsState['sectors'].displayed &&
+      this.featureToggleService.isApplicable('SECTORS_MODE.GICS_SECTOR') &&
+      featureToggleService.isVisible('COMPANY.SECTOR_GICS') &&
+      keys.treeSectors
+    "
+  >
+    <label class="control-label" [ngClass]="{ required: overviewFieldsState['sectors'].mandatory }">{{
+      'COMPANY.SECTOR_GICS' | translate
+    }}</label>
+    <!-- Sector (GICS) -->
+    <div
+      #SectorTree
+      sectors-tree
+      [onlyLowestLevel]="false"
+      [withPercentage]="true"
+      [editMode]="true"
+      [(selectedElements)]="companyProfile.sectors"
+      [data]="ctkdSectors"
+      (isValid)="validSectorsPer = $event"
+      (sectorChanged)="updateSector()"
+    ></div>
+    <div *ngIf="!validSectorsPer && submitted" class="msg">{{ 'COMPANY.MESSAGE_SECTOR' | translate }}</div>
+    <div
+      *ngIf="overviewFieldsState['sectors'].mandatory && submitted && companyProfile.sectors.length == 0"
+      class="msg"
+    >
+      {{ 'REQUIRED.REQUIRED_SECTOR' | translate }}
+    </div>
+  </div>
+
+  <div
+    class="form-group p-col-12"
+    *ngIf="
+      overviewFieldsState['sector'].displayed &&
+      this.featureToggleService.isApplicable('SECTORS_MODE.PRIMARY_SECONDARY_SECTOR') &&
+      featureToggleService.isVisible('COMPANY.PRIMARY_SECTOR') &&
+      keys.dropDownSectors
+    "
+  >
+    <label class="control-label" [ngClass]="{ required: overviewFieldsState['sector'].mandatory }">{{
+      'COMPANY.PRIMARY_SECTOR' | translate
+    }}</label>
+    <p-autoComplete
+      #searchDirective="searchDirective"
+      search-directive
+      #sector="ngModel"
+      name="sector"
+      [(ngModel)]="companyProfile.sector"
+      (ngModelChange)="updateCompanyProfile()"
+      [suggestions]="sectors"
+      field="name"
+      [forceSelection]="true"
+      (onUnselect)="unSelectSector(); setPredominantPrimarySectorIdToNull()"
+      (completeMethod)="getSectors()"
+      [minLength]="1"
+      [dropdown]="true"
+      (onClear)="(sectors)"
+      multiple="true"
+      [required]="overviewFieldsState['sector'].mandatory"
+      [ngClass]="{
+        'isInvalid-autocomplete':
+          overviewFieldsState['sector'].mandatory && (submitted || sector.dirty) && sector.invalid
+      }"
+    >
+      <ng-template let-sector pTemplate="selectedItem">
+        <div [ngClass]="isPrimaryPredominantSector(sector) ? 'highlighted-sector' : ''">
+          {{ sector.name }}
+        </div>
+      </ng-template>
+    </p-autoComplete>
+    <button
+      (click)="selectPredominantSector('Primary Sectors')"
+      type="button"
+      class="predominant-sector-button"
+      pButton
+    >
+      <i class="pi pi-bookmark"></i>
+    </button>
+
+    <div *ngIf="overviewFieldsState['sector'].mandatory && sector.invalid && (submitted || sector.dirty)" class="msg">
+      {{ 'REQUIRED.REQUIRED_SECTOR' | translate }}
+    </div>
+  </div>
+  <div
+    class="form-group p-col-12"
+    *ngIf="
+      overviewFieldsState['sector'].displayed &&
+      this.featureToggleService.isApplicable('SECTORS_MODE.PRIMARY_SECONDARY_SECTOR') &&
+      featureToggleService.isVisible('DEAL.GROUP_INDUSTRY_GICS') &&
+      keys.dropDownSectors
+    "
+  >
+    <label class="control-label" [ngClass]="{ required: overviewFieldsState['sector'].mandatory }">{{
+      'DEAL.GROUP_INDUSTRY_GICS' | translate
+    }}</label>
+    <p-autoComplete
+      #searchDirective="searchDirective"
+      search-directive
+      #GroupIndustry="ngModel"
+      name="GroupIndustry"
+      [(ngModel)]="companyProfile.groupIndustry"
+      (ngModelChange)="updateCompanyProfile()"
+      [suggestions]="groupIndustry"
+      field="name"
+      [forceSelection]="true"
+      (onUnselect)="setPredominantSecondarySectorIdToNull()"
+      [disabled]="companyProfile.sector.length == 0"
+      (completeMethod)="getGroupIndustry()"
+      [minLength]="1"
+      [dropdown]="true"
+      (onClear)="(groupIndustry)"
+      multiple="true"
+      [required]="overviewFieldsState['sector'].mandatory"
+      [ngClass]="{
+        'isInvalid-autocomplete':
+          overviewFieldsState['sector'].mandatory && (submitted || GroupIndustry.dirty) && GroupIndustry.invalid
+      }"
+    >
+      <ng-template let-sector pTemplate="selectedItem">
+        <div [ngClass]="isSecondaryPredominantSector(sector) ? 'highlighted-sector' : ''">
+          {{ sector.name }}
+        </div>
+      </ng-template>
+    </p-autoComplete>
+    <button
+      (click)="selectPredominantSector('Secondary Sectors')"
+      type="button"
+      class="predominant-sector-button"
+      pButton
+    >
+      <i class="pi pi-bookmark"></i>
+    </button>
+
+    <div
+      *ngIf="overviewFieldsState['sector'].mandatory && GroupIndustry.invalid && (submitted || GroupIndustry.dirty)"
+      class="msg"
+    >
+      {{ 'REQUIRED.REQUIRED_GROUP_INDUSTRY' | translate }}
+    </div>
+  </div>
+  <div
+    class="form-group p-col-6"
+    *ngIf="
+      overviewFieldsState['industry'].displayed &&
+      featureToggleService.isVisible('DEAL.INDUSTRY_GICS') &&
+      keys.treeSectors
+    "
+  >
+    <label class="control-label" [ngClass]="{ required: overviewFieldsState['industry'].mandatory }">{{
+      'DEAL.INDUSTRY_GICS' | translate
+    }}</label>
+    <p-autoComplete
+      #searchDirective="searchDirective"
+      search-directive
+      #Industry="ngModel"
+      name="Industry"
+      [(ngModel)]="companyProfile.industry"
+      (ngModelChange)="updateCompanyProfile()"
+      [suggestions]="industry"
+      field="name"
+      [forceSelection]="true"
+      (completeMethod)="getIndustries()"
+      [minLength]="1"
+      [disabled]="companyProfile.groupIndustry.length == 0"
+      [dropdown]="true"
+      (onClear)="(industry)"
+      multiple="true"
+      [required]="overviewFieldsState['industry'].mandatory"
+      [ngClass]="{
+        'isInvalid-autocomplete':
+          overviewFieldsState['industry'].mandatory && (submitted || Industry.dirty) && Industry.invalid
+      }"
+    >
+    </p-autoComplete>
+
+    <div
+      *ngIf="overviewFieldsState['industry'].mandatory && Industry.invalid && (submitted || Industry.dirty)"
+      class="msg"
+    >
+      {{ 'REQUIRED.REQUIRED_INDUSTRY' | translate }}
+    </div>
+  </div>
+  <div
+    class="form-group p-col-6"
+    *ngIf="
+      overviewFieldsState['subIndustry'].displayed &&
+      featureToggleService.isVisible('DEAL.SUB_INDUSTRY_GICS') &&
+      keys.treeSectors
+    "
+  >
+    <label class="control-label" [ngClass]="{ required: overviewFieldsState['subIndustry'].mandatory }">{{
+      'DEAL.SUB_INDUSTRY_GICS' | translate
+    }}</label>
+    <p-autoComplete
+      #searchDirective="searchDirective"
+      search-directive
+      #SubIndustry="ngModel"
+      name="SubIndustry"
+      [(ngModel)]="companyProfile.subIndustry"
+      (ngModelChange)="updateCompanyProfile()"
+      [suggestions]="subIndustry"
+      field="name"
+      [forceSelection]="true"
+      (completeMethod)="getSubIndustry()"
+      [minLength]="1"
+      [disabled]="companyProfile.industry.length == 0"
+      [dropdown]="true"
+      (onClear)="(subIndustry)"
+      multiple="true"
+      [required]="overviewFieldsState['subIndustry'].mandatory"
+      [ngClass]="{
+        'isInvalid-autocomplete':
+          overviewFieldsState['subIndustry'].mandatory && (submitted || SubIndustry.dirty) && SubIndustry.invalid
+      }"
+    >
+    </p-autoComplete>
+
+    <div
+      *ngIf="overviewFieldsState['subIndustry'].mandatory && SubIndustry.invalid && (submitted || SubIndustry.dirty)"
+      class="msg"
+    >
+      {{ 'REQUIRED.REQUIRED_SUB_INDUSTRY' | translate }}
+    </div>
+  </div>
+  <div
+    class="form-group p-col-12"
+    *ngIf="featureToggleService.isVisible('COMPANY.COMPANY_DESCRIPTION') && keys.description"
+    [ngClass]="{ hidden: !overviewFieldsState['companyDescription'].displayed }"
+  >
+    <label class="control-label" [ngClass]="{ required: overviewFieldsState['companyDescription'].mandatory }"
+      >{{ 'COMPANY.COMPANY_DESCRIPTION' | translate }}
+    </label>
+    <div
+      #FRCompanyDescription
+      (invalidPlainText)="
+        FRCompanyDescription.invalid = $event; invalidFRCompanyDescription = FRCompanyDescription.invalid
+      "
+      class="p-grid"
+      froala-directive
+      [(text)]="companyProfile.companyDescription"
+      (textChange)="updateCompanyProfile()"
+    ></div>
+    <div
+      *ngIf="
+        overviewFieldsState['companyDescription'].mandatory &&
+        submitted &&
+        (companyProfile.companyDescription === null || companyProfile.companyDescription.length === 0)
+      "
+      class="msg"
+    >
+      {{ 'COMPANY.COMPANY_DESCRIPTION' | translate }} {{ 'REQUIRED.IS_REQUIRED' | translate }}
+    </div>
+  </div>
+</div>
+
+<!--Main Terms-->
+<div class="p-grid">
+  <div
+    *ngIf="keys.businessDescription && featureToggleService.isVisible('COMPANY.BUSINESS_DESCRIPTION')"
+    class="form-group p-col-12"
+    [ngClass]="{ hidden: !overviewFieldsState['businessDescription'].displayed }"
+  >
+    <label class="control-label" [ngClass]="{ required: overviewFieldsState['businessDescription'].mandatory }">
+      {{ 'COMPANY.BUSINESS_DESCRIPTION' | translate }}
+    </label>
+    <div
+      #BusinessDescription
+      (invalidPlainText)="BusinessDescription.invalid = $event"
+      class="p-grid"
+      froala-directive
+      [(text)]="overviewMainTerms.businessDescription"
+      (textChange)="updateOverviewMainTerms()"
+    ></div>
+    <div
+      *ngIf="
+        overviewFieldsState['businessDescription'].mandatory &&
+        submitted &&
+        (overviewMainTerms.businessDescription?.length == 0 || overviewMainTerms.businessDescription == null)
+      "
+      class="msg"
+    >
+      {{ 'REQUIRED.REQUIRED_BUSINESS_DESCRIPTION' | translate }}
+    </div>
+  </div>
+  <div
+    class="form-group p-col-12"
+    *ngIf="
+      overviewFieldsState['soughtTransaction'].displayed &&
+      featureToggleService.isVisible('EDIT_DEAL_COMPANY_OVERVIEW.SOUGHT_TRANSACTION') &&
+      keys.soughtTransaction
+    "
+  >
+    <label class="control-label" [ngClass]="{ required: overviewFieldsState['soughtTransaction'].mandatory }">{{
+      'EDIT_DEAL_COMPANY_OVERVIEW.SOUGHT_TRANSACTION' | translate
+    }}</label>
+    <div
+      #FRtransaction
+      (invalidPlainText)="FRtransaction.invalid = $event"
+      class="p-grid"
+      froala-directive
+      [(text)]="overviewMainTerms.soughtTransaction"
+      (textChange)="updateOverviewMainTerms()"
+    ></div>
+    <div
+      *ngIf="
+        overviewFieldsState['soughtTransaction'].mandatory &&
+        submitted &&
+        (overviewMainTerms.soughtTransaction?.length == 0 || overviewMainTerms.soughtTransaction == null)
+      "
+      class="msg"
+    >
+      {{ 'EDIT_DEAL_COMPANY_OVERVIEW.SOUGHT_TRANSACTION' | translate }}
+      {{ 'REQUIRED.IS_REQUIRED' | translate }}
+    </div>
+  </div>
+</div>
+<div
+  class="p-grid"
+  *ngIf="
+    overviewFieldsState['descriptionApprovedTransaction'].displayed &&
+    featureToggleService.isVisible('DEAL.APPROVED_TRANSACTION') &&
+    keys.descriptionApprovedTransaction
+  "
+>
+  <div class="form-group p-col-12">
+    <label
+      class="control-label"
+      [ngClass]="{ required: overviewFieldsState['descriptionApprovedTransaction'].mandatory }"
+    >
+      {{ 'DEAL.APPROVED_TRANSACTION' | translate }}</label
+    >
+    <div
+      #FRDescApprTrans
+      (invalidPlainText)="FRDescApprTrans.invalid = $event"
+      [(text)]="overviewMainTerms.descriptionApprovedTransaction"
+      class="p-grid"
+      froala-directive
+      (textChange)="updateOverviewMainTerms()"
+    ></div>
+    <div
+      *ngIf="
+        overviewFieldsState['descriptionApprovedTransaction'].mandatory &&
+        submitted &&
+        (overviewMainTerms.descriptionApprovedTransaction?.length == 0 ||
+          overviewMainTerms.descriptionApprovedTransaction == null)
+      "
+      class="msg"
+    >
+      {{ 'REQUIRED.REQUIRED_BUSINESS_APPROVED_TRANSACTION' | translate }}
+    </div>
+  </div>
+</div>
+<div class="p-grid">
+  <div
+    *ngIf="featureToggleService.isVisible('DEAL.INVESTMENT_THESIS') && keys.investmentThesis"
+    class="form-group p-col-12"
+    [ngClass]="{ hidden: !overviewFieldsState['investmentThesis'].displayed }"
+  >
+    <label class="control-label" [ngClass]="{ required: overviewFieldsState['investmentThesis'].mandatory }">{{
+      'DEAL.INVESTMENT_THESIS' | translate
+    }}</label>
+    <div
+      #FRInvThesis
+      (invalidPlainText)="FRInvThesis.invalid = $event; invalidFRInvThesis = FRInvThesis.invalid"
+      [(text)]="overviewMainTerms.investmentThesis"
+      (textChange)="updateOverviewMainTerms()"
+      class="p-grid"
+      froala-directive
+    ></div>
+    <div
+      *ngIf="
+        overviewFieldsState['investmentThesis'].mandatory &&
+        submitted &&
+        (overviewMainTerms.investmentThesis?.length == 0 || overviewMainTerms.investmentThesis == null)
+      "
+      class="msg"
+    >
+      {{ 'REQUIRED.REQUIRED_INVESTMENT_THESIS' | translate }}
+    </div>
+  </div>
+</div>
+<div
+  class="p-grid"
+  *ngIf="
+    overviewFieldsState['impactThesis'].displayed &&
+    featureToggleService.isVisible('DEAL.IMPACT_THESIS') &&
+    keys.impactThesis
+  "
+>
+  <div class="form-group p-col-12">
+    <label class="control-label" [ngClass]="{ required: overviewFieldsState['impactThesis'].mandatory }">{{
+      'DEAL.IMPACT_THESIS' | translate
+    }}</label>
+    <div
+      #FRImpThesis
+      (invalidPlainText)="FRImpThesis.invalid = $event"
+      [(text)]="overviewMainTerms.impactThesis"
+      (textChange)="updateOverviewMainTerms()"
+      class="p-grid"
+      froala-directive
+    ></div>
+    <div
+      *ngIf="
+        overviewFieldsState['impactThesis'].mandatory &&
+        submitted &&
+        (overviewMainTerms.impactThesis?.length == 0 || overviewMainTerms.impactThesis == null)
+      "
+      class="msg"
+    >
+      {{ 'REQUIRED.REQUIRED_IMPACT_THESIS' | translate }}
+    </div>
+  </div>
+</div>
+<div
+  class="p-grid"
+  *ngIf="
+    overviewFieldsState['sourcingContext'].displayed &&
+    featureToggleService.isVisible('DEAL.SOURCING_CONTEXT') &&
+    keys.sourcingContext
+  "
+>
+  <div class="form-group p-col-12">
+    <label class="control-label" [ngClass]="{ required: overviewFieldsState['sourcingContext'].mandatory }">
+      {{ 'DEAL.SOURCING_CONTEXT' | translate }}</label
+    >
+
+    <div
+      #FRSrcCtxt
+      (invalidPlainText)="FRSrcCtxt.invalid = $event"
+      [(text)]="overviewMainTerms.sourcingContext"
+      (textChange)="updateOverviewMainTerms()"
+      class="p-grid"
+      froala-directive
+    ></div>
+    <div
+      *ngIf="
+        overviewFieldsState['sourcingContext'].mandatory &&
+        submitted &&
+        (overviewMainTerms.sourcingContext?.length == 0 || overviewMainTerms.sourcingContext == null)
+      "
+      class="msg"
+    >
+      {{ 'REQUIRED.REQUIRED_SOURCING_CONTEXT' | translate }}
+    </div>
+  </div>
+</div>
+<div class="p-grid">
+  <div
+    *ngIf="featureToggleService.isVisible('DEAL.USE_OF_FUNDS') && keys.useOfFunds"
+    class="form-group p-col-12"
+    [ngClass]="{ hidden: !overviewFieldsState['useOfFunds'].displayed }"
+  >
+    <label class="control-label" [ngClass]="{ required: overviewFieldsState['useOfFunds'].mandatory }"
+      >{{ 'DEAL.USE_OF_FUNDS' | translate }}
+    </label>
+
+    <div
+      #FRUseFund
+      (invalidPlainText)="FRUseFund.invalid = $event; invalidFRUseFund = FRUseFund.invalid"
+      [(text)]="overviewMainTerms.useOfFunds"
+      (textChange)="updateOverviewMainTerms()"
+      class="p-grid"
+      froala-directive
+    ></div>
+    <div
+      *ngIf="
+        overviewFieldsState['useOfFunds'].mandatory &&
+        submitted &&
+        (overviewMainTerms.useOfFunds?.length == 0 || overviewMainTerms.useOfFunds == null)
+      "
+      class="msg"
+    >
+      {{ 'REQUIRED.REQUIRED_USE_OF_FUNDS' | translate }}
+    </div>
+  </div>
+</div>
+<div class="p-grid">
+  <div
+    *ngIf="featureToggleService.isVisible('DEAL.IDENTIFIED_RISKS') && keys.identifiedRisk"
+    class="form-group p-col-12"
+    [ngClass]="{ hidden: !overviewFieldsState['identifiedRisk'].displayed }"
+  >
+    <label class="control-label" [ngClass]="{ required: overviewFieldsState['identifiedRisk'].mandatory }">
+      {{ 'DEAL.IDENTIFIED_RISKS' | translate }}
+    </label>
+    <div
+      #FRIdentRisk
+      (invalidPlainText)="FRIdentRisk.invalid = $event; invalidFRIdentRisk = FRIdentRisk.invalid"
+      [(text)]="overviewMainTerms.identifiedRisk"
+      (textChange)="updateOverviewMainTerms()"
+      class="p-grid"
+      froala-directive
+    ></div>
+    <div
+      *ngIf="
+        overviewFieldsState['identifiedRisk'].mandatory &&
+        submitted &&
+        (overviewMainTerms.identifiedRisk?.length == 0 || overviewMainTerms.identifiedRisk == null)
+      "
+      class="msg"
+    >
+      {{ 'REQUIRED.REQUIRED_IDENTIFIED_RISKS' | translate }}
+    </div>
+  </div>
+</div>
+<div
+  class="p-grid"
+  *ngIf="
+    overviewFieldsState['shareholdingText'].displayed &&
+    featureToggleService.isVisible('COMPANY.INDICATIVE_SHAREHOLDING') &&
+    keys.shareholdingText
+  "
+>
+  <div class="form-group p-col-12">
+    <label class="control-label" [ngClass]="{ required: overviewFieldsState['shareholdingText'].mandatory }"
+      >{{ 'COMPANY.INDICATIVE_SHAREHOLDING' | translate }}
+    </label>
+    <div
+      #FRIndShareholding
+      (invalidPlainText)="FRIndShareholding.invalid = $event"
+      class="p-grid"
+      froala-directive
+      [(text)]="overviewMainTerms.shareholdingText"
+      (textChange)="updateOverviewMainTerms()"
+    ></div>
+    <div
+      *ngIf="
+        overviewFieldsState['shareholdingText'].mandatory &&
+        submitted &&
+        (overviewMainTerms.shareholdingText?.length == 0 || overviewMainTerms.shareholdingText == null)
+      "
+      class="msg"
+    >
+      {{ 'REQUIRED.REQUIRED_INDICATIVE' | translate }}
+    </div>
+  </div>
+</div>
+<div
+  class="p-grid"
+  *ngIf="overviewFieldsState['kpis'].displayed && featureToggleService.isVisible('DEAL_AND_COMPANY.KPIS') && keys.kpis"
+>
+  <div class="form-group p-col-12">
+    <label class="control-label" [ngClass]="{ required: overviewFieldsState['kpis'].mandatory }">{{
+      'DEAL_AND_COMPANY.KPIS' | translate
+    }}</label>
+    <div
+      [(text)]="overviewMainTerms.kpis"
+      (textChange)="updateOverviewMainTerms()"
+      class="p-grid"
+      froala-directive
+    ></div>
+    <div
+      *ngIf="
+        overviewFieldsState['kpis'].mandatory &&
+        submitted &&
+        (overviewMainTerms.kpis?.length == 0 || overviewMainTerms.kpis == null)
+      "
+      class="msg"
+    >
+      {{ 'REQUIRED.REQUIRED_KPIS' | translate }}
+    </div>
+  </div>
+</div>
+<div
+  class="p-grid"
+  *ngIf="
+    overviewFieldsState['keyStakeholders'].displayed &&
+    featureToggleService.isVisible('DEAL_AND_COMPANY.KEY_STAKEHOLDERS') &&
+    keys.stakeholders
+  "
+>
+  <div class="form-group p-col-12">
+    <label class="control-label" [ngClass]="{ required: overviewFieldsState['keyStakeholders'].mandatory }">
+      {{ 'DEAL_AND_COMPANY.KEY_STAKEHOLDERS' | translate }}</label
+    >
+    <div
+      [(text)]="overviewMainTerms.keyStakeholders"
+      (textChange)="updateOverviewMainTerms()"
+      class="p-grid"
+      froala-directive
+    ></div>
+    <div
+      *ngIf="
+        overviewFieldsState['keyStakeholders'].mandatory &&
+        submitted &&
+        (overviewMainTerms.keyStakeholders?.length == 0 || overviewMainTerms.keyStakeholders == null)
+      "
+      class="msg"
+    >
+      {{ 'DEAL_AND_COMPANY.KEY_STAKEHOLDERS' | translate }}
+      {{ 'REQUIRED.IS_REQUIRED' | translate }}
+    </div>
+  </div>
+</div>
+<div class="p-grid" *ngIf="featureToggleService.isVisible('DEAL.OFFICERS_DIRECTORS') && keys.officersAndDirectors">
+  <div class="form-group p-col-12">
+    <label class="control-label"> {{ 'DEAL.OFFICERS_DIRECTORS' | translate }}</label>
+    <div
+      [(text)]="overviewMainTerms.officersAndDirectors"
+      (textChange)="updateOverviewMainTerms()"
+      class="p-grid"
+      froala-directive
+    ></div>
+    <div
+      *ngIf="
+        overviewFieldsState['officersAndDirectors'].mandatory &&
+        submitted &&
+        (overviewMainTerms.officersAndDirectors?.length == 0 || overviewMainTerms.officersAndDirectors == null)
+      "
+      class="msg"
+    >
+      {{ 'REQUIRED.REQUIRED_OFFICERS' | translate }}
+    </div>
+  </div>
+</div>
+
+<!--summary main terms -->
+
+<div
+  class="p-grid"
+  *ngIf="
+    overviewFieldsState['shareholdersAgr'].displayed &&
+    featureToggleService.isVisible('DEAL.SHAREHOLDERS_AGREEMENT') &&
+    keys.shareholdersAgr
+  "
+>
+  <div class="form-group p-col-12">
+    <label class="control-label" [ngClass]="{ required: overviewFieldsState['shareholdersAgr'].mandatory }">{{
+      'DEAL.SHAREHOLDERS_AGREEMENT' | translate
+    }}</label>
+    <div
+      [(text)]="overviewMainTerms.shareholdersAgr"
+      (textChange)="updateOverviewMainTerms()"
+      class="p-grid"
+      froala-directive
+    ></div>
+    <div
+      *ngIf="
+        overviewFieldsState['shareholdersAgr'].mandatory &&
+        submitted &&
+        (overviewMainTerms.shareholdersAgr?.length == 0 || overviewMainTerms.shareholdersAgr == null)
+      "
+      class="msg"
+    >
+      {{ 'REQUIRED.REQUIRED_AGREEMENT' | translate }}
+    </div>
+  </div>
+</div>
+
+<div
+  class="p-grid"
+  *ngIf="
+    overviewFieldsState['loanAgr'].displayed && featureToggleService.isVisible('DEAL.LOAN_AGREEMENT') && keys.loanAgr
+  "
+>
+  <div class="form-group p-col-12">
+    <label class="control-label" [ngClass]="{ required: overviewFieldsState['loanAgr'].mandatory }">
+      {{ 'DEAL.LOAN_AGREEMENT' | translate }}
+    </label>
+    <div
+      [(text)]="overviewMainTerms.loanAgr"
+      (textChange)="updateOverviewMainTerms()"
+      class="p-grid"
+      froala-directive
+    ></div>
+    <div
+      *ngIf="
+        overviewFieldsState['loanAgr'].mandatory &&
+        submitted &&
+        (overviewMainTerms.loanAgr?.length == 0 || overviewMainTerms.loanAgr == null)
+      "
+      class="msg"
+    >
+      {{ 'DEAL.LOAN_AGREEMENT' | translate }} {{ 'REQUIRED.IS_REQUIRED' | translate }}
+    </div>
+  </div>
+</div>
+
+<div
+  id="closingDateSection"
+  class="form-group p-col-6"
+  *ngIf="
+    overviewFieldsState['closingDate'].displayed &&
+    featureToggleService.isVisible('COMPANY.CLOSING_DATE') &&
+    keys.closingDate
+  "
+>
+  <div class="p-col-12">
+    <label class="control-label" [ngClass]="{ required: overviewFieldsState['closingDate'].mandatory }">
+      {{ 'COMPANY.CLOSING_DATE' | translate }}</label
+    >
+    <p-calendar
+      #closingDate="ngModel"
+      dateFormat="dd/mm"
+      [yearNavigator]="false"
+      yearRange="2000:2000"
+      [ngClass]="{
+        'isInvalid-autocomplete': (submitted || closingDate.dirty) && closingDate.invalid,
+        'hide-year-selector': true
+      }"
+      [required]="overviewFieldsState['closingDate'].mandatory"
+      name="closingDate"
+      [(ngModel)]="companyProfile.closingDate"
+      (ngModelChange)="updateCompanyProfile()"
+      [showIcon]="true"
+      appendTo="body"
+    >
+    </p-calendar>
+    <div
+      *ngIf="overviewFieldsState['closingDate'].mandatory && closingDate.invalid && (submitted || closingDate.dirty)"
+      class="msg"
+    >
+      {{ 'COMPANY.CLOSING_DATE' | translate }} {{ 'REQUIRED.IS_REQUIRED' | translate }}
+    </div>
+  </div>
+</div>

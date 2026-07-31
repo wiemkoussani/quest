@@ -1,0 +1,47 @@
+<form name="activityForm" novalidate>
+	<div class="modal-header">
+		<h5 class="modal-title">{{title}} </h5>
+		<i class="fa fa-times-circle close-btn" aria-hidden="true" ng-click="cancel()"></i>
+	</div>
+	<div class="modal-body">
+		<div class="form-group form-inline form-elements">	
+			<label class="label-width-modal control-label">Document</label>
+			<span class="btn modal-file">
+				<input type="file" name="activityDocuments" id="file" class="inputfile" multiple ng-model="filesToUpload[0].name"/>
+				<label for="file"><i class="fa fa-download" aria-hidden="true"></i> Choose a file ...</label> 
+				<button class="btn btn-default btn-upload" ng-disabled="filesToUpload.length==0" ng-click="uploadFiles()"><i  class="fa fa-upload btn-upload" aria-hidden="true"></i></button>		
+				
+			</span>
+			
+			<!-- files to upload  -->
+			<div class="progress-file" ng-repeat="file in filesToUpload">
+				<div>
+					<span>{{file.name}}</span>
+	                <i ng-click="removeFromUploader(file)" class="fa fa-trash delete-file" aria-hidden="true"></i>
+             		<progress style="width:413px;" value="{{file.loaded}}" max="{{file.size}}"></progress>
+	                <div class="file-size">
+	                	<span>{{file.humanSize}}</span>
+	                </div>
+				</div>
+             </div>
+             
+             <!-- documents attached to this activity  -->
+             <div class="progress-file" ng-repeat="document in company.documents">
+             	<div class="form-group form-elements">
+             		<span class="doc-title">{{document.name}}</span>					
+             		<div class="pull-right doc-actions">
+	             		<i class="fa fa-trash delete-file" aria-hidden="true" ng-click="deleteDocument(document.id)"></i>
+	             		<a ng-href="/africinvest-erp/rest/erp/files/download/{{document.id}}">
+	             			<i class="fa fa-download download-file" aria-hidden="true"></i>
+	             		</a>
+             		</div>
+					<input  name="actionProgress" class="form-control" type="text" placeholder="Description" ng-model="document.description" min="0" max="100"/>  
+             	</div>
+             </div>
+		</div>
+	</div>
+	<div class="modal-footer">
+	 	<button class="btn btn-default"  ng-click="cancel()" >Cancel</button>
+		<button ng-disabled="activityForm.$invalid" class="btn btn-complete" ng-click="ok()">Save</button>
+	</div>
+</form>

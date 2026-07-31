@@ -1,0 +1,84 @@
+<div class="flip container">
+  <div class="card" (click)="flip($event, contact)">
+    <div class="flip front">
+      <p-card class="content-grid">
+        <div class="p-grid">
+          <div class="p-col-9">
+            <div class="info-row">
+              <label class="text-black">
+                <img
+                  width="32"
+                  height="32"
+                  class="user-img"
+                  [src]="(contact.profilePicture | async) || 'assets/img/user1.png'"
+                  alt="Image"
+                />
+                {{ contact.firstName + ' ' + contact.lastName | limitTo : 25 }}</label
+              >
+            </div>
+          </div>
+        </div>
+        <div class="p-grid">
+          <div class="info-row p-col card-icon">
+            <i class="fa fa-envelope-o small-icon"></i>
+            <label class="email-contact text-gris">{{ contact.email | limitTo : 20 }}</label>
+          </div>
+          <div class="info-row card-icon p-col">
+            <i class="fa fa-briefcase small-icon"></i>
+            <label class="text-gris">{{ contact.jobTitle == null ? 'No job title' : contact.jobTitle.value }}</label>
+          </div>
+        </div>
+
+        <div class="p-grid">
+          <div class="p-col card-icon">
+            <i class="fa fa-building-o small-icon"></i>
+            <label class="text-gris" [pTooltip]="contact.employee == null ? ' ' : contact.employee.name">{{
+              contact.employee == null ? ' ' : (contact.employee.name | limitTo : 25)
+            }}</label>
+          </div>
+          <div class="p-col card-icon">
+            <i class="fa fa-phone small-icon"></i>
+            <label class="text-gris">{{ contact.phone == null ? '0025644ddd' : contact.phone }}</label>
+          </div>
+        </div>
+        <div [ngClass]="permissions.viewHistory ? 'grid-3btn' : 'grid-2btn'" class="p-grid edit-tools">
+          <button
+            pButton
+            type="button"
+            icon="pi pi-file"
+            class="edit-icon pull-right"
+            *ngIf="permissions.viewHistory"
+            (click)="viewHistory(contact)"
+            id="auditContact"
+          ></button>
+          <button
+            pButton
+            type="button"
+            icon="pi pi-trash"
+            class="edit-icon pull-right trash-btn"
+            #globalDeleteDirective="globalDeleteDirective"
+            global-delete
+            (click)="deleteContact(globalDeleteDirective, contactService, deleteWS, contact)"
+            entityId="{{ contact.id }}"
+            [companyId]="companyId"
+            operation="removeContact"
+            *ngIf="permissions.removeContact"
+            entityName="{{ contact.firstName + ' ' + contact.lastName }}"
+            type="contact"
+          ></button>
+          <button
+            pButton
+            type="button"
+            icon="pi pi-pencil"
+            class="edit-icon pull-right"
+            (click)="editHandler(contact)"
+            *ngIf="permissions.removeContact"
+          ></button>
+        </div>
+      </p-card>
+    </div>
+    <div class="flip back">
+      <img class="business-card" *ngIf="contact.businessCard != null" [src]="contact.card" />
+    </div>
+  </div>
+</div>

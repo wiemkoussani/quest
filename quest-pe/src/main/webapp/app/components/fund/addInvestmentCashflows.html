@@ -1,0 +1,86 @@
+<form>
+	<div class="modal-header">
+		<h5 class="modal-title">Add Investment and Cashflows</h5>
+		<i class="fa fa-times-circle close-btn" aria-hidden="true" ng-click="cancel()"></i>
+	</div>
+	<div class="modal-body alert-modal">
+		<div class="form-group form-inline form-elements no-caret company-col no-margin-bottom">
+	     	<label class="label-width-modal control-label">Company</label>
+			<ui-select ng-model="type" theme="selectize" title="Name" name="Name" ui-select-open-on-focus required>
+			    <ui-select-match placeholder="Select or search company in the list..." ng-click="$select.clear($event)">{{$select.selected.value}}
+				                        <a title="Clear" id="cancel" class="fa fa-times clear-button" ng-click="$select.clear($event);"></a></ui-select-match>
+			    </ui-select-match>
+			    <ui-select-choices repeat="type in typeInvestements | filter: $select.search">
+			      <span ng-bind-html="type | highlight: $select.search"></span>
+			    </ui-select-choices>
+  			</ui-select>
+		</div>
+
+		<div class="form-group form-inline form-elements company-col no-margin-bottom">
+	     	<label class="label-width-modal control-label">Transaction Nature</label>
+			<ui-select ng-model="type" theme="selectize" title="Name" name="Name" ui-select-open-on-focus required>
+			    <ui-select-match placeholder="Select or search transaction nature in the list..." ng-click="$select.clear($event)">{{$select.selected.value}}
+			                        <a title="Clear" id="cancel" class="fa fa-times clear-button" ng-click="$select.clear($event);"></a></ui-select-match>
+			    </ui-select-match>
+			    <ui-select-choices repeat="type in typeInvestements | filter: $select.search">
+			      <span ng-bind-html="type | highlight: $select.search"></span>
+			    </ui-select-choices>
+  			</ui-select>
+		</div>
+		
+		<div class="form-group form-inline form-elements company-col no-margin-bottom">
+	     	<label class="label-width-modal control-label">Transaction Nature</label>
+			<ui-select ng-model="type" theme="selectize" title="Name" name="Name" ui-select-open-on-focus required>
+			    <ui-select-match placeholder="Select or search transaction nature in the list..." ng-click="$select.clear($event)">{{$select.selected.value}}
+			                        <a title="Clear" id="cancel" class="fa fa-times clear-button" ng-click="$select.clear($event);"></a></ui-select-match>
+			    </ui-select-match>
+			    <ui-select-choices repeat="type in typeInvestements | filter: $select.search">
+			      <span ng-bind-html="type | highlight: $select.search"></span>
+			    </ui-select-choices>
+  			</ui-select>
+		</div>
+		
+		<div class="form-group form-inline form-elements modal-input-date">
+		    <label class="label-width-modal control-label">Date <span class="required">*</span></label>
+			<input name="cashflowsDate" type="text" class="form-control" uib-datepicker-popup="dd/MM/yyyy" ui-mask="99/99/9999" ng-change="changeModelInvestmentCashflows(investementCashflows.date)" model-view-value="true" show-button-bar="false" datepicker-options="dateOptions" ng-model="investementCashflows.date" is-open="opened1" required />
+			<span class="input-group-btn">
+				<button type="button" class="btn btn-default" ng-click="opened1 = !opened1"><i class="glyphicon glyphicon-calendar"></i></button>
+			</span>
+		</div>
+
+		<div class="form-group form-inline form-elements">	
+			<label class="label-width-modal control-label">Number of shares <span class="required">*</span></label>
+			<input name="numberOfShares"  class="form-control" type="text" placeholder="Number of shares" />
+		</div>
+				
+		<div class="form-group form-inline form-elements">	
+			<label class="label-width-modal control-label">Price per share <span class="required">*</span></label>
+			<input name="pricePerShare"  class="form-control" type="text" placeholder="Price per share" />
+		</div>
+		
+		<div class="form-group form-inline form-elements">	
+			<label class="label-width-modal control-label">Amount in LCY<span class="required">*</span></label>
+			<input name="amoutInLcy" class="form-control" type="text" placeholder="Amount in LCY" />
+		</div>
+		
+		<div class="form-group form-inline form-elements">	
+			<label class="label-width-modal control-label">Amount in FCY<span class="required">*</span></label>
+			<input name="amountInFcy" class="form-control" type="text" placeholder="Amount in FCY" />
+		</div>
+		
+		<div class="form-group form-inline form-elements">	
+			<label class="label-width-modal control-label">Exchange rate<span class="required">*</span></label>
+			<input name="reminderBefore"  class="form-control" type="text" placeholder="Exchange rate" />
+		</div>
+		
+		<div class="form-group form-inline form-elements">	
+			<label class="label-width-modal control-label">Description<span class="required">*</span></label>
+			<textarea name="description" class="form-control area-width scroll-style" placeholder="Description"></textarea>  
+		</div>
+		
+	</div>
+	<div class="modal-footer">
+	 	<button class="btn btn-default"  ng-click="cancel()" >Cancel</button>
+		<button class="btn btn-complete" ng-click="save()">Save</button>
+	</div>
+</form>

@@ -1,0 +1,42 @@
+<div *ngFor="let msg of messages; let idx = index">
+  <div class="p-grid task-grid">
+    <div class="p-col-12">
+      <div class="p-grid">
+        <div class="p-col task-info">
+          <div class="p-grid">
+            <label>{{ 'MESSAGE.FROM' | translate }}</label>
+            <span class="deal-name">{{ msg.sender.firstName + ' ' + msg.sender.lastName }}</span>
+          </div>
+
+          <div class="p-grid">
+            <label>{{ 'MESSAGE.SUBJECT' | translate }}</label>
+            <span class="steps-title">{{ msg.subject }}</span>
+          </div>
+          <div class="p-grid">
+            <label>{{ 'MESSAGE.TO' | translate }}</label>
+            <span class="steps-title">{{ msg.relatedToName }}</span>
+          </div>
+        </div>
+        <div class="p-col" align="right">
+          <button
+            pButton
+            label="{{ 'MESSAGE.VIEW_DOC' | translate }}"
+            class="gray-border-btn"
+            (click)="viewDocuments(msg)"
+          ></button>
+        </div>
+      </div>
+    </div>
+    <div class="p-col-12">
+      <div class="p-grid answer-block">
+        <p></p>
+        <div class="CDinput" *ngIf="msg.body != undefined" [froalaView]="msg.body"></div>
+        <!--  <input type="text" pInputText name="question" style="height:50px;width : 100%" class="CDinput"
+                [(ngModel)]="msg.body" [disabled]="true" /> -->
+      </div>
+    </div>
+    <div class="p-col-12 footer-task" align="right">
+      <span>{{ 'MESSAGE.ADDED' | translate }} : {{ msg.creationDate | date : 'dd/MM/yyyy' }}</span>
+    </div>
+  </div>
+</div>

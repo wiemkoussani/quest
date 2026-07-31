@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en" ng-app="login">
+<head>
+<meta charset="UTF-8">
+<link rel="shortcut icon" href="../assets/img/favicon-kassa.ico" />
+<link rel="stylesheet" type="text/css" href="../assets/bower_components/bootstrap/dist/css/bootstrap.min.css" />
+<link rel="stylesheet" type="text/css" href="../assets//bower_components/components-font-awesome/css/font-awesome.min.css" />
+<link rel="stylesheet" type="text/css" href="../assets/css/login.css" />
+<title>AfricInvest Intranet</title>
+</head>
+<body ng-controller='loginCtrl' class="bg-background">
+  <div class="login-container">
+    <div ng-view class="main-login">
+      <div id="login-form-wrapper">
+        <div id="login-form">
+          <form action="login" method="post">
+            <img src="../assets/img/africinvest_logo_black.png" class="logo-login" />
+            <div class="form-group p-rltve clearfix">
+              <label for="login-input"></label>
+              <i class="fa fa-user icon-log" aria-hidden="true"></i>
+              <input id="login-input" name="username" type="text" class="form-control input-login" placeholder="Login" autocomplete="off">
+            </div>
+            <div class="form-group p-rltve clearfix">
+              <label for="pwd-input"></label>
+              <i class="fa fa-eye{{!typePassword?'':'-slash'}} icon-log" aria-hidden="true" ng-click="togglePassword()"></i>
+              <input id="pwd-input" name="password" type="{{typePassword?'password':'text'}}" class="form-control input-login" placeholder="Password">
+            </div>
+            <p ng-show="wrongCredentials">
+              <span class="erreur">Incorrect login and/or password.</span>
+            </p>
+            <p ng-show="lockedAccount">
+              <span class="erreur">Your are not authorized to loggin. Your Account is temporarily locked.</span>
+            </p>
+            <button type="submit" class="btn btn-login">
+              <b>Sign in</b>
+            </button>
+            <div class="form-group remember-container">
+              <input type="checkbox" id="remember-me" name="remember-me" />
+              <label for="remember-me" class="l-checkbox-label">Remember me</label>
+              <span class="pull-right">
+              	<a href="../app/components/public/reset-password.html"  class="frgt-pass">
+              		<i class="fa fa-lock" aria-hidden="true"></i>
+              		Forgot Password ?
+              	</a>
+              </span>
+            </div>
+         
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</body>
+<script type="text/javascript" src="../assets/bower_components/jquery/dist/jquery.min.js"></script>
+<script type="text/javascript" src="../assets/bower_components/angular/angular.min.js"></script>
+<script type="text/javascript" src="../assets/bower_components/angular-resource/angular-resource.min.js"></script>
+<script type="text/javascript" src="../assets/bower_components/jquery-ui/jquery-ui.min.js"></script>
+<script type="text/javascript" src="../assets/bower_components/bootstrap/dist/js/bootstrap.min.js"></script>
+<script type="text/javascript"
+  src="../assets/bower_components/angular-bootstrap/ui-bootstrap-tpls.min.js"></script>
+<script type="text/javascript" src="login.js"></script>
+</html>

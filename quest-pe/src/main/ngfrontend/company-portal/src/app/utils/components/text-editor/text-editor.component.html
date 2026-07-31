@@ -1,0 +1,23 @@
+<div class="froala-editor ui-inputgroup">
+  <div [froalaEditor]="options" [(froalaModel)]="content" (froalaModelChange)="OnFroalaModelChange()"></div>
+  <button pButton type="button" icon="fa fa-ellipsis-h" class="view-more-input" (click)="showDialog()"></button>
+</div>
+
+<p-dialog
+  appendTo="body"
+  [(visible)]="display"
+  [responsive]="true"
+  showEffect="fade"
+  [modal]="true"
+  width="790"
+  [focusOnShow]="false"
+>
+  <p-header> Text Editor </p-header>
+  <ng-container>
+    <div [froalaEditor]="options2" [(froalaModel)]="dialogContent" (froalaModelChange)="OnFroalaModelChange()"></div>
+  </ng-container>
+  <p-footer>
+    <button type="button" label="Cancel" title="Cancel" pButton (click)="cancel()" class="gray-btn"></button>
+    <button type="button" label="Save" title="Save" pButton (click)="hideDialog()" class="orange-btn"></button>
+  </p-footer>
+</p-dialog>

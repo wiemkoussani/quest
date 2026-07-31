@@ -1,0 +1,151 @@
+<p-fieldset legend="Basic information">
+  <div style="max-height: 70vh">
+    <div class="p-grid">
+      <div class="form-group p-col-6">
+        <label class="control-label required">{{ 'ACCESS_RIGHTS.LABEL' | translate }}</label>
+        <input
+          input-validation
+          (invalidInput)="label.invalid = $event"
+          name="name"
+          #label="ngModel"
+          type="text"
+          size="30"
+          pInputText
+          [(ngModel)]="sharingRule.name"
+          class="input-rule"
+          [ngClass]="{ isInvalid: (submitted || label.dirty) && label.invalid }"
+          required
+        />
+        <div *ngIf="(submitted || label.dirty) && label.invalid" class="msg">
+          {{ 'ACCESS_RIGHTS.RULE_LABEL_REQUIRED' | translate }}
+        </div>
+
+        <!-- <div class="form-group p-col-6"> -->
+        <label class="control-label">{{ 'ACCESS_RIGHTS.DESCRIPTION' | translate }}</label>
+        <div #Description class="p-grid" froala-directive [(text)]="sharingRule.description"></div>
+        <!-- </div> -->
+      </div>
+
+      <div class="form-group p-col-6">
+        <label class="control-label">{{ 'ACCESS_RIGHTS.PRIVILEGE' | translate }}</label>
+        <app-privilege [subModuleList]="sharingRule?.module?.subModuleSet" [privilege]="sharingRule?.privilege">
+        </app-privilege>
+      </div>
+    </div>
+  </div>
+</p-fieldset>
+
+<p-fieldset legend="User">
+  <div class="rule-container">
+    <div class="grid">
+      <div class="form-group p-col-6">
+        <label class="control-label"
+          >{{ 'ACCESS_RIGHTS.USER_SET' | translate }} : <span class="double-star">**</span></label
+        >
+        <app-search-auto-complete
+          [searchableEntities]="searchUsers"
+          isMultipleSelection="true"
+          [(model)]="sharingRule.userSet"
+          [isDisabled]="!isUserRuleFieldEmpty()"
+        >
+        </app-search-auto-complete>
+      </div>
+
+      <div class="form-group p-col-6">
+        <label class="control-label"
+          >{{ 'ACCESS_RIGHTS.USER_RULE' | translate }}: <span class="double-star">**</span>
+        </label>
+        <p-autoComplete
+          [suggestions]="ruleListUsers"
+          [(ngModel)]="sharingRule.userRule"
+          [dropdown]="true"
+          placeholder="Select a Rule"
+          field="label"
+          (completeMethod)="loadUserRule($event.query)"
+          forceSelection="true"
+          type="search"
+          (onClear)="handleUserRuleOnClear($event)"
+          [disabled]="!isUserSetFieldEmpty()"
+          (ngModelChange)="handleUserRuleOnClear($event)"
+        >
+        </p-autoComplete>
+      </div>
+    </div>
+  </div>
+</p-fieldset>
+
+<p-fieldset legend="Entity">
+  <div class="rule-container">
+    <div class="grid">
+      <div class="form-group p-col-6">
+        <label class="control-label"
+          >{{ 'ACCESS_RIGHTS.ENTITY_SET' | translate }} : <span class="double-star">**</span>
+        </label>
+        <app-search-auto-complete
+          *ngIf="isPipelineModule()"
+          [(model)]="sharingRule.dealSet"
+          [searchableEntities]="searchEntities"
+          isMultipleSelection="true"
+          [searchMethod]="searchService.searchByWordAndEntitiesAndDealNoAccessRights"
+          [isDisabled]="!isEntityRuleFieldEmpty()"
+        >
+        </app-search-auto-complete>
+
+        <app-search-auto-complete
+          *ngIf="!isPipelineModule()"
+          [(model)]="sharingRule.entitySet"
+          [searchableEntities]="searchEntities"
+          isMultipleSelection="true"
+          [searchMethod]="searchService.searchByWordAndEntitiesNoAccessRights"
+          [isDisabled]="!isEntityRuleFieldEmpty() || module?.name == 'COMMITTEE' || module?.name == 'ACTIVITY'"
+        >
+        </app-search-auto-complete>
+      </div>
+
+      <div class="form-group p-col-6">
+        <label class="control-label"
+          >{{ 'ACCESS_RIGHTS.ENTITY_RULE' | translate }}: <span class="double-star">**</span>
+        </label>
+        <p-autoComplete
+          [suggestions]="ruleListEntities"
+          [(ngModel)]="sharingRule.entityRule"
+          [dropdown]="true"
+          placeholder="{{ 'ACCESS_RIGHTS.SELECT_RULE' | translate }}"
+          field="label"
+          (completeMethod)="loadEntityRule($event.query)"
+          forceSelection="true"
+          type="search"
+          (onClear)="handleEntityRuleOnClear($event)"
+          [disabled]="!isEntitySetFieldEmpty()"
+          (ngModelChange)="handleEntityRuleOnClear($event)"
+        >
+        </p-autoComplete>
+      </div>
+    </div>
+  </div>
+</p-fieldset>
+<div class="p-col-12 double-star">
+  ** :
+  <b> {{ 'ACCESS_RIGHTS.SHARING_RULE_REQUIRED' | translate }}</b>
+</div>
+
+<p-footer class="footer-dialog">
+  <button
+    (click)="cancel()"
+    class="gray-btn ui-button-secondary"
+    label="{{ 'BUTTON.CANCEL' | translate }}"
+    pButton
+    pRipple
+    type="button"
+  ></button>
+
+  <button
+    (click)="saveSharingRule()"
+    class="orange-btn"
+    label="{{ 'BUTTON.SAVE' | translate }}"
+    pButton
+    pRipple
+    type="button"
+    [disabled]="!isUserSelected() || !isEntitySelected()"
+  ></button>
+</p-footer>

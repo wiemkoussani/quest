@@ -1,0 +1,13 @@
+<div class="modal-header">
+	<h5 class="modal-title">Text Editor </h5>
+	<i class="fa fa-times-circle close-btn" aria-hidden="true" ng-click="cancel()"></i>
+</div>
+<div class="modal-body" style="height: 245px;">
+		<textarea id="froala-editor" style="overflow: hidden;" froala="froalaOptions" ng-model="myHtml"></textarea>
+</div>
+<div class="modal-footer">
+	<span style="float: left !important;left: -139px;" class="required msg-error"  ng-if="myHtml.length > 7000">Text too long</span>
+ 	<button class="btn btn-default" type="submit" ng-click="cancel()" >Cancel</button>
+	<button  ng-disabled="myHtml.length > 7000" class="btn btn-complete" type="submit" ng-click="save()" >Save</button>
+</div>
+

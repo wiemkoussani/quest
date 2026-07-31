@@ -1,0 +1,646 @@
+<div class="monitoring-panel">
+  <header class="monitoring-header">
+    <div class="monitoring-header-left">
+      <button *ngIf="showSwot || showAlerts" class="back-btn" type="button"
+        (click)="onBackClick()" aria-label="Back">
+        <i class="fas fa-arrow-left"></i>
+      </button>
+
+      <div *ngIf="!showSwot && !showAlerts" class="monitoring-waveform" [style]="waveformStyle">
+        <span class="wbar"></span>
+        <span class="wbar"></span>
+        <span class="wbar"></span>
+        <span class="wbar"></span>
+        <span class="wbar"></span>
+      </div>
+
+      <div class="monitoring-header-copy">
+        <div class="monitoring-header-title">
+          {{ showSwot ? 'SWOT Analysis' : (showAlerts ? 'Risks and Opportunities' : 'PE Monitoring') }}
+        </div>
+        <div class="monitoring-header-sub">{{ companyName }}</div>
+      </div>
+    </div>
+
+    <div class="monitoring-header-right">
+      <ng-container *ngIf="data && !isLoading">
+        <span class="monitoring-pill" [ngClass]="riskClass">
+          <i class="fas fa-shield-halved"></i>
+          Risk: {{ data.analysis.risk_level }}
+        </span>
+
+        <span class="monitoring-pill muted">
+          <i class="fas fa-clock"></i>
+          {{ formattedTimestamp }}
+        </span>
+        <span *ngIf="data?.lookback_days" class="monitoring-pill muted">
+          <i class="fas fa-calendar-days"></i>
+          Last {{ data!.lookback_days }} days
+        </span>
+      </ng-container>
+
+      <button *ngIf="!showLanding" class="monitoring-history-handle" [class.open]="showHistory"
+        (click)="showHistory ? closeHistory() : openHistory()" title="Report history">
+        <i class="fas fa-history"></i>
+        <span>History</span>
+        <i class="fas fa-chevron-up handle-chevron" [class.flipped]="showHistory"></i>
+      </button>
+
+      <button *ngIf="!showLanding" class="monitoring-refresh-btn" (click)="refresh()" [disabled]="isLoading" title="Refresh monitoring">
+        <i class="fas fa-sync-alt" [class.fa-spin]="isLoading"></i>
+        <span>{{ isLoading ? 'Loading...' : 'Refresh' }}</span>
+      </button>
+
+      <button *ngIf="data && !isLoading" class="monitoring-export-btn"
+        (click)="exportPdf()" [disabled]="exportingPdf" title="Export PDF">
+        <i class="fas fa-file-pdf" [class.fa-spin]="exportingPdf"></i>
+        <span>{{ exportingPdf ? 'Exporting...' : 'Export PDF' }}</span>
+      </button>
+    </div>
+  </header>
+
+  <section *ngIf="data && !isLoading" class="pm-actions">
+    <div class="pm-card pm-card--swot" [ngClass]="{active: showSwot}"
+      (click)="showSwot ? closeSwot() : openSwot()">
+      <div class="pm-card__text">
+        <div class="pm-card__label">{{ showSwot ? 'Back to analysis' : 'SWOT Analysis' }}</div>
+        <div class="pm-card__desc">{{ showSwot ? 'Click to go back' : 'Strengths, weaknesses, opportunities & threats' }}</div>
+      </div>
+      <button type="button" class="pm-card__btn pm-card__btn--blue"
+        (click)="$event.stopPropagation(); showSwot ? closeSwot() : openSwot()">
+        {{ showSwot ? 'Go back' : 'View details' }}
+      </button>
+    </div>
+
+    <div class="pm-card pm-card--alerts" [ngClass]="{active: showAlerts}"
+      (click)="showAlerts ? closeAlerts() : openAlerts()">
+      <div class="pm-card__left">
+        <div class="pm-card__count">{{ alertCount }}</div>
+        <div class="pm-card__text">
+          <div class="pm-card__label">{{ showAlerts ? 'Back to analysis' : 'Open Alerts' }}</div>
+          <div class="pm-card__desc">{{ showAlerts ? 'Click to go back' : 'Alerts to review' }}</div>
+        </div>
+      </div>
+      <button type="button" class="pm-card__btn pm-card__btn--red"
+        (click)="$event.stopPropagation(); showAlerts ? closeAlerts() : openAlerts()">
+        {{ showAlerts ? 'Go back' : 'Review' }}
+      </button>
+    </div>
+  </section>
+
+  <div *ngIf="isLoading" class="monitoring-loading">
+
+    <!-- ── Pipeline progress tracker ── -->
+    <div class="pipeline-tracker">
+      <div class="pipeline-step"
+           [ngClass]="{ 'step-active': loadingStep === 1, 'step-done': loadingStep > 1 }">
+        <div class="step-bullet">
+          <i class="fas"
+             [ngClass]="loadingStep > 1 ? 'fa-check' : 'fa-circle-notch fa-spin'"></i>
+        </div>
+        <div class="step-body">
+          <span class="step-name">Fetching recent articles</span>
+          <span class="step-detail">Loading the last 90 days of coverage for <strong>{{ companyName }}</strong> from the database</span>
+        </div>
+      </div>
+
+      <div class="pipeline-step"
+           [ngClass]="{ 'step-active': loadingStep === 2, 'step-done': loadingStep > 2, 'step-pending': loadingStep < 2 }">
+        <div class="step-bullet">
+          <i class="fas"
+             [ngClass]="loadingStep > 2 ? 'fa-check' : (loadingStep === 2 ? 'fa-circle-notch fa-spin' : 'fa-bolt')"></i>
+        </div>
+        <div class="step-body">
+          <span class="step-name">Signal extraction</span>
+          <span class="step-detail">Analysing each article sequentially · identifying events, stress flags, and key signals</span>
+        </div>
+      </div>
+
+      <div class="pipeline-step"
+           [ngClass]="{ 'step-active': loadingStep === 3, 'step-pending': loadingStep < 3 }">
+        <div class="step-bullet">
+          <i class="fas"
+             [ngClass]="loadingStep === 3 ? 'fa-circle-notch fa-spin' : 'fa-brain'"></i>
+        </div>
+        <div class="step-body">
+          <span class="step-name">Synthesis</span>
+          <span class="step-detail">Building the PE investment thesis, risk signals, and opportunity alerts</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── Skeleton preview — mirrors the actual section layout ── -->
+    <div class="skel-preview">
+      <div class="skel-section-header">
+        <i class="fas fa-compass"></i>
+        <span>Analysis</span>
+      </div>
+      <div class="skel-two-col">
+        <div class="skel-block"></div>
+        <div class="skel-block"></div>
+      </div>
+
+      <div class="skel-section-header">
+        <i class="fas fa-newspaper"></i>
+        <span>Source articles</span>
+      </div>
+      <div class="skel-article-rows">
+        <div class="skel-article-row"></div>
+        <div class="skel-article-row"></div>
+        <div class="skel-article-row"></div>
+      </div>
+    </div>
+
+  </div>
+
+  <div *ngIf="!isLoading && errorMessage" class="monitoring-state state-error">
+    <i class="fas fa-triangle-exclamation"></i>
+    <div>
+      <h3>Monitoring unavailable</h3>
+      <p>{{ errorMessage }}</p>
+      <button class="monitoring-refresh-btn small" (click)="refresh()">Retry</button>
+    </div>
+  </div>
+
+  <div *ngIf="!isLoading && !errorMessage && emptyMessage" class="monitoring-state state-empty">
+    <i class="fas fa-folder-open"></i>
+    <div>
+      <h3>No recent coverage</h3>
+      <p>{{ emptyMessage }}</p>
+    </div>
+  </div>
+
+  <!-- ─── LANDING CHOICE ──────────────────────── -->
+  <div *ngIf="showLanding" class="landing-screen">
+    <div class="landing-intro">
+      <span class="landing-eyebrow">PE Monitoring</span>
+      <h2 class="landing-title">What would you like to do?</h2>
+      <p class="landing-sub">Running a fresh analysis for <strong>{{ companyName }}</strong> can take a few minutes , browsing history is instant.</p>
+    </div>
+
+    <div class="landing-options">
+      <button type="button" class="landing-card run" (click)="refresh()">
+        <div class="landing-card-icon">
+          <svg aria-hidden="true" class="landing-card-ring" viewBox="0 0 56 56">
+            <circle class="landing-card-ring__circle" cx="28" cy="28" r="26" />
+            <circle class="landing-card-ring__path" cx="28" cy="28" r="26" pathLength="1" />
+          </svg>
+          <i class="fas fa-broadcast-tower"></i>
+        </div>
+        <div class="landing-card-label">Run Monitoring</div>
+        <div class="landing-card-desc">Fetch the latest news and generate a fresh PE analysis for this deal.</div>
+      </button>
+
+      <button type="button" class="landing-card history" (click)="openHistory()">
+        <div class="landing-card-icon">
+          <svg aria-hidden="true" class="landing-card-ring" viewBox="0 0 56 56">
+            <circle class="landing-card-ring__circle" cx="28" cy="28" r="26" />
+            <circle class="landing-card-ring__path" cx="28" cy="28" r="26" pathLength="1" />
+          </svg>
+          <i class="fas fa-history"></i>
+        </div>
+        <div class="landing-card-label">View Report History</div>
+        <div class="landing-card-desc">Browse past monitoring runs , no new analysis required.</div>
+      </button>
+    </div>
+  </div>
+
+  <div *ngIf="!isLoading && data" class="monitoring-content">
+    <!-- ─── SWOT VIEW ───────────────────────────── -->
+    <ng-container *ngIf="showSwot">
+      <section class="swot-section" *ngIf="data.analysis.strengths?.length">
+        <header class="swot-header">
+          <div class="swot-header-left">
+            <span class="swot-eyebrow">Strategic Intelligence</span>
+            <h2 class="swot-title">SWOT Analysis</h2>
+          </div>
+        </header>
+        <div class="swot-grid">
+          <div class="swot-card swot-strengths">
+            <div class="swot-card-header">
+              <div class="swot-card-icon"><i class="fas fa-shield-alt"></i></div>
+              <div>
+                <div class="swot-card-label">Strengths</div>
+                <div class="swot-card-sub">Internal advantages</div>
+              </div>
+            </div>
+            <ul class="swot-list">
+              <li *ngFor="let item of data.analysis.strengths">
+                <i class="fas fa-check swot-bullet-icon"></i>
+                <span>{{ item }}</span>
+              </li>
+            </ul>
+          </div>
+          <div class="swot-card swot-weaknesses">
+            <div class="swot-card-header">
+              <div class="swot-card-icon"><i class="fas fa-exclamation-triangle"></i></div>
+              <div>
+                <div class="swot-card-label">Weaknesses</div>
+                <div class="swot-card-sub">Internal vulnerabilities</div>
+              </div>
+            </div>
+            <ul class="swot-list">
+              <li *ngFor="let item of data.analysis.weaknesses">
+                <i class="fas fa-exclamation-triangle swot-bullet-icon"></i>
+                <span>{{ item }}</span>
+              </li>
+            </ul>
+          </div>
+          <div class="swot-card swot-opportunities">
+            <div class="swot-card-header">
+              <div class="swot-card-icon"><i class="fas fa-lightbulb"></i></div>
+              <div>
+                <div class="swot-card-label">Opportunities</div>
+                <div class="swot-card-sub">External upside</div>
+              </div>
+            </div>
+            <ul class="swot-list">
+              <li *ngFor="let item of data.analysis.opportunities">
+                <i class="fas fa-lightbulb swot-bullet-icon"></i>
+                <span>{{ item }}</span>
+              </li>
+            </ul>
+          </div>
+          <div class="swot-card swot-threats">
+            <div class="swot-card-header">
+              <div class="swot-card-icon"><i class="fas fa-bolt"></i></div>
+              <div>
+                <div class="swot-card-label">Threats</div>
+                <div class="swot-card-sub">External risks</div>
+              </div>
+            </div>
+            <ul class="swot-list">
+              <li *ngFor="let item of data.analysis.threats">
+                <i class="fas fa-bolt swot-bullet-icon"></i>
+                <span>{{ item }}</span>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </section>
+    </ng-container>
+
+    <!-- ─── ALERTS VIEW (alerts only, no SWOT) ──── -->
+    <ng-container *ngIf="showAlerts">
+      <section class="alerts-toolbar">
+        <div class="alerts-summary">
+          <span class="summary-label">Alert ledger</span>
+          <strong>{{ alertCount }}</strong>
+          <span class="summary-sub">
+            Filtered by {{ activeAlertFilter === 'all' ? 'all alerts' : activeAlertFilter + ' alerts' }}
+          </span>
+        </div>
+
+        <div class="alerts-filter-bar">
+          <button [class.active]="activeAlertFilter === 'all'" (click)="applyAlertFilter('all')">All</button>
+          <button [class.active]="activeAlertFilter === 'risk'" (click)="applyAlertFilter('risk')">Risks</button>
+          <button [class.active]="activeAlertFilter === 'opportunity'" (click)="applyAlertFilter('opportunity')">Opportunities</button>
+        </div>
+      </section>
+
+      <div *ngIf="filteredAlerts.length === 0" class="monitoring-state state-empty compact">
+        <i class="fas fa-filter"></i>
+        <div>
+          <h3>No alerts found</h3>
+          <p>No {{ activeAlertFilter === 'all' ? '' : activeAlertFilter }} alerts found.</p>
+        </div>
+      </div>
+
+      <div class="alerts-grid">
+        <article
+          *ngFor="let alert of filteredAlerts; let i = index"
+          class="alert-card"
+          [ngClass]="['type-' + alert.type.toLowerCase(), 'severity-' + alert.severity.toLowerCase(), expandedAlertIndex === i ? 'expanded' : '']"
+        >
+          <div class="alert-card-face">
+            <div class="alert-card-top">
+              <i class="fas alert-type-icon"
+                 [ngClass]="alert.type.toLowerCase() === 'opportunity' ? 'fa-lightbulb' : 'fa-exclamation-triangle'"></i>
+              <h3 class="alert-title">{{ alert.title }}</h3>
+              <span class="alert-severity-badge" [ngClass]="alert.severity.toLowerCase()">{{ alert.severity | titlecase }}</span>
+            </div>
+            <button type="button" class="alert-see-more"
+              (click)="toggleAlert(i)"
+              [attr.aria-expanded]="expandedAlertIndex === i">
+              {{ expandedAlertIndex === i ? 'See less ↑' : 'See more ↓' }}
+            </button>
+          </div>
+          <div class="alert-accordion-body">
+            <p class="alert-body">{{ alert.body }}</p>
+            <hr class="alert-divider" />
+            <div class="alert-recommendation">
+              <span class="alert-rec-label">Recommendation</span>
+              <p class="alert-rec-text">{{ alert.recommendation }}</p>
+            </div>
+            <p class="alert-source-line">Source: {{ alert.sourceField }}</p>
+          </div>
+        </article>
+      </div>
+    </ng-container>
+
+    <!-- ─── ANALYSIS VIEW (default) ─────────────── -->
+    <ng-container *ngIf="!showSwot && !showAlerts">
+
+      <!-- ─── BRIEF ─────────────────────────────────────────────── -->
+      <section class="ov-brief">
+        <div class="ov-brief-body">
+          <div class="ov-brief-eyebrow">
+            <i class="fas fa-compass ov-brief-icon"></i>
+            Analysis
+          </div>
+          <p class="ov-brief-text">{{ data.analysis.analysis }}</p>
+        </div>
+
+        <div class="ov-brief-vitals">
+          <div class="ov-vital">
+            <span class="ov-vital-label">Risk</span>
+            <span class="ov-vital-value" [ngClass]="riskClass">{{ data.analysis.risk_level }}</span>
+          </div>
+
+          <hr class="ov-vital-sep" />
+
+          <div class="ov-vital">
+            <span class="ov-vital-label">Risk alerts</span>
+            <span class="ov-vital-value badge-risk-high">{{ alertCounts.risk }}</span>
+          </div>
+
+          <hr class="ov-vital-sep" />
+
+          <div class="ov-vital">
+            <span class="ov-vital-label">Opportunity alerts</span>
+            <span class="ov-vital-value badge-neutral">{{ alertCounts.opportunity }}</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- ─── SOURCE ARTICLES ───────────────────────────────── -->
+      <section class="ov-section" *ngIf="data.source_articles?.length">
+        <header class="ov-section-head">
+          <span class="ov-section-label">Source articles</span>
+          <div class="ov-section-rule"></div>
+          <span class="ov-section-tally">{{ sourceRangeLabel }}</span>
+        </header>
+        <div class="ov-articles-list">
+          <a class="ov-article-row" *ngFor="let a of visibleSourceArticles"
+             [href]="a.url" target="_blank" rel="noopener noreferrer">
+            <div class="ov-article-meta">
+              <span class="ov-article-source">{{ a.source }}</span>
+              <span class="ov-article-date" *ngIf="a.publishedAt">{{ a.publishedAt | date:'dd MMM yyyy' }}</span>
+            </div>
+            <p class="ov-article-title">{{ a.title }}</p>
+          </a>
+        </div>
+        <div class="ov-pagination" *ngIf="data.source_articles.length > 3">
+          <button type="button" class="ov-page-btn" (click)="prevPage()" [disabled]="sourcePage === 0">Previous</button>
+          <button type="button" class="ov-page-btn" (click)="nextPage()" [disabled]="(sourcePage + 1) * 3 >= data.source_articles.length">Next</button>
+        </div>
+      </section>
+
+    </ng-container>
+  </div>
+
+  <!-- ─── REPORT HISTORY — bottom sheet (independent of the pipeline) ──── -->
+  <div class="history-sheet-backdrop" [class.open]="showHistory" (click)="closeHistory()"></div>
+
+  <div class="history-sheet" [class.open]="showHistory">
+    <button type="button" class="history-sheet-close" (click)="closeHistory()" aria-label="Close">
+      <i class="fas fa-times"></i>
+    </button>
+
+    <ng-container *ngIf="showHistory">
+
+      <!-- History list -->
+      <ng-container *ngIf="!historyDetail">
+        <section class="history-toolbar">
+          <div class="history-summary">
+            <span class="summary-label">Report history</span>
+            <strong>{{ historyList.length }}</strong>
+            <span class="summary-sub">Past monitoring runs for {{ companyName }}</span>
+          </div>
+          <button class="monitoring-refresh-btn small" (click)="loadHistoryList()" [disabled]="historyLoading">
+            <i class="fas fa-sync-alt" [class.fa-spin]="historyLoading"></i>
+            <span>Refresh</span>
+          </button>
+        </section>
+
+        <div *ngIf="historyLoading" class="monitoring-state state-empty compact">
+          <i class="fas fa-circle-notch fa-spin"></i>
+          <div><h3>Loading history…</h3></div>
+        </div>
+
+        <div *ngIf="!historyLoading && historyError" class="monitoring-state state-error compact">
+          <i class="fas fa-triangle-exclamation"></i>
+          <div>
+            <h3>Could not load history</h3>
+            <p>{{ historyError }}</p>
+          </div>
+        </div>
+
+        <div *ngIf="!historyLoading && !historyError && historyList.length === 0" class="monitoring-state state-empty compact">
+          <i class="fas fa-history"></i>
+          <div>
+            <h3>No past reports yet</h3>
+            <p>Once this company has been monitored more than once, previous runs will appear here.</p>
+          </div>
+        </div>
+
+        <div class="history-list" *ngIf="!historyLoading && historyList.length > 0">
+          <article class="history-row" *ngFor="let entry of historyList" [ngClass]="{ partial: entry.partial }">
+            <div class="history-row-main" (click)="viewHistoryEntry(entry.id)">
+              <div class="history-row-title">
+                <i class="fas fa-file-alt"></i>
+                Monitoring Report : {{ entry.company_name }}
+              </div>
+              <div class="history-row-date">
+                <i class="fas fa-clock"></i>
+                {{ entry.generated_at ? (entry.generated_at | date:'dd MMM yyyy · HH:mm') : '—' }}
+              </div>
+              <div class="history-row-badges">
+                <span class="monitoring-pill" [ngClass]="riskClassFor(entry.risk_level)">
+                  <i class="fas fa-shield-halved"></i>
+                  {{ entry.risk_level }}
+                </span>
+                <span class="monitoring-pill muted">
+                  <i class="fas fa-triangle-exclamation"></i>
+                  {{ entry.risk_alert_count }} risk
+                </span>
+                <span class="monitoring-pill muted">
+                  <i class="fas fa-lightbulb"></i>
+                  {{ entry.opp_alert_count }} opp
+                </span>
+                <span class="monitoring-pill accent" *ngIf="entry.partial">
+                  <i class="fas fa-triangle-exclamation"></i>
+                  Partial
+                </span>
+              </div>
+            </div>
+            <div class="history-row-actions">
+              <button type="button" class="history-action-btn" (click)="viewHistoryEntry(entry.id)" title="View report">
+                <i class="fas fa-eye"></i>
+              </button>
+              <button type="button" class="history-action-btn" (click)="exportHistoryPdf(entry.id)"
+                [disabled]="exportingHistoryPdf === entry.id" title="Download PDF">
+                <i class="fas fa-file-pdf" [class.fa-spin]="exportingHistoryPdf === entry.id"></i>
+              </button>
+            </div>
+          </article>
+        </div>
+      </ng-container>
+
+      <!-- History detail -->
+      <ng-container *ngIf="historyDetail">
+        <div *ngIf="historyDetailLoading" class="monitoring-state state-empty compact">
+          <i class="fas fa-circle-notch fa-spin"></i>
+          <div><h3>Loading report…</h3></div>
+        </div>
+
+        <ng-container *ngIf="!historyDetailLoading">
+          <section class="history-detail-toolbar">
+            <button type="button" class="monitoring-refresh-btn small" (click)="backToHistoryList()">
+              <i class="fas fa-arrow-left"></i>
+              <span>Back to history</span>
+            </button>
+            <span class="monitoring-pill muted">
+              <i class="fas fa-clock"></i>
+              {{ historyDetail.generated_at | date:'dd MMM yyyy · HH:mm' }}
+            </span>
+            <button type="button" class="monitoring-export-btn"
+              (click)="exportHistoryPdf(historyDetailId!)" [disabled]="exportingHistoryPdf === historyDetailId">
+              <i class="fas fa-file-pdf" [class.fa-spin]="exportingHistoryPdf === historyDetailId"></i>
+              <span>{{ exportingHistoryPdf === historyDetailId ? 'Exporting...' : 'Export PDF' }}</span>
+            </button>
+          </section>
+
+          <section class="ov-brief">
+            <div class="ov-brief-body">
+              <div class="ov-brief-eyebrow">
+                <i class="fas fa-compass ov-brief-icon"></i>
+                Analysis
+              </div>
+              <p class="ov-brief-text">{{ historyDetail.analysis?.analysis }}</p>
+            </div>
+            <div class="ov-brief-vitals">
+              <div class="ov-vital">
+                <span class="ov-vital-label">Risk</span>
+                <span class="ov-vital-value" [ngClass]="riskClassFor(historyDetail.analysis?.risk_level)">{{ historyDetail.analysis?.risk_level }}</span>
+              </div>
+              <hr class="ov-vital-sep" />
+              <div class="ov-vital">
+                <span class="ov-vital-label">Risk alerts</span>
+                <span class="ov-vital-value badge-risk-high">{{ historyRiskAlertCount }}</span>
+              </div>
+              <hr class="ov-vital-sep" />
+              <div class="ov-vital">
+                <span class="ov-vital-label">Opportunity alerts</span>
+                <span class="ov-vital-value badge-neutral">{{ historyOppAlertCount }}</span>
+              </div>
+            </div>
+          </section>
+
+          <section class="swot-section" *ngIf="historyDetail.analysis?.strengths?.length">
+            <header class="swot-header">
+              <div class="swot-header-left">
+                <span class="swot-eyebrow">Strategic Intelligence</span>
+                <h2 class="swot-title">SWOT Analysis</h2>
+              </div>
+            </header>
+            <div class="swot-grid">
+              <div class="swot-card swot-strengths">
+                <div class="swot-card-header">
+                  <div class="swot-card-icon"><i class="fas fa-shield-alt"></i></div>
+                  <div><div class="swot-card-label">Strengths</div></div>
+                </div>
+                <ul class="swot-list">
+                  <li *ngFor="let item of historyDetail.analysis.strengths">
+                    <i class="fas fa-check swot-bullet-icon"></i><span>{{ item }}</span>
+                  </li>
+                </ul>
+              </div>
+              <div class="swot-card swot-weaknesses">
+                <div class="swot-card-header">
+                  <div class="swot-card-icon"><i class="fas fa-exclamation-triangle"></i></div>
+                  <div><div class="swot-card-label">Weaknesses</div></div>
+                </div>
+                <ul class="swot-list">
+                  <li *ngFor="let item of historyDetail.analysis.weaknesses">
+                    <i class="fas fa-exclamation-triangle swot-bullet-icon"></i><span>{{ item }}</span>
+                  </li>
+                </ul>
+              </div>
+              <div class="swot-card swot-opportunities">
+                <div class="swot-card-header">
+                  <div class="swot-card-icon"><i class="fas fa-lightbulb"></i></div>
+                  <div><div class="swot-card-label">Opportunities</div></div>
+                </div>
+                <ul class="swot-list">
+                  <li *ngFor="let item of historyDetail.analysis.opportunities">
+                    <i class="fas fa-lightbulb swot-bullet-icon"></i><span>{{ item }}</span>
+                  </li>
+                </ul>
+              </div>
+              <div class="swot-card swot-threats">
+                <div class="swot-card-header">
+                  <div class="swot-card-icon"><i class="fas fa-bolt"></i></div>
+                  <div><div class="swot-card-label">Threats</div></div>
+                </div>
+                <ul class="swot-list">
+                  <li *ngFor="let item of historyDetail.analysis.threats">
+                    <i class="fas fa-bolt swot-bullet-icon"></i><span>{{ item }}</span>
+                  </li>
+                </ul>
+              </div>
+            </div>
+          </section>
+
+          <section class="ov-section" *ngIf="historyDetail.alerts?.length">
+            <header class="ov-section-head">
+              <span class="ov-section-label">Alerts</span>
+              <div class="ov-section-rule"></div>
+              <span class="ov-section-tally">{{ historyDetail.alerts.length }}</span>
+            </header>
+            <div class="alerts-grid">
+              <article class="alert-card expanded" *ngFor="let alert of historyDetail.alerts"
+                [ngClass]="['type-' + alert.type.toLowerCase(), 'severity-' + alert.severity.toLowerCase()]">
+                <div class="alert-card-face">
+                  <div class="alert-card-top">
+                    <i class="fas alert-type-icon"
+                       [ngClass]="alert.type.toLowerCase() === 'opportunity' ? 'fa-lightbulb' : 'fa-exclamation-triangle'"></i>
+                    <h3 class="alert-title">{{ alert.title }}</h3>
+                    <span class="alert-severity-badge" [ngClass]="alert.severity.toLowerCase()">{{ alert.severity | titlecase }}</span>
+                  </div>
+                </div>
+                <div class="alert-accordion-body">
+                  <p class="alert-body">{{ alert.body }}</p>
+                  <hr class="alert-divider" />
+                  <div class="alert-recommendation">
+                    <span class="alert-rec-label">Recommendation</span>
+                    <p class="alert-rec-text">{{ alert.recommendation }}</p>
+                  </div>
+                  <p class="alert-source-line">Source: {{ alert.sourceField }}</p>
+                </div>
+              </article>
+            </div>
+          </section>
+
+          <section class="ov-section" *ngIf="historyDetail.source_articles?.length">
+            <header class="ov-section-head">
+              <span class="ov-section-label">Source articles</span>
+              <div class="ov-section-rule"></div>
+              <span class="ov-section-tally">{{ historyDetail.source_articles.length }}</span>
+            </header>
+            <div class="ov-articles-list">
+              <a class="ov-article-row" *ngFor="let a of historyDetail.source_articles"
+                 [href]="a.url" target="_blank" rel="noopener noreferrer">
+                <div class="ov-article-meta">
+                  <span class="ov-article-source">{{ a.source }}</span>
+                  <span class="ov-article-date" *ngIf="a.publishedAt">{{ a.publishedAt | date:'dd MMM yyyy' }}</span>
+                </div>
+                <p class="ov-article-title">{{ a.title }}</p>
+              </a>
+            </div>
+          </section>
+        </ng-container>
+      </ng-container>
+    </ng-container>
+  </div>
+</div>

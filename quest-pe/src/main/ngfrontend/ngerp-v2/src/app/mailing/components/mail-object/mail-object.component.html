@@ -1,0 +1,19 @@
+<div class="container">
+  <div id="UserAddress">
+    <fieldset>
+      <legend>{{ mailAddress }}</legend>
+    </fieldset>
+  </div>
+  <div id="mailSubject">
+    <fieldset>
+      <legend>Mail Subject</legend>
+      {{ mailSubject }}
+    </fieldset>
+  </div>
+  <div id="mailBody">
+    <details>
+      <summary>Mail Body</summary>
+      <div [innerHTML]="getSanitizedHtml()"></div>
+    </details>
+  </div>
+</div>

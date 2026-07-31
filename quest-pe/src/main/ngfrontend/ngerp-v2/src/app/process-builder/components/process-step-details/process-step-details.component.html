@@ -1,0 +1,140 @@
+<div class="p-grid" *ngIf="step != undefined">
+  <div class="p-col-12">
+    <label class="control-label">Description</label>
+    <input class="CDinput" [(ngModel)]="step.description" type="text" pInputText />
+  </div>
+  <div class="p-col-6 hidden">
+    <label class="control-label">{{ 'PROCESS_BUILDER.DEFAULT_OBSOLETES_STEPS' | translate }}</label>
+    <div class="form-group size-item">
+      <ng-container *ngFor="let obsoleteStep of step.obsoleteSteps">
+        <i class="fas fa-circle"></i> {{ obsoleteStep.label }} <br />
+        <ng-container *ngFor="let obsoleteArtifact of step.obsoleteArtifacts">
+          <span *ngIf="obsoleteArtifact.step == obsoleteStep.label"
+            ><i class="fas fa-file"></i> {{ obsoleteArtifact.label }} <br
+          /></span>
+        </ng-container>
+      </ng-container>
+    </div>
+    <div *ngIf="!data?.readOnly" class="icon-container" (click)="openSetObsoleteWindow()">
+      <i class="fas fa-plus-circle"></i> {{ 'PROCESS_BUILDER.ADD_OBSOLETES_STEP_DOCUMENT' | translate }}
+    </div>
+  </div>
+  <div class="form-group p-col-12">
+    <br />
+    <div class="p-grid">
+      <p-radioButton
+        name="hasDocuments"
+        value="DOCUMENTS"
+        label="Has Documents"
+        [(ngModel)]="step.type"
+        inputId="preopt1"
+        (onClick)="chooseDocumentsType()"
+      ></p-radioButton>
+      <p-radioButton
+        name="hasFieldsForm"
+        value="MANDATORY_FIELDS_fORM"
+        label="has Mandatory Fields Form"
+        [(ngModel)]="step.type"
+        inputId="preopt2"
+        (onClick)="chooseMandatoryFieldsType()"
+      ></p-radioButton>
+      <p-radioButton
+        name="hasChecklists"
+        value="CHECKLIST"
+        label="has Checklists"
+        [(ngModel)]="step.type"
+        inputId="preopt3"
+        (onClick)="chooseChecklistType()"
+      ></p-radioButton>
+      <p-radioButton
+        name="hasNoContent"
+        value="VALIDATION"
+        label="Validation"
+        [(ngModel)]="step.type"
+        inputId="preopt3"
+      ></p-radioButton>
+    </div>
+
+    <small *ngIf="step.artifacts.length == 0 && step.type == 'DOCUMENTS' && saveIsClicked" class="msg">{{
+      'PROCESS_BUILDER.AT_LEAST_ONE_ARTIFACT_IS_REQUIRED' | translate
+    }}</small>
+  </div>
+  <div *ngIf="step.type == 'VALIDATION'" class="p-col-6">
+    <label class="control-label required">{{ 'PROCESS_BUILDER.VALIDATORS' | translate }}</label
+    ><br />
+    <div class="p-grid">
+      <div *ngFor="let validator of step.validators" class="p-col-4 icon-container-2">
+        <i class="fas fa-user-check"></i> {{ validator.label }}
+      </div>
+    </div>
+    <div *ngIf="!data?.readOnly" class="icon-container" (click)="openAddStepValidatorsWindow()">
+      <i class="fas fa-plus-circle"></i> {{ 'PROCESS_BUILDER.AT_LEAST_ONE_VALIDATOR_IS_REQUIRED' | translate }}
+    </div>
+    <small *ngIf="step.validators.length == 0 && !step.type == 'DOCUMENTS' && saveIsClicked" class="msg">{{
+      'PROCESS_BUILDER.ADD_VALIDATORS' | translate
+    }}</small>
+  </div>
+  <div *ngIf="step.type == 'VALIDATION' && step.validators.length > 0" class="p-col-6">
+    <label class="control-label">{{ 'PROCESS_BUILDER.REQUIRED_VALIDATION' | translate }}</label>
+    <br />
+    <div class="p-grid">
+      <div class="p-col-6">
+        <p-slider
+          styleClass="slider-style"
+          [(ngModel)]="step.requiredValidations"
+          [min]="1"
+          [max]="this.step.validators.length"
+          [step]="1"
+        ></p-slider>
+      </div>
+      <div class="p-col-6 icon-span-container">
+        <span class="icon-span">
+          <i class="fas fa-check-double"></i> {{ step.requiredValidations }} of {{ this.step.validators.length }}
+          {{ step.requiredValidations == 1 ? 'validation' : 'validations' }}</span
+        >
+      </div>
+    </div>
+  </div>
+  <div *ngIf="step.type == 'VALIDATION'" class="p-col-12"></div>
+  <div *ngIf="step.type == 'DOCUMENTS'" class="p-col-12">
+    <app-process-artifact-details
+      [artifacts]="step.artifacts"
+      [data]="data"
+      [parameters]="!data?.readOnly ? { teamGroups: parameters.teamGroups } : null"
+    ></app-process-artifact-details>
+  </div>
+  <div *ngIf="step.type == 'MANDATORY_FIELDS_fORM'" class="p-col-12">
+    <div *ngIf="step.processMandatoryFieldsDefinition != null">
+      <div class="p-offset-6 p-col-6" align="right">
+        <button
+          type="button"
+          pButton
+          (click)="openMandatoryFields()"
+          label="Choose Form fields"
+          class="orange-btn"
+        ></button>
+      </div>
+      <app-process-fields-form-details
+        [parameters]="parameters"
+        [label]="step.label"
+        [form]="this.step.processMandatoryFieldsDefinition"
+      ></app-process-fields-form-details>
+    </div>
+  </div>
+
+  <div *ngIf="step.type == 'CHECKLIST'" class="p-col-12">
+    <div *ngIf="step.processChecklistDefinitionDto != null">
+      <div class="p-offset-6 p-col-6" align="right">
+        <button type="button" pButton (click)="openChecklists()" label="Select  CheckList" class="orange-btn"></button>
+      </div>
+      <app-process-fields-form-details
+        [parameters]="parameters"
+        [label]="step.label"
+        [form]="this.step.processChecklistDefinitionDto"
+      ></app-process-fields-form-details>
+    </div>
+  </div>
+</div>
+<div class="section-not-found" *ngIf="step == undefined || step == null">
+  {{ 'PROCESS_BUILDER.REQUIRED_VALIDATION' | translate }} {{ 'PROCESS_BUILDER.PLEASE_SELECT_A' | translate }} step
+</div>

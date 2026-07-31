@@ -1,0 +1,286 @@
+<p-toast></p-toast>
+<div id="fundShareholderListWelcome">
+  <div class="header-component p-grid">
+    <div class="p-col-4">
+      <label class="component-title">{{ 'FUND.FUND_SHAREHOLDERS' | translate }}</label>
+    </div>
+    <div class="p-col-8" align="right">
+      <button
+        id="addShareholderBtn"
+        *ngIf="hasUpdateOperationAccess()"
+        pButton
+        pRipple
+        type="button"
+        label="{{ 'FUND.ADD_SHAREHOLDING' | translate }}"
+        class="orange-btn"
+        (click)="addShareholder()"
+      ></button>
+    </div>
+  </div>
+  <p-toolbar *ngIf="!data.readOnly && !data?.isReadOnlyAccessRights">
+    <p-calendar
+      styleClass="global-calendar"
+      [(ngModel)]="filterDate"
+      [showIcon]="true"
+      dateFormat="dd/mm/yy"
+    ></p-calendar>
+    <button
+      id="shareholderRunFilter"
+      pButton
+      class="blue-border-btn run-btn p-mr-3"
+      label="{{ 'BUTTON.RUN' | translate }}"
+      type="button"
+      title="run"
+      (click)="filterShareholders()"
+      [disabled]="filterDate == null"
+    ></button>
+  </p-toolbar>
+  <div class="p-grid scroll">
+    <div class="p-col-9 shareholder-table-col">
+      <p-fieldset id="shareholderTable" legend="Table" class="fund-shareholders-table">
+        <div id="shareholderSearch" class="input-container">
+          <input
+            type="text"
+            pInputText
+            size="50"
+            [(ngModel)]="investorName"
+            (ngModelChange)="getShareholders()"
+            placeholder="{{ 'TABLE.SEARCH' | translate }}"
+            class="input"
+          />
+          <!--              <input type="text" pInputText size="50" TableFilter [configuration]="filterConfig" placeholder='{{"TABLE.SEARCH" | translate}}'  style="width:auto">-->
+        </div>
+        <br />
+        <div class="section-not-found" *ngIf="shareholders.length === 0">
+          {{ 'FUND.NO_SHAREHOLDERS_FOUND' | translate }}
+        </div>
+        <div [ngClass]="{ hidden: shareholders.length === 0 }" class="shareholder-table-container">
+          <p-table
+            #ShareholdersTable
+            [value]="shareholders"
+            class="scrollable-table"
+            [paginator]="true"
+            [rows]="tableParameters.rows"
+            [groupRowsBy]="['investorGroup']"
+            [totalRecords]="tableParameters.totalRecords"
+            (onPage)="getShareholders()"
+          >
+            <ng-template pTemplate="header">
+              <tr>
+                <th [pSortableColumn]="'investorEntity.name'">
+                  {{ 'TABLE.INVESTOR' | translate }}
+                  <p-sortIcon [field]="'investorEntity.name'"></p-sortIcon>
+                </th>
+                <th class="date-col" [pSortableColumn]="'closingDate'">
+                  {{ 'TABLE.LAST_SUBSCRIPTION_DATE' | translate }}
+                  <p-sortIcon [field]="'closingDate'"></p-sortIcon>
+                </th>
+                <th [pSortableColumn]="'closingType.value'">
+                  {{ 'TABLE.CLOSING_TYPE' | translate }}
+                  <p-sortIcon [field]="'closingType.value'"></p-sortIcon>
+                </th>
+                <th [pSortableColumn]="'commitment'">
+                  {{ 'TABLE.COMMITMENT_FCY' | translate }}
+                  <p-sortIcon [field]="'commitment'"></p-sortIcon>
+                </th>
+                <th [pSortableColumn]="'commitmentPortion'">
+                  {{ 'TABLE.COMMITMENT_RATE' | translate }}
+                  <p-sortIcon [field]="'commitmentPortion'"></p-sortIcon>
+                </th>
+                <th [pSortableColumn]="'commitment'">
+                  Total {{ 'TABLE.COMMITMENT_FCY' | translate }}
+                  <p-sortIcon [field]="'commitment'"></p-sortIcon>
+                </th>
+                <th [pSortableColumn]="'stats.totalCommitmentPortion'">
+                  Total {{ 'TABLE.COMMITMENT_RATE' | translate }}
+                  <p-sortIcon [field]="'stats.totalCommitmentPortion'"></p-sortIcon>
+                </th>
+                <th [pSortableColumn]="'stats.paidIn'">
+                  {{ 'TABLE.PAID_IN_FCY' | translate }}
+                  <p-sortIcon [field]="'stats.paidIn'"></p-sortIcon>
+                </th>
+                <th [pSortableColumn]="'stats.distributed'">
+                  {{ 'TABLE.DISTRIBUTED_FCY' | translate }}
+                  <p-sortIcon [field]="'stats.distributed'"></p-sortIcon>
+                </th>
+                <th [pSortableColumn]="'stats.residualValue'">
+                  {{ 'TABLE.RESIDUAL_VALUE' | translate }}
+                  <p-sortIcon [field]="'stats.residualValue'"></p-sortIcon>
+                </th>
+                <th [pSortableColumn]="'stats.dpi'">
+                  DPI
+                  <p-sortIcon [field]="'stats.dpi'"></p-sortIcon>
+                </th>
+                <th [pSortableColumn]="'stats.rvpi'">
+                  RVPI
+                  <p-sortIcon [field]="'stats.rvpi'"></p-sortIcon>
+                </th>
+                <th [pSortableColumn]="'stats.tvpi'">
+                  TVPI
+                  <p-sortIcon [field]="'stats.tvpi'"></p-sortIcon>
+                </th>
+                <th [pSortableColumn]="'type'" *ngIf="typeColumnVisibile">
+                  Type
+                  <p-sortIcon [field]="'type'"></p-sortIcon>
+                </th>
+
+                <th *ngIf="hasUpdateOperationAccess() && !data?.isReadOnlyAccessRights" class="sticky-action-col"></th>
+              </tr>
+            </ng-template>
+            <ng-template pTemplate="body" let-shareholder let-rowIndex="rowIndex">
+              <tr
+                (dblclick)="
+                  !data?.readOnly && !data?.isReadOnlyAccessRights ? editDblClickEventHandler(shareholder) : null
+                "
+              >
+                <ng-container *ngIf="isFirstOccurrence(shareholder.investorGroup, rowIndex)">
+                  <td [attr.rowspan]="calculateRowspan(shareholder.investorGroup)">
+                    {{ shareholder.investorEntity?.name }}
+                  </td>
+                </ng-container>
+                <td class="date-col">{{ shareholder.closingDate | date : 'dd/MM/yyyy' }}</td>
+                <td>{{ shareholder.closingType?.value }}</td>
+                <td>{{ shareholder.commitment | numberFormat }}</td>
+                <td>{{ shareholder.commitmentPortion | numberFormat }}%</td>
+                <ng-container *ngIf="isFirstOccurrence(shareholder.investorGroup, rowIndex)">
+                  <td [attr.rowspan]="calculateRowspan(shareholder.investorGroup)">
+                    {{ shareholder.stats?.totalCommitment | numberFormat }}
+                  </td>
+                </ng-container>
+                <ng-container *ngIf="isFirstOccurrence(shareholder.investorGroup, rowIndex)">
+                  <td [attr.rowspan]="calculateRowspan(shareholder.investorGroup)">
+                    {{ shareholder.stats?.totalCommitmentPortion | numberFormat }}
+                    %
+                  </td>
+                </ng-container>
+                <ng-container *ngIf="isFirstOccurrence(shareholder.investorGroup, rowIndex)">
+                  <td [attr.rowspan]="calculateRowspan(shareholder.investorGroup)">
+                    {{ shareholder.stats?.paidIn | numberFormat }}
+                  </td>
+                </ng-container>
+                <ng-container *ngIf="isFirstOccurrence(shareholder.investorGroup, rowIndex)">
+                  <td [attr.rowspan]="calculateRowspan(shareholder.investorGroup)">
+                    {{ shareholder.stats?.distributed | numberFormat }}
+                  </td>
+                </ng-container>
+                <ng-container *ngIf="isFirstOccurrence(shareholder.investorGroup, rowIndex)">
+                  <td [attr.rowspan]="calculateRowspan(shareholder.investorGroup)">
+                    {{ shareholder.stats?.residualValue | numberFormat }}
+                  </td>
+                </ng-container>
+                <ng-container *ngIf="isFirstOccurrence(shareholder.investorGroup, rowIndex)">
+                  <td [attr.rowspan]="calculateRowspan(shareholder.investorGroup)">
+                    {{ shareholder.stats?.dpi | numberFormat }}
+                  </td>
+                </ng-container>
+                <ng-container *ngIf="isFirstOccurrence(shareholder.investorGroup, rowIndex)">
+                  <td [attr.rowspan]="calculateRowspan(shareholder.investorGroup)">
+                    {{ shareholder.stats?.rvpi | numberFormat }}
+                  </td>
+                </ng-container>
+                <ng-container *ngIf="isFirstOccurrence(shareholder.investorGroup, rowIndex)">
+                  <td [attr.rowspan]="calculateRowspan(shareholder.investorGroup)">
+                    {{ shareholder.stats?.tvpi | numberFormat }}
+                  </td>
+                </ng-container>
+                <td *ngIf="typeColumnVisibile">{{ shareholder?.fundShareholdingType }}</td>
+                <td *ngIf="hasUpdateOperationAccess() && !data?.isReadOnlyAccessRights" class="sticky-action-col">
+                  <button
+                    pButton
+                    icon="fa fa-pencil"
+                    class="icon-btn blue-border-btn"
+                    *ngIf="!data?.readOnly"
+                    (click)="editShareholder(shareholder)"
+                  ></button>
+                  <!--                                <button pButton icon="fa fa-trash" class="icon-btn gray-border-btn"-->
+                  <!--                                        *ngIf="!data?.readOnly" (click)="deleteShareholder(shareholder)"></button>-->
+
+                  <button
+                    pButton
+                    class="icon-btn gray-border-btn"
+                    icon="fa fa-trash"
+                    #globalDeleteDirective="globalDeleteDirective"
+                    global-delete
+                    (click)="
+                      globalDeleteDirective.remove(
+                        shareholderService.verifyDeleteValidation,
+                        shareholderService.deleteShareholder
+                      )
+                    "
+                    entityId="{{ shareholder.id }}"
+                    type="fundShareholding"
+                    entityName="{{ shareholder?.fund?.name }}"
+                  ></button>
+                  <button
+                    pButton
+                    type="button"
+                    icon="pi pi-file"
+                    class="ui-button-secondary"
+                    *ngIf="featureToggleService.isVisible('AUDIT.VIEW_HISTORY')"
+                    (click)="viewFundShareholdingHistory(shareholder)"
+                    class="gray-border-btn icon-btn"
+                  ></button>
+                </td>
+              </tr>
+            </ng-template>
+            <ng-template pTemplate="footer" let-columns>
+              <tr>
+                <!--<th class="tab-col-1btn"></th>!-->
+                <th class="tab-col-1btn"></th>
+                <th class="tab-col-1btn n2"></th>
+                <th class="tab-col-1btn"></th>
+                <th class="tab-col-1btn" pTooltip="{{ totalIndicators.investorTotalCommitment }}">
+                  {{ totalIndicators.investorTotalCommitment | numberFormat | limitTo : 5 }}
+                </th>
+                <th class="tab-col-1btn"></th>
+                <th class="tab-col-1btn" pTooltip="{{ totalIndicators.totalCommitment }}">
+                  {{ totalIndicators.totalCommitment | numberFormat | limitTo : 5 }}
+                </th>
+                <th class="tab-col-1btn"></th>
+                <th class="tab-col-1btn" pTooltip="{{ totalIndicators.totalPaidIn }}">
+                  {{ totalIndicators.totalPaidIn | numberFormat | limitTo : 5 }}
+                </th>
+                <th class="tab-col-1btn" pTooltip="{{ totalIndicators.totalDistributed }}">
+                  {{ totalIndicators.totalDistributed | numberFormat | limitTo : 5 }}
+                </th>
+                <th class="tab-col-1btn" pTooltip="{{ totalIndicators.totalResidualValue }}">
+                  {{ totalIndicators.totalResidualValue | numberFormat | limitTo : 5 }}
+                </th>
+                <th class="tab-col-1btn" pTooltip="{{ totalIndicators.totalDPI }}">
+                  {{ totalIndicators.totalDPI | numberFormat | limitTo : 5 }}
+                </th>
+                <th class="tab-col-1btn" pTooltip="{{ totalIndicators.totalRVPI }}">
+                  {{ totalIndicators.totalRVPI | numberFormat | limitTo : 5 }}
+                </th>
+                <th pTooltip="{{ totalIndicators.totalTVPI }}">
+                  {{ totalIndicators.totalTVPI | numberFormat | limitTo : 5 }}
+                </th>
+                <th class="tab-col-1btn" *ngIf="typeColumnVisibile"></th>
+
+                <th *ngIf="hasUpdateOperationAccess() && !data?.isReadOnlyAccessRights" class="sticky-action-col"></th>
+              </tr>
+            </ng-template>
+          </p-table>
+        </div>
+      </p-fieldset>
+    </div>
+    <div class="p-col-3">
+      <p-fieldset id="shareholderChart" legend="Pie Chart">
+        <div class="section-not-found" *ngIf="shareholders.length == 0">
+          {{ 'FUND.NO_SHAREHOLDERS_FOUND' | translate }}
+        </div>
+        <div *ngIf="shareholders.length != 0">
+          <highcharts-chart
+            [Highcharts]="Highcharts"
+            [constructorType]="chartConstructor"
+            [options]="chartOptions"
+            (chartInstance)="setChartInstance($event)"
+            [(update)]="updateFromInput"
+            class="Highcharts"
+          >
+          </highcharts-chart>
+        </div>
+      </p-fieldset>
+    </div>
+  </div>
+</div>

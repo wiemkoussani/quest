@@ -1,0 +1,29 @@
+<p-toast></p-toast>
+<div class="header-component p-grid">
+  <div class="p-col-12" align="right">
+    <button
+      pButton
+      type="button"
+      label="{{ 'MESSAGE.SEND_MESSAGE' | translate }}"
+      class="orange-btn"
+      (click)="sendMsg()"
+    ></button>
+  </div>
+</div>
+<q-table [value]="messages" [tableUtil]="tableUtil" (td)="tableDirective = $event">
+  <ng-template qTemplate="Date" let-msg>{{ msg.creationDate | date : 'dd/MM/yyyy' }}</ng-template>
+  <ng-template qTemplate="Subject" let-msg>{{ msg.subject }}</ng-template>
+  <ng-template qTemplate="Body" let-msg>
+    <div class="note-td" *ngIf="msg.body !== undefined" [froalaView]="msg.body"></div>
+  </ng-template>
+  <ng-template qTemplate="Receivers" let-msg
+    ><div class="participant-col" multiple-values-grid-column [valuesGridColumns]="msg.receivers"></div
+  ></ng-template>
+
+  <ng-template qTemplate="RelatedTo" let-msg
+    ><div class="participant-col" multiple-values-grid-column [valuesGridColumns]="msg.relatedTo"></div
+  ></ng-template>
+  <ng-template qTemplate="controlButtons" let-activity>
+    <td class="tab-col-2btn" align="right"></td>
+  </ng-template>
+</q-table>

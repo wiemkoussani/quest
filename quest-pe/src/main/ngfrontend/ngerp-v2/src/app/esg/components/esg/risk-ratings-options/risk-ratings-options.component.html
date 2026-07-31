@@ -1,0 +1,81 @@
+<div class="form-group p-grid">
+  <label class="control-label required">{{ 'TABLE.NAME' | translate }} </label>
+  <input
+    #Name
+    input-validation
+    (invalidInput)="Name.invalid = $event"
+    type="tel"
+    #rName="ngModel"
+    name="rName"
+    pInputText
+    [(ngModel)]="riskRating.name"
+    [ngClass]="{ 'isInvalid-autocomplete': rName.invalid && (rName.dirty || submitted) }"
+    required
+  />
+  <div *ngIf="rName.invalid && (rName.dirty || submitted)" class="msg">
+    {{ 'REQUIRED.REQUIRED_NAME' | translate }}
+  </div>
+</div>
+<div class="form-group p-grid">
+  <label class="control-label required">{{ 'ESG.LEVEL_ENTRY' | translate }}</label>
+  <p-autoComplete
+    #SearchDirective="searchDirective"
+    search-directive
+    [(ngModel)]="riskRating.entryLevel"
+    #entryLevel="ngModel"
+    field="value"
+    [dropdown]="true"
+    [required]="true"
+    [forceSelection]="true"
+    (onClear)="riskRating.entryLevel = null"
+    [suggestions]="SearchDirective.searchResults"
+    (completeMethod)="SearchDirective.syncSearch($event, conf.levels, 'value')"
+    [ngClass]="{ 'isInvalid-autocomplete': entryLevel.invalid && (entryLevel.dirty || submitted) }"
+  >
+  </p-autoComplete>
+  <div *ngIf="entryLevel.invalid && (entryLevel.dirty || submitted)" class="msg">
+    {{ 'REQUIRED.REQUIRED_LEVEL' | translate }}
+  </div>
+  <!-- <div class="msg" [hidden]="entryLevel.valid ||  entryLevel.pristine">
+                    Risk Rating is required
+                </div> -->
+</div>
+<div class="form-group p-grid">
+  <label class="control-label required">{{ 'ESG.CURRENT_LEVEL' | translate }}</label>
+  <p-autoComplete
+    [(ngModel)]="riskRating.currExitLevel"
+    #currExitLevel="ngModel"
+    field="value"
+    [dropdown]="true"
+    [forceSelection]="true"
+    (onClear)="riskRating.currExitLevel = null"
+    [suggestions]="SearchDirective.searchResults"
+    (completeMethod)="SearchDirective.syncSearch($event, conf.levels, 'value')"
+    [required]="true"
+    [ngClass]="{ 'isInvalid-autocomplete': currExitLevel.invalid && (currExitLevel.dirty || submitted) }"
+  >
+  </p-autoComplete>
+  <div *ngIf="currExitLevel.invalid && (currExitLevel.dirty || submitted)" class="msg">
+    {{ 'REQUIRED.REQUIRED_EXIT_LEVEL' | translate }}
+  </div>
+  <!-- <div class="msg" [hidden]="currExitLevel.valid ||  currExitLevel.pristine">
+                    Current/exit level is required
+                </div> -->
+</div>
+<p-footer>
+  <button
+    pButton
+    type="button"
+    class="gray-btn"
+    (click)="display = false"
+    label="{{ 'BUTTON.CANCEL' | translate }}"
+  ></button>
+  <button
+    pButton
+    type="button"
+    class="orange-btn"
+    (click)="addRiskRating(riskRating, Name.invalid)"
+    label="{{ 'BUTTON.SAVE' | translate }}"
+  ></button>
+</p-footer>
+<p-toast></p-toast>

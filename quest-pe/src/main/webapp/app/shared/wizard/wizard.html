@@ -1,0 +1,63 @@
+<div id="wizard-container">
+	      <ul>
+	        <li ng-class="{'selected': (currentStatus) == 'IDENTIFIED'  && !deadDeal ,'disabled-selected-status': (currentStatus) == 'IDENTIFIED' && (onHoldDeal ||deadDeal) , 'skipped': checkSkipped('IDENTIFIED')}" ng-click="changeDealStatusFunction({newStatus:'IDENTIFIED'})">
+	        	<a href="javascript: void(0)">
+	        	<!-- inprogress -->
+	        		<span>Identified</span>
+	        	</a>
+	       	</li>
+	        <li ng-class="{'selected': (currentStatus) == 'SCREENING_COMMITTEE'   && !deadDeal ,'followon-selected' : (followOnDeal) == 'SCREENING_COMMITTEE','skipped': checkSkipped('SCREENING_COMMITTEE') , 'disabled-selected-status': (followOnDeal) == 'SCREENING_COMMITTEE' && onHoldDeal || (currentStatus) == 'SCREENING_COMMITTEE' && onHoldDeal , 'requested-status' : (requestedStatus == 'SCREENING_COMMITTEE') }" ng-click="changeDealStatusFunction({newStatus:'SCREENING_COMMITTEE'})">
+	        	<a href="javascript: void(0)">
+	        		<span>Screening Committee</span>
+	        	</a>
+	        </li>
+	        <li ng-class="{'selected': (currentStatus) == 'TERM_SHEET'   && !deadDeal,'disabled-selected-status': (currentStatus) == 'TERM_SHEET' && onHoldDeal , 'followon-selected' : (followOnDeal) == 'TERM_SHEET','skipped': checkSkipped('TERM_SHEET') , 'requested-status' : (requestedStatus == 'TERM_SHEET')}" ng-click="changeDealStatusFunction({newStatus:'TERM_SHEET'})">
+	        	<a href="javascript: void(0)">
+	        		<span>Term Sheet</span>
+	        	</a>
+	        </li>
+	        <li ng-class="{'selected': (currentStatus) == 'DUE_DILIGENCE' && !deadDeal, 'disabled-selected-status': (currentStatus) == 'DUE_DILIGENCE' && onHoldDeal , 'skipped': checkSkipped('DUE_DILIGENCE'), 'requested-status' : (requestedStatus == 'DUE_DILIGENCE') }" ng-click="changeDealStatusFunction({newStatus:'DUE_DILIGENCE'})">
+	        	<a href="javascript: void(0)">
+	        		<span>Due Diligence</span>
+	        	</a>
+	        </li>
+	        <li ng-class="{'selected': (currentStatus) == 'SIGNING'  && !deadDeal, 'disabled-selected-status': (currentStatus) == 'SIGNING' && onHoldDeal , 'skipped': checkSkipped('SIGNING') , 'requested-status' : (requestedStatus == 'SIGNING') }" ng-click="changeDealStatusFunction({newStatus:'SIGNING'})">
+	        	<a href="javascript: void(0)">
+	        		<span>Signing</span>
+	        	</a>
+	        </li>
+	        <li ng-class="{'selected': (currentStatus) == 'IN_PORTFOLIO' && followOnDeal != 'SCREENING_COMMITTEE', 'skipped': checkSkipped('IN_PORTFOLIO'), 'requested-status' : (requestedStatus == 'IN_PORTFOLIO') }" ng-click="changeDealStatusFunction({newStatus:'IN_PORTFOLIO'})">
+	        	<a href="javascript: void(0)">
+	        	<span>In Portfolio</span></a>
+	        </li>
+	        <li  ng-class="{'selected': (currentStatus) == 'EXITED' , 'requested-status' : (requestedStatus == 'EXITED')}" ng-click="changeDealStatusFunction({newStatus:'EXITED'})">
+	        	<a href="javascript: void(0)">
+	        		<span>Exited</span>
+	        	</a>
+	        </li>
+	        <li  ng-class="{'selected': (currentStatus) == 'ON_HOLD' ,'followon-selected' :(followOnDeal) == 'ON_HOLD' , 'onhold-selected':onHoldDeal}" ng-click="changeDealStatusFunction({newStatus:'ON_HOLD'})">
+	        	<a href="javascript: void(0)">
+	        		<span >On hold</span>
+	        	</a>
+	        </li>
+	        <li href="javascript: void(0)" ng-class="{'selected': deadDeal , 'requested-status' : (requestedStatus == 'DEAD')}" ng-click="changeDealStatusFunction({newStatus:'DEAD'})">
+	        	<a href="javascript: void(0)">
+	        		<span>Dead</span>
+	        	</a>
+	        </li>
+	      </ul>
+</div>
+<div id="wizard-histories" ng-if="activeInputWizard">
+	<ul>
+		<li class="wz-hist-md"><label>{{!history['IDENTIFIED'] ? "-" : history['IDENTIFIED']| date:"MM/dd/yyyy"}}</label></li>
+		<li class="wz-hist-lg"><label>{{!history['SCREENING_COMMITTEE'] ? "-" :history['SCREENING_COMMITTEE']| date:"MM/dd/yyyy"}}</label></li>
+		<li class="wz-hist-md"><label>{{!history['TERM_SHEET'] ? "-" :history['TERM_SHEET']| date:"MM/dd/yyyy"}}</label></li>
+		<li class="wz-hist-md"><label>{{!history['DUE_DILIGENCE'] ? "-" :history['DUE_DILIGENCE']| date:"MM/dd/yyyy"}}</label></li>
+		<li class="wz-hist-sm"><label>{{!history['SIGNING'] ? "-" :history['SIGNING']| date:"MM/dd/yyyy"}}</label></li>
+		<li class="wz-hist-sm"><label>{{!history['IN_PORTFOLIO'] ? "-" :history['IN_PORTFOLIO']| date:"MM/dd/yyyy"}}</label></li>
+		<li class="wz-hist-sm"><label>{{!history['EXITED'] ? "-" :history['EXITED']| date:"MM/dd/yyyy"}}</label></li>
+		<li class="wz-hist-sm"><label>{{!history['ON_HOLD'] ? "-" :history['ON_HOLD']| date:"MM/dd/yyyy"}}</label></li>
+		<li class="wz-hist-sm"><label>{{!history['DEAD'] ? "-" :history['DEAD']| date:"MM/dd/yyyy"}}</label></li>
+		
+	</ul>
+</div>

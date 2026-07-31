@@ -1,0 +1,10 @@
+export enum RuleScopeEnum {
+  COMBINED,
+  CONTACT,
+  COMPANY,
+  INVESTOR,
+  GICS,
+  LOCATION,
+  PARAMETER,
+  OTHER_COMPANY,
+}

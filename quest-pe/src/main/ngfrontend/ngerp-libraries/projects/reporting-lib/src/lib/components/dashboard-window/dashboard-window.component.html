@@ -1,0 +1,552 @@
+<lib-custom-spinner
+  [spinnerName]="'spinnerDefaultName'"
+  [spinnerUniqueName]="'spinnerUniqueName'"
+  [onSpinnerLoading]="loading"
+>
+</lib-custom-spinner>
+<div [ngClass]="{ hidden: loading }" id="investorDashboarsSection">
+  <div class="p-grid">
+    <div class="dashboard-cut-of-dates">
+      <span *ngIf="!state.disabledCutOffDate" class="cut-off-date">
+        <i class="fa fa-calendar-times-o cut-off-date-calendar" aria-hidden="true"></i>Cut-Off Date
+        <span class="badge-info"> </span>
+      </span>
+    </div>
+    <div class="dashboard-cut-of-dates">
+      <span *ngIf="!state.disabledCutOffDate" class="cut-off-date">
+        <i class="fa fa-calendar cut-off-date-calendar" aria-hidden="true"></i>As Of Date
+        <span class="badge-info"> </span>
+      </span>
+    </div>
+  </div>
+
+  <div class="scroll">
+    <div id="investorDashboardOverviewSection" class="p-grid metrics">
+      <div class="dashboard-dates">
+        <span *ngIf="!state.disabledCutOffDate" class="cut-off-date" pTooltip="{{ todayDate | date : 'dd/MM/yyyy' }}">
+          <i class="fa fa-calendar" aria-hidden="true"></i>
+        </span>
+      </div>
+      <table class="metrics-container p-10">
+        <tr>
+          <td rowspan="2"><img src="assets/img/nav.png" /></td>
+          <td class="overview-box-title">Investor</td>
+          <td rowspan="2"><img src="assets/img/commited.png" /></td>
+          <td class="overview-box-title">Committed</td>
+          <td rowspan="2"><img src="assets/img/paid-in.png" /></td>
+          <td class="overview-box-title">Paid-In</td>
+          <td rowspan="2"><img src="assets/img/distributed.png" /></td>
+          <td class="overview-box-title">Distributed</td>
+          <!--<td rowspan="2"><img src="assets/img/residual-value.png"/></td>
+      <td class="overview-box-title">Residual Value</td>-->
+          <td rowspan="2"><img src="assets/img/nb-companies.png" /></td>
+          <td class="overview-box-title">Nb of Companies</td>
+          <td rowspan="2"><img src="assets/img/nb-companies.png" /></td>
+          <td class="overview-box-title">Nb of Current Companies</td>
+          <!--<td rowspan="2"><img src="assets/img/Total-value.png"/></td>
+      <td class="overview-box-title">Total Value</td>-->
+        </tr>
+        <tr>
+          <td class="overview-box-count">
+            {{ metrics.investorName }}
+          </td>
+
+          <td class="overview-box-count">
+            {{ dashboardCharts.totals.investorCommitments | number : '1.0-0' }}
+          </td>
+          <td class="overview-box-count" *ngIf="state.isMCPOrFtiOrIandPOrRedMedOrCdg">
+            {{ dashboardCharts.totals.paidInCapital | abs | number : '1.0-0' }}
+          </td>
+          <td class="overview-box-count" *ngIf="!state.isMCPOrFtiOrIandPOrRedMedOrCdg">
+            {{ dashboardCharts.totals.paidInCapital | number : '1.0-0' }}
+          </td>
+          <td class="overview-box-count">
+            {{ dashboardCharts.totals.distributedCapital | number : '1.0-0' }}
+          </td>
+          <!--<td class="overview-box-count">{{dashboardCharts.totals.residualValue | numberFormat}}</td>-->
+          <td class="overview-box-count">{{ metrics.companiesNumber }}</td>
+          <td class="overview-box-count">{{ metrics.currentCompaniesNumber }}</td>
+
+          <!--<td class="overview-box-count">{{dashboardCharts.totals.totalValue | numberFormat}}</td>-->
+        </tr>
+      </table>
+    </div>
+
+    <div id="investorPerformanceMetricsSection" class="p-grid second-dashbord-list metrics">
+      <div class="dashboard-dates">
+        <span *ngIf="!state.disabledCutOffDate" pTooltip="{{ cutOffDate | date : 'dd/MM/yyyy' }}" class="cut-off-date">
+          <i class="fa fa-calendar-times-o" aria-hidden="true"></i>
+        </span>
+      </div>
+      <table class="dash-value-tab dashboard-stat2">
+        <thead>
+          <tr>
+            <!--        <th class="title-dashbord">Nb of current Companies</th>-->
+            <th class="title-dashbord" *featureToggle="'INVESTOR_PORTAL.DASHBOARD.NB_OF_EXITED_COMPANY'">
+              Nb of exited Companies
+            </th>
+            <th class="title-dashbord">Total invested</th>
+            <th class="title-dashbord" *featureToggle="'INVESTOR_PORTAL.DASHBOARD.TOTAL_COST_OF_EXITED'">
+              {{ 'INVESTOR_PORTAL.DASHBOARD.TOTAL_COST_OF_EXITED' | translate }}
+            </th>
+            <th class="title-dashbord">Realized Proceeds</th>
+            <th class="title-dashbord">Fmv remaining</th>
+            <th class="title-dashbord">Overall gross multiple</th>
+            <th class="title-dashbord">{{ 'INVESTOR_PORTAL.DASHBOARD.OVERALL_CAPITAL_GAIN' | translate }}</th>
+            <th class="title-dashbord">Gross Multiple of exits</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <!--        <td class="number">{{ metrics.currentCompaniesNumber }}</td>-->
+            <td class="number" *featureToggle="'INVESTOR_PORTAL.DASHBOARD.NB_OF_EXITED_COMPANY'">
+              {{ metrics.exitedCompaniesNumber }}
+            </td>
+            <td class="number">{{ metrics.totalInvested | number : '1.0-0' }}</td>
+            <td class="number" *featureToggle="'INVESTOR_PORTAL.DASHBOARD.TOTAL_COST_OF_EXITED'">
+              {{ metrics.totalCostOfExited | numberFormat }}
+            </td>
+            <td class="number">{{ metrics.realizedProceeds | number : '1.0-0' }}</td>
+            <td class="number">{{ metrics.fmvRemaining | number : '1.0-0' }}</td>
+            <td class="number">{{ metrics.overallGrossMultiple }}</td>
+            <td class="number">{{ metrics.overallCapitalGain | number : '1.0-0' }}</td>
+            <td class="number">{{ metrics.grossMultipleOfExits }}</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="p-grid">
+      <p-carousel [value]="carouselItems" [numVisible]="1" [numScroll]="1" [circular]="true">
+        <ng-template pTemplate="item" let-item>
+          <ng-container *ngIf="item.id === 1">
+            <div class="p-grid div-1">
+              <p-fieldset id="investorFundsPerformanceSection" legend="Fund" class="fieldset">
+                <div align="right">
+                  <button
+                    *ngIf="state.disabledCutOffDate"
+                    pButton
+                    icon="fa fa-cloud-download"
+                    type="button"
+                    Class="icon-button icon-30 blue-border-icon"
+                    (click)="exportCapitalAccount()"
+                  ></button>
+                </div>
+                <div class="container p-col-6" style="float: left">
+                  <div class="p-grid cut-off-date-table-container">
+                    <div class="cut-off-date-table">
+                      <span
+                        *ngIf="!state.disabledCutOffDate"
+                        pTooltip="{{ todayDate | date : 'dd/MM/yyyy' }}"
+                        class="cut-off-date"
+                      >
+                        <i class="fa fa-calendar" aria-hidden="true"></i>
+                      </span>
+                    </div>
+                  </div>
+
+                  <div
+                    class="section-not-found list-not-found"
+                    *ngIf="isLoadedFundsPerformance && fundPerformanceList.length == 0"
+                  >
+                    <i class="fa-solid fa fa-ban ban-icon p-mr-2"></i>
+                    <span class="not-found-msg">{{ 'INVESTOR_PORTAL.DASHBOARD.DATA_NOT_FOUND' | translate }}</span>
+                  </div>
+                  <div class="p-grid" *ngIf="isLoadedFundsPerformance && fundPerformanceList.length > 0">
+                    <div class="p-col-2 column-left">
+                      <div class="fund-name" [style.display]="state.show ? 'inherit' : 'none'">Fund</div>
+                      <div [style.display]="state.show ? 'inherit' : 'none'">Year</div>
+                      <div [style.display]="state.show ? 'inherit' : 'none'">Currency</div>
+                      <div [style.display]="state.show ? 'inherit' : 'none'">Fund Size</div>
+                      <div [style.display]="state.show ? 'inherit' : 'none'">Committed Capital</div>
+                      <div [style.display]="state.show ? 'inherit' : 'none'">
+                        {{ 'INVESTOR_PORTAL.DASHBOARD.PERCENTAGE_HELD' | translate }}
+                      </div>
+                      <div [style.display]="state.show ? 'inherit' : 'none'">
+                        {{ 'INVESTOR_PORTAL.DASHBOARD.PAID_IN_CAPITAL' | translate }}
+                      </div>
+                      <div [style.display]="state.show ? 'inherit' : 'none'">% Paid-In</div>
+                      <div [style.display]="state.show ? 'inherit' : 'none'">Uncalled Capital</div>
+                      <div [style.display]="state.show ? 'inherit' : 'none'">Distributed Capital</div>
+                      <!--<div [style.display]="(state.show ? 'inherit' : 'none')">Residual Value</div>
+        <div [style.display]="(state.show ? 'inherit' : 'none')">Total Value</div>
+        <div [style.display]="(state.show ? 'inherit' : 'none')">DPI</div>
+        <div [style.display]="(state.show ? 'inherit' : 'none')">RVPI </div>
+        <div [style.display]="(state.show ? 'inherit' : 'none')">TVPI </div>
+        <div [style.display]="(state.show ? 'inherit' : 'none')">Gross IRR</div>
+        <div [style.display]="(state.show ? 'inherit' : 'none')">Net IRR </div>-->
+                    </div>
+
+                    <div
+                      class="items"
+                      [ngClass]="{
+                        items: !state.disabledFundTotalColumn,
+                        'hide-total': state.disabledFundTotalColumn
+                      }"
+                    >
+                      <div
+                        [ngClass]="{
+                          item1: styleSelector === 1,
+                          item2: styleSelector === 2,
+                          item3: styleSelector === 3,
+                          item4: styleSelector === 4,
+                          item5: styleSelector === 5,
+                          item6: styleSelector === 6,
+                          item7: styleSelector === 7,
+                          item: styleSelector === 0
+                        }"
+                        *ngFor="let fund of fundPerformanceList"
+                      >
+                        <div class="fund-name">{{ fund.fundShortName }}</div>
+                        <div class="fund-value">{{ fund.year }}</div>
+                        <div class="fund-value">{{ fund.currency }}</div>
+                        <div class="fund-value">{{ fund.fundSize | number : '1.0-0' }}</div>
+                        <div class="fund-value">
+                          {{ fund.investorCommitments | number : '1.0-0' }}
+                        </div>
+                        <div class="fund-value">{{ fund.heldPercentage }}%</div>
+                        <div class="fund-value" *ngIf="state.isMCPOrFtiOrIandPOrRedMedOrCdg">
+                          {{ fund.paidInCapital | abs | number : '1.0-0' }}
+                        </div>
+                        <div class="fund-value" *ngIf="!state.isMCPOrFtiOrIandPOrRedMedOrCdg">
+                          {{ fund.paidInCapital | number : '1.0-0' }}
+                        </div>
+                        <div class="fund-value">{{ fund.paidInPercentage }}%</div>
+                        <div class="fund-value">
+                          {{ fund.uncalledCapital | number : '1.0-0' }}
+                        </div>
+                        <div class="fund-value">
+                          {{ fund.distributedCapital | number : '1.0-0' }}
+                        </div>
+                        <!--<div class="fund-value">{{fund.residualValue | numberFormat}}<label *ngIf="fund.residualValue == undefined">-</label></div>
+          <div class="fund-value">{{fund.totalValue | numberFormat}}</div>
+          <div class="fund-value">{{fund.dpi | numberFormat}}<label *ngIf="fund.dpi == undefined">-</label></div>
+          <div class="fund-value">{{fund.rvpi | numberFormat}}<label *ngIf="fund.rvpi == undefined">-</label></div>
+          <div class="fund-value">{{fund.tvpi | numberFormat}}<label *ngIf="fund.tvpi == undefined">-</label></div>
+          <div class="fund-value">{{fund.grossIRR | number}}%</div>
+          <div class="fund-value">{{fund.netIRR | number}}%</div>-->
+                      </div>
+                    </div>
+
+                    <div
+                      class="p-col-1 total no-padding"
+                      style="text-align: center"
+                      *featureToggle="'INVESTOR_PORTAL.DASHBOARD.FUND_TOTAL_COLUMN'"
+                    >
+                      <div class="fund-name" [style.display]="state.show ? 'inherit' : 'none'">Total</div>
+                      <div class="total-value" [style.display]="state.show ? 'inherit' : 'none'">-</div>
+                      <div class="total-value" [style.display]="state.show ? 'inherit' : 'none'">-</div>
+                      <div class="total-value" [style.display]="state.show ? 'inherit' : 'none'">
+                        {{ dashboardCharts.totals.fundSize | number : '1.0-0' }}
+                      </div>
+                      <div class="total-value" [style.display]="state.show ? 'inherit' : 'none'">
+                        {{ dashboardCharts.totals.investorCommitments | number : '1.0-0' }}
+                      </div>
+                      <div class="total-value" [style.display]="state.show ? 'inherit' : 'none'">
+                        {{ dashboardCharts.totals.heldPercentage | number }}%
+                      </div>
+                      <div class="total-value" [style.display]="state.show ? 'inherit' : 'none'">
+                        {{ dashboardCharts.totals.paidInCapital | number : '1.0-0' }}
+                      </div>
+                      <div class="total-value" [style.display]="state.show ? 'inherit' : 'none'">
+                        {{ dashboardCharts.totals.paidInPercentage | number }}%
+                      </div>
+                      <div class="total-value" [style.display]="state.show ? 'inherit' : 'none'">
+                        {{ dashboardCharts.totals.uncalledCapital | number : '1.0-0' }}
+                      </div>
+                      <div class="total-value" [style.display]="state.show ? 'inherit' : 'none'">
+                        {{ dashboardCharts.totals.distributedCapital | number : '1.0-0' }}
+                      </div>
+                      <!--<div class="total-value" [style.display]="(state.show ? 'inherit' : 'none')">{{dashboardCharts.totals.residualValue | numberFormat}}</div>
+        <div class="total-value" [style.display]="(state.show ? 'inherit' : 'none')">{{dashboardCharts.totals.totalValue | numberFormat}}</div>
+        <div class="total-value" [style.display]="(state.show ? 'inherit' : 'none')">{{dashboardCharts.totals.dpi | numberFormat}}</div>
+        <div class="total-value" [style.display]="(state.show ? 'inherit' : 'none')">{{dashboardCharts.totals.rvpi | numberFormat}}</div>
+        <div class="total-value" [style.display]="(state.show ? 'inherit' : 'none')">{{dashboardCharts.totals.tvpi | numberFormat}}</div>
+        <div class="total-value" [style.display]="(state.show ? 'inherit' : 'none')">-</div>
+        <div class="total-value" [style.display]="(state.show ? 'inherit' : 'none')">-</div>-->
+                    </div>
+                  </div>
+                  <!--end of table-->
+
+                  <!--end of table-col-md7-->
+                  <!--bar chart-->
+                </div>
+
+                <div class="p-col-12 lg-5 bar-chart" style="float: left" *ngIf="!state.disabledBarChart">
+                  <highcharts-chart
+                    [Highcharts]="Highcharts"
+                    [constructorType]="chartConstructor"
+                    [options]="dashboardCharts.barchart"
+                  >
+                  </highcharts-chart>
+
+                  <button (click)="moveRight()" class="btn btn-icon btn-sm btn-default" class="arrows">
+                    <i class="fas fa-arrow-left"></i>
+                  </button>
+                  <button (click)="moveLeft()" class="btn btn-icon btn-sm btn-default" class="arrows arrow-right">
+                    <i class="fas fa-arrow-right"></i>
+                  </button>
+                </div>
+                <div class="p-col-6 bar-chart container" style="float: left" *ngIf="state.disabledBarChart">
+                  <div class="p-grid bar-chart-date-container">
+                    <div class="bar-chart-date">
+                      <span
+                        pTooltip="{{ cutOffDate | date : 'dd/MM/yyyy' }}"
+                        *ngIf="!state.disabledCutOffDate"
+                        class="cut-off-date"
+                      >
+                        <i class="fa fa-calendar-times-o" aria-hidden="true"></i>
+                      </span>
+                    </div>
+                  </div>
+
+                  <div
+                    class="section-not-found list-not-found"
+                    *ngIf="isLoadedFundsNames && dashboardCharts.fundNames.length == 0"
+                  >
+                    <i class="fa-solid fa fa-ban ban-icon p-mr-2"></i>
+                    <span class="not-found-msg">{{ 'INVESTOR_PORTAL.DASHBOARD.DATA_NOT_FOUND' | translate }}</span>
+                  </div>
+                  <div *ngIf="isLoadedFundsNames && dashboardCharts.fundNames.length > 0">
+                    <highcharts-chart
+                      [Highcharts]="Highcharts"
+                      [constructorType]="chartConstructor"
+                      [options]="dashboardCharts.fundChart"
+                    >
+                    </highcharts-chart>
+                    <button
+                      (click)="moveLeft()"
+                      class="btn btn-icon btn-sm btn-default"
+                      class="arrows"
+                      *ngIf="!state.disabledMoveLeft"
+                    >
+                      <i class="fas fa-arrow-left"></i>
+                    </button>
+                    <button
+                      (click)="moveRight()"
+                      class="btn btn-icon btn-sm btn-default"
+                      class="arrows arrow-right"
+                      *ngIf="!state.disabledMoveRight"
+                    >
+                      <i class="fas fa-arrow-right"></i>
+                    </button>
+                  </div>
+                </div>
+                <!--end--of-bar chart-->
+              </p-fieldset>
+            </div>
+          </ng-container>
+          <ng-container *ngIf="item.id === 2">
+            <div class="p-grid div-2" class="fieldset">
+              <p-fieldset legend="Portfolio">
+                <div class="p-grid bar-chart-cut-date">
+                  <div class="bar-chart-date">
+                    <span
+                      pTooltip="{{ cutOffDate | date : 'dd/MM/yyyy' }}"
+                      *ngIf="!state.disabledCutOffDate"
+                      class="cut-off-date"
+                    >
+                      <i class="fa fa-calendar-times-o" aria-hidden="true"></i>
+                    </span>
+                  </div>
+                </div>
+                <div class="p-col-12 lg-7" style="float: left" *ngIf="!state.disabledGlobalPortfolioChart">
+                  <p-table
+                    [value]="portfoliotable"
+                    [paginator]="true"
+                    [totalRecords]="portfolioGridPaginationConfig.totalRecords"
+                    [rows]="portfolioGridPaginationConfig.rowsPerPage"
+                    [resizableColumns]="true"
+                    [lazy]="true"
+                    (onLazyLoad)="getPortfolioGridPage($event)"
+                  >
+                    <ng-template pTemplate="header">
+                      <tr>
+                        <th class="dash-company-col"></th>
+                        <th colspan="6"></th>
+                        <th colspan="2" style="background-color: #3399cc8e; text-align: center">Realized</th>
+                        <th colspan="2" style="background-color: #3399cc8e; text-align: center">Unrealized</th>
+                      </tr>
+                      <tr>
+                        <th class="dash-company-col">Company</th>
+                        <th>Fund</th>
+                        <th>Country</th>
+                        <th class="dash-company-col" style="width: 100px">Sector</th>
+                        <th>Tot.Inv</th>
+
+                        <th>% Held</th>
+                        <th>% div</th>
+                        <th>Cost Mult</th>
+                        <th>IRR</th>
+                        <th>Cost Mult</th>
+                        <th>IRR</th>
+                      </tr>
+                    </ng-template>
+                    <ng-template pTemplate="body" let-deal>
+                      <tr>
+                        <td class="dash-company-col">{{ deal.companyName }}</td>
+                        <td>
+                          {{ deal.investmentEntities.firstInvestment.investmentEntity.name }}
+                        </td>
+                        <td>{{ deal.country?.name }}</td>
+                        <td class="dash-company-col">
+                          <div id="sector-deal-{{ deal.id }}" (click)="state.showPanel($event, op, deal.id)">
+                            {{ getSectorNamesAsString(deal.sectors) | limitTo : '10' }}
+                          </div>
+                          <p-overlayPanel appendTo="body" #op [dismissable]="true" appendTo="dash-company-col">
+                            {{ getSectorNamesAsString(deal.sectors) }}
+                          </p-overlayPanel>
+                        </td>
+                        <td>
+                          {{ deal.portfolioSimulation.totalInvested | number : '1.0-0' }}
+                        </td>
+                        <td>{{ deal.portfolioSimulation.held }}%</td>
+                        <td>{{ deal.portfolioSimulation.divested }}%</td>
+                        <td *ngIf="deal.portfolioSimulation.overallCostMultiple !== 0; else default1">
+                          x{{ deal.portfolioSimulation.overallCostMultiple | number : '1.0-0' }}
+                        </td>
+                        <ng-template #default1>
+                          <td>
+                            {{ deal.portfolioSimulation.overallCostMultiple | number : '1.0-0' }}
+                          </td>
+                        </ng-template>
+                        <td
+                          *ngIf="
+                            deal.portfolioSimulation.overallGrossIrr !== 0 &&
+                              deal.portfolioSimulation.overallGrossIrr !== 1000;
+                            else defaultIrr
+                          "
+                        >
+                          {{ deal.portfolioSimulation.overallGrossIrr }}%
+                        </td>
+                        <ng-template #defaultIrr>
+                          <td>-</td>
+                        </ng-template>
+
+                        <td *ngIf="deal.portfolioSimulation.unrealizedCostMultiple !== 0; else default">
+                          x{{ deal.portfolioSimulation.unrealizedCostMultiple | number : '1.0-0' }}
+                        </td>
+                        <ng-template #default>
+                          <td>
+                            {{ deal.portfolioSimulation.unrealizedCostMultiple | number : '1.0-0' }}
+                          </td>
+                        </ng-template>
+
+                        <td
+                          *ngIf="
+                            deal.portfolioSimulation.unrealizedGrossIrr !== 0 &&
+                              deal.portfolioSimulation.unrealizedGrossIrr !== 1000;
+                            else defaultIrr
+                          "
+                        >
+                          {{ deal.portfolioSimulation.unrealizedGrossIrr }}%
+                        </td>
+                      </tr>
+                    </ng-template>
+                  </p-table>
+                </div>
+                <!-------tabs------>
+                <div
+                  [ngClass]="{
+                    'p-col-12 lg-5': !state.disabledGlobalPortfolioChart,
+                    'p-col-12': state.disabledGlobalPortfolioChart
+                  }"
+                  style="float: left"
+                >
+                  <p-tabView (onChange)="onTabChange($event)">
+                    <p-tabPanel header="Total" [selected]="true">
+                      <div class="p-grid">
+                        <div class="p-col-6">
+                          <div
+                            class="section-not-found indicators-chart"
+                            *ngIf="dashboardIndicators.sectorSource.length == 0"
+                          >
+                            <i class="fa-solid fa fa-ban ban-icon p-mr-2"></i>
+                            <span class="not-found-msg">{{
+                              'INVESTOR_PORTAL.DASHBOARD.DATA_NOT_FOUND' | translate
+                            }}</span>
+                          </div>
+                          <lib-allocation-pie-chart
+                            *ngIf="dashboardIndicators.sectorSource.length > 0"
+                            [data]="dashboardIndicators.sectorSource"
+                            [type]="'sector'"
+                            [width]="350"
+                            [height]="400"
+                            [title]="'Total distribution per sector'"
+                          ></lib-allocation-pie-chart>
+                        </div>
+                        <div class="p-col-6">
+                          <div
+                            class="section-not-found indicators-chart"
+                            *ngIf="dashboardIndicators.countrySource.length == 0"
+                          >
+                            <i class="fa-solid fa fa-ban ban-icon p-mr-2"></i>
+                            <span class="not-found-msg">{{
+                              'INVESTOR_PORTAL.DASHBOARD.DATA_NOT_FOUND' | translate
+                            }}</span>
+                          </div>
+                          <lib-allocation-pie-chart
+                            *ngIf="dashboardIndicators.countrySource.length > 0"
+                            [data]="dashboardIndicators.countrySource"
+                            [type]="'country'"
+                            [width]="350"
+                            [height]="400"
+                            [title]="'Total distribution per country'"
+                          ></lib-allocation-pie-chart>
+                        </div>
+                      </div>
+                    </p-tabPanel>
+
+                    <p-tabPanel *ngFor="let fund of fundPerformanceList" header="{{ fund.fundShortName }}">
+                      <div class="p-grid">
+                        <div class="p-col-6">
+                          <div
+                            class="section-not-found indicators-chart"
+                            *ngIf="dashboardIndicators.sectorSource.length == 0"
+                          >
+                            <i class="fa-solid fa fa-ban ban-icon p-mr-2"></i>
+                            <span class="not-found-msg">{{
+                              'INVESTOR_PORTAL.DASHBOARD.DATA_NOT_FOUND' | translate
+                            }}</span>
+                          </div>
+                          <lib-allocation-pie-chart
+                            *ngIf="dashboardIndicators.sectorSource.length > 0"
+                            [data]="dashboardIndicators.sectorSource"
+                            [type]="'sector'"
+                            [width]="350"
+                            [height]="400"
+                            [title]="'Distribution per sector'"
+                          ></lib-allocation-pie-chart>
+                        </div>
+                        <div class="p-col-6">
+                          <div
+                            class="section-not-found indicators-chart"
+                            *ngIf="dashboardIndicators.countrySource.length == 0"
+                          >
+                            <i class="fa-solid fa fa-ban ban-icon p-mr-2"></i>
+                            <span class="not-found-msg">{{
+                              'INVESTOR_PORTAL.DASHBOARD.DATA_NOT_FOUND' | translate
+                            }}</span>
+                          </div>
+                          <lib-allocation-pie-chart
+                            *ngIf="dashboardIndicators.countrySource.length > 0"
+                            [data]="dashboardIndicators.countrySource"
+                            [type]="'country'"
+                            [width]="350"
+                            [height]="400"
+                            [title]="'Distribution per country'"
+                          ></lib-allocation-pie-chart>
+                        </div>
+                      </div>
+                    </p-tabPanel>
+                  </p-tabView>
+                </div>
+              </p-fieldset>
+            </div>
+          </ng-container>
+        </ng-template>
+      </p-carousel>
+      <!-------tabs------>
+    </div>
+  </div>
+</div>

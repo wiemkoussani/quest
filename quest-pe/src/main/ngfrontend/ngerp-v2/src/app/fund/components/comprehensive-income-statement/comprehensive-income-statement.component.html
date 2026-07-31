@@ -1,0 +1,358 @@
+<form #FREventForm="ngForm">
+  <div class="p-grid">
+    <div class="form-group p-col-6">
+      <span>Date</span>
+    </div>
+    <div align="right" class="form-group p-col-6">
+      <p-calendar
+        #IssueDate="ngModel"
+        [required]="true"
+        name="IssueDate"
+        [(ngModel)]="statement.issueDate"
+        dateFormat="dd/mm/yy"
+        [disabled]="data?.readOnly"
+        [ngClass]="{ 'isInvalid-autocomplete': (submitted || IssueDate.dirty) && IssueDate.invalid }"
+      ></p-calendar>
+      <div *ngIf="IssueDate.invalid && (submitted || IssueDate.dirty)" class="msg">Issue date is required</div>
+    </div>
+  </div>
+  <div class="p-grid scroll">
+    <div class="p-col-12">
+      <label class="bold">Income</label>
+    </div>
+    <div class="p-col-8">
+      <label class="indicator">Other net changes in fair value of financial assets</label>
+    </div>
+    <div class="p-col-4">
+      <input
+        type="text"
+        number-format
+        pInputText
+        name="num"
+        [readonly]="data?.readOnly"
+        (number)="statement.otherNetChangesOfFinancialAssets = $event; onIncomeIndicatorChange()"
+        onfocus="this.select()"
+        (keydown)="onDelete($event)"
+        [stringToNumber]="
+          statement.otherNetChangesOfFinancialAssets != null
+            ? statement.otherNetChangesOfFinancialAssets.toString(10)
+            : ''
+        "
+      />
+    </div>
+    <div class="p-col-8">
+      <label class="indicator">Realized gain/loss</label>
+    </div>
+    <div class="p-col-4">
+      <input
+        type="text"
+        number-format
+        pInputText
+        name="num"
+        [readonly]="data?.readOnly"
+        (number)="statement.realizedGainLoss = $event; onIncomeIndicatorChange()"
+        onfocus="this.select()"
+        (keydown)="onDelete($event)"
+        [stringToNumber]="statement.realizedGainLoss != null ? statement.realizedGainLoss.toString(10) : ''"
+      />
+    </div>
+    <div class="p-col-8">
+      <label class="indicator">Transaction cost</label>
+    </div>
+    <div class="p-col-4">
+      <input
+        type="text"
+        number-format
+        pInputText
+        name="num"
+        [readonly]="data?.readOnly"
+        (number)="statement.transactionCost = $event; onIncomeIndicatorChange()"
+        onfocus="this.select()"
+        (keydown)="onDelete($event)"
+        [stringToNumber]="statement.transactionCost != null ? statement.transactionCost.toString(10) : ''"
+      />
+    </div>
+    <div class="p-col-8">
+      <label class="indicator">Interest Income</label>
+    </div>
+    <div class="p-col-4">
+      <input
+        type="text"
+        number-format
+        pInputText
+        name="num"
+        [readonly]="data?.readOnly"
+        (number)="statement.interestIncome = $event; onIncomeIndicatorChange()"
+        onfocus="this.select()"
+        (keydown)="onDelete($event)"
+        [stringToNumber]="statement.interestIncome != null ? statement.interestIncome.toString(10) : ''"
+      />
+    </div>
+    <div class="p-col-8">
+      <label class="indicator">Dividend Income</label>
+    </div>
+    <div class="p-col-4">
+      <input
+        type="text"
+        number-format
+        pInputText
+        name="num"
+        (number)="statement.dividendIncome = $event; onIncomeIndicatorChange()"
+        onfocus="this.select()"
+        (keydown)="onDelete($event)"
+        [stringToNumber]="statement.dividendIncome != null ? statement.dividendIncome.toString(10) : ''"
+      />
+    </div>
+    <div class="p-col-8">
+      <label class="indicator">Equalisation Income</label>
+    </div>
+    <div class="p-col-4">
+      <input
+        type="text"
+        number-format
+        pInputText
+        name="num"
+        (number)="statement.equalisationIncome = $event; onIncomeIndicatorChange()"
+        [readonly]="data?.readOnly"
+        onfocus="this.select()"
+        (keydown)="onDelete($event)"
+        [stringToNumber]="statement.equalisationIncome != null ? statement.equalisationIncome.toString(10) : ''"
+      />
+    </div>
+    <div class="p-col-8">
+      <label class="indicator">Foreign Exchange Difference</label>
+    </div>
+    <div class="p-col-4">
+      <input
+        type="text"
+        number-format
+        pInputText
+        name="num"
+        (number)="statement.foreignExchangeDifference = $event; onIncomeIndicatorChange()"
+        [readonly]="data?.readOnly"
+        onfocus="this.select()"
+        (keydown)="onDelete($event)"
+        [stringToNumber]="
+          statement.foreignExchangeDifference != null ? statement.foreignExchangeDifference.toString(10) : ''
+        "
+      />
+    </div>
+    <div class="p-col-12 p-grid total">
+      <div class="p-col-8">
+        <label class="bold">Total Net Income</label>
+      </div>
+      <div align="center" class="p-col-4">
+        {{ statement.totalNetIncome | numberFormat }}
+      </div>
+    </div>
+    <div class="p-col-12 top-margin">
+      <label class="bold">Expenses</label>
+    </div>
+    <div class="p-col-8">
+      <label class="indicator">Investment manager fees</label>
+    </div>
+    <div class="p-col-4">
+      <input
+        type="text"
+        number-format
+        pInputText
+        name="num"
+        (number)="statement.investmentManagerFees = $event; onExpenseIndicatorChange()"
+        [readonly]="data?.readOnly"
+        onfocus="this.select()"
+        (keydown)="onDelete($event)"
+        [stringToNumber]="statement.investmentManagerFees != null ? statement.investmentManagerFees.toString(10) : ''"
+      />
+    </div>
+    <div class="p-col-8">
+      <label class="indicator">Administration fees</label>
+    </div>
+    <div class="p-col-4">
+      <input
+        type="text"
+        number-format
+        pInputText
+        name="num"
+        (number)="statement.administrationFees = $event; onExpenseIndicatorChange()"
+        [readonly]="data?.readOnly"
+        onfocus="this.select()"
+        (keydown)="onDelete($event)"
+        [stringToNumber]="statement.administrationFees != null ? statement.administrationFees.toString(10) : ''"
+      />
+    </div>
+    <div class="p-col-8">
+      <label class="indicator">Bank charges</label>
+    </div>
+    <div class="p-col-4">
+      <input
+        type="text"
+        number-format
+        pInputText
+        name="num"
+        [readonly]="data?.readOnly"
+        (number)="statement.bankCharges = $event; onExpenseIndicatorChange()"
+        onfocus="this.select()"
+        (keydown)="onDelete($event)"
+        [stringToNumber]="statement.bankCharges != null ? statement.bankCharges.toString(10) : ''"
+      />
+    </div>
+    <div class="p-col-8">
+      <label class="indicator">Custodian fees</label>
+    </div>
+    <div class="p-col-4">
+      <input
+        type="text"
+        number-format
+        pInputText
+        name="num"
+        [readonly]="data?.readOnly"
+        (number)="statement.custodianFees = $event; onExpenseIndicatorChange()"
+        onfocus="this.select()"
+        (keydown)="onDelete($event)"
+        [stringToNumber]="statement.custodianFees != null ? statement.custodianFees.toString(10) : ''"
+      />
+    </div>
+    <div class="p-col-8">
+      <label class="indicator">directors fees</label>
+    </div>
+    <div class="p-col-4">
+      <input
+        type="text"
+        number-format
+        pInputText
+        name="num"
+        [readonly]="data?.readOnly"
+        (number)="statement.directorsFees = $event; onExpenseIndicatorChange()"
+        onfocus="this.select()"
+        (keydown)="onDelete($event)"
+        [stringToNumber]="statement.directorsFees != null ? statement.directorsFees.toString(10) : ''"
+      />
+    </div>
+    <div class="p-col-8">
+      <label class="indicator">Investment committee fees</label>
+    </div>
+    <div class="p-col-4">
+      <input
+        type="text"
+        number-format
+        pInputText
+        name="num"
+        [readonly]="data?.readOnly"
+        (number)="statement.investmentCommitteeFees = $event; onExpenseIndicatorChange()"
+        onfocus="this.select()"
+        (keydown)="onDelete($event)"
+        [stringToNumber]="
+          statement.investmentCommitteeFees != null ? statement.investmentCommitteeFees.toString(10) : ''
+        "
+      />
+    </div>
+    <div class="p-col-8">
+      <label class="indicator">Professional indemnity fees</label>
+    </div>
+    <div class="p-col-4">
+      <input
+        type="text"
+        number-format
+        pInputText
+        name="num"
+        [readonly]="data?.readOnly"
+        (number)="statement.professionalIndemnityFees = $event; onExpenseIndicatorChange()"
+        onfocus="this.select()"
+        (keydown)="onDelete($event)"
+        [stringToNumber]="
+          statement.professionalIndemnityFees != null ? statement.professionalIndemnityFees.toString(10) : ''
+        "
+      />
+    </div>
+    <div class="p-col-8">
+      <label class="indicator">Legal and professional fees</label>
+    </div>
+    <div class="p-col-4">
+      <input
+        type="text"
+        number-format
+        pInputText
+        name="num"
+        (number)="statement.legalAndProfessionalFees = $event; onExpenseIndicatorChange()"
+        [readonly]="data?.readOnly"
+        onfocus="this.select()"
+        (keydown)="onDelete($event)"
+        [stringToNumber]="
+          statement.legalAndProfessionalFees != null ? statement.legalAndProfessionalFees.toString(10) : ''
+        "
+      />
+    </div>
+    <div class="p-col-8">
+      <label class="indicator">Compliance and regulatory fees</label>
+    </div>
+    <div class="p-col-4">
+      <input
+        type="text"
+        number-format
+        pInputText
+        name="num"
+        [readonly]="data?.readOnly"
+        (number)="statement.complianceAndRegulatoryFees = $event; onExpenseIndicatorChange()"
+        onfocus="this.select()"
+        (keydown)="onDelete($event)"
+        [stringToNumber]="
+          statement.complianceAndRegulatoryFees != null ? statement.complianceAndRegulatoryFees.toString(10) : ''
+        "
+      />
+    </div>
+    <div class="p-col-8">
+      <label class="indicator">Other expenses</label>
+    </div>
+    <div class="p-col-4">
+      <input
+        type="text"
+        number-format
+        pInputText
+        name="num"
+        [readonly]="data?.readOnly"
+        (number)="statement.otherExpenses = $event; onExpenseIndicatorChange()"
+        onfocus="this.select()"
+        (keydown)="onDelete($event)"
+        [stringToNumber]="statement.otherExpenses != null ? statement.otherExpenses.toString(10) : ''"
+      />
+    </div>
+    <div class="p-col-12 p-grid total">
+      <div class="p-col-8">
+        <label class="bold">Total Operating Expenses</label>
+      </div>
+      <div align="center" class="p-col-4">
+        {{ statement.totalOperatingExpenses | numberFormat }}
+      </div>
+    </div>
+    <div class="p-col-12 p-grid">
+      <div class="p-col-8">
+        <label class="bold">Dividend distribution</label>
+      </div>
+      <div class="p-col-4">
+        <input
+          type="text"
+          number-format
+          pInputText
+          name="num"
+          [readonly]="data?.readOnly"
+          (number)="statement.dividendDistribution = $event; calculateNetMovement()"
+          onfocus="this.select()"
+          (keydown)="onDelete($event)"
+          [stringToNumber]="statement.dividendDistribution != null ? statement.dividendDistribution.toString(10) : ''"
+        />
+      </div>
+    </div>
+    <div class="p-col-12 p-grid total top-margin">
+      <div class="p-col-8">
+        <label class="bold">Net movement in net assets attributable to the partners</label>
+      </div>
+      <div align="center" class="p-col-4">
+        {{ statement.netMovementInNetAssets | numberFormat }}
+      </div>
+    </div>
+  </div>
+</form>
+<p-footer class="p-col-12 footer-dialog">
+  <button type="button" pButton (click)="cancel()" label="Cancel" class="gray-btn"></button>
+  <button type="button" pButton (click)="save()" label="Save" class="orange-btn"></button>
+</p-footer>

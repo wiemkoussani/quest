@@ -1,0 +1,23 @@
+<!--<div class="form-group p-col-12">-->
+<!--    <label class="required control-label">Templates</label>-->
+<!--    <p-autoComplete #searchDirective='searchDirective' search-directive #template="ngModel" name="template"-->
+<!--                    [(ngModel)]="task.templateList" [suggestions]="searchDirective.searchResults" field="name" [forceSelection]="true"-->
+<!--                    (completeMethod)="searchDirective.syncSearch($event,parameters.templates,'name')" [minLength]="1"-->
+<!--                    (onClear)="task.templateList = []" [dropdown]="true" multiple="multiple"-->
+<!--                    [ngClass]="{'isInvalid-autocomplete':!template.valid && (submitted||template.dirty)}"-->
+<!--                    required></p-autoComplete>-->
+<!--    <div *ngIf="!template.valid && (submitted||template.dirty)" class="msg">-->
+<!--        Template is required-->
+<!--    </div>-->
+<!--</div>-->
+<div>
+  <label class="control-label required">
+    {{ 'DELIVRABLES.USE_DRAG_AND_DROP' | translate }} <i class="far fa-hand-grab-o"></i>
+    {{ 'DELIVRABLES.TO_SELECT_DELIVERABLE_METRIC_TEMPLATES' | translate }}</label
+  >
+</div>
+<q-dragDropSelection
+  [selection]="task.templateList"
+  [suggestions]="parameters.templates"
+  key="name"
+></q-dragDropSelection>

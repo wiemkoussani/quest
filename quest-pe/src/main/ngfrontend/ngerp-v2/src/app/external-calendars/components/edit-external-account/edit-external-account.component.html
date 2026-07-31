@@ -1,0 +1,32 @@
+<p-fieldset legend="{{ 'EXTERNAL_CALENDAR.EXTERNAL_ACCOUNT' | translate }}">
+  <div class="form-group p-col-12">{{ 'EXTERNAL_CALENDAR.PICKED_PROVIDER' | translate }}</div>
+  <div class="form-group p-col-12 margin-top">
+    <p-dropdown
+      name="calendarProvider"
+      [options]="onlineMeetingTools"
+      [(ngModel)]="calendarAPIProvider"
+      appendTo="body"
+      [disabled]="true"
+    >
+      <ng-template let-item pTemplate="selectedItem">
+        <img src="{{ item.img }}" class="item-img" />
+        <span class="item-label">{{ item.label }}</span>
+      </ng-template>
+      <ng-template let-item pTemplate="item">
+        <div class="p-helper-clearfix">
+          <img src="{{ item.img }}" />
+          <div class="meeting-txt">{{ item.label }}</div>
+        </div>
+      </ng-template>
+    </p-dropdown>
+  </div>
+
+  <div class="p-field">
+    <label class="form-group p-col-12 margin-top-2" for="name">{{ 'EXTERNAL_CALENDAR.NAME' | translate }}</label>
+    <input id="name" type="text" [(ngModel)]="selectedAccount.name" pInputText placeholder="Enter a Name" />
+  </div>
+</p-fieldset>
+
+<p-footer class="p-col-12 footer-dialog">
+  <button type="button" pButton label="Save" class="orange-btn" (click)="save()"></button>
+</p-footer>

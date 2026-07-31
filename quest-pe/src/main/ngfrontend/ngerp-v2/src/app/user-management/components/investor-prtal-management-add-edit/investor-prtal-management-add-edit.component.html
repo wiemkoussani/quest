@@ -1,0 +1,149 @@
+<form #addForm="ngForm" novalidate id="formaddInvestorPortal">
+  <div class="form-group p-col-12">
+    <label class="control-label required">{{ 'USER_MANAGER.FIRST_NAME' | translate }}</label>
+    <input
+      #FirstName
+      input-validation
+      (invalidInput)="FirstName.invalid = $event"
+      pInputText
+      [(ngModel)]="investor.firstName"
+      name="firstName"
+      #firstName="ngModel"
+      [ngClass]="{ isInvalid: (submitted || firstName.dirty) && firstName.invalid }"
+      required
+    />
+    <div *ngIf="(submitted || firstName.dirty) && firstName.invalid" class="msg">
+      {{ 'USER_MANAGER.FIRST_NAME_REQUIRED' | translate }}
+    </div>
+  </div>
+  <div class="form-group p-col-12">
+    <label class="control-label required">{{ 'USER_MANAGER.LAST_NAME' | translate }}</label>
+    <input
+      #LastName
+      input-validation
+      (invalidInput)="LastName.invalid = $event"
+      pInputText
+      [(ngModel)]="investor.lastName"
+      name="lastName"
+      #lastName="ngModel"
+      [ngClass]="{ isInvalid: (submitted || lastName.dirty) && lastName.invalid }"
+      required
+    />
+    <div *ngIf="(submitted || lastName.dirty) && lastName.invalid" class="msg">
+      {{ 'USER_MANAGER.LAST_NAME_REQUIRED' | translate }}
+    </div>
+  </div>
+  <div class="form-group p-col-12">
+    <label class="control-label required">{{ 'USER_MANAGER.USERNAME' | translate }}</label>
+    <input
+      pInputText
+      [(ngModel)]="investor.userName"
+      name="userName"
+      #userName="ngModel"
+      (ngModelChange)="validateUserName()"
+      [ngClass]="{ isInvalid: (submitted || userName.dirty) && userName.invalid }"
+      required
+    />
+    <div *ngIf="(submitted || userName.dirty) && userName.invalid" class="msg">
+      {{ 'USER_MANAGER.USER_NAME_REQUIRED' | translate }}
+    </div>
+    <div *ngIf="alreadyExistsUserName" class="msg">User Name already exists</div>
+  </div>
+
+  <div class="form-group p-col-12">
+    <label class="control-label required">{{ 'USER_MANAGER.INVESTOR' | translate }}</label>
+    <app-search-auto-complete
+      [searchableEntities]="searchingList"
+      [(model)]="investor.investors"
+      [isFieldRequired]="true"
+      name="name"
+      [isMultipleSelection]="true"
+      [requireMessage]="'Investor is required'"
+    >
+    </app-search-auto-complete>
+    <div *ngIf="submitted && investor.investors.length === 0" class="msg">
+      {{ 'USER_MANAGER.INVESTOR_REQUIRED' | translate }}
+    </div>
+  </div>
+  <div class="form-group p-col-12">
+    <label class="control-label required">Email</label>
+    <input
+      pInputText
+      [(ngModel)]="investor.email"
+      (ngModelChange)="validateEmail()"
+      pattern="[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,4}$"
+      type="email"
+      name="email"
+      #email="ngModel"
+      [ngClass]="{ isInvalid: (email.invalid && (email.dirty || submitted)) || alreadyExists }"
+      required
+    />
+    <div *ngIf="email.invalid && (email.dirty || submitted)" class="msg">
+      {{ 'USER_MANAGER.EMAIL_REQUIRED' | translate }}
+    </div>
+    <div *ngIf="alreadyExists" class="msg">
+      {{ 'USER_MANAGER.EMAIL_EXIST' | translate }}
+    </div>
+  </div>
+
+  <div id="investorPortalAccess" class="form-group p-col-4">
+    <div class="p-grid">
+      <label class="control-label p-col-5">Temporary Access</label>
+      <div class="p-col-3 no-padding">
+        <p-inputSwitch name="temporaryAccess" [(ngModel)]="investor.temporaryAccess"></p-inputSwitch>
+      </div>
+    </div>
+  </div>
+  <div *ngIf="investor.temporaryAccess" id="investorPortalTemporaryDates" class="form-group p-col-12">
+    <label class="control-label p-col-2">Start Date</label>
+    <div class="p-col-12">
+      <p-calendar
+        [(ngModel)]="investor.temporaryAccessStartDate"
+        #temporaryAccessBeginDate="ngModel"
+        [showIcon]="true"
+        dateFormat="dd/mm/yy"
+        name="temporaryAccessBeginDate"
+      ></p-calendar>
+    </div>
+
+    <label class="control-label p-col-2">End Date</label>
+    <div class="p-col-12">
+      <p-calendar
+        [(ngModel)]="investor.temporaryAccessEndDate"
+        #temporaryAccessEndDate="ngModel"
+        [showIcon]="true"
+        dateFormat="dd/mm/yy"
+        name="temporaryAccessEndDate"
+      ></p-calendar>
+    </div>
+  </div>
+  <div *ngIf="editPortalMode === true">
+    <!-- <button pButton type="button" style="margin-top: 10px; margin-right: 20px;" label="Send reset password URL" (click)="resetPassword()" class="ui-button-rounded ui-button-primary"></button> -->
+    <button
+      pButton
+      type="button"
+      label="Send new credentials"
+      class="p-button-rounded p-button-primary"
+      (click)="sendNewCredentials()"
+    ></button>
+  </div>
+</form>
+<p-footer>
+  <div>
+    <button
+      pButton
+      class="gray-btn"
+      type="button"
+      label="{{ 'BUTTON.CANCEL' | translate }}"
+      (click)="cancel()"
+    ></button>
+    <button
+      pButton
+      class="orange-btn"
+      type="button"
+      label="{{ 'BUTTON.SAVE' | translate }}"
+      (click)="saveInvestor(FirstName.invalid || LastName.invalid)"
+      id="saveaddInvestorPortal"
+    ></button>
+  </div>
+</p-footer>

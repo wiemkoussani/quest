@@ -1,0 +1,32 @@
+<div id="editRelationWelcome">
+  <div class="p-grid">
+    <div id="related-with" class="form-group p-col-12">
+      <label class="control-label required" for="related-with">Related Entity</label>
+      <app-search-auto-complete id="related-with" [isDisabled]="true" [(model)]="entity"></app-search-auto-complete>
+    </div>
+
+    <div id="relationDescription" class="form-group p-col-12">
+      <label class="control-label">Description</label>
+
+      <div [(text)]="data.description" froala-directive></div>
+    </div>
+  </div>
+
+  <p-footer>
+    <button
+      (click)="closeEvent.emit()"
+      class="gray-btn"
+      label="{{ 'BUTTON.CANCEL' | translate }}"
+      pButton
+      type="button"
+    ></button>
+    <button
+      (click)="saveRelation()"
+      class="orange-btn"
+      label="{{ 'BUTTON.SAVE' | translate }}"
+      pButton
+      type="submit"
+      id="saverelation"
+    ></button>
+  </p-footer>
+</div>

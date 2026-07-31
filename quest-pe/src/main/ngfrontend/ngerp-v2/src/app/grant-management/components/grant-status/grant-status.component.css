@@ -1,0 +1,477 @@
+.kanban-board__container {
+  padding: 0;
+  height: 75%;
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+
+.p-dialog:not(.p-dialog-maximized) :host ::ng-deep .kanban-board__container {
+  padding: 0;
+  height: 45em;
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+
+.cdk-drop {
+  display: block;
+  height: 100%;
+}
+
+.kanban-column__container {
+  background: #e5ecf1;
+  padding: 0;
+  margin: 0;
+  height: auto;
+  overflow: auto;
+  margin-right: .313rem;
+}
+
+.kanban-column-header__text {
+  background: #93bddd;
+  overflow: hidden;
+  color: #fff;
+  text-align: center;
+  margin-bottom: .313rem;
+  margin-right: -.063rem;
+  position: relative;
+  font-size: 10px;
+  position: relative;
+}
+
+.kanban-column-header__text h3:after {
+  content: "";
+  position: absolute;
+  top: 0;
+  border: 0 solid #3498db;
+  border-width: 20px 6px;
+  width: 0;
+  height: 0;
+  border-color: #ffffff;
+  border-left-color: transparent;
+  right: -.25rem;
+  background: #93bddd;
+}
+
+.kanban-column-header__text h3:before {
+  content: "";
+  position: absolute;
+  top: 0;
+  border: 0 solid #93bddd;
+  border-width: 20px 6px;
+  width: -.5rem;
+  border-left-color: #ffffff;
+  left: 0;
+  background: #93bddd;
+}
+
+input[type="text"] {
+  appearance: none;
+  background-color: #fff;
+  border: 1px solid #00ff9b;
+  outline: 0;
+  line-height: 0;
+  font-size: 17px;
+  width: 100%;
+  display: block;
+  box-sizing: border-box;
+  padding: .625rem .938rem;
+  border-radius: 60px;
+  color: #dbdbdb;
+  font-weight: 100;
+  letter-spacing: 0.01em;
+  position: relative;
+  z-index: 1;
+}
+
+.btn {
+  margin-top: 12px;
+  float: right;
+  z-index: 1;
+}
+
+.col-md-4 {
+  height: 100%;
+}
+
+.row {
+  height: 100%;
+}
+
+.card {
+  background: #ffffff;
+  color: #dbdbdb;
+  height: auto;
+  padding: .625rem;
+  margin: 0 auto;
+  margin-bottom: .625rem;
+  width: 96%;
+  border: 1px solid #bcdceb;
+  position: relative;
+  display: table;
+}
+
+h4 {
+  margin-top: 0;
+  margin-bottom: .313rem;
+  color: #fff;
+  font-weight: normal;
+  font-family: "OpenSans Regular";
+}
+
+.p-col {
+  flex-grow: 1;
+  flex-basis: 0;
+  padding: 0em !important;
+}
+
+.title-item {
+  color: #eb6e1f;
+  word-break: break-word;
+  font: 600 12px/13px "Open Sans", sans-serif;
+  margin-bottom: 10px;
+}
+
+.size-item-box {
+  color: #848484;
+  margin-bottom: .625rem;
+  padding: 0 0 0 .625rem;
+  height: 8px;
+  font-size: 13px;
+}
+
+.img {
+  width: .938rem;
+  right: .125rem;
+  bottom: .125rem;
+  color: #3299cd;
+  font-size: 20px;
+  float: right;
+}
+
+.header-img {
+  display: inline-flex;
+  width: 20%;
+}
+
+.view-more {
+  cursor: pointer;
+  margin: .625rem;
+  display: block;
+  text-align: center;
+}
+
+.view-more a {
+  color: #3299cd;
+}
+
+.hiddenFilter {
+  display: none;
+}
+
+:host ::ng-deep .p-selectbutton .p-button:not(.p-disabled):not(.p-highlight) {
+  padding: .5rem .875rem;
+}
+
+::ng-deep body .select-button-block .p-selectbutton .p-button.categories {
+  background-color: #3399cc;
+  border-color: #ffffff;
+  color: #ffffff;
+  padding: .375rem .875rem;
+}
+
+:host ::ng-deep .p-buttonset .p-button:not(:first-of-type):not(:last-of-type) {
+  border-right: 0 !important;
+}
+
+:host ::ng-deep .p-buttonset .p-button:not(:first-of-type):not(:last-of-type) {
+  border-radius: 7px;
+}
+
+:host ::ng-deep .p-buttonset .p-button:not(:last-child) {
+  border-right: 0 !important;
+}
+
+::ng-deep body .select-button-block .p-selectbutton .p-button {
+  background-color: #a7d3e9;
+  border: 1px solid #ffffff;
+  color: #3399cc;
+  border-radius: 7px;
+  padding: 0;
+  min-width: auto;
+  font-family: "OpenSans regular";
+}
+
+::ng-deep body .select-button-block .p-selectbutton .p-button.p-highlight {
+  background-color: #3399cc;
+  border-color: #ffffff;
+  color: #ffffff;
+  padding: .5rem .875rem;
+}
+
+::ng-deep
+  body
+  .p-selectbutton
+  .p-button:not(.p-disabled):not(.p-highlight):hover {
+  background-color: #7ebedf;
+  border-color: #ffffff;
+  color: #ffffff;
+}
+
+::ng-deep
+  body
+  .p-selectbutton
+  .p-button:not(.p-disabled):not(.p-highlight).p-focus {
+  background-color: #7ebedf;
+  border-color: #ffffff;
+  color: #ffffff;
+}
+
+/*-- TREE FILTER BLOCK--*/
+::ng-deep .tree-filter-block span.p-treenode-label span {
+  font-size: 0.7rem;
+}
+
+::ng-deep
+  body
+  .tree-filter-block
+  .p-tree
+  .p-tree-container
+  .p-treenode
+  .p-treenode-content
+  .p-treenode-label {
+  padding: 0;
+}
+
+::ng-deep
+  body
+  .tree-filter-block
+  .p-tree
+  .p-tree-container
+  .p-treenode
+  .p-treenode-content
+  .p-treenode-label.p-highlight {
+  background-color: transparent;
+  color: #3399cc;
+  font-family: "OpenSans SemiBold";
+}
+
+::ng-deep body .tree-filter-block .p-tree {
+  border: 1px solid #f3f4f5;
+  background-color: #f3f4f5;
+  color: #333333;
+  padding: 0 1px;
+  max-height: 8.375rem;
+  overflow: auto;
+}
+
+::ng-deep
+  body
+  .tree-filter-block
+  .p-tree
+  .p-tree-container
+  .p-treenode
+  .p-treenode-content
+  .p-treenode-label {
+  color: #9e9e9e;
+}
+
+::ng-deep
+  body
+  .tree-filter-block
+  .p-tree
+  .p-tree-container
+  .p-treenode
+  .p-treenode-content.p-treenode-selectable
+  .p-treenode-label:not(.p-highlight):hover {
+  background-color: transparent;
+  color: #3399cc;
+}
+
+::ng-deep
+  body
+  .tree-filter-block
+  .p-tree
+  .p-tree-container
+  .p-treenode
+  .p-treenode-content
+  .p-tree-toggler {
+  color: #9e9e9e;
+}
+
+/*-- CHIPS FILTER BLOCK --*/
+.chips-filter-block label {
+  color: #ababab;
+}
+::ng-deep body .chips-filter-block .p-chips > ul.p-inputtext .p-chips-token {
+  font-size: 11px;
+  padding: 0px;
+  margin: 0;
+  background: transparent;
+  color: #3399cc;
+}
+
+::ng-deep body .chips-filter-block .p-chips-token .p-chips-token-icon {
+  margin-top: -0.39em;
+  position: absolute;
+  right: 0.5em;
+  top: 50%;
+  cursor: pointer;
+}
+
+/*--YEARS FILTER BLOCK --*/
+.years-filter-block {
+  padding: .313rem 0;
+}
+
+::ng-deep body .years-filter-block .p-checkbox {
+  width: .938rem;
+  height: .938rem;
+}
+
+::ng-deep
+  body
+  .years-filter-block
+  .p-checkbox
+  .p-checkbox-box
+  .p-checkbox-icon {
+  font-size: 13px;
+}
+
+::ng-deep body .years-filter-block .pi-check:before {
+  content: "\e909";
+  font-size: 12px;
+}
+
+::ng-deep body .years-filter-block .p-checkbox .p-checkbox-box {
+  width: .938rem;
+  height: .938rem;
+}
+
+::ng-deep body .years-filter-block .p-checkbox-label {
+  margin: 0 0 0 .25rem;
+  font-size: 11px;
+}
+
+.d-none {
+  display: none;
+}
+
+.arrow-slider {
+  background: #a7d3e9;
+  padding: 0;
+  padding-top: 1.063rem;
+}
+
+::ng-deep .arrow-slider button.p-button.p-button-icon-only .p-button-text {
+  padding: 0;
+}
+
+::ng-deep .arrow-slider button {
+  height: auto;
+  background: transparent;
+  margin: 0;
+  padding: 0 !important;
+  width: auto !important;
+  border: none;
+}
+
+::ng-deep .arrow-slider button.p-button:enabled:hover,
+::ng-deep .arrow-slider button.p-button:enabled:focus {
+  background-color: transparent;
+}
+
+::ng-deep body .select-button-block-temperature .p-selectbutton .p-button {
+  background-color: #a7d3e9;
+  border: 1px solid #ffffff;
+  color: #3399cc;
+  border-radius: 7px;
+  padding: 0;
+  min-width: auto;
+  font-family: "OpenSans regular";
+}
+
+::ng-deep
+  body
+  .select-button-block-temperature
+  .p-selectbutton
+  .p-button.p-highlight {
+  background-color: #3399cc;
+  border-color: #3399cc;
+  color: #ffffff;
+  padding: 8px 14px;
+}
+
+::ng-deep body .select-button-block-temperature .p-selectbutton .p-button.hot {
+  background-color: #f1b3b3;
+  border: 1px solid #ffffff;
+  color: #cc0615;
+  border-radius: 7px;
+  min-width: auto;
+}
+::ng-deep
+  body
+  .select-button-block-temperature
+  .p-selectbutton
+  .p-button.hot.p-highlight {
+  background-color: #cc0615;
+  border-color: #ffffff;
+  color: #ffffff;
+}
+
+::ng-deep body .select-button-block-temperature .p-selectbutton .p-button.cold {
+  background-color: #79b8d8;
+  border: 1px solid #ffffff;
+  color: #296a8c;
+  border-radius: 7px;
+  padding: 0;
+  min-width: auto;
+}
+
+::ng-deep
+  body
+  .select-button-block-temperature
+  .p-selectbutton
+  .p-button.cold.p-highlight {
+  background-color: #00699e;
+  border-color: #ffffff;
+  color: #ffffff;
+}
+
+::ng-deep .overlayPanel {
+  position: absolute;
+  left: -.375rem;
+}
+
+::ng-deep .overlayPanel .p-overlaypanel {
+  width: 12.5rem;
+  z-index: 9;
+}
+
+.workflowAutoCompleteInput {
+  margin-top: -.125rem;
+}
+
+::ng-deep .p-checkbox-label {
+  color: #2897c9;
+  font-size: 0.8rem !important;
+}
+
+.scroll {
+  height: 74vh;
+  overflow-y: auto;
+}
+
+.p-dialog-maximized :host ::ng-deep .scroll {
+  height: 82vh;
+  overflow-y: auto;
+}
+
+.overlay-panel-content {
+  display: flex;
+  flex-direction: column;
+  gap: .313rem;
+}
+.box-container{
+  background: #e5ecf1;
+  margin: 0.3125rem;
+}

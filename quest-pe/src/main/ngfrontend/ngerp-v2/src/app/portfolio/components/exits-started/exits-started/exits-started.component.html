@@ -1,0 +1,18 @@
+<div class="p-col-12">
+  <div>
+    <q-table [value]="value" [tableUtil]="tableUtil" (onEdit)="editExitStarted($event)" (td)="tableDirective = $event">
+      <ng-template qTemplate="companyName" let-exit>{{ exit.deal.companyName }}</ng-template>
+      <ng-template qTemplate="dateStartProcess" let-exit>{{ exit.dateStartProcess | date : 'dd/MM/yyyy' }}</ng-template>
+      <ng-template qTemplate="potential" let-exit>{{ exit.potential }}</ng-template>
+      <ng-template qTemplate="expectedExitQuarter" let-exit>{{ exit.expectedExitQuarter }}</ng-template>
+
+      <ng-template qTemplate="controlButtons" let-exit>
+        <td class="tab-col-btn">
+          <button pButton icon="fa fa-pencil" class="icon-btn blue-border-btn" (click)="editExitStarted(exit)"></button>
+        </td>
+      </ng-template>
+    </q-table>
+  </div>
+</div>
+
+<p-toast></p-toast>

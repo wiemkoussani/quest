@@ -1,0 +1,51 @@
+<ng-template #DeliverableTask>
+  <div class="scroll" style="background-color: #e5ecf0; margin-bottom: 5px">
+    <div *ngFor="let elt of datesList">
+      <div class="p-grid sorted-task">
+        <span>{{ elt }}</span>
+      </div>
+      <div title="Open Task" *ngFor="let task of taskMap.get(elt); let idx = index">
+        <div class="p-grid task-grid" (click)="executeTask(task)">
+          <div class="p-col-12">
+            <span
+              pTooltip="Type"
+              tooltipPosition="bottom"
+              class="badge badge-pill badge-warning"
+              style="cursor: default"
+              >{{ taskTypeToString(task.type) }}</span
+            >
+            <span tooltipPosition="bottom" class="priority-tag">Normal</span>
+            <span *ngFor="let template of task.deliverableTemplateList" tooltipPosition="bottom" class="relatedTo-tag">
+              {{ template.name }}
+            </span>
+          </div>
+          <div title="Open Task" class="p-col-12 p-grid">
+            <span tooltipPosition="bottom" class="relatedTo-tag">
+              <i class="fas fa-building"></i>
+              {{ task.companyValidator.shortName }}
+            </span>
+          </div>
+          <div title="Open Task" class="p-col-12 p-grid">
+            <span class="subject">{{ task.subject }}</span>
+          </div>
+          <div title="Open Task" class="p-col-12 p-grid">
+            <div class="p-col-12 footer-task" align="left">
+              <span>Created on : {{ task.creationDate | date : 'dd/MM/yyyy HH:mm:ss' }}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</ng-template>
+<p-toast [style]="{ marginTop: '80px' }"></p-toast>
+
+<p-tabView (onChange)="onTabChange($event)">
+  <p-tabPanel header="Current Tasks">
+    <ng-container *ngTemplateOutlet="DeliverableTask"></ng-container>
+  </p-tabPanel>
+
+  <p-tabPanel header="Archived Tasks">
+    <ng-container *ngTemplateOutlet="DeliverableTask"></ng-container>
+  </p-tabPanel>
+</p-tabView>

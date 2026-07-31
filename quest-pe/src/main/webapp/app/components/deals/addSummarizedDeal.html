@@ -1,0 +1,79 @@
+<form name="dealForm" novalidate>
+	<div class="modal-header">
+		<h5 class="modal-title">Add deal </h5>
+		<i class="fa fa-times-circle close-btn" aria-hidden="true" ng-click="cancel()"></i>
+	</div>
+	<div class="modal-body">
+		<div class="form-group form-inline form-elements no-margin-bottom company-col">
+	     <label class="label-width-modal control-label">Investement type<span class="required">*</span></label>
+			<ui-select ng-model="deal.investmentType" theme="selectize" title="Investement type" name="dealInvestementType" ui-select-open-on-focus required>
+				<ui-select-match placeholder="Investement Type">{{investmentTypes[$select.selected]}}
+		                     <a title="Clear" id="cancel" class="fa fa-times clear-button" ng-click="$select.clear($event);"></a></ui-select-match>
+				</ui-select-match>
+				<ui-select-choices repeat="type in investmentTypesKeys | filter: $select.search">
+					<span ng-bind-html="investmentTypes[type] | highlight: $select.search"></span>
+				</ui-select-choices>
+		  	</ui-select>
+  			<span class="required msg-error" ng-show="dealForm.dealInvestementType.$invalid && !dealForm.dealInvestementType.$pristine">Investement type is required</span> 
+		</div>
+		
+		<div class="form-group form-inline form-elements no-margin-bottom company-col">	
+			<label class="label-width-modal control-label">Investing entity<span class="required">*</span></label>
+			<ui-select ng-model="deal.investmentEntities.firstInvestment.investmentEntity" theme="selectize" title="Investement type" name="dealInvestingEntity" ui-select-open-on-focus required>
+				<ui-select-match placeholder="Investing entity">{{$select.selected.name}}
+		               <a title="Clear" id="cancel" class="fa fa-times clear-button" ng-click="$select.clear($event);"></a></ui-select-match>
+				</ui-select-match>
+			    <ui-select-choices repeat="fund in dealParameters.funds | filter: $select.search">
+			      <span ng-bind-html="fund.name | highlight: $select.search"></span>
+			    </ui-select-choices>
+  			</ui-select>
+  			<span class="required msg-error" ng-show="dealForm.dealInvestingEntity.$invalid && !dealForm.dealInvestingEntity.$pristine">Investing entity is required</span> 
+		</div>
+		
+		<div class="form-group form-inline form-elements company-col">	
+			<label class="label-width-modal control-label">Deal size<span class="required">*</span></label>
+			<input name="dealSize" number-input ng-class="{'error-input':dealForm.dealSize.$invalid && !dealForm.dealSize.$pristine}"  ng-model="deal.investmentEntities.firstInvestment.investmentSize" class="form-control" type="text" placeholder="Deal size" required /> 
+			<i class="fa fa-exclamation-triangle icon-red " ng-if="dealForm.dealSize.$invalid && !dealForm.dealSize.$pristine" aria-hidden="true" ></i>
+			<span class="required msg-error" ng-show="dealForm.dealSize.$invalid && !dealForm.dealSize.$pristine">Deal size is required</span> 
+		</div>
+		
+		<div class="form-group form-inline form-elements no-margin-bottom company-col">
+		     <label class="label-width-modal control-label">Source type<span class="required">*</span></label>
+			 <ui-select ng-model="deal.sourceType" theme="selectize" title="Source type" name="dealSourceType" ng-disabled="deal.investmentType.value == 'follow-on-investment'" ui-select-open-on-focus required>
+			 <ui-select-match placeholder="Source type">{{$select.selected.value}}
+	                  <a title="Clear" id="cancel" class="fa fa-times clear-button" ng-click="$select.clear($event);"></a></ui-select-match>
+			 </ui-select-match>
+				<ui-select-choices repeat="type in dealParameters.sourceTypes | filter: $select.search">
+					<span ng-bind-html="type.value | highlight: $select.search"></span>
+			 	</ui-select-choices>
+	  		 </ui-select>
+	  		 <span class="required msg-error" ng-show="dealForm.dealSourceType.$invalid && !dealForm.dealSourceType.$pristine">Source type is required</span> 
+		</div>
+		
+		<div class="form-group form-inline form-elements company-col">	
+			<label class="label-width-modal control-label">Source name<span class="required">*</span></label>
+			<input name="dealSourceName"  class="form-control" ng-class="{'error-input':dealForm.dealSourceName.$invalid && !dealForm.dealSourceName.$pristine}" type="text" placeholder="Source name" ng-model="deal.sourceName" ng-disabled="deal.investmentType.value == 'follow-on-investment'" required /> 
+			<i class="fa fa-exclamation-triangle icon-red " ng-if="dealForm.dealSourceName.$invalid && !dealForm.dealSourceName.$pristine" aria-hidden="true" ></i>
+			<span class="required msg-error" ng-show="dealForm.dealSourceName.$invalid && !dealForm.dealSourceName.$pristine">Source name is required</span> 
+		</div>
+		
+		<div class="form-group form-inline form-elements deal-modal clearfx" >	
+			<label class="label-width-modal control-label">Confidential<span class="required">*</span></label>
+			<div class="radio-inputs">						
+				<div class="form-group">
+					<input id="checkbox-1" class="radio" type="radio" name="dealConfidentiel" value="true"  ng-model="deal.confidential" ng-disabled="deal.investmentType.value == 'follow-on-investment'" required>
+					<label for="checkbox-1" class="radio-label" >Yes</label>
+				</div>
+				<div class="form-group">
+					<input id="checkbox-2" class="radio" type="radio" name="dealConfidentiel" value="false" ng-model="deal.confidential" ng-disabled="deal.investmentType.value == 'follow-on-investment'">
+					<label for="checkbox-2" class="radio-label">No</label>						
+				</div>
+			</div>
+		</div>
+		
+	</div>
+	<div class="modal-footer">
+	 	<button class="btn btn-default"  ng-click="cancel()" >Cancel</button>
+		<button ng-disabled="dealForm.$invalid" class="btn btn-complete" ng-click="save()">Save</button>
+	</div>
+</form>

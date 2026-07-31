@@ -1,0 +1,98 @@
+<div class="p-grid" id="nominalValueSection">
+    <div *ngIf="featureToggleService.isVisible('INSTRUMENT.STANDARD_CHARACTERISTICS.NOMINAL_VALUE.FROM')"
+         class="form-group p-col-6"
+         id="nominalValuePeriod"
+    >
+        <label class="control-label">{{ 'INSTRUMENT.STANDARD_CHARACTERISTICS.NOMINAL_VALUE.FROM' | translate }}</label>
+        <p-calendar
+            #from="ngModel"
+            [(ngModel)]="nominalValue.fromDate"
+            [ngClass]="{
+        'isInvalid-autocomplete': (submitted || from.dirty) && from.invalid
+      }"
+            [showIcon]="true"
+            dateFormat="dd/mm/yy"
+            name="date"
+        >
+        </p-calendar>
+    </div>
+
+    <div
+            *ngIf="featureToggleService.isVisible('INSTRUMENT.STANDARD_CHARACTERISTICS.NOMINAL_VALUE.TO')"
+            class="form-group p-col-6"
+    >
+        <label class="control-label">{{ 'INSTRUMENT.STANDARD_CHARACTERISTICS.NOMINAL_VALUE.TO' | translate }}</label>
+        <p-calendar
+            #to="ngModel"
+            [(ngModel)]="nominalValue.toDate"
+            [ngClass]="{
+        'isInvalid-autocomplete': (submitted || to.dirty) && to.invalid
+      }"
+            [showIcon]="true"
+            dateFormat="dd/mm/yy"
+            name="date"
+        >
+        </p-calendar>
+    </div>
+    <div id="nominalValueAmount"
+            *ngIf="featureToggleService.isVisible('INSTRUMENT.STANDARD_CHARACTERISTICS.NOMINAL_VALUE.NOMINAL_VALUE')"
+            class="form-group p-col-6"
+    >
+        <label class="control-label">
+            {{ 'INSTRUMENT.STANDARD_CHARACTERISTICS.NOMINAL_VALUE.NOMINAL_VALUE' | translate }}
+        </label>
+        <div>
+            <input [(ngModel)]="nominalValue.nominalValue" class="CDinput" name="label" pInputText type="text"/>
+        </div>
+    </div>
+
+    <div
+            *ngIf="
+      instrumentType == 'ACTION' &&
+      featureToggleService.isVisible('INSTRUMENT.STANDARD_CHARACTERISTICS.NOMINAL_VALUE.VALUE_SHARE')
+    "
+            class="form-group p-col-6"
+    >
+        <label class="control-label">
+            {{ 'INSTRUMENT.STANDARD_CHARACTERISTICS.NOMINAL_VALUE.VALUE_SHARE' | translate }}
+        </label>
+        <div>
+            <input [(ngModel)]="nominalValue.valueShare" class="CDinput" name="label" pInputText type="text"/>
+        </div>
+    </div>
+
+    <div
+            *ngIf="
+      instrumentType != 'ACTION' &&
+      featureToggleService.isVisible('INSTRUMENT.STANDARD_CHARACTERISTICS.NOMINAL_VALUE.COMMENTS')
+    "
+            class="form-group p-col-6"
+    >
+        <label class="control-label">
+            {{ 'INSTRUMENT.STANDARD_CHARACTERISTICS.NOMINAL_VALUE.COMMENTS' | translate }}
+        </label>
+        <div>
+            <div [(text)]="nominalValue.comments" class="p-grid" froala-directive></div>
+        </div>
+    </div>
+
+    <p-footer class="p-col-12 footer-dialog">
+        <button
+                (click)="cancel()"
+                class="gray-btn"
+                label="{{ 'BUTTON.CANCEL' | translate }}"
+                pButton
+                pRipple
+                type="button"
+        ></button>
+        <button
+                (click)="save()"
+                class="orange-btn"
+                id="saveNominalValue"
+                label="{{ 'BUTTON.SAVE' | translate }}"
+                pButton
+                pRipple
+                type="button"
+        ></button>
+    </p-footer>
+</div>

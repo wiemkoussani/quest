@@ -1,0 +1,30 @@
+<div class="p-grid">
+  <div class="p-grid">
+    <div class="form-group p-col-12">
+      <label class="control-label">{{ 'RELEASE_NOTES.TITLE' | translate }}</label>
+      <input #name="ngModel" [(ngModel)]="commit.title" name="name" pInputText type="text" />
+    </div>
+    <div class="form-group p-col-12">
+      <label class="control-label">{{ 'RELEASE_NOTES.MESSAGE' | translate }}</label>
+      <input #name="ngModel" [(ngModel)]="commit.commitMessageFull" name="name" pInputText type="text" disabled />
+    </div>
+    <div class="form-group p-col-12">
+      <label class="control-label">{{ 'RELEASE_NOTES.BUILD_TIME' | translate }}</label>
+      <input #name="ngModel" [(ngModel)]="commit.commitTime" name="name" pInputText type="text" disabled />
+    </div>
+    <div class="form-group p-col-12">
+      <label class="control-label">{{ 'RELEASE_NOTES.DESCRIPTION' | translate }}</label>
+      <textarea [froalaEditor]="options" formControlName="formModel" [(froalaModel)]="commit.description"></textarea>
+    </div>
+  </div>
+  <p-footer>
+    <button
+      type="button"
+      pButton
+      (click)="cancel()"
+      label="{{ 'BUTTON.CANCEL' | translate }}"
+      class="gray-btn"
+    ></button>
+    <button type="button" pButton (click)="save()" label="{{ 'BUTTON.SAVE' | translate }}" class="orange-btn"></button>
+  </p-footer>
+</div>

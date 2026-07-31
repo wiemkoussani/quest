@@ -1,0 +1,44 @@
+<label class="control-label" [ngClass]="schema.required === 'true' ? 'required' : ''"
+  >{{ schema.label }}
+  <span class="definition-btn" *ngIf="hasDefinition()">
+    <i class="fas fa-question-circle" (click)="toggle($event)"></i></span
+></label>
+<div
+  (mousewheel)="onMouseWheel()"
+  froala-directive
+  [(text)]="value"
+  (textChange)="checkValidity()"
+  [ngClass]="{ isInvalid: !isValid }"
+></div>
+<div *ngIf="!isValid" class="msg">{{ schema.label }} is required</div>
+
+<p-overlayPanel #op styleClass="panel-deal no-padding" [showCloseIcon]="true">
+  <div class="p-grid" *ngIf="definition && definition?.definition !== ''">
+    <div class="p-col-10">
+      <span class="def-us">Definition / Usage Guidance</span>
+    </div>
+    <div class="p-col-2 question-container">
+      <i class="fas fa-question-circle"></i>
+    </div>
+    <div class="p-col-12 def-container">
+      <div [froalaView]="definition.definition"></div>
+    </div>
+    <div class="p-col-3 p-offset-9" *ngIf="definition.multipleLang">
+      <span
+        class="span"
+        [ngClass]="{ 'right-language': definition.language === 'EN', 'other-language': definition.language !== 'EN' }"
+        (click)="changeDefinitionLang('EN')"
+      >
+        Eng
+      </span>
+      <span class="span-2"> | </span>
+      <span
+        class="span"
+        [ngClass]="{ 'right-language': definition.language === 'FR', 'other-language': definition.language !== 'FR' }"
+        (click)="changeDefinitionLang('FR')"
+      >
+        Fr
+      </span>
+    </div>
+  </div>
+</p-overlayPanel>

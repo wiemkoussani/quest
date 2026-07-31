@@ -1,0 +1,337 @@
+<div id="formparameter" class="parametre-scroll">
+  <p-toast></p-toast>
+  <p-blockUI [blocked]="blockedSpinner">
+    <p-progressSpinner styleClass="spinner"></p-progressSpinner>
+  </p-blockUI>
+  <p-toolbar>
+    <div class="p-toolbar-group-right">
+      <div class="p-inputgroup global-search">
+        <input
+          type="text"
+          class="global-input"
+          pInputText
+          placeholder="{{ 'SEARCH.GLOBAL_SEARCH' | translate }}"
+          [(ngModel)]="filter"
+          (ngModelChange)="globalSearch()"
+        />
+        <button pButton type="button" icon="pi pi-search" class="blue-border-btn icon-btn attached-button"></button>
+      </div>
+    </div>
+  </p-toolbar>
+
+  <div class="container-table">
+    <div class="p-col-2">
+      <p-table
+        [columns]="scopeCols"
+        [value]="treeStructure"
+        [selectionMode]="numberOfOpenedEditOrAddWindows > 0 ? '' : 'single'"
+        [(selection)]="selectedScope"
+        (onRowSelect)="onScopeSelect($event)"
+        id="namefeilset"
+      >
+        <ng-template pTemplate="header">
+          <tr>
+            <th>Name</th>
+          </tr>
+        </ng-template>
+        <ng-template pTemplate="body" let-item>
+          <tr [pSelectableRow]="item" [ngClass]="{ hide: item.data.styleClass === 'hide' }">
+            <td
+              *ngIf="
+                !(
+                  this.featureToggleService.isApplicable('GRANTS_ACTIVE.NO') &&
+                  (item.label == 'Grant' || item.label == 'Project')
+                )
+              "
+            >
+              {{ item.label }}
+            </td>
+          </tr>
+        </ng-template>
+      </p-table>
+    </div>
+    <div class="p-col-4">
+      <p-table
+        [value]="selectedScope?.children"
+        [selectionMode]="numberOfOpenedEditOrAddWindows > 0 ? '' : 'single'"
+        [(selection)]="selectedParameter"
+        (onRowSelect)="onParameterSelect($event)"
+        class="scrollable-table"
+        id="Parameteridentifierfeildset"
+      >
+        <ng-template pTemplate="header">
+          <tr>
+            <th>Parameter identifier</th>
+            <th class="tab-col-btn"></th>
+          </tr>
+        </ng-template>
+        <ng-template pTemplate="body" let-item>
+          <tr [pSelectableRow]="item" [ngClass]="{ hide: item.data.styleClass === 'hide' }">
+            <td>{{ item.label }}</td>
+            <td class="tab-col-btn" align="center">
+              <div *ngIf="!item.data.showEdit">
+                <button
+                  pButton
+                  type="button"
+                  *ngIf="item.data.addable"
+                  icon="pi pi-plus"
+                  class="icon-btn orange-btn no-margin"
+                  (click)="showAddDialogParameter(item)"
+                  id="addidentifier"
+                ></button>
+              </div>
+            </td>
+          </tr>
+        </ng-template>
+      </p-table>
+    </div>
+    <div class="p-col-6">
+      <p-treeTable
+        *ngIf="selectedParameter?.data?.labelKey != 'Forex Rates'"
+        [value]="selectedParameter?.children"
+        class="scrollable-table"
+        id="Parametersfeildset"
+      >
+        <ng-template pTemplate="header">
+          <tr>
+            <th>Parameters</th>
+            <th class="tab-col-btn"></th>
+
+            <th *ngIf="parametersWithDefaultValue.includes(selectedParameter?.label)" class="tab-col-btn"></th>
+            <th class="tab-col-3btn"></th>
+            <th class="tab-col-btn-small"></th>
+          </tr>
+        </ng-template>
+        <ng-template pTemplate="body" let-rowNode let-rowData="rowData">
+          <tr
+            class="parameters-tr"
+            [ngClass]="{
+              hide: rowData.styleClass === 'hide',
+              'p-highlight': rowNode.node.data.entity.sortRank == authorizedDropRow && rowNode.parent == aux.parent
+            }"
+            pDraggable="dd"
+            pDroppable="dd"
+            (onDragEnter)="onDragEnter(rowNode)"
+            (onDrop)="onDropHandler(rowNode)"
+            (onDragStart)="onDragStart(rowNode)"
+          >
+            <td #EditValue>
+              <i class="pi pi-ellipsis-v"></i>
+              <i class="pi pi-ellipsis-v close-icons"></i>
+              <p-treeTableToggler [rowNode]="rowNode"> </p-treeTableToggler>
+              <span *ngIf="!rowData.showEdit && !rowData.showEditNumber">
+                <p-checkbox
+                  *ngIf="rowData.data === 'reference'"
+                  [(ngModel)]="rowData.reference"
+                  binary="true"
+                  (onChange)="onCurrencyCheck($event, rowData.label, rowNode)"
+                ></p-checkbox>
+                <span *ngIf="!rowData.date">{{ rowData.label }}</span>
+                <span *ngIf="rowData.date">{{ rowData.label | date : 'dd/MM/yyyy' }}</span>
+              </span>
+              <span *ngIf="rowData.showEdit">
+                <input
+                  input-validation
+                  (invalidInput)="EditValue.invalid = $event"
+                  id="input"
+                  class="input"
+                  type="text"
+                  size="30"
+                  pInputText
+                  [(ngModel)]="rowData.editedLabel"
+                />
+              </span>
+              <span *ngIf="rowData.showEditNumber">
+                <input
+                  input-validation
+                  (invalidInput)="EditValue.invalid = $event"
+                  id="input"
+                  class="input"
+                  type="number"
+                  pInputText
+                  [(ngModel)]="rowData.editedLabel"
+                />
+              </span>
+            </td>
+
+            <td class="tab-col-btn" align="center">
+              <div *ngIf="!rowData.showEdit">
+                <button
+                  pButton
+                  type="button"
+                  *ngIf="rowData.addable"
+                  icon="pi pi-plus"
+                  class="icon-btn orange-btn no-margin"
+                  (click)="showAddDialogForTree(rowNode)"
+                  id="addParameters"
+                ></button>
+              </div>
+            </td>
+            <td *ngIf="parametersWithDefaultValue.includes(selectedParameter?.label)">
+              <button
+                pButton
+                icon="{{ responseIconList[rowData?.defaultOption?.response] }}"
+                class="icon-btn"
+                [ngClass]="responseClassMap[rowData?.defaultOption?.response]"
+                (click)="onDefaultOptionChange(rowData)"
+              ></button>
+            </td>
+
+            <td
+              [ngClass]="featureToggleService.isVisible('PARAMETERS.VIEW_HISTORY') ? 'tab-col-3btn' : 'tab-col-2btn'"
+              align="center"
+            >
+              <div *ngIf="!rowData.showEdit && !rowData.showEditNumber">
+                <!-- <button pButton type="button" *ngIf="(rowData.addable)||(rowData.data==true)" icon="pi pi-plus" class="icon-btn blue-border-btn"
+         (click)="showAddDialog(rowNode)"></button> -->
+                <button
+                  pButton
+                  type="button"
+                  *ngIf="rowData.editable"
+                  icon="fa fa-pencil"
+                  class="icon-btn blue-border-btn"
+                  (click)="editNode(rowNode)"
+                  id="editParameters"
+                ></button>
+                <button
+                  pButton
+                  type="button"
+                  *ngIf="rowData.deletable"
+                  icon="fa fa-trash"
+                  (click)="deleteNode(rowNode)"
+                  class="icon-btn gray-border-btn"
+                  id="deleteParameters"
+                ></button>
+                <button
+                  pButton
+                  type="button"
+                  *ngIf="rowData.hasDefaultValue"
+                  icon="pi pi-cog"
+                  class="icon-btn orange-btn no-margin"
+                  (click)="showDefaultValueDialog(rowNode)"
+                ></button>
+                <button
+                  *ngIf="featureToggleService.isVisible('PARAMETERS.VIEW_HISTORY') && rowData.editable"
+                  pButton
+                  type="button"
+                  icon="pi pi-file"
+                  class="ui-button-secondary"
+                  (click)="viewHistory(rowNode)"
+                  class="gray-border-btn icon-btn"
+                  id="auditParameters"
+                ></button>
+              </div>
+              <div *ngIf="rowData.showEdit">
+                <button
+                  pButton
+                  icon="pi pi-times"
+                  class="icon-btn gray-border-btn"
+                  (click)="rowData.showEdit = false"
+                ></button>
+                <button
+                  pButton
+                  class="icon-btn blue-border-btn"
+                  icon="fa fa-check"
+                  (click)="saveNode(rowNode, EditValue.invalid)"
+                ></button>
+              </div>
+              <div *ngIf="rowData.showEditNumber">
+                <button
+                  pButton
+                  icon="pi pi-times"
+                  class="icon-btn gray-border-btn"
+                  (click)="rowData.showEditNumber = false"
+                ></button>
+                <button
+                  pButton
+                  class="icon-btn blue-border-btn"
+                  icon="fa fa-check"
+                  (click)="saveNode(rowNode, EditValue.invalid)"
+                ></button>
+              </div>
+            </td>
+            <td>
+              <span class="sortable-icon">
+                <i class="pi pi-sort" title="Sortable"></i>
+              </span>
+            </td>
+          </tr>
+        </ng-template>
+      </p-treeTable>
+      <p-table
+        id="forex"
+        *ngIf="selectedParameter?.data?.labelKey == 'Forex Rates'"
+        [value]="selectedParameter.children"
+        class="scrollable-table frozen-table"
+        frozenWidth="301px"
+      >
+        <ng-template pTemplate="header">
+          <tr>
+            <th class="th-1" pFrozenColumn>Date</th>
+            <th class="th-2" pFrozenColumn>Reference Currency</th>
+            <th class="th-3" *ngFor="let currency of db_currencies">{{ currency.name }}</th>
+          </tr>
+        </ng-template>
+        <ng-template pTemplate="body" let-item>
+          <tr>
+            <td class="td-1" pEditableColumn pFrozenColumn>
+              <p-cellEditor class="cellEditor">
+                <ng-template pTemplate="input">
+                  <p-calendar
+                    [(ngModel)]="item.data.entity.date"
+                    (onClose)="sortForex(selectedParameter.children)"
+                    (focusout)="sortForex(selectedParameter.children)"
+                    dateFormat="dd/mm/yy"
+                    required
+                  ></p-calendar>
+                </ng-template>
+                <ng-template pTemplate="output">
+                  {{ item.data.entity.date | date : 'dd/MM/yyyy' }}
+                </ng-template>
+              </p-cellEditor>
+              <button
+                pButton
+                type="button"
+                icon="fa fa-trash"
+                (click)="deleteForexRateNode(item)"
+                class="icon-btn gray-border-btn"
+              ></button>
+            </td>
+            <td class="td-2" pFrozenColumn>{{ item.data.entity.currency.name }}</td>
+            <td class="td-3" *ngFor="let currency of db_currencies" pEditableColumn>
+              <span *ngIf="getRate(item.children, currency.name) != null">
+                <p-cellEditor *ngIf="currency.name != item.data.entity.currency.name">
+                  <ng-template pTemplate="input">
+                    <input
+                      pInputText
+                      type="number"
+                      [(ngModel)]="getRate(item.children, currency.name).data.entity.rate"
+                      required
+                    />
+                  </ng-template>
+                  <ng-template pTemplate="output">
+                    {{ getRate(item.children, currency.name).data.entity.rate }}
+                  </ng-template>
+                </p-cellEditor>
+                <span *ngIf="currency.name == item.data.entity.currency.name">
+                  {{ getRate(item.children, currency.name).data.entity.rate }}
+                </span>
+              </span>
+            </td>
+          </tr>
+        </ng-template>
+      </p-table>
+    </div>
+  </div>
+</div>
+<div class="p-col-12" align="right">
+  <button pButton type="button" label="{{ 'BUTTON.CANCEL' | translate }}" class="gray-btn"></button>
+  <button
+    pButton
+    type="button"
+    label="{{ 'BUTTON.SAVE' | translate }}"
+    class="orange-btn"
+    (click)="saveNewTreeStructure()"
+    id="saveParameter"
+  ></button>
+</div>

@@ -1,0 +1,39 @@
+<div class="dynamic-tab">
+  <app-form-renderer
+    [customForm]="customForm"
+    [autoLoad]="false"
+    [entityId]="data.id"
+    [customSectionName]="data?.customSectionName"
+    [data]="data.submittedForm"
+    [submitted]="submitted"
+    (isValidOutput)="validCustomFields = $event"
+    (outputValue)="data.submittedForm = $event"
+    [statusConfig]="customDealOverviewsConfigMap"
+    [entity]="data"
+    fieldsLayout="p-col-6"
+    class="p-grid p-col-12 form-scroll"
+    [relatedToEntity]="data?.relatedToEntity"
+  ></app-form-renderer>
+</div>
+
+<p-footer class="footer-dialog revision">
+  <button
+    (click)="cancel()"
+    *ngIf="customForm?.fieldSets != null && customForm?.fieldSets.length > 0"
+    class="gray-btn ui-button-secondary"
+    label="{{ 'BUTTON.CANCEL' | translate }}"
+    pButton
+    pRipple
+    type="button"
+  ></button>
+
+  <button
+    (click)="saveTabView()"
+    *ngIf="customForm?.fieldSets != null && customForm?.fieldSets.length > 0"
+    class="orange-btn"
+    label="{{ 'BUTTON.SAVE' | translate }}"
+    pButton
+    pRipple
+    type="button"
+  ></button>
+</p-footer>

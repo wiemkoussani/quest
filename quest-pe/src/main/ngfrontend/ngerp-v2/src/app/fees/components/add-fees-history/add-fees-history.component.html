@@ -1,0 +1,112 @@
+<div id="feesHistoryFormSection" class="p-grid">
+  <div id="feesHistoryDateSection" class="form-group p-col-12">
+    <label class="control-label required">Date </label>
+    <p-calendar
+      [showIcon]="true"
+      #date="ngModel"
+      name="date"
+      dateFormat="dd/mm/yy"
+      [(ngModel)]="feesHistory.date"
+      [ngClass]="{ 'isInvalid-autocomplete': (feesState.submitted || date.dirty) && date.invalid }"
+      [required]="true"
+    ></p-calendar>
+    <div *ngIf="date.invalid && (feesState.submitted || date.dirty)" class="msg">
+      {{ 'FEES.DATE_REQUIRED' | translate }}
+    </div>
+  </div>
+  <div id="feesHistoryInvoicedSection" class="form-group p-col-12" *featureToggle="'FEES.INVOICED_LCY'">
+    <label class="control-label required">{{ 'FEES.INVOICED_LCY' | translate }}</label>
+    <input
+      (number)="feesHistory.invoicedInLcy = $event"
+      (keydown)="onDelete($event)"
+      [stringToNumber]="feesHistory.invoicedInLcy != null ? feesHistory.invoicedInLcy.toString(10) : ''"
+      number-format
+      pInputText
+      type="text"
+      (emptyNumber)="feesState.emptyInvoiced = $event"
+      [ngClass]="{
+        isInvalid:
+          (feesState.submitted && (feesState.emptyInvoiced || feesHistory.invoicedInLcy == 0)) ||
+          feesState.emptyInvoiced
+      }"
+    />
+    <div
+      *ngIf="
+        feesState.emptyInvoiced || (feesState.submitted && (feesState.emptyInvoiced || feesHistory.invoicedInLcy == 0))
+      "
+      class="msg"
+    >
+      {{ 'FEES.INVOICED_LCY_REQUIRED' | translate }}
+    </div>
+  </div>
+  <div class="form-group p-col-12">
+    <label class="control-label">{{ 'FEES.INVOICED_UPLOAD_BY' | translate }}</label>
+    <div class="p-inputgroup">
+      <span class="p-inputgroup-addon"><i class="fas fa-search"></i></span>
+      <p-autoComplete
+        name="uploadedBy"
+        [(ngModel)]="feesHistory.invoiceUploadedBy"
+        #searchDirective="searchDirective"
+        search-directive
+        [suggestions]="searchDirective.searchResults"
+        field="name"
+        (completeMethod)="searchDirective.asyncSearch($event, searchService.searchGlobalEntity)"
+        [forceSelection]="true"
+        [size]="30"
+        [minLength]="1"
+        [disabled]="true"
+      >
+      </p-autoComplete>
+    </div>
+  </div>
+  <div id="feesHistoryPaidSection" class="form-group p-col-12" *featureToggle="'FEES.PAID_LCY'">
+    <label class="control-label">{{ 'FEES.PAID_LCY' | translate }}</label>
+    <input
+      (number)="feesHistory.paidInLcy = $event"
+      (keydown)="onDelete($event)"
+      [stringToNumber]="feesHistory.paidInLcy != null ? feesHistory.paidInLcy.toString(10) : ''"
+      number-format
+      pInputText
+      type="text"
+      (emptyNumber)="feesState.emptyPaid = $event"
+    />
+  </div>
+  <div class="form-group p-col-12" *featureToggle="'FEES.PAID_FCY'">
+    <label class="control-label">{{ 'FEES.PAID_FCY' | translate }}</label>
+    <input
+      (number)="feesHistory.paidInFcy = $event"
+      (keydown)="onDelete($event)"
+      [stringToNumber]="feesHistory.paidInFcy != null ? feesHistory.paidInFcy.toString(10) : ''"
+      number-format
+      pInputText
+      type="text"
+      (emptyNumber)="feesState.emptyPaidFcy = $event"
+    />
+  </div>
+  <div id="feesHistoryDescriptionSection" class="form-group p-col-12">
+    <label class="control-label">Description</label>
+    <input
+      #Desc
+      input-validation
+      (invalidInput)="Desc.invalid = $event"
+      type="text"
+      pInputText
+      [(ngModel)]="feesHistory.description"
+    />
+  </div>
+  <div id="feesHistoryDocumentsSection" class="form-group p-col-12">
+    <label class="control-label">Documents</label>
+    <div document-upload [documents]="feesHistory.documents" [isReadOnly]="data?.readOnly"></div>
+  </div>
+</div>
+<p-footer id="feesHistoryFooterSection">
+  <button pButton type="button" class="gray-btn" (click)="cancel()" label="{{ 'BUTTON.CANCEL' | translate }}"></button>
+  <button
+    pButton
+    type="button"
+    class="orange-btn"
+    (click)="save(Desc.invalid)"
+    label="{{ 'BUTTON.SAVE' | translate }}"
+  ></button>
+</p-footer>
+<p-toast></p-toast>

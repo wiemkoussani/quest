@@ -1,0 +1,41 @@
+<div id="periodIdentifierInputSection" class="p-grid">
+  <div align="center" class="p-col-5">
+    <form name="FormApp" #addIdentifierForm="ngForm">
+      <app-scenario-period
+        #scenarioPeriodComponent
+        [scenarioPeriod]="scenarioPeriod"
+        [isInputMode]="true"
+        (periodAsInput)="catchAddedPeriodAsInput($event)"
+      ></app-scenario-period>
+    </form>
+  </div>
+  <div id="periodIdentifierHelperAction" class="p-col-2 p-col-align-center clickable" (click)="addIdentifier()">
+    <i class="fas fa-question-circle"></i> <span>{{ 'DELIVRABLES.USE_HELPER' | translate }}</span>
+  </div>
+  <div class="p-col-12">
+    <form>
+      <label class="control-label required">{{ 'DELIVRABLES.PERIOD_IDENTIFIERS' | translate }}</label>
+      <p-autoComplete
+        #autoComplete
+        #pI="ngModel"
+        #searchDirective="searchDirective"
+        search-directive
+        (completeMethod)="searchDirective.syncSearch($event, identifiersList, 'identifier')"
+        [ngModel]="identifiers"
+        (ngModelChange)="handleIdentifiersChange($event)"
+        [dropdown]="false"
+        [forceSelection]="true"
+        [minLength]="1"
+        [size]="15"
+        [suggestions]="searchDirective.searchResults"
+        field="identifier"
+        [multiple]="true"
+        name="pi"
+      >
+      </p-autoComplete>
+      <div *ngIf="submitted && identifiers.length == 0" class="msg">
+        {{ 'DELIVRABLES.THE_PERIOD_IDENTIFIERS_FIELD_IS_REQUIRED' | translate }}
+      </div>
+    </form>
+  </div>
+</div>

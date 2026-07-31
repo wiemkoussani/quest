@@ -1,0 +1,194 @@
+<div class="p-grid no-padding scroll">
+  <p-tabView [(activeIndex)]="activeIndex" (onChange)="onTabChange($event)">
+    <p-tabPanel header="{{ 'SHAREHOLDER.SHAREHOLDERHEADER' | translate }}" [selected]="true">
+      <ng-container #tabHost></ng-container>
+    </p-tabPanel>
+    <p-tabPanel header="{{ 'SHAREHOLDER.AFFILIATEHEADER' | translate }}">
+      <p-fieldset *ngIf="featureToggleService.isVisible('SHAREHOLDER.HOLDING')">
+        <p-header>{{ 'SHAREHOLDER.HOLDING' | translate }}</p-header>
+        <div class="p-grid">
+          <div class="p-col-4">
+            <label class="control-label">{{ 'COMPANY.ISSUBSIDIARYHOLDING' | translate }}</label>
+            <div class="p-col-8 p-inputgroup">
+              <p-radioButton
+                [disabled]="data?.isReadOnlyAccessRights || data.readonly"
+                [(ngModel)]="holdingCompanyDetails.subsidiaryOfHoldingCompany"
+                [value]="true"
+                inputId="confidential3"
+                label="{{ 'COMPANY.YES' | translate }}"
+                name="Yes1"
+              >
+              </p-radioButton>
+              <p-radioButton
+                [disabled]="data?.isReadOnlyAccessRights || data.readonly"
+                [(ngModel)]="holdingCompanyDetails.subsidiaryOfHoldingCompany"
+                [value]="false"
+                inputId="confidential3"
+                label="{{ 'COMPANY.NO' | translate }}"
+                name="No1"
+              >
+              </p-radioButton>
+            </div>
+          </div>
+          <div class="p-col-4">
+            <label class="control-label">{{ 'COMPANY.ISHOLDINGCOMPANY' | translate }}</label>
+            <div class="p-col-8 p-inputgroup">
+              <p-radioButton
+                [disabled]="data?.isReadOnlyAccessRights || data.readonly"
+                [(ngModel)]="holdingCompanyDetails.holdingCompany"
+                [value]="true"
+                inputId="confidential1"
+                label="{{ 'COMPANY.YES' | translate }}"
+                name="Yes"
+              >
+              </p-radioButton>
+              <p-radioButton
+                [disabled]="data?.isReadOnlyAccessRights || data.readonly"
+                [(ngModel)]="holdingCompanyDetails.holdingCompany"
+                (onClick)="holdingCompanyDetails.holdingCompanyLicenceType = null"
+                [value]="false"
+                inputId="confidential2"
+                label="{{ 'COMPANY.NO' | translate }}"
+                name="No"
+              >
+              </p-radioButton>
+            </div>
+          </div>
+          <div class="p-col-4">
+            <label class="control-label">{{ 'COMPANY.HOLDINGCOMPANYLICENCE' | translate }}</label>
+            <input
+              class="control-input"
+              *ngIf="holdingCompanyDetails.holdingCompany == null || !holdingCompanyDetails.holdingCompany"
+              disabled="true"
+              name="holdingCompanyLicenceType"
+              [(ngModel)]="holdingCompanyDetails.holdingCompanyLicenceType"
+              pInputText
+              type="text"
+            />
+            <input
+              *ngIf="holdingCompanyDetails.holdingCompany != null && holdingCompanyDetails.holdingCompany"
+              name="holdingCompanyLicenceType"
+              [(ngModel)]="holdingCompanyDetails.holdingCompanyLicenceType"
+              pInputText
+              type="text"
+            />
+          </div>
+        </div>
+        <div class="right">
+          <button
+            *ngIf="!data?.isReadOnlyAccessRights"
+            pButton
+            pRipple
+            class="orange-btn"
+            label="{{ 'BUTTON.SAVE' | translate }}"
+            (click)="saveHoldingDetails()"
+          ></button>
+        </div>
+      </p-fieldset>
+      <p-fieldset>
+        <p-header>{{ 'SHAREHOLDER.AFFILIATES' | translate }}</p-header>
+        <div *ngIf="activeIndex === 1 && documentHistoryComponent?.isAffiliateMode" id="affiliatesSection">
+          <div class="p-col-12 p-toolbar-group-right" align="right">
+            <div id="affiliateToolbar" class="p-toolbar-group-right">
+              <button
+                pTooltip="{{ 'SHAREHOLDER.AFFILIATES' | translate }}"
+                tooltipPosition="top"
+                pButton
+                type="button"
+                icon="fas fa-project-diagram"
+                Class="icon-btn gray-icon"
+                (click)="documentHistoryComponent && (documentHistoryComponent.isAffiliateMode = true)"
+                *ngIf="featureToggleService.isVisible('SHAREHOLDER.AFFILIATES')"
+              ></button>
+              <button
+                pTooltip="{{ 'DEAL.DEAL_ITEMS.DOCUMENTS' | translate }}"
+                tooltipPosition="top"
+                pButton
+                type="button"
+                icon="fa fa-file-alt"
+                Class="icon-btn gray-icon"
+                (click)="documentHistoryComponent && (documentHistoryComponent.isAffiliateMode = false)"
+                *ngIf="featureToggleService.isVisible('DEAL.DEAL_ITEMS.DOCUMENTS')"
+              ></button>
+            </div>
+            <button
+              id="addAffiliateButton"
+              *ngIf="!data?.isReadOnlyAccessRights"
+              pButton
+              pRipple
+              class="orange-btn n2"
+              label="{{ 'COMPONENT_NAME.ADD_AFFILIATES' | translate }}"
+              (click)="addAffiliate()"
+            ></button>
+          </div>
+          <div class="section-not-found" *ngIf="affiliates?.length == 0">
+            {{ 'COMPANY.AFFILIATE.NO_AFFILIATE' | translate }}
+          </div>
+          <s-table
+            *ngIf="activeIndex === 1 && affiliates?.length != 0"
+            id="affiliatesTable"
+            (onTableColumnVisibilityChange)="updateAffiliateVisibility($event)"
+            (onEdit)="editAffiliate($event.entity)"
+            [sTableConfig]="sTableConfig"
+            [tableColumns]="tableColumns"
+            [elements]="affiliates"
+          >
+            <ng-template qTemplate="type" let-enhancement>
+              <td>{{ enhancement.type.value }}</td>
+            </ng-template>
+
+            <ng-template appTableButtons [buttonNumber]="3" let-affiliate>
+              <td>
+                <div id="affiliateActionButtons">
+                  <button
+                    pButton
+                    type="button"
+                    icon="pi pi-pencil"
+                    class="icon-btn blue-border-btn"
+                    (click)="editAffiliate(affiliate)"
+                  ></button>
+                  <button
+                    pButton
+                    type="button"
+                    icon="pi pi-trash"
+                    class="icon-btn gray-border-btn"
+                    (click)="removeAffiliate(affiliate)"
+                    [disabled]="data?.isReadOnlyAccessRights"
+                  ></button>
+                  <button
+                    pButton
+                    icon="pi pi-file"
+                    class="p-button-secondary"
+                    *ngIf="featureToggleService.isVisible('AUDIT.VIEW_HISTORY')"
+                    (click)="viewHistory(affiliate)"
+                    class="gray-border-btn icon-btn"
+                  ></button>
+                </div>
+              </td>
+            </ng-template>
+          </s-table>
+        </div>
+      </p-fieldset>
+      <div [ngClass]="{ hidden: documentHistoryComponent?.isAffiliateMode }">
+        <ng-container #tabHost></ng-container>
+      </div>
+    </p-tabPanel>
+    <p-tabPanel header="Governance">
+      <div class="p-col-12 sm-12">
+        <ng-container #tabHost></ng-container>
+      </div>
+    </p-tabPanel>
+    <p-tabPanel header="Documents">
+      <ng-container #tabHost></ng-container>
+    </p-tabPanel>
+  </p-tabView>
+  <div class="p-col-12 sm-12" [ngClass]="{ hide: disabledHeldHistorySection }">
+    <p-fieldset>
+      <p-header> Held History</p-header>
+      <ng-container #tabHost></ng-container>
+    </p-fieldset>
+  </div>
+
+  <div #addStats></div>
+  <div #addShareholder></div>
+</div>

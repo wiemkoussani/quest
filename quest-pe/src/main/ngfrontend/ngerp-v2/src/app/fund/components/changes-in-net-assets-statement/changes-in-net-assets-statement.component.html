@@ -1,0 +1,143 @@
+<form #FREventForm="ngForm">
+  <div class="p-grid">
+    <div class="form-group p-col-6">
+      <span>Date</span>
+    </div>
+    <div align="right" class="form-group p-col-6">
+      <p-calendar
+        #IssueDate="ngModel"
+        [required]="true"
+        name="IssueDate"
+        [(ngModel)]="statement.issueDate"
+        dateFormat="dd/mm/yy"
+        [disabled]="data?.readOnly"
+        [ngClass]="{ 'isInvalid-autocomplete': (submitted || IssueDate.dirty) && IssueDate.invalid }"
+      ></p-calendar>
+      <div *ngIf="IssueDate.invalid && (submitted || IssueDate.dirty)" class="msg">Issue date is required</div>
+    </div>
+  </div>
+  <div class="p-grid total">
+    <div class="p-col-8">
+      <label class="bold">Net assets attributable to holders of redeemable shares at beginning of period</label>
+    </div>
+    <div class="p-col-4">
+      <input
+        type="text"
+        number-format
+        pInputText
+        name="num"
+        [readonly]="data?.readOnly"
+        (number)="statement.netAssetsAttributableToHolders = $event; onSharesTransactionsAssetsIndicatorChange()"
+        onfocus="this.select()"
+        (keydown)="onDelete($event)"
+        [stringToNumber]="
+          statement.netAssetsAttributableToHolders != null ? statement.netAssetsAttributableToHolders.toString(10) : ''
+        "
+      />
+    </div>
+    <div class="p-col-8">
+      <label class="indicator">Proceeds from redeemable shares issued</label>
+    </div>
+    <div class="p-col-4">
+      <input
+        type="text"
+        number-format
+        pInputText
+        name="num"
+        [readonly]="data?.readOnly"
+        (number)="statement.proceedsFromRedeemableSharesIssued = $event; onSharesTransactionsAssetsIndicatorChange()"
+        onfocus="this.select()"
+        (keydown)="onDelete($event)"
+        [stringToNumber]="
+          statement.proceedsFromRedeemableSharesIssued != null
+            ? statement.proceedsFromRedeemableSharesIssued.toString(10)
+            : ''
+        "
+      />
+    </div>
+    <div class="p-col-8">
+      <label class="indicator">Redemption of redeemable shares</label>
+    </div>
+    <div class="p-col-4">
+      <input
+        type="text"
+        number-format
+        pInputText
+        name="num"
+        [readonly]="data?.readOnly"
+        (number)="statement.redemptionOfRedeemableShares = $event; onSharesTransactionsAssetsIndicatorChange()"
+        onfocus="this.select()"
+        (keydown)="onDelete($event)"
+        [stringToNumber]="
+          statement.redemptionOfRedeemableShares != null ? statement.redemptionOfRedeemableShares.toString(10) : ''
+        "
+      />
+    </div>
+    <div class="p-col-12 p-grid total">
+      <div class="p-col-8">
+        <label class="bold">Net increase from share transactions</label>
+      </div>
+      <div align="center" class="p-col-4">
+        {{ statement.netIncreaseFromShareTransactions | numberFormat }}
+      </div>
+    </div>
+    <div class="p-col-8">
+      <label class="indicator">Gain/(loss) for the period</label>
+    </div>
+    <div class="p-col-4">
+      <input
+        type="text"
+        number-format
+        pInputText
+        name="num"
+        [readonly]="data?.readOnly"
+        (number)="statement.gainOrLossForPeriod = $event; onRedeemableSharesAssetsIndicatorChange()"
+        onfocus="this.select()"
+        (keydown)="onDelete($event)"
+        [stringToNumber]="statement.gainOrLossForPeriod != null ? statement.gainOrLossForPeriod.toString(10) : ''"
+      />
+    </div>
+    <div class="p-col-8">
+      <label class="indicator">Adjustment after capitalized formation expenses</label>
+    </div>
+    <div class="p-col-4">
+      <input
+        type="text"
+        number-format
+        pInputText
+        name="num"
+        [readonly]="data?.readOnly"
+        (number)="
+          statement.adjustmentAfterCapitalizedFormationExpenses = $event; onRedeemableSharesAssetsIndicatorChange()
+        "
+        onfocus="this.select()"
+        (keydown)="onDelete($event)"
+        [stringToNumber]="
+          statement.adjustmentAfterCapitalizedFormationExpenses != null
+            ? statement.adjustmentAfterCapitalizedFormationExpenses.toString(10)
+            : ''
+        "
+      />
+    </div>
+    <div class="p-col-12 p-grid total">
+      <div class="p-col-8">
+        <label class="bold">Net increase/decrease in net assets attributable to holders of redeemable shares</label>
+      </div>
+      <div align="center" class="p-col-4">
+        {{ statement.netIncreaseOrDecreaseInNetAssets | numberFormat }}
+      </div>
+    </div>
+    <div class="p-col-12 p-grid total top-margin">
+      <div class="p-col-8">
+        <label class="bold">Net assets attributable to the partners</label>
+      </div>
+      <div align="center" class="p-col-4">
+        {{ statement.netAssetsAttributableToPartners | numberFormat }}
+      </div>
+    </div>
+  </div>
+</form>
+<p-footer class="p-col-12 footer-dialog">
+  <button type="button" pButton (click)="cancel()" label="Cancel" class="gray-btn"></button>
+  <button type="button" pButton (click)="save()" label="Save" class="orange-btn"></button>
+</p-footer>

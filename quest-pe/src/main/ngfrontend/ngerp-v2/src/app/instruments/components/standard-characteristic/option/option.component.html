@@ -1,0 +1,122 @@
+<div class="p-grid" id="optionSection">
+    <div
+            *ngIf="featureToggleService.isVisible('INSTRUMENT.STANDARD_CHARACTERISTICS.OPTION.ISSUER')"
+            class="form-group p-col-6"
+    >
+        <label class="control-label">
+            {{ 'INSTRUMENT.STANDARD_CHARACTERISTICS.OPTION.ISSUER' | translate }}
+        </label>
+        <div id="optionIssuer">
+            <input [(ngModel)]="option.issuer" class="CDinput" name="label" pInputText type="text"/>
+        </div>
+    </div>
+
+    <div *ngIf="featureToggleService.isVisible('INSTRUMENT.STANDARD_CHARACTERISTICS.OPTION.TYPE')"
+
+         class="form-group p-col-6"
+         id="optionType"
+    >
+        <label class="control-label">{{ 'INSTRUMENT.STANDARD_CHARACTERISTICS.OPTION.TYPE' | translate }}</label>
+        <p-autoComplete
+            #optionType="ngModel"
+            #searchDirective="searchDirective"
+            (completeMethod)="searchDirective.simpleSyncSearch($event, optionTypes)"
+            (onClear)="option.optionType = null"
+            [(ngModel)]="option.optionType"
+            [dropdown]="true"
+            [forceSelection]="true"
+            [minLength]="1"
+            [suggestions]="searchDirective.searchResults"
+            name="optionType"
+            search-directive
+        >
+        </p-autoComplete>
+    </div>
+
+    <div
+            *ngIf="featureToggleService.isVisible('INSTRUMENT.STANDARD_CHARACTERISTICS.OPTION.FROM')"
+            class="form-group p-col-6"
+            id="optionFromDate"
+    >
+        <label class="control-label">{{ 'INSTRUMENT.STANDARD_CHARACTERISTICS.OPTION.FROM' | translate }}</label>
+        <p-calendar
+            #from="ngModel"
+            [(ngModel)]="option.fromDate"
+            [ngClass]="{
+        'isInvalid-autocomplete': (submitted || from.dirty) && from.invalid
+      }"
+            [showIcon]="true"
+            dateFormat="dd/mm/yy"
+            name="date"
+        >
+        </p-calendar>
+    </div>
+
+    <div
+            *ngIf="featureToggleService.isVisible('INSTRUMENT.STANDARD_CHARACTERISTICS.OPTION.TO')"
+            class="form-group p-col-6"
+            id="optionToDate"
+    >
+        <label class="control-label">{{ 'INSTRUMENT.STANDARD_CHARACTERISTICS.OPTION.TO' | translate }}</label>
+        <p-calendar
+            #to="ngModel"
+            [(ngModel)]="option.toDate"
+            [ngClass]="{
+        'isInvalid-autocomplete': (submitted || to.dirty) && to.invalid
+      }"
+            [showIcon]="true"
+            dateFormat="dd/mm/yy"
+            name="date"
+        >
+        </p-calendar>
+    </div>
+
+    <div
+            *ngIf="featureToggleService.isVisible('INSTRUMENT.STANDARD_CHARACTERISTICS.OPTION.CALCULATION_FORMULA')"
+            class="form-group p-col-6"
+    >
+        <label class="control-label">
+            {{ 'INSTRUMENT.STANDARD_CHARACTERISTICS.OPTION.CALCULATION_FORMULA' | translate }}
+        </label>
+        <div>
+            <div [(text)]="option.calculationFormula" class="p-grid" froala-directive
+                 id="optionCalculationFormula"></div>
+        </div>
+    </div>
+
+    <div *ngIf="featureToggleService.isVisible('INSTRUMENT.STANDARD_CHARACTERISTICS.OPTION.COMPANY_OWNER')"
+         class="form-group p-col-6"
+         id="optionCounterparty"
+    >
+        <label class="control-label">
+            {{ 'INSTRUMENT.OPTION_COUNTERPARTY' | translate }}
+        </label>
+
+        <app-search-auto-complete
+
+                [(model)]="option.optionCounterParty"
+                [searchableEntities]="counterPartySearchEntity"
+        >
+        </app-search-auto-complete>
+    </div>
+
+    <p-footer class="p-col-12 footer-dialog">
+        <button
+                (click)="cancel()"
+                class="gray-btn"
+                label="{{ 'BUTTON.CANCEL' | translate }}"
+                pButton
+                pRipple
+                type="button"
+        ></button>
+        <button
+                (click)="save()"
+                class="orange-btn"
+                id="saveOption"
+                label="{{ 'BUTTON.SAVE' | translate }}"
+                pButton
+                pRipple
+                type="button"
+        ></button>
+    </p-footer>
+</div>

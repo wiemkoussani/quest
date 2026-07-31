@@ -1,0 +1,47 @@
+<s-table
+  (onTableColumnVisibilityChange)="updateVisibility($event)"
+  [sTableConfig]="sTableConfig"
+  [tableColumns]="tableColumns"
+  [elements]="data.convertedDeals"
+>
+  <ng-template qTemplate="firstInvestment" let-deal>
+    <td *ngIf="deal?.funds?.length > 0" [pTooltip]="deal.funds[0].name | translate">
+      {{ deal.funds[0].name | translate }}
+    </td>
+    <td *ngIf="!(deal?.funds?.length > 0)">-</td>
+  </ng-template>
+
+  <ng-template qTemplate="subStatus" let-deal>
+    <td>
+      {{ deal.subStatus != null ? deal.subStatus.value : null }}
+    </td>
+  </ng-template>
+
+  <ng-template qTemplate="currency" let-deal>
+    <td>
+      <div *ngIf="deal.currency != null && deal.currency.name != null">
+        <div class="currency-flag currency-flag-{{ deal.currency.name.toLowerCase() }}"></div>
+        <span class="ccy-name">{{ deal.currency.name }}</span>
+      </div>
+    </td>
+  </ng-template>
+
+  <ng-template qTemplate="sectors" let-deal>
+    <td *ngIf="deal.sectorsDisplayName" [pTooltip]="deal.fundsDisplayName | translate">
+      {{ deal.fundsDisplayName | translate }}
+    </td>
+
+    <td *ngIf="!deal.sectorsDisplayName && deal.sectors != null" [pTooltip]="data.sectorNames">
+      <span *ngFor="let sector of deal.sectors">{{ sector.name }},</span>
+    </td>
+  </ng-template>
+
+  <ng-template qTemplate="investmentSize" let-deal>
+    <td>
+      {{
+        deal.investmentEntities?.firstInvestment?.investmentSize +
+          deal.investmentEntities?.secondInvestment?.investmentSize | numberFormat
+      }}
+    </td>
+  </ng-template>
+</s-table>

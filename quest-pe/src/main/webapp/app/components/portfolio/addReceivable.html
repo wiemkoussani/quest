@@ -1,0 +1,124 @@
+<form name="receivablesForm" novalidate>
+	<div class="modal-header">
+		<h5 class="modal-title">{{title}} </h5>
+		<i class="fa fa-times-circle close-btn" aria-hidden="true" ng-click="cancel()"></i>
+	</div>
+	<div class="modal-body">
+		<div class="form-group form-inline form-elements company-col no-margin-bottom">
+	     	<label class="label-width-modal control-label">Fund<span class="required">*</span></label>
+			<ui-select ng-model="receivable.fund" on-select="checkFundAndCompanyValidation()" theme="selectize" title="Fund" name="fund" ui-select-open-on-focus required>
+			    <ui-select-match placeholder="Fund">{{$select.selected.name}}
+			    	                        <a title="Clear" id="cancel" class="fa fa-times clear-button" ng-click="$select.clear($event);"></a></ui-select-match>
+			    </ui-select-match>
+			    <ui-select-choices repeat="fund in receivableParameters.funds | filter: $select.search">
+			      <span ng-bind-html="fund.name | highlight: $select.search"></span>
+			    </ui-select-choices>
+  			</ui-select>
+  			<span class="required msg-error" ng-show="receivablesForm.fund.$invalid && !receivablesForm.fund.$pristine">Fund name is required</span>
+		</div>
+		
+		<div class="form-group form-inline form-elements company-col no-margin-bottom no-caret">
+	     	<label class="label-width-modal control-label">Company<span class="required">*</span></label>
+			   <div class="content-ui-select">
+				    <ui-select ng-model="receivable.company" on-select="checkFundAndCompanyValidation()" theme="selectize" ng-disabled="disabled"  title="" name="company" ui-select-open-on-focus required>
+						<ui-select-match placeholder="Company">{{$select.selected.name}}
+							                        <a title="Clear" id="cancel" class="fa fa-times clear-button" ng-click="$select.clear($event);"></a></ui-select-match>
+						</ui-select-match>
+						<ui-select-choices refresh="refreshCompanyParameters($select.search)" repeat="company in companies | filter: $select.search">
+						<i class="fa " aria-hidden="true" ng-class="{'fa-briefcase':company.type == 'INVESTOR', 'fa-user' : company.type =='CONTACT',
+    					'fa-building-o' : company.type == 'COMPANY' || company.type == 'OTHER_COMPANY', 'fa-money' : company.type == 'FUND'}"></i>   
+						   	<span ng-bind-html="company.name | highlight: $select.search"></span>
+						</ui-select-choices>
+			  		</ui-select>
+			  		<span class="spinner-load-icon modal-spinner" ng-show="showSpinnerCompany">
+						<i class="fa fa-circle-o-notch fa-spin"></i>
+					</span>	
+					<i class="fa fa-exclamation-triangle modal-spinner icon-red " ng-if="receivablesForm.company.$invalid && !receivablesForm.company.$pristine" aria-hidden="true" ></i>
+				</div>		
+				<span class="required msg-error" ng-show="receivablesForm.company.$invalid && !receivablesForm.company.$pristine">Company name is required</span> 
+				<span class="required msg-error" ng-show="!isDisabled">Combination company/fund does not exist</span> 
+		</div>
+	
+		<div class="form-group form-inline form-elements company-col no-margin-bottom">
+	     	<label class="label-width-modal control-label">Type</label>
+			<ui-select ng-model="receivable.type" theme="selectize" title="Type" name="type" ui-select-open-on-focus>
+			    <ui-select-match placeholder="Type" ng-click="$select.clear($event)">{{$select.selected.value}}
+			    	                        <a title="Clear" id="cancel" class="fa fa-times clear-button" ng-click="$select.clear($event);"></a></ui-select-match>
+			    </ui-select-match>
+			    <ui-select-choices repeat="type in receivableParameters.types | filter: $select.search">
+			      <span ng-bind-html="type.value | highlight: $select.search"></span>
+			    </ui-select-choices>
+  			</ui-select>
+		</div>
+		
+		<div class="form-group form-inline form-elements company-col no-margin-bottom">
+	     	<label class="label-width-modal control-label">Currency</label>
+			<ui-select ng-model="receivable.currency" theme="selectize" title="Currency" name="Currency" ui-select-open-on-focus>
+			    <ui-select-match placeholder="Currency" ng-click="$select.clear($event)">{{$select.selected.name}}
+			    	                        <a title="Clear" id="cancel" class="fa fa-times clear-button" ng-click="$select.clear($event);"></a></ui-select-match>
+			    </ui-select-match>
+			    <ui-select-choices repeat="currency in receivableParameters.currencies | filter: $select.search">
+			      <span ng-bind-html="currency.name | highlight: $select.search"></span>
+			    </ui-select-choices>
+  			</ui-select>
+		</div>
+		
+		<div class="form-group form-inline form-elements">	
+			<label class="label-width-modal control-label">Amount</label>
+			<input name="amount"  class="form-control" type="number" placeholder="Amount"  ng-model="receivable.amount"/>
+		</div>
+		
+		<div class="form-group form-inline form-elements modal-input-date">
+		    <label class="label-width-modal control-label">{{"Date of Invoice / Expected date of receipt of funds" | limitTo:20}}
+		    	<i class="fa fa-ellipsis-h more-information" 
+		  			   uib-tooltip="Date of Invoice / Expected date of receipt of funds"
+		  			   tooltip-placement="top-right"
+	             	   tooltip-trigger="'mouseenter'"
+	             	   aria-hidden="true"></i>
+	             	   </label>
+		    </label>
+			<input name="shareholdersDate" type="text" class="form-control" uib-datepicker-popup="dd/MM/yyyy" ui-mask="99/99/9999" model-view-value="true" show-button-bar="false" datepicker-options="{showWeeks:false}" popup-placement="bottom-left" ng-model="receivable.invoiceDate" is-open="opened1" date-as-ms/>
+			<span class="input-group-btn">
+				<button type="button" class="btn btn-default" ng-click="opened1 = !opened1"><i class="glyphicon glyphicon-calendar"></i></button>
+			</span>
+		</div>
+		
+		<div class="form-group form-inline form-elements clearfx">
+			<label class="label-width-modal control-label"> Validated / Invoice sent ?</label>
+			<span class="checkbox-modal">
+				<input type="checkbox" id="check-2" class="checkbox" ng-model="receivable.validated"/>
+				<label class="checkbox-label" for="check-2"></label>   
+			</span>
+		</div>
+		
+		<div class="form-group form-inline form-elements clearfx">	
+			<label class="label-width-modal control-label">Paid ?</label>
+			<span class="checkbox-modal">
+				<input type="checkbox" id="check-1" class="checkbox" ng-model="receivable.paid"/>
+				<label class="checkbox-label" for="check-1"></label>   
+			</span>			
+		</div>
+		
+		<div class="form-group form-inline form-elements modal-input-date">
+		    <label class="label-width-modal control-label">Date payment</label>
+			<input name="shareholdersDate" type="text" class="form-control" uib-datepicker-popup="dd/MM/yyyy" ui-mask="99/99/9999"  model-view-value="true" show-button-bar="false" datepicker-options="{showWeeks:false}" popup-placement="bottom-left" ng-model="receivable.paymentDate" is-open="opened" date-as-ms/>
+			<span class="input-group-btn">
+				<button type="button" class="btn btn-default" ng-click="opened = !opened"><i class="glyphicon glyphicon-calendar"></i></button>
+			</span>
+		</div>
+		
+		<div class="form-group form-inline form-elements froala-modal">	
+			<label class="label-width-modal control-label">Description</label>
+<!-- 			<div style="overflow: auto;" ng-bind-html="receivable.description" ng-class="{'error-input': receivable.description.length > 1000}" class="form-control textarea-comp scroll-style" name="description" placeholder="Description" rows="2"></div> -->
+			<textarea froala="froalaOptions" ng-model="receivable.description"></textarea>
+			<a href ng-click="getTextEditor('description')"><i class="fa fa-ellipsis-h text-editor" aria-hidden="true"   ></i></a>
+<!-- 			<i class="fa fa-ellipsis-h text-editor" aria-hidden="true" ng-click="getTextEditor('description')"></i> -->
+<!-- 			<textarea name="description" ng-class="{'error-input': receivable.description.length > 1000}" class="form-control area-width scroll-style" placeholder="Description" ng-model="receivable.description"></textarea>   -->
+			<span class="required msg-error"  ng-if="receivable.description.length > 7000">Text too long</span>
+		</div>
+	</div>
+	<div class="modal-footer">
+	 	<button type="button" class="btn btn-default"  ng-click="cancel()" >Cancel</button>
+		<button type="submit" class="btn btn-complete" ng-disabled="receivablesForm.$invalid || !isDisabled||receivable.description.length > 7000" ng-click="save()">Save</button>
+	</div>
+</form>

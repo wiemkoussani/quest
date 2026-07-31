@@ -1,0 +1,52 @@
+<form name="InvestementCashflowForm" novalidate>
+	<div class="modal-header">
+		<h5 class="modal-title">Add a new investement cashflow </h5>
+		<i class="fa fa-times-circle close-btn" aria-hidden="true" ng-click="cancel()"></i>
+	</div>
+	
+	<div class="modal-body">
+			<div class="form-group form-inline form-elements">
+		    	<label class="label-width-modal control-label"> Code </label>
+		    	<input name ="{{element.code}}" type="text" class="form-control" placeholder="{{element.code}}" ng-model="element.code" required>
+		    </div>
+		    <div class="form-group form-inline form-elements">
+		    	<label class="label-width-modal control-label"> Description </label>
+		    	<input name ="{{element.description}}" type="text" class="form-control" placeholder="{{element.description}}" ng-model="element.description" required>
+		    </div>
+		    <div class="form-group form-inline form-elements">
+		    	<label class="label-width-modal control-label"> Instrument </label>
+		   		<ui-select ng-model="element.instrument" theme="selectize" ng-disabled="disabled"  title="" name="" ui-select-open-on-focus required>
+			  	  	<ui-select-match placeholder="{{element.instrument}}" ng-click="$select.clear($event)">{{$select.selected}}
+			  	  		           <a title="Clear" id="cancel" class="fa fa-times clear-button" ng-click="$select.clear($event);"></a></ui-select-match>
+			  	  	</ui-select-match>
+			   		 <ui-select-choices repeat="sign in instruments | filter: $select.search">
+			   			<span ng-bind-html="sign | highlight: $select.search"></span>
+			   		 </ui-select-choices>
+  				</ui-select>
+		    </div>
+		    <div class="form-group form-inline form-elements">
+		    	<label class="label-width-modal control-label"> Type </label>
+		   		<ui-select ng-model="element.type" theme="selectize" ng-disabled="disabled"  title="" name="" ui-select-open-on-focus required>
+			  	  	<ui-select-match placeholder="{{element.type}}" ng-click="$select.clear($event)">{{$select.selected}}</ui-select-match>
+			   		 <ui-select-choices repeat="sign in types | filter: $select.search">
+			   			<span ng-bind-html="sign | highlight: $select.search"></span>
+			   		 </ui-select-choices>
+  				</ui-select>
+		    </div>
+		    <div class="form-group form-inline form-elements">
+		    	<label class="label-width-modal control-label"> sign </label>
+		   		<ui-select ng-model="element.sign" theme="selectize" ng-disabled="disabled"  title="" name="" ui-select-open-on-focus required>
+			  	  	<ui-select-match placeholder="{{element.sign}}" ng-click="$select.clear($event)">{{$select.selected}}</ui-select-match>
+			   		 <ui-select-choices repeat="sign in signs | filter: $select.search">
+			   			<span ng-bind-html="sign | highlight: $select.search"></span>
+			   		 </ui-select-choices>
+  				</ui-select>
+		    </div>
+		    
+	</div>
+	
+	<div class="modal-footer">
+		<button class="btn btn-default " type="button" ng-click="cancel()"> Cancel </button>
+		<button ng-disabled="currencyRateForm.$invalid" class="btn btn-complete" type="submit" ng-click="ok()"> Save </button>
+	</div>
+</form>

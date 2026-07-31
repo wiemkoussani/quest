@@ -1,0 +1,140 @@
+<scroll-top></scroll-top>
+<div class="container-fluid">
+	<div class="row">
+		<div class="header-view">
+			<h4 class="header-view_title">Profile</h4>
+		</div>
+	  	
+		<div class="col-md-12 section-view">
+			<div class= "form-group img-profile">
+				<label for="file">
+					<img class="profile-image" ng-src="{{user.imageDto ? user.imageDto.path : '../../files/matureman1.png'}}">
+				</label>
+				<input id="file" type="file" accept="image/*" class="file" name="file" ng-model-instant onchange="angular.element(this).scope().imageUpload(event)"/>
+			</div>
+	  		<div class="profile-information">
+		  		<span><label class="profile-label"><i class="fa fa-male" aria-hidden="true"></i><span>Name :</span> <span>{{header.name}} </span></label></span>
+		  		<label class="profile-label"><i class="fa fa-user-circle" aria-hidden="true"></i><span>Username:</span> <span>{{header.username}} </span></label>
+		  		<label class="profile-label"><i class="fa fa-envelope-o" aria-hidden="true"></i><span>Email:</span> <span>{{header.email}}</span> </label>
+	  		</div>
+	  	</div>
+	  	<div class="col-md-12 section-account">
+	  		<h5 class="account-setting-title">General Account Settings</h5>
+	  		<div class="displayed-info clearfx" ng-class="{'bg-edit-info':sections[0]}">
+				<div class="col-md-3"><label class="title-name">Name</label></div>
+		  		<div class="col-md-7" ng-show ="!sections[0]">
+		  			<label class="details-info">{{user.firstName}} {{user.lastName}}</label>
+		  		</div>
+		  		<form name="nameForm" novalidate>
+			  		<div class="col-md-7 section-edit" ng-show ="sections[0]" >
+			 			<div class="form-group">
+			  				<label class="label-edit">First Name</label>
+			  				<input type="text" class="form-control edit-input" ng-model="user.firstName"  name="firstName" required/>
+			  				<i class="fa fa-exclamation-triangle icon-red" ng-if="nameForm.firstName.$invalid" aria-hidden="true"></i>
+			  				<div class="required msg-error"  ng-if="nameForm.firstName.$invalid">First name required</div>
+			  			</div>
+			  			<div class="form-group">
+			  				<label class="label-edit">Last Name</label>
+			  				<input type="text" class="form-control edit-input" ng-model="user.lastName" name="lastName" required/>
+			  				<i class="fa fa-exclamation-triangle icon-red" ng-if="nameForm.lastName.$invalid" aria-hidden="true"></i>
+			  				<div class="required msg-error"  ng-if="nameForm.lastName.$invalid">Last name required</div>
+			  			</div>
+			  			<div class="save-infor">
+							<button class="btn btn-save" ng-disabled="nameForm.$invalid"  ng-click="saveProfile()">Save</button>
+			  				<button class="btn btn-cancel"  ng-click="cancel()">Cancel</button>
+			  			</div>
+			  		</div>
+			  	</form>
+		  		<div class="col-md-2" ng-click="toggleSection(0)" ng-if="HasUpdateProfilePermission">
+		  			<a href="#" class="account-link"> <i class="fa fa-pencil" aria-hidden="true"></i> Edit</a>
+		  		</div>
+	  		</div>
+	  		<div class="displayed-info clearfx" ng-class="{'bg-edit-info':sections[1]}">
+		  		<div class="col-md-3"><label class="title-name">Username</label></div>
+		  		<div class="col-md-7" ng-show ="!sections[1]">
+		  			<label class="details-info">{{user.login}}</label>
+		  		</div>
+		  		<form name="usernameForm" novalidate>
+			  		<div class="col-md-7 section-edit" ng-show ="sections[1]" >
+			  			<div class="form-group">
+			  				<label class="label-edit">Username</label>
+			  				<input type="text" class="form-control edit-input" name="username" required ng-minlength='4' ng-model="user.login"/>
+			  				<i class="fa fa-exclamation-triangle icon-red" ng-if="usernameForm.username.$invalid" aria-hidden="true"></i>
+			  				<div class="required msg-error"  ng-if="usernameForm.username.$invalid">Invalid username</div>
+			  			</div>
+			  			<div class="save-infor">
+			  				<button class="btn btn-save" ng-disabled="usernameForm.$invalid" ng-click="saveProfile()" >Save</button>
+			  				<button class="btn btn-cancel" ng-click="cancel()">Cancel</button>
+			  			</div>
+			  		</div>
+			  	</form>
+		  		<div class="col-md-2" ng-click="toggleSection(1)" ng-if="HasUpdateProfilePermission">
+		  			<a href="#" class="account-link"><i class="fa fa-pencil" aria-hidden="true"></i>Edit</a>
+		  		</div>
+	  		</div>
+	  		<div class="displayed-info clearfx" ng-class="{'bg-edit-info':sections[3]}">
+		  		<div class="col-md-3"><label class="title-name">Email</label></div>
+		  		<div class="col-md-7" ng-show="!sections[3]" >
+		  			<label class="details-info">{{user.email}}</label>
+		  		</div>
+		  		<form name="emailForm" novalidate>
+			  		<div class="col-md-7 section-edit" ng-show="sections[3]" >
+						<div class="form-group">
+			  				<label class="label-edit">Email</label>
+			  				<input type="email" name="email" class="form-control edit-input" required  ng-model="user.email" />
+			  				<i class="fa fa-exclamation-triangle icon-red" ng-if="emailForm.email.$invalid" aria-hidden="true"></i>
+			  				<div class="required msg-error"  ng-if="emailForm.email.$invalid">Invalid email</div>
+			  			</div>
+			  			<div class="save-infor">
+			  				<button class="btn btn-save" ng-disabled="emailForm.$invalid" ng-click="saveProfile()">Save</button>
+			  				<button class="btn btn-cancel" ng-click="cancel()">Cancel</button>
+			  			</div>
+			  		</div>
+			  	</form>
+		  		<div class="col-md-2" ng-click="toggleSection(3)" ng-if="HasUpdateProfilePermission">
+		  			<a href="#" class="account-link"><i class="fa fa-pencil" aria-hidden="true" ></i> Edit</a>
+		  		</div>
+	  		</div>
+	  		<div class="displayed-info clearfx" ng-class="{'bg-edit-info':sections[4]}">
+		  		<div class="col-md-3"><label class="title-name">Password</label></div>
+		  		<div class="col-md-7" ng-show="!sections[4]">
+		  			 <label class="details-info"> **** </label> 
+		  		</div>
+		  		<form name="passwordForm" novalidate>
+			  		<div class="col-md-7 section-edit" ng-show ="sections[4]" >
+			  			<div class="form-group">
+			  				<label class="label-edit">Current Password</label>
+			  				<input type="password"  ng-class="{'error-input':!passwordForm.currentPassword.$pristine && passwordForm.currentPassword.$error.required}" class="form-control edit-input" ng-model="password.currentPassword" name="currentPassword"  required/>
+			  				<i class="fa fa-exclamation-triangle icon-red" ng-if="!passwordForm.currentPassword.$pristine && passwordForm.currentPassword.$error.required" aria-hidden="true"></i>
+			  				<span class="required msg-error"  ng-if="!passwordForm.currentPassword.$pristine && passwordForm.currentPassword.$error.required">Current password required </span>
+			  			</div>
+			  			<div class="form-group">
+			  				<label class="label-edit">New Password</label>
+			  				<input type="password" ng-class="{'error-input':passwordForm.newPassword.$error.minlength || !passwordForm.newPassword.$pristine && passwordForm.newPassword.$error.required}" class="form-control edit-input" ng-model="password.newPassword" name="newPassword" ng-minlength='8' required/>
+			  				<i class="fa fa-exclamation-triangle icon-red" ng-if=" passwordForm.newPassword.$error.minlength || !passwordForm.newPassword.$pristine && passwordForm.newPassword.$error.required" aria-hidden="true"></i>
+			  				<span class="required msg-error"  ng-if="passwordForm.newPassword.$error.minlength">Password is too short  </span>
+			  				<span class="required msg-error"  ng-if=" !passwordForm.newPassword.$pristine && passwordForm.newPassword.$error.required"> Enter your new password  </span>
+			  			</div>
+			  			<div class="form-group">
+			  				<label class="label-edit">Confirm Password</label>
+			  				<input type="password" ng-class="{'error-input':passwordForm.confirmPassword.$error.minlength || !passwordForm.confirmPassword.$pristine && passwordForm.confirmPassword.$error.required}" class="form-control edit-input" ng-model="password.confirmPassword" name="confirmPassword" ng-minlength='8' required/>
+			  				<i class="fa fa-exclamation-triangle icon-red" ng-if="passwordForm.confirmPassword.$error.minlength || !passwordForm.confirmPassword.$pristine && passwordForm.confirmPassword.$error.required" aria-hidden="true"></i>
+			  				<span class="required msg-error"  ng-if=" passwordForm.confirmPassword.$error.minlength">Password is too short  </span>
+			  				<span class="required msg-error"  ng-if="!passwordForm.confirmPassword.$pristine && passwordForm.confirmPassword.$error.required"> Enter your new password confirmation </span>
+			  				<div class="required msg-error"  ng-if="!passwordReset">Incorrect Password</div>
+			  			</div>
+			  			<div class="save-infor">
+			  				<button class="btn btn-save" ng-disabled="  passwordForm.$invalid  || password.newPassword!=password.confirmPassword  " ng-click="resetPassword()" >Save</button>
+			  				<button class="btn btn-cancel" ng-click="cancelPassword()">Cancel</button>
+			  			</div>
+			  		</div>
+			  	</form>
+		  		<div class="col-md-2" ng-click="toggleSection(4)" ng-if="HasUpdateProfilePermission">
+		  			<a href="#" class="account-link"><i class="fa fa-pencil" aria-hidden="true"></i>Edit</a>
+		  		</div>
+	  		</div>
+	  	</div>
+	  	<!-- -------------------------------------------------------------------------------------- -->
+	</div>
+</div>
+<div notifybar class="notif-comp"></div>

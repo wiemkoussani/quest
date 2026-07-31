@@ -1,0 +1,219 @@
+<p-toast></p-toast>
+<div class="header-component p-grid">
+  <div class="p-col-12 mr-3" align="right" *ngIf="displayActionButtons">
+    <button
+      pButton
+      type="button"
+      (click)="accept()"
+      class="green-border-btn"
+      label="{{ 'MISSION_REQUEST.ACCEPT' | translate }}"
+    ></button>
+    <button
+      pButton
+      type="button"
+      (click)="reject()"
+      class="red-border-btn"
+      label="{{ 'MISSION_REQUEST.REJECT' | translate }}"
+    ></button>
+  </div>
+</div>
+<div class="scroll">
+  <form #missionRequestForm="ngForm">
+    <div class="p-col-12 container">
+      <p-fieldset class="p-col-6 pull-left contact-fieldset details-fieldset" legend="Information">
+        <div class="p-grid">
+          <div class="form-group p-col-6 pull-left input-container">
+            <div class="p-col-12 no-padding">
+              <label class="control-label required">{{ 'MISSION_REQUEST.START_DATE' | translate }}</label>
+              <p-calendar
+                [showIcon]="true"
+                dateFormat="dd/mm/yy"
+                name="startDate"
+                [(ngModel)]="missionReq.startDate"
+                #startDate="ngModel"
+                (invalidInput)="startDate.invalid = $event"
+                required
+                [appendTo]="'body'"
+              >
+              </p-calendar>
+              <div *ngIf="startDate.invalid && (submitted || startDate.dirty)" class="msg">
+                {{ 'MISSION_REQUEST.REQUIRED_START_DATE' | translate }}
+              </div>
+            </div>
+          </div>
+          <div class="form-group p-col-6">
+            <div class="p-col-12 no-padding">
+              <label class="control-label required">{{ 'MISSION_REQUEST.END_DATE' | translate }}</label>
+              <p-calendar
+                [showIcon]="true"
+                dateFormat="dd/mm/yy"
+                name="endDate"
+                [(ngModel)]="missionReq.endDate"
+                #endDate="ngModel"
+                (invalidInput)="endDate.invalid = $event"
+                required
+                [appendTo]="'body'"
+              >
+              </p-calendar>
+              <div *ngIf="endDate.invalid && (submitted || endDate.dirty)" class="msg">
+                {{ 'MISSION_REQUEST.REQUIRED_END_DATE' | translate }}
+              </div>
+              <div *ngIf="isStartDateGreaterThanEndDate()" class="msg">
+                {{ 'MISSION_REQUEST.INVALID_DATE' | translate }}
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="p-grid">
+          <div class="form-group p-col-6 pull-left input-container">
+            <label class="control-label required">{{ 'MISSION_REQUEST.DEPARTURE' | translate }}</label>
+            <p-autoComplete
+              [dropdown]="true"
+              [minLength]="1"
+              [(ngModel)]="missionReq.departure"
+              name="departure"
+              #departure="ngModel"
+              #SearchDirective="searchDirective"
+              search-directive
+              (invalidInput)="departure.invalid = $event"
+              field="name"
+              (completeMethod)="SearchDirective.syncSearch($event, countriesName, 'name')"
+              [forceSelection]="true"
+              [suggestions]="SearchDirective.searchResults"
+              required
+              [appendTo]="'body'"
+            >
+            </p-autoComplete>
+            <div *ngIf="departure.invalid && (submitted || departure.dirty)" class="msg">
+              {{ 'MISSION_REQUEST.REQUIRED_DEPARTURE' | translate }}
+            </div>
+          </div>
+          <div class="form-group p-col-6 country">
+            <label class="control-label required">{{ 'MISSION_REQUEST.DESTINATION' | translate }}</label>
+            <p-autoComplete
+              [dropdown]="true"
+              [minLength]="1"
+              [(ngModel)]="missionReq.destination"
+              name="destination"
+              #destination="ngModel"
+              #SearchDirective="searchDirective"
+              search-directive
+              field="name"
+              (completeMethod)="SearchDirective.syncSearch($event, countriesName, 'name')"
+              [forceSelection]="true"
+              [suggestions]="SearchDirective.searchResults"
+              (invalidInput)="destination.invalid = $event"
+              required
+              [appendTo]="'body'"
+            >
+            </p-autoComplete>
+            <div *ngIf="destination.invalid && (submitted || destination.dirty)" class="msg">
+              {{ 'MISSION_REQUEST.REQUIRED_DESTINATION' | translate }}
+            </div>
+          </div>
+        </div>
+        <div class="p-grid">
+          <div class="form-group p-col-6 pull-left input-container">
+            <label class="control-label">{{ 'MISSION_REQUEST.PLACES_TO_VISIT' | translate }}</label>
+            <p-autoComplete
+              [dropdown]="true"
+              [minLength]="1"
+              [(ngModel)]="missionReq.placesToVisit"
+              name="placesToVisit"
+              #SearchDirective="searchDirective"
+              search-directive
+              field="name"
+              (completeMethod)="SearchDirective.syncSearch($event, countriesName, 'name')"
+              [forceSelection]="true"
+              [suggestions]="SearchDirective.searchResults"
+              [multiple]="true"
+              #placesToVisit="ngModel"
+              [appendTo]="'body'"
+            >
+            </p-autoComplete>
+          </div>
+          <div class="form-group p-col-6">
+            <label class="control-label required">{{ 'MISSION_REQUEST.LABEL' | translate }}</label>
+            <input
+              class="CDinput"
+              name="label"
+              pInputText
+              [(ngModel)]="missionReq.label"
+              #label="ngModel"
+              (invalidInput)="label.invalid = $event"
+              type="text"
+              required
+            />
+            <div *ngIf="label.invalid && (submitted || label.dirty)" class="msg">
+              {{ 'MISSION_REQUEST.REQUIRED_LABEL' | translate }}
+            </div>
+          </div>
+        </div>
+        <div class="p-grid">
+          <div class="form-group p-col-12 pull-left input-container">
+            <label class="control-label">{{ 'MISSION_REQUEST.DESCRIPTION' | translate }}</label>
+            <div
+              class="p-grid froala-max-width"
+              name="description"
+              froala-directive
+              [(text)]="missionReq.description"
+            ></div>
+          </div>
+          <div class="form-group p-col-12 pull-left input-container">
+            <label class="control-label">{{ 'MISSION_REQUEST.OBJECTIVE' | translate }}</label>
+            <div
+              class="p-grid froala-max-width"
+              name="objective"
+              froala-directive
+              [(text)]="missionReq.objective"
+            ></div>
+          </div>
+        </div>
+      </p-fieldset>
+    </div>
+  </form>
+</div>
+
+<p-footer *ngIf="!isFromTask" class="footer-dialog revision">
+  <button
+    (click)="cancel()"
+    class="gray-btn ui-button-secondary"
+    pButton
+    type="button"
+    label="{{ 'BUTTON.CANCEL' | translate }}"
+  ></button>
+  <button
+    (click)="
+      saveMission(
+        label.invalid ||
+          startDate.invalid ||
+          endDate.invalid ||
+          departure.invalid ||
+          destination.invalid ||
+          isStartDateGreaterThanEndDate(),
+        false
+      )
+    "
+    class="orange-btn"
+    pButton
+    type="button"
+    label="{{ 'BUTTON.SAVE' | translate }}"
+  ></button>
+  <button
+    *ngIf="showSubmit"
+    (click)="
+      submit(
+        label.invalid ||
+          startDate.invalid ||
+          endDate.invalid ||
+          departure.invalid ||
+          destination.invalid ||
+          isStartDateGreaterThanEndDate()
+      )
+    "
+    class="blue-btn"
+    pButton
+    type="button"
+    label="{{ 'Submit Request' }}"
+  ></button>
+</p-footer>

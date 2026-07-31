@@ -1,0 +1,73 @@
+<form name="userForm" novalidate>
+	<div class="modal-header">
+		<h5 class="modal-title">Add new user </h5>
+		<i class="fa fa-times-circle close-btn" aria-hidden="true" ng-click="cancel()"></i>
+	</div>
+	<div class="modal-body">
+		<div class="form-group form-inline form-elements user-col">	
+			<label class="label-width-modal control-label">First name <span class="required">*</span></label>
+			<input name="userFirstName" ng-model="user.firstName" class="form-control" type="text" placeholder="First name" required/>  
+			<i class="fa fa-exclamation-triangle icon-red" ng-show="userForm.userFirstName.$invalid && !userForm.userFirstName.$pristine" aria-hidden="true"></i>
+			<span class="required msg-error"  ng-show="userForm.userFirstName.$invalid && !userForm.userFirstName.$pristine">First name is required</span> 
+		</div>
+		<div class="form-group form-inline form-elements user-col">	
+			<label class="label-width-modal control-label">Last name <span class="required">*</span></label>
+			<input  name="userLastName" ng-model="user.lastName" class="form-control" type="text" placeholder="Last name" required/>  
+			<i class="fa fa-exclamation-triangle icon-red" ng-show="userForm.userLastName.$invalid && !userForm.userLastName.$pristine" aria-hidden="true"></i> 
+			<span class="required msg-error"  ng-show="userForm.userLastName.$invalid && !userForm.userLastName.$pristine">Last name is required</span> 
+		</div>
+<!-- 		<div class="form-group form-inline form-elements">	
+			<label class="label-width-modal control-label">Job <span class="required">*</span></label>
+			<input name="userJob" ng-model="user.job" class="form-control" type="text" placeholder="Job" required/>  
+			<i class="fa fa-exclamation-triangle icon-red" ng-show="userForm.userJob.$invalid && !userForm.userJob.$pristine" aria-hidden="true"></i> 
+			<span class="required msg-error"  ng-show="userForm.userJob.$invalid && !userForm.userJob.$pristine">User job is required</span> 
+		</div>	 -->
+		<div class="form-group form-inline form-elements user-col">	
+			<label class="label-width-modal control-label">Username <span class="required">*</span></label>
+			<input  name="userUserName" ng-model="user.login" ng-change="validateUsername()" class="form-control" type="text" placeholder="Username" ng-keypress="avoidSpace(event)" required/>  
+			<i class="fa fa-exclamation-triangle icon-red" ng-show="((userForm.userUserName.$invalid || usernameAlreadyExists) && !userForm.userUserName.$pristine)||(userForm.userUserName.$pristine && userForm.userUserName.$touched)" aria-hidden="true"></i> 
+			<span class="required msg-error"  ng-show="userForm.userUserName.$invalid && !userForm.userUserName.$pristine && !userForm.userUserName.$dirty">Username should be valid</span> 
+			<span class="required msg-error"  ng-show="userForm.userUserName.$valid && usernameAlreadyExists ">Username already exists</span> 
+			<span class="required msg-error"  ng-show="(userForm.userUserName.$pristine && userForm.userUserName.$touched) || (userForm.userUserName.$invalid && userForm.userUserName.$dirty) ">Username is required</span> 
+		</div>	
+		<div class="form-group form-inline form-elements user-col">	
+			<label class="label-width-modal control-label">Email <span class="required">*</span></label>
+			<input  name="userEmail" ng-model="user.email" ng-change="validateMail()" class="form-control" type="email" placeholder="Email" />  
+			<i class="fa fa-exclamation-triangle icon-red" ng-show="((userForm.userEmail.$invalid || mailAlreadyExists) && !userForm.userEmail.$pristine)|| (userForm.userEmail.$pristine && userForm.userEmail.$touched)" aria-hidden="true"></i>  
+			<span class="required msg-error"  ng-show="userForm.userEmail.$invalid && !userForm.userEmail.$pristine">Email should be valid </span> 
+			<span class="required msg-error"  ng-show="userForm.userEmail.$valid && mailAlreadyExists ">Email already exists</span> 
+			<span class="required msg-error"  ng-show="(userForm.userEmail.$pristine && userForm.userEmail.$touched) ">Email is required</span> 
+		</div>	
+		<div class="form-group form-inline form-elements user-col comp-select"><!--no-padding-right comp-select -->
+			<label class="label-width-modal control-label">Roles</label>
+			<div class="content-ui-select">
+			<ui-select multiple ng-model="user.roles" theme="bootstrap" sortable="true" close-on-select="false" ui-select-open-on-focus>
+				<ui-select-match placeholder="Role">{{$item.roleDto}}</ui-select-match>
+				<ui-select-choices repeat="role in rolesList |   filter:  $select.search">
+					<span>{{role.roleDto}}</span>
+				</ui-select-choices>
+			</ui-select>
+</div>
+<!-- <div class="content-ui-select"> -->
+<!-- 	  		 	<ui-select ng-model="user.roles" theme="selectize" title="Choose roles" name="roles"  ui-select-open-on-focus> -->
+<!-- 				   	<ui-select-match  placeholder="Role">{{$select.selected.roleDto}}</ui-select-match> -->
+<!-- 				    <ui-select-choices  repeat="role in rolesList | filter: $select.search"> -->
+<!-- 				    <i class="fa fa-briefcase"></i> -->
+<!-- 				      <span ng-bind-html="role.roleDto | highlight: $select.search"></span> -->
+<!-- 				    </ui-select-choices> -->
+<!-- 	  			</ui-select> -->
+<!-- 	  			</div> -->
+		</div>
+		<div class="form-group ">
+			<label id="back-office-label" class="label-form label-width control-label">Back Office</label>
+			<span class="toggle-container">
+				<input type="checkbox" class="tgl tgl-light" id="back-office-tgl" ng-model="user.backOffice">
+				<label id="back-office-tgl-label" class="tgl-btn toggle" for="back-office-tgl"></label>		
+			</span>
+		</div>
+	</div>
+	<div class="modal-footer">
+	 	<button type="button" class="btn btn-default" type="submit" ng-click="cancel()" >Cancel</button>
+		<button type="submit" ng-disabled="userForm.userEmail.$invalid || userForm.userUserName.$invalid || mailAlreadyExists || usernameAlreadyExists" class="btn btn-complete" type="submit"  ng-click="save(user)">Save</button>
+	</div>
+</form>

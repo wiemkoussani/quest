@@ -1,0 +1,19 @@
+<q-table [tableUtil]="tableUtil" (td)="tableDirective = $event" [value]="committeeMemberShips">
+  <ng-template let-committeeMemberShip qTemplate="name">
+    <td>{{ committeeMemberShip.name.name }}</td>
+  </ng-template>
+
+  <ng-template let-committeeMemberShip qTemplate="endDate">
+    <td>{{ committeeMemberShip.endDate | date : 'dd/MM/yyyy' }}</td>
+  </ng-template>
+
+  <ng-template let-committeeMemberShip qTemplate="representing">
+    <td>
+      {{ committeeMemberShip.representing != null ? committeeMemberShip.representing.name : '' }}
+    </td>
+  </ng-template>
+
+  <ng-template let-committeeMemberShip qTemplate="from">
+    <td>{{ committeeMemberShip.startDate | date : 'dd/MM/yyyy' }}</td>
+  </ng-template>
+</q-table>

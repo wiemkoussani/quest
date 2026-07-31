@@ -1,0 +1,101 @@
+<div id="pdfTable" #pdfTable>
+  <fieldset class="field">
+    <div class="grant-prc-container">
+      <span class="block" *ngIf="!isSecondUnlock"
+        >{{ 'GRANT_PROCESS.UNIQUE_IDENTIFIER' | translate }} {{ 'GRANT_PROCESS.FIRST_BLOCK' | translate }}-{{ doa }}-{{
+          unlockRequestId
+        }}</span
+      >
+      <span class="block" *ngIf="isSecondUnlock"
+        >{{ 'GRANT_PROCESS.UNIQUE_IDENTIFIER' | translate }} {{ 'GRANT_PROCESS.SECOND_BLOCK' | translate }}-{{ doa }}-{{
+          unlockRequestId
+        }}</span
+      >
+    </div>
+    <div class="container-2">
+      <b><span class="block">FONDS TUNISIEN DE L’INVESTISSEMENT </span></b>
+      <span class="block"><b>Adresse</b> : Avenue du Japon, 1073 Montplaisir, Tunis</span>
+      <span class="block"><b>Code TVA</b> : 1681571/C/P/M000</span>
+    </div>
+    <div class="clear hight"></div>
+    <div class="clear"></div>
+    <div class="clear"></div>
+    <div class="center">
+      <fieldset class="field-2">
+        <h4 class="title">
+          {{ 'GRANT_PROCESS.TRANSFER_ORDER' | translate }}
+        </h4>
+      </fieldset>
+    </div>
+    <div class="clear"></div>
+    <h4 class="title-2">
+      {{ 'GRANT_PROCESS.TUNIS_IN' | translate }} {{ date }}
+      <div class="grant-tunis"></div>
+    </h4>
+    <div class="clear"></div>
+    <div class="clear"></div>
+    <div class="process-container">
+      <div class="left-10" class="p-col-8">{{ 'GRANT_PROCESS.BANK' | translate }}: {{ senderBankNameToReview }}</div>
+      <div class="left-10" class="p-col-8">
+        <div>
+          {{ 'GRANT_PROCESS.BY_DEBITING_OUR_ACCOUNT_NUMBER' | translate }}
+          <div class="acount-numb" type="text">
+            {{ senderAccountNumberToReview }}
+          </div>
+          {{ 'GRANT_PROCESS.MAINTAINED_ON_YOUR_BOOKS' | translate }}<br />
+        </div>
+        <div>
+          {{ 'GRANT_PROCESS.PLEASE_CREDIT_THE_ACCOUNT_BELOW_WITH_THE_SPECIFIED_AMOUNT' | translate }}
+        </div>
+      </div>
+
+      <table class="purpose">
+        <thead class="header">
+          <th class="th-10">BENIFICIAIRE</th>
+          <th class="th-20">BANQUE</th>
+          <th class="th-40">RIB</th>
+          <th class="th-20">MONTANT</th>
+        </thead>
+        <tbody class="body">
+          <tr>
+            <td class="td-1">
+              <div>{{ dataPdfReview.beneficiaryName }}</div>
+            </td>
+
+            <td class="td-1">{{ dataPdfReview.BankName }}</td>
+            <td class="td-1">{{ dataPdfReview.RIB }}</td>
+          <td class="td-1">{{ roundToDecimals(dataPdfReview.rising, 3)  | commaNumber }}</td>
+          </tr>
+          <tr>
+            <td class="td-2">&nbsp;</td>
+            <td class="td-2">&nbsp;</td>
+            <td class="td-2">&nbsp;</td>
+            <td class="td-2">&nbsp;</td>
+          </tr>
+          <tr>
+            <td class="td-2">&nbsp;</td>
+            <td class="td-2">&nbsp;</td>
+            <td class="td-2">&nbsp;</td>
+            <td class="td-2">&nbsp;</td>
+          </tr>
+          <tr class="tr">
+            <td class="td-3" colspan="3">TOTAL</td>
+          <td class="td-2">{{ roundToDecimals(dataPdfReview.rising, 3) | commaNumber}}</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="p-col-8 grant">
+      {{
+        "GRANT_PROCESS.STOPPED_THE_CURRENT_TRANSFER_ORDER_FOR_THE_AMOUNT_OF"
+          | translate
+      }}<b>{{ amountAsAlphabet | uppercase}} .</b>
+    </div>
+    <div class="p-col-12 p-grid">
+      <div class="p-col-8"></div>
+      <div class="p-col-4 label-container">
+        <label class="bold-weight">{{ 'GRANT_PROCESS.FTI_STAMP_AND_SIGNATURE' | translate }}</label>
+      </div>
+    </div>
+  </fieldset>
+</div>

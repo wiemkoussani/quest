@@ -1,0 +1,30 @@
+<div class="deal-financial-border">
+  <p-tabView styleClass="dashboard-tab" *ngIf="showIcApproval()">
+    <p-tabPanel *featureToggle="'DEAL.IC_APPROVAL_HEADER'">
+      <ng-template pTemplate="header">
+        <span> {{ 'DEAL.IC_APPROVAL_HEADER' | translate }}{{ viewModel.icApprovalHeader }}</span>
+      </ng-template>
+      <div class="overview" id="icApprovalSection">
+        <app-edit-ic-approval
+          *ngIf="icApprovalSectionNoCoInvestedData"
+          (dataChangeEvent)="updateDealOverview($event)"
+          [data]="icApprovalSectionNoCoInvestedData"
+          [hasUpdateAccess]="hasUpdateAccess"
+        ></app-edit-ic-approval>
+      </div>
+    </p-tabPanel>
+    <p-tabPanel *ngFor="let fund of data.dealOverview.cofunds">
+      <ng-template pTemplate="header">
+        <span> {{ 'DEAL.IC_APPROVAL_HEADER' | translate }}{{ fund.name }}</span>
+      </ng-template>
+      <div class="overview">
+        <app-edit-ic-approval
+          *ngIf="icApprovalSectionCoInvestedData.get(fund.id)"
+          (dataChangeEvent)="updateDealOverview($event)"
+          [data]="icApprovalSectionCoInvestedData.get(fund.id)"
+          [hasUpdateAccess]="hasUpdateAccess"
+        ></app-edit-ic-approval>
+      </div>
+    </p-tabPanel>
+  </p-tabView>
+</div>

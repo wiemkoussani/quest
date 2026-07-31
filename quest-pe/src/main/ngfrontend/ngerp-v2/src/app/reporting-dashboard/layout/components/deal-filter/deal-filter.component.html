@@ -1,0 +1,137 @@
+<form [formGroup]="dealsFilterForm">
+  <div>
+    <div class="p-row-3 form-group">
+      <label class="control-label">Sector (GICS)</label>
+
+      <sector-tree [sectors]="this.selectedSectors" formControlName="sectors"></sector-tree>
+    </div>
+    <div class="p-row-3 form-group">
+      <label class="control-label">Fund</label>
+      <div class="ui-inputgroup">
+        <span class="ui-inputgroup-addon"><i class="fas fa-search"></i></span>
+        <p-autoComplete
+          formControlName="funds"
+          #searchDirective="searchDirective"
+          search-directive
+          [forceSelection]="true"
+          [multiple]="true"
+          [suggestions]="searchDirective.searchResults"
+          (completeMethod)="searchDirective.asyncSearch($event, searchService.searchFunds)"
+          field="name"
+        >
+        </p-autoComplete>
+      </div>
+    </div>
+    <div class="p-row-3 form-group">
+      <label class="control-label">Country</label>
+      <country-tree [(countries)]="this.selectedCountries" formControlName="countries"></country-tree>
+    </div>
+    <div class="p-row-3 form-group" *featureToggle="'USER_MANAGER.OFFICE_IN_CHARGE'">
+      <label class="control-label">Office In Charge</label>
+      <p-autoComplete
+        formControlName="officesInCharge"
+        class="auto-complete"
+        [forceSelection]="true"
+        [multiple]="true"
+        [dropdown]="true"
+        field="officeName"
+        [suggestions]="searchDirective.searchResults"
+        (completeMethod)="searchDirective.syncSearch($event, offices, 'officeName')"
+      >
+      </p-autoComplete>
+    </div>
+    <div class="p-row-3 form-group" *featureToggle="'USER_MANAGER.OFFICE_IN_CHARGE'">
+      <label class="control-label">Deal Status</label>
+      <p-autoComplete
+        formControlName="dealStatus"
+        class="auto-complete"
+        [forceSelection]="true"
+        [multiple]="true"
+        [dropdown]="true"
+        [suggestions]="searchDirective.searchResults"
+        (completeMethod)="searchDirective.syncSearch($event, statusNames, 'label')"
+        field="label"
+      >
+      </p-autoComplete>
+    </div>
+    <div class="p-row-3 form-group" *featureToggle="'USER_MANAGER.OFFICE_IN_CHARGE'">
+      <label class="control-label">Investement Range</label>
+      <p-autoComplete
+        formControlName="investementRange"
+        class="auto-complete"
+        [forceSelection]="true"
+        [multiple]="true"
+        [dropdown]="true"
+        [suggestions]="searchDirective.searchResults"
+        (completeMethod)="searchDirective.syncSearch($event, investmentRanges, 'value')"
+        field="value"
+      >
+      </p-autoComplete>
+    </div>
+    <div class="p-row-3 form-group" *featureToggle="'USER_MANAGER.OFFICE_IN_CHARGE'">
+      <label class="control-label">Exit types</label>
+      <p-autoComplete
+        formControlName="exitTypes"
+        class="auto-complete"
+        [forceSelection]="true"
+        [multiple]="true"
+        [dropdown]="true"
+        [suggestions]="searchDirective.searchResults"
+        (completeMethod)="searchDirective.syncSearch($event, exitTypes, 'value')"
+        field="value"
+      >
+      </p-autoComplete>
+    </div>
+    <div class="p-row-3 form-group" *featureToggle="'USER_MANAGER.OFFICE_IN_CHARGE'">
+      <label class="control-label">E & S Category</label>
+      <p-autoComplete
+        formControlName="eAndsCategorie"
+        class="auto-complete"
+        [forceSelection]="true"
+        [multiple]="true"
+        [dropdown]="true"
+        [suggestions]="searchDirective.searchResults"
+        (completeMethod)="searchDirective.syncSearch($event, eAndsCategories, 'value')"
+        field="value"
+      >
+      </p-autoComplete>
+    </div>
+    <div class="p-row-3 form-group">
+      <label class="control-label">Invest Start Date</label>
+      <p-calendar
+        formControlName="startInvestDate"
+        [placeholder]="this.startInvestDate | date : 'dd/MM/yyyy'"
+        [showIcon]="true"
+        dateFormat="dd/mm/yy"
+      ></p-calendar>
+    </div>
+    <div class="p-row-3 form-group">
+      <label class="control-label">Invest End Date</label>
+      <p-calendar
+        formControlName="endInvestDate"
+        [placeholder]="this.endInvestDate | date : 'dd/MM/yyyy'"
+        [showIcon]="true"
+        dateFormat="dd/mm/yy"
+      ></p-calendar>
+    </div>
+
+    <div class="p-row-3 form-group">
+      <label class="control-label">Exit Start Date</label>
+      <p-calendar
+        formControlName="startExitDate"
+        [placeholder]="this.startExitDate | date : 'dd/MM/yyyy'"
+        [showIcon]="true"
+        dateFormat="dd/mm/yy"
+      ></p-calendar>
+    </div>
+    <div class="p-row-3 form-group">
+      <label class="control-label">Exit End Date</label>
+      <p-calendar
+        formControlName="endExitDate"
+        [placeholder]="this.endExitDate | date : 'dd/MM/yyyy'"
+        [showIcon]="true"
+        dateFormat="dd/mm/yy"
+      ></p-calendar>
+    </div>
+  </div>
+</form>

@@ -1,0 +1,17 @@
+<div *ngIf="isContainerAppear_" class="bottom-page-section">
+  <div class="operation-status">
+    <span *ngIf="waiting_"> {{ operation }} ... </span>
+    <span *ngIf="!waiting_">
+      {{ operation }} <strong>{{ Item }}</strong> Completed Successfully
+    </span>
+  </div>
+
+  <div *ngIf="waiting_" class="item-name">
+    {{ Item }}
+  </div>
+
+  <div class="operation-complete">
+    <i *ngIf="waiting_" class="pi pi-spin pi-spinner"></i>
+    <i *ngIf="!waiting_" class="pi pi-check"></i>
+  </div>
+</div>

@@ -1,0 +1,16 @@
+<div *ngFor="let item of panelItems">
+  <div class="p-grid">
+    <div class="p-col-12">
+      <button
+        [pDraggable]="item.label"
+        pButton
+        type="button"
+        [icon]="item.icon"
+        [label]="item.label"
+        (onDragEnd)="selectItem(item)"
+        (click)="selectItem(item)"
+        class="p-button-rounded"
+      ></button>
+    </div>
+  </div>
+</div>

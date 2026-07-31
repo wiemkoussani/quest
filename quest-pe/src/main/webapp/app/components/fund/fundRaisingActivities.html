@@ -1,0 +1,66 @@
+<page-loader show-loader="loaderPage"></page-loader>
+<scroll-top></scroll-top>
+<div class="actions-view">
+	<span class="actions-view-container clearfx">
+		<button class="btn btn-default actions-btn" ng-click="addActivity(entity)">
+			<i class="fa fa-area-chart" aria-hidden="true"></i>
+			Add Fund Raising Activity
+		</button>	
+	</span>
+	<div class="container-filter ">
+					<div class="form-inline serach-row clearfx">	
+	 			 		 <div class="form-inline clearfx advanced-search-container">
+	  						<div class="pull-right">
+				  				<button class="btn advanced-search" ng-click="getParameters()">
+				  			    	<span><i class="fa fa-search-plus" aria-hidden="true"></i></span>
+				  				</button>
+				  			</div>
+	 					</div>
+	 			<!-- ------------------research-------------- -->			
+						<div class="container-form" uib-collapse="!filterElement">
+						 <div class="form-inline search-row clearfx">	
+								<div class="form-group no-padding-right comp-select">
+									 <label class="label-form label-width control-label">Fund</label>
+									 <div class="content-ui-select">
+										 <ui-select multiple ng-model="filter.funds" theme="bootstrap" sortable="true" close-on-select="false" ui-select-open-on-focus ng-disabled="true">
+									    	 <ui-select-match placeholder="Fund">{{$item.name}}</ui-select-match>
+									    	 <ui-select-choices refresh="refreshFundParameters($select.search)" repeat="fund in funds | filter: {name: $select.search}">
+									     	 <i class="fa fa-money"></i>
+									     	   	 <span>{{fund.name}}</span>
+									    	 </ui-select-choices>
+										 </ui-select>
+										 <div class="linear-activity" ng-show="showFundyLoader">
+				  								 <div class="indeterminate"></div>
+										 </div>
+									 </div>				 
+								</div>
+								<div class="form-group no-padding-right comp-select">
+									<label class="label-form label-width control-label">Investor</label>
+								      	<div class="content-ui-select">
+											 <ui-select multiple ng-model="filter.investors" theme="bootstrap" sortable="true" close-on-select="false" ui-select-open-on-focus>
+										    	 <ui-select-match placeholder="Investor">{{$item.name}}</ui-select-match>
+										    	 <ui-select-choices refresh="refreshInvestorParameters($select.search)" repeat="investor in investors | filter: {name: $select.search}">
+										     	 <i class="fa fa-briefcase"></i>
+										     	   	 <span>{{investor.name}}</span>
+										    	 </ui-select-choices>
+											 </ui-select>
+											 <div class="linear-activity" ng-show="showInvestoryLoader">
+					  								 <div class="indeterminate"></div>
+											 </div>
+										 </div>
+								</div>
+							</div>
+							<div class="btn-filter-search clearfx">
+								<div class="pull-right">					
+					    			<input type="reset" class="btn btn-filter-tab" value="Reset" ng-click="resetFilter()">
+									<input type="submit" class="btn btn-filter-tab btn-proceed-filter" value="Filter" ng-click="filterResult()">
+								</div>
+							</div>
+						</div>
+					</div>
+				</div>
+</div>
+<div class="actions-results">
+	<custom-grid theme="grid-theme" class="scrollable" ng-if="showGrid" id="contactGrid" column-defs="columnDefs" data="data" options="options" pagination-options="paginationOptions" exporter-file-name="'Fund Raising Activities'"></custom-grid>
+</div>
+<span style="float: right;text-decoration: underline;"ng-click="backToAllFROpportunities()">Back to All Fund Raising opportunities</span>

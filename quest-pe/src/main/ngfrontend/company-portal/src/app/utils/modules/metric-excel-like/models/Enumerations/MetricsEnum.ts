@@ -1,0 +1,5 @@
+export enum MetricsCategories {
+  FINANCIAL = 'FINANCIAL',
+  IMPACT_DATA = 'IMPACT_DATA',
+  REPORTING_METRICS = 'OPERATING_METRICS',
+}

@@ -1,0 +1,145 @@
+<form name="fundRaisingForm" novalidate>
+	<div class="modal-header">
+		<h5 class="modal-title">{{title}} </h5>
+		<i class="fa fa-times-circle close-btn" aria-hidden="true" ng-click="cancel()"></i>
+	</div>
+	<div class="modal-body fund-raising-modal">
+	
+		<div class="form-group form-inline form-elements modal-autcomp user-col no-margin-bottom no-caret">
+	     <label class="label-width-modal control-label">Fund Name<span class="required">*</span></label>
+		     <div class="content-ui-select">
+		      	<ui-select ng-model="fundRaisingToSave.fundName" theme="selectize" on-select="checkFundRaisingExistance()" title="Choose a activity" name="fundName" ui-select-open-on-focus required>
+				    <ui-select-match placeholder="Fund Name">{{$select.selected.name}}
+					                        <a title="Clear" id="cancel" class="fa fa-times clear-button" ng-click="$select.clear($event);"></a></ui-select-match>
+				    </ui-select-match>
+				    <ui-select-choices refresh="refreshFundParameters($select.search)" repeat="fund in funds  | filter: $select.search">
+				    <i class="fa fa-money"></i>
+				   		<span ng-bind-html="fund.name | highlight: $select.search"></span>
+				    </ui-select-choices>
+	  			</ui-select>
+	  			<span class="spinner-load-icon" ng-show="showSpinner">
+							<i class="fa fa-circle-o-notch fa-spin"></i>
+					</span>
+	  			<span class="required msg-error-fund-raising"  ng-if="fundRaisingForm.fundName.$invalid && !fundRaisingForm.fundName.$pristine">Fund name is required</span>
+		   		<span class="required msg-error-fund-raising" ng-show="doesExist">Fund Raising already exists</span> 
+		    </div>
+	    </div>
+		<div class="form-group form-inline form-elements modal-autcomp user-col no-margin-bottom no-caret">
+	     <label class="label-width-modal control-label">Investor<span class="required">*</span></label>
+		     <div class="content-ui-select">
+		      	<ui-select autofocus ng-disabled = "true" ng-model="fundRaisingToSave.investor" theme="selectize" title="Choose a activity" name="investor" required>
+				    <ui-select-match placeholder="Investor">{{$select.selected.shortName}}
+				    	                        <a title="Clear" id="cancel" class="fa fa-times clear-button" ng-click="$select.clear($event);"></a></ui-select-match>
+				    </ui-select-match>
+				    <ui-select-choices refresh="refreshInvestorParameters($select.search)" repeat="investor in  investors | filter: $select.search">
+				     <i class="fa fa-briefcase"></i>
+				   		<span ng-bind-html="investor.shortName | highlight: $select.search"></span>
+				    </ui-select-choices>
+	  			</ui-select>
+	  			<span class="spinner-load-icon modal-spinner" ng-show="showInvestorSpinner">
+					<i class="fa fa-circle-o-notch fa-spin"></i>
+				</span>
+	  			<span class="required msg-error-fund-raising"  ng-if="fundRaisingForm.investor.$invalid && !fundRaisingForm.investor.$pristine">Investor is required</span>
+		    </div>
+	    </div>
+	    <div class="form-group form-inline form-elements modal-autcomp no-margin-bottom">
+	     <label class="label-width-modal control-label">Temperature Fund Raising</label>
+	      	<ui-select ng-model="fundRaisingToSave.temperature" theme="selectize" ng-disabled="disabled"  title="Choose a activity" name="activityType" ui-select-open-on-focus>
+			    <ui-select-match placeholder="Temperature" ng-click="$select.clear($event)">{{$select.selected.value}}</ui-select-match>
+			    <ui-select-choices repeat="fundStatus in fundRaisingParameters.temperature | filter: $select.search">
+			   		<span ng-bind-html="fundStatus.value | highlight: $select.search"></span>
+			    </ui-select-choices>
+  			</ui-select>
+	    </div>
+	    <div class="form-group form-inline form-elements modal-autcomp no-margin-bottom">
+	     <label class="label-width-modal control-label">Investor Status<span class="required">*</span></label>
+	      	<ui-select ng-model="fundRaisingToSave.investorStatus" theme="selectize" ng-disabled="disabled"  title="Choose a activity" name="investorStatus" ui-select-open-on-focus required>
+			    <ui-select-match placeholder="Investor Status">{{$select.selected.value}}
+			    	                        <a title="Clear" id="cancel" class="fa fa-times clear-button" ng-click="$select.clear($event);"></a></ui-select-match>
+			    </ui-select-match>
+			    <ui-select-choices repeat="investorStatus in fundRaisingParameters.fundRaisingStatus | filter: $select.search">
+			   		<span ng-bind-html="investorStatus.value | highlight: $select.search"></span>
+			    </ui-select-choices>
+  			</ui-select>
+  			<span class="required msg-error"  ng-if="fundRaisingForm.investorStatus.$invalid && !fundRaisingForm.investorStatus.$pristine">Investor status is required</span>
+	    </div>
+	    <div class="form-group form-inline form-elements modal-autcomp no-margin-bottom">
+	     	<label class="label-width-modal control-label">Fund Raising Status<span class="required">*</span></label>
+	      	<ui-select ng-model="fundRaisingToSave.fundRaisingStatus" theme="selectize" ng-disabled="disabled"  title="Choose a activity" name="fundRaisingStatus" ui-select-open-on-focus required>
+			    <ui-select-match placeholder="Fund Raising Status">{{$select.selected.value}}
+			    	                        <a title="Clear" id="cancel" class="fa fa-times clear-button" ng-click="$select.clear($event);"></a></ui-select-match>
+			    </ui-select-match>
+			    <ui-select-choices repeat="fundStatus in fundRaisingParameters.fundRaisingStatus | filter: $select.search">
+			   		<span ng-bind-html="fundStatus.value | highlight: $select.search"></span>
+			    </ui-select-choices>
+  			</ui-select>
+  			<span class="required msg-error"  ng-if="fundRaisingForm.fundRaisingStatus.$invalid && !fundRaisingForm.fundRaisingStatus.$pristine">Fund raising status is required</span>
+	    </div>
+	    <div class="form-group form-inline form-elements participants-select">	
+			<label class="label-width-modal control-label">Africinvest Leads</label>
+			<div class="content-ui-select">
+				<ui-select id="source" multiple ng-model="fundRaisingToSave.source" theme="bootstrap"  close-on-select="true" ui-select-open-on-focus>
+				    <ui-select-match placeholder="Africinvest Leads">{{$item.firstName+" "+$item.lastName}}</ui-select-match>
+				    </ui-select-match>
+				    <ui-select-choices refresh="refreshSourceParameters($select.search)" repeat="source in sources  ">
+				    	<i class="fa fa-user" aria-hidden="true"></i>
+				    	<span>{{source.firstName+" "+source.lastName}}</span>  
+				    </ui-select-choices>
+			  	</ui-select>
+			  	<span class="spinner-load-icon modal-spinner" ng-show="showSourceSpinner">
+						 <i class="fa fa-circle-o-notch fa-spin"></i>
+				</span>
+			</div>
+		</div>
+		 <div class="form-group form-inline form-elements participants-select">	
+			<label class="label-width-modal control-label">Lead Contacts</label>
+			<div class="content-ui-select">
+				<ui-select id="lead" multiple ng-model="fundRaisingToSave.leadContacts" theme="bootstrap" custom-option='{"buttonText": "Add Contact","control" : "addSummarizedContact(\"leadContacts\")"}' close-on-select="true" ui-select-open-on-focus>
+				    <ui-select-match placeholder="Lead Contacts">{{$item.firstName+" "+$item.lastName}}</ui-select-match>
+				    <ui-select-choices refresh="refreshContactLeadParameters($select.search)" repeat="source in contacts  | filter: {firstName: $select.search}">
+				    	<i class="fa fa-user" aria-hidden="true"></i>
+				    	<span>{{source.firstName+" "+source.lastName}}</span>  
+				    </ui-select-choices>
+			  	</ui-select>
+			  	<span class="spinner-load-icon modal-spinner" ng-show="showContactSpinner">
+					 <i class="fa fa-circle-o-notch fa-spin"></i>
+				</span>
+			</div>
+		</div>
+		<div class="form-group form-inline form-elements participants-select">	
+			<label class="label-width-modal control-label">Placement Agent</label>
+			<div class="content-ui-select">
+				<ui-select id="source" multiple ng-model="fundRaisingToSave.placementAgent" theme="bootstrap"  close-on-select="true" ui-select-open-on-focus>
+				    <ui-select-match placeholder="Placement Agent">{{$item.name}}</ui-select-match>
+				    </ui-select-match>
+				    <ui-select-choices refresh="refreshOtherCompaniesContactsParameters($select.search)" repeat="source in placementAgent  ">
+						<i class="fa " aria-hidden="true" ng-class="{'fa-user' : source.type =='CONTACT','fa-building-o' : source.type == 'OTHER_COMPANY'}"></i>
+						 <span>{{source.name}}</span>  
+				    </ui-select-choices>
+			  	</ui-select>
+			  	<span class="spinner-load-icon modal-spinner" ng-show="showPlacementAgentLoader">
+					 <i class="fa fa-circle-o-notch fa-spin"></i>
+				</span>
+			</div>
+		</div>
+		<div class="form-group form-inline form-elements company-col"> 
+            <label class="label-width-modal control-label">Amount (in K'Fcy) <span class="required">*</span></label>
+            <input name="fundAmount" number-input  ng-class="{'error-input':fundRaisingForm.fundAmount.$invalid && !fundRaisingForm.fundAmount.$pristine}" ng-model="fundRaisingToSave.amount" class="form-control" type="text" placeholder="Amount" required/>  
+            <i class="fa fa-exclamation-triangle icon-red" ng-show="fundRaisingForm.fundAmount.$invalid && !fundRaisingForm.fundAmount.$pristine" aria-hidden="true"></i>
+            <span class="required msg-error"  ng-show="fundRaisingForm.fundAmount.$invalid && !fundRaisingForm.fundAmount.$pristine">Amount is required</span> 
+        </div>	
+        <div class="form-group form-inline form-elements"> 
+            <label class="label-width-modal control-label">High</label>
+            <input name="high" number-input  ng-class="{'error-input':fundForm.high.$invalid && !fundForm.high.$pristine}" ng-model="fundRaisingToSave.high" class="form-control" type="text" placeholder="High"/>  
+        </div>
+        <div class="form-group form-inline form-elements"> 
+            <label class="label-width-modal control-label">Low</label>
+            <input name="low" number-input  ng-class="{'error-input':fundForm.low.$invalid && !fundForm.low.$pristine}" ng-model="fundRaisingToSave.low" class="form-control" type="text" placeholder="Low"/>  
+        </div>	
+		</div>
+	</div>
+	<div class="modal-footer">
+	 	<button class="btn btn-default"  ng-click="cancel()" >Cancel</button>
+		<button  class="btn btn-complete" type="submit" ng-click="ok()" ng-disabled="fundRaisingForm.$invalid || doesExist">Save</button>
+	</div>
+</form>

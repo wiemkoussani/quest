@@ -1,0 +1,124 @@
+<div class="p-grid">
+  <div class="p-col-12" align="right">
+    <button
+      pButton
+      type="button"
+      label="{{ 'USER_MANAGER.ADD_USER' | translate }}"
+      class="orange-btn"
+      (click)="addUser()"
+      id="adduser"
+    ></button>
+  </div>
+</div>
+<div>
+  <div class="active-sessions-position">
+    <div pTooltip="Active Sessions" class="pi pi-users active-sessions-icon" (click)="viewAllActiveSessions()"></div>
+  </div>
+  <q-table
+    [value]="users"
+    [tableUtil]="tableUtil"
+    (onEdit)="editUser($event.entity)"
+    (td)="tableDirective = $event"
+    id="usersList"
+  >
+    <ng-template qTemplate="img" let-user>
+      <img
+        class="user-img"
+        [src]="(getUserProfilePicture(user.imageDto?.id) | async) || 'assets/img/user.png'"
+        alt="Image"
+      />
+    </ng-template>
+    <ng-template qTemplate="name" let-user>{{ user.fullName }}</ng-template>
+    <ng-template qTemplate="login" let-user>{{ user.login }}</ng-template>
+    <ng-template qTemplate="email" let-user>{{ user.email }}</ng-template>
+    <ng-template qTemplate="status" let-user>
+      <div [ngClass]="user.disabled ? 'user_disabled' : 'user_enabled'">
+        {{ user.disabled ? 'Disabled' : 'Enabled' }}
+      </div>
+    </ng-template>
+    <ng-template qTemplate="createdOn" let-user>{{ user.createdOn | date : 'dd/MM/yyyy hh:mm a' }}</ng-template>
+    <ng-template qTemplate="enabled" let-user>
+      <p-inputSwitch
+        id="userEnabledToggle"
+        class="wide-switch full-width-switch"
+        [(ngModel)]="user.enabled"
+        [disabled]="true"
+        (click)="handleChange(user)"
+      ></p-inputSwitch>
+    </ng-template>
+    <ng-template qTemplate="lastLoginDate" let-user
+      >{{ user.lastLoginDate | date : 'dd/MM/yyyy hh:mm a' }}
+    </ng-template>
+    <ng-template qTemplate="accountStatus" let-user>
+      <div
+        [ngClass]="{
+          account_activated: user.accountStatus === 'ACCOUNT_ACTIVATED',
+          account_locked: user.accountStatus === 'ACCOUNT_LOCKED',
+          account_created: user.accountStatus === 'ACCOUNT_CREATED'
+        }"
+      >
+        {{ user.accountStatus | status }}
+      </div>
+    </ng-template>
+    <ng-template qTemplate="passwordStatus" let-user>
+      <div
+        [ngClass]="{
+          password_reset: user.passwordStatus === 'PASSWORD_RESET',
+          default_password_generated: user.passwordStatus === 'DEFAULT_PASSWORD_GENERATED',
+          default_password_changed: user.passwordStatus === 'DEFAULT_PASSWORD_CHANGED'
+        }"
+      >
+        {{ user.passwordStatus | status }}
+      </div>
+    </ng-template>
+    <ng-template qTemplate="controlButtons" let-user>
+      <td [ngClass]="featureToggleService.isVisible('AUDIT.VIEW_HISTORY') ? 'tab-col-4btn' : 'tab-col-3btn'">
+        <div id="userListActions">
+          <button pButton class="icon-btn blue-border-btn" icon="fa fa-pencil" (click)="editUser(user)"></button>
+          <button pButton class="icon-btn blue-border-btn" icon="fa fa-eye" (click)="viewUserHistory(user)"></button>
+          <button
+            pButton
+            class="icon-btn blue-border-btn"
+            icon="pi pi-users"
+            (click)="viewUserActiveSessions(user)"
+            pTooltip="Active Sessions"
+          ></button>
+
+          <button
+            pButton
+            class="icon-btn blue-border-btn"
+            (click)="showPanel($event, op)"
+            icon="fas fa fa-ellipsis-h"
+            pTooltip="More options"
+          ></button>
+
+          <p-overlayPanel #op class="panel-deal no-padding panel-snap" [ngStyle]="{ width: '400px' }">
+            <div
+              *ngIf="featureToggleService.isVisible('AUDIT.VIEW_HISTORY')"
+              (click)="viewHistory(user)"
+              class="more-buttons-container"
+            >
+              <button class="blue-border-btn icon-btn More-buttons" icon="pi pi-file" pButton type="button"></button>
+              <span class="More-buttons-text">Audit</span>
+            </div>
+            <div
+              class="more-buttons-container"
+              #globalDeleteDirective="globalDeleteDirective"
+              global-delete
+              (click)="globalDeleteDirective.remove(UsersServices.checkJointsOnDelete, UsersServices.deleteUser)"
+              entityId="{{ user.id }}"
+              operation="removeUser"
+              type="user"
+              entityName="{{ user.firstName + ' ' + user.lastName }}"
+            >
+              <button class="icon-btn blue-border-btn More-buttons" icon="pi pi-trash" pButton type="button"></button>
+
+              <span class="More-buttons-text">Delete</span>
+            </div>
+          </p-overlayPanel>
+        </div>
+      </td>
+    </ng-template>
+  </q-table>
+</div>
+<p-toast></p-toast>

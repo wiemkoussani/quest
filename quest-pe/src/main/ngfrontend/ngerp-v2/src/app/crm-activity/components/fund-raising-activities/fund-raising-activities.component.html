@@ -1,0 +1,258 @@
+<p-toast></p-toast>
+<p-confirmDialog #cd>
+  <p-footer>
+    <button
+      type="button"
+      pButton
+      class="gray-btn"
+      label="{{ 'BUTTON.CANCEL' | translate }}"
+      (click)="cd.reject()"
+    ></button>
+    <button
+      type="button"
+      pButton
+      class="orange-btn"
+      label="{{ 'BUTTON.PROCEED' | translate }}"
+      (click)="cd.accept()"
+    ></button>
+  </p-footer>
+</p-confirmDialog>
+<div id="fundRaisingActivitiesWelcome">
+  <div class="header-component p-grid">
+    <div class="p-col-4">
+      <label class="component-title">{{ 'FUNDRAISING.FUNDRAISING_ACTIVITY' | translate }}</label>
+    </div>
+    <div class="p-col-8" align="right">
+      <button
+        pButton
+        pRipple
+        type="button"
+        label="{{ 'FUNDRAISING.ADD_FUNDRAISING_ACTIVITY' | translate }}"
+        class="orange-btn"
+        (click)="addFundRaisingActivity()"
+        id="fundRaisingAddActivityBtn"
+      ></button>
+    </div>
+  </div>
+  <app-table-menu
+    (filterButtonClick)="filterOn = !filterOn"
+    [filterCounter]="totalOfFilteredElements"
+    [items]="items"
+    [filterElements]="formControlProperties"
+    demoFilterId="fundRaisingActivitiesFilter"
+    speedDialId="fundRaisingActivitiesSpeedDial"
+  >
+  </app-table-menu>
+
+  <p-sidebar [(visible)]="filterOn" position="right" #sidebarRef>
+    <div class="filter-section">
+      <div class="filer-header">
+        <button
+          title="close"
+          class="close-sidebar-btn"
+          type="button"
+          (click)="closeFilterSideBar()"
+          pButton
+          icon="pi pi-times"
+        ></button>
+        <div class="filter-title">
+          <span>fundraising actvs Filter</span>
+          <i class="pi pi-filter filter-icon"> </i>
+        </div>
+      </div>
+      <app-saved-search-Info
+        (cancel)="onSavedSearchInfoCancel()"
+        [currentSavedSearchName]="currentSavedSearchName"
+        *ngIf="currentSavedSearchName !== ''"
+      >
+      </app-saved-search-Info>
+      <form [formGroup]="filterForm">
+        <p-fieldset legend="{{ 'FILTER.CRITERIA' | translate }}">
+          <div class="p-grid">
+            <div class="form-group p-col-12">
+              <label class="control-label">{{ 'FUNDRAISING.INVESTOR' | translate }}</label>
+              <div class="p-inputgroup">
+                <span class="p-inputgroup-addon"><i class="fas fa-search"></i></span>
+                <p-autoComplete
+                  formControlName="investors"
+                  #searchDirective="searchDirective"
+                  search-directive
+                  [suggestions]="searchDirective.searchResults"
+                  field="name"
+                  (completeMethod)="searchDirective.asyncSearch($event, searchService.searchInvestors)"
+                  [forceSelection]="true"
+                  [multiple]="true"
+                  [disabled]="data.isByFund"
+                  [size]="30"
+                  [minLength]="1"
+                  class="selected-item-with-icon"
+                >
+                  <ng-template let-entry pTemplate="selectedItem">
+                    <span>
+                      <i class="fa fa-user"></i> <span>{{ entry.name }}</span></span
+                    >
+                  </ng-template>
+                  <ng-template let-entry pTemplate="item">
+                    <div class="p-grid">
+                      <div class="p-col-fixed" width="25px">
+                        <span class="dropdown-icon">
+                          <i class="fa fa-briefcase"></i>
+                        </span>
+                      </div>
+                      <div class="p-col">
+                        <span>{{ entry.name }}</span>
+                      </div>
+                    </div>
+                  </ng-template>
+                </p-autoComplete>
+              </div>
+            </div>
+
+            <div class="form-group p-col-12">
+              <label class="control-label">{{ 'FUNDRAISING.FUND' | translate }}</label>
+              <div class="p-inputgroup">
+                <span class="p-inputgroup-addon"><i class="fas fa-search"></i></span>
+                <p-autoComplete
+                  formControlName="funds"
+                  [suggestions]="searchDirective.searchResults"
+                  field="name"
+                  (completeMethod)="searchDirective.asyncSearch($event, searchService.searchFunds)"
+                  [forceSelection]="true"
+                  [multiple]="true"
+                  [disabled]="data.isByFund"
+                  [size]="30"
+                  [minLength]="1"
+                >
+                </p-autoComplete>
+              </div>
+            </div>
+            <div class="form-group p-col-12">
+              <label class="control-label">Date</label>
+              <p-calendar formControlName="date" [showIcon]="true" dateFormat="dd/mm/yy"></p-calendar>
+            </div>
+
+            <div class="form-group p-col-12" align="right">
+              <div class="form-group btn-inline-input">
+                <button
+                  pButton
+                  label="{{ 'FILTER.RESET' | translate }}"
+                  class="gray-btn mr-10"
+                  (click)="onResetFilter()"
+                ></button>
+                <button (click)="onFilterClick()" type="button" pButton label="Filter" class="orange-btn"></button>
+              </div>
+            </div>
+          </div>
+        </p-fieldset>
+      </form>
+      <app-saved-search
+        [formGroup]="filterForm"
+        [formToSaveAsString]="this.filterForm.value"
+        [savedSearchType]="'FUNDRAISING_ACTIVITIES'"
+        (selectedSavedSearch)="onSavedSearchFilterClick($event)"
+      >
+      </app-saved-search>
+    </div>
+  </p-sidebar>
+
+  <div>
+    <q-table
+      [value]="fundRaisingActivities"
+      [tableUtil]="tableUtil"
+      (onEdit)="!data?.readOnly && isActivityViewable($event.entity) ? editFundRaisingActivity($event.entity) : null"
+      (td)="tableDirective = $event"
+      id="fundRaisingActivitiesTable"
+    >
+      <ng-template qTemplate="fundName" let-activity>
+        <div
+          (onComponentClick)="onFundClick($event)"
+          [classMode]="classModeEnum.clickable"
+          multiple-values-grid-column
+          [valuesGridColumns]="activity.funds"
+        ></div>
+      </ng-template>
+
+      <ng-template qTemplate="investor" let-activity>
+        <div
+          multiple-values-grid-column
+          [classMode]="classModeEnum.clickable"
+          (onComponentClick)="onInvestorClick($event)"
+          [valuesGridColumns]="getInvestors(activity)"
+        ></div>
+      </ng-template>
+
+      <ng-template qTemplate="introducedDate" let-activity>
+        <app-filterable-column [name]="activity.introducedDate" (iconClick)="onDateClick(activity.introducedDate)">
+          {{ activity.introducedDate | date : 'dd/MM/yyyy' }}
+        </app-filterable-column>
+      </ng-template>
+
+      <ng-template qTemplate="type" let-activity>
+        <div *ngIf="activity.type != null">{{ activity.type.value }}</div>
+      </ng-template>
+      <ng-template qTemplate="externalParticipants" let-activity>
+        <div
+          multiple-values-grid-column
+          [classMode]="classModeEnum.clickable"
+          (onComponentClick)="onExternalParticipantClick($event)"
+          [valuesGridColumns]="activity.externalParticipants"
+        ></div>
+      </ng-template>
+
+      <ng-template qTemplate="internalParticipants" let-activity>
+        <div multiple-values-grid-column [valuesGridColumns]="activity.internalParticipants"></div>
+      </ng-template>
+      <ng-template qTemplate="subject" let-activity>{{ activity.subject }}</ng-template>
+      <ng-template qTemplate="introducer" let-activity
+        >{{ activity.introducer != null ? activity.introducer.name : null }}
+      </ng-template>
+
+      <ng-template qTemplate="controlButtons" let-activity>
+        <td [ngClass]="featureToggleService.isVisible('AUDIT.VIEW_HISTORY') ? 'tab-col-3btn' : 'tab-col-2btn'">
+          <div id="fundRaisingActivityActions">
+            <button
+              pButton
+              icon="fa fa-pencil"
+              class="icon-btn blue-border-btn"
+              (click)="editFundRaisingActivity(activity)"
+              *ngIf="hasPermission('editActivity') && !data?.readOnly"
+              [disabled]="!isActivityViewable(activity)"
+            ></button>
+
+            <button
+              pButton
+              class="icon-btn blue-border-btn"
+              (click)="showPanel($event, op, activity)"
+              icon="fas fa fa-ellipsis-h"
+              pTooltip="More options"
+            ></button>
+
+            <p-overlayPanel #op class="panel-deal no-padding panel-snap" [ngStyle]="{ width: '400px' }">
+              <div
+                *ngIf="featureToggleService.isVisible('AUDIT.VIEW_HISTORY')"
+                class="more-buttons-container"
+                (click)="viewActivityHistory(activity)"
+              >
+                <button class="blue-border-btn icon-btn More-buttons" icon="pi pi-file" pButton type="button"></button>
+                <span class="More-buttons-text">Audit</span>
+              </div>
+              <div class="more-buttons-container" *ngIf="hasPermission('removeActivity') && !data?.readOnly">
+                <button
+                  class="icon-btn blue-border-btn More-buttons"
+                  icon="pi pi-trash"
+                  pButton
+                  type="button"
+                  (click)="deleteFundRaisingActivity(activity)"
+                  [disabled]="!isActivityDeletable(activity)"
+                ></button>
+
+                <span class="More-buttons-text">{{ 'TABLE.DELETE' | translate }}</span>
+              </div>
+            </p-overlayPanel>
+          </div>
+        </td>
+      </ng-template>
+    </q-table>
+  </div>
+  <div #RemoveActivity></div>
+</div>

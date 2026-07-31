@@ -1,0 +1,60 @@
+<div class="p-col-12 p-mb-5">
+  <p-fieldset legend="Validation primaire par le chargé d'affaires">
+    <div class="p-grid p-mt-4 p-ml-4">
+      <label class="control-label p-col-2">validation primaire:</label>
+      <p-radioButton [(ngModel)]="isValid" [value]="true" inputId="opt1" label="Valide" name="Yes"> </p-radioButton>
+      <p-radioButton [(ngModel)]="isValid" [value]="false" inputId="opt2" label="Non-valide" name="No"> </p-radioButton>
+    </div>
+    <div class="form-group p-col-7 p-ml-4 p-mt-4">
+      <label class="control-label">Commentaire:</label>
+      <div class="p-grid" froala-directive [(text)]="comment"></div>
+    </div>
+  </p-fieldset>
+  <p-tabView styleClass="p-mt-4">
+    <p-tabPanel header="About The Company">
+      <p-fieldset legend="Company Information" styleClass="p-mt-5">
+        <div #AboutTheCompany></div>
+      </p-fieldset>
+    </p-tabPanel>
+    <p-tabPanel header="About The Deal">
+      <p-fieldset legend="Deal Information" styleClass="p-mt-5">
+        <div #AboutDeal></div>
+      </p-fieldset>
+    </p-tabPanel>
+    <p-tabPanel header="History">
+      <p-table
+        [value]="this.data.task.taskOpportunityDefinitionStatusHistories"
+        [scrollable]="true"
+        styleClass="p-col-7"
+      >
+        <ng-template pTemplate="header">
+          <tr>
+            <th>Change Date</th>
+            <th>Status</th>
+            <th>Reason of Rejection</th>
+          </tr>
+        </ng-template>
+        <ng-template pTemplate="body" let-history>
+          <tr>
+            <td>{{ history.changeDate | date : 'dd/MM/yyyy HH:mm:ss' }}</td>
+            <td>
+              <span class="badge badge-pill badge-warning" *ngIf="history.status === 'REVALIDATION'">{{
+                'PIPELINE.INVESTMENT_OPPORTUNITIES_HISTORY.STATUS_REVALIDATION' | translate
+              }}</span>
+              <span class="badge badge-pill in-progress" *ngIf="history.status === 'NOT_ANSWERED'">{{
+                'PIPELINE.INVESTMENT_OPPORTUNITIES_HISTORY.STATUS_NOT_ANSWERED' | translate
+              }}</span>
+              <span class="badge badge-pill badge-danger" *ngIf="history.status === 'REJECTED'">{{
+                'PIPELINE.INVESTMENT_OPPORTUNITIES_HISTORY.STATUS_REJECTED' | translate
+              }}</span>
+              <span class="badge badge-pill badge-success" *ngIf="history.status === 'VALIDATED'">{{
+                'PIPELINE.INVESTMENT_OPPORTUNITIES_HISTORY.STATUS_VALIDATED' | translate
+              }}</span>
+            </td>
+            <td [innerHTML]="history.comment"></td>
+          </tr>
+        </ng-template>
+      </p-table>
+    </p-tabPanel>
+  </p-tabView>
+</div>

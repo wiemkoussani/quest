@@ -1,0 +1,175 @@
+<div id="addContactDialogWelcome">
+  <form #addForm="ngForm" novalidate>
+    <div id="contactMainFields" class="p-grid">
+      <div *ngIf="investorRelated || investorVehicleRelated" class="form-group p-col-6">
+        <label class="control-label required">{{ 'TABLE.FUND_NAME' | translate }}</label>
+        <div class="p-inputgroup">
+          <span class="p-inputgroup-addon"><i class="fas fa-search"></i></span>
+          <p-autoComplete
+            #fName="ngModel"
+            name="fName"
+            #searchDirective="searchDirective"
+            search-directive
+            field="name"
+            [forceSelection]="true"
+            (onClear)="onClear('Fund')"
+            [(ngModel)]="contact.fund"
+            [required]="true"
+            [suggestions]="searchDirective.searchResults"
+            (completeMethod)="searchDirective.asyncSearch($event, searchService.searchFoundFunds)"
+            (onSelect)="checkDuplicateFundContact()"
+            (onUnselect)="checkDuplicateFundContact()"
+            [minLength]="1"
+            [ngClass]="{ 'isInvalid-autocomplete': (submitted || fName.dirty) && fName.invalid }"
+          >
+            <ng-template let-fn pTemplate="item">
+              <div class="p-grid">
+                <div class="p-col-fixed" width="25px">
+                  <span class="dropdown-icon">
+                    <i class="far fa-money-bill-alt"></i>
+                  </span>
+                </div>
+                <div class="p-col">
+                  <span>{{ fn.name }}</span>
+                </div>
+              </div>
+            </ng-template>
+          </p-autoComplete>
+          <!--         <span class="form-group-addon"><i class="fas fa-search"></i></span>  -->
+          <div *ngIf="fName.invalid && (submitted || fName.dirty)" class="msg">Fund name is required</div>
+          <div *ngIf="isDuplicatedFundContact" class="msg">Fund/Investor combination already exists</div>
+        </div>
+      </div>
+      <div *ngIf="fundRelated" class="form-group p-col-6">
+        <label class="control-label required">{{ 'TABLE.INVESTOR_NAME' | translate }}</label>
+        <div class="p-inputgroup">
+          <span class="p-inputgroup-addon"><i class="fas fa-search"></i></span>
+          <p-autoComplete
+            #investorName="ngModel"
+            #searchDirective="searchDirective"
+            search-directive
+            [required]="true"
+            name="investorName"
+            [(ngModel)]="contact.investor"
+            [forceSelection]="true"
+            [suggestions]="searchDirective.searchResults"
+            field="investorEntity.name"
+            (completeMethod)="
+              searchDirective.asyncSearch(
+                $event,
+                searchService.getInvestorSearchResults,
+                null,
+                [],
+                searchService.groupInvestors
+              )
+            "
+            (onSelect)="onInvestorChange($event); checkDuplicateFundContact()"
+            (onUnselect)="checkDuplicateFundContact()"
+            [minLength]="1"
+            (onClear)="onClear('Investor')"
+            [ngClass]="{ 'isInvalid-autocomplete': (submitted || investorName.dirty) && investorName.invalid }"
+            placeholder="Search"
+            [forceSelection]="true"
+            [minLength]="1"
+            group="true"
+          >
+            <ng-template let-selected pTemplate="selectedItem">
+              <span *ngIf="selected" class="selected-container">
+                <img
+                  *ngIf="selected"
+                  [src]="imageEntry[selected.id] || 'assets/img/user-1.png'"
+                  class="image-container-selected"
+                />
+
+                <span class="selected">{{ selected.investorEntity.name }}</span>
+              </span>
+            </ng-template>
+            <ng-template let-entry pTemplate="item">
+              <div class="p-grid search-content">
+                <div class="p-col-fixed" width="25px">
+                  <span class="dropdown-icon">
+                    <i *ngIf="entry" class="container">
+                      <img
+                        src="assets/img/investor-icon.png"
+                        [ngClass]="imageEntry[entry.investorEntity.id] ? 'image-static-container' : 'image-container'"
+                    /></i>
+                  </span>
+                </div>
+                <div class="p-col">
+                  <span class="name-container">
+                    <span class="name">
+                      {{ entry.investorEntity.name }}
+                    </span>
+                    <i class="first-level-description">{{ getDescriptionInvestor(entry.investorEntity) }}</i>
+                  </span>
+                </div>
+              </div>
+            </ng-template>
+
+            <!-- <ng-template pTemplate="footer">
+                                                                          <span style="display: flex; justify-content: center">
+                                                                            <span *ngIf="isNoResultVisible" class="no-result"> No result was found</span>
+                                                                          </span>
+                                                                        </ng-template> -->
+          </p-autoComplete>
+        </div>
+        <div *ngIf="investorName.invalid && (submitted || investorName.dirty)" class="msg">
+          Investor name is required
+        </div>
+        <div *ngIf="isDuplicatedFundContact" class="msg">Fund/Investor combination already exists</div>
+      </div>
+      <div class="form-group p-col-6">
+        <label class="control-label">{{ 'VEHICLES.INVESTOR_VEHICLES' | translate }}</label>
+
+        <div>
+          <p-autoComplete
+            name="investorVehicle"
+            [(ngModel)]="contact.investorVehicle"
+            [disabled]="investorVehicleRelated || investorVehicles.length === 0"
+            #searchDirective="searchDirective"
+            search-directive
+            [suggestions]="searchDirective.searchResults"
+            field="name"
+            [required]="true"
+            (completeMethod)="searchDirective.syncSearch($event, investorVehicles, 'name')"
+            (onSelect)="checkDuplicateFundContact()"
+            (onUnselect)="checkDuplicateFundContact()"
+            [forceSelection]="true"
+            [dropdown]="true"
+            (onClear)="onClear('Vehicle')"
+            [size]="30"
+            [minLength]="1"
+          >
+          </p-autoComplete>
+        </div>
+      </div>
+    </div>
+
+    <app-contact-teams-groups
+      id="contactTeams"
+      [teamMembersGroups]="teamMembersGroups"
+      (teamMembersGroupsChanged)="updateTeamMembersGroups($event)"
+    ></app-contact-teams-groups>
+
+    <p-footer class="p-col-12 footer-dialog" id="contactActions">
+      <button
+        type="button"
+        pButton
+        pRipple
+        (click)="cancel()"
+        label="{{ 'BUTTON.CANCEL' | translate }}"
+        class="gray-btn revision"
+      ></button>
+      <button
+        type="submit"
+        pButton
+        pRipple
+        (click)="saveContact()"
+        class="orange-btn revision"
+        label="{{ 'BUTTON.SAVE' | translate }}"
+      ></button>
+    </p-footer>
+  </form>
+
+  <div #AddContact></div>
+</div>

@@ -1,0 +1,8 @@
+export enum AmortizationType {
+  LINEAR,
+  DEGRESSIVE,
+  BULLET,
+  CONSTANT_ANNUITIES,
+  AMORTIZATION_ON_SPECIFIC_DATES,
+  OTHER,
+}

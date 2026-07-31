@@ -1,0 +1,86 @@
+<form #ActionForm="ngForm" id="formAction">
+  <div class="p-grid">
+    <div class="form-group p-col-12">
+      <label class="required control-label p-col-5">Date</label>
+
+      <p-calendar
+        #Date="ngModel"
+        [required]="true"
+        name="Date"
+        [(ngModel)]="action.actionDate"
+        [showIcon]="true"
+        dateFormat="dd/mm/yy"
+        [ngClass]="{ 'isInvalid-autocomplete': (submitted || Date.dirty) && Date.invalid }"
+      ></p-calendar>
+      <div *ngIf="Date.invalid && (submitted || Date.dirty)" class="msg">Action date is required</div>
+    </div>
+
+    <div class="form-group p-col-12">
+      <label class="required control-label">Note</label>
+      <div #FRNote (invalidPlainText)="FRNote.invalid = $event" froala-directive [(text)]="action.note"></div>
+      <div
+        class="msg"
+        *ngIf="action.note?.length == 0 || (submitted && (action.note?.length == 0 || action.note == null))"
+      >
+        Note is required
+      </div>
+    </div>
+    <div class="form-group p-col-12">
+      <label class="required control-label">{{ 'TABLE.COMMENT' | translate }}</label>
+      <div
+        class="froala-max-width p-grid"
+        #FRComment
+        (invalidPlainText)="FRComment.invalid = $event"
+        froala-directive
+        [(text)]="action.comment"
+      ></div>
+      <div
+        class="msg"
+        *ngIf="action.comment?.length == 0 || (submitted && (action.comment?.length == 0 || action.comment == null))"
+      >
+        Comment is required
+      </div>
+    </div>
+    <div id="actionOwners" class="form-group p-col-12">
+      <label class="control-label"> {{ 'TABLE.OWNERS' | translate }}</label>
+      <p-autoComplete
+        #searchDirective="searchDirective"
+        search-directive
+        name="type"
+        [(ngModel)]="action.owners"
+        [suggestions]="searchDirective.searchResults"
+        field="name"
+        [multiple]="true"
+        [forceSelection]="true"
+        (completeMethod)="searchDirective.syncSearch($event, actionParameters.owners, 'name')"
+        [minLength]="1"
+        [dropdown]="true"
+        class="selected-item-with-icon"
+      >
+      </p-autoComplete>
+    </div>
+    <div id="actionProgress" class="form-group p-col-12">
+      <label class="control-label">{{ 'TABLE.PROGRESS' | translate }}</label>
+      <p-slider name="Progress" [(ngModel)]="action.progress"></p-slider>
+      {{ action.progress }}
+    </div>
+  </div>
+</form>
+<p-footer class="p-col-12 footer-dialog">
+  <button
+    type="button"
+    pButton
+    (click)="cancel()"
+    label="{{ 'CONTACTS.CANCEL' | translate }}"
+    class="gray-btn"
+  ></button>
+  <button
+    type="button"
+    pButton
+    (click)="saveAction(FRNote.invalid || FRComment.invalid)"
+    label="{{ 'CONTACTS.SAVE' | translate }}"
+    class="orange-btn"
+    id="saveAction"
+  ></button>
+</p-footer>
+<p-toast></p-toast>

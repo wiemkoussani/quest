@@ -1,0 +1,136 @@
+<div id="activityParticipantsSection">
+  <div *ngIf="isExternalParticipant">
+    <label class="control-label">{{ 'CONTACTS.ADD_ACTIVITY_EXTERNAL_PARTICIPANTS' | translate }}</label>
+    <div class="p-inputgroup">
+      <span class="p-inputgroup-addon"><i class="fas fa-search"></i></span>
+      <p-autoComplete
+        name="externalParticipants"
+        [(ngModel)]="activity.externalParticipants"
+        #searchDirective="searchDirective"
+        search-directive
+        [suggestions]="searchDirective.searchResults"
+        field="name"
+        (completeMethod)="searchDirective.asyncSearch($event, searchService.getContactsSearchResults, convertToName)"
+        (ngModelChange)="checkParticipantsEmails()"
+        [forceSelection]="true"
+        (onUnselect)="unselectExternalParticipant($event)"
+        [multiple]="true"
+        [size]="30"
+        [minLength]="1"
+        class="selected-item-with-icon"
+      >
+        <!-- Template for selected item -->
+        <ng-template let-entry pTemplate="selectedItem">
+          <span class="selected-item">
+            <img
+              [src]="(getContactProfilePicture(entry.profilePictureId) | async) || 'assets/img/user1.png'"
+              alt="{{ entry.name }}"
+              class="circle-image"
+            />
+            <span>{{ entry.name }}</span>
+          </span>
+        </ng-template>
+
+        <!-- Template for dropdown items -->
+        <ng-template let-entry pTemplate="item">
+          <div class="p-grid dropdown-item">
+            <div class="p-col-fixed" width="25px">
+              <img
+                [src]="(getContactProfilePicture(entry.profilePictureId) | async) || 'assets/img/user1.png'"
+                alt="{{ entry.name }}"
+                class="circle-image"
+              />
+            </div>
+            <div class="p-col">
+              <span>{{ entry.name }}</span>
+            </div>
+          </div>
+        </ng-template>
+      </p-autoComplete>
+      <button
+        *ngIf="hasPermission('addContact')"
+        pTooltip="{{ 'CONTACTS.ADD_CONTACT' | translate }}"
+        tooltipPosition="top"
+        type="button"
+        pButton
+        icon="fas fa-user-plus"
+        contact-otherCompany-window-display
+        [dataInput]="windowDisplayConfig.CONTACT_MULTIPLE_CONFIG"
+        [(entity)]="activity.externalParticipants"
+        class="icon-btn blue-border-btn"
+        id="addcontactactivity"
+      ></button>
+    </div>
+  </div>
+
+  <div *ngIf="!isExternalParticipant">
+    <label class="control-label">{{ 'CONTACTS.ADD_ACTIVITY_INTERNAL_PARTICIPANTS' | translate }}</label>
+    <div lass="p-inputgroup">
+      <div class="p-inputgroup">
+        <span class="p-inputgroup-addon"><i class="fas fa-search"></i></span>
+        <p-autoComplete
+          name="internalParticipants"
+          [(ngModel)]="activity.internalParticipants"
+          #searchDirective="searchDirective"
+          search-directive
+          [suggestions]="searchDirective.searchResults"
+          field="name"
+          (completeMethod)="searchDirective.asyncSearch($event, searchService.foundUsers, convertToName)"
+          (ngModelChange)="checkParticipantsEmails()"
+          [forceSelection]="true"
+          [multiple]="true"
+          [size]="30"
+          [minLength]="1"
+          class="selected-item-with-icon"
+        >
+          <!-- Template for selected item -->
+          <ng-template let-entry pTemplate="selectedItem">
+            <span class="selected-item">
+              <img
+                [src]="(getContactProfilePicture(entry?.image?.id) | async) || 'assets/img/user1.png'"
+                alt="{{ entry.name }}"
+                class="circle-image"
+              />
+              <span>{{ entry.name }}</span>
+            </span>
+          </ng-template>
+
+          <!-- Template for dropdown items -->
+          <ng-template let-entry pTemplate="item">
+            <div class="p-grid dropdown-item">
+              <div class="p-col-fixed" width="25px">
+                <img
+                  [src]="(getContactProfilePicture(entry?.image?.id) | async) || 'assets/img/user1.png'"
+                  alt="{{ entry.name }}"
+                  class="circle-image"
+                />
+              </div>
+              <div class="p-col">
+                <span>{{ entry.name }}</span>
+              </div>
+            </div>
+          </ng-template>
+        </p-autoComplete>
+      </div>
+    </div>
+  </div>
+</div>
+<p-footer id="activityParticipantsFooter">
+  <button
+    type="button"
+    pButton
+    pRipple
+    (click)="cancel()"
+    label="{{ 'CONTACTS.CANCEL' | translate }}"
+    class="gray-btn"
+  ></button>
+  <button
+    type="button"
+    pButton
+    pRipple
+    (click)="add()"
+    label="{{ 'CONTACTS.ADD' | translate }}"
+    class="orange-btn"
+    id="save"
+  ></button>
+</p-footer>

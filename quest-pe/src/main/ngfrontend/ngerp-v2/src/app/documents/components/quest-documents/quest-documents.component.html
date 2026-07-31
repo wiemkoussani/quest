@@ -1,0 +1,430 @@
+<!-- Toast component to display notifications or messages -->
+<p-toast></p-toast>
+
+<!-- Button to Add Document visible based on certain flags -->
+<div class="p-col-12" align="right">
+  <button
+    *ngIf="
+      (this.documentLinkedToEnums.includes(DocumentLinkedToEnum.INFRASTRUCTURE_EXPENSES_GRANT) ||
+        !this.documentLinkedToEnums.includes(DocumentLinkedToEnum.TASK) ||
+        this.documentLinkedToEnums.includes(DocumentLinkedToEnum.CONTACT) ||
+        this.documentLinkedToEnums.includes(DocumentLinkedToEnum.FUND) ||
+        this.documentLinkedToEnums.includes(DocumentLinkedToEnum.DEAL) ||
+        (this.documentLinkedToEnums.includes(DocumentLinkedToEnum.MISSION_REQUEST) &&
+          !this.documentLinkedToEnums.includes(DocumentLinkedToEnum.MISSION))) &&
+      hasUpdateOperationAccess() &&
+      addMode &&
+      !readOnly &&
+      !viewMode &&
+      !data?.isReadOnlyAccessRights
+    "
+    pButton
+    pRipple
+    type="button"
+    label="{{ 'COMPONENT_NAME.ADD_DOCUMENT' | translate }}"
+    class="orange-btn"
+    (click)="AddDocuments()"
+    id="addDocument"
+  ></button>
+</div>
+
+<!-- Toolbar Section with Dropdown for Group Type Selection -->
+<div class="p-grid document-section">
+  <p-toolbar>
+    <div class="header-component p-grid">
+      <div>
+        <!-- Dropdown for selecting group type; hidden if Grid View is not active -->
+        <p-dropdown
+          *ngIf="isGridView"
+          [options]="groupTypes"
+          [(ngModel)]="selectedGroupType"
+          optionLabel="name"
+          (onChange)="changeGroupType()"
+        ></p-dropdown>
+      </div>
+    </div>
+  </p-toolbar>
+
+  <!-- Sidebar for Document Filtering, positioned to the right -->
+  <p-sidebar [(visible)]="filterElement" position="right">
+    <div class="p-col-12 filter-section" *ngIf="filterElement">
+      <!-- Filter Header with Close Button and Title -->
+      <div class="filer-header">
+        <button
+          title="close"
+          class="close-sidebar-btn"
+          type="button"
+          (click)="closeSideBar()"
+          pButton
+          icon="pi pi-times"
+        ></button>
+        <div class="filter-title">
+          <span>Documents Filter</span>
+          <i class="pi pi-filter filter-icon"> </i>
+        </div>
+      </div>
+
+      <!-- Filter Criteria Fieldset -->
+      <p-fieldset legend="{{ 'FILTER.CRITERIA' | translate }}">
+        <!-- Related To Filter (shown if fundDocuments is not available) -->
+        <div class="p-col-12 form-group tree-filter-block">
+          <label class="control-label"> {{ 'FILTER.RELATED_TO' | translate }} </label>
+          <div class="p-inputgroup">
+            <!-- Search Input with AutoComplete for "Related To" filter -->
+            <span class="p-inputgroup-addon"><i class="fas fa-search"></i></span>
+            <p-autoComplete
+              name="relatedTo"
+              [(ngModel)]="documentFilterForm.relatedToList"
+              #autoComplete
+              [suggestions]="relatedToParam.filteredRelatedTo"
+              field="name"
+              (completeMethod)="search($event)"
+              (keydown.enter)="transformTagTorelatedToObject($event)"
+              [forceSelection]="true"
+              [multiple]="true"
+              (onSelect)="selectRelatedTo($event)"
+              (onUnselect)="selectRelatedTo($event)"
+              [size]="30"
+              [minLength]="1"
+              class="selected-item-with-icon"
+            >
+              <!-- Template for selected items showing type-based icons -->
+              <ng-template let-entry pTemplate="selectedItem">
+                <span>
+                  <i *ngIf="entry.type === 'FUND'" class="fa fa-money"></i>
+                  <i *ngIf="entry.type === 'INVESTOR'" class="fa fa-briefcase"></i>
+                  <i *ngIf="entry.type === 'OTHER_COMPANY' || entry.type === 'COMPANY'" class="fa fa-building"></i>
+                  <i *ngIf="entry.type === 'CONTACT' || entry.type === 'USER'" class="fa fa-user"></i>
+                  <span>{{ entry.name }}</span></span
+                >
+              </ng-template>
+              <ng-template let-entry pTemplate="item">
+                <div class="p-grid">
+                  <div class="p-col-fixed" width="25px">
+                    <span class="dropdown-icon">
+                      <i *ngIf="entry.type === 'FUND'" class="fa fa-money"></i>
+                      <i *ngIf="entry.type === 'INVESTOR'" class="fa fa-briefcase"></i>
+                      <i *ngIf="entry.type === 'OTHER_COMPANY' || entry.type === 'COMPANY'" class="fa fa-building"></i>
+                      <i *ngIf="entry.type === 'CONTACT' || entry.type === 'USER'" class="fa fa-user"></i>
+                    </span>
+                  </div>
+                  <div class="p-col">
+                    <span>{{ entry.name }}</span>
+                  </div>
+                </div>
+              </ng-template>
+            </p-autoComplete>
+          </div>
+        </div>
+        <!-- Category Tree Filter for selecting document categories -->
+        <div class="p-col-12 form-group">
+          <label class="control-label"> {{ 'FILTER.CATEGORIES' | translate }}</label>
+          <div
+            #categories="CategoriesTree"
+            categories-tree
+            [onlyLowestLevel]="true"
+            [editMode]="true"
+            [(selectedElements)]="documentFilterForm.categories"
+            (selectedElementsChange)="filterTable()"
+          ></div>
+        </div>
+
+        <!-- Year Filter with Pagination for navigating through years -->
+        <div class="p-col-12 form-group years-filter-block">
+          <label class="control-label">{{ 'FILTER.YEARS' | translate }}</label>
+          <div class="p-col-12 no-padding">
+            <div class="p-grid">
+              <div class="p-col-fixed arrow-slider" width="1.25rem">
+                <!-- Previous Year Button -->
+                <button
+                  pButton
+                  icon="fa fa-caret-left"
+                  [style.color]="leftButtonVisible ? '#3399cc' : '#7fbcda'"
+                  (click)="previousPageYearsFilter()"
+                ></button>
+              </div>
+              <!-- Year Checkboxes -->
+              <div class="p-col container">
+                <div class="p-grid">
+                  <div class="p-col-auto year-check" *ngFor="let year of yearsFilter">
+                    <p-checkbox
+                      [value]="year"
+                      [label]="year.toString()"
+                      [(ngModel)]="documentFilterForm.years"
+                      (onChange)="addDateFilters($event)"
+                    ></p-checkbox>
+                  </div>
+                </div>
+              </div>
+              <div class="p-col-fixed arrow-slider" width="1.25rem">
+                <!-- Next Year Button -->
+                <button
+                  pButton
+                  icon="fa fa-caret-right"
+                  [style.color]="rightButtonVisible ? '#3399cc' : '#7fbcda'"
+                  (click)="nextPageYearsFilter()"
+                ></button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Filter Action Buttons: Reset and Apply Filters -->
+        <div class="content-right btn-inline-input" align="right">
+          <button
+            (click)="resetFilter()"
+            class="gray-btn"
+            label="{{ 'FILTER.RESET' | translate }}"
+            pButton
+            type="button"
+          ></button>
+          <button
+            (click)="filterAll()"
+            #filterButton
+            class="orange-btn"
+            label="{{ 'FILTER.LABEL' | translate }}"
+            pButton
+            type="button"
+          ></button>
+        </div>
+      </p-fieldset>
+
+      <!-- Saved Search Section for managing saved filters -->
+
+      <app-saved-search
+        #savedSearchComponent
+        [formToSaveAsString]="this.savedSearchDocumentFilter"
+        [savedSearchType]="savedSearchType"
+        (selectedSavedSearch)="setFormValue($event)"
+        class="p-colo-3"
+      >
+      </app-saved-search>
+    </div>
+  </p-sidebar>
+</div>
+
+<!-- Action Icons: Back, Edit, Download, Delete, View -->
+<div class="p-grid">
+  <div class="icons-container">
+    <i
+      [ngClass]="{ hidden: !isGridView }"
+      class="fas fa-arrow-left fa-2x Back-arrow"
+      pTooltip="Back"
+      (click)="back()"
+    ></i>
+
+    <i
+      [ngClass]="{ hidden: !isGridView || selectedDocument == null }"
+      [class]="isDocumentBeingEdited(selectedDocument?.id) ? 'fas fa-spinner fa-2x icon-1' : 'fas fa-edit fa-2x icon-1'"
+      pTooltip="Edit"
+      (click)="editDocument(selectedDocument)"
+    ></i>
+    <i
+      [ngClass]="{ hidden: !isGridView || selectedDocument == null }"
+      class="fas fa-download icon-1"
+      pTooltip="Download"
+      (click)="download(selectedDocument.id, selectedDocument.name)"
+    ></i>
+    <i
+      [ngClass]="{ hidden: !isGridView || selectedDocument == null }"
+      [class]="
+        isDocumentShowMoreOption(selectedDocument?.id) ? 'fas fa-spinner fa-2x icon-1' : 'fas fa-trash-alt icon-1'
+      "
+      pTooltip="Delete"
+      (click)="deleteDocument(selectedDocument.id)"
+    ></i>
+    <i
+      [ngClass]="{ hidden: !isGridView || selectedDocument == null }"
+      class="fas fa-eye icon-1"
+      pTooltip="View version"
+      (click)="getDocVersions(selectedDocument)"
+    ></i>
+  </div>
+
+  <!-- SpeedDial for Other Options and Filter Button -->
+  <div class="p-toolbar-group-right">
+    <p-speedDial
+      id="documentSpeedDial"
+      class="speedDial-container"
+      [model]="items"
+      direction="left"
+      pTooltip="Other Options"
+      tooltipPosition="top"
+      showIcon="pi pi-ellipsis-v"
+      hideIcon="pi pi-times"
+      [disabled]="isOtherOptionsDisabled"
+    ></p-speedDial>
+    <button
+      id="documetsFilter"
+      pButton
+      type="button"
+      label="{{ 'FILTER.LABEL' | translate }}"
+      icon="pi pi-filter"
+      Class="blue-border-btn filter-btn"
+      (click)="showFilter()"
+      *ngIf="!hideTable"
+    ></button>
+  </div>
+</div>
+
+<!-- List View of Documents (if List View is active) -->
+<div [ngClass]="{ hidden: !isListView || hideTable }">
+  <q-table
+    (onPage)="onPageStartLoading($event)"
+    (onPageLoad)="onPageEndLoading($event)"
+    [value]="documents"
+    [tableUtil]="tableUtil"
+    (td)="tableDirective = $event"
+    id="allDocuments"
+  >
+    <!-- Document Columns with Custom Templates -->
+    <ng-template qTemplate="name" let-item
+      >{{ item?.documentName != null ? item?.documentName : item?.name }}
+    </ng-template>
+    <ng-template qTemplate="fund" let-item>{{ item?.africInvestEntityDto?.name }}</ng-template>
+    <ng-template qTemplate="relatedTo" let-item>
+      <div
+        multiple-values-grid-column
+        [classMode]="classModeEnum.clickable"
+        (onComponentClick)="onRelatedToClick($event)"
+        [valuesGridColumns]="item.relatedTo"
+      ></div>
+    </ng-template>
+    <ng-template qTemplate="categories" let-item>
+      <div multiple-values-grid-column [valuesGridColumns]="item.categories"></div>
+    </ng-template>
+
+    <!-- Template for Document-Specific Fields using dynamic document templates -->
+    <ng-container *ngFor="let documentTemplate of documentTemplates">
+      <ng-template *ngIf="documentTemplate.dtoField != null" let-item qTemplate="{{ documentTemplate.template }}">
+        {{ ContentUtil.getTransformedValue(documentTemplate, item) }}
+      </ng-template>
+    </ng-container>
+
+    <!-- Description Column with Froala View for rich text rendering -->
+    <ng-template qTemplate="description" let-item>
+      <div [froalaView]="item?.description"></div>
+    </ng-template>
+
+    <!-- Control Buttons for Each Document -->
+    <ng-template qTemplate="controlButtons" let-item>
+      <td class="tab-col-3btn" align="right">
+        <div id="documentActionButtons">
+          <!-- Edit Button -->
+          <button
+            pButton
+            type="button"
+            [icon]="isDocumentBeingEdited(item.id) ? 'fa fa-spinner fa-spin' : 'fa fa-pencil'"
+            [disabled]="isDocumentBeingEdited(item.id)"
+            class="icon-btn blue-border-btn"
+            (click)="editDocument(item)"
+          ></button>
+          <!-- View Document Versions Button -->
+          <button
+            pTooltip="View Document Versions"
+            *ngIf="!readOnly"
+            (click)="getDocVersions(item)"
+            pButton
+            class="icon-btn blue-border-btn"
+            icon="fa fa-clock"
+          ></button>
+          <!-- More Options Button -->
+          <button
+            pButton
+            class="icon-btn blue-border-btn"
+            (click)="showPanel($event, op, item)"
+            [icon]="isDocumentShowMoreOption(item.id) ? 'fa fa-spinner fa-spin' : 'fas fa fa-ellipsis-h'"
+            pTooltip="More options"
+          ></button>
+
+          <!-- Overlay Panel for More Options like Audit and Delete -->
+          <p-overlayPanel #op class="panel-deal no-padding panel-snap" [ngStyle]="{ width: '400px' }">
+            <!-- Audit Option (if feature is enabled) -->
+            <div
+              *ngIf="featureToggleService.isVisible('AUDIT.VIEW_HISTORY')"
+              (click)="viewHistory(item)"
+              class="more-buttons-container"
+            >
+              <button class="blue-border-btn icon-btn More-buttons" icon="pi pi-file" pButton type="button"></button>
+              <span class="More-buttons-text">Audit</span>
+            </div>
+            <!-- Delete Option for Regular Document (if Document has no Deal ID) -->
+            <div
+              class="more-buttons-container"
+              #globalDeleteDirective="globalDeleteDirective"
+              global-delete
+              (click)="handleDelete(item, globalDeleteDirective)"
+              entityId="{{ item.id }}"
+              [type]="item.dealId ? 'deal document' : 'document'"
+              entityName="{{ item?.name }}"
+            >
+              <button
+                [disabled]="!isDocumentDeletable(item)"
+                class="icon-btn blue-border-btn More-buttons"
+                icon="pi pi-trash"
+                pButton
+                type="button"
+              ></button>
+              <span class="More-buttons-text">{{ 'TABLE.DELETE' | translate }}</span>
+            </div>
+            <!-- Delete Option for Deal Document (if Document has a Deal ID) -->
+            <div
+              #globalDeleteDirective="globalDeleteDirective"
+              global-delete
+              class="more-buttons-container"
+              (click)="
+                !isDocumentDeletable(item) ??
+                  globalDeleteDirective.remove(
+                    null,
+                    documentsService.generateDocumentDeleteTask,
+                    documentsService.removeDocumentById
+                  )
+              "
+              entityId="{{ item.id }}"
+              type="deal document"
+              entityName="{{ item?.name }}"
+              *ngIf="item.dealId != null && item.dealId != undefined"
+            >
+              <button
+                [disabled]="!isDocumentDeletable(item)"
+                class="icon-btn blue-border-btn More-buttons"
+                icon="pi pi-trash"
+                pButton
+                type="button"
+              ></button>
+              <span class="More-buttons-text">Delete</span>
+            </div>
+          </p-overlayPanel>
+        </div>
+      </td>
+    </ng-template>
+  </q-table>
+</div>
+
+<!-- Grid View of Documents (if Grid View is active) -->
+<div [ngClass]="{ hidden: !isGridView }">
+  <div class="scroll">
+    <div *ngIf="documents.length === 0" class="empty-message">{{ 'DOCUMENT.FOLDER.EMPTY' | translate }}</div>
+    <span
+      *ngFor="let col of documents"
+      class="file-container"
+      [ngClass]="{ 'selected-directory': selectedDocument != null && selectedDocument.id === col.id }"
+    >
+      <!-- Folder Template for non-document items -->
+      <span *ngIf="col && (!col.name?.includes('.') || col.type === 'category')" (click)="openFolder(col)">
+        <app-folder-file [col]="col" [isFolder]="true"></app-folder-file>
+      </span>
+      <!-- Document Template with Tooltip for document items -->
+      <span
+        *ngIf="col && col.name?.includes('.') && (!col.type || col.type !== 'category')"
+        pTooltip="<div>{{ col.year }}</div> <p>{{ col.folder?.name }}</p>"
+        [escape]="false"
+        tooltipPosition="left"
+        (click)="selectFile(col)"
+        (dblclick)="viewSetectedFile(col)"
+      >
+        <app-folder-file [col]="col" [isFolder]="false"></app-folder-file>
+      </span>
+    </span>
+  </div>
+</div>

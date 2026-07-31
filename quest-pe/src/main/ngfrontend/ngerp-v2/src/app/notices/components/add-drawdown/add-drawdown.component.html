@@ -1,0 +1,85 @@
+<p-fieldset legend="Info">
+  <form id="drawdownInfoSection" #drawdownForm="ngForm">
+    <div class="p-grid">
+      <div id="drawdownTypeSelect" class="form-group p-col-6">
+        <label class="required control-label">Type</label>
+        <p-autoComplete
+          [required]="true"
+          name="type"
+          #searchDirective="searchDirective"
+          search-directive
+          #selectedType="ngModel"
+          [(ngModel)]="type"
+          [suggestions]="searchDirective.searchResults"
+          field="label"
+          [forceSelection]="true"
+          (completeMethod)="searchDirective.syncSearch($event, noticeTypes, 'label')"
+          [size]="30"
+          [minLength]="1"
+          [ngClass]="{ 'isInvalid-autocomplete': (submitted || selectedType.dirty) && selectedType.invalid }"
+          [dropdown]="true"
+          (onClear)="type = null"
+          [disabled]="this.data.isEditMode"
+          (onSelect)="setLabel($event)"
+        >
+        </p-autoComplete>
+        <div *ngIf="selectedType.invalid && (submitted || selectedType.dirty)" class="msg">
+          {{ 'REQUIRED.REQUIRED_NOTICE_TYPE' | translate }}
+        </div>
+      </div>
+      <div id="drawdownLabelInput" class="form-group p-col-6">
+        <label class="required control-label">Label</label>
+        <input
+          input-validation
+          (invalidInput)="label.invalid = $event"
+          id="input"
+          #label="ngModel"
+          required
+          name="label"
+          type="text"
+          size="30"
+          pInputText
+          [(ngModel)]="drawdown.label"
+          [ngClass]="{ 'isInvalid-autocomplete': (submitted || label.dirty) && label.invalid }"
+        />
+        <div *ngIf="label.invalid && (submitted || label.dirty)" class="msg">
+          {{ 'REQUIRED.REQUIRED_LABEL' | translate }}
+        </div>
+      </div>
+      <!-- <div class="form-group p-col-6">
+                                      <label class="control-label required">Amount </label>
+                                      <div>
+                                        <input (number)="drawdown.amount = $event;"
+                                          [stringToNumber]="drawdown.amount != null ? drawdown.amount.toString(10):''" number-format
+                                          (keydown)="onDelete($event)" pInputText type="text" required name="amount"
+                                          [ngClass]="{ 'isInvalid-autocomplete': (emptyAmount || (submitted && emptyAmount)) }" [min]="0" size="30"
+                                          (emptyNumber)="emptyAmount = $event" />
+                                      </div>
+                                      <div *ngIf="emptyAmount || (submitted && emptyAmount)" class="msg">
+                                        Amount is required
+                                      </div> 
+                                    </div>-->
+    </div>
+    <div id="drawdownDateInput" class="form-group p-col-6">
+      <label class="required control-label">Date</label>
+      <p-calendar
+        #Date="ngModel"
+        [required]="true"
+        name="Date"
+        [(ngModel)]="drawdown.date"
+        [showIcon]="true"
+        dateFormat="dd/mm/yy"
+        [ngClass]="{ 'isInvalid-autocomplete': (submitted || Date.dirty) && Date.invalid }"
+        [disabled]="true"
+      ></p-calendar>
+      <div *ngIf="Date.invalid && (submitted || Date.dirty)" class="msg">
+        {{ 'REQUIRED.REQUIRED_DATE' | translate }}
+      </div>
+    </div>
+  </form>
+</p-fieldset>
+
+<p-footer id="drawdownFooterActions" class="p-col-12 footer-dialog">
+  <button type="button" pButton (click)="cancel()" label="{{ 'BUTTON.CANCEL' | translate }}" class="gray-btn"></button>
+  <button type="button" pButton (click)="save()" label="{{ 'BUTTON.SAVE' | translate }}" class="orange-btn"></button>
+</p-footer>

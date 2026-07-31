@@ -1,0 +1,84 @@
+<div class="scroll">
+  <div class="sm p-col-6">
+    <input pInputText type="text" (input)="onSearchQueryChange($event.target.value)" placeholder="Search by name" />
+  </div>
+
+  <p-table
+    #dt
+    class="scrollable-table"
+    scrollDirection="vertical"
+    [value]="checklists"
+    [columns]="cols"
+    [paginator]="true"
+    [rows]="itemPerPage"
+    [totalRecords]="totalRecords"
+    [rowsPerPageOptions]="[10, 20, 50]"
+    (onPage)="getPage($event)"
+    paginatorDropdownAppendTo ="body"
+
+  >
+    <ng-template pTemplate="colgroup" let-columns>
+      <colgroup>
+        <col *ngFor="let col of columns" [style.width]="col.width" />
+      </colgroup>
+    </ng-template>
+    <ng-template pTemplate="header" let-columns>
+      <tr>
+        <th>Selection</th>
+        <th *ngFor="let col of cols" [pSortableColumn]="col.field">
+          {{ col.header }}
+          <p-sortIcon
+            [field]="col.field"
+            ariaLabel="{{ 'WORKFLOW.ACTIVATE_TO_SORT' | translate }}"
+            ariaLabelDesc="{{ 'WORKFLOW.ACTIVATE_TO_SORT_DES' | translate }}"
+            ariaLabelAsc="{{ 'WORKFLOW.ACTIVATE_TO_SORT_ASC' | translate }}"
+          ></p-sortIcon>
+        </th>
+        <th class="tab-col-btn"></th>
+      </tr>
+    </ng-template>
+    <ng-template pTemplate="body" let-checklist>
+      <tr *ngIf="checklist == null">
+        <td>
+          <p-radioButton [name]="'checklist'" [value]="checklist" [(ngModel)]="selectedChecklist"></p-radioButton>
+        </td>
+        <td>{{ 'WORKFLOW.NO_CHECKLIST' | translate }}</td>
+        <td>
+          <div>{{ 'WORKFLOW.APPLYING_NOT_REQUIRED_CHECKLIST_VALIDATION' | translate }}</div>
+        </td>
+
+        <td class="tab-col-btn" align="right">
+          <button pButton class="icon-btn gray-border-btn" icon="fas fa-ban"></button>
+        </td>
+      </tr>
+      <tr *ngIf="checklist != null">
+        <td>
+          <p-radioButton [name]="'checklist'" [value]="checklist" [(ngModel)]="selectedChecklist"></p-radioButton>
+        </td>
+        <td>{{ checklist.name }}</td>
+        <td>
+          <div [froalaView]="checklist.description"></div>
+        </td>
+        <td class="tab-col-btn" align="right">
+          <button
+            pButton
+            type="button"
+            icon="pi pi-eye"
+            class="icon-btn blue-border-btn"
+            (click)="previewChecklist(checklist)"
+          ></button>
+        </td>
+      </tr>
+    </ng-template>
+  </p-table>
+</div>
+<p-footer class="p-col-12 footer-dialog" align="right">
+  <button
+    type="button"
+    pButton
+    (click)="cancel()"
+    label="{{ 'BUTTON.CANCEL' | translate }}"
+    class="gray-btn ui-button-secondary"
+  ></button>
+  <button type="button" pButton (click)="save()" label="{{ 'BUTTON.SAVE' | translate }}" class="orange-btn"></button>
+</p-footer>

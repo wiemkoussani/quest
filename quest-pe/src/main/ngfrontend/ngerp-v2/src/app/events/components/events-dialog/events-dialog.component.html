@@ -1,0 +1,266 @@
+<form #FREventForm="ngForm" id="fundRaisingEventForm">
+  <div id="eventBasicInfoSection" class="p-grid">
+    <div class="form-group p-col-6">
+      <label class="required control-label">{{ 'TABLE.EVENT_TYPE' | translate }}</label>
+      <p-autoComplete
+        #searchDirective="searchDirective"
+        search-directive
+        #type="ngModel"
+        [required]="true"
+        name="type"
+        [(ngModel)]="fundRaisingEvent.eventType"
+        [suggestions]="searchDirective.searchResults"
+        field="value"
+        [forceSelection]="true"
+        (completeMethod)="searchDirective.syncSearch($event, eventTypes, 'value')"
+        [minLength]="1"
+        [dropdown]="true"
+        (onClear)="onClear('EventType')"
+        [ngClass]="{ 'isInvalid-autocomplete': (submitted || type.dirty) && type.invalid }"
+      ></p-autoComplete>
+      <div *ngIf="type.invalid && (submitted || type.dirty)" class="msg">
+        {{ 'REQUIRED.REQUIRED_TYPE' | translate }}
+      </div>
+    </div>
+    <div class="form-group p-col-6">
+      <label class="required control-label">{{ 'TABLE.EVENT' | translate }} </label>
+      <input
+        #EventName
+        input-validation
+        (invalidInput)="EventName.invalid = $event"
+        id="input"
+        #event="ngModel"
+        required
+        name="event"
+        type="text"
+        size="30"
+        pInputText
+        [(ngModel)]="fundRaisingEvent.eventName"
+        [ngClass]="{ isInvalid: (submitted || event.dirty) && event.invalid }"
+      />
+      <div *ngIf="event.invalid && (submitted || event.dirty)" class="msg">
+        {{ 'REQUIRED.REQUIRED_EVENT' | translate }}
+      </div>
+    </div>
+  </div>
+  <div id="eventDatesSection" class="p-grid">
+    <div class="form-group p-col-6">
+      <label class="required control-label"> {{ 'TABLE.START_DATE' | translate }}</label>
+      <p-calendar
+        #StartDate="ngModel"
+        [required]="true"
+        name="StartDate"
+        [(ngModel)]="fundRaisingEvent.startDate"
+        (ngModelChange)="checkEndDate()"
+        [showIcon]="true"
+        dateFormat="dd/mm/yy"
+        [ngClass]="{ 'isInvalid-autocomplete': (submitted || StartDate.dirty) && StartDate.invalid }"
+      ></p-calendar>
+      <div *ngIf="StartDate.invalid && (submitted || StartDate.dirty)" class="msg">
+        {{ 'REQUIRED.REQUIRED_START_DATE' | translate }}
+      </div>
+    </div>
+    <div class="form-group p-col-6">
+      <label class="required control-label"> {{ 'TABLE.END_DATE' | translate }}</label>
+      <p-calendar
+        #EndDate="ngModel"
+        [required]="true"
+        name="EndDate"
+        [minDate]="fundRaisingEvent.startDate"
+        [(ngModel)]="fundRaisingEvent.endDate"
+        [showIcon]="true"
+        dateFormat="dd/mm/yy"
+        [ngClass]="{ 'isInvalid-autocomplete': (submitted || EndDate.dirty) && EndDate.invalid }"
+      ></p-calendar>
+      <div *ngIf="EndDate.invalid && (submitted || EndDate.dirty)" class="msg">
+        {{ 'REQUIRED.REQUIRED_END_DATE' | translate }}
+      </div>
+    </div>
+  </div>
+  <div id="eventDetailsSection" class="p-grid">
+    <div class="form-group p-col-6">
+      <label class="control-label">{{ 'TABLE.LOCATION' | translate }}</label>
+      <div
+        #CountriesTree
+        countries-tree
+        [onlyLowestLevel]="true"
+        [editMode]="data.isEditMode || data.readOnly"
+        [(selectedElements)]="fundRaisingEvent.eventLocations"
+      ></div>
+    </div>
+    <div class="form-group p-col-6">
+      <label class="control-label"> {{ 'TABLE.FUNDS' | translate }}</label>
+      <div class="p-inputgroup">
+        <span class="p-inputgroup-addon"><i class="fas fa-search"></i></span>
+        <p-autoComplete
+          name="funds"
+          [(ngModel)]="fundRaisingEvent.funds"
+          [suggestions]="searchDirective.searchResults"
+          field="name"
+          [forceSelection]="true"
+          (completeMethod)="searchDirective.asyncSearch($event, searchService.searchFunds)"
+          [multiple]="true"
+          [size]="30"
+          [minLength]="1"
+          class="selected-item-with-icon"
+        >
+          <ng-template let-entry pTemplate="selectedItem">
+            <span>
+              <i class="fa fa-money"></i> <span>{{ entry.name }}</span></span
+            >
+          </ng-template>
+          <ng-template let-entry pTemplate="item">
+            <div class="p-grid">
+              <div class="p-col-fixed" width="1.5625rem">
+                <span class="dropdown-icon">
+                  <i class="fa fa-money"></i>
+                </span>
+              </div>
+              <div class="p-col">
+                <span>{{ entry.name }}</span>
+              </div>
+            </div>
+          </ng-template>
+        </p-autoComplete>
+      </div>
+    </div>
+  </div>
+  <div id="eventParticipantsSection" class="p-grid">
+    <div class="form-group p-col-6">
+      <label class="control-label">{{ 'EVENT.PARTICIPATION' | translate }}</label>
+      <!-- <div class="p-inputgroup">
+                                                  <span class="p-inputgroup-addon"><i class="fas fa-search"></i></span>
+                                                  <p-autoComplete
+                                                    name="AfricParts"
+                                                    [(ngModel)]="fundRaisingEvent.users"
+                                                    [suggestions]="searchDirective.searchResults"
+                                                    field="name"
+                                                    [forceSelection]="true"
+                                                    (completeMethod)="searchDirective.asyncSearch($event, searchService.searchUsers)"
+                                                    [multiple]="true"
+                                                    [size]="30"
+                                                    [minLength]="1"
+                                                    styleClass="autocomplete"
+                                                    inputStyleClass="autocomplete-input"
+                                                    class="selected-item-with-icon"
+                                                  >
+                                                    <ng-template let-entry pTemplate="selectedItem">
+                                                      <span>
+                                                        <i class="fa fa-user"></i> <span>{{ entry.name }}</span></span
+                                                      >
+                                                    </ng-template>
+                                                    <ng-template let-entry pTemplate="item">
+                                                      <div class="p-grid">
+                                                        <div class="p-col-fixed" width="1.5625rem">
+                                                          <span class="dropdown-icon">
+                                                            <i class="fa fa-user"></i>
+                                                          </span>
+                                                        </div>
+                                                        <div class="p-col">
+                                                          <span>{{ entry.name }}</span>
+                                                        </div>
+                                                      </div>
+                                                    </ng-template>
+                                                  </p-autoComplete>
+                                                </div> -->
+      <custom-search-auto-complete
+        [searchMethod]="searchService.searchUsers"
+        [coverter]="groupUsers"
+        [(model)]="fundRaisingEvent.users"
+        [submitted]="submitted"
+        [isMultipleSelection]="true"
+      >
+      </custom-search-auto-complete>
+    </div>
+    <div class="form-group p-col-6">
+      <div *featureToggle="'EVENT.TARGET_INVESTORS_AS_INVESTOR_AND_CONTACT'">
+        <label class="control-label"> {{ 'EVENT.TARGET_INVESTORS_AS_INVESTOR_AND_CONTACT' | translate }} </label>
+        <div class="attached-container">
+          <!-- <span class="p-inputgroup-addon"><i class="fas fa-search"></i></span>
+                                                                                <p-autoComplete
+                                                                                  name="TargetInv"
+                                                                                  [(ngModel)]="fundRaisingEvent.targetInvestors"
+                                                                                  [suggestions]="searchDirective.searchResults"
+                                                                                  field="name"
+                                                                                  [forceSelection]="true"
+                                                                                  (onUnselect)="deleteTargetInv($event)"
+                                                                                  (completeMethod)="searchDirective.asyncSearch($event, searchService.foundInvestorsContacts)"
+                                                                                  [multiple]="true"
+                                                                                  [size]="30"
+                                                                                  [minLength]="1"
+                                                                                  class="selected-item-with-icon"
+                                                                                >
+                                                                                  <ng-template let-entry pTemplate="selectedItem">
+                                                                                    <span>
+                                                                                      <i class="fa fa-briefcase"></i> <span>{{ entry.name }}</span></span
+                                                                                    >
+                                                                                  </ng-template>
+                                                                                  <ng-template let-entry pTemplate="item">
+                                                                                    <div class="p-grid">
+                                                                                      <div class="p-col-fixed" width="1.5625rem">
+                                                                                        <span class="dropdown-icon">
+                                                                                          <i class="fa fa-briefcase"></i>
+                                                                                        </span>
+                                                                                      </div>
+                                                                                      <div class="p-col">
+                                                                                        <span>{{ entry.name }}</span>
+                                                                                      </div>
+                                                                                    </div>
+                                                                                  </ng-template>
+                                                                                </p-autoComplete> -->
+          <custom-search-auto-complete
+            [searchMethod]="searchService.foundInvestorsContacts"
+            [coverter]="groupInvestors"
+            [(model)]="fundRaisingEvent.targetInvestors"
+            [submitted]="submitted"
+            [isMultipleSelection]="true"
+            class="attached-search"
+          >
+          </custom-search-auto-complete>
+          <button
+            type="button"
+            pButton
+            icon="fa fa-user"
+            class="icon-btn blue-border-btn attached-button"
+            pTooltip="{{ 'COMPONENT_NAME.SHOW_INVESTOR_AND_CONTACT' | translate }}"
+            tooltipPosition="top"
+            (click)="displayInvestorsContactsTable()"
+          ></button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="eventDocumentsSection" class="p-grid">
+    <label class="control-label">Documents</label>
+    <div class="p-col-12">
+      <div
+        document-upload
+        [documents]="fundRaisingEvent.documents"
+        [isReadOnly]="data?.readOnly"
+        (onUploadFinished)="uploadFinishedEvent($event)"
+        (onDocumentsChange)="uploadFinishedEvent($event)"
+      ></div>
+    </div>
+  </div>
+</form>
+<p-footer class="p-col-12 footer-dialog">
+  <button
+    type="button"
+    pButton
+    pRipple
+    (click)="cancel()"
+    label="{{ 'BUTTON.CANCEL' | translate }}"
+    class="gray-btn"
+  ></button>
+  <button
+    type="button"
+    pButton
+    pRipple
+    (click)="save(EventName.invalid)"
+    label="{{ 'BUTTON.SAVE' | translate }}"
+    class="orange-btn"
+    id="save"
+  ></button>
+</p-footer>
+<p-toast></p-toast>

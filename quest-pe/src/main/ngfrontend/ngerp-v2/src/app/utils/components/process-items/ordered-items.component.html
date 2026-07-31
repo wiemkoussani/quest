@@ -1,0 +1,175 @@
+<div *ngIf="!isEditMode">
+  <div *ngIf="items?.length > 0" class="item-list scroll">
+    <ng-container *ngFor="let item of items; let i = index">
+      <!-- <div class="p-grid item" (click)="onItemClick(item)"
+        [ngStyle]="{'background-color': (item == currentItem )? (item.status === 'FINISHED')?'rgb(110, 179, 94)':'rgb(53, 153, 204)': (lastReachedRank != item.rank && item != currentItem)? (item.status === 'FINISHED')?'rgba(169, 232, 160,0.74)':'#E5E6E8':'rgb(189, 214, 224)'}"> -->
+      <div
+        class="p-grid item"
+        (click)="onItemClick(item)"
+        [ngClass]="{
+          'current-item-finished': item == currentItem && item.status === 'FINISHED',
+          'current-item-refused': item == currentItem && item.status === 'REFUSED',
+          'current-item-neither-finished-nor-refused':
+            item == currentItem && item.status !== 'FINISHED' && item.status !== 'REFUSED',
+
+          'other-items-exept-last-finished':
+            item != currentItem && lastReachedRank != item.rank && item.status === 'FINISHED',
+          'other-items-exept-last-refused':
+            item != currentItem && lastReachedRank != item.rank && item.status === 'REFUSED',
+          'other-items-exept-last-neither-finished-nor-refused':
+            item != currentItem &&
+            lastReachedRank != item.rank &&
+            item.status !== 'FINISHED' &&
+            item.status !== 'REFUSED',
+          'last-item': lastReachedRank == item.rank && item != currentItem
+        }"
+      >
+        <!-- Your content goes here -->
+        <span
+          class="p-col-1 rank-circle"
+          [ngClass]="{
+            'current-item-rank-finished': item == currentItem && item.status === 'FINISHED',
+            'current-item-rank-refused': item == currentItem && item.status === 'REFUSED',
+            'current-item-rank-neither-finished-nor-refused':
+              item == currentItem && item.status !== 'FINISHED' && item.status !== 'REFUSED',
+            'other-items-rank-exept-last-finished': item != currentItem && item.status === 'FINISHED'
+          }"
+          >{{ item.rank }}
+        </span>
+
+        <span
+          class="p-col-6 item-label"
+          [ngClass]="{ 'item-currentItem': item == currentItem, 'other-item': item != currentItem }"
+          >{{ item.label }}</span
+        >
+        <span
+          *ngIf="item.status != null"
+          class="p-col-5 item-label"
+          [ngClass]="{ 'item-currentItem': item == currentItem, 'other-item-2': item != currentItem }"
+          >{{ item.status.replaceAll('_', ' ') }}</span
+        >
+        <span *ngIf="item.rank != lastReachedRank && item.status == null" class="p-col-2 item-label n2"></span>
+      </div>
+    </ng-container>
+  </div>
+</div>
+
+<ng-container *ngIf="isEditMode">
+  <div class="header-component p-grid">
+    <div class="add-container" align="right">
+      <button
+        pButton
+        type="button"
+        label="Add {{ procesLabel.toLowerCase() }} Step"
+        (click)="openAddItemDialog()"
+        class="orange-btn"
+      ></button>
+    </div>
+  </div>
+  <div class="section-not-found" *ngIf="items?.length == 0">This {{ procesLabel.toLowerCase() }} has no steps</div>
+  <div
+    *ngIf="items?.length > 0"
+    cdkDropList
+    cdkDropListOrientation="vertical"
+    class="item-list scroll"
+    (cdkDropListDropped)="drop($event)"
+  >
+    <ng-container *ngFor="let item of items; let i = index">
+      <div
+        cdkDrag
+        class="p-grid item"
+        (click)="onItemClickHandler(item)"
+        [ngClass]="{
+          'current-item': item == currentItem,
+          'other-item-odd-index': i % 2 == 1 && item != currentItem,
+          'other-item-any-index': i % 2 != 1 && item != currentItem
+        }"
+      >
+        <span class="p-col-1 rank-circle n2">{{ item.rank }} </span>
+        <span
+          class="p-col-8 item-label"
+          [ngClass]="{ 'item-currentItem': item == currentItem, 'other-item-3': item != currentItem }"
+          >{{ item.label }}</span
+        >
+        <div class="right">
+          <button
+            pButton
+            class="icon-btn blue-border-btn"
+            icon="fa fa-pencil"
+            *ngIf="!readonly"
+            (click)="openEditItemDialog(item)"
+          ></button>
+          <button
+            pButton
+            class="icon-btn gray-border-btn"
+            icon="fa fa-trash"
+            (click)="deleteItem(item)"
+            *ngIf="!readonly"
+          ></button>
+          <button
+            pButton
+            type="button"
+            *ngIf="featureToggleService.isVisible('AUDIT.VIEW_HISTORY')"
+            icon="pi pi-file"
+            (click)="viewHistory(item)"
+            class="gray-border-btn icon-btn"
+          ></button>
+        </div>
+      </div>
+    </ng-container>
+  </div>
+</ng-container>
+<p-dialog
+  [(visible)]="isDialogDisplayed"
+  appendTo="body"
+  (onShow)="dialog.moveOnTop()"
+  #dialog
+  draggable="true"
+  [modal]="true"
+  [style]="{width: '25rem'}"
+  position="center"
+  >
+  <p-header>{{ dialogHeader }}</p-header>
+  <form name="dialogForm" #dialogForm="ngForm">
+    <div class="form-group p-grid">
+      <label class="control-label required">Step Label</label>
+      <input
+        pInputText
+        #itemDialogLabelModel="ngModel"
+        name="itemDialogLabel"
+        [(ngModel)]="itemDialog.label"
+        class="CDinput"
+        type="text"
+        required
+        [ngClass]="{
+          isInvalid: (isSaveDialogButtonClicked || itemDialogLabelModel.dirty) && itemDialogLabelModel.invalid
+        }"
+      />
+      <div
+        *ngIf="itemDialogLabelModel.invalid && (isSaveDialogButtonClicked || itemDialogLabelModel.dirty)"
+        class="msg"
+      >
+        Step label is required
+      </div>
+      <div *ngIf="hasDuplicateSteps() && (isSaveDialogButtonClicked || itemDialogLabelModel.dirty)" class="msg">
+        Step label must be unique
+      </div>
+    </div>
+    <p-footer>
+      <button
+        type="button"
+        pButton
+        (click)="this.isDialogDisplayed = false"
+        label="Cancel"
+        class="gray-btn ui-button-secondary"
+      ></button>
+      <button
+        type="button"
+        pButton
+        (click)="addItemDialog ? addItem() : editItem()"
+        label="Save"
+        class="orange-btn"
+      ></button>
+    </p-footer>
+  </form>
+</p-dialog>

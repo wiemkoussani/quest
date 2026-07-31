@@ -1,0 +1,30 @@
+<div class="scroll">
+  <p-fieldset class="p-col-6 pull-left contact-fieldset details-fieldset" legend="Information">
+    <div class="form-group p-col-12">
+      <label class="control-label">Your feedback is important. Share your thoughts on the mission here.</label>
+      <div
+        class="p-grid froala-max-width"
+        name="objective"
+        froala-directive
+        [disableFroala]="!allowEdit"
+        [(text)]="data.feedback"
+      ></div>
+    </div>
+  </p-fieldset>
+</div>
+<p-footer class="footer-dialog revision">
+  <button
+    (click)="cancel()"
+    class="gray-btn ui-button-secondary"
+    pButton
+    type="button"
+    label="{{ 'BUTTON.CANCEL' | translate }}"
+  ></button>
+  <button
+    (click)="downloadMissionReport()"
+    class="orange-btn"
+    pButton
+    type="button"
+    label="{{ 'BUTTON.SAVE' | translate }}"
+  ></button>
+</p-footer>

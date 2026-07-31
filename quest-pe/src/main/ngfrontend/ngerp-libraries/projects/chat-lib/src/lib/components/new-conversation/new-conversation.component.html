@@ -1,0 +1,59 @@
+<div id="chatAddBox" *ngIf="displayAddBox">
+  <h5 *ngIf="!(isGroupConversation || isGroup)">{{ 'CHAT.NEW_CONVERSATION' | translate }}</h5>
+  <h5 *ngIf="isGroupConversation || isGroup">{{ 'CHAT.NEW_GROUP' | translate }}</h5>
+  <span class="p-fluid">
+    <div class="p-col-12">
+      <div class="form-group p-col-12 container">
+        <form>
+          <div [hidden]="!(isGroupConversation || isGroup)" class="form-group p-col-12">
+            <label class="control-label required">{{ 'CHAT.GROUP_NAME' | translate }}</label>
+            <input
+              #GroupName
+              #groupName="ngModel"
+              class="CDinput"
+              (invalidInput)="GroupName.invalid = $event"
+              [(ngModel)]="conversation.name"
+              [ngClass]="{ isInvalid: (submitted || groupName.dirty) && groupName.invalid }"
+              input-validation
+              pInputText
+              required
+              name="groupName"
+              type="text"
+            />
+            <div *ngIf="(groupName.invalid && (submitted || groupName.dirty)) || invalidName" class="msg">
+              {{ 'CHAT.GROUP_NAME_REQUIRED' | translate }}
+            </div>
+          </div>
+          <div id="chatMembersSelection" class="form-group p-col-12">
+            <label class="control-label required">{{ 'CHAT.MEMBERS' | translate }}</label>
+            <app-search-auto-complete
+              [searchableEntities]="searchableEntities"
+              [(model)]="selectedMembers"
+              [searchMethod]="conversationService.getSearchedMembers"
+              [isMultipleSelection]="true"
+              [isDisplayed]="false"
+              (modelChange)="setGroupName()"
+            >
+            </app-search-auto-complete>
+            <div *ngIf="selectedMembers.length === 0" class="msg">
+              {{ 'CHAT.MEMBERS_REQUIRED' | translate }}
+            </div>
+          </div>
+        </form>
+      </div>
+      <div class="p-col-12 right">
+        <button
+          id="chatConversationActions"
+          (click)="saveConversation()"
+          class="orange-btn"
+          label="Save"
+          pButton
+          type="button"
+        ></button>
+      </div>
+    </div>
+  </span>
+</div>
+<div class="p-col-12 no-border no-padding">
+  <div #Container></div>
+</div>

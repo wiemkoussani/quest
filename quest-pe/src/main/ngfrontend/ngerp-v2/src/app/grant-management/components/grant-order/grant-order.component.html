@@ -1,0 +1,30 @@
+<p-steps [model]="steps" [readonly]="true" [(activeIndex)]="selectedStepIndex"></p-steps>
+
+<app-grant-pdf-info-entry
+  #pdfInfoEntry
+  [(data)]="grantToOrderInfo"
+  [scope]="selectedScope"
+  [(returnedScope)]="returnedScope"
+  *ngIf="selectedStepIndex === 0"
+  (dataEvent)="updateDataFromPdfInfoEntry($event)"
+></app-grant-pdf-info-entry>
+<app-grant-pdf-review #pdfReview [scope]="selectedScope" *ngIf="selectedStepIndex === 1"></app-grant-pdf-review>
+<app-grant-pdf-validation
+  #pdfValidation
+  [scope]="selectedScope"
+  *ngIf="selectedStepIndex === 2"
+  [datas]="data"
+></app-grant-pdf-validation>
+
+<p-footer>
+  <button *ngIf="selectedStepIndex > 0" type="button" pButton (click)="back()" label="back" class="orange-btn"></button>
+  <button
+    *ngIf="selectedStepIndex < 2"
+    type="button"
+    pButton
+    (dataEvent)="updateDataFromPdfInfoEntry($event)"
+    (click)="next()"
+    label="next"
+    class="orange-btn"
+  ></button>
+</p-footer>

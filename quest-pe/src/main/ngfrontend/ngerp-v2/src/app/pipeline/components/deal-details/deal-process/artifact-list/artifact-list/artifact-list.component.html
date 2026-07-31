@@ -1,0 +1,201 @@
+<div class="p-grid">
+  <div class="p-col-2">
+    <div *ngFor="let artifact of artifactList; let i = index">
+      <ng-container>
+        <div
+          class="p-grid artifact-button-file"
+          (click)="onSelectArtifact(artifact)"
+          [ngClass]="{
+            'artifact-back-color': selectedArtifact == artifact,
+            'other-back-color': selectedArtifact != artifact
+          }"
+        >
+          <div class="p-col-2">
+            <i class="fas fa-file"></i>
+          </div>
+          <div class="p-col-10 artfc-name">
+            <span>{{ artifact.artifactName | limitTo : 10 }}</span>
+          </div>
+        </div>
+      </ng-container>
+    </div>
+  </div>
+  <div class="p-col-10">
+    <div class="ui-g-12 no-padding fund-tab-content">
+      <p-tabView styleClass="tab-view">
+        <p-tabPanel header="Information" [selected]="true" class="tab_content">
+          <div>
+            <label class="control-label">Required Document</label>
+            <label class="artfc-name-2"> {{ selectedArtifact.artifactName }}</label>
+          </div>
+          <div>
+            <label class="control-label">Document Status</label>
+            <span
+              ><button
+                pButton
+                [icon]="processInstanceService.getFontAwesomeIconByState(selectedArtifact.state)"
+                class="icon-btn icon-state"
+                [ngClass]="processInstanceService.responseClassMap(selectedArtifact.state)"
+                [pTooltip]="selectedArtifact.state.replaceAll('_', ' ')"
+              ></button
+            ></span>
+          </div>
+          <div *ngIf="selectedArtifact.versionDto.length != 0">
+            <div>
+              <label class="control-label">Required</label>
+              <label class="artfc-name-2"> {{ selectedArtifact.required ? 'Yes' : 'No' }}</label>
+            </div>
+            <div>
+              <label class="control-label">Files</label>
+              <div class="form-group">
+                <div
+                  document-upload
+                  [documents]="documentsInput"
+                  [isMultiple]="false"
+                  [isReadOnly]="true"
+                  [isUpdateAllowed]="true"
+                  [isSaveOnEdit]="true"
+                ></div>
+              </div>
+            </div>
+            <div>
+              <label class="control-label">Comment</label>
+              <div
+                froala-directive
+                [(text)]="selectedArtifact.versionDto[selectedArtifact.versionDto.length - 1].comment"
+              ></div>
+            </div>
+          </div>
+        </p-tabPanel>
+        <p-tabPanel header="Discussion">
+          <app-process-discussion
+            [data]="data"
+            [type]="'artifact'"
+            [stepOrArtifactId]="selectedArtifact.id"
+          ></app-process-discussion>
+        </p-tabPanel>
+        <p-tabPanel
+          *ngIf="
+            selectedArtifact.state === 'PENDING' ||
+            selectedArtifact.state === 'WAITING_FOR_VALIDATION' ||
+            selectedArtifact.state === 'WAITING' ||
+            selectedArtifact.onGoingRequest?.updateTasks?.length > 0
+          "
+          header="On Going Request"
+        >
+          <div *ngIf="selectedArtifact.onGoingRequest?.updateTasks?.length > 0" class="tab-container">
+            <div class="label-container">
+              <label class="icon-label"><i class="fas fa-upload"></i> Update File Tasks</label>
+            </div>
+            <p-table [value]="updateTasks">
+              <ng-template pTemplate="header">
+                <tr>
+                  <th>Old File</th>
+                  <th>New Files</th>
+                  <th>Requested by</th>
+                  <th>Validator</th>
+                  <th>Operation</th>
+                </tr>
+              </ng-template>
+              <ng-template pTemplate="body" let-task>
+                <tr>
+                  <td>{{ task.toBeObsolete.name }}</td>
+                  <td>{{ task.recentVersionList | arrayToString : 'name' }}</td>
+                  <td>{{ task.createdBy.name }}</td>
+                  <td>{{ task.validators | arrayToString : 'name' }}</td>
+                  <th *ngIf="task.removable">
+                    <button
+                      pButton
+                      icon="fa fa-trash"
+                      class="icon-btn gray-border-btn"
+                      (click)="deleteUpdateTask(task)"
+                    ></button>
+                  </th>
+                </tr>
+              </ng-template>
+            </p-table>
+          </div>
+          <div
+            class="upload-container"
+            *ngIf="
+              selectedArtifact.state !== 'VALIDATED' &&
+              (selectedArtifact.versionDto.length == 0 ||
+                selectedArtifact.versionDto[selectedArtifact.versionDto.length - 1].documents[0].status == 'Refused')
+            "
+          >
+            <div class="label-container">
+              <label class="icon-label"><i class="fas fa-upload"></i> Upload Tasks</label>
+            </div>
+          </div>
+          <div>
+            <div
+              class="upload-container"
+              *ngIf="
+                selectedArtifact.versionDto.length == 0 ||
+                selectedArtifact.versionDto[selectedArtifact.versionDto.length - 1].documents[0].status === 'Refused'
+              "
+            >
+              <label class="label-icon-2"><i class="fas fa-upload"></i> Upload Tasks</label>
+              <p-table [value]="uploaders">
+                <ng-template pTemplate="header">
+                  <tr>
+                    <th>User</th>
+                    <th>Team Member</th>
+                  </tr>
+                </ng-template>
+                <ng-template pTemplate="body" let-uploader>
+                  <tr>
+                    <td>{{ uploader.user.concreteUser.firstName }} {{ uploader.user.concreteUser.lastName }}</td>
+                    <td>{{ uploader.user.teamMember.label }}</td>
+                  </tr>
+                </ng-template>
+              </p-table>
+            </div>
+            <div
+              *ngIf="
+                selectedArtifact.versionDto.length != 0 &&
+                selectedArtifact.state === 'PENDING' &&
+                selectedArtifact.versionDto[selectedArtifact.versionDto.length - 1].documents[0].status !== 'Refused'
+              "
+              class="label-container"
+            >
+              <label class="label-icon-2"><i class="fas fa-clipboard-check"></i> Validation Tasks</label>
+              <p-table [value]="validators">
+                <ng-template pTemplate="header">
+                  <tr>
+                    <th>User</th>
+                    <th>Team Member</th>
+                    <th>Response</th>
+                  </tr>
+                </ng-template>
+                <ng-template pTemplate="body" let-validator>
+                  <tr>
+                    <td>{{ validator.user.concreteUser.firstName }} {{ validator.user.concreteUser.lastName }}</td>
+                    <td>{{ validator.user.teamMember.label }}</td>
+                    <td>
+                      <button
+                        pButton
+                        [icon]="
+                          validator.validResponse == true
+                            ? processInstanceService.getFontAwesomeIconByState('FINISHED')
+                            : processInstanceService.getFontAwesomeIconByState('PENDING')
+                        "
+                        class="icon-btn icon-state"
+                        [ngClass]="
+                          validator.validResponse == true
+                            ? processInstanceService.responseClassMap('FINISHED')
+                            : processInstanceService.responseClassMap('PENDING')
+                        "
+                        [pTooltip]="validator.validResponse == true ? 'Finished' : 'Pending'"
+                      ></button>
+                    </td>
+                  </tr>
+                </ng-template>
+              </p-table>
+            </div>
+          </div>
+        </p-tabPanel>
+      </p-tabView>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,327 @@
+<div id="kycSection">
+  <div class="p-col-12">
+    <div class="scroll">
+      <p-fieldset id="profileSection" legend="{{ 'INVESTORS.PROFILE' | translate }}" class="p-col-6 sm-12">
+        <form #f="ngForm" novalidate>
+          <div id="statusGroup" class="p-grid">
+            <div class="form-group p-col-6">
+              <label class="control-label"> {{ 'INVESTORS.FATCA_STATUS' | translate }} </label>
+              <input
+                #FATCA
+                input-validation
+                (invalidInput)="FATCA.invalid = $event"
+                pInputText
+                type="text"
+                name="FATCA"
+                [(ngModel)]="kyc.fatcaStatus"
+              />
+            </div>
+            <div class="form-group p-col-6">
+              <label class="control-label">{{ 'INVESTORS.KYC_AML_RISK' | translate }}</label>
+              <p-autoComplete
+                #SearchDirective="searchDirective"
+                search-directive
+                name="investorCategories"
+                [(ngModel)]="kyc.kycRisk"
+                [forceSelection]="true"
+                (onClear)="kyc.kycRisk = null"
+                [suggestions]="SearchDirective.searchResults"
+                (completeMethod)="SearchDirective.syncSearch($event, kycRiskParameters, 'value')"
+                field="value"
+                [size]="15"
+                [minLength]="1"
+                [dropdown]="true"
+              >
+              </p-autoComplete>
+            </div>
+          </div>
+
+          <div id="complianceGroup" class="p-grid">
+            <div class="form-group p-col-6">
+              <label class="control-label">{{ 'INVESTORS.CRS_STATUS' | translate }}</label>
+              <input
+                #CRS
+                input-validation
+                (invalidInput)="CRS.invalid = $event"
+                pInputText
+                type="text"
+                name="CRC"
+                [(ngModel)]="kyc.crsStatus"
+                #CRC="ngModel"
+              />
+            </div>
+            <div class="form-group p-col-6">
+              <label class="control-label">{{ 'INVESTORS.COMMENT' | translate }}</label>
+              <div
+                #FRComment
+                (invalidPlainText)="FRComment.invalid = $event"
+                class="p-grid"
+                froala-directive
+                [(text)]="kyc.comment"
+              ></div>
+            </div>
+          </div>
+          <div id="documentsSection" class="p-grid">
+            <div class="p-col-12">
+              <label class="control-label">Documents</label>
+              <div
+                class="p-grid"
+                document-upload
+                [documents]="kyc.documents"
+                [isReadOnly]="data?.readOnly || data?.isReadOnlyAccessRights"
+                (onUploadFinished)="uploadFinishedEvent($event)"
+                (onDocumentsChange)="uploadFinishedEvent($event)"
+              ></div>
+            </div>
+          </div>
+
+          <app-form-renderer
+            [customForm]="customForm"
+            [autoLoad]="false"
+            [isStatic]="true"
+            [entityId]="this.id"
+            [staticFieldsetHTML_ID]="'Investor: KYC profile'"
+            (isValidOutput)="validCustomFields = $event"
+            class="p-col-12"
+            [data]="kyc.submittedForm"
+            [submitted]="saveBtnClicked"
+            (outputValue)="kyc.submittedForm = $event"
+            [customTabViewId]="customTabView?.id"
+            [customFormModuleName]="'INVESTOR'"
+            [customSectionName]="customSection?.sectionName"
+            [relatedToEntity]="data?.relatedToEntity"
+          >
+          </app-form-renderer>
+        </form>
+      </p-fieldset>
+      <p-fieldset id="beneficialOwnersSection" legend="{{ 'TABLE.OWNER' | translate }}" class="p-col-6 sm-12">
+        <div class="p-col-12" align="right">
+          <button
+            id="addBeneficialOwnerButton"
+            pButton
+            pRipple
+            type="button"
+            label="{{ 'INVESTORS.ADD_BENEFICIARY_OWNER' | translate }}"
+            class="orange-btn"
+            (click)="addOwner()"
+          ></button>
+        </div>
+        <p-table
+          #dt
+          [columns]="cols"
+          [value]="beneficialOwners"
+          [paginator]="true"
+          [rows]="20"
+          class="scrollable-table"
+        >
+          <ng-template pTemplate="colgroup" let-columns>
+            <colgroup>
+              <col *ngFor="let col of columns" [style.width]="col.width" />
+            </colgroup>
+          </ng-template>
+          <ng-template pTemplate="header" let-columns>
+            <tr>
+              <th *ngFor="let col of columns" [pSortableColumn]="'col.field'">
+                {{ col.header }}
+                <p-sortIcon [field]="'col.field'"></p-sortIcon>
+              </th>
+            </tr>
+          </ng-template>
+          <ng-template pTemplate="body" let-owner>
+            <tr>
+              <td>
+                {{ owner?.name?.name }}
+              </td>
+              <td>
+                <div *ngIf="owner.owned !== null; else default">{{ owner.owned }} %</div>
+                <ng-template #default> -</ng-template>
+              </td>
+              <td>
+                <ng-template [ngIf]="owner.usPerson">
+                  {{ 'INVESTORS.YES' | translate }}
+                </ng-template>
+                <ng-template [ngIf]="!owner.usPerson">
+                  {{ 'INVESTORS.NO' | translate }}
+                </ng-template>
+              </td>
+              <td class="tab-col-2btn">
+                <button
+                  pButton
+                  type="button"
+                  icon="fa fa-pencil"
+                  class="icon-btn blue-border-btn"
+                  (click)="editOwner(owner)"
+                  id="editOwner"
+                ></button>
+                <button
+                  pButton
+                  class="icon-btn blue-border-btn"
+                  (click)="deleteOwner(owner)"
+                  [disabled]="!isOwnerDeletable()"
+                  icon="pi pi-trash"
+                ></button>
+              </td>
+            </tr>
+          </ng-template>
+          <ng-template pTemplate="emptymessage" let-columns>
+            <tr class="no-record-found">
+              <td [attr.colspan]="columns.length">
+                {{ 'INVESTORS.NO_RECORDS_FOUND' | translate }}
+              </td>
+            </tr>
+          </ng-template>
+        </p-table>
+      </p-fieldset>
+
+      <p-accordion
+        id="kycRevisionsSection"
+        styleClass="accordion-header-btn"
+        *ngIf="isVisible && featureToggleService.isVisible('INVESTORS.VIEW_HISTORY')"
+      >
+        <p-accordionTab>
+          <p-header>
+            <div class="p-grid">
+              <div class="p-col-8 accordion-header-title">Revisions</div>
+            </div>
+          </p-header>
+          <div #revisionModule></div>
+        </p-accordionTab>
+      </p-accordion>
+
+      <app-form-renderer
+        [customForm]="customForm"
+        [autoLoad]="false"
+        [entityId]="this.id"
+        (isValidOutput)="validCustomFields = $event"
+        class="p-col-12"
+        [data]="kyc.submittedForm"
+        [submitted]="saveBtnClicked"
+        (outputValue)="kyc.submittedForm = $event"
+        [customTabViewId]="customTabView?.id"
+        [customFormModuleName]="'INVESTOR'"
+        [customSectionName]="customSection?.sectionName"
+        [relatedToEntity]="data?.relatedToEntity"
+      >
+      </app-form-renderer>
+    </div>
+
+    <p-footer id="kycActionsSection">
+      <div *ngIf="hasUpdateAccessOperation()" class="p-grid">
+        <div class="p-col-12" align="right">
+          <button
+            type="button"
+            pButton
+            pRipple
+            label="{{ 'BUTTON.CANCEL' | translate }}"
+            (click)="resetFields()"
+            class="gray-btn"
+          ></button>
+          <button
+            type="submit"
+            pButton
+            pRipple
+            (click)="onSubmit('kyc', FATCA.invalid || CRS.invalid || FRComment.invalid)"
+            label="Save"
+            class="orange-btn"
+          ></button>
+        </div>
+      </div>
+    </p-footer>
+  </div>
+  <p-dialog
+    appendTo="body"
+    (onShow)="dialog.moveOnTop()"
+    #dialog
+    draggable="true"
+    [(visible)]="displayAdd"
+    contentStyleClass="dialog-content-style"
+    styleClass="dialog-style dialog-adbnfr-max-width"
+  >
+    <p-header>
+      {{ 'INVESTORS.ADD_BENEFICIARY_OWNER' | translate }}
+    </p-header>
+    <form #addForm="ngForm" id="investorBeneficialOwnerForm">
+      <div class="form-group p-gird">
+        <label class="control-label required">{{ 'INVESTORS.NAME' | translate }}</label>
+        <app-search-auto-complete
+          [searchableEntities]="searchingList"
+          [(model)]="newOwner.name"
+          [searchMethod]=""
+          [isFieldRequired]="true"
+          name="coInvestor.name"
+          [requireMessage]="'INVESTORS.NAME_REQUIRED' | translate"
+        >
+        </app-search-auto-complete>
+        <!-- <div class="p-inputgroup">
+                                                                                                                                                              <span class="p-inputgroup-addon"><i class="fas fa-search"></i></span>
+                                                                                                                                                          <p-autoComplete  name="Owner" #Owner="ngModel" [(ngModel)]="newOwner.name" [forceSelection]="true" (onClear)="newOwner.name = null"
+                                                                                                                                                              [suggestions]="SearchDirective.searchResults" [required]="true" [ngClass]="{ 'isInvalid-autocomplete':  (submitted||Owner.dirty) && Owner.invalid  }"
+                                                                                                                                                              (completeMethod)="SearchDirective.asyncSearch($event,searchService.searchBeneficiaryOwnerNames)" field="name" [size]="15" [minLength]="1" >
+                                                                                                                                                          </p-autoComplete>
+                                                                                                                                                          </div>
+                                                                                                                                                          <div *ngIf=" (submitted||Owner.dirty) && Owner.invalid " class="msg">
+                                                                                                                                                              {{ "INVESTORS.NAME_REQUIRED" | translate }}
+                                                                                                                                                          </div> -->
+      </div>
+      <div class="form-group p-grid">
+        <label class="control-label">{{ 'INVESTORS.OWNED' | translate }}</label>
+        <input
+          pInputText
+          type="number"
+          [max]="remainingPercentage"
+          min="0"
+          name="newOwnerPerc"
+          [ngClass]="{ isInvalid: !percentageValid }"
+          [(ngModel)]="newOwner.owned"
+          #newOwnerPerc
+          (ngModelChange)="validatePercentage($event)"
+        />
+        <div [hidden]="percentageValid" class="msg">
+          {{ 'INVESTORS.PERCENTAGE' | translate }}
+        </div>
+      </div>
+      <div class="form-group p-grid">
+        <label class="control-label required">{{ 'INVESTORS.US_PERSON' | translate }}</label>
+        <div class="p-grid">
+          <p-radioButton
+            name="usPersonTrue"
+            (onClick)="usPersonValid = true"
+            [value]="true"
+            label="{{ 'INVESTORS.YES' | translate }}"
+            [(ngModel)]="newOwner.usPerson"
+          ></p-radioButton>
+          <p-radioButton
+            name="usPersonFalse"
+            (onClick)="usPersonValid = true"
+            [value]="false"
+            label="{{ 'INVESTORS.NO' | translate }}"
+            [(ngModel)]="newOwner.usPerson"
+          ></p-radioButton>
+        </div>
+        <div *ngIf="!usPersonValid && submitted" class="msg">
+          {{ 'INVESTORS.US_PERSON_REQUIRED' | translate }}
+        </div>
+      </div>
+      <p-footer>
+        <button
+          type="button"
+          pButton
+          pRipple
+          label="{{ 'BUTTON.CANCEL' | translate }}"
+          (click)="displayAdd = false; resetAll(); addForm.resetForm()"
+          class="gray-btn"
+        ></button>
+        <button
+          type="submit"
+          pButton
+          pRipple
+          (click)="onSubmit('owner')"
+          label="{{ 'BUTTON.SAVE' | translate }}"
+          class="orange-btn"
+        ></button>
+      </p-footer>
+    </form>
+  </p-dialog>
+
+  <p-toast></p-toast>
+</div>

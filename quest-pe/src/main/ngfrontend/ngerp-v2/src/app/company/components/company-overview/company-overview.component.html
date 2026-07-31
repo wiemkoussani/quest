@@ -1,0 +1,10 @@
+<p-tabView id="companyViewSwitcherTabs" [(activeIndex)]="selectedElement" (onChange)="onTabChange($event)">
+  <p-tabPanel *ngFor="let tab of tabs">
+    <ng-template pTemplate="header">
+      <i class="{{ tab.icon }} tab-icon"></i>
+      <span class="tab-label">{{ tab.label }}</span>
+    </ng-template>
+
+    <ng-container #tabContainer></ng-container>
+  </p-tabPanel>
+</p-tabView>

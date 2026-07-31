@@ -1,0 +1,16 @@
+alter table aps_valuation_AUD modify bioConvAndSustNatResMan_opportunity TEXT null;
+alter table aps_valuation_AUD modify bioConvAndSustNatResMan_risk TEXT null;
+alter table aps_valuation_AUD modify commHealthSafeSec_opportunity TEXT null;
+alter table aps_valuation_AUD modify commHealthSafeSec_risk TEXT null;
+alter table aps_valuation_AUD modify culturalHeritage_opportunity TEXT null;
+alter table aps_valuation_AUD modify culturalHeritage_risk TEXT null;
+alter table aps_valuation_AUD modify indigenousPeoples_opportunity TEXT null;
+alter table aps_valuation_AUD modify indigenousPeoples_risk TEXT null;
+alter table aps_valuation_AUD modify labAndworkCond_opportunity TEXT null;
+alter table aps_valuation_AUD modify labAndworkCond_risk TEXT null;
+alter table aps_valuation_AUD modify landAquiAndInvolReset_opportunity TEXT null;
+alter table aps_valuation_AUD modify landAquiAndInvolReset_risk TEXT null;
+alter table aps_valuation_AUD modify pollPrevent_opportunity TEXT null;
+alter table aps_valuation_AUD modify pollPrevent_risk TEXT null;
+alter table aps_valuation_AUD modify socialAndEnvirAssess_opportunity TEXT null;
+alter table aps_valuation_AUD modify socialAndEnvirAssess_risk TEXT null;

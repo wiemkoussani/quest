@@ -1,0 +1,239 @@
+<div class="p-grid">
+  <div class="p-col-5 lg-4 sm-12">
+    <div class="ui-g-12 no-padding">
+      <p-fieldset legend="Main information">
+        <div class="form-group sm-6">
+          <label class="control-label ui-g-5">Name</label>
+          <div class="ui-g-7">
+            <label class="value-label">{{ company.name }}</label>
+          </div>
+        </div>
+        <div class="form-group sm-6">
+          <label class="control-label ui-g-5">Short name</label>
+          <div class="ui-g-7">
+            <label class="value-label">{{ company.shortName }}</label>
+          </div>
+        </div>
+        <div class="form-group sm-6">
+          <label class="control-label ui-g-5">Company status</label>
+          <div class="ui-g-7">
+            <label class="value-label">{{ company.status }}</label>
+          </div>
+        </div>
+
+        <!-- <div class="form-group sm-6">
+          <label class="control-label ui-g-5">Business description</label>
+          <div class="ui-g-7">
+              <div class="ui-inputgroup">
+            <div [froalaView]="company.businessDescription| limitTo: limit" class="long-text"></div>
+            <button *ngIf="company.businessDescription&&company.businessDescription.length >limit" #company class="view-more-btn" pButton icon="fas fa-ellipsis-h" (click)="bd.toggle($event,company)"></button>
+              <p-overlayPanel appendTo="body" #bd>
+                <div [froalaView]="company.businessDescription"></div>
+              </p-overlayPanel>
+            </div>
+          </div>
+      </div> -->
+        <div class="form-group sm-6">
+          <label class="control-label ui-g-5">E&S category</label>
+          <div class="ui-g-7">
+            <label class="value-label">{{ company.eandsCategory }}</label>
+          </div>
+        </div>
+        <div class="form-group sm-6">
+          <label class="control-label ui-g-5">Sector</label>
+          <div class="ui-g-7">
+            <label class="value-label">{{ company.sector }}</label>
+          </div>
+        </div>
+        <div class="form-group sm-6">
+          <label class="control-label ui-g-5">Country HQ</label>
+          <div class="ui-g-7">
+            <label class="value-label">{{ company.countryHQ }}</label>
+          </div>
+        </div>
+        <div class="form-group sm-6">
+          <label class="control-label ui-g-5">Countries of operation</label>
+          <div class="ui-g-7">
+            <label class="value-label">{{ company.countriesOfOperation }}</label>
+          </div>
+        </div>
+        <div class="form-group sm-6">
+          <label class="control-label ui-g-5">Website</label>
+          <div class="ui-g-7">
+            <a>{{ company.website }}</a>
+          </div>
+        </div>
+        <div class="form-group sm-6">
+          <label class="control-label ui-g-5">Auditors</label>
+          <div class="ui-g-7">
+            <label class="value-label">{{ company.auditors?.name }}</label>
+          </div>
+        </div>
+        <div class="form-group sm-6">
+          <p-accordion>
+            <p-accordionTab header="Business description">
+              <div [froalaView]="company.businessDescription" class="long-text"></div>
+            </p-accordionTab>
+          </p-accordion>
+        </div>
+      </p-fieldset>
+    </div>
+  </div>
+  <div class="p-col-7 lg-8 sm-12">
+    <div class="ui-g-12 lg-7 no-padding">
+      <p-tabView styleClass="fieldset-tab">
+        <p-tabPanel *ngIf="featureToggleService.isApplicable('INVESTOR_PORTALS_MODE.DEFAULT')" header="Shareholders">
+          <div style="margin-bottom: 10px" align="right">
+            <div class="p-col" align="right">
+              <p-selectButton
+                [options]="shareholderHistoryParameters.shareholdersDates"
+                [(ngModel)]="shareholderHistoryParameters.selectedDate"
+                (onChange)="filterShareholdersByDate()"
+              ></p-selectButton>
+            </div>
+          </div>
+          <p-treeTable
+            #shareholderTable
+            [value]="shareholdersTree"
+            [columns]="shareholderColumns"
+            [scrollable]="true"
+            [style]="{ width: '100%' }"
+            scrollHeight="150px"
+            *ngIf="shareholderHistoryParameters.filteredShareholders.length != 0"
+            [paginator]="true"
+            [rows]="10"
+            [totalRecords]="shareholderHistoryParameters.filteredShareholders.length"
+          >
+            <ng-template pTemplate="colgroup" let-columns>
+              <colgroup>
+                <col *ngFor="let col of columns" [style.width]="col.width" />
+              </colgroup>
+            </ng-template>
+            <ng-template pTemplate="header">
+              <tr>
+                <th>Name</th>
+                <th>Date</th>
+                <th>Number of shares</th>
+                <th>Holds</th>
+              </tr>
+            </ng-template>
+            <ng-template pTemplate="body" let-rowNode let-rowData="rowData">
+              <tr>
+                <td>
+                  <p-treeTableToggler [rowNode]="rowNode"></p-treeTableToggler>
+                  {{ rowData.shareholder != null ? rowData.shareholder.name : 'Other shareholder' }}
+                  <!-- {{shareholder.shareholder != null?shareholder.shareholder.name : 'Other shareholder'}} -->
+                </td>
+                <td>{{ rowData.date | date : 'dd/MM/yyyy' }}</td>
+                <td>{{ rowData.sharesCount | number }}</td>
+                <td>{{ rowData.hold != null ? rowData.hold + '%' : '-' }}</td>
+              </tr>
+            </ng-template>
+          </p-treeTable>
+        </p-tabPanel>
+        <p-tabPanel
+          *ngIf="featureToggleService.isApplicable('INVESTOR_PORTALS_MODE.LIMITED_DATA')"
+          header="Shareholders"
+        >
+          <highcharts-chart
+            *ngIf="updateFromInput && pieOptions.series.length > 0"
+            [Highcharts]="Highcharts"
+            [options]="pieOptions"
+            style="width: 500px; height: 500px; display: block"
+          >
+          </highcharts-chart>
+          <div class="section-not-found" *ngIf="pieOptions.series.length == 0">
+            <i class="fas fa-chart-pie"></i> No shareholders' shares found for this company
+          </div>
+        </p-tabPanel>
+        <p-tabPanel header="Affiliates" *featureToggle="'INVESTOR_PORTAL.COMPANY.AFFILIATES'">
+          <p-table [value]="company.affiliates">
+            <ng-template pTemplate="header">
+              <tr>
+                <th>Name</th>
+                <th>Hold</th>
+                <th>Activity</th>
+                <th>Board representatives</th>
+              </tr>
+            </ng-template>
+            <ng-template pTemplate="body" let-aff>
+              <tr>
+                <td>{{ aff.name }}</td>
+                <td>{{ aff.hold | numberFormat }}</td>
+                <td>{{ aff.activity }}</td>
+                <td>{{ aff.boardReps }}</td>
+              </tr>
+            </ng-template>
+            <ng-template pTemplate="emptymessage">
+              <tr>
+                <td [attr.colspan]="4" style="text-align: center">No records found</td>
+              </tr>
+            </ng-template>
+          </p-table>
+        </p-tabPanel>
+      </p-tabView>
+    </div>
+    <div class="ui-g-12 lg-5 no-padding">
+      <p-fieldset legend="Board of directors">
+        <p-table [value]="company.boardDirectors">
+          <ng-template pTemplate="header">
+            <tr>
+              <th>Name</th>
+              <th style="overflow: hidden">Representing</th>
+              <th style="width: 15%">%</th>
+              <th>from</th>
+              <th>to</th>
+            </tr>
+          </ng-template>
+          <ng-template pTemplate="body" let-member>
+            <tr>
+              <td>{{ member.name }}</td>
+              <td>{{ member.representing }}</td>
+              <td>{{ member.percentage | numberFormat }}</td>
+              <td>{{ member.from | date : 'dd/MM/yy' }}</td>
+              <td>{{ member.to | date : 'dd/MM/yy' }}</td>
+            </tr>
+          </ng-template>
+          <ng-template pTemplate="emptymessage">
+            <tr>
+              <td [attr.colspan]="5" style="text-align: center">No records found</td>
+            </tr>
+          </ng-template>
+        </p-table>
+      </p-fieldset>
+    </div>
+  </div>
+  <div class="p-col-12">
+    <p-fieldset legend="Deals">
+      <p-table [value]="company.deals">
+        <ng-template pTemplate="header">
+          <tr>
+            <th>Company</th>
+            <th>Status</th>
+            <th>Fund</th>
+            <th>Investment amount</th>
+            <th>Currency</th>
+            <th>Office in charge</th>
+            <th>Region</th>
+          </tr>
+        </ng-template>
+        <ng-template pTemplate="body" let-deal>
+          <tr>
+            <td>{{ deal.company }}</td>
+            <td>{{ deal.status }}</td>
+            <td>{{ deal.fund }}</td>
+            <td>{{ deal.dealSize | numberFormat }}</td>
+            <td>{{ deal.currency }}</td>
+            <td>{{ deal.office }}</td>
+            <td>{{ deal.region }}</td>
+          </tr>
+        </ng-template>
+        <ng-template pTemplate="emptymessage">
+          <tr>
+            <td [attr.colspan]="7" style="text-align: center">No records found</td>
+          </tr>
+        </ng-template>
+      </p-table>
+    </p-fieldset>
+  </div>
+</div>

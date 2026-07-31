@@ -1,0 +1,144 @@
+<form name="fundRaisingEventForm" novalidate>
+	<div class="modal-header">
+		<h5 class="modal-title">Add New event </h5>
+		<i class="fa fa-times-circle close-btn" aria-hidden="true" ng-click="cancel()"></i>
+	</div>
+	<div class="modal-body event-modal">
+		<div class="form-group form-inline form-elements modal-autcomp no-margin-bottom">					 
+			<label class="label-form label-width-2 control-label">Type<span class="required">*</span></label>
+			<ui-select ng-model="eventToSave.eventType" theme="selectize"  title="Type" name="Type" ui-select-open-on-focus required>
+				<ui-select-match placeholder="Type" >{{$select.selected.value}}
+	                        <a title="Clear" id="cancel" class="fa fa-times clear-button" ng-click="$select.clear($event);"></a></ui-select-match>
+				</ui-select-match>
+				<ui-select-choices autofocus="true" repeat="type in param.eventTypes| filter: $select.search">
+					<span ng-bind-html="type.value | highlight: $select.search"></span>
+				</ui-select-choices>
+		  	</ui-select>
+		  	<span class="required msg-error"  ng-show="fundRaisingEventForm.Type.$error.required && !fundRaisingEventForm.Type.$pristine">Type is required</span>
+		</div>
+		
+		<div class="form-group form-inline user-col form-elements">					 
+			<label class="label-form label-width-2 control-label">Event<span class="required">*</span></label>
+			<input name="eventName" class="form-control" ng-class="{'error-input':fundRaisingEventForm.eventName.$error.required && !fundRaisingEventForm.eventName.$pristine}" type="text" placeholder="Event" ng-model="eventToSave.eventName" required/>
+			<i class="fa fa-exclamation-triangle icon-red" ng-if="fundRaisingEventForm.eventName.$error.required && !fundRaisingEventForm.eventName.$pristine" aria-hidden="true"></i>
+			<span class="required msg-error"  ng-show="fundRaisingEventForm.eventName.$error.required && !fundRaisingEventForm.eventName.$pristine">Event is required</span>
+		</div>
+		
+		<div class="form-group form-inline form-elements modal-input-date">					  
+			<label class="label-width-modal control-label">Start date<span class="required">*</span></label>
+			<input type="text" ng-class="{'error-input':fundRaisingEventForm.eventStartDate.$error.required && !fundRaisingEventForm.eventStartDate.$pristine}" class="form-control" uib-datepicker-popup="dd/MM/yyyy" ui-mask="99/99/9999" model-view-value="true" show-button-bar="false" datepicker-options="{showWeeks:false}" ng-model="eventToSave.startDate" popup-placement="bottom-left" name="eventStartDate" is-open="firstOpened" required/>
+		    <span class="input-group-btn">
+			    <button type="button" class="btn btn-default btn-icon" ng-click="firstOpened = !firstOpened"><i class="glyphicon glyphicon-calendar"></i></button>
+		    </span>
+		    <i class="fa fa-exclamation-triangle icon-red" ng-if="fundRaisingEventForm.eventStartDate.$error.required && !fundRaisingEventForm.eventStartDate.$pristine" aria-hidden="true"></i>
+		   	<span class="required msg-error"  ng-show="fundRaisingEventForm.eventStartDate.$error.required && !fundRaisingEventForm.eventStartDate.$pristine">Start date is required</span>
+		</div>
+		
+		<div class="form-group form-elements fund-date modal-input-date">					  
+			<label class="label-width-modal control-label">End date<span class="required">*</span></label>
+			<input type="text" ng-class="{'error-input':fundRaisingEventForm.eventEndDate.$error.required && !fundRaisingEventForm.eventEndDate.$pristine}" class="form-control" uib-datepicker-popup="dd/MM/yyyy" ui-mask="99/99/9999" model-view-value="true" show-button-bar="false" datepicker-options="{showWeeks:false}" ng-model="eventToSave.endDate" popup-placement="bottom-left" name="eventEndDate" is-open="secondOpened" required/>
+			<span class="input-group-btn">
+			  <button type="button" class="btn btn-default btn-icon" ng-click="secondOpened = !secondOpened"><i class="glyphicon glyphicon-calendar"></i></button>
+			</span>
+			<i class="fa fa-exclamation-triangle icon-red" ng-if="fundRaisingEventForm.eventEndDate.$error.required && !fundRaisingEventForm.eventEndDate.$pristine" aria-hidden="true"></i>
+			<span class="required msg-error"  ng-show="fundRaisingEventForm.eventEndDate.$error.required && !fundRaisingEventForm.eventEndDate.$pristine">End date is required</span>
+		 </div>
+		
+		<div class="form-group form-inline form-elements comp-select">					 
+			<label class="label-form label-width control-label">Location</label>		
+			<tree-country-component show-last-level-country="showLastLevelCountry" regions="param.locations" model="eventToSave.eventLocations"></tree-country-component>
+		</div>
+<!-- 		<div class="form-group no-padding-right comp-select" > -->
+<!-- 								<label class="label-form label-width control-label">Country</label>		 -->
+<!-- 								<tree-country-component regions="filterParameters.countries" model="filter.locations"></tree-country-component>		  -->
+<!-- 							</div> -->
+		
+		<div class="form-group form-inline form-elements modal-autcomp">					 
+			<label class="label-form label-width-2 control-label">Funds</label>
+			<div class="content-ui-select">
+				<ui-select multiple ng-model="eventToSave.funds" theme="bootstrap" sortable="true" close-on-select="false" ui-select-open-on-focus>
+					<ui-select-match placeholder="Funds">{{$item.name}}</ui-select-match>
+					<ui-select-choices refresh="refreshFundParameters($select.search)" repeat="fund in funds | filter: $select.search">
+					 <i class="fa fa-money"></i>
+						<span>{{fund.name}}</span>
+					</ui-select-choices>
+				</ui-select>
+				<div class="linear-activity" ng-show="showFundLoader">
+    				<div class="indeterminate"></div>
+				</div>	
+			</div>
+		</div>
+		
+		<div class="form-group form-inline form-elements modal-autcomp">
+			<label class="label-form label-width-2 control-label">AfricInvest Participation</label>
+			<div class="content-ui-select">			
+				<ui-select multiple ng-model="eventToSave.users" theme="bootstrap" sortable="true" close-on-select="false" ui-select-open-on-focus>
+					<ui-select-match placeholder="AfricInvest Participation">{{$item.name}}</ui-select-match>
+					<ui-select-choices refresh="refreshUserParameters($select.search)" repeat="user in users | filter: $select.search">
+					 <i class="fa fa-user"></i>
+						<span>{{user.name}}</span>
+					</ui-select-choices>
+				</ui-select>
+				<div class="linear-activity" ng-show="showUserLoader">
+    				<div class="indeterminate"></div>
+				</div>
+			</div>
+		</div>
+		
+		<div class="form-group form-inline form-elements modal-autcomp">					 
+			<label class="label-form label-width-2 control-label">Target Investors</label>
+			<div class="content-ui-select">
+				<ui-select multiple ng-model="eventToSave.targetInvestors" theme="bootstrap" sortable="true" close-on-select="false" ui-select-open-on-focus>
+					<ui-select-match placeholder="Target Investors">{{$item.name}}</ui-select-match>
+					<ui-select-choices refresh="refreshInvestorParameters($select.search)" repeat="investor in investors | filter: $select.search">
+					 <i class="fa " aria-hidden="true" ng-class="{'fa-briefcase':investor.type == 'INVESTOR', 'fa-user' : investor.type =='CONTACT',
+				 'fa-building-o' : investor.type == 'COMPANY' || investor.type == 'OTHER_COMPANY', 'fa-money' : investor.type == 'FUND'}"></i>
+						<span>{{investor.name}}</span>
+					</ui-select-choices>
+				</ui-select>
+				<div class="linear-activity" ng-show="showInvestorLoader">
+    				<div class="indeterminate"></div>
+				</div>
+			</div>
+		</div>
+		<div class="form-group form-inline form-elements">	
+			<label class="label-width-modal control-label">Document</label>
+			<span class="btn modal-file">
+				<input type="file" name="activityDocuments" id="file" class="inputfile" multiple ng-model="filesToUpload[0].name"/>
+				<label for="file"><i class="fa fa-download" aria-hidden="true"></i> Choose a file ...</label> 
+				<button class="btn btn-default btn-upload" ng-disabled="filesToUpload.length==0" ng-click="uploadFiles()"><i  class="fa fa-upload btn-upload" aria-hidden="true"></i></button>		
+				
+			</span>
+			
+			<!-- files to upload  -->
+			<div class="progress-file" ng-repeat="file in filesToUpload">
+				<div>
+					<span>{{file.name}}</span>
+	                <i ng-click="removeFromUploader(file)" class="fa fa-trash delete-file" aria-hidden="true"></i>
+             		<progress style="width:413px;" value="{{file.loaded}}" max="{{file.size}}"></progress>
+	                <div class="file-size">
+	                	<span>{{file.humanSize}}</span>
+	                </div>
+				</div>
+             </div>
+             
+             
+             <!-- documents attached to this activity  -->
+             <div  class="progress-file"  ng-repeat="document in eventToSave.documents">
+             	<div>
+             		<span>{{document.name}}</span>
+             		<i class="fa fa-trash delete-file" aria-hidden="true" ng-click="deleteDocument(document.id)"></i>
+             		<a ng-href="/africinvest-erp/rest/erp/files/download/{{document.id}}">
+             			<i class="fa fa-download download-file" aria-hidden="true"></i>
+             		</a>
+             	</div>
+             </div>
+             
+		</div>
+		
+	</div>
+	<div class="modal-footer">
+	 	<button class="btn btn-default" type="submit" ng-click="cancel()" >Cancel</button>
+		<button class="btn btn-complete" type="submit" ng-click="ok()">Save</button>
+	</div>
+</form>

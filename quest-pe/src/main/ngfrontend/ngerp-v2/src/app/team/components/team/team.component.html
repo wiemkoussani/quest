@@ -1,0 +1,116 @@
+<p-toast></p-toast>
+<div id="teamSectionWelcome">
+  <p-accordion styleClass="accordion-header-btn" [multiple]="false" [activeIndex]="0">
+    <p-accordionTab>
+      <p-header>
+        <div class="p-grid">
+          <div class="p-col-8 accordion-header-title">Team</div>
+        </div>
+      </p-header>
+      <div id="teamContent" class="accordion-content" id="Team">
+        <form #TeamForm="ngForm" novalidate class="form">
+          <div class="section-not-found" *ngIf="teamDefinition == null">{{ 'TABLE.NO_TEAMS_DEFINED' | translate }}</div>
+          <div *ngIf="teamDefinition != null" class="team-fieldset">
+            <ng-container *ngFor="let teamGroup of teamDefinition.teamGroupList">
+              <p-fieldset id="teamGroupSection" [legend]="teamGroup.label" class="p-col-6 sm-12">
+                <div>
+                  <h2 class="Team-title">{{ teamGroup.label }}</h2>
+                </div>
+
+                <div class="p-grid">
+                  <div class="p-col-4 teamMember" *ngFor="let teamMember of teamGroup.teamMemberList">
+                    <div class="info-row no-left-padding">
+                      <label
+                        tooltipPosition="bottom"
+                        [pTooltip]="teamMember.label + ' (' + getTeamMemberSorM(teamMember) + ')'"
+                        class="text-black n1 p-col"
+                        ><i [class]="teamMember.type === 'Simple' ? 'fas fa-user' : 'fas fa-users'"></i>&nbsp;&nbsp;
+                        {{ teamMember.label }}</label
+                      >
+                      <button
+                        id="addMemberTeam"
+                        *ngIf="!data?.isReadOnlyAccessRights"
+                        tooltipPosition="right"
+                        [pTooltip]="getTeamMemberIconLabel(teamMember)"
+                        pButton
+                        class="add-member p-col-2"
+                        [icon]="getTeamMemberIcon(teamMember)"
+                        [disabled]="isLoading"
+                        (click)="addEditTeamMember(teamMember)"
+                      ></button>
+                    </div>
+                    <div id="memberNameContainer" class="p-grid member-name-container">
+                      <div
+                        class="section-not-found"
+                        *ngIf="
+                          Array.isArray(teamMemberToAiUser.get(teamMember)) &&
+                          teamMemberToAiUser.get(teamMember).length == 0
+                        "
+                      >
+                        {{ 'DEAL.NO_MEMBER_FOUND' | translate }}
+                      </div>
+                      <div class="p-grid center" *ngFor="let teamMemberUser of teamMemberToAiUser.get(teamMember)">
+                        <label class="text-black p-col-2">
+                          <img
+                            width="32"
+                            height="32"
+                            class="user-img"
+                            [src]="(teamMemberUser.image | async) || 'assets/img/user1.png'"
+                            alt="Image"
+                        /></label>
+                        <label class="member-name p-col">{{ teamMemberUser.fullName }}</label>
+                        <span
+                          *ngIf="!data?.isReadOnlyAccessRights"
+                          tooltipPosition="right"
+                          pTooltip="Delete"
+                          class="delete-name-btn p-col-1"
+                          (click)="removeUserFromTemMembers(teamMember, teamMemberUser)"
+                          ><i class="fas fa-times"></i
+                        ></span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </p-fieldset>
+            </ng-container>
+          </div>
+        </form>
+      </div>
+    </p-accordionTab>
+    <p-accordionTab id="teamRevision" *ngIf="isVisible && featureToggleService.isVisible('AUDIT.VIEW_HISTORY')">
+      <p-header>
+        <div class="p-grid">
+          <div class="p-col-8 accordion-header-title">Team Revisions</div>
+        </div>
+      </p-header>
+      <div #revision></div>
+    </p-accordionTab>
+  </p-accordion>
+
+  <p-footer
+    class="sticky-footer"
+    *ngIf="
+      teamDefinition != null &&
+      (isFundRelated() || isDealRelated() ? hasUpdateOperationAccess() : true) &&
+      !data?.readOnly &&
+      !data?.isReadOnlyAccessRights
+    "
+  >
+    <button
+      pButton
+      type="button"
+      label="{{ 'BUTTON.CANCEL' | translate }}"
+      (click)="cancel()"
+      class="gray-btn"
+    ></button>
+    <button
+      id="saveTeamBtn"
+      pButton
+      type="button"
+      label="{{ 'BUTTON.SAVE' | translate }}"
+      (click)="!data.isDefaultTeamMode ? saveDynamicDealTeam() : saveOfficeDefaultTeam()"
+      class="orange-btn"
+    ></button>
+  </p-footer>
+  <p-toast></p-toast>
+</div>

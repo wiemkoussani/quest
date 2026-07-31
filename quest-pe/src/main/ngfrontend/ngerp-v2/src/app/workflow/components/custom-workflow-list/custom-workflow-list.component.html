@@ -1,0 +1,67 @@
+<div class="header-component p-grid">
+  <div class="p-col-4">
+    <label class="component-title">{{ 'WORKFLOW.WORKFLOW_DEFINITION_LIST' | translate }}</label>
+  </div>
+  <div align="right" class="p-col-8">
+    <button
+      (click)="openAddWorkflowDialog()"
+      class="orange-btn"
+      label="{{ 'COMPONENT_NAME.ADD_WORKFLOW_DEFINITION' | translate }}"
+      pButton
+      type="button"
+      id="addworkflowconfig"
+    ></button>
+  </div>
+</div>
+<div class="section-not-found" *ngIf="customWorkflowList.length == 0">
+  {{ 'WORKFLOW.NO_WORKFLOW_FOUND' | translate }}
+</div>
+<div class="section-not-found" *ngIf="customWorkflowList.length != 0">
+  <s-table
+    (onTableColumnVisibilityChange)="updateVisibility($event)"
+    [tableColumns]="tableColumns"
+    [sTableConfig]="stableConfig"
+    [elements]="customWorkflowList"
+  >
+    <ng-template let-workflowDefinition qTemplate="description">
+      <div [froalaView]="workflowDefinition.description"></div>
+    </ng-template>
+    <ng-template appTableButtons [headerName]="'Operations'" [buttonNumber]="2" let-workflowDefinition>
+      <button
+        pButton
+        type="button"
+        icon="fa fa-pencil"
+        class="icon-btn blue-border-btn"
+        (click)="editCustomWorkflow(workflowDefinition)"
+        id="editworkflowConfig"
+      ></button>
+      <button
+        pButton
+        type="button"
+        icon="fa fa-eye"
+        class="icon-btn blue-border-btn"
+        (click)="previewCustomWorkflowLatestVersion(workflowDefinition)"
+        id="viewworkflowConfig"
+      ></button>
+      <div
+        #globalDeleteDirective="globalDeleteDirective"
+        global-delete
+        entityId="{{ workflowDefinition.id }}"
+        entityName="{{ workflowDefinition.name }}"
+        type="workflow"
+        (click)="
+          globalDeleteDirective.remove(workflowService.checkJointsOnDelete, workflowService.deleteCustomWorkflow)
+        "
+        class="more-buttons-container"
+      >
+        <button
+          pButton
+          type="button"
+          icon="fa fa-trash"
+          class="icon-btn blue-border-btn"
+          id="deleteWorkflowConfig"
+        ></button>
+      </div>
+    </ng-template>
+  </s-table>
+</div>

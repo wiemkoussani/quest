@@ -1,0 +1,239 @@
+<form id="formShareholder" #shareholderForm="ngForm">
+  <div class="p-grid">
+    <div id="shareholderNameField" class="form-group p-col-6">
+      <label class="control-label required">{{ 'SHAREHOLDER.NAME' | translate }}</label>
+      <app-search-auto-complete
+        [searchableEntities]="searchableEntities"
+        [(model)]="shareholder.shareholder"
+        [isFieldRequired]="true"
+        name="shareholder.shareholder"
+        [requireMessage]="'GOVERNANCE.NAME_REQUIRED' | translate"
+        [searchMethod]="searchService.searchGlobalEntity"
+        [isSubmitted]="shareholderState.submitted"
+        (modelChange)="checkNameExistance()"
+      >
+      </app-search-auto-complete>
+    </div>
+
+    <div id="shareholderTypeField" class="form-group p-col-6">
+      <label class="control-label required">{{ 'SHAREHOLDER.SHAREHOLDER_TYPE' | translate }}</label>
+      <p-autoComplete
+        #searchDirective="searchDirective"
+        search-directive
+        #type="ngModel"
+        name="types"
+        [(ngModel)]="shareholder.type"
+        [required]="true"
+        #sDirective="searchDirective"
+        search-directive
+        [suggestions]="searchDirective.searchResults"
+        field="value"
+        (completeMethod)="searchDirective.syncSearch($event, shareholderTypes, 'value')"
+        [forceSelection]="true"
+        (onClear)="clearItem('ShareholderType')"
+        [dropdown]="true"
+        [size]="30"
+        [ngClass]="{ 'isInvalid-autocomplete': type.invalid && (shareholderState.submitted || type.dirty) }"
+      >
+      </p-autoComplete>
+      <div *ngIf="type.invalid && (shareholderState.submitted || type.dirty)" class="msg">
+        {{ 'SHAREHOLDER.SHAREHOLDER_TYPE_REQUIRED' | translate }}
+      </div>
+    </div>
+  </div>
+  <div class="p-grid">
+    <div id="shareholderDateField" class="form-group p-col-6">
+      <label class="control-label required">Date</label>
+      <p-calendar
+        #sDate="ngModel"
+        name="sDate"
+        [(ngModel)]="shareholder.date"
+        [showIcon]="true"
+        dateFormat="dd/mm/yy"
+        [required]="true"
+        [ngClass]="{ 'isInvalid-autocomplete': sDate.invalid && (sDate.dirty || shareholderState.submitted) }"
+      ></p-calendar>
+      <div *ngIf="sDate.invalid && (sDate.dirty || shareholderState.submitted)" class="msg">
+        {{ 'SHAREHOLDER.REQUIRED_DATE' | translate }}
+      </div>
+    </div>
+
+    <div id="shareholderSharesField" class="form-group p-col-6">
+      <label class="control-label required">{{ 'SHAREHOLDER.NUMBER_OF_SHARES' | translate }}</label>
+      <input
+        pInputText
+        number-format
+        (number)="shareholder.sharesCount = $event"
+        [stringToNumber]="shareholder.sharesCount != null ? shareholder.sharesCount.toString(10) : ''"
+        (emptyNumber)="shareholderState.emptySharesCount = $event"
+        (keydown)="onDelete($event)"
+        type="text"
+        name="sharesCount"
+        [ngClass]="{
+          'isInvalid-autocomplete':
+            shareholderState.emptySharesCount || (shareholderState.submitted && !(shareholder.sharesCount >= 0))
+        }"
+      />
+      <div
+        *ngIf="shareholderState.emptySharesCount || (shareholderState.submitted && !(shareholder.sharesCount >= 0))"
+        class="msg"
+      >
+        {{ 'SHAREHOLDER.NB_SHARES_REQUIRED' | translate }}
+      </div>
+    </div>
+  </div>
+  <div class="p-grid">
+    <div class="form-group p-col-6">
+      <label class="control-label">{{ 'SHAREHOLDER.HOLD' | translate }}</label>
+      <input
+        pInputText
+        number-format
+        (number)="shareholder.hold = $event"
+        [stringToNumber]="shareholder.hold.toString(10)"
+        (keydown)="onDelete($event)"
+        type="text"
+        name="hold"
+        [disabled]="true"
+      />
+    </div>
+
+    <div id="shareholderExpectedField" class="form-group p-col-6">
+      <label class="control-label">{{ 'SHAREHOLDER.EXPECTED' | translate }}</label>
+      <input
+        pInputText
+        number-format
+        (number)="shareholder.expected = $event"
+        [stringToNumber]="shareholder.expected != null ? shareholder.expected.toString(10) : ''"
+        (keydown)="onDelete($event)"
+        type="text"
+        name="expected"
+      />
+    </div>
+
+    <div id="shareholderVotingSection" class="form-group p-col-6">
+      <label class="control-label">{{ 'SHAREHOLDER.VOTE_RIGHT' | translate }}</label>
+      <div class="radio-group">
+        <p-radioButton
+          [(ngModel)]="shareholder.voteRight"
+          [value]="true"
+          inputId="voteRight1"
+          label="{{ 'SHAREHOLDER.YES' | translate }}"
+          name="fYes"
+        ></p-radioButton>
+        <p-radioButton
+          [(ngModel)]="shareholder.voteRight"
+          [value]="false"
+          inputId="voteRight2"
+          label="{{ 'SHAREHOLDER.NO' | translate }}"
+          name="fNo"
+        ></p-radioButton>
+      </div>
+    </div>
+    <div class="form-group p-col-6">
+      <div *ngIf="shareholder.voteRight === true">
+        <label class="control-label">{{ 'SHAREHOLDER.VOTE_RIGHT_NUMBER' | translate }}</label>
+        <input
+          pInputText
+          number-format
+          (number)="shareholder.voteRightNumber = $event"
+          [stringToNumber]="shareholder.voteRightNumber != null ? shareholder.voteRightNumber.toString(10) : ''"
+          (keydown)="onDelete($event)"
+          type="text"
+          name="voteRightNumber"
+        />
+      </div>
+    </div>
+
+    <app-form-renderer
+      id="shareholderUboSection"
+      [autoLoad]="true"
+      [entityId]="shareholder.id"
+      [data]="shareholder.submittedForm"
+      [submitted]="shareholderState.submitted"
+      (outputValue)="shareholder.submittedForm = $event"
+      (isValidOutput)="validCustomFields = $event"
+      [customTabViewId]="data?.customTabView?.id"
+      [customFormModuleName]="'SHAREHOLDER'"
+      [customSectionName]="data?.customSection?.sectionName"
+      class="form-group p-col-6"
+      fieldsetsLayout="p-col-12"
+      fieldsLayout="form-group p-col-6"
+    ></app-form-renderer>
+
+    <div class="form-group p-col-12">
+      <label class="control-label">{{ 'SHAREHOLDER.COMMENT' | translate }}</label>
+      <div
+        #FRComment
+        (invalidPlainText)="FRComment.invalid = $event"
+        class="p-grid"
+        froala-directive
+        [(text)]="shareholder.comment"
+      ></div>
+    </div>
+  </div>
+  <div id="shareholderDocumentsSection" class="form-group p-grid">
+    <label class="control-label">Documents</label>
+    <div
+      document-upload
+      [documents]="shareholder.documents"
+      (onUploadFinished)="uploadFinishedEvent($event)"
+      (onDocumentsChange)="uploadFinishedEvent($event)"
+    ></div>
+  </div>
+
+  <div id="shareholderHistorySection" class="form-group p-grid shares-list">
+    <label class="control-label">{{ 'SHAREHOLDER.SHARES_HISTORY' | translate }}</label>
+    <p-table #sht [value]="history" class="scrollable-table" [responsive]="true">
+      <ng-template pTemplate="header">
+        <tr>
+          <th [pSortableColumn]="'shrholder.date'">
+            Date
+            <p-sortIcon [field]="'shrholder.date'"></p-sortIcon>
+          </th>
+          <th [pSortableColumn]="'shrholder.sharesCount'">
+            {{ 'SHAREHOLDER.NB_OF_SHARES' | translate }}
+            <p-sortIcon [field]="'shrholder.sharesCount'"></p-sortIcon>
+          </th>
+          <th class="tab-col-btn"></th>
+        </tr>
+      </ng-template>
+      <ng-template pTemplate="body" let-shrholder>
+        <tr [ngClass]="{ line: deleted[shrholder.id] }">
+          <td>{{ shrholder.date | date : 'dd/MM/yyyy' }}</td>
+          <td>{{ shrholder.sharesCount | number }}</td>
+          <td class="tab-col-btn">
+            <button
+              pButton
+              type="button"
+              icon="pi pi-trash"
+              (click)="deleteShareholder(shrholder)"
+              class="icon-btn gray-border-btn"
+            ></button>
+          </td>
+        </tr>
+      </ng-template>
+    </p-table>
+  </div>
+
+  <p-footer>
+    <button
+      type="button"
+      pButton
+      (click)="cancel()"
+      label="{{ 'BUTTON.CANCEL' | translate }}"
+      class="gray-btn"
+    ></button>
+    <button
+      id="saveShareholderButton"
+      type="button"
+      pButton
+      (click)="saveShareholder(FRComment.invalid)"
+      label="Save"
+      label="{{ 'BUTTON.SAVE' | translate }}"
+      class="orange-btn"
+      [disabled]="hasDuplicateDate"
+    ></button>
+  </p-footer>
+</form>
+
+<p-toast></p-toast>

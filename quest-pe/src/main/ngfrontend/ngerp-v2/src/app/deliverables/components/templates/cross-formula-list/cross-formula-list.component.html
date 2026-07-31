@@ -1,0 +1,49 @@
+<div class="header-component p-grid">
+  <div class="p-col-6">
+    <label class="component-title">Cross Formula</label>
+  </div>
+
+  <div class="right-button p-col-6" align="right">
+    <button
+      pButton
+      type="button"
+      label="Add New Cross Formula"
+      class="btn-add"
+      (click)="openAddCrossFormula()"
+      id="addCrossFormula"
+    ></button>
+  </div>
+</div>
+
+<q-table
+  [value]="crossFormulaList"
+  [tableUtil]="tableUtil"
+  (onEdit)="openEditCrossFormulaWindow($event.entity)"
+  (td)="tableDirective = $event"
+  id="allCrossFormula"
+>
+  <ng-template qTemplate="identifier" let-crossFormula>{{ crossFormula.identifier }}</ng-template>
+  <ng-template qTemplate="template" let-crossFormula> {{ crossFormula.template?.name }}</ng-template>
+  <ng-template qTemplate="metric" let-crossFormula>{{ crossFormula.metric?.label }}</ng-template>
+
+  <ng-template qTemplate="controlButtons" let-crossFormula>
+    <td class="tab-col-2btn" align="right">
+      <div id="crossFormulaActions">
+        <button
+          pButton
+          type="button"
+          icon="fa fa-pencil"
+          class="icon-btn blue-border-btn"
+          (click)="openEditCrossFormulaWindow(crossFormula)"
+        ></button>
+        <button
+          pButton
+          type="button"
+          icon="pi pi-trash"
+          class="icon-btn gray-border-btn"
+          (click)="remove(crossFormula)"
+        ></button>
+      </div>
+    </td>
+  </ng-template>
+</q-table>

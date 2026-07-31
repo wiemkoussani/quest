@@ -1,0 +1,79 @@
+<form #TrackedListForm="ngForm">
+  <div class="form-group p-col-12">
+    <label class="control-label required">List Id</label>
+
+    <!-- <input name="listId" type="number" [(ngModel)]="trackedList.affinityId" 
+    [ngClass]="{ 'isInvalid': submitted && listId.invalid }" required> -->
+    <input
+      #ListId
+      input-validation
+      (invalidInput)="ListId.invalid = $event"
+      pInputText
+      type="number"
+      [(ngModel)]="trackedList.affinityId"
+      name="listId"
+      #listId="ngModel"
+      [ngClass]="{ isInvalid: (submitted || listId.dirty) && listId.invalid }"
+      required
+    />
+    <div *ngIf="(submitted || listId.dirty) && listId.invalid" class="msg">List Id is required</div>
+  </div>
+  <div class="form-group p-col-12">
+    <label class="control-label required">List Name</label>
+    <input
+      #ListName
+      input-validation
+      (invalidInput)="ListName.invalid = $event"
+      pInputText
+      [(ngModel)]="trackedList.name"
+      #listName="ngModel"
+      name="listName"
+      [ngClass]="{ isInvalid: (submitted || listName.dirty) && listName.invalid }"
+      required
+    />
+    <div *ngIf="(submitted || listName.dirty) && listName.invalid" class="msg">List Name is required</div>
+  </div>
+
+  <div class="form-group p-col-12">
+    <label class="required control-label">Fund Short Name</label>
+    <div class="p-col-12 no-padding">
+      <div class="p-inputgroup">
+        <span class="p-inputgroup-addon"><i class="fas fa-search"></i></span>
+        <p-autoComplete
+          #searchDirective="searchDirective"
+          search-directive
+          #Fund="ngModel"
+          [required]="true"
+          name="Fund"
+          [(ngModel)]="fundName"
+          [suggestions]="searchDirective.searchResults"
+          field="name"
+          (completeMethod)="searchDirective.asyncSearch($event, searchService.searchFunds)"
+          [size]="30"
+          [minLength]="1"
+          [forceSelection]="true"
+          (onClear)="fundName = null"
+          [ngClass]="{ isInvalid: (submitted || Fund.dirty) && Fund.invalid }"
+        >
+          <ng-template let-entry pTemplate="item">
+            <div class="p-grid">
+              <div class="p-col-fixed" width="25px">
+                <span class="dropdown-icon">
+                  <i class="fa fa-user"></i>
+                </span>
+              </div>
+              <div class="p-col">
+                <span>{{ entry.name }}</span>
+              </div>
+            </div>
+          </ng-template>
+        </p-autoComplete>
+      </div>
+      <div *ngIf="Fund.invalid && (submitted || Fund.dirty)" class="msg">Fund is required</div>
+    </div>
+  </div>
+</form>
+<p-footer>
+  <button type="button" pButton (click)="cancel()" label="Cancel" class="gray-btn"></button>
+  <button type="button" pButton (click)="save(ListName.invalid)" label="Save" class="orange-btn"></button>
+</p-footer>

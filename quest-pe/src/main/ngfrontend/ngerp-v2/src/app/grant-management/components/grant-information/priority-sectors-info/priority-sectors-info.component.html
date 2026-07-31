@@ -1,0 +1,117 @@
+<p-fieldset legend="{{ 'GRANT.GRANT_INFO' | translate }}">
+  <div class="p-grid input-information">
+    <div class="form-group p-col-12">
+      <label class="control-label">{{ 'PROJECT.BENEFIT_GRANT_DECISION_NUMBER' | translate }}</label>
+      <input
+        #BenefitGrantDecisionNumber
+        #benefitGrantDecisionNumber="ngModel"
+        [(ngModel)]="grant.benefitGrantDecisionNumber"
+        class="CDinput"
+        input-validation
+        name="benefitGrantDecisionNumber"
+        pInputText
+        type="text"
+      />
+    </div>
+  </div>
+
+  <div class="p-grid input-information">
+    <div class="form-group p-col-12">
+      <label class="control-label">{{ 'GRANT.BENEFIT_NAME' | translate }}</label>
+      <input
+        #BenefitName
+        [value]="'GRANT_TYPE.' + grant.benefitName | translate"
+        [disabled]="true"
+        class="CDinput"
+        input-validation
+        name="benefitName"
+        pInputText
+        required
+        type="text"
+      />
+    </div>
+  </div>
+
+  <div class="form-group p-col-12">
+    <label class="control-label required">{{ 'GRANT.GRANT_CATEGORY' | translate }}</label>
+    <p-autoComplete
+      #SearchDirective="searchDirective"
+      #category="ngModel"
+      (completeMethod)="SearchDirective.syncSearch($event, categories, 'value')"
+      [(ngModel)]="grant.category"
+      [dropdown]="true"
+      [minLength]="1"
+      [suggestions]="SearchDirective.searchResults"
+      field="value"
+      name="category"
+      search-directive
+    >
+    </p-autoComplete>
+  </div>
+  <div class="form-group p-col-12">
+    <label class="control-label">{{ 'GRANT.CATEGORY' | translate }}</label>
+    <input
+      #SubCategory
+      [value]="'GRANT.' + grant.subCategory | translate"
+      class="CDinput"
+      input-validation
+      name="subCategory"
+      pInputText
+      required
+      type="text"
+    />
+  </div>
+
+  <div class="p-grid input-information">
+    <div class="form-group p-col-12">
+      <label class="control-label">{{ 'GRANT.BENEFIT_PERCENTAGE' | translate }}</label>
+      <input
+        #benefitPercentage
+        [value]="grant.benefitPercentage + '%'"
+        class="CDinput"
+        name="benefitPercentage"
+        pInputText
+        type="text"
+      />
+    </div>
+  </div>
+
+  <div class="p-grid input-information">
+    <div class="form-group p-col-12">
+      <label class="control-label">{{ 'GRANT.GRANT_AMOUNT' | translate }}</label>
+      <div>
+        <input
+          #Amount
+          #amount="ngModel"
+          (invalidInput)="amount.invalid = $event"
+          [(ngModel)]="grant.amount"
+          [ngClass]="{
+            isInvalid: (submitted || amount.dirty) && amount.invalid
+          }"
+          class="CDinput"
+          input-validation
+          name="amount"
+          pInputText
+          type="text"
+        />
+      </div>
+    </div>
+  </div>
+
+  <div class="p-grid input-information">
+    <div class="form-group p-col-12">
+      <label class="control-label">{{ 'GRANT.CALCULATED_GRANT_AMOUNT' | translate }} </label>
+      <input
+        #premiumToBeVerified
+        [(ngModel)]="grant.premiumToBeVerified"
+        class="CDinput"
+        name="premiumToBeVerified"
+        pInputText
+        type="number"
+      />
+      <div class="amnt-warning" *ngIf="doesCalculatedAmountExceedGrantAmount">
+        {{ 'GRANT.AMOUNT_WARNING' | translate }}
+      </div>
+    </div>
+  </div>
+</p-fieldset>

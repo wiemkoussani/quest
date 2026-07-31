@@ -1,0 +1,109 @@
+<!-- <div  *ngIf="!required" class="input-email">
+
+  <div class="form-group  p-col-12 pull-left">
+  <input  pInputText type="email" [(ngModel)]="newEmail"   (ngModelChange)="validateEmail()" >
+
+  <button *ngIf="!editMode" class="btnadd" pButton type="button" icon="pi pi-plus" [disabled]="newEmail.length==0||!validmail"
+    (click)="add(newEmail)">
+  </button>
+
+  <button *ngIf="editMode" class="btnadd" pButton type="button" icon="pi pi-check" [disabled]="newEmail.length==0||!validmail"
+    (click)="add(newEmail)">
+  </button>
+</div>
+</div> -->
+<div class="p-col-12 pull-left no-padding">
+  <div class="edit-mail p-col-12 no-padding">
+    <input
+      pInputText
+      type="email"
+      [ngClass]="{
+        isInvalid:
+          (myemails.length == 0 && !hasPrivate && submitted && required) ||
+          (myEmails.dirty && newEmail.length == 0 && required && myemails.length == 0) ||
+          (showRequiredMessage && required)
+      }"
+      [(ngModel)]="newEmail"
+      (ngModelChange)="validateEmail()"
+      #myEmails="ngModel"
+    />
+
+    <button
+      *ngIf="!editMode"
+      class="btn btn-edit"
+      pButton
+      type="button"
+      icon="pi pi-plus"
+      [disabled]="newEmail.length == 0 || !validmail"
+      (click)="add(newEmail)"
+    ></button>
+
+    <button
+      *ngIf="editMode"
+      class="btn btn-edit"
+      pButton
+      type="button"
+      icon="pi pi-check"
+      [disabled]="newEmail.length == 0 || !validmail"
+      (click)="add(newEmail)"
+    ></button>
+    <div
+      *ngIf="
+        (myemails.length == 0 && submitted && !hasPrivate && newEmail.length == 0 && required) ||
+        (myEmails.dirty && newEmail.length == 0 && required && myemails.length == 0) ||
+        (showRequiredMessage && required)
+      "
+      class="msg"
+    >
+      Email is required
+    </div>
+  </div>
+</div>
+
+<div id="error" *ngIf="!validmail && newEmail.length != 0">
+  <span class="msg">Invalid Email</span>
+</div>
+
+<ul class="emails">
+  <li *ngFor="let email of myemails; let i = index" class="pointer">
+    <a class="mail-valid p-col-8 pull-left" *ngIf="isByFund">
+      {{ email.value }}
+    </a>
+
+    <a
+      *ngIf="!isByFund"
+      (click)="selectEmail(email)"
+      [ngClass]="{ selected: email.main == true, unselected: email.main == false }"
+      class="mail-valid p-col-8 pull-left"
+    >
+      <i
+        [ngClass]="{ selectedCheckMark: email.main == true, regularCheckMark: email.main == false }"
+        class="pi pi-check icon"
+      ></i>
+      {{ email.value }}
+    </a>
+
+    <div class="p-col-4 edit-mail pull-right no-padding">
+      <button class="btn-edit" pButton type="button" icon="pi pi-trash" (click)="delete(i)"></button>
+      <button class="btn-edit" pButton type="button" icon="pi pi-pencil" (click)="edit(email.value, i)"></button>
+      <button
+        *ngIf="email.exclusive"
+        class="btn-edit"
+        pButton
+        type="button"
+        icon="fa fa-lock"
+        (click)="email.exclusive = !email.exclusive"
+        title="Private email"
+      ></button>
+      <button
+        *ngIf="!email.exclusive"
+        class="btn-edit"
+        pButton
+        type="button"
+        icon="fa fa-unlock"
+        (click)="email.exclusive = !email.exclusive"
+        title="Public email"
+      ></button>
+    </div>
+  </li>
+</ul>

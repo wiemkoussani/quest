@@ -1,0 +1,229 @@
+<div id="shareholderSection">
+  <div class="p-col-4 p-toolbar-group-right">
+    <div id="shareholderModeToggle">
+      <button
+        pTooltip="{{ 'DEAL.DEAL_ITEMS.SHAREHOLDERS' | translate }}"
+        tooltipPosition="top"
+        pButton
+        type="button"
+        icon="fa fa-users"
+        class="icon-btn gray-icon z2"
+        (click)="isShareholderMode = true"
+      ></button>
+      <button
+        pTooltip="{{ 'DEAL.DEAL_ITEMS.DOCUMENTS' | translate }}"
+        tooltipPosition="top"
+        pButton
+        type="button"
+        icon="fa fa-file-alt"
+        class="icon-btn gray-icon z1"
+        (click)="isShareholderMode = false"
+      ></button>
+    </div>
+  </div>
+  <div *ngIf="isShareholderMode">
+    <div class="p-col-12">
+      <div id="shareholdingStatsSection" class="p-grid shareholder-val">
+        <div class="p-col-auto" *featureToggle="'SHAREHOLDER.SHARE_CAPITAL'">
+          <p>Share capital</p>
+          <label>{{ shareholdingStat?.shareCapital | number }}</label>
+        </div>
+        <div class="p-col" *featureToggle="'SHAREHOLDER.TOTAL_NUMBER_SHARES'">
+          <p>Total number of shares</p>
+          <label>{{ shareholdingStat?.totalNbOfShares | number }}</label>
+        </div>
+        <div class="p-col" *featureToggle="'SHAREHOLDER.NOMINAL_VALUE_IN_LCY'">
+          <p>Nominal value in Lcy</p>
+          <label>{{ shareholdingStat?.nominalValue | number }}</label>
+        </div>
+        <div class="p-col" *featureToggle="'SHAREHOLDER.REMAINING_NUMBER_SHARE'">
+          <p>Remaining nb of shares</p>
+          <label>{{ shareholdingStat?.remainingNumberOfshares | number }}</label>
+        </div>
+        <div class="p-col" *featureToggle="'SHAREHOLDER.NUMER_BOARD_SEATS'">
+          <p>Number of board seats</p>
+          <label>{{ shareholdingStat?.numberOfBoardSeats | number }}</label>
+        </div>
+        <div class="p-col" *featureToggle="'SHAREHOLDER.EQUITY_CAPITAL_BOARD_DIRECTORS'">
+          <p>Ekuity Capital at the board of directors</p>
+          <label>{{ shareholdingStat?.ekuityCapitalAtTheBoardOfDirectors | number }}</label>
+        </div>
+        <div class="p-col" *featureToggle="'SHAREHOLDER.EQUITY_CAPITAL_IN_COMPANY'">
+          <p>% shareholding (ekuity capital in company)</p>
+          <label>{{ shareholdingStat?.shareholding | number }}</label>
+        </div>
+        <div id="editStatsButton" class="p-col-auto blue-block">
+          <button
+            *ngIf="!data?.isReadOnlyAccessRights"
+            pButton
+            type="button"
+            icon="pi pi-pencil"
+            label="Edit"
+            class="blue-btn"
+            (click)="addShareholdingStats()"
+          ></button>
+        </div>
+        <!--<button id="buttonHistoryStat"  *ngIf='featureToggleService.isVisible("AUDIT.VIEW_HISTORY")' pButton type="button" icon="fa fa-eye" (click)="viewStatsHistory()" class="blue-btn" style="border-radius:2"></button>!-->
+      </div>
+    </div>
+
+    <p-toolbar>
+      <div class="ui-toolbar-group-right">
+        <button
+          id="addShareholderButton"
+          *ngIf="!data?.isReadOnlyAccessRights"
+          pButton
+          pRipple
+          class="orange-btn"
+          label="Add Shareholders"
+          (click)="addShareholders()"
+        ></button>
+        <button
+          id="historyFilterButton"
+          pButton
+          pRipple
+          (click)="showFilteredDates()"
+          label="History"
+          class="blue-border-btn"
+          *ngIf="shareholderHistoryParameters.filteredShareholders.length != 0"
+        ></button>
+      </div>
+    </p-toolbar>
+
+    <div id="dateSelector" *ngIf="shareholderHistoryParameters.filterOn" class="p-col-12 filter-section">
+      <div class="p-grid">
+        <div class="p-col-auto">
+          <h5 class="sub-title">Shareholders Dates</h5>
+        </div>
+        <div class="p-col" align="right">
+          <p-selectButton
+            [options]="shareholderHistoryParameters.shareholdersDates"
+            [(ngModel)]="shareholderHistoryParameters.selectedDate"
+            (onChange)="filterShareholdersByDate()"
+          ></p-selectButton>
+        </div>
+      </div>
+    </div>
+
+    <div class="section-not-found" *ngIf="shareholderHistoryParameters.filteredShareholders.length == 0">
+      No shareholders found
+    </div>
+
+    <p-treeTable
+      *ngIf="shareholderHistoryParameters.filteredShareholders.length > 0"
+      id="shareholderTreeTable"
+      #shareholderTable
+      [value]="shareholdersTree"
+      [columns]="shareholdersColumns"
+      class="scrollable-table"
+      styleClass="tree-table-style"
+      [paginator]="true"
+      [rows]="10"
+      [totalRecords]="shareholderHistoryParameters.filteredShareholders.length"
+    >
+      <ng-template pTemplate="caption">
+        <div class="p-toolbar-group-right right">
+          <input
+            type="text"
+            pInputText
+            size="50"
+            TableFilter
+            [configuration]="filterConfig"
+            placeholder="{{ 'TABLE.SEARCH' | translate }}"
+            class="input"
+          />
+          <button
+            id="exportShareholders"
+            pTooltip="{{ 'BUTTON.EXPORT' | translate }}"
+            tooltipPosition="top"
+            *ngIf="data.deal != null && shareholderHistoryParameters.filteredShareholders.length != 0"
+            pButton
+            icon="fa fa-cloud-download"
+            type="button"
+            Class="icon-btn icon-30 blue-border-icon"
+            (click)="exportCompanyShareholders()"
+          ></button>
+        </div>
+      </ng-template>
+      <ng-template pTemplate="colgroup" let-columns>
+        <colgroup>
+          <col *ngFor="let col of columns" />
+        </colgroup>
+      </ng-template>
+      <ng-template pTemplate="header">
+        <tr>
+          <th *ngFor="let col of shareholdersColumns">
+            {{ col.header }}
+          </th>
+          <th class="tab-col-3btn"></th>
+        </tr>
+      </ng-template>
+      <ng-template pTemplate="body" let-rowNode let-rowData="rowData">
+        <tr (dblclick)="editShareholder(rowData)">
+          <td>
+            <p-treeTableToggler [rowNode]="rowNode"></p-treeTableToggler>
+            {{ rowData.shareholder != null ? rowData.shareholder.name : 'Other shareholder' }}
+            <!-- {{shareholder.shareholder != null?shareholder.shareholder.name : 'Other shareholder'}} -->
+          </td>
+          <td>{{ rowData.type.value }}</td>
+          <td>{{ rowData.date | date : 'dd/MM/yyyy' }}</td>
+          <td>{{ rowData.sharesCount | number }}</td>
+          <td>{{ rowData.hold != null ? rowData.hold + '%' : '-' }}</td>
+          <td>{{ rowData.expected != null ? rowData.expected + '%' : '-' }}</td>
+          <td>{{ rowData.voteRightNumber != null ? rowData.voteRightNumber : '0' }}</td>
+          <td
+            id="shareholderActions"
+            [ngClass]="featureToggleService.isVisible('AUDIT.VIEW_HISTORY') ? 'tab-col-3btn' : 'tab-col-2btn'"
+          >
+            <button
+              pButton
+              type="button"
+              icon="pi pi-pencil"
+              (click)="editShareholder(rowData)"
+              class="icon-btn blue-border-btn"
+              *ngIf="rowData.level == 1"
+            ></button>
+            <button
+              pButton
+              type="button"
+              icon="pi pi-trash"
+              [disabled]="data?.isReadOnlyAccessRights"
+              (click)="removeShareholder(rowData)"
+              class="icon-btn gray-border-btn"
+              *ngIf="rowData.level == 1"
+            ></button>
+            <button
+              *ngIf="featureToggleService.isVisible('AUDIT.VIEW_HISTORY')"
+              pButton
+              type="button"
+              icon="pi pi-file"
+              class="ui-button-secondary"
+              (click)="viewShareholdersHistory(rowData)"
+              class="gray-border-btn icon-btn"
+            ></button>
+          </td>
+        </tr>
+      </ng-template>
+      <ng-template pTemplate="footer" let-columns>
+        <tr>
+          <th></th>
+          <th></th>
+          <th></th>
+          <th>{{ shareholdersTotal.totalSharesCount | number }}</th>
+          <th>{{ shareholdersTotal.totalHold }}%</th>
+          <th></th>
+          <th class="tab-col-2btn"></th>
+        </tr>
+      </ng-template>
+    </p-treeTable>
+
+    <div #governance></div>
+    <!-- <div #affiliate></div> -->
+    <div #addStats></div>
+    <div #addShareholder></div>
+  </div>
+
+  <div id="documentHistorySection" [ngClass]="{ hidden: isShareholderMode }">
+    <div #DocumentHistory></div>
+  </div>
+</div>

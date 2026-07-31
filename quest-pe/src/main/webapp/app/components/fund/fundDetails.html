@@ -1,0 +1,112 @@
+<scroll-top></scroll-top>
+<!-- <form name="fundForm" novalidate> -->
+	<div class="container-fluid height-all">
+	  		<div class="row">
+	  			<div class="header-view">
+	  				<h4 class="header-view_title">{{title}}</h4>
+	  			</div>
+	  			<div class="content-view height-all clearfx">
+	  			  <div class="breadcrumbs-container">
+						<ul class="breadcrumbs-menu-main">
+							<li class="item-breadcumbs">
+<!-- 						    	<i class="fa fa-home label-breadcumbs" aria-hidden="true" ng-click="openSubMenu('principalMenu')"></i>			    	 -->
+								<svg class="home-breadcrumbs" ng-click="openSubMenu('principalMenu')" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:svg="http://www.w3.org/2000/svg" xmlns="http://www.w3.org/2000/svg" xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" fill="#000000" version="1.1" x="0px" y="0px" viewBox="0 0 100 100">
+								<g transform="translate(0,-952.36218)"><path style="text-indent:0;text-transform:none;direction:ltr;block-progression:tb;baseline-shift:baseline;color:#000000;enable-background:accumulate;" d="m 49.994492,961.78371 c -0.61421,0.011 -1.23798,0.22983 -1.84375,0.625 l -38.000001,30 c -0.9761601,0.96925 -1.6623901,3.05625 -0.6562501,4.34375 1.0061301,1.28751 3.1221901,1.46026 4.3437501,0.375 l 36.156251,-28.53125 36.15625,28.53125 c 1.22156,1.08526 3.38223,0.94616 4.34375,-0.375 0.84367,-1.15924 0.63613,-3.37746 -0.65625,-4.34375 l -38,-30 c -0.62489,-0.43912 -1.22954,-0.63599 -1.84375,-0.625 z m -24,29.28125 -6,4.75 0,28.96874 a 3.0003,3.0003 0 0 0 3,3 l 19,0 a 3.0003,3.0003 0 0 0 3,-3 l 0,-17 10,0 0,17 a 3.0003,3.0003 0 0 0 3,3 l 19,0 a 3.0003,3.0003 0 0 0 3,-3 l 0,-28.96874 -6,-4.75 0,30.71874 -13,0 0,-17 a 3.0003,3.0003 0 0 0 -3,-3 l -16,0 a 3.0003,3.0003 0 0 0 -3,3 l 0,17 -13,0 0,-30.71874 z" fill="#000000" fill-opacity="1" stroke="none" marker="none" visibility="visible" display="inline" overflow="visible"></path></g></svg>
+						    </li>
+						    <li class="item-breadcumbs" ng-if="fundsRaisingMenu">
+						    	<i class="fa fa-angle-right" aria-hidden="true"></i>
+						    	<span  class="label-breadcrumbs" ng-click="openSubMenu('fundsRaising')" >Fund Raising</span>		    	
+						    </li>
+	    				</ul>
+	    				
+	    				<!-- Principal Menu -->
+	    				<div class="breadcrumbs-menu-container" ng-if="subMenu">
+		    				<ul class="breadcrumbs-menu" ng-if="principalMenu">
+								<li class="item-style" ng-click="openView('Profile')" ng-class="{'selected-view active-submenu':isActive('Profile')}">
+								 	<span>
+								 		<a class="default-link" href ="../fund/fundsIndex.html#/fundDetails/profile?id={{id}}">
+								 			<i class="fa fa-user" aria-hidden="true"></i>Profile
+								 		</a>
+								   </span>
+								</li>
+								<li class="item-style" ng-click="openView('Contacts')" ng-class="{'selected-view active-submenu':isActive('Contacts')}">
+								 	<span>
+								 		<a class="default-link" href="../fund/fundsIndex.html#/fundDetails/contact?id={{id}}">
+								 			<i class="fa fa-address-book-o" aria-hidden="true"></i>Contacts
+								 		</a>
+								 	</span>
+								</li>
+								<li class="item-style" ng-click="openView('Shareholding')" ng-class="{'selected-view active-submenu':isActive('Shareholding')}">
+									<span>
+										<a class="default-link" href="../fund/fundsIndex.html#/fundDetails/fundShareholding?id={{id}}">
+											<svg class="ico-sm" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" x="0px" y="0px" viewBox="0 0 24 24" enable-background="new 0 0 24 24" xml:space="preserve" style="&#10;"><g><circle cx="8" cy="4" r="4"/><path d="M16,12c-3.313,0-6,2.687-6,6s2.687,6,6,6s6-2.687,6-6h-6V12z M20.899,19c-0.465,2.279-2.484,4-4.899,4   c-2.757,0-5-2.243-5-5c0-2.415,1.721-4.435,4-4.899V19H20.899z"/><path d="M17,11v6h6C23,13.687,20.313,11,17,11z"/><path d="M13.64,10.359C13.138,10.133,12.586,10,12,10H4c-2.209,0-4,1.791-4,4v6h8.277c-0.165-0.641-0.262-1.309-0.262-2   C8.015,14.409,10.382,11.371,13.64,10.359z"/></g></svg>
+											Shareholding
+										</a>
+									</span>
+								</li>
+								<li class="item-style" ng-click="openView('Capital Calls & Dist')" ng-class="{'selected-view active-submenu':isActive('Capital Calls & Dist')}">
+									<span>
+										<a class="default-link" href="../fund/fundsIndex.html#/fundDetails/CapitalCallAndDists?id={{id}}">
+											<i class="fa fa-university" aria-hidden="true"></i>Capital Calls & Dist
+										</a>
+									</span>
+								</li>
+								
+								<li class="item-style" ng-click="openView('Portfolio')" ng-class="{'selected-view active-submenu':isActive('Portfolio')}">
+									<span>
+										<a class="default-link" href="../fund/fundsIndex.html#/fundDetails/fundPortfolio?id={{id}}">
+											<i class="fa fa-briefcase" aria-hidden="true"></i>Portfolio
+										</a>	
+									</span>
+								</li>
+								<li class="item-style" ng-click="openView('Valuation')" ng-class="{'selected-view active-submenu':isActive('Valuation')}">
+									<span>
+										<a class="default-link" href="../fund/fundsIndex.html#/fundDetails/fundValuation?id={{id}}">										
+											<i class="fa fa-bars" aria-hidden="true"></i>
+											<span>Valuation</span>
+										</a>									
+									</span>
+								</li>
+								<li class="item-style" ng-click="openView('Fund Cashflow')" ng-class="{'selected-view active-submenu':isActive('Fund Cashflow')}">
+								 	<span>
+								 		<a class="default-link" href="../fund/fundsIndex.html#/fundDetails/cashflow?id={{id}}">
+											<i class="fa fa-money" aria-hidden="true"></i>
+								 			Cashflows
+								 	 	</a>
+								 	</span> 
+								</li>
+								<li class="item-style" ng-click="openView('Fund Raising')" ng-class="{'selected-view active-submenu':isActive('Fund Raising')}">
+								 	<span>
+										<a class="default-link" href ="../fund/fundsIndex.html#/fundDetails/fundsRaising/fundRaising?id={{id}}">
+											<i class="fa fa-usd" aria-hidden="true"></i><span>Fund Raising</span>
+										</a>
+									</span>
+								</li>
+		  					</ul>
+		  					
+		  					<!-- Fund Raising -->
+		  					<!-- 
+		  					<ul class="breadcrumbs-menu submenu" ng-if="fundsRaisingMenu">
+								<li class="item-style" ng-click="openView('Fund Raising')" ng-class="{'selected-view':isActive('Fund Raising')}">
+									<span>
+										<a class="default-link" href ="../fund/fundsIndex.html#/fundDetails/fundsRaising/fundRaising?id={{id}}">
+											<i class="fa fa-line-chart" aria-hidden="true"></i>Fund Raising
+										</a>
+									</span>
+								</li>
+								<li class="item-style" ng-click="openView('Fund Raising Activities')" ng-class="{'selected-view':isActive('Fund Raising Activities')}">
+									<span>
+										<a class="default-link" href ="../fund/fundsIndex.html#/fundDetails/fundsRaising/activities?id={{id}}">
+											<i class="fa fa-area-chart" aria-hidden="true"></i> Fund Raising Activities
+										</a>
+									</span>
+								</li>
+		  					</ul>
+		  					 -->
+	    				</div>
+					</div>
+					<div ui-view></div>
+				</div>		    		
+	  	    </div>
+	</div>
+<!-- </form> -->

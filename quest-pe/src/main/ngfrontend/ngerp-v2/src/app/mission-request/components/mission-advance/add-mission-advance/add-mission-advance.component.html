@@ -1,0 +1,145 @@
+<div class="p-col-12 border no-padding">
+  <form #advanceForm="ngForm">
+    <div class="p-col-12">
+      <p-fieldset
+        class="p-col-6 pull-left contact-fieldset details-fieldset"
+        legend="{{ 'ADVANCE.COMPONENT_TITLE' | translate }}"
+      >
+        <div class="p-grid">
+          <div class="form-group p-col-6 pull-left input-container">
+            <div class="p-col-12 no-padding">
+              <label class="control-label">{{ 'ADVANCE.TITLE' | translate }}</label>
+              <input
+                class="CDinput"
+                name="title"
+                pInputText
+                [(ngModel)]="advance.title"
+                #title="ngModel"
+                (invalidInput)="title.invalid = $event"
+                type="text"
+              />
+            </div>
+          </div>
+          <div class="form-group p-col-6">
+            <div class="p-col-12 no-padding">
+              <label class="control-label required">{{ 'ADVANCE.AMOUNT' | translate }}</label>
+              <input
+                #amount
+                type="text"
+                number-format
+                pInputText
+                name="amount"
+                (number)="advance.amount = $event"
+                [stringToNumber]="advance.amount ? advance.amount.toString() : ''"
+                (invalidInput)="amount.invalid = $event"
+                required
+              />
+              <div class="msg" *ngIf="amount.invalid || (submitted && advance.amount == null)">
+                {{ 'REQUIRED.REQUIRED_VALUE' | translate }}
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="p-grid">
+          <div class="form-group p-col-6 pull-left input-container">
+            <label class="control-label required">{{ 'ADVANCE.CURRENCY' | translate }}</label>
+            <p-autoComplete
+              [dropdown]="true"
+              [minLength]="1"
+              [(ngModel)]="advance.currency"
+              name="currency"
+              #searchDirective="searchDirective"
+              search-directive
+              [suggestions]="searchDirective.searchResults"
+              field="name"
+              #currency="ngModel"
+              (invalidInput)="currency.invalid = $event"
+              (completeMethod)="searchDirective.syncSearch($event, Currencies, 'name')"
+              required
+            >
+            </p-autoComplete>
+            <div class="msg" *ngIf="currency.invalid && (submitted || currency.dirty)">
+              {{ 'REQUIRED.REQUIRED_CURRENCY' | translate }}
+            </div>
+          </div>
+          <div class="form-group p-col-6 pull-left input-container">
+            <label class="control-label">{{ 'ADVANCE.RECEIVED_BEFORE' | translate }}</label>
+            <p-calendar
+              [showIcon]="true"
+              dateFormat="dd/mm/yy"
+              name="receivedBefore"
+              [(ngModel)]="advance.receivedBefore"
+              #receivedBefore="ngModel"
+              (invalidInput)="receivedBefore.invalid = $event"
+              required
+            >
+            </p-calendar>
+            <div *ngIf="receivedBefore.invalid && (submitted || receivedBefore.dirty)" class="msg">
+              {{ 'REQUIRED.REQUIRED_FIELD' | translate }}
+            </div>
+          </div>
+        </div>
+        <div class="p-grid">
+          <div class="form-group p-col-12">
+            <label class="control-label">{{ 'ADVANCE.DESCRIPTION' | translate }}</label>
+            <div
+              class="p-grid froala-max-width"
+              name="description"
+              froala-directive
+              [(text)]="advance.description"
+            ></div>
+          </div>
+        </div>
+        <div class="p-grid">
+          <div class="form-group p-col-12">
+            <label class="control-label">{{ 'ADVANCE.ATTACHED_FILES' | translate }}</label>
+            <div document-upload [documents]="advance.attachments"></div>
+          </div>
+        </div>
+      </p-fieldset>
+    </div>
+  </form>
+</div>
+<p-footer class="footer-dialog">
+  <button
+    class="gray-btn ui-button-secondary"
+    pButton
+    type="button"
+    label="{{ 'BUTTON.CANCEL' | translate }}"
+    (click)="cancel()"
+  ></button>
+  <button
+    class="orange-btn"
+    pButton
+    type="button"
+    label="{{ 'BUTTON.SAVE' | translate }}"
+    (click)="
+      save(
+        currency.invalid ||
+          amount.invalid ||
+          amount.invalid ||
+          advance.amount == null ||
+          advance.receivedBefore == null ||
+          receivedBefore.invalid,
+        false
+      )
+    "
+  ></button>
+  <button
+    class="blue-btn"
+    pButton
+    type="button"
+    label="{{ 'BUTTON.SEND' | translate }}"
+    (click)="
+      save(
+        currency.invalid ||
+          amount.invalid ||
+          amount.invalid ||
+          advance.amount == null ||
+          advance.receivedBefore == null ||
+          receivedBefore.invalid,
+        true
+      )
+    "
+  ></button>
+</p-footer>

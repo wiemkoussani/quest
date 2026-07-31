@@ -1,0 +1,233 @@
+<!--title + add button-->
+<div *ngIf="data.ruleRelated != true">
+  <div class="header-component p-grid">
+    <div class="p-col-4">
+      <label class="component-title">{{ 'INVESTOR.LIST' | translate }}</label>
+    </div>
+    <div align="right" class="p-col-8">
+      <button
+        (click)="addInvestor()"
+        *ngIf="hasPermission('addInvestor')"
+        [disabled]="addDisabled"
+        class="orange-btn"
+        label="{{ 'INVESTOR.ADD_INVESTOR' | translate }}"
+        pButton
+        pRipple
+        type="button"
+        id="addInvestor"
+      ></button>
+    </div>
+  </div>
+
+  <app-table-menu
+    (filterButtonClick)="displaySearch = !displaySearch"
+    [filterCounter]="totalOfFilteredElements"
+    [items]="items"
+    [filterElements]="formControlProperties"
+    demoFilterId="investorsFilter"
+    speedDialId="investorsSpeedDial"
+  >
+  </app-table-menu>
+  <!-- filter -->
+  <p-sidebar [(visible)]="displaySearch" position="right" #sidebarRef>
+    <div class="filter-section">
+      <div class="filer-header">
+        <button
+          title="close"
+          class="close-sidebar-btn"
+          type="button"
+          (click)="closeSideBar()"
+          pButton
+          icon="pi pi-times"
+        ></button>
+        <div class="filter-title">
+          <span>Investors Filter</span>
+          <i class="pi pi-filter filter-icon"> </i>
+        </div>
+      </div>
+
+      <app-saved-search-Info
+        (cancel)="onSavedSearchInfoCancel()"
+        [currentSavedSearchName]="currentSavedSearchName"
+        *ngIf="currentSavedSearchName !== ''"
+      >
+      </app-saved-search-Info>
+
+      <form [formGroup]="filterForm">
+        <p-fieldset legend="{{ 'FILTER.CRITERIA' | translate }}">
+          <div class="p-grid">
+            <div class="form-group p-col-12">
+              <label class="control-label">{{ 'FILTER.CATEGORIES' | translate }}</label>
+              <p-autoComplete
+                #searchDirective="searchDirective"
+                search-directive
+                field="value"
+                formControlName="categories"
+                (completeMethod)="searchDirective.syncSearch($event, investorCategories, 'value')"
+                [suggestions]="searchDirective.searchResults"
+                [forceSelection]="true"
+                [multiple]="true"
+                [dropdown]="true"
+                appendTo="body"
+              >
+              </p-autoComplete>
+            </div>
+            <div class="p-col-12 form-group">
+              <label class="control-label">{{ 'FILTER.COUNTRY' | translate }}</label>
+              <country-tree #countryTreeComponent formControlName="locations"></country-tree>
+            </div>
+            <div class="p-col-12 form-group">
+              <label class="control-label">{{ 'FILTER.INVESTOR_STATUS' | translate }}</label>
+              <p-autoComplete
+                formControlName="status"
+                [forceSelection]="true"
+                [multiple]="true"
+                [dropdown]="true"
+                field="displayName"
+                [disabled]="data.investorType != 0"
+                [suggestions]="searchDirective.searchResults"
+                (completeMethod)="searchDirective.syncSearch($event, investorStatus, 'displayName')"
+                appendTo="body"
+              >
+              </p-autoComplete>
+            </div>
+            <div class="form-group p-col-12 sm-12">
+              <div class="form-group btn-inline-input">
+                <button
+                  type="button"
+                  pButton
+                  label="{{ 'FILTER.RESET' | translate }}"
+                  class="gray-btn"
+                  (click)="onResetFilter()"
+                ></button>
+                <button
+                  pButton
+                  label="{{ 'FILTER.LABEL' | translate }}"
+                  class="orange-btn"
+                  (click)="onFilterClick()"
+                ></button>
+              </div>
+            </div>
+          </div>
+        </p-fieldset>
+      </form>
+      <app-saved-search
+        #savedSearchComponent
+        [formGroup]="filterForm"
+        [formToSaveAsString]="this.filterForm.value"
+        [savedSearchType]="'INVESTOR'"
+        (selectedSavedSearch)="setFormValue($event)"
+        class="p-colo-3"
+      >
+      </app-saved-search>
+    </div>
+  </p-sidebar>
+</div>
+<!--table-->
+<q-table
+  [value]="investorList"
+  [showSearchBar]="data.ruleId == null"
+  [tableUtil]="tableUtil"
+  (onEdit)="editInvestor($event.entity)"
+  (td)="tableDirective = $event"
+  id="allInvestors"
+>
+  <ng-container *ngFor="let investorTemplate of investorTemplates">
+    <ng-template *ngIf="investorTemplate.dtoField != null" let-committee qTemplate="{{ investorTemplate.template }}">
+      {{ ContentUtil.getTransformedValue(investorTemplate, committee) }}
+    </ng-template>
+  </ng-container>
+
+  <ng-template let-investor qTemplate="countries">
+    <app-filterable-column (iconClick)="onCountryPatched(investor.countries)" [name]="'Country'">
+      <div multiple-values-grid-column [valuesGridColumns]="investor.countries"></div>
+    </app-filterable-column>
+  </ng-template>
+  <ng-template qTemplate="category" let-investor>
+    <app-filterable-column [name]="investor.category.value" (iconClick)="onCategoryClick(investor.category.value)"
+      >{{ investor.category.value }}
+    </app-filterable-column>
+  </ng-template>
+
+  <ng-template qTemplate="address" let-investor>
+    <div [froalaView]="investor?.fullAddress?.address | limitTo : '50'"></div>
+  </ng-template>
+
+  <ng-template qTemplate="status" let-investor>
+    <app-filterable-column [name]="investor.status" (iconClick)="onInvestorStatusClick(investor.status)">
+      {{ investor.status }}
+    </app-filterable-column>
+  </ng-template>
+
+  <ng-template qTemplate="about" let-investor>
+    <div [froalaView]="investor?.about | limitTo : '50'"></div>
+  </ng-template>
+
+  <ng-template qTemplate="controlButtons" let-investor>
+    <td [ngClass]="featureToggleService.isVisible('AUDIT.VIEW_HISTORY') ? 'tab-col-3btn' : 'tab-col-2btn'">
+      <div id="investorsActionButtons">
+        <button
+          pButton
+          class="icon-btn blue-border-btn"
+          *ngIf="hasPermission('editInvestor')"
+          (click)="editInvestor(investor)"
+          icon="fa fa-pencil"
+        ></button>
+
+        <button
+          pButton
+          class="icon-btn blue-border-btn"
+          (click)="showPanel($event, op, investor)"
+          icon="fas fa fa-ellipsis-h"
+          pTooltip="More options"
+        ></button>
+
+        <p-overlayPanel #op class="panel-deal no-padding panel-snap" [ngStyle]="{ width: '400px' }">
+          <div
+            *ngIf="featureToggleService.isVisible('AUDIT.VIEW_HISTORY')"
+            (click)="viewHistory(investor)"
+            class="more-buttons-container"
+          >
+            <button class="blue-border-btn icon-btn More-buttons" icon="pi pi-file" pButton type="button"></button>
+            <span class="More-buttons-text">Audit</span>
+          </div>
+          <div
+            class="more-buttons-container"
+            *ngIf="hasPermission('removeInvestor')"
+            #globalDeleteDirective="globalDeleteDirective"
+            global-delete
+            (click)="
+              isInvestorDeletable(investor)
+                ? globalDeleteDirective.remove(
+                    investorsService.verifyInvestorExistence,
+                    investorsService.removeInvestor
+                  )
+                : nope()
+            "
+            entityId="{{ investor.id }}"
+            type="investor"
+            entityName="{{ investor?.shortName }}"
+          >
+            <button
+              class="icon-btn blue-border-btn More-buttons"
+              icon="pi pi-trash"
+              [disabled]="!isInvestorDeletable(investor)"
+              pButton
+              type="button"
+            ></button>
+
+            <span class="More-buttons-text">{{ 'TABLE.DELETE' | translate }}</span>
+          </div>
+        </p-overlayPanel>
+      </div>
+    </td>
+  </ng-template>
+</q-table>
+
+<p-toast></p-toast>
+<app-waiting-state
+  [disappearAfterWithMilliSecond]="5000"
+  [waiting]="waitingForExport"
+  [operation]="Operations.EXPORTING"
+  [Item]="'Investors.csv'"
+></app-waiting-state>

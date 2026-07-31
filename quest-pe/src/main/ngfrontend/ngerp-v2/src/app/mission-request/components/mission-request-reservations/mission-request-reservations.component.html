@@ -1,0 +1,156 @@
+<p-toast></p-toast>
+<div class="scroll">
+  <form #missionRequestForm="ngForm">
+    <div class="p-col-12 container">
+      <p-fieldset
+        class="p-col-6 pull-left contact-fieldset details-fieldset"
+        legend="{{ 'MISSION_REQUEST.MEANS_OF_TRANSPORT_LIST' | translate }}"
+      >
+        <div class="header-component p-grid">
+          <div class="p-grid p-col-12" align="left"></div>
+          <div class="p-grid p-col-12">
+            <div class="p-col-4">
+              <label class="component-title">{{ 'MISSION_REQUEST.MEANS_OF_TRANSPORT_LIST' | translate }} </label>
+            </div>
+            <div align="right" class="p-col-8">
+              <button
+                class="btn-add"
+                label="{{ 'MISSION_REQUEST.ADD_RESERVATION' | translate }}"
+                (click)="addTransportReservation()"
+                pButton
+                type="button"
+              ></button>
+            </div>
+          </div>
+        </div>
+        <div class="p-col-12 no-padding">
+          <q-table
+            [tableUtil]="transportReservationTableUtil"
+            (onEdit)="editTransportReservation($event.entity)"
+            (td)="transportReservationTableDirective = $event"
+          >
+            <ng-template qTemplate="departurePoint" let-transportReservation>
+              {{ transportReservation.departurePoint?.name }}
+            </ng-template>
+            <ng-template qTemplate="arrivalPoint" let-transportReservation>
+              {{ transportReservation.arrivalPoint?.name }}
+            </ng-template>
+            <ng-template qTemplate="departureDate" let-transportReservation>
+              {{ transportReservation.departureDate | date : 'dd/MM/yyyy' }}
+            </ng-template>
+            <ng-template qTemplate="timePreference" let-transportReservation>
+              {{ transportReservation.timePreference?.value }}
+            </ng-template>
+            <ng-template qTemplate="classPreference" let-transportReservation>
+              {{ transportReservation.classPreference?.value }}
+            </ng-template>
+            <ng-template qTemplate="type" let-transportReservation>
+              {{ transportReservation.type?.value }}
+            </ng-template>
+            <ng-template qTemplate="budget" let-transportReservation>
+              {{ transportReservation.budget | numberFormat }}
+            </ng-template>
+            <ng-template qTemplate="currency" let-transportReservation>
+              {{ transportReservation.currency?.name }}
+            </ng-template>
+            <ng-template qTemplate="status" let-transportReservation>
+              <span class="tab-list-tag" [ngClass]="getClassBasedOnValue(transportReservation.status?.value)">{{
+                transportReservation.status?.value
+              }}</span>
+            </ng-template>
+            <ng-template qTemplate="controlButtons" let-transportReservation>
+              <td
+                [ngClass]="featureToggleService.isVisible('MISSION.VIEW_HISTORY') ? 'tab-col-3btn' : 'tab-col-2btn'"
+                align="right"
+                *ngIf="!data.validation"
+              >
+                <button
+                  pButton
+                  type="button"
+                  icon="pi pi-pencil"
+                  (click)="editTransportReservation(transportReservation)"
+                  class="icon-btn blue-border-btn"
+                ></button>
+                <button
+                  pButton
+                  type="button"
+                  icon="pi pi-trash"
+                  (click)="removeTransportReservation(transportReservation)"
+                  class="icon-btn gray-border-btn"
+                ></button>
+              </td>
+            </ng-template>
+          </q-table>
+        </div>
+      </p-fieldset>
+      <p-fieldset class="p-col-6 pull-left contact-fieldset details-fieldset" legend="Other Reservations">
+        <div class="header-component p-grid">
+          <div class="p-grid p-col-12" align="left"></div>
+          <div class="p-grid p-col-12">
+            <div class="p-col-4">
+              <label class="component-title">{{ 'MISSION_REQUEST.OTHER_RESERVATIONS_LIST' | translate }}</label>
+            </div>
+            <div align="right" class="p-col-8">
+              <button
+                class="btn-add"
+                label="{{ 'MISSION_REQUEST.ADD_RESERVATION' | translate }}"
+                (click)="addOtherReservation()"
+                pButton
+                type="button"
+              ></button>
+            </div>
+          </div>
+        </div>
+        <div class="p-col-12 no-padding">
+          <q-table
+            [tableUtil]="otherReservationTableUtil"
+            (onEdit)="editOtherReservation($event.entity)"
+            (td)="otherReservationTableDirective = $event"
+          >
+            <ng-template qTemplate="place" let-otherReservation>
+              {{ otherReservation.place?.name }}
+            </ng-template>
+            <ng-template qTemplate="startDate" let-otherReservation>
+              {{ otherReservation.startDate | date : 'dd/MM/yyyy' }}
+            </ng-template>
+            <ng-template qTemplate="endDate" let-otherReservation>
+              {{ otherReservation.endDate | date : 'dd/MM/yyyy' }}
+            </ng-template>
+            <ng-template qTemplate="type" let-otherReservation>
+              {{ otherReservation.type?.value }}
+            </ng-template>
+            <ng-template qTemplate="budget" let-otherReservation>
+              {{ otherReservation.budget | numberFormat }}
+            </ng-template>
+            <ng-template qTemplate="currency" let-otherReservation>
+              {{ otherReservation.currency?.name }}
+            </ng-template>
+            <ng-template qTemplate="status" let-otherReservation>
+              <span class="tab-list-tag" [ngClass]="getClassBasedOnValue(otherReservation.status?.value)">{{
+                otherReservation.status?.value
+              }}</span>
+            </ng-template>
+            <ng-template qTemplate="controlButtons" let-otherReservation>
+              <td align="right" *ngIf="!data.validation">
+                <button
+                  pButton
+                  type="button"
+                  icon="pi pi-pencil"
+                  (click)="editOtherReservation(otherReservation)"
+                  class="icon-btn blue-border-btn"
+                ></button>
+                <button
+                  pButton
+                  type="button"
+                  icon="pi pi-trash"
+                  (click)="removeOtherReservation(otherReservation)"
+                  class="icon-btn gray-border-btn"
+                ></button>
+              </td>
+            </ng-template>
+          </q-table>
+        </div>
+      </p-fieldset>
+    </div>
+  </form>
+</div>

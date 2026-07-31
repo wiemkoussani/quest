@@ -1,0 +1,166 @@
+<form id="shareholderFormSection" #shareholderForm="ngForm">
+  <div id="shareholderMainFields" class="p-col-12">
+    <div class="p-grid">
+      <div class="form-group p-col-6">
+        <label class="control-label required">{{ 'FUND.SHAREHOLDER.INVESTOR_NAME' | translate }}</label>
+
+        <div>
+          <p-autoComplete
+            #invest="ngModel"
+            name="investor"
+            [(ngModel)]="shareholder.investorEntity"
+            #searchDirective="searchDirective"
+            search-directive
+            [suggestions]="searchDirective.searchResults"
+            field="name"
+            (completeMethod)="searchDirective.syncSearch($event, investorParameters.investors, 'name')"
+            [required]="true"
+            [forceSelection]="true"
+            [dropdown]="true"
+            [ngClass]="{ 'isInvalid-autocomplete': invest.invalid && (invest.dirty || submitted) }"
+            [size]="30"
+            [minLength]="1"
+          >
+          </p-autoComplete>
+          <div *ngIf="invest.invalid && (invest.dirty || submitted)" class="msg">
+            {{ 'REQUIRED.SHAREHOLDER.REQUIRED_INVESTOR' | translate }}
+          </div>
+        </div>
+      </div>
+
+      <div class="form-group p-col-6">
+        <label class="control-label required">{{ 'FUND.SHAREHOLDER.LAST_DATE_SUBSCRIPTION' | translate }}</label>
+
+        <div>
+          <p-calendar
+            #Date="ngModel"
+            [required]="true"
+            name="date"
+            [(ngModel)]="shareholder.closingDate"
+            [showIcon]="true"
+            dateFormat="dd/mm/yy"
+            [ngClass]="{ 'isInvalid-autocomplete': Date.invalid && (Date.dirty || submitted) }"
+            [maxDate]="maxDate"
+          ></p-calendar>
+        </div>
+        <div *ngIf="Date.invalid && (Date.dirty || submitted)" class="msg">
+          {{ 'REQUIRED.SHAREHOLDER.REQUIRED_CLOSING_DATE' | translate }}
+        </div>
+      </div>
+    </div>
+
+    <div class="p-grid">
+      <div class="form-group p-col-6">
+        <label class="control-label required">{{ 'FUND.SHAREHOLDER.CLOSING_TYPE' | translate }}</label>
+
+        <div>
+          <p-autoComplete
+            #closingType="ngModel"
+            [required]="true"
+            name="closingType"
+            [(ngModel)]="shareholder.closingType"
+            #searchDirective="searchDirective"
+            search-directive
+            [suggestions]="searchDirective.searchResults"
+            field="value"
+            [required]="true"
+            (completeMethod)="searchDirective.syncSearch($event, investorParameters.closingTypes, 'value')"
+            [forceSelection]="true"
+            [dropdown]="true"
+            (onClear)="onClear('ClosingType')"
+            [size]="30"
+            [minLength]="1"
+            [ngClass]="{ 'isInvalid-autocomplete': closingType.invalid && (closingType.dirty || submitted) }"
+          >
+          </p-autoComplete>
+          <div *ngIf="closingType.invalid && (closingType.dirty || submitted)" class="msg">
+            {{ 'REQUIRED.SHAREHOLDER.REQUIRED_CLOSING_TYPE' | translate }}
+          </div>
+        </div>
+      </div>
+
+      <!--      <div class="form-group  p-col-6">-->
+      <!--    -->
+      <!--          <label class="control-label">{{'VEHICLES.INVESTOR_VEHICLES' | translate}} </label>-->
+      <!--        -->
+      <!--        <div>-->
+      <!--          <p-autoComplete  name="investorVehicle" [(ngModel)]="shareholder.investorVehicle"-->
+      <!--          #searchDirective='searchDirective' search-directive -->
+      <!--          [suggestions]="searchDirective.searchResults" field="name" [required]="true"-->
+      <!--          (completeMethod)="searchDirective.syncSearch($event,investorParameters.vehicles,'name')" -->
+      <!--          [forceSelection]="true" [dropdown]="true" (onClear)="onClear('Vehicle')"-->
+      <!--          [size]="30" [minLength]="1">-->
+
+      <!--          </p-autoComplete>-->
+      <!--        </div>-->
+      <!--      </div>-->
+    </div>
+
+    <div class="p-grid">
+      <div class="form-group p-col-6">
+        <label class="required control-label">{{ 'FUND.SHAREHOLDER.COMMITMENT_FCY' | translate }}</label>
+
+        <div>
+          <input
+            pInputText
+            number-format
+            (number)="shareholder.commitment = $event"
+            [stringToNumber]="shareholder.commitment.toString(10)"
+            (emptyNumber)="emptyCommitment = $event"
+            (keydown)="onDelete($event)"
+            type="text"
+            [ngClass]="{ 'isInvalid-autocomplete': emptyCommitment || (submitted && shareholder.commitment == 0) }"
+          />
+
+          <div *ngIf="emptyCommitment || (submitted && shareholder.commitment == 0)" class="msg">
+            {{ 'REQUIRED.SHAREHOLDER.REQUIRED_COMMITMENT' | translate }}
+          </div>
+        </div>
+      </div>
+      <div class="form-group p-col-6" *ngIf="featureToggleService.isVisible('FUND.SHAREHOLDER_TYPE')">
+        <label class="control-label" [ngClass]="{ required: featureToggleService.isApplicable('GRANTS_ACTIVE.YES') }"
+          >Type</label
+        >
+
+        <p-autoComplete
+          #investorType="ngModel"
+          #SearchDirective="searchDirective"
+          search-directive
+          (completeMethod)="SearchDirective.syncSearch($event, fundShareholdingOptions, 'label')"
+          (onSelect)="onSelect($event)"
+          (onClear)="onClear('fundShareholdingType')"
+          [(ngModel)]="fundShareholdingType"
+          [dropdown]="true"
+          [forceSelection]="true"
+          [minLength]="1"
+          [required]="true"
+          [size]="15"
+          [suggestions]="SearchDirective.searchResults"
+          field="label"
+          name="type"
+          [ngClass]="{
+            'isInvalid-autocomplete':
+              this.featureToggleService.isVisible('REQUIRED.SHAREHOLDER.REQUIRED_TYPE') &&
+              investorType.invalid &&
+              (investorType.dirty || submitted)
+          }"
+        >
+        </p-autoComplete>
+        <div
+          *ngIf="
+            this.featureToggleService.isVisible('REQUIRED.SHAREHOLDER.REQUIRED_TYPE') &&
+            investorType.invalid &&
+            (investorType.dirty || submitted)
+          "
+          class="msg"
+        >
+          {{ 'REQUIRED.SHAREHOLDER.REQUIRED_TYPE' | translate }}
+        </div>
+      </div>
+    </div>
+  </div>
+</form>
+<p-footer id="shareholderActions">
+  <button type="button" pButton (click)="cancel()" label="Cancel" class="gray-btn"></button>
+  <button type="button" pButton (click)="saveShareholder()" label="Save" class="orange-btn"></button>
+</p-footer>

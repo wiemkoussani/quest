@@ -1,0 +1,19 @@
+<input
+  (keydown)="onDelete($event)"
+  (number)="sendData($event)"
+  [disabled]="isDisabled"
+  [ngClass]="{
+    isInvalid: submitted && (fieldInfo.required || isMandatoryOverview) && numberValue === null,
+    'disabled-input': isDisabled
+  }"
+  [required]="fieldInfo.required || isMandatoryOverview"
+  [stringToNumber]="numberValue !== null ? numberValue : ''"
+  class="custom-input"
+  number-format
+  pInputText
+  type="text"
+/>
+
+<div *ngIf="submitted && (fieldInfo.required || isMandatoryOverview) && numberValue === null" class="msg">
+  *This field is required.
+</div>

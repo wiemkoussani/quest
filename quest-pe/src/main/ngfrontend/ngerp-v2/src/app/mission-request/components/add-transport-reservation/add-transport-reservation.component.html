@@ -1,0 +1,223 @@
+<div class="p-col-12 border no-padding">
+  <form #transportReservationForm="ngForm">
+    <div class="p-col-12">
+      <p-fieldset
+        class="p-col-6 pull-left contact-fieldset details-fieldset"
+        legend="{{ 'TRASPORT_RESERVATION.TITLE' | translate }}"
+      >
+        <div class="p-grid">
+          <div class="form-group p-col-6 pull-left input-container">
+            <label class="control-label required">{{ 'TRASPORT_RESERVATION.DEPARTURE_POINT' | translate }}</label>
+            <p-autoComplete
+              [dropdown]="true"
+              [minLength]="1"
+              [(ngModel)]="transportReservation.departurePoint"
+              name="departurePoint"
+              #departurePoint="ngModel"
+              #SearchDirective="searchDirective"
+              search-directive
+              field="name"
+              (completeMethod)="SearchDirective.syncSearch($event, countriesName, 'name')"
+              [forceSelection]="true"
+              [suggestions]="SearchDirective.searchResults"
+              (invalidInput)="departurePoint.invalid = $event"
+              required
+            >
+            </p-autoComplete>
+            <div *ngIf="departurePoint.invalid && (submitted || departurePoint.dirty)" class="msg">
+              {{ 'REQUIRED.REQUIRED_DEPARTURE_POINT' | translate }}
+            </div>
+          </div>
+          <div class="form-group p-col-6 country">
+            <label class="control-label required">{{ 'TRASPORT_RESERVATION.ARRIVAL_POINT' | translate }}</label>
+            <p-autoComplete
+              [dropdown]="true"
+              [minLength]="1"
+              [(ngModel)]="transportReservation.arrivalPoint"
+              name="arrivalPoint"
+              #arrivalPoint="ngModel"
+              (invalidInput)="arrivalPoint.invalid = $event"
+              #SearchDirective="searchDirective"
+              search-directive
+              field="name"
+              (completeMethod)="SearchDirective.syncSearch($event, countriesName, 'name')"
+              [forceSelection]="true"
+              [suggestions]="SearchDirective.searchResults"
+              required
+            >
+            </p-autoComplete>
+            <div *ngIf="arrivalPoint.invalid && (submitted || arrivalPoint.dirty)" class="msg">
+              {{ 'REQUIRED.REQUIRED_ARRIVAL_POINT' | translate }}
+            </div>
+          </div>
+        </div>
+        <div class="p-grid">
+          <div class="form-group p-col-6 pull-left input-container">
+            <div class="p-col-12 no-padding">
+              <label class="control-label required">{{ 'TRASPORT_RESERVATION.DEPARTURE_DATE' | translate }}</label>
+              <p-calendar
+                [showIcon]="true"
+                dateFormat="dd/mm/yy"
+                name="departureDate"
+                [(ngModel)]="transportReservation.departureDate"
+                #departureDate="ngModel"
+                (invalidInput)="departureDate.invalid = $event"
+                required
+              >
+              </p-calendar>
+              <div *ngIf="departureDate.invalid && (submitted || departureDate.dirty)" class="msg">
+                {{ 'REQUIRED.REQUIRED_DEPARTURE_DATE' | translate }}
+              </div>
+            </div>
+          </div>
+          <div class="form-group p-col-6 pull-left input-container">
+            <label class="control-label">{{ 'TRASPORT_RESERVATION.TIME_PREFERENCE' | translate }}</label>
+            <p-autoComplete
+              [dropdown]="true"
+              [minLength]="1"
+              [(ngModel)]="transportReservation.timePreference"
+              name="timePreferences"
+              #timePreferences="ngModel"
+              #searchDirective="searchDirective"
+              search-directive
+              [suggestions]="searchDirective.searchResults"
+              field="value"
+              (completeMethod)="searchDirective.syncSearch($event, timePreference, 'value')"
+              [forceSelection]="true"
+            >
+            </p-autoComplete>
+          </div>
+        </div>
+        <div class="p-grid">
+          <div class="form-group p-col-6 pull-left input-container">
+            <label class="control-label">{{ 'TRASPORT_RESERVATION.CLASS_PREFERENCE' | translate }}</label>
+            <p-autoComplete
+              [dropdown]="true"
+              [minLength]="1"
+              [(ngModel)]="transportReservation.classPreference"
+              name="classPreferences"
+              #classPreferences="ngModel"
+              #searchDirective="searchDirective"
+              search-directive
+              [suggestions]="searchDirective.searchResults"
+              field="value"
+              (completeMethod)="searchDirective.syncSearch($event, classPreference, 'value')"
+              [forceSelection]="true"
+            >
+            </p-autoComplete>
+          </div>
+          <div class="form-group p-col-6 pull-left input-container">
+            <label class="control-label required">{{ 'TRASPORT_RESERVATION.TYPE' | translate }}</label>
+            <p-autoComplete
+              [dropdown]="true"
+              [minLength]="1"
+              [(ngModel)]="transportReservation.type"
+              name="type"
+              #type="ngModel"
+              #searchDirective="searchDirective"
+              search-directive
+              [suggestions]="searchDirective.searchResults"
+              field="value"
+              (completeMethod)="searchDirective.syncSearch($event, types, 'value')"
+              [forceSelection]="true"
+              (invalidInput)="type.invalid = $event"
+              required
+            >
+            </p-autoComplete>
+            <div *ngIf="type.invalid && (submitted || type.dirty)" class="msg">
+              {{ 'REQUIRED.REQUIRED_TYPE' | translate }}
+            </div>
+          </div>
+        </div>
+        <div class="p-grid">
+          <div class="form-group p-col-6 pull-left input-container">
+            <label class="control-label required">{{ 'TRASPORT_RESERVATION.CURRENCY' | translate }}</label>
+            <p-autoComplete
+              [dropdown]="true"
+              [minLength]="1"
+              [(ngModel)]="transportReservation.currency"
+              name="currency"
+              #currency="ngModel"
+              #searchDirective="searchDirective"
+              search-directive
+              [suggestions]="searchDirective.searchResults"
+              field="name"
+              (invalidInput)="currency.invalid = $event"
+              (completeMethod)="searchDirective.syncSearch($event, currencies, 'name')"
+              required
+            >
+            </p-autoComplete>
+            <div *ngIf="currency.invalid && (submitted || currency.dirty)" class="msg">
+              {{ 'REQUIRED.REQUIRED_CURRENCY' | translate }}
+            </div>
+          </div>
+          <div class="form-group p-col-6 pull-left input-container">
+            <label class="control-label">{{ 'TRASPORT_RESERVATION.BUDGET' | translate }}</label>
+            <input
+              (keydown)="onDelete($event)"
+              #budget
+              type="text"
+              number-format
+              pInputText
+              name="budget"
+              (invalidInput)="budget.invalid = $event"
+              (number)="transportReservation.budget = $event"
+              [stringToNumber]="transportReservation.budget ? transportReservation.budget.toString() : ''"
+              required
+            />
+          </div>
+        </div>
+        <div class="form-group p-col-6">
+          <div class="p-col-12 no-padding">
+            <label class="control-label required">{{ 'TRASPORT_RESERVATION.STATUS' | translate }}</label>
+            <p-autoComplete
+              [dropdown]="true"
+              [minLength]="1"
+              [(ngModel)]="transportReservation.status"
+              name="status"
+              #searchDirective="searchDirective"
+              search-directive
+              [suggestions]="searchDirective.searchResults"
+              field="value"
+              (completeMethod)="searchDirective.syncSearch($event, statusList, 'value')"
+              #status="ngModel"
+              (invalidInput)="status.invalid = $event"
+              [disabled]="false"
+              required
+            >
+            </p-autoComplete>
+            <div class="msg" *ngIf="status.invalid && (submitted || status.dirty)">
+              {{ 'REQUIRED.REQUIRED_CATEGORY' | translate }}
+            </div>
+          </div>
+        </div>
+      </p-fieldset>
+    </div>
+  </form>
+</div>
+<p-footer class="footer-dialog revision">
+  <button
+    (click)="cancel()"
+    class="gray-btn ui-button-secondary"
+    pButton
+    type="button"
+    label="{{ 'BUTTON.CANCEL' | translate }}"
+  ></button>
+  <button
+    (click)="
+      save(
+        departureDate.invalid ||
+          departurePoint.invalid ||
+          arrivalPoint.invalid ||
+          type.invalid ||
+          budget.invalid ||
+          currency.invalid ||
+          status.invalid
+      )
+    "
+    class="orange-btn"
+    pButton
+    type="button"
+    label="{{ 'BUTTON.SAVE' | translate }}"
+  ></button>
+</p-footer>

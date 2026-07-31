@@ -1,0 +1,277 @@
+<p-toast></p-toast>
+<form #CapitalCallsForm="ngForm">
+  <div class="p-col-12">
+    <div class="p-grid">
+      <div id="capitalCallInvestor" class="form-group p-col-6" #searchDirective="searchDirective" search-directive>
+        <label class="control-label required">{{ 'TABLE.INVESTOR_NAME' | translate }} </label>
+        <!-- <div class="p-inputgroup">
+                                                  <span class="p-inputgroup-addon"><i class="fas fa-search"></i></span>
+                                                  <p-autoComplete
+                                                    #searchDirective="searchDirective"
+                                                    search-directive
+                                                    #investor="ngModel"
+                                                    [required]="true"
+                                                    name="investor"
+                                                    [(ngModel)]="capitalCall.investor"
+                                                    [suggestions]="searchDirective.searchResults"
+                                                    field="name"
+                                                    [forceSelection]="true"
+                                                    (completeMethod)="searchDirective.asyncSearch($event, searchService.searchInvestors)"
+                                                    [disabled]="data.capitalCall != null && data.capitalCall.investor !== null"
+                                                    [ngClass]="{ 'isInvalid-autocomplete': (submitted || investor.dirty) && investor.invalid }"
+                                                    [size]="30"
+                                                    [minLength]="1"
+                                                    (onClear)="capitalCall.investor = null"
+                                                  >
+                                                  </p-autoComplete>
+                                                  <div *ngIf="(submitted || investor.dirty) && investor.invalid" class="msg">
+                                                    {{ 'REQUIRED.REQUIRED_INVESTOR' | translate }}
+                                                  </div>
+                                                </div> -->
+        <custom-search-auto-complete
+          [searchMethod]="searchService.searchInvestors"
+          [coverter]="searchService.groupInvestors"
+          [(model)]="capitalCall.investor"
+          [isMultipleSelection]="false"
+          class="attached-search"
+          [isDisabled]="data.capitalCall != null && data.capitalCall.investor !== null"
+          [submitted]="submitted"
+          [isValid]="capitalCall.investor != null"
+          (onSelect)="getSubscriptionList(); capitalCall.fundShareholding = null"
+          (clearEvent)="capitalCall.investor = null"
+        >
+        </custom-search-auto-complete>
+        <div *ngIf="submitted && capitalCall.investor == null" class="msg">
+          {{ 'REQUIRED.REQUIRED_INVESTOR' | translate }}
+        </div>
+      </div>
+      <div id="capitalCallType" class="form-group p-col-6">
+        <label class="control-label required">{{ 'TABLE.TYPE_CASHFLOW' | translate }} </label>
+        <div>
+          <p-autoComplete
+            #type="ngModel"
+            [required]="true"
+            name="type"
+            [(ngModel)]="capitalCall.typeCashflow"
+            [suggestions]="searchDirective.searchResults"
+            field="code"
+            [forceSelection]="true"
+            (completeMethod)="searchDirective.syncSearch($event, capitalCallAndDistParameters.cashflowTypes, 'code')"
+            [ngClass]="{ 'isInvalid-autocomplete': (submitted || type.dirty) && type.invalid }"
+            [size]="30"
+            [minLength]="1"
+            [dropdown]="true"
+            (onSelect)="clearSubFunOrFunshareHolding()"
+            (onClear)="capitalCall.typeCashflow = null"
+          >
+          </p-autoComplete>
+          <div *ngIf="(submitted || type.dirty) && type.invalid" class="msg">
+            {{ 'REQUIRED.REQUIRED_CASHFLOW_TYPE' | translate }}
+          </div>
+        </div>
+      </div>
+    </div>
+    <div
+      *ngIf="
+        featureToggleService.isVisible('CASHFLOW.CASHFLOW_DIALOG.SUBFUND') &&
+        (capitalCall.typeCashflow?.type == 'DISTRIBUTION' ||
+          capitalCall.typeCashflow?.type == 'DISTRIBUTION_OF_CURRENT_PROCEEDS')
+      "
+      class="form-group p-col-4"
+    >
+      <label class="control-label required">{{ 'CASHFLOW.CASHFLOW_DIALOG.SUBFUND' | translate }} </label>
+
+      <div>
+        <p-autoComplete
+          #searchDirective="searchDirective"
+          search-directive
+          #SubFund="ngModel"
+          [required]="true"
+          name="SubFund"
+          [(ngModel)]="capitalCall.subFund"
+          [suggestions]="searchDirective.searchResults"
+          placeholder="{{ 'CASHFLOW.CASHFLOW_DIALOG.SUBFUND' | translate }}"
+          field="releaseYear"
+          [forceSelection]="true"
+          (completeMethod)="searchDirective.syncSearch($event, subFundList, 'releaseYear')"
+          [size]="30"
+          [minLength]="1"
+          [dropdown]="true"
+          (onClear)="capitalCall.subFund = null"
+          [ngClass]="{ 'isInvalid-autocomplete': (submitted || SubFund.dirty) && SubFund.invalid }"
+        >
+        </p-autoComplete>
+        <div *ngIf="SubFund.invalid && (submitted || SubFund.dirty)" class="msg">
+          {{ 'CASHFLOW.CASHFLOW_DIALOG.SUBFUND' | translate }} {{ 'REQUIRED.IS_REQUIRED' | translate }}
+        </div>
+        <div *ngIf="submitted && capitalCall.subFund != null && !capitalCall.subFund.active" class="msg">
+          {{ 'LIBERATION.INVALID_SUB_FUND_VALUE' | translate }}
+        </div>
+      </div>
+    </div>
+    <div
+      *ngIf="
+        featureToggleService.isVisible('CASHFLOW.CASHFLOW_DIALOG.SUBSCRIPTION') &&
+        capitalCall.typeCashflow?.type == 'CAPITAL_CALL'
+      "
+      class="form-group p-col-4"
+    >
+      <label class="control-label required">{{ 'CASHFLOW.CASHFLOW_DIALOG.SUBSCRIPTION' | translate }} </label>
+
+      <div>
+        <p-autoComplete
+          #searchDirective="searchDirective"
+          search-directive
+          #Subscription="ngModel"
+          [required]="true"
+          name="Subscription"
+          [(ngModel)]="capitalCall.fundShareholding"
+          [disabled]="!capitalCall.investor"
+          [suggestions]="searchDirective.searchResults"
+          placeholder="{{ 'CASHFLOW.CASHFLOW_DIALOG.SUBSCRIPTION' | translate }}"
+          field="subscriptionDisplay"
+          [forceSelection]="true"
+          (completeMethod)="searchDirective.syncSearch($event, subscriptionList, 'subscriptionDisplay')"
+          [size]="30"
+          [minLength]="1"
+          [dropdown]="true"
+          (onClear)="capitalCall.fundShareholding = null"
+          [ngClass]="{ 'isInvalid-autocomplete': (submitted || Subscription.dirty) && Subscription.invalid }"
+        >
+        </p-autoComplete>
+        <div *ngIf="Subscription.invalid && (submitted || Subscription.dirty)" class="msg">
+          {{ 'CASHFLOW.CASHFLOW_DIALOG.SUBSCRIPTION' | translate }} {{ 'REQUIRED.IS_REQUIRED' | translate }}
+        </div>
+      </div>
+    </div>
+
+    <div class="p-grid">
+      <div
+        id="capitalCallAmount"
+        *ngIf="featureToggleService.isVisible('CAPITAL_CALL.CURRENCY')"
+        class="form-group p-col-6"
+      >
+        <label class="control-label"> {{ 'CAPITAL_CALL.CURRENCY' | translate }} </label>
+        <p-autoComplete
+          name="currency"
+          [(ngModel)]="capitalCall.currency"
+          [suggestions]="searchDirective.searchResults"
+          [disabled]="data?.readOnly"
+          field="name"
+          [forceSelection]="true"
+          (onSelect)="convertAmount($event)"
+          (completeMethod)="searchDirective.syncSearch($event, capitalCallAndDistParameters.currencies, 'name')"
+          [size]="30"
+          [minLength]="1"
+          [dropdown]="true"
+          (onClear)="onClear('Currency')"
+        >
+        </p-autoComplete>
+      </div>
+    </div>
+    <div class="p-grid">
+      <div *ngIf="featureToggleService.isVisible('CAPITAL_CALL.AMOUNT')" class="form-group p-col-6">
+        <label class="control-label required">{{ 'CAPITAL_CALL.AMOUNT' | translate }} </label>
+        <div>
+          <input
+            (number)="capitalCall.amountSecondary = $event"
+            (input)="convertAmountToFundCcyAmount()"
+            [stringToNumber]="capitalCall.amountSecondary != null ? capitalCall.amountSecondary.toString(10) : ''"
+            number-format
+            (keydown)="onDelete($event)"
+            pInputText
+            type="text"
+            required
+            name="amountSecondary"
+            [ngClass]="{ isInvalid: emptyAmount || (submitted && emptyAmount) }"
+            [min]="0"
+            size="30"
+            (emptyNumber)="emptyAmount = $event"
+          />
+        </div>
+        <div *ngIf="emptyAmount || (submitted && emptyAmount)" class="msg">
+          {{ 'REQUIRED.REQUIRED_AMOUNNT' | translate }}
+        </div>
+      </div>
+      <div class="form-group p-col-6">
+        <label class="control-label required">
+          {{
+            this.featureToggleService.isApplicable('GRANTS_ACTIVE.NO')
+              ? ('CAPITAL_CALL.AMOUNT' | translate)
+              : ('CAPITAL_CALL.AMOUNT_FUND_CCY' | translate)
+          }}
+        </label>
+        <div>
+          <input
+            (number)="capitalCall.amount = $event"
+            [stringToNumber]="capitalCall.amount != null ? capitalCall.amount.toString(10) : ''"
+            number-format
+            (keydown)="onDeleteEvent($event)"
+            pInputText
+            type="text"
+            required
+            name="amount"
+            [ngClass]="{ isInvalid: submitted && emptyAmount }"
+            [min]="0"
+            size="30"
+            (emptyNumber)="emptyAmount = $event"
+            placeholder="0"
+          />
+        </div>
+        <div *ngIf="submitted && emptyAmount" class="msg">
+          {{ 'REQUIRED.REQUIRED_AMOUNNT' | translate }}
+        </div>
+      </div>
+      <div id="capitalCallDate" class="form-group p-col-6">
+        <label class="control-label required">Date </label>
+        <div>
+          <p-calendar
+            #Date="ngModel"
+            [ngClass]="{ 'isInvalid-autocomplete': (submitted || Date.dirty) && Date.invalid }"
+            [required]="true"
+            name="Date"
+            [(ngModel)]="capitalCall.date"
+            [showIcon]="true"
+            dateFormat="dd/mm/yy"
+          ></p-calendar>
+        </div>
+        <div *ngIf="(submitted || Date.dirty) && Date.invalid" class="msg">
+          {{ 'REQUIRED.REQUIRED_DATE' | translate }}
+        </div>
+        <div *ngIf="submitted && capitalCall?.date && !dateAfterRepaymentStartDate(capitalCall.date)" class="msg">
+          {{ 'LIBERATION.INVALID_DATE_BEFORE_RESTITUTION_START_DATE' | translate }}
+        </div>
+        <div
+          *ngIf="submitted && capitalCall?.date && !dateAfterPreLiquidationOpeningDate(capitalCall.date)"
+          class="msg"
+        >
+          {{ 'LIBERATION.INVALID_DISTRIBUTION_DATE_BEFORE_PRE_LIQUIDATION_OPENING_DATE' | translate }}
+        </div>
+      </div>
+    </div>
+    <div class="p-grid">
+      <div class="form-group p-col-12">
+        <label class="control-label">Description</label>
+        <div>
+          <div
+            #FRDesc
+            (invalidPlainText)="FRDesc.invalid = $event"
+            class="p-grid"
+            froala-directive
+            [(text)]="capitalCall.description"
+          ></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</form>
+<p-footer id="capitalCallFooterActions">
+  <button type="button" pButton (click)="cancel()" label="{{ 'BUTTON.CANCEL' | translate }}" class="gray-btn"></button>
+  <button
+    type="button"
+    pButton
+    (click)="saveCapitalCall(FRDesc.invalid)"
+    label="{{ 'BUTTON.SAVE' | translate }}"
+    class="orange-btn"
+  ></button>
+</p-footer>

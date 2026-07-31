@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en" ng-app="account">
+<head>
+<meta charset="UTF-8">
+<link rel="shortcut icon" href="assets/img/favicon.ico" />
+<link rel="stylesheet" type="text/css"
+  href="../../../assets/bower_components/bootstrap/dist/css/bootstrap.min.css" />
+<link rel="stylesheet" type="text/css"
+  href="../../../assets/bower_components/components-font-awesome/css/font-awesome.min.css" />
+<link rel="stylesheet" type="text/css" href="../../../assets/css/login.css" />
+<title>Unlock Account User AfricInvest ERP</title>
+</head>
+<body ng-controller="unlockAccountCtrl " class="bg-background">
+  <div ng-view class="main-lock">
+    <div id="lock-form-wrapper">
+      <div id="login-form">
+        <p class="title-unlock">
+          <i class="fa fa-lock" aria-hidden="true"></i>unlock account
+        </p>
+        <form>
+          <div class="form-group">
+            <label for="tkn-input"></label> <i class="fa fa-unlock icon-log" aria-hidden="true"></i>
+            <input id="tkn-input" name="token" type="text" class="form-control input-login"
+              placeholder="Token" ng-model="token">
+             <p ng-show="failed">
+              <span class="erreur">Your token is not valid.</span>
+            </p>
+          </div>
+          <button type="submit" ng-click="unlockAccount(token)" class="btn btn-login">
+            <b>Unlock</b>
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+</body>
+<script type="text/javascript" src="../../../assets/bower_components/jquery/dist/jquery.min.js"></script>
+<script type="text/javascript" src="../../../assets/bower_components/angular/angular.min.js"></script>
+<script type="text/javascript"
+  src="../../../assets/bower_components/angular-resource/angular-resource.min.js"></script>
+<script type="text/javascript" src="../../../assets/bower_components/jquery-ui/jquery-ui.min.js"></script>
+<script type="text/javascript"
+  src="../../../assets/bower_components/bootstrap/dist/js/bootstrap.min.js"></script>
+<script type="text/javascript"
+  src="../../../assets/bower_components/angular-bootstrap/ui-bootstrap-tpls.min.js"></script>
+<script type="text/javascript" src="../../resources/components/public/unlock-account.js"></script>
+<script type="text/javascript" src="../../resources/components/public/resources.login.js"></script>
+</html>

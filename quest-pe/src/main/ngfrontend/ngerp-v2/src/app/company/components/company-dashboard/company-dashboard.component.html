@@ -1,0 +1,304 @@
+<div *ngIf="isLoaded && company" id="companyProfileOverview" class="p-m-2 scroll-sm">
+  <!--  header -->
+  <div id="companyProfileHeader" class="layout-1-2 p-col-12 p-mt-3">
+    <!--  logo  -->
+    <div class="image-logo-container">
+      <img *ngIf="companyLogo; else defaultLogo" class="default-logo" [src]="companyLogo" alt="Company logo" />
+      <ng-template #defaultLogo>
+        <img class="image-logo" src="assets/img/image.png" alt="Default logo" />
+      </ng-template>
+    </div>
+
+    <!-- name + description + website link + category -->
+    <p-fieldset [legend]="'COMPANY.LEGENDS.0' | translate">
+      <div class="p-ml-1">
+        <div class="name p-mt-2">
+          <h1 class="no-margin" *ngIf="company?.name; else noCompanyName">
+            {{ company.name }}
+          </h1>
+
+          <ng-template #noCompanyName>
+            <span class="section-not-found p-mt-1">
+              {{ 'COMPANY.DATA_NOT_FOUND' | translate }}
+            </span>
+          </ng-template>
+          <span *ngIf="hasCompanyCategory(); else noCategory" class="badge badge-info p-ml-3">
+            {{ company.category }}
+          </span>
+
+          <ng-template #noCategory>
+            <span class="section-not-found">
+              {{ 'COMPANY.DATA_NOT_FOUND' | translate }}
+            </span>
+          </ng-template>
+        </div>
+
+        <div
+          *ngIf="hasCompanyDescription(); else noDescription"
+          [innerHTML]="companyDescription"
+          class="company-description"
+        ></div>
+
+        <ng-template #noDescription>
+          <div class="section-not-found p-mt-1">
+            {{ 'COMPANY.DATA_NOT_FOUND' | translate }}
+          </div>
+        </ng-template>
+
+        <a *ngIf="isLoaded && hasWebsite(); else noWebsite" [href]="websiteUrl" target="_blank">
+          {{ websiteUrl }}
+        </a>
+
+        <ng-template #noWebsite>
+          <span class="section-not-found p-mt-1">
+            {{ 'COMPANY.DATA_NOT_FOUND' | translate }}
+          </span>
+        </ng-template>
+      </div>
+    </p-fieldset>
+  </div>
+  <!--  Details + Timeline  -->
+  <div class="p-grid">
+    <!-- details -->
+    <div class="p-col-12 p-md-6 sm-12 md-12 p-d-flex">
+      <p-fieldset
+        id="companyDetailsSection"
+        [legend]="'COMPANY.MORE_DETAILS' | translate"
+        styleClass="p-d-flex p-flex-column p-flex-1 full-height-fieldset"
+      >
+        <div class="p-grid p-fluid p-flex-1 p-align-start">
+          <!-- ROW 1 : primary sector + secondary sector-->
+          <div class="p-col-12 p-md-6">
+            <h2 class="title">{{ 'COMPANY.PRIMARY_SECTOR' | translate }}</h2>
+            <div class="section-not-found" *ngIf="!hasPrimarySector()">
+              {{ 'COMPANY.DATA_NOT_FOUND' | translate }}
+            </div>
+            <div class="badge-container" *ngIf="hasPrimarySector()">
+              <span
+                *ngFor="let sector of company.companySector.slice(0, 2)"
+                class="badge badge-info p-m-1"
+                pTooltip="{{ sector.name }}"
+              >
+                {{ sector.name | limitTo : '30' }}
+              </span>
+              <span
+                class="badge badge-info cursor-pointer p-m-1"
+                *ngIf="company.companySector.length > 2"
+                (click)="showPanel($event, primarySectorPanel)"
+              >
+                {{ '+ ' + (company.companySector.length - 2) }}
+              </span>
+            </div>
+            <p-overlayPanel #primarySectorPanel>
+              <div class="overlay-content" *ngIf="company.companySector.length > 2">
+                <div *ngFor="let sector of company.companySector.slice(2)" class="badge badge-info p-m-1">
+                  {{ sector.name }}
+                </div>
+              </div>
+            </p-overlayPanel>
+          </div>
+          <div class="p-col-12 p-md-6">
+            <h2 class="title">{{ 'COMPANY.SECONDARY_SECTOR' | translate }}</h2>
+            <div class="section-not-found" *ngIf="!hasSecondarySector()">
+              {{ 'COMPANY.DATA_NOT_FOUND' | translate }}
+            </div>
+            <div class="badge-container" *ngIf="hasSecondarySector()">
+              <span
+                *ngFor="let sector of company.groupIndustry.slice(0, 2)"
+                class="badge badge-info p-m-1"
+                pTooltip="{{ sector.name }}"
+              >
+                {{ sector.name | limitTo : '30' }}
+              </span>
+              <span
+                class="badge badge-info cursor-pointer p-m-1"
+                *ngIf="company.groupIndustry.length > 2"
+                (click)="showPanel($event, secondarySectorPanel)"
+              >
+                {{ '+ ' + (company.groupIndustry.length - 2) }}
+              </span>
+            </div>
+            <p-overlayPanel #secondarySectorPanel>
+              <div class="overlay-content" *ngIf="company.groupIndustry.length > 2">
+                <div *ngFor="let sector of company.groupIndustry.slice(2)" class="badge badge-info p-m-1">
+                  {{ sector.name }}
+                </div>
+              </div>
+            </p-overlayPanel>
+          </div>
+          <!-- ROW 2 main contact + company owner-->
+          <div class="p-col-12 p-md-6">
+            <h2 class="title p-mt-1">{{ 'COMPANY.MAIN_CONTACT' | translate }}</h2>
+            <div class="section-not-found" *ngIf="!hasMainContact()">
+              {{ 'COMPANY.DATA_NOT_FOUND' | translate }}
+            </div>
+            <div class="badge-container" *ngIf="hasMainContact()">
+              <span
+                *ngFor="let contact of mainContactsLabels.slice(0, 2)"
+                class="badge badge-info p-m-1"
+                pTooltip="{{ contact }}"
+              >
+                {{ contact | limitTo : '40' }}
+              </span>
+              <span
+                class="badge badge-info cursor-pointer p-m-1"
+                *ngIf="mainContactsLabels.length > 2"
+                (click)="showPanel($event, mainContactPanel)"
+              >
+                {{ '+ ' + (mainContactsLabels.length - 2) }}
+              </span>
+            </div>
+            <p-overlayPanel #mainContactPanel>
+              <div class="overlay-content" *ngIf="mainContactsLabels.length > 2">
+                <div *ngFor="let contact of mainContactsLabels.slice(2)" class="badge badge-info p-m-1">
+                  {{ contact }}
+                </div>
+              </div>
+            </p-overlayPanel>
+          </div>
+          <div class="p-col-12 p-md-6">
+            <h2 class="title p-mt-1">{{ 'COMPANY.COMPANY_OWNER' | translate }}</h2>
+            <div class="section-not-found" *ngIf="!hasCompanyOwner()">
+              {{ 'COMPANY.DATA_NOT_FOUND' | translate }}
+            </div>
+            <div class="badge-container" *ngIf="hasCompanyOwner()">
+              <span
+                *ngFor="let owner of companyOwnersLabels.slice(0, 2)"
+                class="badge badge-info p-m-1"
+                pTooltip="{{ owner }}"
+              >
+                {{ owner | limitTo : '40' }}
+              </span>
+              <span
+                class="badge badge-info cursor-pointer p-m-1"
+                *ngIf="companyOwnersLabels.length > 2"
+                (click)="showPanel($event, companyOwnerPanel)"
+              >
+                {{ '+ ' + (companyOwnersLabels.length - 2) }}
+              </span>
+            </div>
+            <p-overlayPanel #companyOwnerPanel>
+              <div class="overlay-content" *ngIf="companyOwnersLabels.length > 2">
+                <div *ngFor="let owner of companyOwnersLabels.slice(2)" class="badge badge-info p-m-1">
+                  {{ owner }}
+                </div>
+              </div>
+            </p-overlayPanel>
+          </div>
+        </div>
+      </p-fieldset>
+    </div>
+
+    <!-- timeline -->
+    <div class="p-col-12 p-md-6 sm-12 md-12 p-d-flex">
+      <p-fieldset
+        id="companyTimelineSection"
+        [legend]="'COMPANY.TIMELINE' | translate"
+        styleClass="p-d-flex p-flex-column p-flex-1 full-height-fieldset"
+      >
+        <div class="timeline-wrapper" *ngIf="events?.length > 0; else noTimeline">
+          <p-timeline [value]="events" layout="horizontal" styleClass="customized-timeline">
+            <ng-template pTemplate="content" let-event>
+              <div class="timeline-content">
+                <strong>{{ event.year }}</strong>
+                <div class="timeline-label">{{ event.label }}</div>
+              </div>
+            </ng-template>
+          </p-timeline>
+        </div>
+
+        <ng-template #noTimeline>
+          <div class="section-not-found">
+            {{ 'COMPANY.DATA_NOT_FOUND' | translate }}
+          </div>
+        </ng-template>
+      </p-fieldset>
+    </div>
+
+    <!--  Relations + Activities  -->
+
+    <!-- relations -->
+    <div class="p-col-12 p-md-6 sm-12 md-12 p-d-flex">
+      <p-fieldset id="companyRelationsSection" legend="{{ 'COMPANY.COMPANY_ITEMS.RELATIONS' | translate }}">
+        <div class="company-relations">
+          <!-- no rights -->
+          <div class="section-not-found list-not-found" *ngIf="!hasRelationViewAccessRights()">
+            <i class="fa-solid fa fa-lock lock-icon p-mr-2"></i>
+            {{ 'COMPANY.DATA_PRIVATE' | translate }}
+          </div>
+
+          <!-- has rights -->
+          <ng-container *ngIf="hasRelationViewAccessRights()">
+            <!-- no data -->
+            <div class="section-not-found" *ngIf="isLoaded && relations.length === 0">
+              <i class="fa fa-ban ban-icon p-mr-2"></i>
+              {{ 'COMPANY.DATA_NOT_FOUND' | translate }}
+            </div>
+            <highcharts-chart *ngIf="relations.length > 0" [Highcharts]="Highcharts" [options]="chartOptions">
+            </highcharts-chart>
+          </ng-container>
+        </div>
+      </p-fieldset>
+    </div>
+
+    <!-- activities -->
+
+    <div class="p-col-12 p-md-6 sm-12 md-12">
+      <p-fieldset id="companyActivitiesSection" legend="{{ 'COMPANY.LAST_ACTIVITIES' | translate }}">
+        <div class="activities">
+          <!-- no rights -->
+          <div class="section-not-found list-not-found" *ngIf="!hasActivitiesViewAccessRights()">
+            <i class="fa-solid fa fa-lock lock-icon p-mr-2"></i>
+            {{ 'COMPANY.DATA_PRIVATE' | translate }}
+          </div>
+
+          <!-- has rights -->
+          <ng-container *ngIf="hasActivitiesViewAccessRights()">
+            <!-- no data -->
+            <div class="section-not-found" *ngIf="isLoaded && activities.length === 0">
+              <i class="fa fa-ban ban-icon p-mr-2"></i>
+              {{ 'COMPANY.DATA_NOT_FOUND' | translate }}
+            </div>
+
+            <!-- has data -->
+            <ng-container *ngIf="activities.length > 0">
+              <p-card styleClass="p-mt-3" *ngFor="let activity of activities | slice : 0 : 3">
+                <div class="p-grid">
+                  <div class="p-col-3 activity-type">
+                    <div>
+                      <i class="fas activity-type-icon" [ngClass]="getActivityIcon(activity)"></i>
+                    </div>
+                    <div class="p-mt-2">
+                      <span class="activity-type-title">
+                        {{ activity.type?.value | translate }}
+                      </span>
+                    </div>
+                  </div>
+
+                  <div class="p-col-9 p-mt-2 activity-content" [pTooltip]="generateTooltip(activity)">
+                    <div class="date-container">
+                      <i class="fas fa-calendar-alt blue-icon"></i>
+                      <span class="p-ml-2 date bold">
+                        {{ activity.introducedDate | date : 'dd/MM/yyyy' }}
+                      </span>
+                    </div>
+
+                    <div class="activity-subject">
+                      {{ 'CONTACTS.A' | translate }}
+                      <span class="bold">{{ activity.type?.value | translate }}</span>
+
+                      <ng-container *ngIf="activity.subject">
+                        {{ 'CONTACTS.FOR' | translate }}
+                        <span class="bold">{{ activity.subject }}</span>
+                      </ng-container>
+                    </div>
+                  </div>
+                </div>
+              </p-card>
+            </ng-container>
+          </ng-container>
+        </div>
+      </p-fieldset>
+    </div>
+  </div>
+</div>

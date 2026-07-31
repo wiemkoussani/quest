@@ -1,0 +1,101 @@
+<form id="addPostForm" class="scroll">
+  <div class="p-grid">
+    <div class="form-group p-col-12">
+      <label class="control-label">{{ 'FORUM.LABELS.TOPIC' | translate }}</label>
+      <div>
+        <input [(ngModel)]="post.title" name="title" type="text" />
+      </div>
+    </div>
+    <div class="form-group p-col-12">
+      <label class="control-label">{{ 'FORUM.LABELS.AUTHOR' | translate }}</label>
+      <div>
+        <input *ngIf="currentUser" [(ngModel)]="currentUser.firstName" disabled name="aiUser" type="text" />
+      </div>
+    </div>
+    <div class="form-group p-col-12">
+      <label class="control-label">{{ 'FORUM.LABELS.VISIBILITY' | translate }}</label>
+      <div *ngFor="let visibility of postVisibilities">
+        <div *ngIf="visibility != 'TEAM' || (visibility == 'TEAM' && relatedTo)">
+          <p-radioButton name="visibility" [(ngModel)]="post.visibility" [value]="visibility"></p-radioButton>
+          <label>{{ postVisiblityTranslationMap[visibility] | translate }}</label>
+        </div>
+      </div>
+    </div>
+    <div class="form-group p-col-12">
+      <div>
+        <div class="p-grid">
+          <div class="form-group p-col-12">
+            <label class="control-label">{{ 'FORUM.LABELS.CONTENT' | translate }}</label>
+            <div>
+              <textarea id="froala-editor" [(froalaModel)]="post.content" [froalaEditor]="froalaOptions"> </textarea>
+            </div>
+            <div class="input-information form-group p-col-12">
+              <label class="control-label">{{ 'FORUM.LABELS.TAGS' | translate }}</label>
+              <!-- <div class="p-inputgroup">
+                                                                                                    <span class="p-inputgroup-addon"><i class="fas fa-search"></i></span>
+                                                                                                    <p-autoComplete
+                                                                                                      #autoComplete
+                                                                                                      (completeMethod)="searchTags($event)"
+                                                                                                      (keydown.enter)="transformTagToTagObject($event)"
+                                                                                                      (onUnselect)="unSelectTag($event)"
+                                                                                                      [(ngModel)]="post.tags"
+                                                                                                      [forceSelection]="true"
+                                                                                                      [minLength]="1"
+                                                                                                      [multiple]="true"
+                                                                                                      [size]="30"
+                                                                                                      [suggestions]="tagParam.filteredTag"
+                                                                                                      class="selected-item-with-icon"
+                                                                                                      field="name"
+                                                                                                      name="Tag"
+                                                                                                    >
+                                                                                                    </p-autoComplete>
+                                                                                                  </div> -->
+              <custom-search-auto-complete
+                [searchMethod]="searchService.foundTags"
+                [coverter]="searchService.groupTags"
+                [(model)]="post.tags"
+                [isMultipleSelection]="true"
+                (keydownEnter)="transformTagToTagObject($event)"
+              >
+              </custom-search-auto-complete>
+            </div>
+            <div id="postDocumentUpload">
+              <div
+                [documents]="documents"
+                [isMultiple]="false"
+                document-upload
+                class="document-upload"
+                (onUploadFinished)="uploadFinishedEvent($event)"
+                (onDocumentsChange)="uploadFinishedEvent($event)"
+              ></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="form-group p-col-12">
+      <label class="control-label" pTooltip="{{ 'FORUM.TOOL_TIPS.RELATED_TO' | translate }}"
+        >{{ 'CONTACTS.ADD_ACTIVITY_RELATED_TO' | translate
+        }}<i pTooltip="{{ 'FORUM.TOOL_TIPS.RELATED_TO' | translate }}" class="fas fa-info-circle"></i
+      ></label>
+      <app-search-auto-complete
+        [shouldDisplayDeals]="true"
+        [searchableEntities]="searchableEntities"
+        [(model)]="relatedTo"
+        [isDisabled]="isDealOrFundRelated"
+      >
+      </app-search-auto-complete>
+    </div>
+  </div>
+</form>
+
+<p-footer id="postFooter">
+  <button pButton class="gray-btn" label="{{ 'BUTTON.CANCEL' | translate }}" (click)="cancel()" type="button"></button>
+  <button
+    pButton
+    class="btn-add orange-btn"
+    label="{{ 'BUTTON.SAVE' | translate }}"
+    (click)="savePost()"
+    type="button"
+  ></button>
+</p-footer>

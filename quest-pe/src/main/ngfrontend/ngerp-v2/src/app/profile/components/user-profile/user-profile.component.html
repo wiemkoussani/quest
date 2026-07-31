@@ -1,0 +1,73 @@
+<div class="p-grid">
+  <div class="right-button p-col-12" align="right">
+    <button
+      class="orange-btn"
+      label="{{ 'COMPONENT_NAME.ADD' | translate }}"
+      (click)="addUserProfile()"
+      pButton
+      type="button"
+      id="adduserProfile"
+    ></button>
+  </div>
+</div>
+<div class="section-not-found" *ngIf="users.length == 0">
+  {{ 'USER_PROFILE.PROFILE.NO_USERS_PROFILE_FOUND' | translate }}
+</div>
+<div *ngIf="users.length != 0" class="table-container">
+  <s-table
+    (onTableColumnVisibilityChange)="updateUserProfileTableColumns($event)"
+    (onEdit)="edit($event.entity)"
+    [sTableConfig]="sTableConfig"
+    [tableColumns]="tableColumns"
+    [elements]="users"
+  >
+    <ng-template qTemplate="roles" let-rowData>
+      <td>
+        <div multiple-values-grid-column [valuesGridColumns]="rowData.roles"></div>
+      </td>
+    </ng-template>
+
+    <ng-template qTemplate="description" let-rowData>
+      <td>
+        <div [froalaView]="rowData.description | limitTo : 70"></div>
+      </td>
+    </ng-template>
+
+    <ng-template appTableButtons let-rowData>
+      <td>
+        <button
+          pButton
+          class="icon-btn blue-border-btn"
+          icon="fa fa-pencil"
+          (click)="edit(rowData)"
+          id="edituserProfile"
+        ></button>
+        <button
+          pButton
+          class="icon-btn blue-border-btn"
+          (click)="showPanel($event, op)"
+          icon="fas fa fa-ellipsis-h"
+          pTooltip="More options"
+        ></button>
+
+        <p-overlayPanel #op class="panel-deal no-padding panel-snap" [ngStyle]="{ width: '400px' }">
+          <div
+            *ngIf="featureToggleService.isVisible('AUDIT.VIEW_HISTORY')"
+            (click)="viewHistory(rowData)"
+            class="more-buttons-container"
+            id="audituserProfile"
+          >
+            <button class="blue-border-btn icon-btn More-buttons" icon="pi pi-file" pButton type="button"></button>
+            <span class="More-buttons-text">Audit</span>
+          </div>
+          <div (click)="delete(rowData)" id="deleteuserProfile" class="more-buttons-container">
+            <button class="icon-btn blue-border-btn More-buttons" icon="pi pi-trash" pButton type="button"></button>
+
+            <span class="More-buttons-text">Delete</span>
+          </div>
+        </p-overlayPanel>
+      </td>
+    </ng-template>
+  </s-table>
+</div>
+<p-toast></p-toast>

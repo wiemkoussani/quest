@@ -1,0 +1,110 @@
+<p-toast></p-toast>
+<div id="noticeWelcome">
+  <div class="p-grid">
+    <div class="header-component p-col-6">
+      <label class="component-title">{{ 'FUND.NOTICES' | translate }}</label>
+    </div>
+    <div *ngIf="data.isGlobal || (!data.isGlobal && hasUpdateOperationAccess())" align="right" class="p-col-6">
+      <!-- <button pButton icon="fa fa-cloud-download" class="icon-btn icon-30 blue-border-btn" (click)="downloadNoticeTemplate()" pTooltip="Download Notice Template" tooltipPosition="top"></button> -->
+      <button
+        id="addNoticeBtn"
+        (click)="manageNotice()"
+        class="orange-btn"
+        label="{{ 'COMPONENT_NAME.ADD_NOTICE' | translate }}"
+        pButton
+        pRipple
+        type="button"
+      ></button>
+    </div>
+  </div>
+  <div class="p-toolbar-group-right">
+    <button
+      id="importNoticeBtn"
+      (click)="openFileImportWindow()"
+      Class="icon-btn icon-30 blue-border-btn"
+      icon="fa fa-cloud-upload"
+      pButton
+      pTooltip="{{ 'BUTTON.IMPORT' | translate }}"
+      tooltipPosition="top"
+      type="button"
+    ></button>
+    <button
+      id="noticeReportBtn"
+      (click)="getConfig()"
+      class="gray-btn"
+      label="{{ 'COMPONENT_NAME.NOTICE_REPORT' | translate }}"
+      pButton
+    ></button>
+  </div>
+  <!--<div *ngIf="uploadOn"  appImportFile [type]="'NOTICE'" class="p-col-12"></div>-->
+  <q-table
+    id="noticeTable"
+    (onEdit)="!data?.readOnly && !data?.isReadOnlyAccessRights ? editDblClickEventHandler($event.entity) : null"
+    (td)="tableDirective = $event"
+    [tableUtil]="tableUtil"
+    [value]="notices"
+  >
+    <ng-template let-notice qTemplate="subject">{{ notice.subject }}</ng-template>
+    <ng-template *ngIf="data.isGlobal" let-notice qTemplate="fund">{{ notice.fund.shortName }}</ng-template>
+    <ng-template let-notice qTemplate="issueDate">{{ notice.issueDate | date : 'dd/MM/yyyy' }}</ng-template>
+    <ng-template let-notice qTemplate="dueDate">{{ notice.dueDate | date : 'dd/MM/yyyy' }}</ng-template>
+
+    <ng-template let-notice qTemplate="controlButtons">
+      <td [ngClass]="featureToggleService.isVisible('AUDIT.VIEW_HISTORY') ? 'tab-col-4btn' : 'tab-col-3btn'">
+        <div id="noticeActions">
+          <button
+            (click)="manageNotice(notice)"
+            *ngIf="
+              !data?.readOnly &&
+              !data?.isReadOnlyAccessRights &&
+              (data.isGlobal || (!data.isGlobal && hasUpdateOperationAccess()))
+            "
+            class="icon-btn blue-border-btn"
+            icon="fa fa-pencil"
+            pButton
+          ></button>
+          <button
+            (click)="downloadNotice(notice)"
+            class="icon-btn blue-border-btn"
+            icon="fa fa-download"
+            pButton
+            pTooltip="{{ 'COMPONENT_NAME.DOWNLOAD_NOTICE' | translate }}"
+            tooltipPosition="top"
+          ></button>
+
+          <button
+            pButton
+            class="icon-btn blue-border-btn"
+            (click)="showPanel($event, op)"
+            icon="fas fa fa-ellipsis-h"
+            pTooltip="More options"
+          ></button>
+
+          <p-overlayPanel #op class="panel-deal no-padding panel-snap" [ngStyle]="{ width: '400px' }">
+            <div
+              *ngIf="featureToggleService.isVisible('AUDIT.VIEW_HISTORY')"
+              (click)="viewHistory(notice)"
+              class="more-buttons-container"
+            >
+              <button class="blue-border-btn icon-btn More-buttons" icon="pi pi-file" pButton type="button"></button>
+              <span class="More-buttons-text">Audit</span>
+            </div>
+            <div
+              (click)="deleteNotice(notice)"
+              *ngIf="
+                !data?.readOnly &&
+                !data?.isReadOnlyAccessRights &&
+                (data.isGlobal || (!data.isGlobal && hasUpdateOperationAccess()))
+              "
+              class="more-buttons-container"
+            >
+              <button class="icon-btn blue-border-btn More-buttons" icon="pi pi-trash" pButton type="button"></button>
+
+              <span class="More-buttons-text">Delete</span>
+            </div>
+          </p-overlayPanel>
+        </div>
+      </td>
+    </ng-template>
+  </q-table>
+</div>

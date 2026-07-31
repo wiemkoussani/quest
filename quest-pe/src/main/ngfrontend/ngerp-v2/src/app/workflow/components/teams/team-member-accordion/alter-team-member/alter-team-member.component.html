@@ -1,0 +1,118 @@
+<form name="addMemberForm" #addMemberForm="ngForm">
+  <div class="p-grid">
+    <div class="p-col-12">
+      <label class="control-label required">
+        {{ 'WORKFLOW.TEAM_ROLE_LABEL' | translate }}
+      </label>
+      <div>
+        <input
+          [(ngModel)]="memberForm.label"
+          #memberLabel="ngModel"
+          name="memberLabel"
+          [readonly]="data.readOnly"
+          class="CDinput"
+          type="text"
+          pInputText
+          required
+          [ngClass]="{ isInvalid: (isSaveClicked || memberLabel.dirty) && memberLabel.invalid }"
+        />
+        <div *ngIf="memberLabel.invalid && (isSaveClicked || memberLabel.dirty)" class="msg">
+          {{ 'WORKFLOW.REQUIRED_MEMBER_LABEL' | translate }}
+        </div>
+      </div>
+      <div class="form-group p-col-12">
+        <label class="control-label">Position</label>
+        <p-autoComplete
+          [(ngModel)]="memberForm.positions"
+          name="position"
+          #searchDirective="searchDirective"
+          search-directive
+          [suggestions]="searchDirective.searchResults"
+          field="value"
+          (completeMethod)="searchDirective.syncSearch($event, userPositions, 'value')"
+          [forceSelection]="true"
+          [multiple]="true"
+          [readonly]="data.readOnly"
+          [dropdown]="true"
+          [minLength]="1"
+        >
+        </p-autoComplete>
+      </div>
+      <div class="p-col-12">
+        <div class="p-grid">
+          <div class="p-col-3">
+            <label class="control-label required">{{ 'WORKFLOW.CHOICE' | translate }}</label>
+          </div>
+          <div class="p-col-6 p-offset-3">
+            <p-radioButton
+              [name]="'type'"
+              [value]="'Simple'"
+              label="Simple"
+              [(ngModel)]="memberForm.type"
+            ></p-radioButton>
+            <p-radioButton
+              [name]="'type'"
+              [value]="'Multiple'"
+              label="Multiple"
+              [(ngModel)]="memberForm.type"
+            ></p-radioButton>
+          </div>
+        </div>
+        <div *ngIf="!isGlobalFundConfigurationComponent()" class="p-grid">
+          <div class="p-col-6">
+            <label class="control-label">{{ 'WORKFLOW.BOARD_MEMBER' | translate }}</label>
+          </div>
+          <div class="p-col-6">
+            <p-radioButton
+              [name]="'boardMember'"
+              [value]="false"
+              label="{{ 'WORKFLOW.NO' | translate }}"
+              [(ngModel)]="memberForm.boardMember"
+            ></p-radioButton>
+            <p-radioButton
+              [name]="'boardMember'"
+              [value]="true"
+              label="{{ 'WORKFLOW.YES' | translate }}"
+              [(ngModel)]="memberForm.boardMember"
+            ></p-radioButton>
+          </div>
+        </div>
+        <div *ngIf="!isGlobalFundConfigurationComponent()" class="p-grid">
+          <div class="p-col-6">
+            <label class="control-label">{{ 'WORKFLOW.INVESTMENT_TEAM_MEMBER' | translate }}</label>
+          </div>
+          <div class="p-col-6">
+            <p-radioButton
+              [name]="'investmentTeamMember'"
+              [value]="false"
+              label="{{ 'WORKFLOW.NO' | translate }}"
+              [(ngModel)]="memberForm.investmentTeamMember"
+            ></p-radioButton>
+            <p-radioButton
+              [name]="'investmentTeamMember'"
+              [value]="true"
+              label="{{ 'WORKFLOW.YES' | translate }}"
+              [(ngModel)]="memberForm.investmentTeamMember"
+            ></p-radioButton>
+          </div>
+        </div>
+      </div>
+    </div>
+    <p-footer class="p-col-12 footer-dialog" align="right">
+      <button
+        type="button"
+        pButton
+        (click)="cancel()"
+        label="{{ 'BUTTON.CANCEL' | translate }}"
+        class="gray-btn ui-button-secondary"
+      ></button>
+      <button
+        type="button"
+        pButton
+        (click)="alterTeamMember()"
+        label="{{ 'BUTTON.SAVE' | translate }}"
+        class="orange-btn"
+      ></button>
+    </p-footer>
+  </div>
+</form>

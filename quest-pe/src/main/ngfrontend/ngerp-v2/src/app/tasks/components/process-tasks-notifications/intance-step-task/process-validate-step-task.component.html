@@ -1,0 +1,46 @@
+<p-fieldset class="p-col-12" legend="Process Step to validate">
+  <div class="p-grid">
+    <div class="p-col-12">
+      <label class="control-label">Deal Name</label>
+      <span> {{ taskDetails?.dealName }}</span>
+    </div>
+    <div class="p-col-5">
+      <label class="control-label">Process Name</label>
+      <span> {{ taskDetails?.processName }}</span>
+    </div>
+    <div class="p-col-7">
+      <label class="control-label">Process Description</label>
+      <span> {{ taskDetails?.processDescription }}</span>
+    </div>
+    <div class="p-col-5">
+      <label class="control-label">Step Name</label>
+      <span>
+        {{ taskDetails?.stepName }} ( {{ taskDetails?.currentStepRank }} / {{ taskDetails?.totalProcessStep }} )</span
+      >
+    </div>
+    <div class="p-col-7">
+      <label class="control-label">Step Description</label>
+      <span> {{ taskDetails?.stepDescription }}</span>
+    </div>
+  </div>
+  <!--  {{taskDetails | json}}-->
+</p-fieldset>
+<p-fieldset legend="Process Steps">
+  <q-ordered-items [lastReachedRank]="lastReachedRank" [items]="reachedSteps" [isEditMode]="false" [readonly]="false">
+  </q-ordered-items>
+  <ng-container *ngIf="taskDetails.reasonOfRejection != null">
+    <div class="container">
+      <div><i class="fas fa-exclamation-circle"></i> This step has been previously rejected</div>
+      <div class="reject-reason" [froalaView]="taskDetails.reasonOfRejection"></div>
+    </div>
+  </ng-container>
+</p-fieldset>
+<div>
+  <label class="control-label">Comment</label>
+  <div froala-directive [(text)]="comment"></div>
+</div>
+<p-footer *ngIf="footerShown">
+  <button type="button" pButton (click)="cancel()" label="Cancel" class="gray-btn ui-button-secondary"></button>
+  <button type="button" pButton (click)="reject()" label="Reject" class="red-border-btn"></button>
+  <button type="button" pButton (click)="validate()" label="Validate" class="orange-btn"></button>
+</p-footer>

@@ -1,0 +1,32 @@
+<div class="p-grid p-justify-center">
+  <div class="p-col-7">
+    <div class="scroll">
+      <div *ngFor="let comment of discussion">
+        <div>
+          <app-process-discussion-box [data]="data" [type]="'comment'" [post]="comment" (refresh)="refresh()">
+          </app-process-discussion-box>
+        </div>
+        <div *ngFor="let reply of comment.replies">
+          <div class="procc-discus-container">
+            <app-process-discussion-box
+              [data]="data"
+              [type]="'reply'"
+              [commentId]="comment.id"
+              [post]="reply"
+              (refresh)="refresh()"
+            >
+            </app-process-discussion-box>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div *ngIf="!addNewComment" (click)="newComment()" class="revision">
+      <i class="fas fa-plus-circle"></i> Add Comment
+    </div>
+
+    <div class="CDinput-container" *ngIf="addNewComment">
+      <input [(ngModel)]="requestComment" class="CDinput" type="text" pInputText placeholder="comment" />
+      <div class="save-commt" (keyup.enter)="saveNewComment()" (click)="saveNewComment()">Send</div>
+    </div>
+  </div>
+</div>

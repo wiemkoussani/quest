@@ -1,0 +1,61 @@
+<div class="input-email">
+  <lib-custom-input
+    class="phone"
+    [(ngModel)]="newPhone"
+    placeholder="Enter phone number"
+    [required]="true"
+    [maxlength]="20"
+    name="phone_number"
+    #phoneNumber="ngModel"
+  ></lib-custom-input>
+  <div *ngIf="phoneNumber.dirty && !phoneNumber.valid && newPhone.length > 5" class="msg">Invalid phone number</div>
+  <button
+    *ngIf="!editMode"
+    class="btn btn-edit n1"
+    pButton
+    type="button"
+    icon="pi pi-plus"
+    (click)="add(newPhone)"
+    [disabled]="!phoneNumber.valid"
+  ></button>
+  <button
+    *ngIf="editMode"
+    class="btn btn-edit n1"
+    pButton
+    type="button"
+    icon="pi pi-check"
+    (click)="add(newPhone)"
+    [disabled]="!phoneNumber.valid"
+  ></button>
+</div>
+
+<ul class="phones">
+  <li *ngFor="let phone of myphones; let i = index">
+    <a class="mail-valid p-col-8 pull-left" [ngClass]="{ mainPhone: phone.main == true }" (click)="changeMainPhone(i)">
+      <i class="pi pi-check icon" *ngIf="phone.main == true"></i>
+      {{ phone.value }}
+    </a>
+    <div class="p-col-4 edit-mail pull-right no-padding">
+      <button class="btn btn-edit" pButton type="button" icon="pi pi-trash" (click)="delete(i)"></button>
+      <button class="btn btn-edit" pButton type="button" icon="pi pi-pencil" (click)="edit(phone.value, i)"></button>
+      <button
+        *ngIf="phone.exclusive"
+        class="btn-edit"
+        pButton
+        type="button"
+        icon="fa fa-lock"
+        (click)="phone.exclusive = !phone.exclusive"
+        title="Private phone"
+      ></button>
+      <button
+        *ngIf="!phone.exclusive"
+        class="btn-edit"
+        pButton
+        type="button"
+        icon="fa fa-unlock"
+        (click)="phone.exclusive = !phone.exclusive"
+        title="Public phone"
+      ></button>
+    </div>
+  </li>
+</ul>

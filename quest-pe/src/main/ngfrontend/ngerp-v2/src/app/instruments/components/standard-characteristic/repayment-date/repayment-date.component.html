@@ -1,0 +1,189 @@
+<div id="repaymentDateSection">
+  <div id="repaymentStructureGroup" class="p-grid">
+    <div
+      class="form-group p-col-6"
+      *ngIf="featureToggleService.isVisible('INSTRUMENT.STANDARD_CHARACTERISTICS.REPAYMENT_DATES.AMORTIZATION_TYPE')"
+    >
+      <label class="control-label">{{
+        'INSTRUMENT.STANDARD_CHARACTERISTICS.REPAYMENT_DATES.AMORTIZATION_TYPE' | translate
+      }}</label>
+      <p-autoComplete
+        #searchDirective="searchDirective"
+        search-directive
+        #amortizationType="ngModel"
+        name="amortizationType"
+        [(ngModel)]="repaymentDate.amortizationType"
+        [suggestions]="searchDirective.searchResults"
+        [forceSelection]="true"
+        (completeMethod)="searchDirective.simpleSyncSearch($event, amortizationTypes)"
+        [minLength]="1"
+        [dropdown]="true"
+        (onClear)="repaymentDate.amortizationType = null"
+      >
+      </p-autoComplete>
+    </div>
+
+    <div
+      class="form-group p-col-6"
+      *ngIf="featureToggleService.isVisible('INSTRUMENT.STANDARD_CHARACTERISTICS.REPAYMENT_DATES.PERIODICITY')"
+    >
+      <label class="control-label">{{
+        'INSTRUMENT.STANDARD_CHARACTERISTICS.REPAYMENT_DATES.PERIODICITY' | translate
+      }}</label>
+      <p-autoComplete
+        #searchDirective="searchDirective"
+        search-directive
+        #periodicityEnum="ngModel"
+        name="periodicityEnum"
+        [(ngModel)]="repaymentDate.periodicityEnum"
+        [suggestions]="searchDirective.searchResults"
+        [forceSelection]="true"
+        (completeMethod)="searchDirective.simpleSyncSearch($event, periodicityList)"
+        [minLength]="1"
+        [dropdown]="true"
+        (onClear)="repaymentDate.periodicityEnum = null"
+      >
+      </p-autoComplete>
+    </div>
+  </div>
+  <div id="repaymentPeriodGroup" class="p-grid">
+    <div
+      class="form-group p-col-6"
+      *ngIf="featureToggleService.isVisible('INSTRUMENT.STANDARD_CHARACTERISTICS.REPAYMENT_DATES.FROM')"
+    >
+      <label class="control-label">{{ 'INSTRUMENT.STANDARD_CHARACTERISTICS.REPAYMENT_DATES.FROM' | translate }}</label>
+      <p-calendar
+        #from="ngModel"
+        name="date"
+        dateFormat="dd/mm/yy"
+        [(ngModel)]="repaymentDate.fromDate"
+        [ngClass]="{
+          'isInvalid-autocomplete': (submitted || from.dirty) && from.invalid
+        }"
+        [showIcon]="true"
+      >
+      </p-calendar>
+    </div>
+
+    <div
+      class="form-group p-col-6"
+      *ngIf="featureToggleService.isVisible('INSTRUMENT.STANDARD_CHARACTERISTICS.REPAYMENT_DATES.TO')"
+    >
+      <label class="control-label">{{ 'INSTRUMENT.STANDARD_CHARACTERISTICS.REPAYMENT_DATES.TO' | translate }}</label>
+      <p-calendar
+        #to="ngModel"
+        name="date"
+        dateFormat="dd/mm/yy"
+        [(ngModel)]="repaymentDate.toDate"
+        [ngClass]="{
+          'isInvalid-autocomplete': (submitted || to.dirty) && to.invalid
+        }"
+        [showIcon]="true"
+      >
+      </p-calendar>
+    </div>
+  </div>
+  <div id="gracePeriodGroup" class="p-grid">
+    <div
+      class="form-group p-col-6"
+      *ngIf="featureToggleService.isVisible('INSTRUMENT.STANDARD_CHARACTERISTICS.REPAYMENT_DATES.GRACE_PERIOD_FROM')"
+    >
+      <label class="control-label">{{
+        'INSTRUMENT.STANDARD_CHARACTERISTICS.REPAYMENT_DATES.GRACE_PERIOD_FROM' | translate
+      }}</label>
+      <p-calendar
+        #from="ngModel"
+        name="date"
+        dateFormat="dd/mm/yy"
+        [(ngModel)]="repaymentDate.gracePeriodFromDate"
+        [ngClass]="{
+          'isInvalid-autocomplete': (submitted || from.dirty) && from.invalid
+        }"
+        [showIcon]="true"
+      >
+      </p-calendar>
+    </div>
+
+    <div
+      class="form-group p-col-6"
+      *ngIf="featureToggleService.isVisible('INSTRUMENT.STANDARD_CHARACTERISTICS.REPAYMENT_DATES.GRACE_PERIOD_TO')"
+    >
+      <label class="control-label">{{
+        'INSTRUMENT.STANDARD_CHARACTERISTICS.REPAYMENT_DATES.GRACE_PERIOD_TO' | translate
+      }}</label>
+      <p-calendar
+        #to="ngModel"
+        name="date"
+        dateFormat="dd/mm/yy"
+        [(ngModel)]="repaymentDate.gracePeriodToDate"
+        [ngClass]="{
+          'isInvalid-autocomplete': (submitted || to.dirty) && to.invalid
+        }"
+        [showIcon]="true"
+      >
+      </p-calendar>
+    </div>
+  </div>
+  <div
+    id="repaymentCommentsSection"
+    class="form-group p-col-6"
+    *ngIf="featureToggleService.isVisible('INSTRUMENT.STANDARD_CHARACTERISTICS.REPAYMENT_DATES.COMMENTS')"
+  >
+    <label class="control-label">
+      {{ 'INSTRUMENT.STANDARD_CHARACTERISTICS.REPAYMENT_DATES.COMMENTS' | translate }}
+    </label>
+    <div>
+      <div class="p-grid" froala-directive [(text)]="repaymentDate.comments"></div>
+    </div>
+  </div>
+
+  <div
+    id="repaymentKpiSection"
+    class="form-group p-col-6"
+    *ngIf="
+      featureToggleService.isVisible('INSTRUMENT.STANDARD_CHARACTERISTICS.REPAYMENT_DATES.KPI_MILESTONES') &&
+      isOtherAmortizationType()
+    "
+  >
+    <label class="control-label">
+      {{ 'INSTRUMENT.STANDARD_CHARACTERISTICS.REPAYMENT_DATES.KPI_MILESTONES' | translate }}
+    </label>
+    <div>
+      <input pInputText [(ngModel)]="repaymentDate.kpi" name="label" class="CDinput" type="text" />
+    </div>
+  </div>
+
+  <div
+    class="form-group p-col-6"
+    *ngIf="
+      featureToggleService.isVisible('INSTRUMENT.STANDARD_CHARACTERISTICS.REPAYMENT_DATES.SPECIFY_CRITERIA') &&
+      isOtherAmortizationType()
+    "
+  >
+    <label class="control-label">
+      {{ 'INSTRUMENT.STANDARD_CHARACTERISTICS.REPAYMENT_DATES.SPECIFY_CRITERIA' | translate }}
+    </label>
+    <div>
+      <input pInputText [(ngModel)]="repaymentDate.specifyCriteria" name="label" class="CDinput" type="text" />
+    </div>
+  </div>
+
+  <p-footer id="repaymentFooterSection" class="footer-dialog">
+    <button
+      type="button"
+      pButton
+      pRipple
+      (click)="cancel()"
+      label="{{ 'BUTTON.CANCEL' | translate }}"
+      class="gray-btn"
+    ></button>
+    <button
+      type="button"
+      pButton
+      pRipple
+      (click)="save()"
+      label="{{ 'BUTTON.SAVE' | translate }}"
+      class="orange-btn"
+    ></button>
+  </p-footer>
+</div>

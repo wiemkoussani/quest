@@ -1,0 +1,325 @@
+<p-toast></p-toast>
+<div class="p-toolbar-group-right">
+  <p-speedDial
+    id="mertricsSpeedDialButton"
+    class="speedDial-container"
+    [model]="itemsGlobalList"
+    direction="left"
+    pTooltip="Other Options"
+    tooltipPosition="top"
+    showIcon="pi pi-ellipsis-v"
+    hideIcon="pi pi-times"
+  ></p-speedDial>
+
+  <button
+    id="filterButtonMetrics"
+    pButton
+    type="button"
+    label="{{ 'FILTER.LABEL' | translate }}"
+    icon="pi pi-filter"
+    Class="blue-border-btn filter-btn"
+    (click)="showFilter()"
+  ></button>
+</div>
+
+<p-sidebar [(visible)]="filterElement" position="right" #sidebarRef>
+  <div class="p-col-12 filter-section" *ngIf="filterElement">
+    <!-- Filter Header with Close Button and Title -->
+    <div class="filer-header">
+      <button
+        title="close"
+        class="close-sidebar-btn"
+        type="button"
+        (click)="closeSideBar()"
+        pButton
+        icon="pi pi-times"
+      ></button>
+      <div class="filter-title">
+        <span>Metrics Filter</span>
+        <i class="pi pi-filter filter-icon"> </i>
+      </div>
+    </div>
+
+    <!-- Filter Criteria Fieldset -->
+    <form [formGroup]="filterForm">
+      <p-fieldset legend="{{ 'FILTER.CRITERIA' | translate }}">
+        <div class="p-col-12 form-group tree-filter-block">
+          <label class="control-label"> {{ 'FILTER.COMPANIES' | translate }} </label>
+          <div class="p-inputgroup">
+            <span class="p-inputgroup-addon"><i class="fas fa-search"></i></span>
+            <p-autoComplete
+              #searchDirective="searchDirective"
+              (completeMethod)="searchDirective.asyncSearch($event, searchService.searchCompanies)"
+              [forceSelection]="true"
+              [minLength]="1"
+              [multiple]="true"
+              [size]="15"
+              styleClass="input-width"
+              [suggestions]="searchDirective.searchResults"
+              field="name"
+              formControlName="companies"
+              name="companies"
+              search-directive
+              appendTo="body"
+            >
+            </p-autoComplete>
+          </div>
+        </div>
+
+        <div class="p-col-12 form-group">
+          <label class="control-label"> {{ 'FILTER.CATEGORIES' | translate }}</label>
+          <p-autoComplete
+            #searchDirective="searchDirective"
+            (completeMethod)="searchDirective.syncSearch($event, metricsCategoriesList, 'value')"
+            [forceSelection]="true"
+            [minLength]="1"
+            [multiple]="true"
+            [dropdown]="true"
+            [size]="15"
+            styleClass="input-width"
+            [suggestions]="searchDirective.searchResults"
+            field="value"
+            formControlName="categories"
+            name="categories"
+            search-directive
+            appendTo="body"
+          >
+          </p-autoComplete>
+        </div>
+
+        <!-- Year Filter with Pagination for navigating through years -->
+        <!-- <div class="p-col-12 form-group years-filter-block">
+                                                                                                  <label class="control-label">{{ 'FILTER.YEARS' | translate }}</label>
+                                                                                                  <div class="p-col-12 no-padding"></div>
+                                                                                                </div> -->
+
+        <!-- Filter Action Buttons: Reset and Apply Filters -->
+        <div class="content-right btn-inline-input" align="right">
+          <button
+            (click)="resetFilter()"
+            class="gray-btn"
+            label="{{ 'FILTER.RESET' | translate }}"
+            pButton
+            type="button"
+          ></button>
+          <button
+            (click)="filterMetrics()"
+            #filterButton
+            class="orange-btn"
+            label="{{ 'FILTER.LABEL' | translate }}"
+            pButton
+            type="button"
+          ></button>
+        </div>
+      </p-fieldset>
+    </form>
+    <!-- Saved Search Section for managing saved filters -->
+    <!--
+                                                  <app-saved-search
+                                                    #savedSearchComponent
+                                                    [formToSaveAsString]="this.savedSearchDocumentFilter"
+                                                    [savedSearchType]="savedSearchType"
+                                                    (selectedSavedSearch)="setFormValue($event)"
+                                                    class="p-colo-3"
+                                                  >
+                                                  </app-saved-search> -->
+  </div>
+</p-sidebar>
+
+<div class="header-component p-grid">
+  <div class="p-col-4">
+    <label class="component-title">{{ 'METRICS.LIST' | translate }}</label>
+  </div>
+  <div class="p-col-8" *ngIf="data == null || data == undefined || data.isNotPorfolioSubMenu">
+    <div align="right" class="p-col-12">
+      <button
+        *ngIf="hasPermission('addMetrics') && featureToggleService.isVisible('COMPONENT_NAME.ADD_METRIC')"
+        (click)="addMetric()"
+        [disabled]="false"
+        class="orange-btn"
+        label="{{ 'COMPONENT_NAME.ADD_METRIC' | translate }}"
+        pButton
+        type="button"
+        id="addMetric"
+      ></button>
+    </div>
+    <div align="right" class="right-buttons p-col-12">
+      <div align="right" *ngIf="templateImport" class="p-grid container">
+        <div class="p-col-2 buttons-container">
+          <button
+            pButton
+            icon="fa fa-times"
+            title="Cancel"
+            Class="icon-btn icon-30 blue-border-icon"
+            (click)="cancelTemplateExport()"
+          ></button>
+          <button
+            pButton
+            icon="fa fa-cloud-download"
+            pTooltip="{{ 'BUTTON.DOWNLOAD' | translate }}"
+            tooltipPosition="top"
+            [disabled]="selectedTemplates.length == 0"
+            Class="icon-btn icon-30 blue-border-icon"
+            (click)="exportTemplates()"
+          ></button>
+        </div>
+        <div align="left" class="p-col-6 form-group">
+          <p-autoComplete
+            search-directive
+            #searchDirective="searchDirective"
+            field="name"
+            [(ngModel)]="selectedTemplates"
+            [multiple]="true"
+            [dropdown]="true"
+            [forceSelection]="true"
+            [suggestions]="searchDirective.searchResults"
+            (completeMethod)="searchDirective.syncSearch($event, templates, 'name')"
+          >
+          </p-autoComplete>
+        </div>
+        <div class="btn-container">
+          <button
+            (click)="addMetric()"
+            [disabled]="false"
+            class="orange-btn"
+            label="{{ 'COMPONENT_NAME.ADD_METRIC' | translate }}"
+            pButton
+            type="button"
+          ></button>
+        </div>
+      </div>
+      <div class="p-toolbar-group-right" *ngIf="!templateImport">
+        <p-speedDial
+          class="speedDial-container"
+          [model]="items"
+          direction="left"
+          pTooltip="Other Options"
+          tooltipPosition="top"
+          showIcon="pi pi-ellipsis-v"
+          hideIcon="pi pi-times"
+        ></p-speedDial>
+        <input
+          #fileUpload
+          (change)="onFileChange($event)"
+          id="file-upload-{{ randomId }}"
+          type="file"
+          accept="csv, application/vnd.openxmlformats-officedocument.spreadsheetml.sheet, application/vnd.ms-excel"
+        />
+      </div>
+
+      <div class="p-col-8 p-offset-4">
+        <div *ngIf="importFile != undefined" class="p-grid p-justify-between">
+          <div class="p-col-5">
+            <label class="label-exelfile"> <i class="fas fa-file-excel"></i> {{ importFile.name }}</label>
+          </div>
+          <div class="p-col-6">
+            <div class="p-grid">
+              <div class="p-col-11">
+                <p-progressBar [value]="progressValue" mode="determinate"></p-progressBar>
+              </div>
+              <div class="p-col-1">
+                <button
+                  class="ui-button-rounded ui-button-secondary blue-border-btn"
+                  pButton
+                  type="button"
+                  icon="fa fa-times-circle"
+                  (click)="deleteImportFile()"
+                ></button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div align="right" class="select-button-block" *ngIf="data?.isNotPorfolioSubMenu && !dealRelated">
+  <p-selectButton
+    [options]="categoriesList"
+    (onOptionClick)="setStyle($event)"
+    [(ngModel)]="selectedCategory"
+    (ngModelChange)="changeMetricCategory($event)"
+  >
+  </p-selectButton>
+</div>
+<div class="p-col-12"></div>
+<div>
+  <q-table
+    class="scrollable-table"
+    [value]="metricList"
+    [tableUtil]="tableUtil"
+    (onEdit)="editMetric($event.entity)"
+    (td)="tableDirective = $event"
+    id="allMetrics"
+  >
+    <ng-template qTemplate="company" let-metric> {{ metric?.company.name }}</ng-template>
+    <ng-template qTemplate="category" let-metric>{{ metric?.category }}</ng-template>
+    <ng-template qTemplate="period" let-metric> {{ metric?.period?.identifier }}</ng-template>
+    <ng-template qTemplate="template" let-metric>{{ metric?.templateDto?.name }}</ng-template>
+    <ng-template qTemplate="document" let-metric>
+      <div *ngIf="metric?.document != null">
+        <button
+          pButton
+          icon="fa fa-download"
+          class="icon-btn blue-border-btn"
+          (click)="downloadFile(metric.document.id, metric.document.name)"
+          pTooltip="Download attachement"
+          tooltipPosition="top"
+        ></button>
+        {{ metric.document.name }}
+      </div>
+    </ng-template>
+    <ng-template qTemplate="controlButtons" let-metric let-index="index">
+      <td
+        *ngIf="hasUpdateAccessOperation()"
+        [ngClass]="featureToggleService.isVisible('DELIVRABLES.VIEW_HISTORY') ? 'tab-col-3btn' : 'tab-col-2btn'"
+      >
+        <div id="actionButtonsMetrics">
+          <button
+            *ngIf="hasPermission('editMetrics')"
+            pButton
+            icon="fa fa-pencil"
+            class="icon-btn blue-border-btn"
+            (click)="editMetric(metric)"
+            [disabled]="!isMetricViewable(metric)"
+          ></button>
+
+          <button
+            pButton
+            class="icon-btn blue-border-btn"
+            (click)="showPanel($event, op)"
+            icon="fas fa fa-ellipsis-h"
+            pTooltip="More options"
+          ></button>
+
+          <p-overlayPanel #op class="panel-deal no-padding panel-snap" [ngStyle]="{ width: '400px' }">
+            <div
+              *ngIf="featureToggleService.isVisible('AUDIT.VIEW_HISTORY')"
+              (click)="viewHistory(metric)"
+              class="more-buttons-container"
+            >
+              <button class="blue-border-btn icon-btn More-buttons" icon="pi pi-file" pButton type="button"></button>
+              <span class="More-buttons-text">Audit</span>
+            </div>
+            <div
+              *ngIf="!data?.readOnly && hasPermission('removeMetrics')"
+              (click)="deleteMetric(metric.id)"
+              class="more-buttons-container"
+            >
+              <button
+                class="icon-btn blue-border-btn More-buttons"
+                icon="pi pi-trash"
+                pButton
+                type="button"
+                [disabled]="!isMetricDeletable(metric)"
+              ></button>
+
+              <span class="More-buttons-text">Delete</span>
+            </div>
+          </p-overlayPanel>
+        </div>
+      </td>
+    </ng-template>
+  </q-table>
+</div>

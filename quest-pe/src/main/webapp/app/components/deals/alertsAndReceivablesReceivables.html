@@ -1,0 +1,34 @@
+<page-loader show-loader="loaderPage"></page-loader>
+<scroll-top></scroll-top>
+<div class="actions-view">
+	<div notifybar class="notif-comp"></div>
+	<span class="actions-view-container clearfx">
+		<button class="btn btn-default actions-btn" ng-click="addReceive()">
+			<svg class="lbl-icon" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" fill="#000000" version="1.1" x="0px" y="0px" viewBox="0 0 100.0 100"><path d="M250,652 l1000,0 c50,0,50,0,50,50 l0,449 c0,50,0,50,-50,50 l-1000,0 c-50,0,-50,0,-50,-50 l0,-449 c0,-50,0,-50,50,-50 Z M750,777 c-82,0,-150,67,-150,150 c0,82,68,150,150,150 c83,0,150,-68,150,-150 c0,-83,-67,-150,-150,-150 Z M-100,500 l0,-600 l200,0 l0,600 Z M200,500 l0,-438 c92,-29,196,-62,310,-62 c301,0,520,180,716,321 c53,38,60,88,38,121 c-19,29,-61,45,-113,29 l-240,-76 c0,-80,-98,-140,-153,-140 l-331,0 c6,30,48,80,160,80 l161,0 c60,0,89,41,89,82 c0,41,-30,83,-89,83 Z M200,500 " fill="#000000" stroke="none" stroke-dasharray="none" stroke-linecap="inherit" stroke-linejoin="inherit" stroke-width="1" transform="matrix(0.05,0.0,0.0,-0.05,20.0,80.0)"/></svg>
+			Add receivable
+		</button>	
+	</span>
+</div>
+</div>
+<div class="actions-view" ng-show="showFilterButton">
+				<div class="actions-view-container clearfx">
+					<div class="simulate-container pull-right" >
+						<div class="modal-input-date" >
+							<span class="input-group-btn">
+								<button style="padding: 0 10px;" class="btn" ng-click="getAllReceivables()" ng-class="{'receivableType-activated':allReceivablesSelected}">
+								All Receivables
+								</button>
+								<button style="padding: 0 10px;" class="btn" ng-click="getPreviousReceivables()" ng-class="{'receivableType-activated':previousReceivablesSelected}">
+								Previous Receivables
+								</button>
+								<button style="padding: 0 10px;" class="btn" ng-click="getUpComingReceivables()" ng-class="{'receivableType-activated':upcomingReceivablesSelected}">
+								Upcoming Receivables
+								</button>
+							</span>
+						</div>		
+					</div>
+				</div>
+			</div>
+<div class="actions-results">
+	<custom-grid theme="grid-theme" class="scrollable" ng-if="showGrid" id="receivableGrid"  control="gridDetailsReceivables" column-defs="columnDefs" data="data" options="options" pagination-options="paginationOptions" exporter-file-name="'Receivables'" ></custom-grid>
+</div>

@@ -1,0 +1,94 @@
+<p-toast></p-toast>
+<form name="form" #sendEmailForm="ngForm">
+  <div class="p-grid">
+    <div id="emailSender" class="form-group p-col-12">
+      <label class="required control-label">Sender</label>
+      <input
+        #Sender
+        name="Sender"
+        #sender="ngModel"
+        type="text"
+        size="30"
+        pInputText
+        [(ngModel)]="currentUserEmail"
+        required
+      />
+    </div>
+  </div>
+  <div class="p-grid">
+    <div id="emailRecipients" class="form-group p-col-12">
+      <label class="required control-label">Email</label>
+      <p-autoComplete
+        #mail="ngModel"
+        name="mail"
+        [(ngModel)]="emails"
+        [required]="true"
+        #searchDirective="searchDirective"
+        search-directive
+        [suggestions]="searchDirective.searchResults"
+        field="value"
+        (completeMethod)="searchDirective.syncSearch($event, mails, 'value')"
+        [forceSelection]="true"
+        [dropdown]="true"
+        [ngClass]="{ 'isInvalid-autocomplete': (submitted || mail.dirty) && mail.invalid }"
+        [size]="30"
+        [minLength]="1"
+        [multiple]="true"
+      >
+      </p-autoComplete>
+      <div *ngIf="mail.invalid && (submitted || mail.dirty)" class="msg">
+        {{ 'REQUIRED.REQUIRED_EMAIL' | translate }}
+      </div>
+    </div>
+  </div>
+  <div id="emailSubject" class="p-grid">
+    <div class="form-group p-col-12">
+      <label class="control-label required">{{ 'MESSAGE.SUBJECT' | translate }}</label>
+      <input
+        #Subject
+        input-validation
+        (invalidInput)="Subject.invalid = $event"
+        name="subject"
+        #subject="ngModel"
+        type="text"
+        size="30"
+        pInputText
+        [(ngModel)]="contactEmail.subject"
+        [ngClass]="{ isInvalid: (submitted || subject.dirty) && subject.invalid }"
+        required
+      />
+      <div *ngIf="subject.invalid && (submitted || subject.dirty)" class="msg">
+        {{ 'MESSAGE.REQUIRED_SUBJECT' | translate }}
+      </div>
+    </div>
+  </div>
+
+  <div id="emailBody" class="form-group p-col-12">
+    <label class="control-label required">{{ 'MESSAGE.BODY' | translate }}</label>
+    <div
+      #FRNotes
+      class="p-grid"
+      froala-directive
+      (invalidPlainText)="FRNotes.invalid = $event"
+      [(text)]="contactEmail.body"
+    ></div>
+    <div *ngIf="submitted && (contactEmail.body === '' || contactEmail.body == null)" class="msg">
+      {{ 'MESSAGE.REQUIRED_BODY' | translate }}
+    </div>
+  </div>
+  <div id="emailAttachments" class="form-group">
+    <label class="control-label">{{ 'MESSAGE.ATTACHEMENTS' | translate }}</label>
+    <div document-upload [documents]="contactEmail.attachment"></div>
+  </div>
+</form>
+<p-footer>
+  <button type="button" pButton (click)="cancel()" label="{{ 'BUTTON.CANCEL' | translate }}" class="gray-btn"></button>
+  <button
+    id="sendEmailButtonTrigger"
+    type="button"
+    pButton
+    (click)="save(Subject.invalid || FRNotes.invalid)"
+    label="{{ 'BUTTON.SEND' | translate }}"
+    class="orange-btn"
+  ></button>
+</p-footer>

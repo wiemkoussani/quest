@@ -1,0 +1,46 @@
+<div class="p-grid">
+  <div class="p-col-4"></div>
+  <div class="p-col-3">
+    <div document-upload [documents]="profilePics" [img]="true" [profile]="true" [image]="groupImage"></div>
+  </div>
+  <div class="p-col-4"></div>
+  <div class="p-col-1"><button pButton type="button" label="Save" class="btn-add" (click)="update()"></button></div>
+</div>
+<div class="p-grid">
+  <table class="profile-setting-tab">
+    <tbody>
+      <tr id="field">
+        <td>Name</td>
+        <td>
+          <span *ngIf="!editMode">{{ data.conversation.name }} </span>
+          <form>
+            <div *ngIf="editMode" class="p-inputgroup">
+              <div class="full-width">
+                <input name="groupName" #groupName="ngModel" pInputText [(ngModel)]="selectedGroupName" required />
+                <div [hidden]="groupName.valid">
+                  <span class="msg">Group Name is required</span>
+                </div>
+              </div>
+              <button
+                pButton
+                type="button"
+                icon="pi pi-times"
+                class="icon-btn gray-border-btn"
+                (click)="edit(true)"
+              ></button>
+              <button
+                pButton
+                type="button"
+                icon="pi pi-check"
+                class="icon-btn blue-border-btn"
+                [disabled]="invalidField()"
+                (click)="save()"
+              ></button>
+            </div>
+          </form>
+        </td>
+        <td *ngIf="!editMode"><a (click)="edit()">Edit</a></td>
+      </tr>
+    </tbody>
+  </table>
+</div>

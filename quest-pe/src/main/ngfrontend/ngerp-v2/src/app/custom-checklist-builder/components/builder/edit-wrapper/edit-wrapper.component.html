@@ -1,0 +1,144 @@
+<div
+  [style.border-width]="!isEditBarDisplayed ? '0px' : '0.3px'"
+  [style.border]="!isEditBarDisplayed ? 'none' : 'none'"
+  [style.border-color]="!isEditBarDisplayed ? '#000000' : '#000000'"
+  (mouseover)="isEditBarDisplayed = true"
+  (mouseout)="isEditBarDisplayed = false"
+>
+  <div class="p-grid">
+    <div
+      [class]="{
+        'p-col-11': componentRef.instance.schema.type === 'AccordionComponent',
+        'p-col-9': componentRef.instance.schema.type !== 'AccordionComponent'
+      }"
+    >
+      <template #childViewContainerRef></template>
+    </div>
+
+    <div *ngIf="componentRef.instance.schema.type !== 'AccordionComponent'" class="p-col-2 w-form-group">
+      <label class="control-label">related overview fields</label>
+      <div class="p-inputgroup">
+        <span class="p-inputgroup-addon"><i class="fas fa-search"></i></span>
+        <p-autoComplete
+          [(ngModel)]="componentRef.instance.schema.relatedOverviewFields"
+          [suggestions]="overviewFieldsSuggestions"
+          [multiple]="true"
+          field="label"
+          (completeMethod)="searchOverviewFields($event)"
+          dropdown="true"
+          [size]="30"
+          [minLength]="1"
+        >
+        </p-autoComplete>
+      </div>
+    </div>
+    <div class="p-col-1 buttons-container" [style.display]="!isEditBarDisplayed ? 'none' : 'inline'">
+      <button pButton type="button" icon="pi pi-pencil" class="p-button-info" (click)="showEditContext()"></button>
+      <button pButton type="button" icon="pi pi-trash" class="ui-button-danger" (click)="deleteComponent()"></button>
+      <button pButton type="button" icon="pi pi-caret-up" class="ui-button-secondary" (click)="moveUp()"></button>
+      <button pButton type="button" icon="pi pi-caret-down" class="ui-button-secondary" (click)="moveDown()"></button>
+      <button
+        class="fav-btn"
+        pButton
+        type="button"
+        icon="pi pi-star"
+        [ngClass]="{
+          'p-button-fav': componentRef.instance.schema.mandatory,
+          'ui-button-secondary': !componentRef.instance.schema.mandatory
+        }"
+        (click)="onChangeMandatory()"
+        *ngIf="componentRef.instance.schema.type != 'AccordionComponent'"
+      ></button>
+    </div>
+  </div>
+
+  <p-dialog
+    header="{{ componentRef.instance.schema.type === 'AccordionComponent' ? 'Edit Section' : 'Edit Item' }}"
+    [(visible)]="isEditContext"
+    width="370"
+    height="auto"
+    [responsive]="true"
+    showEffect="fade"
+    [modal]="true"
+    appendTo="body"
+    (onShow)="dialog.moveOnTop()"
+    #dialog
+    draggable="true"
+    content
+    StyleClass="dialog-content-style"
+    styleClass="dialog-style"
+  >
+    <div class="p-grid">
+      <div class="p-col-12">
+        <label class="control-label">
+          {{ componentRef.instance.schema.type === 'AccordionComponent' ? 'Section Name' : 'Item Name' }}
+        </label>
+        <textarea
+          class="control-label-text"
+          rows="2"
+          cols="30"
+          autoResize="autoResize"
+          pInputTextarea
+          [(ngModel)]="componentRef.instance.schema.label"
+        ></textarea>
+      </div>
+    </div>
+
+    <div *ngIf="componentRef.instance.schema.type === 'ChecklistItem'" class="p-grid">
+      <div class="p-col-12">
+        <label class="control-label"> Default Respone </label>
+        <div>
+          <button
+            pButton
+            icon="{{ responseIconList[componentRef.instance.schema.properties.defaultValue.response] }}"
+            class="icon-btn"
+            (click)="showResponse($event, op1, 'ddRequestList')"
+          ></button>
+          <p-overlayPanel #op1>
+            <div class="p-inputgroup">
+              <button
+                pButton
+                icon="fa fa-check"
+                class="icon-btn blue-border-btn"
+                (click)="responseResult('YES', op1)"
+              ></button>
+              <button
+                pButton
+                icon="fa fa-times"
+                class="icon-btn gray-border-btn"
+                (click)="responseResult('NO', op1)"
+              ></button>
+              <button
+                pButton
+                icon="fa fa-refresh"
+                class="icon-btn gray-border-btn"
+                (click)="responseResult('ONGOING', op1)"
+              ></button>
+              <button
+                pButton
+                icon="fa fa-ban"
+                class="icon-btn gray-border-btn"
+                (click)="responseResult('N_A', op1)"
+              ></button>
+            </div>
+          </p-overlayPanel>
+        </div>
+      </div>
+    </div>
+
+    <div *ngIf="componentRef.instance.schema.type === 'Dropdown'" class="p-grid">
+      <div class="p-col-12">
+        <label class="control-label"> Options </label>
+      </div>
+      <app-ui-multi-input
+        [newTextPlaceHolder]="'Add dropdown options'"
+        [value]="componentRef.instance.schema.properties.suggestions"
+      ></app-ui-multi-input>
+    </div>
+
+    <div class="save-cancel-container p-col-3 p-offset-4">
+      <!--<button pButton type="button" label="Ok" class="ui-button-info" (click)="isEditContext = false"></button>!-->
+      <button type="button" pButton (click)="isEditContext = false" label="Save" class="orange-btn"></button>
+    </div>
+  </p-dialog>
+</div>

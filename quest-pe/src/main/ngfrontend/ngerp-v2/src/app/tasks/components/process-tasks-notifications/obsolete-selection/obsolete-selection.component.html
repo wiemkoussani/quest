@@ -1,0 +1,53 @@
+<p-fieldset legend="Previous Steps/Documents">
+  <div class="p-grid container">
+    <div class="form-group p-col-12">
+      <label class="control-label">Reason Of Rejection</label>
+      <input [(ngModel)]="reasonOfRejection" name="reasonOfRejection" class="CDinput" type="text" pInputText />
+    </div>
+    <div *ngIf="tree.data.length > 0" class="p-col-12">
+      <label class="control-label n2">Enable amendation to previous steps/documents</label>
+      <p-inputSwitch [(ngModel)]="allowPreviousAmendation" (ngModelChange)="treeChange()"></p-inputSwitch>
+    </div>
+    <div class="p-col-12">
+      <!--      <div #SectorTree sectors-tree [onlyLowestLevel]="true" [editMode]="true"-->
+      <!--           [withPercentage]="false" [(selectedElements)]="tree.data"></div>-->
+      <p-tree
+        [value]="tree.data"
+        selectionMode="checkbox"
+        [propagateSelectionUp]="false"
+        [propagateSelectionDown]="false"
+        (onNodeUnselect)="ifLastArtifactUncheckStep($event)"
+        (onNodeSelect)="ifStepThenCheckItHasAtLeastOneArtifact($event)"
+        [(selection)]="selectedNodes"
+        [styleClass]="'my-tree'"
+      >
+        <ng-template let-node pTemplate="default">
+          <div
+            [ngClass]="{
+              'padding-left-icons-container': !node.selectable && allowPreviousAmendation,
+              'none-padding-left': !(!node.selectable && allowPreviousAmendation)
+            }"
+          >
+            <span *ngIf="node.data.artifacts != undefined" class="rank-circle">{{ node.data.rank }}</span>
+            <span *ngIf="node.data.artifacts == undefined"> <i class="fas fa-file"></i> </span>
+            <span [pTooltip]="node.label"
+              >{{ node.label | limitTo : 100 }} <i *ngIf="node.label.length > 100" class="fas fa-ellipsis-h"></i
+            ></span>
+            <br /><span *ngIf="!node.selectable && allowPreviousAmendation" class="icon-container">
+              <i class="fas fa-info-circle"></i> This document is already in progress.
+            </span>
+          </div>
+        </ng-template>
+      </p-tree>
+      <div *ngIf="tree.data.length == 0" class="not-prvious-steps">
+        At this level, there is no validated previous steps to amend
+      </div>
+    </div>
+  </div>
+</p-fieldset>
+<!--<div>Obsoletes: <span *ngFor="let selection of selectedNodes"> {{selection.label}} </span></div>-->
+<p-footer>
+  <button type="button" pButton (click)="cancel()" label="Cancel" class="gray-btn ui-button-secondary"></button>
+  <!--  <button type="button" pButton (click)="save()" label="Amend" class="orange-btn"></button>-->
+  <button type="button" pButton (click)="save()" label="Reject" class="red-border-btn"></button>
+</p-footer>

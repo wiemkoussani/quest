@@ -1,0 +1,18 @@
+<page-loader show-loader="loaderPage"></page-loader>
+<scroll-top></scroll-top>
+<div class="actions-view">
+	<div class="actions-view-container clearfx">
+		<div class="simulate-container pull-right" >
+			<div class="modal-input-date">
+				<input name="companyIdentificationDate" type="text" class="form-control date-history" uib-datepicker-popup="dd/MM/yyyy" ui-mask="99/99/9999" datepicker-options="{showWeeks:false}" show-button-bar="false"  model-view-value="true" datepicker-options="{'showWeeks':'false'}" ng-model="creationDate" is-open="opened"/>
+				<span class="input-group-btn">
+					<button class="btn" ng-click="opened = !opened"><i class="glyphicon glyphicon-calendar"></i></button>
+					<button class="btn" ng-click="refreshGrid(1,itemsPerPage)"><i class="fa fa-cog" aria-hidden="true"></i></button>
+				</span>
+			</div>		
+		</div>	
+	</div>
+</div>
+<div class="actions-results">
+	<custom-grid theme="grid-theme" class="scrollable" ng-if="showGrid" id="activities" column-defs="summaryColumnDefs" data="data" pagination-options="paginationOptions" options="summaryOptions" exporter-file-name="'Funds summary'"></custom-grid>  	
+</div>

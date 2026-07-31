@@ -1,0 +1,23 @@
+<div class="minimize-window-section" *ngIf="displayMinimizedWindowsList()">
+  <p-carousel [value]="getMinimizedWindows()" [numVisible]="8" [numScroll]="8">
+    <ng-template let-window pTemplate="item">
+      <button
+        [title]="window.config.title"
+        class="minimize-btn"
+        pButton
+        type="button"
+        (click)="displayMinimizedWindow(window)"
+        label="{{ window.config.title | limitTo : 15 }}"
+        icon="far fa-window-alt"
+      ></button>
+    </ng-template>
+  </p-carousel>
+  <button
+    pButton
+    type="button"
+    icon="fas fa-ellipsis-v"
+    (click)="minimizeAllWindows()"
+    title="{{ 'NOTIFICATION.REDUCE_ALL' | translate }}"
+    class="gray-border-btn reduce-window-btn"
+  ></button>
+</div>

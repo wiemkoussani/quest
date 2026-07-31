@@ -1,0 +1,322 @@
+<p-toast></p-toast>
+<div id="feesWelcome">
+  <div class="header-component p-grid">
+    <div class="p-col-6">
+      <label class="component-title"> {{ 'FEES.FEES' | translate }} </label>
+    </div>
+    <div class="p-col-6" align="right">
+      <button
+        id="addFeeBtn"
+        *ngIf="hasUpdateAccessOperation() && !data.isReadOnlyAccessRights"
+        pButton
+        pRipple
+        type="button"
+        label="{{ 'FEES.ADD_FEE' | translate }}"
+        class="orange-btn"
+        (click)="addFees()"
+      ></button>
+    </div>
+  </div>
+  <app-table-menu
+    demoFilterId="feesFilterBtn"
+    speedDialId="feesSpeedDial"
+    (filterButtonClick)="displayFilter = !displayFilter"
+    [filterCounter]="totalOfFilteredElements"
+    [items]="items"
+    [filterElements]="formControlProperties"
+  >
+  </app-table-menu>
+
+  <!--filter-->
+  <p-sidebar [(visible)]="displayFilter" position="right" #sidebarRef>
+    <div class="p-col-12 filter-section">
+      <div class="filer-header">
+        <button
+          title="close"
+          class="close-sidebar-btn"
+          type="button"
+          (click)="closeSideBar()"
+          pButton
+          icon="pi pi-times"
+        ></button>
+        <div class="filter-title">
+          <span>Fees Filter</span>
+          <i class="pi pi-filter filter-icon"> </i>
+        </div>
+      </div>
+      <app-saved-search-Info
+        (cancel)="onSavedSearchInfoCancel()"
+        [currentSavedSearchName]="currentSavedSearchName"
+        *ngIf="currentSavedSearchName !== ''"
+      >
+      </app-saved-search-Info>
+
+      <form [formGroup]="filterForm">
+        <p-fieldset legend="{{ 'FILTER.CRITERIA' | translate }}">
+          <div class="p-grid">
+            <div class="p-col-12 form-group">
+              <label class="control-label">{{ 'FEES.FUND' | translate }} </label>
+              <div class="p-inputgroup">
+                <span class="p-inputgroup-addon">
+                  <i class="fas fa-search"></i>
+                </span>
+                <p-autoComplete
+                  #searchDirective="searchDirective"
+                  search-directive
+                  formControlName="funds"
+                  [suggestions]="searchDirective.searchResults"
+                  field="name"
+                  [disabled]="isFundFromDealSideFilter"
+                  (completeMethod)="searchDirective.asyncSearch($event, searchService.searchFunds)"
+                  [size]="30"
+                  [minLength]="1"
+                  [multiple]="true"
+                  [forceSelection]="true"
+                  class="selected-item-with-icon"
+                >
+                  <ng-template let-entry pTemplate="selectedItem">
+                    <span>
+                      <i class="fa fa-briefcase"></i> <span>{{ entry.name }}</span></span
+                    >
+                  </ng-template>
+                  <ng-template let-entry pTemplate="item">
+                    <div class="p-grid">
+                      <div class="p-col-fixed" width="25px">
+                        <span class="dropdown-icon">
+                          <i class="fa fa-briefcase"></i>
+                        </span>
+                      </div>
+                      <div class="p-col">
+                        <span>{{ entry.name }}</span>
+                      </div>
+                    </div>
+                  </ng-template>
+                </p-autoComplete>
+              </div>
+            </div>
+            <div class="p-col-12 form-group">
+              <label class="control-label">{{ 'FEES.COMPANY' | translate }}</label>
+              <div class="p-inputgroup">
+                <span class="p-inputgroup-addon">
+                  <i class="fas fa-search"></i>
+                </span>
+                <p-autoComplete
+                  formControlName="companies"
+                  [suggestions]="searchDirective.searchResults"
+                  field="name"
+                  [disabled]="isCompanyFromDealSideFilter"
+                  (completeMethod)="searchDirective.asyncSearch($event, searchService.searchCompanies)"
+                  [size]="30"
+                  [minLength]="1"
+                  [multiple]="true"
+                  [forceSelection]="true"
+                  class="selected-item-with-icon"
+                >
+                  <ng-template let-entry pTemplate="selectedItem">
+                    <span>
+                      <i class="fa fa-building-o"></i> <span>{{ entry.name }}</span></span
+                    >
+                  </ng-template>
+                  <ng-template let-entry pTemplate="item">
+                    <div class="p-grid">
+                      <div class="p-col-fixed" width="25px">
+                        <span class="dropdown-icon">
+                          <i class="fa fa-building-o"></i>
+                        </span>
+                      </div>
+                      <div class="p-col">
+                        <span>{{ entry.name }}</span>
+                      </div>
+                    </div>
+                  </ng-template>
+                </p-autoComplete>
+              </div>
+            </div>
+            <div class="p-col-12 form-group">
+              <label class="control-label">{{ 'FEES.ADVISOR' | translate }}</label>
+              <div class="p-inputgroup">
+                <span class="p-inputgroup-addon">
+                  <i class="fas fa-search"></i>
+                </span>
+                <p-autoComplete
+                  formControlName="advisors"
+                  [suggestions]="searchDirective.searchResults"
+                  field="name"
+                  (completeMethod)="
+                    searchDirective.asyncSearch($event, searchService.getCompaniesOtherCompaniesContacts)
+                  "
+                  [size]="30"
+                  [minLength]="1"
+                  [multiple]="true"
+                  [forceSelection]="true"
+                  class="selected-item-with-icon"
+                >
+                  <ng-template let-entry pTemplate="selectedItem">
+                    <span>
+                      <i class="fa fa-briefcase"></i> <span>{{ entry.name }}</span></span
+                    >
+                  </ng-template>
+                  <ng-template let-entry pTemplate="item">
+                    <div class="p-grid">
+                      <div class="p-col-fixed" width="25px">
+                        <span class="dropdown-icon">
+                          <i class="fa fa-briefcase"></i>
+                        </span>
+                      </div>
+                      <div class="p-col">
+                        <span>{{ entry.name }}</span>
+                      </div>
+                    </div>
+                  </ng-template>
+                </p-autoComplete>
+              </div>
+            </div>
+            <div class="p-col-12 form-group">
+              <label class="control-label">Classification</label>
+              <p-autoComplete
+                formControlName="classifications"
+                [suggestions]="searchDirective.searchResults"
+                field="value"
+                [forceSelection]="true"
+                (completeMethod)="searchDirective.syncSearch($event, feesParameter.classifications, 'value')"
+                [minLength]="1"
+                [dropdown]="true"
+                [multiple]="true"
+              >
+              </p-autoComplete>
+            </div>
+          </div>
+          <div class="p-grid">
+            <div class="p-col-12 form-group btn-inline-input">
+              <button
+                type="button"
+                pButton
+                class="gray-btn"
+                (click)="resetFilter()"
+                label="{{ 'FILTER.RESET' | translate }}"
+              ></button>
+              <button
+                type="button"
+                pButton
+                class="orange-btn"
+                (click)="onFilterClick()"
+                label="{{ 'FILTER.LABEL' | translate }}"
+              ></button>
+            </div>
+          </div>
+        </p-fieldset>
+        <app-saved-search
+          [formGroup]="filterForm"
+          #savedSearchComponent
+          [formToSaveAsString]="this.filterForm.value"
+          [savedSearchType]="'FEES'"
+          (selectedSavedSearch)="setFormValueOnSavedSearchChange($event)"
+        >
+        </app-saved-search>
+      </form>
+    </div>
+  </p-sidebar>
+  <q-table
+    id="feesTable"
+    [value]="feesList"
+    [tableUtil]="tableUtil"
+    (onEdit)="!data?.readOnly ? editDblClickEventHandler($event.entity) : null"
+    (td)="tableDirective = $event"
+    (onEntityIndicatorsChange)="feesTotalIndicators = $event"
+  >
+    <ng-template qTemplate="advisor" let-fees>{{ fees.advisor?.name }}</ng-template>
+    <ng-template qTemplate="scope" let-fees>{{ fees.scopeOfServices }}</ng-template>
+    <ng-template qTemplate="classification" let-fees>{{ fees.classification?.value }}</ng-template>
+    <ng-template qTemplate="approved" let-fees>{{ fees.approvedBudgetInLcy | numberFormat }}</ng-template>
+    <ng-template qTemplate="currency" let-fees>
+      <div class="currency-flag currency-flag-{{ fees.currency?.name?.toLowerCase() }}"></div>
+      <span class="ccy-name" *ngIf="fees.currency !== '-'">{{ fees.currency?.name }}</span>
+    </ng-template>
+    <ng-template qTemplate="euro" let-fees>{{ fees.equivalentInEuro | numberFormat }}</ng-template>
+    <ng-template qTemplate="invoiced" let-fees>
+      <span>{{ fees.invoiced | numberFormat }}</span>
+    </ng-template>
+    <ng-template qTemplate="paidLcy" let-fees>
+      <span>{{ fees.paid | numberFormat }}</span>
+    </ng-template>
+    <ng-template qTemplate="paidFcy" let-fees>
+      <span>{{ fees.paidFcy | numberFormat }}</span>
+    </ng-template>
+    <ng-template qTemplate="reInvoiced" let-fees>
+      <span>{{ fees.amountToBeReInvoiced }}</span>
+    </ng-template>
+    <ng-template qTemplate="to" let-fees>
+      <div *ngFor="let payment of fees.paymentDetails">
+        <div multiple-values-grid-column [valuesGridColumns]="payment?.provider"></div>
+      </div>
+    </ng-template>
+    <ng-template qTemplate="company" let-fees>
+      {{ fees.deal.companyName }}
+    </ng-template>
+    <ng-template qTemplate="fund" let-fees>
+      {{ fees.deal.fundShortName }}
+    </ng-template>
+    <ng-template qTemplate="controlButtons" let-fees>
+      <td [ngClass]="featureToggleService.isVisible('AUDIT.VIEW_HISTORY') ? 'tab-col-3btn' : 'tab-col-2btn'">
+        <div id="feesActionButtons">
+          <button
+            *ngIf="hasUpdateAccessOperation() && !data?.readOnly"
+            pButton
+            class="icon-btn blue-border-btn"
+            (click)="editFees(fees)"
+            [disabled]="!isFeesViewable(fees)"
+            icon="fa fa-pencil"
+          ></button>
+          <button
+            pButton
+            class="icon-btn blue-border-btn"
+            (click)="showPanel($event, op)"
+            icon="fas fa fa-ellipsis-h"
+            pTooltip="More options"
+          ></button>
+        </div>
+        <p-overlayPanel #op class="panel-deal no-padding panel-snap" [ngStyle]="{ width: '400px' }">
+          <div
+            *ngIf="featureToggleService.isVisible('AUDIT.VIEW_HISTORY')"
+            (click)="viewHistory(fees)"
+            class="more-buttons-container"
+          >
+            <button class="blue-border-btn icon-btn More-buttons" icon="pi pi-file" pButton type="button"></button>
+            <span class="More-buttons-text">Audit</span>
+          </div>
+          <div *ngIf="hasUpdateAccessOperation() && !data?.readOnly" class="more-buttons-container">
+            <button
+              [disabled]="!isFeesDeletable(fees)"
+              (click)="removeFees(fees.id)"
+              class="icon-btn blue-border-btn More-buttons"
+              icon="pi pi-trash"
+              pButton
+              type="button"
+            ></button>
+
+            <span class="More-buttons-text">{{ 'TABLE.DELETE' | translate }}</span>
+          </div>
+        </p-overlayPanel>
+      </td>
+    </ng-template>
+    <ng-template qTemplate="footer" let-footerCols>
+      <tr #tr>
+        <ng-container *ngIf="tableDirective">
+          <ng-container *ngFor="let tableColumn of tableDirective.tableColumns">
+            <th *ngIf="isEmptyFooterVisible(tableColumn)">-</th>
+            <th *ngIf="isFooterSpecialVisible(tableColumn)">
+              {{ getFieldTransformedValue(tableColumn, feesTotalIndicators) }}
+            </th>
+          </ng-container>
+        </ng-container>
+        <th class="tab-col-2btn"></th>
+      </tr>
+    </ng-template>
+  </q-table>
+  <app-waiting-state
+    [disappearAfterWithMilliSecond]="5000"
+    [waiting]="waitingForExport"
+    [operation]="Operations.EXPORTING"
+    [Item]="'fees.csv'"
+  ></app-waiting-state>
+</div>

@@ -1,0 +1,32 @@
+<div class="p-grid">
+  <q-table id="userMailTable" (onEdit)="showMailObject($event.entity)" [showSearchBar]="false" [tableUtil]="tableUtil">
+    <ng-template let-mail qTemplate="mailSubject">{{ mail.mailObject.mailSubject }}</ng-template>
+    <ng-template let-mail qTemplate="sentDate">{{ mail.executionDate | date : 'yyyy-MM-dd HH:mm' }}</ng-template>
+    <ng-template let-mail qTemplate="status">
+      <span
+        [ngClass]="{
+          'badge-warning': mail.mailReporter.quartzStatus === 'NOT_TRACKED',
+          'in-progress': mail.mailReporter.quartzStatus === 'PENDING',
+          'badge-danger': mail.mailReporter.quartzStatus === 'FAILED' || mail.mailReporter.quartzStatus === 'NOT_SENT',
+          success: mail.mailReporter.quartzStatus === 'SUCCESS'
+        }"
+        class="badge badge-pill"
+      >
+        {{ mail.mailReporter.quartzStatus }}
+      </span>
+    </ng-template>
+    <ng-template let-mail qTemplate="sentNumber">{{ mail.mailReporter.numberOfSent + 1 }}</ng-template>
+    <ng-template let-mail qTemplate="email">{{ mail.mailObject.mailTo }}</ng-template>
+
+    <ng-template let-mail qTemplate="viewed">
+      <button *ngIf="isMailOpened(mail)" icon="fas fa-check" id="blueButton" pButton></button>
+      <button *ngIf="!isMailOpened(mail)" icon="fas fa-times" id="redButton" pButton></button>
+    </ng-template>
+
+    <ng-template let-mail qTemplate="controlButtons">
+      <td>
+        <button (click)="showMailObject(mail)" class="icon-btn blue-border-btn" icon="fa fa-eye" pButton></button>
+      </td>
+    </ng-template>
+  </q-table>
+</div>

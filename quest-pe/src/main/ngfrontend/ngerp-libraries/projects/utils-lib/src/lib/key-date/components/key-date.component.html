@@ -1,0 +1,171 @@
+<div class="horizontal-item" *ngIf="orientation == 'horizontal'">
+  <div class="p-grid no-margin no-padding" (click)="changeValue()">
+    <button
+      class="remove-data-btn"
+      pTooltip="remove date"
+      tooltipPosition="top"
+      pButton
+      icon="fa fa-times"
+      (click)="removeDateValue(item)"
+      [ngClass]="{ hidden: item.type !== 'Date' || (item.type === 'Date' && item.value == null) }"
+    ></button>
+    <div
+      class="container"
+      [ngClass]="{
+        'p-col-9 ': showCalendar,
+        'p-col-12 ': !showCalendar
+      }"
+      class="no-margin no-padding"
+    >
+      <span
+        class="ui-steps-title title-Calander"
+        [ngClass]="{
+          'required-field':
+            item.type === 'Date' &&
+            submitted &&
+            item.mandatory &&
+            (item.value == null || item.value == undefined || item.value.length == 0)
+        }"
+        *ngIf="item.type === 'Date'"
+      >
+        {{ item.value === null ? '-' : (item.value | date : 'dd/MM/yy') }}</span
+      >
+    </div>
+    <div class="p-col-2 no-margin no-padding calendar-container my-component">
+      <div #container>
+        <p-calendar
+          [(ngModel)]="item.value"
+          [monthNavigator]="true"
+          [yearNavigator]="true"
+          yearRange="1900:2100"
+          [disabled]="readonly"
+          *ngIf="showCalendar"
+          name="yearDate"
+          (mouseleave)="showCalendar = true"
+          [defaultDate]="item?.value"
+          [showIcon]="true"
+          styleClass="only-icon"
+          dateFormat="dd/mm/yy"
+          [appendTo]="container"
+        ></p-calendar>
+      </div>
+    </div>
+  </div>
+  <div class="no-margin no-padding" (click)="changeValue()">
+    <div
+      [ngClass]="{
+        hidden: showInput && item.type !== 'Date',
+        'p-col-12 ': !(showInput && item.type !== 'Date')
+      }"
+      class="no-margin no-padding"
+    >
+      <span
+        class="ui-steps-title"
+        [ngClass]="{
+          'required-field':
+            item.type !== 'Date' &&
+            submitted &&
+            item.mandatory &&
+            (item.value == null || item.value == undefined || item.value.length == 0)
+        }"
+        *ngIf="item.type !== 'Date'"
+        >{{ item.value === null ? '-' : item.value }}</span
+      >
+    </div>
+    <div>
+      <input
+        *ngIf="item.type !== 'Date' && showInput"
+        [(ngModel)]="item.value"
+        [disabled]="readonly"
+        [placeholder]="item.value || ''"
+        (mouseout)="showInput = true"
+        (keydown.enter)="showInput = false"
+        [ngClass]="{
+          'required-field':
+            item.type !== 'Date' &&
+            submitted &&
+            item.mandatory &&
+            (item.value == null || item.value == undefined || item.value.length == 0)
+        }"
+        class="input"
+        type="text"
+        name="step"
+      />
+    </div>
+  </div>
+
+  <span class="ui-steps-number"></span>
+  <label class="steps-label" [ngClass]="{ required: item.mandatory }">{{ item.label }}</label>
+</div>
+
+<div class="vertical-item" *ngIf="orientation == 'vertical'">
+  <div class="p-grid no-margin no-padding" (click)="changeValue()">
+    <button
+      class="remove-data-btn"
+      pTooltip="remove date"
+      tooltipPosition="top"
+      pButton
+      icon="fa fa-times"
+      (click)="removeDateValue(item)"
+      [ngClass]="{ hidden: item.type !== 'Date' || (item.type === 'Date' && item.value == null) }"
+    ></button>
+    <div
+      class="container"
+      [ngClass]="{ 'p-col-9 ': showCalendar, 'p-col-12 ': !showCalendar }"
+      class="no-margin no-padding"
+    >
+      <span class="ui-steps-title title-Calander" *ngIf="item.type === 'Date'">
+        {{ item.value === null ? '-' : (item.value | date : 'dd/MM/yy') }}</span
+      >
+    </div>
+    <div class="p-col-2 no-margin no-padding calendar-container my-component">
+      <div #container>
+        <p-calendar
+          [(ngModel)]="item.value"
+          [monthNavigator]="true"
+          [yearNavigator]="true"
+          yearRange="1900:2100"
+          [disabled]="readonly"
+          *ngIf="showCalendar"
+          name="yearDate"
+          (mouseleave)="showCalendar = true"
+          [defaultDate]="item?.value"
+          [showIcon]="true"
+          styleClass="only-icon"
+          dateFormat="dd/mm/yy"
+          [appendTo]="container"
+        ></p-calendar>
+      </div>
+    </div>
+  </div>
+  <div class="no-margin no-padding" (click)="changeValue()">
+    <div
+      [ngClass]="{ hidden: showInput && item.type !== 'Date', 'p-col-12 ': !(showInput && item.type !== 'Date') }"
+      class="no-margin no-padding"
+    >
+      <span class="ui-steps-title" *ngIf="item.type !== 'Date'">{{ item.value === null ? '-' : item.value }}</span>
+    </div>
+    <div>
+      <input
+        *ngIf="item.type !== 'Date' && showInput"
+        [(ngModel)]="item.value"
+        [disabled]="readonly"
+        [placeholder]="item.value || ''"
+        (mouseout)="showInput = true"
+        (keydown.enter)="showInput = false"
+        class="input"
+        type="text"
+        name="step"
+      />
+      <div
+        *ngIf="submitted && item.mandatory && (item.value == null || item.value == undefined || item.value.length == 0)"
+        class="msg"
+      >
+        {{ item.label }} {{ 'REQUIRED.IS_REQUIRED' | translate }}
+      </div>
+    </div>
+  </div>
+
+  <span class="ui-steps-number"></span>
+  <label class="steps-label" [ngClass]="{ required: item.mandatory }">{{ item.label }}</label>
+</div>

@@ -1,0 +1,60 @@
+<!--<div class="p-col-12" style="text-align: right">
+  <button pButton label="View History" class="blue-btn" *ngIf='featureToggleService.isVisible("AUDIT.VIEW_HISTORY")'  (click)="viewHistory()"></button>
+</div>-->
+<p-table
+  *ngIf="transitionSnapshot.statusGroup != null && transitionSnapshot.statusGroup.status.length > 0"
+  [columns]="transitionSnapshot.statusGroup?.status"
+  class="scrollable-table"
+  [value]="transitionSnapshot.statusGroup?.status"
+  scrollHeight="350px"
+>
+  <ng-template let-columns pTemplate="header">
+    <tr>
+      <th></th>
+      <th *ngFor="let col of columns">
+        <div align="center">
+          {{ col.label }}
+        </div>
+      </th>
+    </tr>
+  </ng-template>
+  <ng-template let-columns="columns" let-r="rowIndex" let-state pTemplate="body">
+    <tr>
+      <td>{{ state['label'] }}</td>
+      <td *ngFor="let col of columns; let c = index">
+        <div *ngIf="c != r" align="center">
+          <button
+            *ngIf="adjacencyMatrix[r][c]['active'] === false"
+            pButton
+            class="icon-btn gray-border-btn"
+            icon="fas fa-ban"
+          ></button>
+          <button
+            *ngIf="adjacencyMatrix[r][c]['active'] === true"
+            pButton
+            class="icon-btn blue-border-btn"
+            [icon]="generateIcon(adjacencyMatrix[r][c])"
+            (click)="openWindowEditMandatoryFields(r, c)"
+          ></button>
+        </div>
+      </td>
+    </tr>
+  </ng-template>
+</p-table>
+<div
+  *ngIf="transitionSnapshot.statusGroup == null || transitionSnapshot.statusGroup?.status.length == 0"
+  class="p-col-12"
+>
+  <div class="section-not-found">No deal status found</div>
+</div>
+<p-footer class="p-col-12 footer-dialog" align="right">
+  <button
+    type="button"
+    pButton
+    (click)="cancel()"
+    label="{{ 'BUTTON.CANCEL' | translate }}"
+    class="gray-btn ui-button-secondary"
+  ></button>
+  <button type="button" pButton (click)="save()" label="{{ 'BUTTON.SAVE' | translate }}" class="orange-btn"></button>
+</p-footer>
+<p-toast></p-toast>

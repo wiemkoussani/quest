@@ -1,0 +1,80 @@
+<div class="p-grid" id="listFundTeam">
+  <div class="p-col-10">
+    <p-accordion>
+      <p-accordionTab [header]="team.label">
+        <div class="header-component p-grid">
+          <div class="p-col-12" align="right">
+            <button
+              *ngIf="!readonly"
+              pButton
+              type="button"
+              label="{{ 'WORKFLOW.ADD_TEAM_ROLE' | translate }}"
+              class="btn-add"
+              (click)="addMember()"
+            ></button>
+          </div>
+        </div>
+        <div class="section-not-found" *ngIf="team.teamMemberList.length === 0">
+          {{ 'WORKFLOW.TEAM_HAS_NO_MEMBERS' | translate }}
+        </div>
+        <div *ngIf="team.teamMemberList.length !== 0">
+          <s-table
+            (onTableColumnVisibilityChange)="updateVisibility($event)"
+            (onEdit)="editMember($event.entity)"
+            [sTableConfig]="sTableConfig"
+            [tableColumns]="tableColumns"
+            [elements]="team.teamMemberList"
+          >
+            <ng-template qTemplate="description" let-member>
+              <div [froalaView]="member.type"></div>
+            </ng-template>
+            <ng-template appTableButtons let-member>
+              <td
+                [ngClass]="featureToggleService.isVisible('FUND.VIEW_HISTORY') ? 'tab-col-3btn' : 'tab-col-2btn'"
+                align="right"
+              >
+                <button
+                  *ngIf="!readonly"
+                  pButton
+                  type="button"
+                  icon="fa fa-pencil"
+                  class="icon-btn blue-border-btn"
+                  (click)="editMember(member)"
+                ></button>
+                <button
+                  *ngIf="!readonly"
+                  pButton
+                  type="button"
+                  icon="fa fa-trash"
+                  class="icon-btn gray-border-btn"
+                  (click)="removeMember(member)"
+                ></button>
+                <!--<button *ngIf='featureToggleService.isVisible("AUDIT.VIEW_HISTORY")' pButton type="button" icon="pi pi-file" class="ui-button-secondary" (click)="viewMemberHistory(member)" class="gray-border-btn icon-btn"></button>-->
+              </td>
+            </ng-template>
+          </s-table>
+        </div>
+      </p-accordionTab>
+    </p-accordion>
+  </div>
+  <div class="p-col-2">
+    <button
+      *ngIf="!readonly"
+      pButton
+      type="button"
+      icon="fa fa-pencil"
+      class="icon-btn blue-border-btn n2"
+      (click)="editTeamGroupLabel()"
+      id="editFundTeam"
+    ></button>
+    <button
+      *ngIf="!readonly"
+      pButton
+      type="button"
+      icon="fa fa-trash"
+      class="icon-btn gray-border-btn n2"
+      (click)="deleteTeamGroup()"
+      id="deleteFundTeam"
+    ></button>
+  </div>
+</div>

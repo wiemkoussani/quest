@@ -1,0 +1,57 @@
+<form name="affiliateForm" novalidate>
+	<div class="modal-header">
+		<h5 class="modal-title">{{title}}</h5>
+		<i class="fa fa-times-circle close-btn" aria-hidden="true" ng-click="cancel()"></i>
+	</div>
+	<div class="modal-body affiliate-modal">
+		<div class="form-group form-inline form-elements company-col no-caret no-margin-bottom">
+	     	<label class="label-width-modal control-label">Name<span class="required">*</span></label>
+	     	<div class="content-ui-select">
+				<ui-select ng-model="affiliate.name" theme="selectize" title="Choose company type" name="name" tab-hide-component=".ui-select-choices" custom-option='{"buttonText": "Add contact","buttonText2": "Add Other Company","control" : "addSummarizedContact()" , "control2" : "addOtherCompany()"}' ui-select-open-on-focus required>
+				    <ui-select-match placeholder="Name" ng-click="$select.clear($event)">{{$select.selected.name}}
+				                 <a title="Clear" id="cancel" class="fa fa-times clear-button" ng-click="$select.clear($event);"></a></ui-select-match>
+				    </ui-select-match>
+				    <ui-select-choices refresh="refreshNameList($select.search)" repeat="param in nameListParameters | filter: $select.search">
+				    	 <i class="fa " aria-hidden="true" ng-class="{'fa-briefcase':param.type == 'INVESTOR', 'fa-user' : param.type =='CONTACT',
+				    	'fa-building-o' : param.type == 'COMPANY' || param.type == 'OTHER_COMPANY', 'fa-money' : param.type == 'FUND'}"></i>
+				     	 <span ng-bind-html="param.name | highlight: $select.search"></span>
+				    </ui-select-choices>
+	  			</ui-select>
+	  			<span class="spinner-load-icon modal-spinner" ng-show="showNameSpinner">
+			  		<i class="fa fa-circle-o-notch fa-spin"></i>
+		  		</span>
+		  		<i class="fa fa-exclamation-triangle modal-spinner icon-red" ng-if="affiliateForm.name.$invalid && !affiliateForm.name.$pristine" aria-hidden="true" ></i>
+	     	</div>
+  			<span class="required msg-error"  ng-show="affiliateForm.name.$invalid && !affiliateForm.name.$pristine"> Name is required</span> 
+		</div>
+		
+		<div class="form-group form-inline form-elements company-col">
+		    <label class="label-width-modal control-label">Hold<span class="required">*</span></label>
+			<input ng-model="affiliate.hold" min="0" max="100" placeholder="hold" ng-class="{'error-input':affiliateForm.hold.$invalid && !affiliateForm.hold.$pristine}" name="hold" type="number" class="form-control" required/>
+			<i class="fa fa-exclamation-triangle icon-red" ng-if="affiliateForm.hold.$invalid && !affiliateForm.hold.$pristine" aria-hidden="true" ></i>
+			<span class="required msg-error" ng-show="affiliateForm.hold.$invalid && !affiliateForm.hold.$pristine"> Hold is required and must be below 100</span> 
+		</div>
+		
+		<div class="form-group form-inline form-elements company-col">
+		    <label class="label-width-modal control-label">Activity<span class="required">*</span></label>
+			<input ng-model="affiliate.activity" placeholder="activity" ng-class="{'error-input':affiliateForm.activity.$invalid && !affiliateForm.activity.$pristine}" name="activity" type="text" class="form-control" required/>
+			<i class="fa fa-exclamation-triangle icon-red" ng-if="affiliateForm.activity.$invalid && !affiliateForm.activity.$pristine" aria-hidden="true" ></i>
+			<span class="required msg-error" ng-show="affiliateForm.activity.$invalid && !affiliateForm.activity.$pristine"> Activity is required</span> 
+		</div>
+		
+		<div class="form-group form-inline form-elements">	
+			<label class="label-width-modal control-label">Board representatives test</label>
+			<ui-select ng-model="affiliate.boardRepresentatives" multiple tagging theme="bootstrap" sortable="true" title="Board Representatives" ui-select-close-on-Tab ui-select-open-on-focus>
+			    <ui-select-match placeholder="Board Representatives">{{$item.name}}</ui-select-match>
+			    <ui-select-choices repeat="param in affiliateParameters.boardMembers | filter:$select.search">
+			     <i class="fa fa-user"></i>
+			      {{param.name}}
+			    </ui-select-choices>
+			</ui-select>
+		</div>
+	</div>
+	<div class="modal-footer">
+	 	<button class="btn btn-default"  ng-click="cancel()" >Cancel</button>
+		<button ng-disabled="affiliateForm.$invalid" class="btn btn-complete" ng-click="save()">Save</button>
+	</div>
+</form>

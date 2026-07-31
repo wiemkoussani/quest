@@ -1,0 +1,60 @@
+<div id="complianceAlertsWelcome">
+  <p-toast></p-toast>
+  <div class="header-component p-grid">
+    <div class="p-col-6">
+      <label class="component-title">{{ 'HOME.SIDEBAR_COMPLIANCE_ALERTS' | translate }}</label>
+    </div>
+    <div class="p-col-6" align="right">
+      <button
+        id="addComplianceAlertBtn"
+        pButton
+        type="button"
+        label="Add Alert"
+        class="btn-add"
+        (click)="addAlert()"
+        *ngIf="
+          hasUpdateAccessOperation() &&
+          !data?.readOnly &&
+          !data?.isReadOnlyAccessRights &&
+          hasPermission('addComplianceAlert')
+        "
+      ></button>
+    </div>
+  </div>
+  <q-table id="complianceAlertsTable" [value]="alerts" [tableUtil]="tableUtil" (td)="tableDirective = $event">
+    <ng-template qTemplate="Name" let-alert>{{ alert.name }}</ng-template>
+    <ng-template qTemplate="Scope" let-alert>{{ alert.rule.scope.name }}</ng-template>
+    <ng-template qTemplate="Rule" let-alert>{{ alert.rule.label }}</ng-template>
+    <ng-template qTemplate="Assignee" let-alert>{{ getAssigneList(alert) }}</ng-template>
+    <ng-template qTemplate="Description" let-alert>{{ formatHtmlToString(alert.description) }}</ng-template>
+
+    <ng-template qTemplate="controlButtons" let-alert>
+      <td id="complianceAlertActions" class="tab-col-4btn" align="right">
+        <p-inputSwitch
+          *ngIf="hasPermission('editComplianceAlert')"
+          [ngModel]="alert.active"
+          (ngModelChange)="toggleActiveAlert($event, alert)"
+          [disabled]="data?.isReadOnlyAccessRights || data?.isReadOnly"
+        ></p-inputSwitch>
+        <button
+          pButton
+          type="button"
+          icon="fa fa-pencil"
+          class="icon-btn blue-border-btn"
+          (click)="editAlert(alert)"
+          *ngIf="hasPermission('editComplianceAlert')"
+        ></button>
+
+        <button
+          *ngIf="hasPermission('removeComplianceAlert')"
+          pButton
+          type="button"
+          icon="pi pi-trash"
+          class="icon-btn gray-border-btn"
+          (click)="removeAlert(alert)"
+          [disabled]="data?.isReadOnlyAccessRights || data?.readOnly"
+        ></button>
+      </td>
+    </ng-template>
+  </q-table>
+</div>

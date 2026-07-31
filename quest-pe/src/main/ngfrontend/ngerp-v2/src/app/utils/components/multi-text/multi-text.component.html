@@ -1,0 +1,26 @@
+<div class="p-col-12 no-padding">
+  <div class="p-inputgroup">
+    <input #multi_text_input="ngModel" [(ngModel)]="newText" pInputText placeholder="Add an Option" type="text" />
+    <button (click)="addText(newText)" class="icon-btn orange-border-btn" icon="fa fa-check" pButton></button>
+  </div>
+</div>
+
+<table class="static-table checklist-tab">
+  <tbody>
+    <tr *ngFor="let item of textList; let i = index">
+      <td>
+        <input
+          [ngModel]="item"
+          (blur)="updateValue(i)"
+          (focus)="cache = item"
+          (ngModelChange)="updateCache($event, i)"
+          pInputText
+          type="text"
+        />
+      </td>
+      <td class="comment-col">
+        <button (click)="delete(i)" class="icon-btn gray-border-btn" icon="fa fa-trash" pButton></button>
+      </td>
+    </tr>
+  </tbody>
+</table>

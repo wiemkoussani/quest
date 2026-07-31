@@ -1,0 +1,160 @@
+<div>
+  <p-fieldset id="columnHeadersSection" legend="Column Headers">
+    <span class="configTiltle"
+      >{{ 'COMMON.SELECTED_CONFIGURATION' | translate }} :
+      {{
+        tableDirective?.visibilityConfig?.mainConfig == false
+          ? tableDirective?.visibilityConfig.label
+          : ('COMMON.MAIN_CONFIGURATION' | translate)
+      }}</span
+    >
+    <div class="ColumnHeadersUl" *ngIf="data.headerConfigs">
+      <div class="headerFieldSet" *ngFor="let headerConfig of data.headerConfigs">
+        <p-fieldset *ngIf="isHeaderVisible(headerConfig)" [legend]="headerConfig.content | translate">
+          <ul>
+            <ng-container *ngFor="let tableColumn of tableColumns">
+              <li
+                *ngIf="
+                  tableColumn.header !== '' &&
+                  tableColumn.clientVisible &&
+                  tableColumnInHeaderTemplates(tableColumn, headerConfig)
+                "
+                class="flex-list"
+              >
+                <input
+                  value="{{ tableColumn.header | translate }}"
+                  [readOnly]="true"
+                  (click)="onToggleTableColumnCheck(tableColumn)"
+                  pTooltip="Select column"
+                  tooltipPosition="top"
+                />
+
+                <input
+                  (click)="onToggleTableColumnCheck(tableColumn)"
+                  [checked]="!tableColumn.invisible"
+                  id="icon-flex"
+                  type="checkbox"
+                />
+              </li>
+            </ng-container>
+          </ul>
+        </p-fieldset>
+      </div>
+    </div>
+
+    <ng-container *ngIf="!data.headerConfigs">
+      <ul class="ColumnHeadersUl">
+        <ng-container *ngFor="let tableColumn of tableColumns">
+          <li *ngIf="tableColumn.header !== '' && tableColumn.clientVisible" class="flex-list">
+            <input
+              value="{{ tableColumn.header | translate }}"
+              [readOnly]="true"
+              (click)="onToggleTableColumnCheck(tableColumn)"
+              pTooltip="Select column"
+              tooltipPosition="top"
+            />
+
+            <input
+              (click)="onToggleTableColumnCheck(tableColumn)"
+              [checked]="!tableColumn.invisible"
+              id="icon-flex"
+              type="checkbox"
+            />
+          </li>
+        </ng-container>
+      </ul>
+    </ng-container>
+  </p-fieldset>
+
+  <p-fieldset
+    id="saveConfigSection"
+    *ngIf="saving || updating"
+    class="saved-search-model-container"
+    [legend]="saving ? 'Save Config' : 'update Config'"
+  >
+    <ng-template pTemplate="header">
+      <i (click)="saving ? save() : update()" class="pi p-m-3 pointer-cursor pi-filter pi-check"> </i>
+      <i (click)="cancelSaveConfig()" class="pi p-m-3 pointer-cursor pi-filter pi-times"> </i>
+    </ng-template>
+    <input
+      #firstInput="ngModel"
+      name="firstInput"
+      [ngClass]="{ isInvalid: firstInput.invalid }"
+      required
+      [(ngModel)]="configLabel"
+      class="p-mt-3 CDinput"
+      pInputText
+      placeholder="'Title'"
+      type="text"
+    />
+  </p-fieldset>
+
+  <p-fieldset
+    id="savedConfigurationsSection"
+    *ngIf="tableDirective != null"
+    class="mt-10"
+    legend="Saved Configurations"
+  >
+    <p-accordion [multiple]="false" [activeIndex]="[0]">
+      <div class="p-col-12 savedSearchContainer">
+        <div class="p-col-12 blue-border">
+          <ul class="SavedConfigurationsUl">
+            <li class="li_flex">
+              <span>
+                {{ 'COMMON.DEFAULT_CONFIGURATION' | translate }}
+              </span>
+
+              <div>
+                <i
+                  pTooltip="Apply Configuration"
+                  (click)="setMainConfig()"
+                  class="p-mr-1 pointer-cursor fa-border fa fa-check-circle-o check-btn"
+                >
+                </i>
+              </div>
+            </li>
+
+            <li *ngFor="let visiblityConfig of tableVisibilityPropertiesDtos" class="li_flex">
+              <span>
+                {{ visiblityConfig.label }}
+              </span>
+
+              <div>
+                <i
+                  pTooltip="Apply Configuration"
+                  (click)="applyConfig(visiblityConfig)"
+                  class="p-mr-1 pointer-cursor fa-border fa fa-check-circle-o check-btn"
+                >
+                </i>
+                <i
+                  pTooltip="Edit Configuration"
+                  (click)="openUpdateConfig(visiblityConfig)"
+                  class="p-mr-1 pointer-cursor fa-border fa fa-edit edit-btn"
+                >
+                </i>
+
+                <i
+                  pTooltip="Delete Configuration"
+                  (click)="delete(visiblityConfig)"
+                  class="p-ml-1 pointer-cursor fa-border fa fa-times delete-btn"
+                  aria-hidden="true"
+                >
+                </i>
+              </div>
+            </li>
+          </ul>
+        </div>
+      </div>
+      <div class="content-right btn-inline-input">
+        <button
+          id="addConfigurationBtn"
+          (click)="openSaveConfig()"
+          class="orange-btn"
+          label="{{ 'COMMON.ADD_CONFIGURATION' | translate }}"
+          pButton
+          type="button"
+        ></button>
+      </div>
+    </p-accordion>
+  </p-fieldset>
+</div>

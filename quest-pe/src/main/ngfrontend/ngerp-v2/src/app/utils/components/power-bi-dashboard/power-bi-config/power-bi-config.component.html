@@ -1,0 +1,58 @@
+<p-tabView>
+
+  <!-- SDK Embed tab -->
+  <p-tabPanel header="SDK Embed">
+    <div class="p-grid">
+      <div class="form-group p-col-6">
+        <label class="control-label required">Application (client) ID</label>
+        <input [(ngModel)]="clientId" class="CDinput" name="clientId" pInputText type="text"
+               [ngClass]="{ 'isInvalid': sdkSubmitted && !clientId }"/>
+      </div>
+      <div class="form-group p-col-6">
+        <label class="control-label required">Directory (tenant) ID</label>
+        <input [(ngModel)]="tenantID" class="CDinput" name="tenantID" pInputText type="text"
+               [ngClass]="{ 'isInvalid': sdkSubmitted && !tenantID }"/>
+      </div>
+    </div>
+    <div class="p-grid">
+      <div class="form-group p-col-6">
+        <label class="control-label required">Client secret value</label>
+        <input [(ngModel)]="secretValue" class="CDinput" name="secret" pInputText type="text"
+               [ngClass]="{ 'isInvalid': sdkSubmitted && !secretValue }"/>
+      </div>
+      <div class="form-group p-col-6">
+        <label class="control-label required">WorkSpace ID</label>
+        <input [(ngModel)]="workspaceID" class="CDinput" name="workspaceID" pInputText type="text"
+               [ngClass]="{ 'isInvalid': sdkSubmitted && !workspaceID }"/>
+      </div>
+    </div>
+    <div class="p-grid">
+      <div class="form-group p-col-6">
+        <label class="control-label required">Report ID</label>
+        <input [(ngModel)]="reportID" class="CDinput" name="reportID" pInputText type="text"
+               [ngClass]="{ 'isInvalid': sdkSubmitted && !reportID }"/>
+      </div>
+    </div>
+    <p-footer class="p-col-12 footer-dialog">
+      <button type="button" pButton label="Cancel" class="gray-btn" (click)="closeWindow()"></button>
+      <button type="button" pButton label="Save" class="orange-btn" (click)="saveSdk()"></button>
+    </p-footer>
+  </p-tabPanel>
+
+  <!-- iFrame tab -->
+  <p-tabPanel header="iFrame">
+    <div class="p-grid">
+      <div class="form-group p-col-12">
+        <label class="control-label required">iFrame Embed URL</label>
+        <input [(ngModel)]="iframeUrl" class="CDinput" name="iframeUrl" pInputText type="text"
+               placeholder="https://app.powerbi.com/reportEmbed?reportId=..."
+               [ngClass]="{ 'isInvalid': iframeSubmitted && !iframeUrl }"/>
+      </div>
+    </div>
+    <p-footer class="p-col-12 footer-dialog">
+      <button type="button" pButton label="Cancel" class="gray-btn" (click)="closeWindow()"></button>
+      <button type="button" pButton label="Save" class="orange-btn" (click)="saveIframe()"></button>
+    </p-footer>
+  </p-tabPanel>
+
+</p-tabView>

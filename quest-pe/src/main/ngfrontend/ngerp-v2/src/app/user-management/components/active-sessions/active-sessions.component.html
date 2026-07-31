@@ -1,0 +1,65 @@
+<div id="activeSessionsList" class="p-grid card-view">
+  <ng-container *ngIf="activeSessions.length > 0; else noSessions">
+    <div *ngFor="let session of activeSessions; let idx = index" class="contact-box p-col-5 sm-12 lg-4">
+      <div [attr.id]="idx === 0 ? 'activeSessionCard' : null" class="flip container">
+        <div class="card">
+          <div class="flip front">
+            <p-card class="content-grid">
+              <div class="p-grid">
+                <div class="p-col-9">
+                  <div class="info-row">
+                    <label class="text-black">
+                      <img
+                        *ngIf="session.user.image != null"
+                        width="32"
+                        height="32"
+                        class="user-img"
+                        [ngSrc]="session.user.imageUrl || 'assets/img/user1.png'"
+                        alt="Image"
+                      />
+                      {{ session.user.login }}
+                    </label>
+                  </div>
+                </div>
+              </div>
+              <div class="p-grid">
+                <div class="info-row p-col card-icon">
+                  <i class="fa fa-chrome small-icon"></i>
+                  <label class="email-contact text-gris">{{ session.browserName | limitTo : 20 }}</label>
+                </div>
+                <div class="info-row card-icon p-col">
+                  <i class="fa fa-briefcase small-icon"></i>
+                  <label class="text-gris">{{ session.ipAddress }}</label>
+                </div>
+              </div>
+
+              <div class="p-grid">
+                <div class="p-col card-icon">
+                  <i class="fa fa-building-o small-icon"></i>
+                  <label class="text-gris">{{ session.createdAt | date : 'dd/MM/yyyy hh:mm:ss' }}</label>
+                </div>
+              </div>
+              <div [attr.id]="idx === 0 ? 'signOutSession' : null" class="p-grid edit-tools">
+                <button
+                  pButton
+                  type="button"
+                  icon="pi pi-sign-out"
+                  (click)="logoutSession(session.id)"
+                  class="edit-icon pull-right"
+                  pTooltip="Sign Out"
+                ></button>
+              </div>
+            </p-card>
+          </div>
+          <div class="flip back"></div>
+        </div>
+      </div>
+    </div>
+  </ng-container>
+
+  <ng-template #noSessions>
+    <div class="p-col-12 no-active-sessions-bg">
+      <p class="no-active-sessions">Aucune session active trouvée.</p>
+    </div>
+  </ng-template>
+</div>

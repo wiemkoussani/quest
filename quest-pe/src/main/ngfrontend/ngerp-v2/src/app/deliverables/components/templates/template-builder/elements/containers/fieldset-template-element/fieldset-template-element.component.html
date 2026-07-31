@@ -1,0 +1,79 @@
+<p-accordion expandIcon="" collapseIcon="">
+  <p-accordionTab [selected]="true">
+    <p-header class="header">
+      <div class="p-grid no-margin no-padding">
+        <div class="p-col-2 no-margin no-padding">
+          <i *ngIf="!renderMode" class="fas fa-grip-vertical"></i>
+          <span class="schema-label">{{ schema.label }}</span>
+        </div>
+        <div class="p-col-2 no-margin no-padding"></div>
+        <div class="p-col-3 no-margin no-padding"></div>
+        <div class="p-col-2 no-margin no-padding"></div>
+        <div class="p-col-1 no-margin no-padding"></div>
+        <div id="indicatorGroupActions" class="p-col-2 no-margin no-padding">
+          <span *ngIf="!renderMode" class="btn n1">
+            <button
+              pButton
+              class="icon-btn blue-border-btn"
+              (click)="emitEdit($event)"
+              icon="fa fa-pencil"
+              id="editIndicator"
+            ></button>
+          </span>
+
+          <span *ngIf="!renderMode" class="btn n2">
+            <button
+              pButton
+              class="icon-btn blue-border-btn"
+              (click)="addMetricFromCatalog($event)"
+              icon="fas fa-plus"
+            ></button>
+          </span>
+          <span *ngIf="!renderMode" class="btn n2">
+            <button
+              pButton
+              class="icon-btn blue-border-btn"
+              (click)="addCalculatedMetric($event)"
+              icon="fas fa-calculator"
+              id="addCalculatedMetric"
+            ></button>
+          </span>
+          <span class="btn n2">
+            <button
+              *ngIf="!renderMode"
+              pButton
+              class="icon-btn gray-border-btn"
+              icon="fa fa-trash"
+              (click)="emitDelete($event)"
+            ></button>
+          </span>
+        </div>
+      </div>
+    </p-header>
+    <ng-container *ngIf="!renderMode">
+      <div cdkDropList (cdkDropListDropped)="drop($event)" class="p-grid no-margin no-padding">
+        <!--            <div cdkDropList class="p-col-12 no-margin no-padding" [cdkDropListEnterPredicate]="dropListEnterPredicate" (cdkDropListDropped)="dropListDropped($event)"></div>-->
+        <div
+          *ngFor="let componentSchema of schema.components; let i = index"
+          cdkDrag
+          class="p-col-12 no-margin no-padding"
+        >
+          <div [ngClass]="{ 'odd-index': i % 2 > 0, 'even-index': i % 2 == 0 }" class="p-col-12 no-margin no-padding">
+            <app-edit-wrapper
+              [stringToComponentTypeMap]="stringToComponentTypeMap"
+              [componentSchema]="componentSchema"
+              [containerSchema]="schema"
+              [templateSchema]="this.templateSchema"
+              (onComponentRefDestruction)="CRDHandler($event)"
+              contentOnly="true"
+            >
+            </app-edit-wrapper>
+          </div>
+        </div>
+      </div>
+    </ng-container>
+    <div class="p-grid no-padding no-margin">
+      <ng-container #viewContainerRef></ng-container>
+    </div>
+  </p-accordionTab>
+</p-accordion>

@@ -1,0 +1,156 @@
+<form name="activityForm" novalidate>
+	<div class="modal-header">
+		<h5 class="modal-title">{{title}} </h5>
+		<i class="fa fa-times-circle close-btn" aria-hidden="true" ng-click="cancel()"></i>
+	</div>
+	<div class="modal-body">
+	
+		<div class="form-group form-inline form-elements modal-input-date">	
+			<label class="label-width-modal control-label">Date<span class="required">*</span></label>
+			<input name="activityDate" type="text" class="form-control" ng-class="{'error-input':activityForm.activityDate.$error.required && !activityForm.activityDate.$pristine}" uib-datepicker-popup="dd/MM/yyyy" ui-mask="99/99/9999"  model-view-value="true" show-button-bar="false" datepicker-options="{showWeeks:false}" ng-model="activity.introducedDate" popup-placement="bottom-left" is-open="opened" required />
+			<span class="input-group-btn">
+				<button type="button" class="btn btn-default" ng-click="opened = !opened"><i class="glyphicon glyphicon-calendar"></i></button>
+			</span> 
+			<i class="fa fa-exclamation-triangle icon-red" ng-if="activityForm.activityDate.$error.required && !activityForm.activityDate.$pristine" aria-hidden="true"></i>
+			<span class="required msg-error"  ng-show="activityForm.activityDate.$error.required && !activityForm.activityDate.$pristine">Required activity date</span>
+		</div>
+			
+		<div class="form-group form-inline form-elements modal-autcomp no-margin-bottom">
+	     <label class="label-width-modal control-label">Activity type<span class="required">*</span></label>
+	      	<ui-select ng-model="activity.type" theme="selectize" ng-disabled="disabled"  title="Choose a activity" name="activityType" ui-select-open-on-focus required>
+			    <ui-select-match placeholder="Activity type">{{$select.selected.value}}
+                        <a title="Clear" id="cancel" class="fa fa-times clear-button" ng-click="$select.clear($event);"></a></ui-select-match>
+			    </ui-select-match>
+			    <ui-select-choices repeat="activityType in types | filter: $select.search">
+			   		<span ng-bind-html="activityType.value | highlight: $select.search"></span>
+			    </ui-select-choices>
+  			</ui-select>
+  			<span class="required msg-error"  ng-show="activityForm.activityType.$error.required && !activityForm.activityType.$pristine">Activity type is required</span>
+	    </div>
+		
+		<div class="form-group form-inline form-elements participants-select external-participant">	
+			<label class="label-width-modal control-label">External participants</label> 
+			<div class="content-ui-select">
+				<ui-select multiple ng-model="activity.externalParticipants" theme="bootstrap" sortable="true" close-on-select="true" tab-hide-component=".ui-select-choices" custom-option='{"buttonText": "Add participant","control" : "addSummarizedContact()"}'ui-select-close-on-Tab ui-select-open-on-focus>
+					<ui-select-match placeholder="External participants">{{$item.firstName +" "+$item.lastName}}</ui-select-match>
+					<ui-select-choices refresh="refreshExternalParticipants($select.search)" repeat="participant in externalParticipantsList |   filter:  $select.search">
+						<i class="fa fa-user"></i> 
+						<span>{{participant.firstName +" "+ participant.lastName+"("+participant.employedBy+")"}}</span>
+					</ui-select-choices>
+				</ui-select>
+				<div class="linear-activity" ng-show="externalParticipantLoader">
+	    			<div class="indeterminate"></div>
+				</div>
+			</div>
+		</div>
+		
+		<div class="form-group form-inline form-elements participants-select">	
+			<label class="label-width-modal control-label">Internal participants</label>
+			<div class="content-ui-select">
+				<ui-select multiple ng-model="activity.internalParticipants" theme="bootstrap" sortable="true" close-on-select="false" ui-select-close-on-Tab ui-select-open-on-focus>
+					<ui-select-match placeholder="Internal participants">{{$item.firstName + " " +$item.lastName}}</ui-select-match>
+					<ui-select-choices refresh="refreshInternalParticipants($select.search)" repeat="participant in internalParticipantsList |  filter:  $select.search">
+						<i class="fa fa-user"></i> 
+						<span>{{participant.firstName +" "+ participant.lastName}}</span>
+					</ui-select-choices>
+				</ui-select>
+				<div class="linear-activity" ng-show="internalParticipantLoader">
+	    			<div class="indeterminate"></div>
+				</div>
+			</div>
+		</div>
+		
+		<div class="form-group form-inline form-elements">	
+			<label class="label-width-modal control-label">Subject</label>
+			<input  name="activitySubject" class="form-control" type="text" placeholder="Subject" ng-model="activity.subject"/>  
+		</div>
+		
+		<div class="form-group form-inline form-elements participants-select">	
+			<label class="label-width-modal control-label">Related to</label>
+			<div class="content-ui-select">
+				<ui-select id="related-to" multiple tagging="transformTagTorelatedToObject" on-select="selectItem()" ng-model="activity.relatedTo" theme="bootstrap" close-on-select="false" ui-select-close-on-Tab>
+				    <ui-select-match placeholder="Related to">{{$item.name}}</ui-select-match>
+				     <ui-select-choices refresh="refreshRelatedTo($select.search)" repeat="relatedTo in relatedToList | filter: {name: $select.search}">
+				    	<i class="fa " aria-hidden="true" ng-class="{'fa-briefcase':relatedTo.type == 'INVESTOR', 'fa-user' : relatedTo.type =='CONTACT',
+				    	'fa-building-o' : relatedTo.type == 'COMPANY' ,'fa fa-building' : relatedTo.type == 'OTHER_COMPANY', 'fa-money' : relatedTo.type == 'FUND'}"></i>
+				    	<span>{{relatedTo.name}}</span>  
+				    </ui-select-choices>
+			  	</ui-select>
+			  	<div class="linear-activity" ng-show="relatedToLoader">
+    				<div class="indeterminate"></div>
+				</div>	
+			</div>
+
+		</div>
+		
+		<div class="form-group form-inline form-elements no-margin-bottom no-caret">	
+			<label class="label-width-modal control-label">Created by</label>
+			<div class="content-ui-select">
+				<ui-select ng-model="activity.introducer" theme="selectize" ng-disabled="disabled"  title="Created by" name="activityCreatedBy" ui-select-open-on-focus>
+				    <ui-select-match placeholder="Created by" ng-click="$select.clear($event)">{{$select.selected.name}}
+				               <a title="Clear" id="cancel" class="fa fa-times clear-button" ng-click="$select.clear($event);"></a></ui-select-match>
+				    </ui-select-match>
+				    <ui-select-choices refresh="refreshCreatedBy($select.search)" repeat="user in createdByList | filter: {name: $select.search}">
+				   		<i class="fa fa-user"></i> 
+				   		<span ng-bind-html="user.name | highlight: $select.search"></span>
+				    </ui-select-choices>
+	  			</ui-select>
+	  			<span class="spinner-load-icon" ng-show="showSpinner">
+					<i class="fa fa-circle-o-notch fa-spin"></i>
+				</span>
+			</div>
+		</div>
+		<div class="form-group form-inline form-elements clearfx">
+			<label class="label-width-modal control-label">Fund Raising</label>
+			<span class="checkbox-modal">
+				<input type="checkbox" id="check-2" class="checkbox" ng-model="activity.fundRaising"/>
+				<label class="checkbox-label" for="check-2"></label>   
+			</span>
+		</div>
+		<div class="form-group form-inline form-elements froala-modal">	
+			<label class="label-width-modal control-label">Notes</label>
+<!-- 			<div style="overflow: auto;" ng-bind-html="activity.notes" ng-class="{'error-input': activity.notes.length > 1000}" class="form-control textarea-comp scroll-style" name="notes" placeholder="notes" rows="2"></div> -->
+ 			<textarea froala="froalaOptions" ng-model="activity.notes"></textarea>
+ 			<a href ng-click="getTextEditor('notes')"><i class="fa fa-ellipsis-h text-editor " aria-hidden="true"   ></i></a>
+<!--  			<i class="fa fa-ellipsis-h text-editor" aria-hidden="true" ng-click="getTextEditor('notes')"></i> -->
+		</div>
+		
+		<div class="form-group form-inline form-elements">	
+			<label class="label-width-modal control-label">Document</label>
+			<span class="btn modal-file">
+				<input type="file" name="activityDocuments" id="file" class="inputfile" multiple ng-model="filesToUpload[0].name"/>
+				<label for="file"><i class="fa fa-download" aria-hidden="true"></i> Choose a file ...</label> 
+				<button class="btn btn-default btn-upload" ng-disabled="filesToUpload.length==0" ng-click="uploadFiles()"><i  class="fa fa-upload btn-upload" aria-hidden="true"></i></button>
+			</span>
+			
+			<!-- files to upload  -->
+			<div class="progress-file" ng-repeat="file in filesToUpload">
+				<div>
+					<span>{{file.name}}</span>
+	                <i ng-click="removeFromUploader(file)" class="fa fa-trash delete-file" aria-hidden="true"></i>
+             		<progress style="width:413px;" value="{{file.loaded}}" max="{{file.size}}"></progress>
+	                <div class="file-size">
+	                	<span>{{file.humanSize}}</span>
+	                </div>
+				</div>
+             </div>
+             
+             
+             <!-- documents attached to this activity  -->
+             <div  class="progress-file"  ng-repeat="document in activity.documents">
+             	<div>
+             		<span>{{document.name}}</span>
+             		<i class="fa fa-trash delete-file" aria-hidden="true" ng-click="deleteDocument(document.id)"></i>
+             		<a ng-href="/africinvest-erp/rest/erp/files/download/{{document.id}}">
+             			<i class="fa fa-download download-file" aria-hidden="true"></i>
+             		</a>
+             	</div>
+             </div>
+             
+		</div>
+	</div>
+	<div class="modal-footer">
+	 	<button class="btn btn-default"  ng-click="cancel()" >Cancel</button>
+		<button ng-disabled="activityForm.$invalid" class="btn btn-complete" ng-click="save()">Save</button>
+	</div>
+</form>

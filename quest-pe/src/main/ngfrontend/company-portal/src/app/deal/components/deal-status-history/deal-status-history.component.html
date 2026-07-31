@@ -1,0 +1,35 @@
+<div class="section-not-found" *ngIf="statusHistoryList.length == 0">No History found</div>
+<div class="container">
+  <div class="wrapper">
+    <ul class="sessions">
+      <li *ngFor="let statusHistory of statusHistoryList">
+        <div>
+          <ng-template [ngIf]="statusHistory.status === 'NOT_ANSWERED'">
+            <span class="badge badge-pill in-progress">{{
+              'PIPELINE.INVESTMENT_OPPORTUNITIES_HISTORY.STATUS_NOT_ANSWERED' | translate
+            }}</span>
+          </ng-template>
+          <ng-template [ngIf]="statusHistory.status === 'VALIDATED'">
+            <span class="badge badge-pill badge-success">{{
+              'PIPELINE.INVESTMENT_OPPORTUNITIES_HISTORY.STATUS_VALIDATED' | translate
+            }}</span>
+          </ng-template>
+          <ng-template [ngIf]="statusHistory.status === 'REJECTED'">
+            <span class="badge badge-pill badge-danger">{{
+              'PIPELINE.INVESTMENT_OPPORTUNITIES_HISTORY.STATUS_REJECTED' | translate
+            }}</span>
+          </ng-template>
+          <ng-template [ngIf]="statusHistory.status === 'REVALIDATION'">
+            <span class="badge badge-pill badge-warning">{{
+              'COMPANY_PORTAL.DEALS_TABLE.REVALIDATION' | translate
+            }}</span>
+          </ng-template>
+        </div>
+        <div class="time">Changed on: {{ statusHistory.changeDate | date : 'dd/MM/yyyy HH:mm:ss' }}</div>
+        <div id="comment" *ngIf="statusHistory.comment != null" [innerHTML]="statusHistory.comment" class="comment">
+          {{ statusHistory.comment }}
+        </div>
+      </li>
+    </ul>
+  </div>
+</div>

@@ -1,0 +1,175 @@
+<p-fieldset
+  class="p-col-6 pull-left contact-fieldset details-fieldset"
+  legend="{{ 'MISSION_REQUEST.MEANS_OF_TRANSPORT_LIST' | translate }}"
+>
+  <div class="header-component p-grid">
+    <div class="p-grid p-col-12" align="left"></div>
+    <div class="p-grid p-col-12">
+      <div class="p-col-4">
+        <label class="component-title">{{ 'MISSION_REQUEST.MEANS_OF_TRANSPORT_LIST' | translate }} </label>
+      </div>
+      <div align="right" class="p-col-8" *ngIf="allowEdit">
+        <button
+          class="btn-add"
+          label="Add Reservation"
+          (click)="addTransportReservation()"
+          pButton
+          type="button"
+        ></button>
+      </div>
+    </div>
+  </div>
+  <div class="p-col-12 no-padding">
+    <div class="section-not-found" *ngIf="transportReservations.length == 0">
+      {{ 'TRASPORT_RESERVATION.NO_RESERVATION' | translate }}
+    </div>
+    <p-table
+      #TransportReservationsTable
+      *ngIf="transportReservations.length !== 0"
+      [value]="transportReservations"
+      class="scrollable-table"
+    >
+      <ng-template pTemplate="header">
+        <tr>
+          <th>{{ 'TRASPORT_RESERVATION.DEPARTURE_POINT' | translate }}</th>
+          <th>{{ 'TRASPORT_RESERVATION.ARRIVAL_POINT' | translate }}</th>
+          <th>{{ 'TRASPORT_RESERVATION.DEPARTURE_DATE' | translate }}</th>
+          <th>{{ 'TRASPORT_RESERVATION.TYPE' | translate }}</th>
+          <th>{{ 'TRASPORT_RESERVATION.PAYMENT_METHOD' | translate }}</th>
+          <th class="tab-col-2btn"></th>
+        </tr>
+      </ng-template>
+      <ng-template pTemplate="body" let-transportReservation>
+        <tr>
+          <td>{{ transportReservation.departurePoint?.name }}</td>
+          <td>{{ transportReservation.arrivalPoint?.name }}</td>
+          <td>{{ transportReservation.departureDate | date : 'dd/MM/yyyy' }}</td>
+          <td>{{ transportReservation.type?.value }}</td>
+          <td>
+            <i
+              class="fa fa-cc-mastercard"
+              aria-hidden="true"
+              *ngIf="transportReservation.paymentMethod?.value == 'Credit Card'"
+            ></i>
+            <i class="fa fa-money" aria-hidden="true" *ngIf="transportReservation.paymentMethod?.value == 'Cash'"></i>
+            <i
+              class="fa fa-credit-card-alt"
+              aria-hidden="true"
+              *ngIf="transportReservation.paymentMethod?.value == 'Debit Card'"
+            ></i>
+            {{ transportReservation.paymentMethod?.value }}
+          </td>
+          <td>
+            <button
+              pButton
+              type="button"
+              [icon]="allowEdit ? 'pi pi-pencil' : 'pi pi-info'"
+              (click)="editTransportReservation(transportReservation)"
+              class="icon-btn blue-border-btn"
+            ></button>
+            <button
+              pButton
+              *ngIf="allowEdit"
+              type="button"
+              icon="pi pi-trash"
+              (click)="remove(transportReservation, 'transport')"
+              class="icon-btn gray-border-btn"
+            ></button>
+          </td>
+        </tr>
+      </ng-template>
+    </p-table>
+  </div>
+</p-fieldset>
+<p-fieldset class="p-col-6 pull-left contact-fieldset details-fieldset" legend="Other Reservations">
+  <div class="header-component p-grid">
+    <div class="p-grid p-col-12" align="left"></div>
+    <div class="p-grid p-col-12">
+      <div class="p-col-4">
+        <label class="component-title">{{ 'MISSION_REQUEST.OTHER_RESERVATIONS_LIST' | translate }}</label>
+      </div>
+      <div align="right" class="p-col-8" *ngIf="allowEdit">
+        <button class="btn-add" label="Add Reservation" (click)="addOtherReservation()" pButton type="button"></button>
+      </div>
+    </div>
+  </div>
+  <div class="p-col-12 no-padding">
+    <div class="section-not-found" *ngIf="otherReservations.length == 0">
+      {{ 'OTHER_RESERVATION.NO_RESERVATION' | translate }}
+    </div>
+    <p-table
+      *ngIf="otherReservations.length != 0"
+      #OtherReservationsTable
+      [value]="otherReservations"
+      class="scrollable-table"
+    >
+      <ng-template pTemplate="header">
+        <tr>
+          <th>{{ 'OTHER_RESERVATION.PLACE' | translate }}</th>
+          <th>{{ 'OTHER_RESERVATION.START_DATE' | translate }}</th>
+          <th>{{ 'OTHER_RESERVATION.END_DATE' | translate }}</th>
+          <th>{{ 'OTHER_RESERVATION.TYPE' | translate }}</th>
+          <th>{{ 'OTHER_RESERVATION.PAYMENT_METHOD' | translate }}</th>
+
+          <th class="tab-col-2btn"></th>
+        </tr>
+      </ng-template>
+      <ng-template pTemplate="body" let-otherReservation>
+        <tr>
+          <td>{{ otherReservation.place?.name }}</td>
+          <td>{{ otherReservation.startDate | date : 'dd/MM/yyyy' }}</td>
+          <td>{{ otherReservation.endDate | date : 'dd/MM/yyyy' }}</td>
+          <td>{{ otherReservation.type?.value }}</td>
+          <td>
+            <i
+              class="fa fa-cc-mastercard"
+              aria-hidden="true"
+              *ngIf="otherReservation.paymentMethod?.value == 'Credit Card'"
+            ></i>
+            <i class="fa fa-money" aria-hidden="true" *ngIf="otherReservation.paymentMethod?.value == 'Cash'"></i>
+            <i
+              class="fa fa-credit-card-alt"
+              aria-hidden="true"
+              *ngIf="otherReservation.paymentMethod?.value == 'Debit Card'"
+            ></i>
+            {{ otherReservation.paymentMethod?.value }}
+          </td>
+
+          <td>
+            <button
+              pButton
+              type="button"
+              [icon]="allowEdit ? 'pi pi-pencil' : 'pi pi-info'"
+              (click)="editOtherReservation(otherReservation)"
+              class="icon-btn blue-border-btn"
+            ></button>
+            <button
+              *ngIf="allowEdit"
+              pButton
+              type="button"
+              icon="pi pi-trash"
+              (click)="remove(otherReservation, 'other')"
+              class="icon-btn gray-border-btn"
+            ></button>
+          </td>
+        </tr>
+      </ng-template>
+    </p-table>
+  </div>
+</p-fieldset>
+<p-footer class="footer-dialog revision" *ngIf="allowEdit">
+  <button
+    (click)="cancel()"
+    class="gray-btn ui-button-secondary"
+    pButton
+    type="button"
+    label="{{ 'BUTTON.CANCEL' | translate }}"
+  ></button>
+  <button
+    (click)="save(false)"
+    class="orange-btn"
+    pButton
+    type="button"
+    label="{{ 'BUTTON.SAVE' | translate }}"
+  ></button>
+</p-footer>

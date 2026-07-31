@@ -1,0 +1,92 @@
+<lib-custom-spinner
+  [spinnerName]="'spinnerDefaultName'"
+  [spinnerUniqueName]="'spinnerUniqueName'"
+  [onSpinnerLoading]="isLoading"
+>
+</lib-custom-spinner>
+<div class="sidebar-holder">
+  <div *ngIf="isComponentVisible('FUND_PROFILE') && !isLoading" class="main-info">
+    <p-card class="p-card-overview p-col-2">
+      <div class="p-grid bande">
+        <div class="circle-icon-bond p-col-3"><img src="assets/img/deal-details-pics/different-currencies.svg" /></div>
+        <div class="item-container">
+          <div class="bande-title">{{ 'FUND.CURRENCY' | translate }}</div>
+          <div class="ellipsis" *ngIf="fund.currency != null">{{ fund.currency.name ?? fund.currency }}</div>
+        </div>
+      </div>
+    </p-card>
+    <p-card class="p-card-overview p-col-2">
+      <div class="p-grid bande">
+        <div class="circle-icon-bond p-col-3">
+          <img src="assets/img/deal-details-pics/broche-de-localisation.svg" />
+        </div>
+        <div class="item-container">
+          <div class="bande-title">{{ 'FUND.REGION' | translate }}</div>
+          <div class="ellipsis" *ngIf="fund.fundRegion != null && fund.fundRegion.length > 0">
+            {{ fund.fundRegion[0].name }}
+          </div>
+        </div>
+      </div>
+    </p-card>
+    <p-card class="p-card-overview p-col-2">
+      <div class="p-grid bande">
+        <div class="circle-icon-bond p-col-3"><img src="assets/img/deal-details-pics/les-types.svg" /></div>
+        <div class="item-container">
+          <div class="bande-title">{{ 'FUND.FUND_TYPE' | translate }}</div>
+          <div class="ellipsis" *ngIf="fund.fundType != null">{{ fund.fundType.value }}</div>
+        </div>
+      </div>
+    </p-card>
+    <p-card class="p-card-overview p-col-2">
+      <div class="p-grid bande">
+        <div class="circle-icon-bond p-col-3"><img src="assets/img/deal-details-pics/inceptionDate.svg" /></div>
+        <div class="item-container">
+          <div class="bande-title">Inception Date</div>
+          <div class="ellipsis">{{ fund.inceptionDate | date : 'dd/MM/yyyy' }}</div>
+        </div>
+      </div>
+    </p-card>
+    <p-card class="p-card-overview p-col-2">
+      <div class="p-grid bande">
+        <div class="circle-icon-bond p-col-3"><img src="assets/img/deal-details-pics/DealOwnericon.svg" /></div>
+        <div class="item-container">
+          <div class="bande-title">{{ 'FUND.FUND_OWNER' | translate }}</div>
+          <div class="ellipsis" *ngIf="fund.fundOwners != null">{{ getOwnerName() }}</div>
+        </div>
+      </div>
+    </p-card>
+  </div>
+
+  <div class="p-grid">
+    <aside class="investor-menu-section p-col-2 scroll" [ngClass]="{ hidden: isLoading }">
+      <p-accordion expandIcon="" collapseIcon="">
+        <ng-container *ngFor="let item of items; let itemIndex = index">
+          <ng-container *ngIf="item.visible">
+            <p-accordionTab [disabled]="item.disabled" (click)="executeCommand(item)" [selected]="itemIndex == 0">
+              <ng-template pTemplate="header">
+                <i class="{{ item.icon }}"></i>
+                <span class="menu-title">{{ item.label }}</span>
+                <i class="pi pi-angle-right" *ngIf="item.items != undefined && item.items.length > 0"></i>
+              </ng-template>
+              <ng-template pTemplate="content">
+                <ng-container *ngIf="item.expanded">
+                  <p-menubar
+                    #menu
+                    *ngIf="item.items && item.items.length > 0"
+                    [model]="item.items"
+                    styleClass="investor-menu deal-details-menu"
+                  >
+                  </p-menubar>
+                </ng-container>
+              </ng-template>
+            </p-accordionTab>
+          </ng-container>
+        </ng-container>
+      </p-accordion>
+    </aside>
+
+    <div class="p-col-10 border no-padding">
+      <div #Container></div>
+    </div>
+  </div>
+</div>

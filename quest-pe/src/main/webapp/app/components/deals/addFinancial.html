@@ -1,0 +1,148 @@
+<form name="financialForm" novalidate>
+	<page-loader show-loader="loaderPage"></page-loader>
+	<scroll-top></scroll-top>
+	<div class="deal-management">
+		<div notifybar class="notif-comp"></div>
+		<div ng-include="header"></div>
+		<div class="row">
+			<div class="header-row" style="margin-right:15px;">
+				<button  class="btn pagination-button" ng-click="previousFinancial()" value="Prev." ng-disabled="!hasPrev"><i class="fa fa-angle-left" aria-hidden="true"></i></button>
+				<button  class="btn pagination-button" ng-click="nextFinancial()" value="Next"  ng-disabled="!hasNext"><i class="fa fa-angle-right" aria-hidden="true"></i></button>
+			</div>
+		</div>
+		<accordion id="general-information" title="General information" class="main-accordion">
+			<div class="form-inline clearfx">
+				<div class="form-group col-md-6 no-padding-right cmbx-comp">
+					<label class="label-form control-label label-width">Financial Sector<span class="required">*</span></label>
+				    <ui-select ng-model="financials.financialSector" ng-change="changeTemplate(financials.financialSector.value,false)" theme="selectize" title="Type" 
+				    		name="sector" ng-disabled="true"  ui-select-open-on-focus required>
+						<ui-select-match placeholder="Financial Sector">{{$select.selected.value}}
+	                        <a title="Clear" id="cancel" class="fa fa-times clear-button" ng-click="$select.clear($event);"></a></ui-select-match>
+						</ui-select-match>
+						<ui-select-choices repeat="type in [financialParameters.financialSector]| filter: $select.search">
+							<span ng-bind-html="type.value | highlight: $select.search"></span>
+						</ui-select-choices>
+					</ui-select>  
+					<span class="required msg-error" ng-show="financialForm.sector.$invalid && !financialForm.sector.$pristine">Financial sector is required</span>
+				</div>
+				<div class="form-group col-md-6 no-padding-right cmbx-comp">
+					<label class="label-form control-label label-width">year<span class="required">*</span></label>
+				    <ui-select ng-model="financials.year" theme="selectize" title="year" name="year" ui-select-open-on-focus required>
+						<ui-select-match placeholder="year">{{$select.selected}}
+		                        <a title="Clear" id="cancel" class="fa fa-times clear-button" ng-click="$select.clear($event);"></a></ui-select-match>
+						</ui-select-match>
+						<ui-select-choices repeat="year in years |orderBy:year:true | filter: $select.search">
+							<span ng-bind-html="year | highlight: $select.search"></span>
+						</ui-select-choices>
+					</ui-select>  
+					<span class="required msg-error" ng-show="financialForm.year.$invalid && !financialForm.year.$pristine">Year is required</span>
+				</div>
+			</div>
+			
+			<div class="form-inline clearfx no-margin-bottom">
+				<div class="form-group col-md-6 no-padding-right cmbx-comp">
+					<label class="label-form control-label label-width">Currency<span class="required">*</span></label>
+				    <ui-select ng-model="financials.currency" theme="selectize" title="currency" name="currency" ui-select-open-on-focus required>
+						<ui-select-match placeholder="Currency">{{$select.selected.name}}
+						                 <a title="Clear" id="cancel" class="fa fa-times clear-button" ng-click="$select.clear($event);"></a></ui-select-match>
+						</ui-select-match>
+						<ui-select-choices repeat="currency in financialParameters.currencies| filter: $select.search">
+							<span ng-bind-html="currency.name | highlight: $select.search"></span>
+						</ui-select-choices>
+					</ui-select>  
+					<span class="required msg-error" ng-show="financialForm.currency.$invalid && !financialForm.currency.$pristine">Currency is required</span>
+				</div>
+				<div class="form-group col-md-6 no-padding-right cmbx-comp">
+					<label class="label-form control-label label-width">Financial Type<span class="required">*</span></label>
+				    <ui-select ng-model="financials.financialType" ng-change="changeTemplate(financials.financialSector.value,financials.financialType.reduced)" theme="selectize" title="Type" name="type" ui-select-open-on-focus required>
+						<ui-select-match placeholder="Financial Type">{{$select.selected.value}}
+		                        <a title="Clear" id="cancel" class="fa fa-times clear-button" ng-click="$select.clear($event);"></a></ui-select-match>
+						</ui-select-match>
+						<ui-select-choices repeat="type in financialParameters.financialType| filter: $select.search">
+							<span ng-bind-html="type.value | highlight: $select.search"></span>
+						</ui-select-choices>
+					</ui-select>  
+					<span class="required msg-error" ng-show="financialForm.type.$invalid && !financialForm.type.$pristine">Financial type is required</span>
+				</div>
+			</div>
+	
+			<div class="form-inline clearfx">
+				<div class="form-group col-md-6 no-padding-right cmbx-comp">
+					<label class="label-form control-label label-width">Financial Status</label>
+				    <ui-select ng-model="financials.financialStatus" theme="selectize" title="Type" name="status" ui-select-open-on-focus>
+						<ui-select-match placeholder="Financial Status" ng-click="$select.clear($event)">{{$select.selected.value}}
+	                        <a title="Clear" id="cancel" class="fa fa-times clear-button" ng-click="$select.clear($event);"></a></ui-select-match>
+						</ui-select-match>
+						<ui-select-choices repeat="type in financialParameters.financialStatus| filter: $select.search">
+							<span ng-bind-html="type.value | highlight: $select.search"></span>
+						</ui-select-choices>
+					</ui-select>  
+				</div>
+				<div class="form-group col-md-6 no-padding-right cmbx-comp">
+					<label class="label-form control-label label-width">Consolidated<span class="required">*</span></label>
+					<span class="col-md-1 inputs-checkbox" style="right: 15px;">				
+					    <input type="checkbox" id="check-1" class="checkbox" name="consolidated" ng-model="financials.consolidated"/>
+						<label class="checkbox-label text_label" for="check-1"></label>
+					</span>
+					<span class="col-md-4 ch-radio-input">
+			  			<input id="checkbox-11" class="radio" type="radio" name="optradio0" ng-model="financials.entryOrExit" value="ENTRY" checked>
+						<label for="checkbox-11" class="radio-label" >Entry</label>
+						<input id="checkbox-12" class="radio" type="radio" name="optradio0" ng-model="financials.entryOrExit" value="EXIT">
+						<label for="checkbox-12" class="radio-label">Exit</label>
+			  		</span>
+				</div>
+			</div>
+			
+			<div class="form-inline clearfx">
+				<div class="form-group col-md-6 no-padding-right">
+					<label class="label-form label-width control-label">Comment</label>
+						<div class="froala-editor textarea-comp">
+						 		<textarea froala="froalaOptions" ng-model="financials.comment"></textarea>
+								<a href ng-click="getTextEditor('comment')"><i class="fa fa-ellipsis-h text-editor" aria-hidden="true"   ></i></a>
+						</div>
+					<span class="required msg-error"
+						ng-if="deal.soughtTransaction.length > 7000">Text too long</span>
+					<span class="required msg-error"
+						ng-if="termsheet && !deal.soughtTransaction">This field is
+						required to go to the requested status</span>
+				</div>
+				<div class="form-group col-md-6 no-padding-right">
+					<label class="label-width label-form control-label">Document</label>
+					<span class="btn modal-file"  style="width: 282px;">
+						<input type="file" name="financialsDocuments" id="file" class="inputfile" multiple ng-model="filesToUpload[0].name"/>
+						<label for="file"><i class="fa fa-download" aria-hidden="true"></i> Choose a file ...</label> 
+						<button class="btn btn-default btn-upload" ng-disabled="filesToUpload.length==0" ng-click="uploadFiles()"><i  class="fa fa-upload btn-upload" aria-hidden="true"></i></button>
+					</span>		
+					<!-- files to upload  -->
+					<div class="progress-file" ng-repeat="file in filesToUpload">
+						<span>{{file.name}}</span>
+							<i ng-click="removeFromUploader(file)" class="fa fa-trash delete-file" aria-hidden="true"></i>
+					        <progress value="{{file.loaded}}" max="{{file.size}}"></progress>
+						    <div class="file-size-modal">
+						     	<span>{{file.humanSize}}</span>
+						    </div>
+					</div>
+					<!-- files to attached  -->
+					<div class="progress-file" ng-repeat="file in financials.documents">
+						<div class="form-group progress-widh" >
+					    	<span class="doc-title">{{file.name}}</span>					
+					        <div class="pull-right doc-actions">
+						        	<i class="fa fa-trash delete-file" aria-hidden="true" ng-click="deleteDocument(file.id)"></i>
+						            <a ng-href="/africinvest-erp/rest/erp/files/download/{{file.id}}">
+						            <i class="fa fa-download download-file" aria-hidden="true"></i>
+						            </a>
+					    	</div>
+					    </div>
+					</div>	
+			    </div>				
+			</div>	
+		</accordion>
+		<div ng-include="template"></div>
+		<div class="footer-add-contact" ng-class="{'full-footer':state}">
+			<div class="form-group pull-right">
+					<input type="button" class="btn btn-default btn-form btn-cancel" value="Cancel" ng-click="cancel()"/>
+					<input type="button" ng-disabled="financialForm.$invalid" class="btn btn-default btn-form btn-save" ng-click="save()" value="Save" />
+			</div>
+		</div>
+	</div>
+</form>

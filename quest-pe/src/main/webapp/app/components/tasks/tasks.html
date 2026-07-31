@@ -1,0 +1,152 @@
+<page-loader show-loader="loaderPage"></page-loader>
+<scroll-top></scroll-top>
+<div class="header-view">
+	<h4 class="header-view_title">My tasks</h4>
+</div>
+<div class="container-fluid height-all">
+<div notifybar class="notif-comp"></div>
+    	<h4 class="task-lg-title">Tasks</h4>
+    	<div class="empty-tasks" ng-if="validationAndMoreInformationRequests.length == 0 && !loaderPage">
+    		<i class="fa fa-tasks" aria-hidden="true"></i>
+    		<h4>No tasks found</h4>
+    	</div>
+		<div ng-repeat="request in validationAndMoreInformationRequests | orderBy:'-date'" class="task-container">
+			<div class="task-desc">		
+				<div class="task-title" ng-if="request.requestedStatus">
+					<i class="fa fa-check-circle icon-type icon-type-validation" aria-hidden="true"></i>						
+					<ul class="tsk-info">
+						<li>
+							<span class="tsk-type">Validation request</span>
+						</li>
+						<li>
+							<span class="tsk-label" >Deal:					
+								<span class="text-primary">
+									{{request.dealName | limitTo: 20}}
+									<i class="fa fa-ellipsis-h" uib-tooltip="{{request.dealName}}" tooltip-placement="bottom-left" aria-hidden="true" ng-if="request.dealName.length > 20"></i>
+								</span>
+							</span>
+						</li>
+						<li>
+							<span class="tsk-label">From:
+								<span class="text-primary" ng-if="request.currentStatus=='IDENTIFIED'">identified</span>	
+								<span class="text-primary" ng-if="request.currentStatus=='SCREENING_COMMITTEE'">screening committee</span>	
+								<span class="text-primary" ng-if="request.currentStatus=='TERM_SHEET'">term sheet</span>	
+								<span class="text-primary" ng-if="request.currentStatus=='DUE_DILIGENCE'">due diligence</span>	
+								<span class="text-primary" ng-if="request.currentStatus=='SIGNING'">signing</span>	
+								<span class="text-primary" ng-if="request.currentStatus=='IN_PORTFOLIO'">in portfolio</span>
+								<span class="text-primary" ng-if="request.currentStatus=='EXITED'">exited</span>
+								<span class="text-primary" ng-if="request.currentStatus=='ON_HOLD'">on hold</span>
+								<span class="text-primary" ng-if="request.currentStatus=='DEAD'">dead</span>				
+							</span>
+						</li>
+						<li>
+							<span class="tsk-label">To:
+								<span class="text-primary" ng-if="request.requestedStatus=='IDENTIFIED'">identified</span>	
+								<span class="text-primary" ng-if="request.requestedStatus=='SCREENING_COMMITTEE'">screening committee</span>	
+								<span class="text-primary" ng-if="request.requestedStatus=='TERM_SHEET'">term sheet</span>	
+								<span class="text-primary" ng-if="request.requestedStatus=='DUE_DILIGENCE'">due diligence</span>	
+								<span class="text-primary" ng-if="request.requestedStatus=='SIGNING'">signing</span>	
+								<span class="text-primary" ng-if="request.requestedStatus=='IN_PORTFOLIO'">in portfolio</span>
+								<span class="text-primary" ng-if="request.requestedStatus=='EXITED'">exited</span>
+								<span class="text-primary" ng-if="request.requestedStatus=='ON_HOLD'">on hold</span>
+								<span class="text-primary" ng-if="request.requestedStatus=='DEAD'">dead</span>				
+							</span>
+						</li>
+					</ul>
+				</div>
+				<div class="task-title" ng-if="request.resquestText">
+					<i class="fa fa-comment icon-type text-danger" ng-if="request.answer" aria-hidden="true"></i>
+					<i class="fa fa-info-circle icon-type text-info" ng-if="!request.answer"  aria-hidden="true"></i>
+					<ul class="tsk-info">
+						
+						<li>
+							<span class="tsk-type">Information request</span>
+						</li>
+						<li>
+							<span class="tsk-label">Deal:				
+								<span class="text-primary">
+									{{request.validationRequestDto.dealName | limitTo: 20}}
+									
+								</span>
+							</span>
+						</li>
+						<li>
+							<span class="tsk-label">From:					
+								<span class="text-primary" ng-if="request.validationRequestDto.currentStatus=='IDENTIFIED'">identified</span>	
+								<span class="text-primary" ng-if="request.validationRequestDto.currentStatus=='SCREENING_COMMITTEE'">screening committee</span>	
+								<span class="text-primary" ng-if="request.validationRequestDto.currentStatus=='TERM_SHEET'">term sheet</span>	
+								<span class="text-primary" ng-if="request.validationRequestDto.currentStatus=='DUE_DILIGENCE'">due diligence</span>	
+								<span class="text-primary" ng-if="request.validationRequestDto.currentStatus=='SIGNING'">signing</span>	
+								<span class="text-primary" ng-if="request.validationRequestDto.currentStatus=='IN_PORTFOLIO'">in portfolio</span>
+								<span class="text-primary" ng-if="request.validationRequestDto.currentStatus=='EXITED'">exited</span>
+								<span class="text-primary" ng-if="request.validationRequestDto.currentStatus=='ON_HOLD'">on hold</span>
+								<span class="text-primary" ng-if="request.validationRequestDto.currentStatus=='DEAD'">dead</span>				
+							</span>
+						</li>
+						<li>
+							<span class="tsk-label">To:					
+								<span class="text-primary" ng-if="request.validationRequestDto.requestedStatus=='IDENTIFIED'">identified</span>	
+								<span class="text-primary" ng-if="request.validationRequestDto.requestedStatus=='SCREENING_COMMITTEE'">screening committee</span>	
+								<span class="text-primary" ng-if="request.validationRequestDto.requestedStatus=='TERM_SHEET'">term sheet</span>	
+								<span class="text-primary" ng-if="request.validationRequestDto.requestedStatus=='DUE_DILIGENCE'">due diligence</span>	
+								<span class="text-primary" ng-if="request.validationRequestDto.requestedStatus=='SIGNING'">signing</span>	
+								<span class="text-primary" ng-if="request.validationRequestDto.requestedStatus=='IN_PORTFOLIO'">in portfolio</span>
+								<span class="text-primary" ng-if="request.validationRequestDto.requestedStatus=='EXITED'">exited</span>
+								<span class="text-primary" ng-if="request.validationRequestDto.requestedStatus=='ON_HOLD'">on hold</span>
+								<span class="text-primary" ng-if="request.validationRequestDto.requestedStatus=='DEAD'">dead</span>				
+							</span>
+						</li>
+					</ul>
+				</div> 
+				<div>
+					<ul class="tsk-info">
+					 	<li>
+						 	<span class="tsk-label">
+								<span class="task-sub-title">Date</span>
+								<span class="task-sub-content"> {{request.date| date:'dd MMM yyyy'}}</span>
+							</span>
+					 	</li>
+					 	<li>
+						 	<span class="tsk-label">
+								<span class="task-sub-title">{{!request.answer ? "Requested by: " : "Answered by: "}} </span>
+								<span class="task-sub-content">{{request.applicant.firstName +" "+request.applicant.lastName}}</span>
+							</span>
+					 	</li>
+					</ul>					
+				</div>
+			</div>
+			
+			<div class="task-actions">
+				<span class="action" ng-if="request.requestedStatus">
+				    <a href="javascript:void(0)" class="no-link" title="View checklist">
+						<svg ng-click="showCheckList(request)"  ng-if="request.checkList.id && request.checkList.type" class="icon-action-svg" xmlns="http://www.w3.org/2000/svg" data-name="Layer 1" viewBox="0 0 100 100" x="0px" y="0px"><title>Artboard 13</title><path d="M28.82,65a3.37,3.37,0,0,1,0-4.76,3.42,3.42,0,0,1,4.76,0l.43.43L37.75,57a3.37,3.37,0,0,1,4.76,4.76l-6.13,6.13a3.37,3.37,0,0,1-4.76,0Zm2.81-12.37a3.37,3.37,0,0,0,4.76,0l6.13-6.12a3.37,3.37,0,0,0-4.76-4.76L34,45.52l-.43-.43a3.42,3.42,0,0,0-4.76,0,3.37,3.37,0,0,0,0,4.76Zm18.94,13H68.91a3.25,3.25,0,1,0,0-6.51H50.57a3.25,3.25,0,1,0,0,6.51Zm0-15.18H68.91a3.25,3.25,0,1,0,0-6.51H50.57a3.25,3.25,0,0,0,0,6.51Zm0,30.36H68.91a3.25,3.25,0,1,0,0-6.51H50.57a3.25,3.25,0,1,0,0,6.51Zm-12.81-8.7L34,75.88l-.43-.43a3.37,3.37,0,1,0-4.76,4.76L31.63,83a3.37,3.37,0,0,0,4.76,0l6.13-6.13a3.37,3.37,0,0,0-4.76-4.76ZM24.68,99A11.46,11.46,0,0,1,13.23,87.55V30.87A11.46,11.46,0,0,1,24.68,19.42h8.16V16.75a3.86,3.86,0,0,1,3.86-3.86h1.36a11.95,11.95,0,0,1,23.89,0h1.36a3.86,3.86,0,0,1,3.86,3.86v2.67h8.16A11.46,11.46,0,0,1,86.77,30.87V87.55A11.46,11.46,0,0,1,75.32,99ZM46.15,12.89A3.85,3.85,0,1,0,50,9,3.85,3.85,0,0,0,46.15,12.89ZM24.68,89.94H75.32a2.39,2.39,0,0,0,2.39-2.39V30.87a2.39,2.39,0,0,0-2.39-2.39H67.17v3.1a3.86,3.86,0,0,1-3.86,3.86H36.69a3.86,3.86,0,0,1-3.86-3.86v-3.1H24.68a2.39,2.39,0,0,0-2.39,2.39V87.55A2.39,2.39,0,0,0,24.68,89.94Z"/></svg>
+				    </a>
+					<i class="fa fa-minus icon-action rejected-status" aria-hidden="true" ng-click="refuseTask(request.id)" title="Reject"></i>
+					<i class="fa fa-check icon-action validated-status" aria-hidden="true" ng-click="validateTask(request.id)" title="Validate"></i>
+					<i class="fa fa-info icon-action  information-status" aria-hidden="true" ng-click="moreInformationRequest(request.id)" title="More information request"></i>
+				</span>
+				<span class="action" ng-if="request.resquestText">
+					<span ng-if="!request.answer">
+					  <a href="javascript:void(0)" class="no-link" title="View information">
+						<svg class="icon-action-svg" uib-popover="{{request.resquestText}}" popover-title="View information" popover-placement="left" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" x="0px" y="0px" viewBox="0 0 100 100" enable-background="new 0 0 100 100" xml:space="preserve" style="&#10;"><path d="M50.001,5.001C25.19,5.001,5,25.19,5,50c0,24.813,20.19,45,45.001,45C74.813,94.999,95,74.813,95,50  C95,25.19,74.813,5.001,50.001,5.001z M48.293,78.697c-3.856,0-6.467-2.791-6.467-6.499c0-3.786,2.683-6.507,6.467-6.507  c3.923,0,6.465,2.721,6.539,6.507C54.832,75.906,52.217,78.697,48.293,78.697z M58.211,48.55c-3.118,3.456-4.376,6.743-4.295,10.519  v0.766c0,0.418-0.336,0.758-0.757,0.758h-9.66c-0.418,0-0.771-0.34-0.789-0.758l-0.062-1.45c-0.251-4.284,1.178-8.645,4.951-13.2  c2.69-3.186,4.885-5.878,4.885-8.744c0-2.934-1.925-4.875-6.142-5.042c-2.443,0-5.363,0.793-7.524,2.018  c-0.451,0.257-0.925,0.096-1.077-0.401l-2.352-7.532c-0.122-0.399,0.068-0.894,0.434-1.088c3.071-1.631,7.828-3.092,13.377-3.092  c11.108,0,16.152,6.145,16.152,13.121C65.353,40.826,61.399,45.022,58.211,48.55z"/></svg>
+					  </a>
+					  <a href="javascript:void(0)" class="no-link" title="Add answer">					  
+						<svg class="icon-action-svg" ng-click="addAnswer(request.id,null)" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" x="0px" y="0px" viewBox="0 0 25.293 26.443" enable-background="new 0 0 25.293 26.443" xml:space="preserve"><g><path d="M11.675,11.769L11.675,11.769c-1.02,0-1.848,0.827-1.848,1.847v7.158c0,1.021,0.828,1.847,1.848,1.847h5.386l1.774,1.779   l1.827,1.831c0.126,0.131,0.304,0.212,0.501,0.212c0.385,0,0.698-0.312,0.698-0.697v-3.125h1.584c1.021,0,1.848-0.826,1.848-1.847   v-7.158c0-1.019-0.827-1.847-1.848-1.847H11.675L11.675,11.769z"/><g><path d="M9.943,10h10.966c0.026-0.265,0.046-0.531,0.046-0.802C20.955,4.115,16.252,0,10.478,0C4.668,0-0.034,4.115,0,9.198    c0,2.178,0.865,4.184,2.317,5.775c-0.277,0.726-0.761,1.556-1.66,2.144c-0.242,0.138-0.173,0.484,0.104,0.519    c0.934,0.138,2.524,0.173,4.011-0.726C5.755,17.462,6.844,17.86,8,18.111v-6.169C8,10.87,8.87,10,9.943,10z"/></g></g></svg>
+					  </a>					
+					</span>
+					<span ng-if="request.answer">					
+						<a href="javascript:void(0)"  class="no-link" title="View checklist" >						
+							<svg class="icon-action-svg" ng-click="showCheckList(request.validationRequestDto)" xmlns="http://www.w3.org/2000/svg" data-name="Layer 1" viewBox="0 0 100 100" x="0px" y="0px"><path d="M28.82,65a3.37,3.37,0,0,1,0-4.76,3.42,3.42,0,0,1,4.76,0l.43.43L37.75,57a3.37,3.37,0,0,1,4.76,4.76l-6.13,6.13a3.37,3.37,0,0,1-4.76,0Zm2.81-12.37a3.37,3.37,0,0,0,4.76,0l6.13-6.12a3.37,3.37,0,0,0-4.76-4.76L34,45.52l-.43-.43a3.42,3.42,0,0,0-4.76,0,3.37,3.37,0,0,0,0,4.76Zm18.94,13H68.91a3.25,3.25,0,1,0,0-6.51H50.57a3.25,3.25,0,1,0,0,6.51Zm0-15.18H68.91a3.25,3.25,0,1,0,0-6.51H50.57a3.25,3.25,0,0,0,0,6.51Zm0,30.36H68.91a3.25,3.25,0,1,0,0-6.51H50.57a3.25,3.25,0,1,0,0,6.51Zm-12.81-8.7L34,75.88l-.43-.43a3.37,3.37,0,1,0-4.76,4.76L31.63,83a3.37,3.37,0,0,0,4.76,0l6.13-6.13a3.37,3.37,0,0,0-4.76-4.76ZM24.68,99A11.46,11.46,0,0,1,13.23,87.55V30.87A11.46,11.46,0,0,1,24.68,19.42h8.16V16.75a3.86,3.86,0,0,1,3.86-3.86h1.36a11.95,11.95,0,0,1,23.89,0h1.36a3.86,3.86,0,0,1,3.86,3.86v2.67h8.16A11.46,11.46,0,0,1,86.77,30.87V87.55A11.46,11.46,0,0,1,75.32,99ZM46.15,12.89A3.85,3.85,0,1,0,50,9,3.85,3.85,0,0,0,46.15,12.89ZM24.68,89.94H75.32a2.39,2.39,0,0,0,2.39-2.39V30.87a2.39,2.39,0,0,0-2.39-2.39H67.17v3.1a3.86,3.86,0,0,1-3.86,3.86H36.69a3.86,3.86,0,0,1-3.86-3.86v-3.1H24.68a2.39,2.39,0,0,0-2.39,2.39V87.55A2.39,2.39,0,0,0,24.68,89.94Z"/></svg>
+						</a>
+						
+						<a href="javascript:void(0)" class="no-link" title="View answer">					
+							<svg class="icon-action-svg" uib-popover="{{request.answer}}" popover-title="View answer" popover-placement="left" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" x="0px" y="0px" viewBox="0 0 96 96" enable-background="new 0 0 96 96" xml:space="preserve"><g><path d="M48,0.078C21.531,0.078,0.078,21.539,0.078,48c0,26.469,21.453,47.922,47.922,47.922S95.922,74.469,95.922,48   C95.922,21.539,74.469,0.078,48,0.078z M51.195,70.359V57.586c-19.172-6.391-25.561,0-31.949,12.773   c0-31.945,19.168-38.336,31.949-38.336V19.242l25.559,25.563L51.195,70.359z"/></g></svg>
+						</a>
+						<i class="fa fa-minus icon-action rejected-status" aria-hidden="true" ng-click="refuseTask(request.validationRequestDto.id)" title="Reject"></i>
+						<i class="fa fa-check icon-action validated-status" aria-hidden="true" ng-click="validateTask(request.validationRequestDto.id)" title="Validate"></i>
+						<i class="fa fa-info icon-action information-status" aria-hidden="true" title="More information request" ng-click="moreInformationRequest(request.validationRequestDto.id,request.id)"></i>
+					</span>
+				</span>
+			</div>
+		</div>
+</div>

@@ -1,0 +1,89 @@
+<div class="form-group p-col-12">{{ 'EXTERNAL_CALENDAR.PICKED_PROVIDER' | translate }}</div>
+<div class="form-group p-col-12 margin-top">
+  <p-dropdown
+    name="calendarProvider"
+    [options]="onlineMeetingTools"
+    [(ngModel)]="calendarAPIProvider"
+    [disabled]="true"
+  >
+    <ng-template let-item pTemplate="selectedItem">
+      <img src="{{ item.img }}" class="item-img" />
+      <span class="item-label">{{ item.label }}</span>
+    </ng-template>
+    <ng-template let-item pTemplate="item">
+      <div class="p-helper-clearfix">
+        <img src="{{ item.img }}" />
+        <div class="meeting-txt">{{ item.label }}</div>
+      </div>
+    </ng-template>
+  </p-dropdown>
+</div>
+
+<div class="form-group p-col-12">{{ 'EXTERNAL_CALENDAR.PICK_ACCOUNT' | translate }}</div>
+<div class="form-group p-col-12 margin-top">
+  <p-dropdown
+    name="apiConfigurations"
+    [options]="configurationsOptions"
+    [(ngModel)]="calendarConfiguration"
+    (onChange)="chooseCalendarConfiguration($event)"
+    placeholder="{{ 'EXTERNAL_CALENDAR.PICK_ACCOUNT' | translate }}"
+  >
+    <ng-template let-item pTemplate="selectedItem">
+      <img src="{{ imgPath }}" class="item-img" />
+      <span class="item-label">{{ item.name }}</span>
+    </ng-template>
+    <ng-template let-item pTemplate="item">
+      <div class="p-helper-clearfix">
+        <img src="{{ imgPath }}" />
+        <div class="meeting-txt">{{ item.name }}</div>
+      </div>
+    </ng-template>
+  </p-dropdown>
+</div>
+<!-- grad and drop try -->
+<div class="container margin-top-nine">
+  <p-fieldset legend="{{ 'EXTERNAL_CALENDAR.CALENDAR_SELECTION' | translate }}">
+    <label class="control-label">{{ 'EXTERNAL_CALENDAR.PICK_CALENDAR' | translate }}</label>
+    <p-dropdown
+      [options]="calendarOptions"
+      [(ngModel)]="selectedCalendar"
+      optionLabel="name"
+      placeholder="Select a Calendar"
+      (onChange)="onCalendarSelectionChange($event)"
+    >
+      <ng-template let-option pTemplate="selectedItem">
+        <img src="{{ imgPath }}" class="item-img" />
+        <span class="item-label">{{ option.name }}</span>
+      </ng-template>
+      <ng-template let-option pTemplate="item">
+        <div class="p-helper-clearfix">
+          <img src="{{ imgPath }}" />
+          <div class="meeting-txt">{{ option.name }}</div>
+        </div>
+      </ng-template>
+    </p-dropdown>
+    <!-- Nom Input -->
+    <div class="p-field">
+      <label class="control-label" for="name">{{ 'EXTERNAL_CALENDAR.NAME' | translate }}</label>
+      <input
+        id="name"
+        type="text"
+        pInputText
+        [(ngModel)]="name"
+        placeholder="Enter a Name"
+        (ngModelChange)="checkNameExists($event)"
+      />
+    </div>
+
+    <!-- Description Input -->
+    <div class="p-field">
+      <label class="control-label" for="description">Description</label>
+      <input id="description" type="text" pInputText [(ngModel)]="description" placeholder="Enter Description" />
+    </div>
+  </p-fieldset>
+</div>
+
+<p-footer class="p-col-12 footer-dialog">
+  <!-- <button type="button" pButton label="Close" class="gray-btn" (click)="closeWindow()"></button> -->
+  <button type="button" pButton label="Save" class="orange-btn" (click)="save()"></button>
+</p-footer>

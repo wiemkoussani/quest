@@ -1,0 +1,1 @@
+update CompanyKeyDate set date=null where date between '1900-01-01' and '1901-01-01';

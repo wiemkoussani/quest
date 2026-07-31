@@ -1,0 +1,72 @@
+<div id="fundOverlapWelcome">
+  <div class="scroll-fund">
+    <p-fieldset class="p-col-12 pull-left" legend="{{ 'FUND.OVERLAP_OTHER_FUNDS' | translate }}" id="overlapotherfunds">
+      <div class="p-grid" align="right">
+        <button
+          type="button"
+          pButton
+          label="{{ 'COMPONENT_NAME.ADD_FUND' | translate }}"
+          (click)="addFund()"
+          class="btn-add"
+          id="overlapAdd"
+        ></button>
+      </div>
+
+      <div id="overlapList" class="p-grid" *ngFor="let fund of funds; let i = index">
+        <div class="form-group p-col-5 pull-left">
+          <label class="control-label">{{ 'FUND.OVERLAP_FUND' | translate }} </label>
+          <app-search-auto-complete [(model)]="fund.fund" [searchableEntities]="FundSearchEntities">
+          </app-search-auto-complete>
+        </div>
+
+        <div class="form-group p-col-5">
+          <label class="control-label">{{ 'FUND.DESCRIPTION_OVERLEAP' | translate }}</label>
+          <div class="froala-max-width">
+            <div
+              (invalidPlainText)="fund.invalid = $event"
+              class="p-grid"
+              froala-directive
+              [(text)]="fund.description"
+            ></div>
+          </div>
+        </div>
+
+        <div class="form-group p-col-2">
+          <label class="control-label"></label>
+          <div class="froala-max-width">
+            <button
+              pButton
+              icon="fa fa-trash"
+              class="icon-btn gray-border-btn"
+              (click)="deleteOverleapFund(fund, i)"
+              class="gray-btn"
+              [disabled]="data?.isReadOnlyAccessRights || data?.readOnly"
+            ></button>
+          </div>
+        </div>
+      </div>
+    </p-fieldset>
+  </div>
+
+  <p-footer>
+    <button
+      *ngIf="hasUpdateAccess()"
+      pButton
+      pRipple
+      type="button"
+      label="{{ 'BUTTON.CANCEL' | translate }}"
+      (click)="cancel()"
+      class="gray-btn"
+    ></button>
+    <button
+      *ngIf="hasUpdateAccess()"
+      pButton
+      pRipple
+      type="button"
+      label="{{ 'BUTTON.SAVE' | translate }}"
+      (click)="saveOverLapOtherFund(invalidOverlapFundsDescriptions())"
+      class="orange-btn"
+      id="save"
+    ></button>
+  </p-footer>
+</div>

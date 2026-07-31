@@ -1,0 +1,143 @@
+<form #form="ngForm" id="formMetric" class="form-scroll">
+  <div class="p-grid">
+    <div class="p-col-12">
+      <div *ngIf="usedToSearch" class="p-grid">
+        <div class="form-group p-col-12">
+          <label class="control-label required">{{ 'TABLE.TEMPLATE' | translate }}</label>
+          <div class="p-inputgroup">
+            <p-autoComplete
+              [forceSelection]="true"
+              field="name"
+              name="templateDto"
+              #search="searchDirective"
+              search-directive
+              [(ngModel)]="metricTemplateInstance.templateDto"
+              (onSelect)="getCorrespondingMetrics($event)"
+              [suggestions]="search.searchResults"
+              (completeMethod)="search.syncSearch($event, templates, 'name')"
+              [size]="15"
+              (onClear)="metricTemplateInstance.templateDto = null"
+              [minLength]="1"
+              [dropdown]="true"
+            >
+            </p-autoComplete>
+          </div>
+        </div>
+      </div>
+      <app-scenario-period
+        #scenarioPeriodComponent
+        [submitted]="submitted"
+        [scenarioPeriod]="metricTemplateInstance.period"
+        (chosenPeriod)="getPeriod($event)"
+        (chosenScenario)="getScenario($event)"
+        [associatedPeriod]="associatedPeriod"
+        [associatedScenario]="associatedScenario"
+        [isInputMode]="usedToSearch"
+        [data]="data?.readOnly ? data : undefined"
+      ></app-scenario-period>
+
+      <label class="control-label" *ngIf="showMetricSelector">{{ 'TABLE.METRIC' | translate }}</label>
+
+      <div *ngIf="showMetricSelector" class="auto-complete-header">
+        <p-autoComplete
+          [forceSelection]="true"
+          field="label"
+          name="metric"
+          #search="searchDirective"
+          search-directive
+          [suggestions]="search.searchResults"
+          [(ngModel)]="selectedMetric"
+          (onSelect)="emmitChosenMetric($event)"
+          (completeMethod)="search.syncSearch($event, metrics, 'label')"
+          [size]="15"
+          (onClear)="selectedMetric = null"
+          [minLength]="1"
+          [dropdown]="true"
+        >
+        </p-autoComplete>
+      </div>
+      <p-fieldset id="companyTemplateFieldset" legend="Company & Template" *ngIf="!usedToSearch">
+        <div class="form-group">
+          <label class="control-label required">Company</label>
+          <div class="auto-complete-header">
+            <p-autoComplete
+              name="company"
+              #search="searchDirective"
+              search-directive
+              [(ngModel)]="metricTemplateInstance.company"
+              [forceSelection]="true"
+              field="name"
+              [suggestions]="search.searchResults"
+              (completeMethod)="search.asyncSearch($event, searchService.searchCompanies)"
+              [size]="15"
+              [minLength]="1"
+              [dropdown]="true"
+              [disabled]="data.context === 'EDIT'"
+            >
+            </p-autoComplete>
+          </div>
+        </div>
+        <div class="form-group">
+          <label [ngClass]="{ required: metricTemplateInstance.document?.length == 0 }" class="control-label"
+            >Template</label
+          >
+          <div class="p-inputgroup attached-element">
+            <p-autoComplete
+              name="templateDto"
+              #search="searchDirective"
+              search-directive
+              [forceSelection]="true"
+              field="name"
+              [(ngModel)]="metricTemplateInstance.templateDto"
+              (onSelect)="fillTemplateInstanceData(); setPeriodRelatedToTemplate($event)"
+              [suggestions]="search.searchResults"
+              (completeMethod)="search.syncSearch($event, templates, 'name')"
+              [size]="15"
+              (onClear)="metricTemplateInstance.templateDto = null"
+              [minLength]="1"
+              [dropdown]="true"
+              [disabled]="data.context === 'EDIT'"
+            >
+            </p-autoComplete>
+
+            <div *ngIf="metricTemplateInstance.id != null" class="btn-container">
+              <button
+                type="button"
+                pTooltip="Edit Template"
+                tooltipPosition="top"
+                class="icon-btn blue-border-btn attached-button"
+                (click)="openEditTemplateInstanceWindow()"
+                pButton
+                icon="fas fa-edit"
+              ></button>
+            </div>
+          </div>
+        </div>
+        <div>
+          <label class="control-label">Document</label>
+          <div class="form-group">
+            <div
+              document-upload
+              [documents]="metricTemplateInstance.document"
+              [isMultiple]="false"
+              (onUploadFinished)="uploadFinishedEvent($event)"
+              (onDocumentsChange)="uploadFinishedEvent($event)"
+            ></div>
+          </div>
+        </div>
+      </p-fieldset>
+    </div>
+  </div>
+</form>
+<div class="p-col-12 footer-dialog revision" *ngIf="!usedToSearch">
+  <button type="button" pButton label="{{ 'BUTTON.CANCEL' | translate }}" class="gray-btn" (click)="cancel()"></button>
+  <button
+    type="submit"
+    pButton
+    label="{{ 'BUTTON.SAVE' | translate }}"
+    class="orange-btn"
+    (click)="save(scenarioPeriodComponent.scenarioPeriod)"
+    id="saveMetric"
+  ></button>
+</div>
+<div class="p-col-12 footer-dialog" *ngIf="usedToSearch"></div>

@@ -1,0 +1,53 @@
+<div *ngIf="croppedImage == null" class="p-col-12 no-padding">
+  <img
+    *ngIf="imageType === 'Picture' || imageType === 'Business Card'"
+    class="img-logo"
+    src="assets/img/user1.png"
+    alt="Picture"
+  />
+  <img *ngIf="imageType === 'Logo'" class="img-logo" src="assets/img/image.png" alt="Logo" />
+</div>
+
+<div *ngIf="croppedImage != null" class="p-col-12 no-padding">
+  <img class="img-logo" *ngIf="images.length > 0" [src]="images[0].source" [alt]="images[0].title" />
+  <img class="img-logo" *ngIf="images.length == 0" alt="" src="assets/img/user1.png" />
+
+</div>
+
+<div class="p-grid p-col-12 no-padding p-mt-1">
+  <div
+    class="well my-drop-zone p-mt-1"
+    ng2FileDrop
+    [ngClass]="{ 'nv-file-over': hasBaseDropZoneOver }"
+    (fileOver)="fileOverBase($event)"
+    (onFileDrop)="uploadFile()"
+    [uploader]="uploader"
+    (click)="fileUploader.click()"
+    *ngIf="!isReadOnly"
+  >
+    <i class="pi pi-upload"></i>
+    <span class="boldText">{{ 'CONTACTS.DROP_PICTURE_HERE' | translate }}</span>
+  </div>
+  <div
+    class="my-drop-zone p-mt-1"
+    (click)="deleteImage()"
+    *ngIf="!isReadOnly && images?.length !== 0 && croppedImage != null"
+  >
+    <i class="pi pi-trash"></i>
+    <span class="boldText">{{ 'SPV.DELETE_THIS_PICTURE' | translate }}</span>
+  </div>
+</div>
+
+<div class="p-col-12 no-padding container">
+  <span class="input-container">
+    <input
+      type="file"
+      #fileUploader
+      ng2FileSelect
+      (onFileSelected)="uploadFile()"
+      [uploader]="uploader"
+      accept="image/*"
+      (change)="fileChangeEvent($event)"
+    />
+  </span>
+</div>

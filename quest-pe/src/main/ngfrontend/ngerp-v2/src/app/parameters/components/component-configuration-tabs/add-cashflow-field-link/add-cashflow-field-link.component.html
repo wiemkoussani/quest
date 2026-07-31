@@ -1,0 +1,76 @@
+<!--<p-fieldset legend="Chashflow">-->
+<div class="p-grid">
+  <div class="form-group p-col-6">
+    <label class="control-label required">{{ 'FILTER.TRANSACTION_NATURE' | translate }} </label>
+    <div>
+      <p-autoComplete
+        #searchDirective="searchDirective"
+        search-directive
+        #trans="ngModel"
+        [required]="true"
+        name="trans"
+        [(ngModel)]="transactionNature"
+        [suggestions]="searchDirective.searchResults"
+        placeholder="{{ 'FILTER.TRANSACTION_NATURE' | translate }}"
+        field="code"
+        [forceSelection]="true"
+        (completeMethod)="searchDirective.syncSearch($event, investementCashflowTypes, 'code')"
+        [size]="30"
+        [minLength]="1"
+        [dropdown]="true"
+        (onClear)="transactionNature = null"
+        (onSelect)="onTransactionChange($event)"
+        [ngClass]="{ 'isInvalid-autocomplete': (state.submitted || trans.dirty) && trans.invalid }"
+      >
+      </p-autoComplete>
+      <div *ngIf="trans.invalid && (state.submitted || trans.dirty)" class="msg">
+        {{ 'REQUIRED.TRANSACTION_NATURE_REQUIRED' | translate }}
+      </div>
+    </div>
+  </div>
+  <div class="form-group p-col-6">
+    <label class="control-label required">{{ 'CASHFLOW.CASHFLOW_FIELD' | translate }} </label>
+    <div>
+      <p-autoComplete
+        #cashf="ngModel"
+        [required]="true"
+        name="cashflow"
+        [(ngModel)]="cashflowField"
+        [suggestions]="searchDirective.searchResults"
+        placeholder="{{ 'CASHFLOW.CASHFLOW_FIELD' | translate }}"
+        field="label"
+        [forceSelection]="true"
+        (completeMethod)="searchDirective.syncSearch($event, cashflowFieldsByTransactionNature, 'label')"
+        [size]="30"
+        [minLength]="1"
+        [dropdown]="true"
+        (onClear)="cashflowField = null"
+        (onSelect)="onCashFlowChange($event)"
+        [ngClass]="{ 'isInvalid-autocomplete': (state.submitted || cashf.dirty) && cashf.invalid }"
+      >
+      </p-autoComplete>
+      <div *ngIf="cashf.invalid && (state.submitted || cashf.dirty)" class="msg">
+        {{ 'REQUIRED.CASHFLOW_FIELD_REQUIRED' | translate }}
+      </div>
+    </div>
+  </div>
+</div>
+<!--</p-fieldset>-->
+<p-footer align="right" class="p-col-12 footer-dialog">
+  <button
+    (click)="cancel()"
+    class="gray-btn p-button-secondary"
+    label="{{ 'BUTTON.CANCEL' | translate }}"
+    pButton
+    type="button"
+    id="cancel"
+  ></button>
+  <button
+    (click)="saveCategory()"
+    class="orange-btn"
+    label="{{ 'BUTTON.SAVE' | translate }}"
+    pButton
+    type="button"
+    id="save"
+  ></button>
+</p-footer>

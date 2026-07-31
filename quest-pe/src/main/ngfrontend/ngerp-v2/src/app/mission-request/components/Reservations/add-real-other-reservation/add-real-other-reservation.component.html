@@ -1,0 +1,141 @@
+<div class="p-col-12 border no-padding">
+  <form #otherReservationForm="ngForm">
+    <div class="p-col-12">
+      <p-fieldset class="p-col-6 pull-left contact-fieldset details-fieldset" legend="Other Reservation">
+        <div class="p-grid">
+          <div class="form-group p-col-6 pull-left input-container">
+            <div class="p-col-12 no-padding">
+              <label class="control-label required">{{ 'OTHER_RESERVATION.START_DATE' | translate }}</label>
+              <p-calendar
+                [showIcon]="true"
+                dateFormat="dd/mm/yy"
+                name="startDate"
+                [(ngModel)]="otherReservation.startDate"
+                #startDate="ngModel"
+                (invalidInput)="startDate.invalid = $event"
+                required
+              >
+              </p-calendar>
+              <div *ngIf="startDate.invalid && (submitted || startDate.dirty)" class="msg">
+                {{ 'REQUIRED.REQUIRED_START_DATE' | translate }}
+              </div>
+            </div>
+          </div>
+          <div class="form-group p-col-6">
+            <div class="p-col-12 no-padding">
+              <label class="control-label required">{{ 'OTHER_RESERVATION.END_DATE' | translate }}</label>
+              <p-calendar
+                [showIcon]="true"
+                dateFormat="dd/mm/yy"
+                name="endDate"
+                [(ngModel)]="otherReservation.endDate"
+                #endDate="ngModel"
+                (invalidInput)="endDate.invalid = $event"
+                required
+              >
+              </p-calendar>
+              <div *ngIf="endDate.invalid && (submitted || endDate.dirty)" class="msg">
+                {{ 'REQUIRED.REQUIRED_END_DATE' | translate }}
+              </div>
+              <div *ngIf="isStartDateGreaterThanEndDate()" class="msg">
+                {{ 'MISSION_REQUEST.INVALID_DATE' | translate }}
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="p-grid">
+          <div class="form-group p-col-6 pull-left input-container">
+            <label class="control-label required">{{ 'OTHER_RESERVATION.PLACE' | translate }}</label>
+            <p-autoComplete
+              #SearchDirective="searchDirective"
+              search-directive
+              field="name"
+              (completeMethod)="SearchDirective.syncSearch($event, countriesName, 'name')"
+              [forceSelection]="true"
+              [suggestions]="SearchDirective.searchResults"
+              [dropdown]="true"
+              [minLength]="1"
+              [(ngModel)]="otherReservation.place"
+              name="place"
+              #place="ngModel"
+              (invalidInput)="place.invalid = $event"
+              required
+            >
+            </p-autoComplete>
+            <div *ngIf="place.invalid && (submitted || place.dirty)" class="msg">
+              {{ 'REQUIRED.REQUIRED_PLACE' | translate }}
+            </div>
+          </div>
+          <div class="form-group p-col-6 country">
+            <label class="control-label required">{{ 'OTHER_RESERVATION.TYPE' | translate }}</label>
+            <p-autoComplete
+              [dropdown]="true"
+              [minLength]="1"
+              [(ngModel)]="otherReservation.type"
+              name="type"
+              #type="ngModel"
+              #searchDirective="searchDirective"
+              search-directive
+              [suggestions]="searchDirective.searchResults"
+              field="value"
+              (completeMethod)="searchDirective.syncSearch($event, Types, 'value')"
+              [forceSelection]="true"
+              (invalidInput)="type.invalid = $event"
+              required
+            >
+            </p-autoComplete>
+            <div *ngIf="type.invalid && (submitted || type.dirty)" class="msg">
+              {{ 'REQUIRED.REQUIRED_TYPE' | translate }}
+            </div>
+          </div>
+        </div>
+        <div class="p-grid">
+          <div class="form-group p-col-6">
+            <div class="p-col-12 no-padding">
+              <label class="control-label">{{ 'OTHER_RESERVATION.PAYMENT_METHOD' | translate }}</label>
+              <p-autoComplete
+                [dropdown]="true"
+                [minLength]="1"
+                [(ngModel)]="otherReservation.paymentMethod"
+                name="paymentMethod"
+                #searchDirective="searchDirective"
+                search-directive
+                [suggestions]="searchDirective.searchResults"
+                field="value"
+                (completeMethod)="searchDirective.syncSearch($event, paymentMethods, 'value')"
+                #paymentMethod="ngModel"
+                (invalidInput)="paymentMethod.invalid = $event"
+                required
+              >
+              </p-autoComplete>
+            </div>
+          </div>
+        </div>
+        <div class="p-grid">
+          <div class="form-group p-col-12 pull-left input-container">
+            <label class="control-label required">{{ 'OTHER_RESERVATION.BILL' | translate }}</label>
+            <div document-upload [documents]="otherReservation.bills"></div>
+          </div>
+        </div>
+      </p-fieldset>
+    </div>
+  </form>
+</div>
+<p-footer class="footer-dialog revision">
+  <button
+    class="gray-btn ui-button-secondary"
+    pButton
+    type="button"
+    label="{{ 'BUTTON.CANCEL' | translate }}"
+    (click)="cancel()"
+  ></button>
+  <button
+    class="orange-btn"
+    pButton
+    type="button"
+    label="{{ 'BUTTON.SAVE' | translate }}"
+    (click)="
+      save(type.invalid || place.invalid || endDate.invalid || startDate.invalid || isStartDateGreaterThanEndDate())
+    "
+  ></button>
+</p-footer>

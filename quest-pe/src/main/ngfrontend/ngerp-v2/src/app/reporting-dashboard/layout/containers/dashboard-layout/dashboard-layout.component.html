@@ -1,0 +1,152 @@
+<div class="p-col-12">
+  <div class="buttons">
+    <button
+      pButton
+      *ngIf="this.isEditorMode"
+      class="blue-btn"
+      (click)="mainGridComponent.addGridsterItem()"
+      label="Add Widget"
+      id="addWidget"
+    ></button>
+    <button
+      pButton
+      *ngIf="this.isEditorMode"
+      class="blue-btn"
+      (click)="mainGridComponent.clearAll()"
+      label="Clear All"
+      id="clearAll"
+    ></button>
+    <button
+      pButton
+      class="save blue-btn"
+      *ngIf="this.isEditorMode && viewDashboard"
+      (click)="saved.emit(); updated.emit([this.form.get('name').value, this.form.get('description').value])"
+      label="Save"
+    ></button>
+    <button
+      pButton
+      class="save blue-btn"
+      *ngIf="this.isEditorMode && !viewDashboard && !isDashboardSaved"
+      (click)="
+        save(
+          mainGridComponent.customGridsterComponents,
+          this.form.get('name').value,
+          this.form.get('description').value
+        )
+      "
+      label="Generate Dashboard"
+      id="generate"
+    ></button>
+    <button
+      pButton
+      class="save blue-btn"
+      disabled="true"
+      *ngIf="this.isDashboardSaved && !this.isDashboardChanged && !isDashboardChanged"
+      (click)="saved.emit(); updated.emit([this.form.get('name').value, this.form.get('description').value])"
+      label="Save"
+    ></button>
+    <button
+      pButton
+      class="save blue-btn"
+      *ngIf="isDashboardSaved && isDashboardChanged"
+      (click)="this.updateDashboard()"
+      label="Save"
+    ></button>
+    <button
+      pButton
+      *ngIf="!this.isEditorMode"
+      type="button"
+      (click)="goToEditMode()"
+      icon="pi pi-pencil"
+      class="blue-btn"
+    ></button>
+    <button
+      pButton
+      *ngIf="this.isEditorMode"
+      (click)="goToViewMode()"
+      type="button"
+      icon="pi pi-eye"
+      class="blue-btn"
+      id="show"
+    ></button>
+  </div>
+  <div [ngClass]="this.isEditorMode ? '' : 'hide'" class="p-col-2 sidebar">
+    <p-fieldset id="DashboardInformations">
+      <p-header>Dashboard informations</p-header>
+      <form [formGroup]="form">
+        <p>Name: <input [placeholder]="this.dashboardName" type="text" formControlName="name" name="name" /></p>
+        <small *ngIf="(this.form.get('name').touched && this.form.get('name').invalid) || saveFailed"
+          >Name is empty</small
+        >
+        <p>
+          Description:
+          <input type="text" [placeholder]="this.description" formControlName="description" name="description" />
+        </p>
+      </form>
+    </p-fieldset>
+    <br />
+    <app-sideBar
+      [widgetDisplayNames]="widgetDisplayNames"
+      [widgetNames]="this.widgetNames"
+      [displayVariousDashboard]="displayVariousDashboard"
+      (draggedWidget)="onDraggedWidget($event)"
+      (applyLayoutTemplate)="applyFilter($event)"
+      (displayFilter)="this.displayFilter = !this.displayFilter"
+      (displayCustomGrids)="showSelectedCustomGrid()"
+    >
+    </app-sideBar>
+    <filter
+      (click)="isDashboardChanged = true"
+      *ngIf="!viewDashboard && displayFilter"
+      [reportingType]="data.reportingType"
+    ></filter>
+    <filter *ngIf="viewDashboard && displayFilter" [reportingType]="dashboard.reportingType"></filter>
+    <br />
+  </div>
+
+  <div *ngIf="this.isAutoOpenedInMainPage" class="p-col-2 sidebar n2">
+    <p-fieldset>
+      <p-header>Dashboard informations</p-header>
+      <form [formGroup]="form">
+        <p>Name: <input [placeholder]="this.dashboardName" type="text" formControlName="name" name="name" /></p>
+        <small *ngIf="(this.form.get('name').touched && this.form.get('name').invalid) || saveFailed"
+          >Name is empty</small
+        >
+        <p>
+          Description:
+          <input type="text" [placeholder]="this.description" formControlName="description" name="description" />
+        </p>
+      </form>
+    </p-fieldset>
+    <br />
+    <app-sideBar
+      [widgetDisplayNames]="widgetDisplayNames"
+      [widgetNames]="this.widgetNames"
+      [displayVariousDashboard]="displayVariousDashboard"
+      (draggedWidget)="onDraggedWidget($event)"
+      (applyLayoutTemplate)="applyFilter($event)"
+      (displayFilter)="this.displayFilter = !this.displayFilter"
+      (displayCustomGrids)="showSelectedCustomGrid()"
+    >
+    </app-sideBar>
+    <filter
+      (click)="isDashboardChanged = true"
+      *ngIf="!viewDashboard && displayFilter"
+      [reportingType]="data.reportingType"
+    ></filter>
+    <filter *ngIf="viewDashboard && displayFilter" [reportingType]="dashboard.reportingType"></filter>
+    <br />
+  </div>
+  <div class="grids" [ngClass]="this.isEditorMode ? 'p-col-10' : 'p-col-12'">
+    <app-grids
+      (click)="raiseResizeEvent()"
+      [editMode]="this.isEditorMode"
+      #mainGridComponent
+      [initializer]="this.widgetsConfigService.getInitialData"
+      [usedWidgets]="usedWidgets"
+      [customGridsterComponents]="dashboard.gridsterComponents"
+      [widgetsMap]="widgetsMap"
+    >
+    </app-grids>
+  </div>
+</div>

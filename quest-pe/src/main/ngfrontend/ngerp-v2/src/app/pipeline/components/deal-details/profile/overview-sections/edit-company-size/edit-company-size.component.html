@@ -1,0 +1,101 @@
+<p-toast></p-toast>
+<form #CompanySize="ngForm">
+  <div class="scroll">
+    <app-overview-fields
+      [keys]="data.keys"
+      [overviewFieldsState]="data.overviewFieldsState"
+      [submitted]="submitted"
+      [companySize]="companySize"
+      (companySizeUpdated)="updateCompanySize($event)"
+      [data]="{ parameters: parameters }"
+    ></app-overview-fields>
+
+    <app-form-renderer
+      [entityId]="getDealId()"
+      class="form-renderer"
+      isStatic="true"
+      staticFieldsetHTML_ID="Deal: keyFigures"
+      fieldsLayout="form-group p-col-6"
+      [statusConfig]="customKeyFiguresConfig"
+      [data]="companySize.customKeyFigures"
+      [submitted]="submitted"
+      (outputValue)="companySize.customKeyFigures = $event"
+      (isValidOutput)="validCustomKeyFigures = $event"
+      [customTabViewId]="data?.customTabView?.id"
+      [customFormModuleName]="'DEAL'"
+      [customSectionName]="data?.customSectionName"
+      [relatedToEntity]="data?.relatedToEntity"
+    ></app-form-renderer>
+
+    <div class="p-col-6" *ngFor="let keyFigures of companySize.keyFigures; let index = index">
+      <label class="control-label"> {{ keyFigures.keyFiguresParameter?.value }}</label>
+      <input
+        (keydown)="onDelete($event)"
+        (number)="keyFigures.value = $event"
+        [stringToNumber]="keyFigures.value ? keyFigures.value.toString(10) : ''"
+        name="key-{{ index }}"
+        number-format
+        pInputText
+        type="text"
+      />
+    </div>
+  </div>
+</form>
+<p-footer>
+  <button
+    *ngIf="data.hasUpdateAccess"
+    type="button"
+    (click)="cancel()"
+    pButton
+    label="{{ 'BUTTON.CANCEL' | translate }}"
+    class="gray-btn"
+  ></button>
+
+  <button
+    *ngIf="data.hasUpdateAccess"
+    type="button"
+    (click)="save()"
+    pButton
+    label="{{ 'BUTTON.SAVE' | translate }}"
+    class="orange-btn"
+  ></button>
+</p-footer>
+
+<p-dialog [(visible)]="displayAddIndicator" [header]="'New Indicator'" styleClass="dialog-width">
+  <form #FormNewValue="ngForm" novalidate>
+    <div class="p-grid form-group">
+      <label class="control-label required">{{ 'TABLE.LABEL' | translate }}</label>
+      <input
+        #NewValue
+        input-validation
+        (invalidInput)="NewValue.invalid = $event"
+        type="text"
+        name="val"
+        pInputText
+        #val="ngModel"
+        required
+        [(ngModel)]="newIndicatorLabel"
+        [ngClass]="{ isInvalid: (indicatorSubmitted || val.dirty) && val.invalid }"
+      />
+      <div *ngIf="val.invalid && (indicatorSubmitted || val.dirty)" class="msg">
+        {{ 'REQUIRED.REQUIRED_LABEL' | translate }}
+      </div>
+    </div>
+  </form>
+  <p-footer>
+    <button
+      type="button"
+      pButton
+      (click)="cancel()"
+      label="{{ 'BUTTON.CANCEL' | translate }}"
+      class="gray-btn"
+    ></button>
+    <button
+      type="button"
+      pButton
+      (click)="saveIndicator(NewValue.invalid); FormNewValue.reset()"
+      label="{{ 'BUTTON.SAVE' | translate }}"
+      class="orange-btn"
+    ></button>
+  </p-footer>
+</p-dialog>

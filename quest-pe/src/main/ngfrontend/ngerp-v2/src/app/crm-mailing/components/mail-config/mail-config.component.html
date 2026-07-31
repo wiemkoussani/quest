@@ -1,0 +1,88 @@
+<table id="mailConfigContainer" class="my-table">
+  <tr>
+    <td>To</td>
+    <td>
+      <div class="td-width">
+        <ng-container *ngIf="contactsExist; else noContacts">
+          <p class="contacts">{{ contactString }}</p>
+        </ng-container>
+        <ng-template #noContacts>
+          <div class="error-message">Select some contacts please</div>
+        </ng-template>
+      </div>
+    </td>
+  </tr>
+  <tr>
+    <td>Template</td>
+    <td>
+      <div class="td-width">
+        <ng-container *ngIf="template; else noTemplate">
+          <div class="td-name">Template name: {{ template.name }}</div>
+        </ng-container>
+        <ng-template #noTemplate>
+          <div class="error-message">Select a template please</div>
+        </ng-template>
+      </div>
+    </td>
+  </tr>
+  <tr>
+    <td>Subject</td>
+    <td id="mailSubject">
+      <input type="text" [(ngModel)]="subject" [ngClass]="{ invalid: !subject }" />
+      <div class="error-message" *ngIf="!subject">Subject is required</div>
+    </td>
+  </tr>
+  <ng-container>
+    <tr>
+      <td>Send options</td>
+      <td id="sendOptionsSection">
+        <div>
+          <div class="radio">
+            <label for="sendOptionImmediate">Send immediately</label>
+            <input
+              type="radio"
+              name="sendOption"
+              [(ngModel)]="sendOption"
+              value="immediate"
+              id="sendOptionImmediate"
+              class="td-input-1"
+            />
+          </div>
+          <div class="radio">
+            <label for="sendOptionLater">Schedule later</label>
+            <input
+              type="radio"
+              name="sendOption"
+              [(ngModel)]="sendOption"
+              value="later"
+              id="sendOptionLater"
+              class="td-input-2"
+            />
+          </div>
+          <div *ngIf="sendOption === 'later'">
+            <label>Date:</label>
+            <input type="date" [(ngModel)]="scheduledDate" />
+            <br />
+            <label>Time:</label>
+            <input type="time" [(ngModel)]="scheduledTime" />
+          </div>
+        </div>
+      </td>
+    </tr>
+    <!-- <tr>
+                  <td><i class="fas fa-folder-plus"></i> Follow-up actions</td>
+                  <td>
+                    <a (click)="toggleDropdown()" style="color: blue; cursor: pointer"
+                      >+trigger an action</a
+                    >
+                    <div class="dropdown" *ngIf="showDropdown">
+                      <ul>
+                        <li (click)="emailOpened()">Email is opened</li>
+                        <li (click)="emailClicked()">Email is clicked</li>
+                        <li (click)="emailBounced()">Email is bounced</li>
+                      </ul>
+                    </div>
+                  </td>
+                </tr> -->
+  </ng-container>
+</table>

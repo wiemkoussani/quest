@@ -1,0 +1,148 @@
+<div class="p-grid scroll">
+  <div class="p-col box-container">
+    <div class="box">
+      <section>
+        <div class="kanban-column-header__text">
+          <h3>{{ 'GRANT_PROCESS.DECISION' | translate }}</h3>
+        </div>
+        <section class="kanban-column__container">
+          <div>
+            <div
+              class="card"
+              (dblclick)="showMoreDetails(grant)"
+              *ngFor="let grant of grantsInDecisionStatus; let j = index"
+            >
+              <div class="p-grid">
+                <div class="p-col-12 no-padding">
+                  <div *ngIf="grant.benefitName != undefined && grant.benefitName != ''" class="p-col-10 title-item">
+                    {{ 'GRANT_TYPE.' + grant.benefitName | translate }}
+                  </div>
+                  <div class="form-group size-item-box">
+                    <i class="fas fa-user"></i>&nbsp;{{ grant?.promoter?.firstName + ' ' + grant?.promoter?.lastName }}
+                  </div>
+                  <div class="form-group size-item-box">
+                    <i class="fas fa-industry"></i>&nbsp;{{ grant?.project?.company?.name }}
+                  </div>
+                  <i
+                    class="fa fa-info-circle img"
+                    id="image-{{ ID }}-grantsInDecisionStatus-{{ j }}"
+                    (click)="grantClone = grant; showPanel($event, op, j, 'grantsInDecisionStatus')"
+                  ></i>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+      </section>
+    </div>
+  </div>
+
+  <div class="p-col box-container">
+    <div class="box">
+      <section>
+        <div class="kanban-column-header__text">
+          <h3>{{ 'GRANT.FIRST_PAYMENT_UNLOCKED' | translate }}</h3>
+        </div>
+        <section class="kanban-column__container">
+          <div>
+            <div
+              class="card"
+              (dblclick)="showMoreDetails(grant)"
+              *ngFor="let grant of grantsInFirstUnLockRequestStatus; let j = index"
+            >
+              <div class="p-grid">
+                <div class="p-col-12 no-padding">
+                  <div *ngIf="grant.benefitName != undefined && grant.benefitName != ''" class="p-col-10 title-item">
+                    {{ 'GRANT_TYPE.' + grant.benefitName | translate }}
+                  </div>
+                  <div class="form-group size-item-box">
+                    <i class="fas fa-user"></i>&nbsp;{{ grant?.promoter?.firstName + ' ' + grant?.promoter?.lastName }}
+                  </div>
+                  <div class="form-group size-item-box">
+                    <i class="fas fa-industry"></i>&nbsp;{{ grant?.project?.company?.name }}
+                  </div>
+                  <i
+                    class="fa fa-info-circle img"
+                    id="image-{{ ID }}-grantsInFirstUnLockRequestStatus-{{ j }}"
+                    (click)="grantClone = grant; showPanel($event, op, j, 'grantsInFirstUnLockRequestStatus')"
+                  ></i>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+      </section>
+    </div>
+  </div>
+
+  <div class="p-col box-container">
+    <div class="box">
+      <section>
+        <div class="kanban-column-header__text">
+          <h3>{{ 'GRANT.SECOND_PAYMENT_UNLOCKED' | translate }}</h3>
+        </div>
+        <section class="kanban-column__container">
+          <div>
+            <div
+              class="card"
+              (dblclick)="showMoreDetails(grant)"
+              *ngFor="let grant of grantsInSecondUnLockRequestStatus; let j = index"
+            >
+              <div class="p-grid">
+                <div class="p-col-12 no-padding">
+                  <div *ngIf="grant.benefitName != undefined && grant.benefitName != ''" class="p-col-10 title-item">
+                    {{ 'GRANT_TYPE.' + grant.benefitName | translate }}
+                  </div>
+                  <div class="form-group size-item-box">
+                    <i class="fas fa-user"></i>&nbsp;{{ grant?.promoter?.firstName + ' ' + grant?.promoter?.lastName }}
+                  </div>
+                  <div class="form-group size-item-box">
+                    <i class="fas fa-industry"></i>&nbsp;{{ grant?.project?.company?.name }}
+                  </div>
+                  <i
+                    class="fa fa-info-circle img"
+                    id="image-{{ ID }}-grantsInSecondUnLockRequestStatus-{{ j }}"
+                    (click)="grantClone = grant; showPanel($event, op, j, 'grantsInSecondUnLockRequestStatus')"
+                  ></i>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+      </section>
+    </div>
+  </div>
+
+  <p-overlayPanel
+    [dismissable]="true"
+    appendTo="body"
+    [baseZIndex]="9999"
+    ngClass="overlayPanel"
+    #op
+    [showCloseIcon]="true"
+  >
+    <!-- Grant Info -->
+    <div class="overlay-panel-content">
+      <div class="form-group size-item">
+        <label class="bold">{{ 'GRANT.PROMOTER' | translate }}: </label>
+        {{ grantClone?.promoter?.firstName + ' ' + grantClone?.promoter?.lastName }}
+      </div>
+      <div class="form-group size-item">
+        <label class="bold">{{ 'GRANT.COMPANY' | translate }}: </label>
+        {{ grantClone?.project?.company?.name }}
+      </div>
+      <div class="form-group size-item">
+        <label class="bold">{{ 'GRANT.GRANT_AMOUNT' | translate }}: </label>
+        {{ grantClone?.amount }}
+      </div>
+      <div class="form-group size-item">
+        <label class="bold">{{ 'GRANT.BENEFIT_GRANT_DECISION_NUMBER' | translate }}: </label>
+        {{ grantClone?.benefitGrantDecisionNumber }}
+      </div>
+      <div class="form-group size-item">
+        <label class="bold">{{ 'GRANT.DECLARATION_DEPOSIT_CERTIFICATE_NUMBER' | translate }}: </label>
+        {{ grantClone?.project?.declarationDepositCertificateNumber }}
+      </div>
+    </div>
+  </p-overlayPanel>
+</div>

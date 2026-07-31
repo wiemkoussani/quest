@@ -1,0 +1,701 @@
+<p-tabView id="AlertsAndRemindersFormat" [(activeIndex)]="activeIndex" (onChange)="onTabChange($event)">
+  <p-tabPanel header="Activity">
+    <ng-container *ngIf="activeIndex === 0">
+      <p-toast></p-toast>
+      <form #activityForm="ngForm" id="form" class="scroll">
+        <p-fieldset legend="{{ 'CONTACTS.ACTIVITY_DETAILS' | translate }}" id="activityType">
+          <div class="p-grid">
+            <div class="form-group p-col-6">
+              <label class="required control-label">{{ 'CONTACTS.ADD_ACTIVITY_TYPE' | translate }}</label>
+              <p-autoComplete
+                #type="ngModel"
+                name="types"
+                [(ngModel)]="activity.type"
+                [required]="true"
+                #searchDirective="searchDirective"
+                search-directive
+                [suggestions]="searchDirective.searchResults"
+                field="value"
+                (completeMethod)="searchDirective.syncSearch($event, activityTypes, 'value')"
+                [forceSelection]="true"
+                [dropdown]="true"
+                (onClear)="onClear('ActivityType')"
+                [ngClass]="{ 'isInvalid-autocomplete': (submitted || type.dirty) && type.invalid }"
+                [size]="30"
+                [minLength]="1"
+              >
+              </p-autoComplete>
+              <div *ngIf="type.invalid && (submitted || type.dirty)" class="msg">
+                {{ 'REQUIRED.REQUIRED_ACTIVITY_TYPE' | translate }}
+              </div>
+            </div>
+            <div class="form-group p-col-6">
+              <label class="control-label">{{ 'CONTACTS.ADD_ACTIVITY_SUBJECT' | translate }}</label>
+              <input
+                #Subject
+                input-validation
+                (invalidInput)="Subject.invalid = $event"
+                name="subject"
+                type="text"
+                size="30"
+                pInputText
+                [(ngModel)]="activity.subject"
+              />
+            </div>
+          </div>
+          <div class="p-grid">
+            <div id="activityLinkedTo" class="form-group p-col-4">
+              <label
+                class="control-label"
+                pTooltip="This activity can be related to a fund, a company, a contact, an investor, and/or a hashtag e.g. #venturecapital"
+                >{{ 'CONTACTS.ADD_ACTIVITY_RELATED_TO' | translate
+                }}<i pTooltip="{{ 'CONTACTS.ADD_ACTIVITY_VENTURE_CAPITAL' | translate }}" class="fas fa-info-circle"></i
+              ></label>
+              <div class="p-inputgroup">
+                <span class="p-inputgroup-addon"><i class="fas fa-search"></i></span>
+                <p-autoComplete
+                  name="relatedTo"
+                  [(ngModel)]="activity.relatedTo"
+                  #autoComplete
+                  [suggestions]="relatedToParam.filteredRelatedTo"
+                  field="name"
+                  (completeMethod)="search($event)"
+                  (keydown.enter)="transformTagTorelatedToObject($event)"
+                  [forceSelection]="true"
+                  [multiple]="true"
+                  (onUnselect)="unselectRelatedTo($event)"
+                  [size]="30"
+                  [minLength]="1"
+                  class="selected-item-with-icon"
+                  [group]="true"
+                  placeholder="Search"
+                >
+                  <!-- <ng-template let-entry pTemplate="selectedItem">
+                                                                                                                                                                                                                                                                                                                                                                                                                                                          <span>
+                                                                                                                                                                                                                                                                                                                                                                                                                                                            <i *ngIf="entry.type === 'FUND'" class="fa fa-money"></i>
+                                                                                                                                                                                                                                                                                                                                                                                                                                                            <i *ngIf="entry.type === 'INVESTOR' || entry.type === 'VEHICLE'" class="fa fa-briefcase"></i>
+                                                                                                                                                                                                                                                                                                                                                                                                                                                            <i *ngIf="entry.type === 'OTHER_COMPANY' || entry.type === 'COMPANY'" class="fa fa-building"></i>
+                                                                                                                                                                                                                                                                                                                                                                                                                                                            <i *ngIf="entry.type === 'CONTACT' || entry.type === 'USER'" class="fa fa-user"></i>
+                                                                                                                                                                                                                                                                                                                                                                                                                                                            <span>{{ entry.name }}</span></span
+                                                                                                                                                                                                                                                                                                                                                                                                                                                          >
+                                                                                                                                                                                                                                                                                                                                                                                                                                                        </ng-template>
+                                                                                                                                                                                                                                                                                                                                                                                                                                                        <ng-template let-entry pTemplate="item">
+                                                                                                                                                                                                                                                                                                                                                                                                                                                          <div class="p-grid">
+                                                                                                                                                                                                                                                                                                                                                                                                                                                            <div class="p-col-fixed" width="25px">
+                                                                                                                                                                                                                                                                                                                                                                                                                                                              <span class="dropdown-icon">
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                <i *ngIf="entry.type === 'FUND'" class="fa fa-money"></i>
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                <i *ngIf="entry.type === 'INVESTOR'" class="fa fa-briefcase"></i>
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                <i
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                  *ngIf="entry.type === 'OTHER_COMPANY' || entry.type === 'COMPANY'"
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                  class="fa fa-building"
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                ></i>
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                <i *ngIf="entry.type === 'CONTACT' || entry.type === 'USER'" class="fa fa-user"></i>
+                                                                                                                                                                                                                                                                                                                                                                                                                                                              </span>
+                                                                                                                                                                                                                                                                                                                                                                                                                                                            </div>
+                                                                                                                                                                                                                                                                                                                                                                                                                                                            <div class="p-col">
+                                                                                                                                                                                                                                                                                                                                                                                                                                                              <span>{{ entry.name }}</span>
+                                                                                                                                                                                                                                                                                                                                                                                                                                                            </div>
+                                                                                                                                                                                                                                                                                                                                                                                                                                                          </div>
+                                                                                                                                                                                                                                                                                                                                                                                                                                                        </ng-template> -->
+                  <ng-template let-selected pTemplate="selectedItem">
+                    <span *ngIf="selected" class="selected-container">
+                      <img
+                        *ngIf="selected.type === 'COMPANY'"
+                        [src]="imageEntry[selected.id] || 'assets/img/building.png'"
+                        class="image-container-selected"
+                      />
+
+                      <img
+                        *ngIf="selected.type === 'USER'"
+                        [src]="imageEntry[selected.id] || 'assets/img/user-1.png'"
+                        class="image-container-selected"
+                      />
+
+                      <img
+                        *ngIf="selected.type === 'CONTACT'"
+                        [src]="imageEntry[selected.id] || 'assets/img/user-1.png'"
+                        class="image-container-selected"
+                      />
+
+                      <img
+                        *ngIf="selected.type === 'TAG'"
+                        [src]="imageEntry[selected.id] || 'assets/img/tag.png'"
+                        class="image-container-selected"
+                      />
+
+                      <img
+                        *ngIf="selected.type === 'FUND'"
+                        [src]="imageEntry[selected.id] || 'assets/img/fund-icon.png'"
+                        class="image-container-selected"
+                      />
+
+                      <img
+                        *ngIf="selected.type === 'INVESTOR'"
+                        [src]="imageEntry[selected.id] || 'assets/img/user-1.png'"
+                        class="image-container-selected"
+                      />
+
+                      <span class="selected">{{ selected.name || selected.companyName }}</span>
+                    </span>
+                  </ng-template>
+                  <ng-template let-entry pTemplate="item">
+                    {{ processAutoCompleteEntry(entry) }}
+                    <div class="p-grid search-content">
+                      <div class="p-col-fixed" width="25px">
+                        <span class="dropdown-icon">
+                          <i *ngIf="entry.type === 'COMPANY'" class="container">
+                            <img
+                              [src]="imageEntry[entry.id] || 'assets/img/building.png'"
+                              [ngClass]="imageEntry[entry.id] ? 'image-static-container' : 'image-container'"
+                          /></i>
+
+                          <i *ngIf="entry.type === 'CONTACT'" class="container">
+                            <img
+                              [src]="imageEntry[entry.id] || 'assets/img/user-1.png'"
+                              [ngClass]="imageEntry[entry.id] ? 'image-static-container' : 'image-container'"
+                          /></i>
+
+                          <i *ngIf="entry.type === 'USER'" class="container">
+                            <img
+                              [src]="imageEntry[entry.id] || 'assets/img/user-1.png'"
+                              [ngClass]="imageEntry[entry.id] ? 'image-static-container' : 'image-container'"
+                          /></i>
+
+                          <i *ngIf="entry.type === 'TAG'" class="container">
+                            <img
+                              src="assets/img/tag.png"
+                              [ngClass]="imageEntry[entry.id] ? 'image-static-container' : 'image-container'"
+                          /></i>
+
+                          <i *ngIf="entry.type === 'FUND'" class="container">
+                            <img
+                              src="assets/img/Total-value-white.png"
+                              [ngClass]="imageEntry[entry.id] ? 'image-static-container' : 'image-container'"
+                          /></i>
+
+                          <i *ngIf="entry.type === 'INVESTOR'" class="container">
+                            <img
+                              src="assets/img/investor-icon.png"
+                              [ngClass]="imageEntry[entry.id] ? 'image-static-container' : 'image-container'"
+                          /></i>
+                        </span>
+                      </div>
+                      <div class="p-col">
+                        <span class="name-container" *ngIf="entry.type === 'COMPANY'">
+                          <span class="name">
+                            {{ entry.name }}
+                          </span>
+
+                          <i class="first-level-description">{{ getDescriptionCompany(entry.id) }} </i>
+                        </span>
+
+                        <span class="name-container" *ngIf="entry.type === 'CONTACT'">
+                          <span class="name">
+                            {{ entry.name }}
+                          </span>
+                          <i class="first-level-description">{{ getDescriptionContact(entry.id) }}</i>
+                        </span>
+
+                        <span class="name-container" *ngIf="entry.type === 'USER'">
+                          <span class="name">
+                            {{ entry.name }}
+                          </span>
+                          <i class="first-level-description">{{ getDescriptionUser(entry.id) }}</i>
+                        </span>
+
+                        <span class="name-container" *ngIf="entry.type === 'FUND'">
+                          <span class="name">
+                            {{ entry.name }}
+                          </span>
+
+                          <i class="first-level-description">{{ getDescriptionFund(entry.id) }}</i>
+                        </span>
+
+                        <span class="name-container" *ngIf="entry.type === 'TAG'">
+                          <span class="name">
+                            {{ entry.name }}
+                          </span>
+                        </span>
+
+                        <span class="name-container" *ngIf="entry.type === 'INVESTOR'">
+                          <span class="name">
+                            {{ entry.name }}
+                          </span>
+                          <i class="first-level-description">{{ getDescriptionInvestor(entry.id) }}</i>
+                        </span>
+                      </div>
+                    </div>
+                  </ng-template>
+                </p-autoComplete>
+              </div>
+            </div>
+            <div class="form-group p-col-4">
+              <label class="control-label">{{ 'CONTACTS.ADD_ACTIVITY_CREATED_BY' | translate }}</label>
+              <div class="p-inputgroup">
+                <span class="p-inputgroup-addon"><i class="fas fa-search"></i></span>
+                <p-autoComplete
+                  name="createdby"
+                  [(ngModel)]="activity.introducer"
+                  #searchDirective="searchDirective"
+                  search-directive
+                  [suggestions]="searchDirective.searchResults"
+                  field="name"
+                  (completeMethod)="searchDirective.asyncSearch($event, searchService.searchUsers)"
+                  [forceSelection]="true"
+                  (onClear)="onClear('CreatedBy')"
+                  [size]="30"
+                  [minLength]="1"
+                >
+                  <ng-template let-entry pTemplate="item">
+                    <div class="p-grid">
+                      <div class="p-col-fixed" width="25px">
+                        <span class="dropdown-icon">
+                          <i class="fa fa-user"></i>
+                        </span>
+                      </div>
+                      <div class="p-col">
+                        <span>{{ entry.name }}</span>
+                      </div>
+                    </div>
+                  </ng-template>
+                </p-autoComplete>
+              </div>
+            </div>
+            <div class="form-group p-col-4" *featureToggle="'CONTACTS.ADD_ACTIVITY_FUNDRAISING'">
+              <!--  checkbox-inline-input -->
+              <div class="p-col-12 pull-left no-padding checkbox-field">
+                <p-checkbox
+                  name="FR"
+                  [(ngModel)]="activity.fundRaising"
+                  binary="true"
+                  [disabled]="isFundRaisingActivity"
+                ></p-checkbox>
+                <label
+                  class="control-label"
+                  [ngClass]="{ 'active-label': activity.fundRaising, 'control-label': !activity.fundRaising }"
+                  >{{ 'CONTACTS.ADD_ACTIVITY_FUNDRAISING' | translate }}</label
+                >
+              </div>
+            </div>
+          </div>
+          <div class="p-grid">
+            <div class="form-group p-col-12" id="activityNotes">
+              <label class="control-label">{{ 'CONTACTS.ADD_ACTIVITY_NOTES' | translate }}</label>
+              <div
+                #FRNotes
+                class="p-grid"
+                froala-directive
+                (invalidPlainText)="FRNotes.invalid = $event"
+                [(text)]="activity.notes"
+                [disableFroala]="data?.isEdit"
+              ></div>
+            </div>
+          </div>
+        </p-fieldset>
+        <div class="margin-top">
+          <p-fieldset legend="{{ 'CONTACTS.ACTIVITY_DATE_LOCATION' | translate }}" id="activityDateLocation">
+            <div class="p-grid">
+              <div class="form-group p-col-4 checkbox-field">
+                <p-checkbox
+                  name="mulitpleDaysActivity"
+                  binary="true"
+                  [(ngModel)]="activity.multipleDays"
+                  (ngModelChange)="onCheckboxChange($event)"
+                >
+                </p-checkbox>
+                <label
+                  class="control-label"
+                  [ngClass]="{ 'active-label': activity.multipleDays, 'control-label': !activity.multipleDays }"
+                  >{{ 'CONTACTS.ADD_ACTIVITY_IS_MULTIPLE_DAYS' | translate }}</label
+                >
+              </div>
+            </div>
+            <div class="p-grid">
+              <div class="form-group p-col-8">
+                <label class="required control-label">{{ 'CONTACTS.ADD_ACTIVITY_DATE' | translate }}</label>
+                <p-calendar
+                  #introducedDate="ngModel"
+                  name="introducedDate"
+                  dateFormat="dd/mm/yy"
+                  [(ngModel)]="activity.introducedDate"
+                  [required]="true"
+                  [ngClass]="{
+                    'isInvalid-autocomplete': (submitted || introducedDate.dirty) && introducedDate.invalid
+                  }"
+                  [showIcon]="true"
+                >
+                </p-calendar>
+                <div *ngIf="introducedDate.invalid && (submitted || introducedDate.dirty)" class="msg">
+                  {{ 'REQUIRED.REQUIRED_ACTIVITY_DATE' | translate }}
+                </div>
+              </div>
+
+              <div class="form-group p-col-4">
+                <label class="control-label">{{ 'CONTACTS.ADD_ACTIVITY_TIME' | translate }}</label>
+                <div
+                  *ngIf="!introducedTimeCalendarVisible"
+                  (click)="toggleCalendar('INTODUCED')"
+                  class="calendar-display"
+                >
+                  {{ activity.introducedTime | date : 'HH:mm' }}
+                </div>
+                <p-calendar
+                  timeOnly="true"
+                  hourFormat="24"
+                  placeholder="Select time"
+                  [(ngModel)]="activity.introducedTime"
+                  (onSelect)="onTimeChange($event, 'INTODUCED')"
+                  icon="pi pi-clock"
+                  [showIcon]="true"
+                  *ngIf="introducedTimeCalendarVisible"
+                  (onHide)="introducedTimeCalendarVisible = false"
+                  (onBlur)="introducedTimeCalendarVisible = false"
+                >
+                </p-calendar>
+              </div>
+            </div>
+
+            <div class="p-grid" *ngIf="activity.multipleDays">
+              <div class="form-group p-col-8">
+                <label class="required control-label">{{ 'CONTACTS.ADD_ACTIVITY_CONCLUDED_DATE' | translate }}</label>
+                <p-calendar
+                  #concludedDate="ngModel"
+                  name="concludedDate"
+                  dateFormat="dd/mm/yy"
+                  [(ngModel)]="activity.concludedDate"
+                  [showIcon]="true"
+                >
+                </p-calendar>
+              </div>
+              <div class="form-group p-col-4">
+                <label class="control-label">{{ 'CONTACTS.ADD_ACTIVITY_TIME' | translate }}</label>
+                <div
+                  *ngIf="!concludedTimeCalendarVisible"
+                  (click)="toggleCalendar('CONCLUDED')"
+                  class="calendar-display"
+                >
+                  {{ activity.concludedTime | date : 'HH:mm' }}
+                </div>
+                <p-calendar
+                  timeOnly="true"
+                  hourFormat="24"
+                  placeholder="Select time"
+                  [(ngModel)]="activity.concludedTime"
+                  (onSelect)="onTimeChange($event, 'CONCLUDED')"
+                  icon="pi pi-clock"
+                  [showIcon]="true"
+                  *ngIf="concludedTimeCalendarVisible"
+                  (onHide)="concludedTimeCalendarVisible = false"
+                  (onBlur)="concludedTimeCalendarVisible = false"
+                >
+                </p-calendar>
+              </div>
+            </div>
+
+            <div class="p-grid">
+              <div class="form-group p-col-2 margin-top-space">
+                <button
+                  [ngClass]="isPhysicalActivity ? 'p-button-secondary' : 'p-button-primary'"
+                  pButton
+                  name="isPhysicalBtn"
+                  type="button"
+                  icon="pi pi-{{ buttonActivityTypeIcon }}"
+                  label="{{ activityTypeButtonLabel }}"
+                  (click)="toggleActivityTypeBtn()"
+                ></button>
+              </div>
+              <div
+                class="form-group margin-top-nine"
+                [ngClass]="{ 'p-col-10': isPhysicalActivity, 'p-col-8': !isPhysicalActivity }"
+              >
+                <label class="control-label">
+                  {{ isPhysicalActivity ? 'Location' : 'Meeting Room Link' }}
+                </label>
+                <div class="input-with-button-wrapper">
+                  <input
+                    class="input-with-button"
+                    name="typeRelatedLink"
+                    type="text"
+                    pInputText
+                    [(ngModel)]="activity.typeRelatedLink"
+                  />
+                  <button
+                    *ngIf="activity.typeRelatedLink && !isPhysicalActivity"
+                    pButton
+                    type="button"
+                    icon="pi pi-clone"
+                    class="copy-button"
+                    (click)="copyToClipboard()"
+                  ></button>
+                  <span *ngIf="isCopied" class="copied-message">{{
+                    'CONTACTS.ACTIVITIES.ACTIVITY_COPIED' | translate
+                  }}</span>
+                </div>
+              </div>
+              <div *ngIf="!isPhysicalActivity" class="form-group p-col-2 margin-top">
+                <button
+                  pButton
+                  type="button"
+                  icon="pi pi-link"
+                  label="Generate"
+                  (click)="generateLink()"
+                  class="gray-btn generate-btn generate-top-space"
+                ></button>
+              </div>
+            </div>
+
+            <!--          <div *featureToggle="'FIELDS.ONLINE_MEETING'">
+                                                                                                                                                                                          <div class="form-group p-col-4 margin-top">
+                                                                                                                                                                                            <button
+                                                                                                                                                                                              [ngClass]="buttonColor"
+                                                                                                                                                                                              pButton
+                                                                                                                                                                                              name="isOnlineBtn"
+                                                                                                                                                                                              type="button"
+                                                                                                                                                                                              icon="pi pi-{{ buttonIcon }}"
+                                                                                                                                                                                              label="{{ buttonLabel }}"
+                                                                                                                                                                                              (click)="toggleOnlineEvent()"
+                                                                                                                                                                                            ></button>
+                                                                                                                                                                                          </div>
+                                                                                                                                                                                        </div>-->
+          </p-fieldset>
+        </div>
+
+        <div class="margin-top">
+          <p-fieldset id="activityParticipants" legend="{{ 'CONTACTS.ACTIVITY_PARTICIPANTS' | translate }}">
+            <div class="p-grid margin-top-two">
+              <div class="form-group p-col-12">
+                <div class="participant-container">
+                  <label class="control-label">{{ 'CONTACTS.ADD_ACTIVITY_EXTERNAL_PARTICIPANTS' | translate }}</label>
+                  <button
+                    (click)="addExternalParticipants()"
+                    id="addContact"
+                    class="orange-border-btn icon-btn"
+                    icon="pi pi-plus"
+                    pButton
+                    pRipple
+                    type="button"
+                  ></button>
+                </div>
+
+                <div class="p-inputgroup margin-top-nine">
+                  <div class="selected-participants">
+                    <!-- Display message if there are no participants -->
+                    <span
+                      *ngIf="getLimitedSelectedExternalParticipantItems()?.length === 0"
+                      class="no-participants-message"
+                    >
+                      No participants
+                    </span>
+                    <!-- Display the first 5 participants -->
+                    <ng-container
+                      *ngFor="
+                        let participant of showAllParticipants
+                          ? this.activity.externalParticipants
+                          : getLimitedSelectedExternalParticipantItems()
+                      "
+                    >
+                      <span class="participant-item">
+                        <div class="image-container-participant">
+                          <img
+                            [src]="
+                              (getContactProfilePicture(participant.profilePictureId) | async) || 'assets/img/user1.png'
+                            "
+                            alt="{{ participant.name }}"
+                            class="circle-image"
+                          />
+                          <span class="remove-icon" (click)="removeExternalParticipant(participant)">×</span>
+                        </div>
+                        <span>{{ participant.name }}</span>
+                      </span>
+                    </ng-container>
+                    <!-- Display the rest count if there are more than 5 participants -->
+                    <span
+                      *ngIf="getRemainingExternalParticipantItemsCount() > 0 && !showAllParticipants"
+                      class="rest-count-circle"
+                      (click)="showAllParticipants = true"
+                    >
+                      +{{ getRemainingExternalParticipantItemsCount() }}
+                    </span>
+                    <span
+                      *ngIf="showAllParticipants"
+                      class="collapse-participants"
+                      (click)="showAllParticipants = false"
+                    >
+                      Show less
+                    </span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="form-group p-col-12">
+                <div class="participant-container">
+                  <label class="control-label">{{ 'CONTACTS.ADD_ACTIVITY_INTERNAL_PARTICIPANTS' | translate }}</label>
+                  <button
+                    (click)="addInternalParticipants()"
+                    id="addContact"
+                    class="orange-border-btn icon-btn"
+                    icon="pi pi-plus"
+                    pButton
+                    pRipple
+                    type="button"
+                  ></button>
+                </div>
+                <div class="p-inputgroup margin-top-nine">
+                  <div class="selected-participants">
+                    <!-- Display message if there are no participants -->
+                    <span
+                      *ngIf="getLimitedSelectedInternalParticipantItems()?.length === 0"
+                      class="no-participants-message"
+                    >
+                      No participants
+                    </span>
+                    <!-- Display the first 5 participants -->
+                    <ng-container
+                      *ngFor="
+                        let participant of showAllInternalParticipants
+                          ? this.activity.internalParticipants
+                          : getLimitedSelectedInternalParticipantItems()
+                      "
+                    >
+                      <span class="participant-item">
+                        <div class="image-container-participant">
+                          <img
+                            [src]="
+                              (getContactProfilePicture(participant.profilePictureId) | async) || 'assets/img/user1.png'
+                            "
+                            alt="{{ participant.name }}"
+                            class="circle-image"
+                          />
+                          <span class="remove-icon" (click)="removeInternalParticipant(participant)">×</span>
+                        </div>
+                        <span>{{ participant.name }}</span>
+                      </span>
+                    </ng-container>
+                    <!-- Display the rest count if there are more than 5 participants -->
+                    <span
+                      *ngIf="getRemainingInternalParticipantItemsCount() > 0 && !showAllInternalParticipants"
+                      class="rest-count-circle"
+                      (click)="showAllInternalParticipants = true"
+                    >
+                      +{{ getRemainingInternalParticipantItemsCount() }}
+                    </span>
+                    <span
+                      *ngIf="showAllInternalParticipants"
+                      class="collapse-participants"
+                      (click)="showAllInternalParticipants = false"
+                    >
+                      Show less
+                    </span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </p-fieldset>
+        </div>
+
+        <div class="margin-top">
+          <p-fieldset legend="{{ 'CONTACTS.ACTIVITY_INVITATIONS' | translate }}" id="activityInvitations">
+            <div class="p-grid">
+              <div class="form-group p-col-4 checkbox-field">
+                <p-checkbox
+                  [disabled]="!participantsEmailExists"
+                  name="invitation"
+                  binary="true"
+                  [(ngModel)]="activity.sendInvitation"
+                >
+                </p-checkbox>
+                <label
+                  class="control-label"
+                  [ngClass]="{ 'active-label': activity.sendInvitation, 'control-label': !activity.sendInvitation }"
+                  >{{ 'CONTACTS.ADD_ACTIVITY_SEND_INVITATION' | translate }}</label
+                >
+              </div>
+            </div>
+            <div class="p-grid">
+              <div class="form-group p-col-4 checkbox-field">
+                <p-checkbox
+                  name="relatedToExternalCalendar"
+                  binary="true"
+                  [(ngModel)]="activity.relatedToExternalCalendar"
+                >
+                </p-checkbox>
+                <label
+                  class="control-label"
+                  [ngClass]="{
+                    'active-label': activity.relatedToExternalCalendar,
+                    'control-label': !activity.relatedToExternalCalendar
+                  }"
+                  >{{ 'CONTACTS.ADD_ACTIVITY_ADD_TO_EXTERNAL_CALENDAR' | translate }}</label
+                >
+              </div>
+              <div class="form-group p-col-8 margin-top-nine" *ngIf="activity.relatedToExternalCalendar">
+                <p-dropdown
+                  name="calendarsOptions"
+                  [options]="calendarOptions"
+                  [(ngModel)]="pickedCalendar"
+                  (onChange)="chooseCalendar($event)"
+                  appendTo="body"
+                  placeholder="Pick a Calendar"
+                  class="calendar-dropdown"
+                >
+                  <ng-template let-item pTemplate="selectedItem">
+                    <img src="{{ item.img }}" class="item-img" />
+                    <span class="item-label">{{ item.label }}</span>
+                  </ng-template>
+                  <ng-template let-item pTemplate="item">
+                    <div class="p-helper-clearfix">
+                      <img src="{{ item.img }}" />
+                      <div class="meeting-txt">{{ item.label }}</div>
+                    </div>
+                  </ng-template>
+                </p-dropdown>
+              </div>
+            </div>
+          </p-fieldset>
+        </div>
+
+        <div class="margin-top">
+          <p-fieldset id="activityDocuments" legend="{{ 'CONTACTS.ACTIVITY_DOCUMENTS' | translate }}">
+            <div class="form-group" id="addocument">
+              <label class="control-label">{{ 'CONTACTS.ADD_ACTIVITY_DOCUMENTS' | translate }}</label>
+              <div
+                document-upload
+                [documents]="activity.documents"
+                [isReadOnly]="data?.readOnly"
+                (onUploadFinished)="uploadFinishedEvent($event)"
+                (onDocumentsChange)="uploadFinishedEvent($event)"
+              ></div>
+            </div>
+          </p-fieldset>
+        </div>
+      </form>
+      <p-footer>
+        <button
+          *ngIf="!data?.readOnly"
+          type="button"
+          pButton
+          pRipple
+          (click)="cancel()"
+          label="{{ 'CONTACTS.CANCEL' | translate }}"
+          class="gray-btn"
+        ></button>
+        <button
+          id="save"
+          *ngIf="!data?.readOnly"
+          type="button"
+          pButton
+          pRipple
+          (click)="save(Subject.invalid || FRNotes.invalid)"
+          label="{{ 'CONTACTS.SAVE' | translate }}"
+          class="orange-btn"
+        ></button>
+      </p-footer>
+    </ng-container>
+  </p-tabPanel>
+  <p-tabPanel header="Follow Up" [disabled]="this.data?.activity?.id == null">
+    <ng-container *ngIf="activeIndex === 1">
+      <app-activity-follow-up-list [activity]="this.data?.activity" [relatedTo]="this.data?.activity?.relatedTo">
+      </app-activity-follow-up-list>
+    </ng-container>
+  </p-tabPanel>
+</p-tabView>

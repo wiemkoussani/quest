@@ -1,0 +1,67 @@
+<div class="section-not-found" *ngIf="conflectedcontactList.length == 0">No {{ data }} found</div>
+<div *ngIf="conflectedcontactList.length != 0">
+  <p-table
+    #dt
+    [value]="conflectedcontactList"
+    [columns]="cols"
+    [paginator]="true"
+    [rows]="10"
+    [totalRecords]="totalRecords"
+    (onPage)="getPage($event)"
+    class="scrollable-table"
+    [responsive]="true"
+    styleClass="table-style"
+  >
+    <ng-template pTemplate="caption"> </ng-template>
+    <ng-template pTemplate="colgroup" let-columns>
+      <colgroup>
+        <col *ngFor="let col of columns" [style.width]="col.width" />
+      </colgroup>
+    </ng-template>
+    <ng-template pTemplate="header">
+      <tr>
+        <!--<th style="width:50px"></th>-->
+        <th *ngFor="let col of cols" [pSortableColumn]="col.field">
+          {{ col.header }}
+          <p-sortIcon
+            [field]="col.field"
+            ariaLabel="Activate to sort"
+            ariaLabelDesc="Activate to sort in descending order"
+            ariaLabelAsc="Activate to sort in ascending order"
+          ></p-sortIcon>
+        </th>
+        <th class="width">Strategy</th>
+        <th>Resolve</th>
+      </tr>
+    </ng-template>
+    <ng-template pTemplate="body" let-conflectedContact>
+      <tr>
+        <td>{{ conflectedContact.firstName }}</td>
+        <td>{{ conflectedContact.lastName }}</td>
+        <td>{{ conflectedContact.employee?.name }}</td>
+        <td>{{ conflectedContact.type }}</td>
+        <td>{{ conflectedContact.jobTitle }}</td>
+        <td>{{ conflectedContact.email }}</td>
+        <td>{{ conflectedContact.phone }}</td>
+
+        <td class="width">
+          <p-dropdown
+            [options]="getStrategies(conflectedContact)"
+            placeholder="Select a strategy"
+            [(ngModel)]="conflectedContact.strategy"
+            appendTo="body"
+          ></p-dropdown>
+        </td>
+        <td align="right">
+          <button
+            pButton
+            [disabled]="conflectedContact.strategy == null || conflectedContact.strategy == undefined"
+            type="button"
+            label="Resolve"
+            (click)="resolve(conflectedContact)"
+          ></button>
+        </td>
+      </tr>
+    </ng-template>
+  </p-table>
+</div>

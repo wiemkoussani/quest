@@ -1,0 +1,461 @@
+<p-toast></p-toast>
+<div id="contactsWindow">
+  <div [ngClass]="{ hidden: data.ruleRelated == true }">
+    <div class="header-component p-grid">
+      <div class="p-col-6">
+        <label class="component-title">{{ 'CONTACTS.TITLE' | translate }}</label>
+      </div>
+      <div align="right" class="p-col-6">
+        <button
+          (click)="addContact()"
+          *ngIf="
+            hasPermission('addContact') &&
+            hasUpdateAccessOperation() &&
+            this.featureToggleService.isVisible('CONTACTS.ADD_CONTACT')
+          "
+          class="btn-add"
+          id="addContact"
+          label="{{ 'CONTACTS.ADD_CONTACT' | translate }}"
+          pButton
+          pRipple
+          type="button"
+        ></button>
+        <button
+          (click)="addActivity()"
+          *ngIf="
+            hasPermission('addActivity') && isCrmContact && this.featureToggleService.isVisible('CONTACTS.ADD_ACTIVITY')
+          "
+          class="btn-add"
+          id="addactivitycontact"
+          label="{{ 'CONTACTS.ADD_ACTIVITY' | translate }}"
+          pButton
+          pRipple
+          type="button"
+        ></button>
+      </div>
+    </div>
+    <app-table-menu
+      (filterButtonClick)="displaySearch = !displaySearch"
+      [filterCounter]="totalOfFilteredElements"
+      [items]="items"
+      [filterElements]="formControlProperties"
+      demoFilterId="contactFilter"
+      speedDialId="contactSpeedDial"
+    >
+    </app-table-menu>
+
+    <p-sidebar [(visible)]="displaySearch" position="right" #sidebarRef>
+      <!--contact Filter-section-->
+      <div class="p-col-12 filter-section">
+        <div class="filer-header">
+          <button
+            title="close"
+            class="close-sidebar-btn"
+            type="button"
+            (click)="closeFilterSideBar()"
+            pButton
+            icon="pi pi-times"
+          ></button>
+
+          <div class="filter-title">
+            <span>Contact Filter</span>
+            <i class="pi pi-filter filter-icon"> </i>
+          </div>
+        </div>
+        <form [formGroup]="contactsFilterForm">
+          <div class="p-col-12 no-padding">
+            <app-saved-search-Info
+              (cancel)="
+                onSavedSearchInfoCancel();
+                countryTreeComponent.resetTree();
+                contactTypeTreeComponent.resetTree();
+                categoryTreeComponent.resetTree()
+              "
+              [currentSavedSearchName]="currentSavedSearchName"
+              *ngIf="currentSavedSearchName !== ''"
+            >
+            </app-saved-search-Info>
+
+            <p-fieldset legend="{{ 'FILTER.CRITERIA' | translate }}">
+              <div class="p-grid">
+                <div class="form-group p-col-12">
+                  <label class="control-label">{{ 'FILTER.FIRST_NAME' | translate }}</label>
+                  <!-- [(ngModel)]="filter.firstName" #firstName="ngModel" -->
+                  <input class="CDinput" formControlName="firstName" name="firstName" pInputText type="text" />
+                </div>
+                <div class="form-group p-col-12">
+                  <label class="control-label">{{ 'FILTER.LAST_NAME' | translate }} </label>
+                  <!-- [(ngModel)]="filter.lastName" #lastName="ngModel" -->
+                  <input class="CDinput" formControlName="lastName" name="lastName" pInputText type="text" />
+                </div>
+                <div class="form-group p-col-12">
+                  <label class="control-label">Type</label>
+                  <contact-type-tree #contactTypeTreeComponent [defaultType]="defaultType" formControlName="types">
+                  </contact-type-tree>
+                </div>
+
+                <div class="form-group p-col-12">
+                  <label class="control-label">{{ 'FILTER.COUNTRY' | translate }}</label>
+
+                  <country-tree #countryTreeComponent formControlName="locations"></country-tree>
+                </div>
+              </div>
+              <div class="p-grid">
+                <div class="form-group p-col-12">
+                  <label class="control-label">{{ 'FILTER.EMPLOYED_BY' | translate }}</label>
+                  <div class="p-inputgroup">
+                    <span class="p-inputgroup-addon"><i class="fas fa-search"></i></span>
+                    <!-- [(ngModel)]="filter.employedBy" -->
+                    <p-autoComplete
+                      #searchDirective="searchDirective"
+                      (completeMethod)="searchDirective.asyncSearch($event, searchService.searchCompanies)"
+                      [forceSelection]="true"
+                      [minLength]="1"
+                      [multiple]="true"
+                      [size]="15"
+                      styleClass="input-width"
+                      [suggestions]="searchDirective.searchResults"
+                      field="name"
+                      formControlName="employedBy"
+                      name="employedBy"
+                      search-directive
+                      appendTo="body"
+                    >
+                    </p-autoComplete>
+                  </div>
+                </div>
+                <div class="form-group p-col-12">
+                  <label class="control-label">{{ 'CONTACTS.JOB_TITLE' | translate }}</label>
+                  <p-autoComplete
+                    #SearchDirective="searchDirective"
+                    (completeMethod)="SearchDirective.syncSearch($event, jobTitlesValue, 'value')"
+                    (onSelect)="selectContactJob($event)"
+                    (onUnselect)="unSelectContactJob($event)"
+                    [dropdown]="true"
+                    [minLength]="1"
+                    [multiple]="true"
+                    [suggestions]="SearchDirective.searchResults"
+                    field="value"
+                    formControlName="jobTitles"
+                    name="jobTitle"
+                    search-directive
+                  >
+                  </p-autoComplete>
+                  <div class="p-grid">
+                    <div class="form-group p-col-6 other-job-label">
+                      <div *ngIf="isOtherJob">
+                        <input
+                          class="CDinput"
+                          formControlName="otherJobTitle"
+                          name="otherJobTitle"
+                          pInputText
+                          type="text"
+                        />
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <div class="form-group p-col-12">
+                  <label class="control-label">{{ 'CONTACTS.OFFICE_IN_CHARGE' | translate }}</label>
+                  <p-autoComplete
+                    #searchDirective="searchDirective"
+                    search-directive
+                    formControlName="officesInCharge"
+                    name="office"
+                    [suggestions]="searchDirective.searchResults"
+                    field="officeName"
+                    [multiple]="true"
+                    (completeMethod)="searchDirective.syncSearch($event, officesInCharge, 'officeName')"
+                    [minLength]="1"
+                    [dropdown]="true"
+                  >
+                  </p-autoComplete>
+                </div>
+                <div class="input-information form-group p-col-12">
+                  <label class="control-label">{{ 'FILTER.LINKED_TO' | translate }}</label>
+
+                  <app-search-auto-complete
+                    (onSelect)="onSelectLinktedTo($event)"
+                    (onUnselect)="onUnselectLinkedTo($event)"
+                    [isMultipleSelection]="true"
+                    [searchableEntities]="searchEntitiesForLinkedTo"
+                    [(model)]="linkedToModel"
+                    formControlName="linkedTo"
+                  >
+                  </app-search-auto-complete>
+                </div>
+                <div class="form-group p-col-12">
+                  <label class="control-label">{{ 'FILTER.RELATED_TO' | translate }}</label>
+                  <div class="p-inputgroup">
+                    <span class="p-inputgroup-addon"><i class="fas fa-search"></i></span>
+                    <!-- [(ngModel)]="filter.relatedTo" -->
+                    <p-autoComplete
+                      #searchDirective="searchDirective"
+                      (completeMethod)="
+                        searchDirective.asyncSearch(
+                          $event,
+                          searchService.foundInvestorsCompaniesOtherCompaniesContactsTagsFunds
+                        )
+                      "
+                      [forceSelection]="true"
+                      [minLength]="1"
+                      [multiple]="true"
+                      [size]="15"
+                      styleClass="input-width"
+                      [suggestions]="searchDirective.searchResults"
+                      field="name"
+                      formControlName="relatedTo"
+                      name="relatedTo"
+                      search-directive
+                    >
+                    </p-autoComplete>
+                  </div>
+                </div>
+                <div class="form-group p-col-12">
+                  <label class="control-label">Tags</label>
+                  <div class="p-inputgroup">
+                    <span class="p-inputgroup-addon"><i class="fas fa-search"></i></span>
+                    <!-- [(ngModel)]="filter.relatedTo" -->
+                    <p-autoComplete
+                      #searchDirective="searchDirective"
+                      (completeMethod)="searchTags($event)"
+                      [forceSelection]="true"
+                      [minLength]="1"
+                      [multiple]="true"
+                      [size]="15"
+                      styleClass="input-width"
+                      [suggestions]="tagParam.filteredTag"
+                      field="name"
+                      formControlName="tags"
+                      name="tags"
+                      search-directive
+                    >
+                    </p-autoComplete>
+                  </div>
+                </div>
+                <div class="form-group p-col-12">
+                  <label class="control-label">{{ 'CONTACTS.FILTER_CATEGORY' | translate }}</label>
+
+                  <category-tree
+                    #categoryTreeComponent
+                    [contactCategories]="categs"
+                    formControlName="categories"
+                  ></category-tree>
+                </div>
+              </div>
+              <div class="content-right btn-inline-input">
+                <button
+                  (click)="
+                    resetFilter();
+                    countryTreeComponent.resetTree();
+                    contactTypeTreeComponent.resetTree();
+                    categoryTreeComponent.resetTree()
+                  "
+                  class="gray-btn"
+                  label="{{ 'FILTER.RESET' | translate }}"
+                  pButton
+                  type="button"
+                ></button>
+                <button
+                  (click)="onFilterClick()"
+                  class="orange-btn"
+                  label="{{ 'FILTER.LABEL' | translate }}"
+                  pButton
+                  type="button"
+                ></button>
+              </div>
+            </p-fieldset>
+            <app-saved-search
+              #savedSearchComponent
+              [formGroup]="contactsFilterForm"
+              [formToSaveAsString]="this.contactsFilterForm.value"
+              [savedSearchType]="'CONTACT'"
+              (selectedSavedSearch)="onSavedSearchFilterClick($event)"
+            >
+            </app-saved-search>
+          </div>
+        </form>
+      </div>
+    </p-sidebar>
+  </div>
+  <!--contact-table-->
+  <div class="header-container">
+    <ng-container #container></ng-container>
+  </div>
+  <div>
+    <div *ngIf="tableMode">
+      <q-table
+        id="allContacts"
+        searchId="contactsSearch"
+        (onEdit)="hasPermission('editContact') && !data?.readOnly ? editContact($event.entity) : null"
+        (td)="tableDirective = $event"
+        [showSearchBar]="data.ruleId == null"
+        [tableUtil]="tableUtil"
+        [value]="contacts"
+      >
+        <ng-template let-contact qTemplate="">
+          <td class="tab-col-btn follow">
+            <i
+              (click)="manageFollowers(contact)"
+              *ngIf="!contact.followed"
+              class="fa fa-star-o star-icon"
+              title="Follow"
+            ></i>
+            <i
+              (click)="manageFollowers(contact)"
+              *ngIf="contact.followed"
+              class="fa fa-star star-icon"
+              title="Unfollow"
+            ></i>
+          </td>
+        </ng-template>
+
+        <ng-template qTemplate="img" let-contact>
+          <img
+            class="user-img"
+            [src]="(getContactProfilePicture(contact.profilePicture?.id) | async) || 'assets/img/user1.png'"
+            alt="Image"
+          />
+        </ng-template>
+
+        <ng-container *ngFor="let contactTemplate of contactTemplates">
+          <ng-template *ngIf="contactTemplate.dtoField != null" let-contact qTemplate="{{ contactTemplate.template }}">
+            {{ ContentUtil.getTransformedValue(contactTemplate, contact) }}
+          </ng-template>
+        </ng-container>
+
+        <ng-template let-contact qTemplate="company">
+          <app-clickable-column
+            [isIconAppear]="hasPermission('editCompany') && contact.company"
+            [entityName]="contact.company"
+            (iconClick)="hasPermission('editCompany') ? onCompanyClick(contact?.companyId) : null"
+          >
+          </app-clickable-column>
+        </ng-template>
+
+        <ng-template let-contact qTemplate="jobTitleName">
+          <ng-container *ngIf="this.jobTitlesValue && contact.jobTitleName">
+            <app-filterable-column [name]="contact.jobTitleName" (iconClick)="onJobTitleClick(contact.jobTitleName)">
+              {{ contact.jobTitleName }}
+            </app-filterable-column>
+          </ng-container>
+        </ng-template>
+
+        <ng-template let-contact qTemplate="type">
+          <ng-container *ngIf="this.parameterStorageService.contactFilterParameters.types && contact.type">
+            <app-filterable-column [name]="contact.type" (iconClick)="onContactTypeClick(contact.type)">
+              {{ contact.type }}
+            </app-filterable-column>
+          </ng-container>
+        </ng-template>
+
+        <ng-template let-contact qTemplate="controlButtons">
+          <td
+            [ngClass]="featureToggleService.isVisible('AUDIT.VIEW_HISTORY') ? 'tab-col-3btn' : 'tab-col-2btn'"
+            align="right"
+          >
+            <div id="actionsContact">
+              <button
+                (click)="editContact(contact)"
+                *ngIf="hasPermission('editContact') && hasUpdateAccessOperation() && !data.readOnly"
+                class="icon-btn blue-border-btn"
+                icon="fa fa-pencil"
+                pButton
+                type="button"
+              ></button>
+
+              <button
+                pButton
+                class="icon-btn blue-border-btn"
+                (click)="showPanel($event, op, contact)"
+                icon="fas fa fa-ellipsis-h"
+                id="infoPortfolio"
+                pTooltip="More options"
+              ></button>
+
+              <p-overlayPanel #op class="panel-deal no-padding panel-snap" [ngStyle]="{ width: '400px' }">
+                <div (click)="viewContactHistory(contact)" class="more-buttons-container">
+                  <button
+                    *ngIf="featureToggleService.isVisible('AUDIT.VIEW_HISTORY')"
+                    class="blue-border-btn icon-btn More-buttons"
+                    icon="pi pi-file"
+                    pButton
+                    type="button"
+                  ></button>
+                  <span class="More-buttons-text">Audit</span>
+                </div>
+                <div
+                  class="more-buttons-container"
+                  #globalDeleteDirective="globalDeleteDirective"
+                  [ngClass]="{ 'disabled-div': contact.category == 'INVESTOR' }"
+                  (click)="
+                    contact.category === 'INVESTOR' || !isContactDeletable(contact)
+                      ? nope()
+                      : globalDeleteDirective.remove(contactService.checkJointsOnDelete, getDeleteWS())
+                  "
+                  *ngIf="
+                    hasPermission('removeContact') &&
+                    contact.jobTitle?.value !== 'Promoteur' &&
+                    hasUpdateAccessOperation() &&
+                    !data.readOnly &&
+                    !isAddKeyContact
+                  "
+                  [companyId]="getCompanyId()"
+                  entityId="{{ contact.id }}"
+                  entityName="{{ contact.firstName + ' ' + contact.lastName }}"
+                  global-delete
+                  operation="removeContact"
+                  type="contact"
+                >
+                  <button
+                    class="icon-btn blue-border-btn More-buttons"
+                    icon="pi pi-trash"
+                    pButton
+                    type="button"
+                    [disabled]="!isContactDeletable(contact)"
+                  ></button>
+
+                  <span class="More-buttons-text">{{ 'GENERAL_BUTTONS.DELETE' | translate }}</span>
+                </div>
+              </p-overlayPanel>
+            </div>
+          </td>
+        </ng-template>
+      </q-table>
+    </div>
+
+    <div *ngIf="!tableMode" class="p-grid card-view">
+      <div *ngFor="let contact of contacts; let idx = index" class="contact-box p-col-5 sm-12 lg-4">
+        <app-contact-rotate-card
+          (onEdit)="editContact($event)"
+          (onRemove)="remove($event)"
+          (onViewHistory)="viewContactHistory($event)"
+          [companyId]="getCompanyId()"
+          [contact]="contact"
+          [deleteWS]="getDeleteWS()"
+          [permissions]="{
+            removeContact:
+              hasPermission('removeContact') &&
+              contact.jobTitle?.value !== 'Promoteur' &&
+              hasUpdateAccessOperation() &&
+              !data.readOnly &&
+              !isAddKeyContact,
+            addContact: hasPermission('editContact'),
+            viewHistory: featureToggleService.isVisible('AUDIT.VIEW_HISTORY')
+          }"
+        >
+        </app-contact-rotate-card>
+      </div>
+    </div>
+  </div>
+
+  <div *ngIf="!tableMode">
+    <p-paginator (onPageChange)="paginate($event)" [rows]="20" [totalRecords]="totalRecords"></p-paginator>
+  </div>
+</div>
+<app-waiting-state
+  [disappearAfterWithMilliSecond]="5000"
+  [waiting]="waitingForExport"
+  [operation]="Operations.EXPORTING"
+  [Item]="'Contact.csv'"
+></app-waiting-state>

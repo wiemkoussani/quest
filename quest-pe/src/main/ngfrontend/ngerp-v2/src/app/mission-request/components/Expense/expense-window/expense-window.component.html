@@ -1,0 +1,91 @@
+<p-fieldset class="p-col-6 pull-left contact-fieldset details-fieldset" legend="{{ 'MISSION.EXPENSES' | translate }}">
+  <div class="header-component p-grid">
+    <div class="p-grid p-col-12" align="left"></div>
+    <div class="p-grid p-col-12">
+      <div class="p-col-4">
+        <label class="component-title">{{ 'EXPENSE.TITLE' | translate }} </label>
+      </div>
+      <div align="right" class="p-col-8" *ngIf="allowEdit">
+        <button class="btn-add" label="Add Expense" pButton type="button" (click)="addExpense()"></button>
+      </div>
+    </div>
+  </div>
+  <div class="p-col-12 no-padding">
+    <div class="section-not-found" *ngIf="expenses.length == 0">{{ 'EXPENSE.NO_EXPENSE' | translate }}</div>
+    <p-table
+      [value]="expenses"
+      *ngIf="expenses.length !== 0"
+      class="scrollable-table"
+      [paginator]="true"
+      [rows]="10"
+      [totalRecords]="expenses.length"
+      (onPage)="onPageChange($event)"
+    >
+      <ng-template pTemplate="header">
+        <tr>
+          <th>{{ 'EXPENSE.LABEL' | translate }}</th>
+          <th>{{ 'EXPENSE.CATEGORY' | translate }}</th>
+          <th>{{ 'EXPENSE.DATE' | translate }}</th>
+          <th>{{ 'EXPENSE.COST' | translate }}</th>
+          <th>{{ 'EXPENSE.CURRENCY' | translate }}</th>
+          <th>{{ 'EXPENSE.STATUS' | translate }}</th>
+          <th class="tab-col-2btn"></th>
+        </tr>
+      </ng-template>
+      <ng-template pTemplate="body" let-expense>
+        <tr>
+          <td>{{ expense.label }}</td>
+          <td>{{ expense.category?.value }}</td>
+          <td>{{ expense.date | date : 'dd/MM/yyyy' }}</td>
+          <td>{{ expense.cost | numberFormat }}</td>
+          <td>{{ expense.currency?.name }}</td>
+          <td class="td-center">
+            <span class="tab-list-tag" [ngClass]="getClassBasedOnValue(expense.status)">{{ expense.status }}</span>
+          </td>
+          <td class="td-center">
+            <button
+              pButton
+              type="button"
+              [icon]="allowEdit ? 'pi pi-pencil' : 'pi pi-info'"
+              (click)="addExpense(expense)"
+              class="icon-btn blue-border-btn"
+            ></button>
+            <button
+              pButton
+              type="button"
+              icon="pi pi-trash"
+              *ngIf="allowEdit"
+              (click)="remove(expense)"
+              class="icon-btn gray-border-btn"
+            ></button>
+            <button
+              pButton
+              type="button"
+              icon="pi pi-check"
+              *ngIf="allowActions(expense)"
+              (click)="accept(expense, i)"
+              class="icon-btn green-border-btn"
+            ></button>
+            <button
+              pButton
+              type="button"
+              icon="pi pi-times"
+              *ngIf="allowActions(expense)"
+              (click)="reject(expense, i)"
+              class="icon-btn red-border-btn"
+            ></button>
+          </td>
+        </tr>
+      </ng-template>
+    </p-table>
+  </div>
+
+  <div class="header-component n2 p-grid" align="center">
+    <div class="shareholder-val mr-6">
+      <div class="p-col-auto text-center">
+        <p>Total Accepted Expenses</p>
+        <label>{{ totalExpenses }} &euro;</label>
+      </div>
+    </div>
+  </div>
+</p-fieldset>

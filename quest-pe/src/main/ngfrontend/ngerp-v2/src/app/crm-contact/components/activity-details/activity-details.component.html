@@ -1,0 +1,69 @@
+<div id="activitiesDetailsSection">
+  <div class="fund-tab-content p-grid">
+    <!-- <div class="p-col-6">
+                   <label class="component-title">Activities</label>
+               </div> -->
+    <div class="p-col-12" align="right">
+      <button
+        *ngIf="
+          (!missionRelated && !data?.readOnly && !data?.isReadOnlyAccessRights && hasPermission('addActivity')) ||
+          (missionRelated && allowEdit && hasPermission('addActivity'))
+        "
+        pButton
+        pRipple
+        type="button"
+        label="Add Activity"
+        class="btn-add"
+        (click)="addActivity()"
+        id="addActivity"
+      ></button>
+    </div>
+    <div class="p-col-12" id="activityMetrics">
+      <div class="p-grid shareholder-val">
+        <div class="p-col-auto">
+          <p>Total activities</p>
+          <label>{{ totalActivities | number }}</label>
+        </div>
+        <div class="p-col">
+          <p>Days Since Last Contact</p>
+          <label>{{ timeSinceLastInteraction }}</label>
+        </div>
+        <div class="p-col">
+          <p>Most used Activity type</p>
+          <label>{{ mostUsedActivity }}</label>
+        </div>
+        <div class="p-col" *ngIf="!missionRelated">
+          <p>
+            Contact owner
+            <i
+              class="fas fa-info-circle info-icon"
+              pTooltip="The contact owner is the user responsible for this contact. They manage interactions, activities, and follow-ups."
+            ></i>
+          </p>
+          <label>{{ contactOwner }}</label>
+        </div>
+        <!--    <div class="p-col">
+                              <p>Mission</p>
+                              <label>{{ mission?.label }}</label>
+                            </div>-->
+      </div>
+    </div>
+  </div>
+  <div #activityModule></div>
+  <div class="Activity-Timeline-container" id="activityTimeline">
+    <p-fieldset class="p-col-12" [ngClass]="" legend="Activity Timeline">
+      <!-- <div class="p-col-1">
+                            <p-dropdown  [options]="filters" [(ngModel)]="selectedFilter" placeholder="Filter By"
+                                        optionLabel="name" autoWidth="false" (onChange)="initializeChart()"></p-dropdown>
+                        </div> -->
+      <highcharts-chart
+        *ngIf="display"
+        [Highcharts]="highcharts"
+        [options]="chartOptions"
+        [(update)]="updateFlag"
+        class="highcharts"
+      >
+      </highcharts-chart>
+    </p-fieldset>
+  </div>
+</div>

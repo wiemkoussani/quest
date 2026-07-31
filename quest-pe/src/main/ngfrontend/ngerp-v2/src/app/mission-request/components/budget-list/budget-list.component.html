@@ -1,0 +1,70 @@
+<p-fieldset
+  class="p-col-6 pull-left contact-fieldset details-fieldset"
+  legend="{{ 'MISSION_REQUEST.BUDGET' | translate }}"
+>
+  <div class="header-component p-grid">
+    <div class="p-grid p-col-12" align="left"></div>
+    <div class="p-grid p-col-12">
+      <div class="p-col-4">
+        <label class="component-title">{{ 'MISSION_REQUEST.BUDGET_LIST' | translate }} </label>
+      </div>
+      <div align="right" class="p-col-8">
+        <button
+          class="btn-add"
+          label="Add Budget"
+          (click)="addBudget()"
+          pButton
+          type="button"
+          *ngIf="!isMission"
+        ></button>
+      </div>
+    </div>
+  </div>
+  <div class="p-col-12 no-padding">
+    <q-table [tableUtil]="budgetListTableUtil" (onEdit)="edit($event.entity)" (td)="budgetListTableDirective = $event">
+      <ng-template qTemplate="label" let-budget>
+        {{ budget.label }}
+      </ng-template>
+      <ng-template qTemplate="category" let-budget>
+        {{ budget.category?.value }}
+      </ng-template>
+      <ng-template qTemplate="description" let-budget>
+        <div [froalaView]="budget.description | limitTo : '70'"></div>
+      </ng-template>
+      <ng-template qTemplate="value" let-budget>
+        {{ budget.value | numberFormat }}
+      </ng-template>
+      <ng-template qTemplate="currency" let-budget>
+        {{ budget.currency?.name }}
+      </ng-template>
+      <ng-template qTemplate="controlButtons" let-budget>
+        <td align="right" *ngIf="!isMission">
+          <button
+            pButton
+            type="button"
+            icon="pi pi-pencil"
+            (click)="edit(budget)"
+            *ngIf="!isMission"
+            class="icon-btn blue-border-btn"
+          ></button>
+          <button
+            pButton
+            type="button"
+            icon="pi pi-trash"
+            (click)="remove(budget)"
+            *ngIf="!isMission"
+            class="icon-btn gray-border-btn"
+          ></button>
+        </td>
+      </ng-template>
+    </q-table>
+  </div>
+  <div class="header-component n2 p-grid" align="center">
+    <div class="shareholder-val">
+      <div class="p-col-auto text-center">
+        <p>Total Budget</p>
+        <label>{{ totalBudget }} &euro;</label>
+      </div>
+    </div>
+  </div>
+</p-fieldset>

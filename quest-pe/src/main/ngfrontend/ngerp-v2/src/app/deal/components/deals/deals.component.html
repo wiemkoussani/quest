@@ -1,0 +1,507 @@
+<div *ngIf="data.ruleId == null">
+  <div *ngIf="data.operation === 'All Deals'" class="header-component p-grid">
+    <div class="p-col-4">
+      <label class="component-title">Deals list</label>
+    </div>
+    <div align="right" class="p-col-8">
+      <button
+        id="addDealButton"
+        (click)="addDeal()"
+        *ngIf="hasPermission('addDeal')"
+        class="orange-btn"
+        label="Add New Deal"
+        pButton
+        type="button"
+      ></button>
+    </div>
+  </div>
+
+  <app-table-menu
+    (filterButtonClick)="displaySearch = !displaySearch"
+    [filterCounter]="totalOfFilteredElements"
+    [items]="items"
+    [filterElements]="formControlProperties"
+    demoFilterId="dealFilter"
+    speedDialId="dealSpeedDialMenu"
+  >
+  </app-table-menu>
+
+  <p-sidebar [(visible)]="displaySearch" position="right" #sidebarRef>
+    <div class="filter-section">
+      <div class="filer-header">
+        <button
+          title="close"
+          class="close-sidebar-btn"
+          type="button"
+          (click)="closeSideBar()"
+          pButton
+          icon="pi pi-times"
+        ></button>
+        <div class="filter-title">
+          <span>Deals Filter</span>
+          <i class="pi pi-filter filter-icon"> </i>
+        </div>
+      </div>
+      <form [formGroup]="filterForm">
+        <app-saved-search-Info
+          (cancel)="onSavedSearchInfoCancel()"
+          *ngIf="currentSavedSearchName !== ''"
+          [currentSavedSearchName]="currentSavedSearchName"
+        >
+        </app-saved-search-Info>
+
+        <div>
+          <p-fieldset legend="{{ 'FILTER.CRITERIA' | translate }}">
+            <div class="p-grid">
+              <div class="form-group p-col-12">
+                <label class="control-label">{{ 'FILTER.SECTORS' | translate }}</label>
+                <sector-tree #sectorTreeComponent formControlName="sector"></sector-tree>
+              </div>
+
+              <div class="form-group p-col-12">
+                <label class="control-label"
+                  >{{ 'FILTER.DEAL_STATUS' | translate }}
+                  <i class="workflow-version fas fa-question-circle" (click)="isWorkflowDialogVisible = true"></i
+                ></label>
+                <p-autoComplete
+                  search-directive
+                  #searchDirective="searchDirective"
+                  formControlName="status"
+                  field="label"
+                  [multiple]="true"
+                  [dropdown]="true"
+                  [forceSelection]="true"
+                  [suggestions]="searchDirective.searchResults"
+                  (completeMethod)="searchDirective.syncSearch($event, filterParams.selectedPipeline, 'label')"
+                  [disabled]="data.dealType == 2"
+                  class="autocomplete-panel"
+                >
+                </p-autoComplete>
+              </div>
+
+              <div class="p-col-12 form-group" *featureToggle="'FILTER.FUND'">
+                <label class="control-label">{{ 'FILTER.FUND' | translate }}</label>
+                <div class="p-inputgroup">
+                  <span class="p-inputgroup-addon"><i class="fas fa-search"></i></span>
+                  <p-autoComplete
+                    formControlName="funds"
+                    field="name"
+                    [forceSelection]="true"
+                    [multiple]="true"
+                    [suggestions]="searchDirective.searchResults"
+                    (completeMethod)="searchDirective.asyncSearch($event, searchService.searchFunds)"
+                  >
+                  </p-autoComplete>
+                </div>
+              </div>
+
+              <div class="p-col-12 form-group" *featureToggle="'FILTER.COUNTRY'">
+                <label class="control-label">{{ 'FILTER.COUNTRY' | translate }}</label>
+                <country-tree #countryTreeComponent formControlName="locations"></country-tree>
+              </div>
+            </div>
+            <div class="p-grid">
+              <div class="p-col-12 form-group" *featureToggle="'FILTER.OFFICE_IN_CHARGE'">
+                <label class="control-label">{{ 'FILTER.OFFICE_IN_CHARGE' | translate }}</label>
+                <p-autoComplete
+                  formControlName="officeInCharge"
+                  field="officeName"
+                  [forceSelection]="true"
+                  [multiple]="true"
+                  [dropdown]="true"
+                  [suggestions]="searchDirective.searchResults"
+                  (completeMethod)="searchDirective.syncSearch($event, filterParams.offices, 'officeName')"
+                >
+                </p-autoComplete>
+              </div>
+
+              <div
+                class="p-col-12 form-group"
+                *ngIf="data.dealType != 2 && featureToggleService.isVisible('FILTER.TEMPERATURE')"
+              >
+                <label class="control-label">{{ 'FILTER.TEMPERATURE' | translate }}</label>
+                <p-autoComplete
+                  formControlName="dealTemperature"
+                  field="value"
+                  [forceSelection]="true"
+                  [multiple]="true"
+                  [dropdown]="true"
+                  [suggestions]="searchDirective.searchResults"
+                  (completeMethod)="searchDirective.syncSearch($event, filterParams.dealTemperature, 'value')"
+                >
+                </p-autoComplete>
+              </div>
+
+              <div class="p-col-12 form-group" *ngIf="data.dealType == 2">
+                <label class="control-label">{{ 'COMPANY.SECTOR' | translate }}</label>
+                <p-autoComplete
+                  formControlName="africinvestSector"
+                  field="value"
+                  [forceSelection]="true"
+                  [multiple]="true"
+                  [dropdown]="true"
+                  [suggestions]="searchDirective.searchResults"
+                  (completeMethod)="searchDirective.syncSearch($event, filterParams.africinvestSector, 'value')"
+                >
+                </p-autoComplete>
+              </div>
+
+              <div class="p-col-12 form-group">
+                <div class="no-padding checkbox-container">
+                  <p-checkbox binary="true" (onChange)="filterFollowOn($event)"></p-checkbox>
+                  <label class="control-label"> Follow-On </label>
+                </div>
+              </div>
+              <div class="form-group p-col-12" align="right">
+                <div class="form-group btn-inline-input">
+                  <button
+                    type="button"
+                    pButton
+                    label="{{ 'FILTER.RESET' | translate }}"
+                    class="gray-btn"
+                    (click)="onResetFilter()"
+                  ></button>
+                  <button
+                    pButton
+                    label="{{ 'FILTER.LABEL' | translate }}"
+                    class="orange-btn"
+                    (click)="filter()"
+                  ></button>
+                </div>
+              </div>
+            </div>
+          </p-fieldset>
+          <app-saved-search
+            #savedSearchComponent
+            [formGroup]="filterForm"
+            [formToSaveAsString]="this.filterForm.value"
+            [savedSearchType]="'DEALS'"
+            (selectedSavedSearch)="onSavedSearchFilterClick($event)"
+          >
+          </app-saved-search>
+        </div>
+      </form>
+    </div>
+  </p-sidebar>
+</div>
+<div style="position: absolute; z-index: 99999; background-color: transparent; margin: 0 auto">
+  <ng-container #container></ng-container>
+</div>
+<q-table
+  [showSearchBar]="data.ruleId == null"
+  [value]="dealsList"
+  [tableUtil]="tableUtil"
+  (onEdit)="editDeal($event.entity)"
+  (td)="tableDirective = $event"
+  id="allDeals"
+  searchId="searchDeals"
+>
+  <ng-template qTemplate="companyShortName" let-deal>
+    <app-clickable-column
+      [isIconAppear]="hasPermission('editCompany')"
+      [entityName]="deal?.companyShortName"
+      (iconClick)="hasPermission('editCompany') ? onCompanyClick(deal) : null"
+    >
+    </app-clickable-column>
+  </ng-template>
+
+  <ng-template qTemplate="hotDeal" let-deal>
+    {{ deal.hotDeal }}
+  </ng-template>
+
+  <ng-template qTemplate="investmentEntities" let-deal>
+    <ng-container *ngFor="let fund of deal.invList">
+      <app-clickable-column
+        [isIconAppear]="hasPermission('editFund') && fund.id !== -1"
+        [entityName]="fund.name"
+        (iconClick)="onIconClick(fund)"
+      >
+      </app-clickable-column>
+    </ng-container>
+  </ng-template>
+
+  <!--todo:                     [ngClass]="{'badge badge-pill badge-default': deal.dealStatus ==='On Hold' || deal.dealStatus ==='Dead',                                'badge badge-pill badge-warning': deal.dealStatus ==='Due Diligence',
+                                                                  'badge badge-pill badge-danger': deal.dealStatus ==='Signing',
+                                                                 'badge badge-pill badge-success': deal.dealStatus ==='Screening Committee'|| deal.dealStatus ==='Term Sheet',
+                                                                 'badge badge-pill badge-info': deal.dealStatus ==='Identified' ||  !(deal.dealStatus ==='Identified' || deal.dealStatus ==='Screening Committee'|| deal.dealStatus ==='Term Sheet'
+                                                  ||deal.dealStatus ==='Signing' ||deal.dealStatus ==='Due Diligence' || deal.dealStatus ==='On Hold' || deal.dealStatus ==='Dead')}"
+                                  -->
+  <ng-template qTemplate="dealStatus" let-deal>
+    <app-filterable-column
+      *ngIf="deal.dealStatus === 'On Hold' || deal.dealStatus === 'Dead'"
+      class="badge badge-pill badge-default"
+      [name]="deal.dealStatus"
+      (iconClick)="patchFiler(deal)"
+      >{{ deal.dealStatus }}
+    </app-filterable-column>
+
+    <app-filterable-column
+      *ngIf="deal.dealStatus === 'Due Diligence'"
+      class="badge badge-pill badge-warning"
+      [name]="deal.dealStatus"
+      (iconClick)="patchFiler(deal)"
+      >{{ deal.dealStatus }}
+    </app-filterable-column>
+
+    <app-filterable-column
+      *ngIf="deal.dealStatus === 'Signing'"
+      class="badge badge-pill badge-danger"
+      [name]="deal.dealStatus"
+      (iconClick)="patchFiler(deal)"
+      >{{ deal.dealStatus }}
+    </app-filterable-column>
+
+    <app-filterable-column
+      *ngIf="deal.dealStatus === 'Screening Committee' || deal.dealStatus === 'Term Sheet'"
+      class="badge badge-pill badge-success"
+      [name]="deal.dealStatus"
+      (iconClick)="patchFiler(deal)"
+      >{{ deal.dealStatus }}
+    </app-filterable-column>
+
+    <app-filterable-column
+      *ngIf="deal.dealStatus === 'Identified'"
+      class="badge badge-pill badge-info"
+      [name]="deal.dealStatus"
+      (iconClick)="patchFiler(deal)"
+    >
+      {{ deal.dealStatus }}
+    </app-filterable-column>
+
+    <app-filterable-column
+      *ngIf="
+        !(
+          deal.dealStatus === 'Identified' ||
+          deal.dealStatus === 'Screening Committee' ||
+          deal.dealStatus === 'Term Sheet' ||
+          deal.dealStatus === 'Signing' ||
+          deal.dealStatus === 'Due Diligence' ||
+          deal.dealStatus === 'On Hold' ||
+          deal.dealStatus === 'Dead'
+        )
+      "
+      class="badge badge-pill badge-info"
+      [name]="deal.dealStatus"
+      (iconClick)="patchFiler(deal)"
+      >{{ deal.dealStatus }}
+    </app-filterable-column>
+  </ng-template>
+
+  <ng-template qTemplate="subStatus" let-deal>
+    {{ deal.subStatus }}
+  </ng-template>
+
+  <ng-template qTemplate="investmentType" let-deal>
+    <span class="badge badge-pill badge-warning" *ngIf="deal.investmentType.investmentType === 'CROSSINV'">{{
+      deal.investmentType.value
+    }}</span>
+    <span class="badge badge-pill badge-danger" *ngIf="deal.investmentType.investmentType === 'FOLLOWONINV'">{{
+      deal.investmentType.value
+    }}</span>
+    <span class="badge badge-pill badge-success" *ngIf="deal.investmentType.investmentType === 'COINV'">{{
+      deal.investmentType.value
+    }}</span>
+    <span class="badge badge-pill badge-info" *ngIf="deal.investmentType.investmentType === 'INITIALINV'">{{
+      deal.investmentType.value
+    }}</span>
+  </ng-template>
+
+  <ng-template qTemplate="sectors" let-deal>
+    <div [pTooltip]="deal.sectorsDisplayName" tooltipPosition="bottom">
+      {{ deal.sectorsDisplayName | limitTo : '25' }}
+    </div>
+  </ng-template>
+
+  <ng-template qTemplate="country" let-deal>
+    <app-filterable-column (iconClick)="onCountryPatched([deal.country])" [name]="deal.country.name">
+      <div *ngIf="deal.country !== '-'" class="country-flag">
+        <img src="assets/img/countryFlag/{{ deal.country.name | firstLetterUppercase : '_' }}.png" />
+      </div>
+
+      <span class="ccy-name" *ngIf="deal.country !== '-'">
+        {{ deal.country.name }}
+      </span>
+    </app-filterable-column>
+  </ng-template>
+
+  <ng-template qTemplate="investmentSize" let-deal>
+    {{
+      deal.investmentEntities.firstInvestment?.investmentSize + deal.investmentEntities.secondInvestment?.investmentSize
+        | numberFormat
+    }}
+  </ng-template>
+  <ng-template qTemplate="currency" let-deal>
+    <div class="currency-flag currency-flag-{{ deal.currency.toLowerCase() }}"></div>
+    <span class="ccy-name" *ngIf="deal.currency !== '-'">{{ deal.currency }}</span>
+  </ng-template>
+  <ng-template qTemplate="office" let-deal>
+    {{ deal.office?.officeName }}
+  </ng-template>
+  <ng-template qTemplate="africinvestSector" let-deal>
+    {{ deal.africinvestSector }}
+  </ng-template>
+  <ng-template qTemplate="emptyDataCell"> -</ng-template>
+  <ng-template qTemplate="dealSource" let-deal>
+    {{ deal.sourceName }}
+  </ng-template>
+  <ng-template qTemplate="identifiedDate" let-deal>
+    {{ deal.identifiedDate | date : 'dd/MM/yy' }}
+  </ng-template>
+
+  <ng-template qTemplate="controlButtons" let-deal>
+    <div id="dealActionButtons">
+      <td
+        [attr.style]="'background-color:' + hexToRgb(deal.backgroundColor) + ' !important' | safeStyle"
+        class="tab-col-3btn"
+      >
+        <div id="dealActionButtons">
+          <button
+            pButton
+            class="icon-btn blue-border-btn"
+            *ngIf="hasPermission('editDeal')"
+            (click)="editDeal(deal)"
+            icon="fa fa-pencil"
+          ></button>
+
+          <button
+            pButton
+            class="icon-btn blue-border-btn"
+            (click)="op.toggle($event, $event.target); dealSnapshot = deal"
+            icon="fa fa-info"
+          ></button>
+
+          <button
+            pButton
+            class="icon-btn blue-border-btn"
+            (click)="showPanel($event, op3, deal)"
+            icon="fas fa fa-ellipsis-h"
+            pTooltip="More options"
+          ></button>
+
+          <p-overlayPanel #op3 class="panel-deal no-padding panel-snap" [ngStyle]="{ width: '400px' }">
+            <div
+              *ngIf="featureToggleService.isVisible('AUDIT.VIEW_HISTORY')"
+              (click)="viewHistory(deal)"
+              class="more-buttons-container"
+            >
+              <button class="blue-border-btn icon-btn More-buttons" icon="pi pi-file" pButton type="button"></button>
+              <span class="More-buttons-text">Audit</span>
+            </div>
+            <div
+              class="more-buttons-container"
+              #globalDeleteDirective="globalDeleteDirective"
+              global-delete
+              *ngIf="hasPermission('removeDeal')"
+              (click)="
+                isDealDeletable(deal)
+                  ? globalDeleteDirective.remove(
+                      dealService.checkJointsOnDelete,
+                      dealService.generateDeleteTask,
+                      dealService.removeDeal
+                    )
+                  : nope()
+              "
+              entityId="{{ deal.id }}"
+              operation="removeDeal"
+              type="deal"
+              entityName="{{
+                deal?.companyShortName + '_' + deal.investmentEntities.firstInvestment?.investmentEntity?.name
+              }}"
+            >
+              <button
+                pButton
+                type="button"
+                icon="pi pi-trash"
+                class="blue-border-btn icon-btn More-buttons"
+                [disabled]="!isDealDeletable(deal)"
+              ></button>
+              <span class="More-buttons-text">Delete</span>
+            </div>
+          </p-overlayPanel>
+        </div>
+      </td>
+    </div>
+  </ng-template>
+</q-table>
+
+<p-toast></p-toast>
+<p-overlayPanel #op styleClass="panel-deal no-padding">
+  <div class="titlePanel">
+    <label>Snapshot – </label>
+    {{ dealSnapshot.companyShortName }}
+  </div>
+  <div class="form-group size-item" [pTooltip]="dealSnapshot.sectorsDisplayName" tooltipPosition="bottom">
+    <label class="bold">Sector : </label>
+    {{ dealSnapshot?.sectorsDisplayName | limitTo : '25' }}
+  </div>
+
+  <div class="form-group size-item">
+    <label class="bold">Country (HQ) : </label>
+    {{ dealSnapshot.country?.name }}
+  </div>
+  <div class="form-group size-item">
+    <label class="bold">{{ 'DEAL.FUND_INVESTMENT_SIZE_LCY' | translate }} : </label>
+    {{
+      dealSnapshot.investmentEntities?.firstInvestment?.investmentSize +
+        dealSnapshot.investmentEntities?.secondInvestment?.investmentSize | numberFormat
+    }}
+  </div>
+
+  <div class="form-group size-item">
+    <label class="bold">Currency : </label>
+
+    <div class="currency-flag currency-flag-{{ dealSnapshot?.currency?.toLowerCase() }}"></div>
+    <span class="ccy-name" *ngIf="dealSnapshot?.currency !== '-'">{{ dealSnapshot?.currency }}</span>
+  </div>
+
+  <div class="form-group size-item desc-group">
+    <label class="bold">Company Description : </label>
+    <div [froalaView]="dealSnapshot.companyDescription" class="textSection Desc"></div>
+  </div>
+
+  <div
+    *ngIf="featureToggleService.isVisible('EDIT_DEAL_COMPANY_OVERVIEW.SOUGHT_TRANSACTION')"
+    class="form-group size-item desc-group"
+  >
+    <label class="bold">Sought Transaction : </label>
+    <div [froalaView]="dealSnapshot.soughtTransaction" class="textSection Desc"></div>
+  </div>
+</p-overlayPanel>
+<p-dialog
+  appendTo="body"
+  (onShow)="dialog.moveOnTop()"
+  #dialog
+  draggable="true"
+  [responsive]="true"
+  [(visible)]="isWorkflowDialogVisible"
+  [style]="{ width: '4rem', top: '100px', left: '200px' }"
+>
+  <p-header> Choose a workflow version</p-header>
+  <div class="control-label-container">
+    <label class="control-label">Workflow Version</label>
+    <p-autoComplete
+      #workflowVersionInput="ngModel"
+      name="types"
+      [(ngModel)]="selectedWorkflowVersion"
+      [required]="true"
+      #searchDirective="searchDirective"
+      search-directive
+      [suggestions]="searchDirective.searchResults"
+      field="workflowVersion"
+      (completeMethod)="searchDirective.syncSearch($event, filterParams.pipelineStatusList, 'workflowVersion')"
+      [forceSelection]="true"
+      [dropdown]="true"
+      [size]="30"
+      [minLength]="1"
+    >
+    </p-autoComplete>
+  </div>
+  <p-footer>
+    <button pButton (click)="updateDealStatusParameter()" class="orange-btn" label="Change"></button>
+  </p-footer>
+</p-dialog>
+<app-waiting-state
+  [waiting]="waitingForExport"
+  [operation]="Operations.EXPORTING"
+  [Item]="'Deal.csv'"
+></app-waiting-state>

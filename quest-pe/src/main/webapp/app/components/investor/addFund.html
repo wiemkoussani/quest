@@ -1,0 +1,140 @@
+<form name="fundForm" novalidate>
+	<div class="modal-header">
+		<h5 class="modal-title">Add Fund Raising </h5>
+		<i class="fa fa-times-circle close-btn" aria-hidden="true" ng-click="cancel()"></i>
+	</div>
+	<div class="modal-body">
+	
+		<div class="form-group form-inline form-elements modal-autcomp no-margin-bottom">
+	     <label class="label-width-modal control-label">Fund Name<span class="required">*</span></label>
+	      	<ui-select ng-model="fund.fundName" theme="selectize"  title="Choose a fund" name="fundName" required>
+			    <ui-select-match placeholder="Fund Name">{{$select.selected.name}}
+			 	                        <a title="Clear" id="cancel" class="fa fa-times clear-button" ng-click="$select.clear($event);"></a></ui-select-match>
+			    </ui-select-match>
+			    <ui-select-choices repeat="fund in fundRaisingParameters.funds | filter: $select.search">
+			   		<span ng-bind-html="fund.name | highlight: $select.search"></span>
+			    </ui-select-choices>
+  			</ui-select>
+  			<span class="required msg-error"  ng-show="fundForm.fundName.$invalid && !fundForm.fundName.$pristine">Fund Name is required</span> 
+	    </div>
+	    <!-- à verifié  -->
+		<div class="form-group form-inline form-elements modal-autcomp no-margin-bottom">
+	     <label class="label-width-modal control-label">Investor</label>
+	      	<ui-select ng-model="fund.investor" theme="selectize" ng-disabled="true" title="Investor" name="investor" ui-select-open-on-focus>
+			    <ui-select-match placeholder="Investor" ng-click="$select.clear($event)" >{{$select.selected.shortName}}
+			    	                        <a title="Clear" id="cancel" class="fa fa-times clear-button" ng-click="$select.clear($event);"></a></ui-select-match>
+			    </ui-select-match>
+			    <ui-select-choices repeat="investor in fundRaisingParameters.investors | filter: $select.search">
+			   		<span ng-bind-html="investor.shortName"></span>
+			    </ui-select-choices>
+  			</ui-select>
+	    </div>
+	    <div class="form-group form-inline form-elements user-col no-margin-bottom">					 
+		 	<label class="label-width-modal control-label">Investor status<span class="required">*</span></label>
+		 	<ui-select ng-model="fund.investorStatus" theme="selectize"   title="Investor status" name="investorStatus" ui-select-open-on-focus required>
+			    <ui-select-match placeholder="Investor status">{{$select.selected.value}}
+			    	                        <a title="Clear" id="cancel" class="fa fa-times clear-button" ng-click="$select.clear($event);"></a></ui-select-match>
+			    </ui-select-match>
+			    <ui-select-choices repeat="status in fundRaisingParameters.investorStatus | filter: $select.search">
+			   		<span ng-bind-html="status.value | highlight: $select.search"></span>
+			    </ui-select-choices>
+			</ui-select>
+			<span class="required msg-error"  ng-show="fundForm.investorStatus.$invalid && !fundForm.investorStatus.$pristine">Investor status is required</span> 
+		</div>
+		<div class="form-group form-inline form-elements user-col no-margin-bottom">					 
+		 	<label class="label-width-modal control-label">Vehicle</label>
+		 	<ui-select ng-model="fund.vehicle" theme="selectize"   title="Vehicle" name="vehicule" ui-select-open-on-focus>
+			    <ui-select-match placeholder="Vehicle" ng-click="$select.clear($event)">{{$select.selected.name}}
+			 	                        <a title="Clear" id="cancel" class="fa fa-times clear-button" ng-click="$select.clear($event);"></a></ui-select-match>
+			    </ui-select-match>
+			    <ui-select-choices repeat="vehicle in fundRaisingParameters.vehicles | filter: $select.search">
+			   		<span ng-bind-html="vehicle.name | highlight: $select.search"></span>
+			    </ui-select-choices>
+			</ui-select>
+		</div>
+
+	    <div class="form-group form-inline form-elements modal-autcomp no-margin-bottom">
+	     <label class="label-width-modal control-label">Fund Raising Status<span class="required">*</span></label>
+	      	<ui-select ng-model="fund.fundRaisingStatus" theme="selectize"   title="Fund Raising Status" name="fundRaisingStatus" ui-select-open-on-focus required>
+			    <ui-select-match placeholder="Fund Raising Status">{{$select.selected.value}}
+			    </ui-select-match>
+			    <ui-select-choices repeat="fundStatus in fundRaisingParameters.fundRaisingStatus | filter: $select.search">
+			   		<span ng-bind-html="fundStatus.value | highlight: $select.search"></span>
+			    </ui-select-choices>
+  			</ui-select>
+  			<span class="required msg-error"  ng-show="fundForm.fundRaisingStatus.$invalid && !fundForm.fundRaisingStatus.$pristine">Fund Raising Status is required</span> 
+	    </div>
+	    
+	    <div class="form-group form-inline form-elements participants-select">	
+			<label class="label-width-modal control-label">Source</label>
+			<div class="content-ui-select">			
+				<ui-select id="source" multiple tagging="transformTagTorelatedToObject" on-select="selectItem()" ng-model="fund.source" theme="bootstrap" close-on-select="false">
+				    <ui-select-match placeholder="Source">{{$item.name}}</ui-select-match>
+				    </ui-select-match>
+				    <ui-select-choices refresh="refreshSourceList($select.search)" repeat="source in sourceList | filter: {name: $select.search}">
+				    	<i class="fa " aria-hidden="true" ng-class="{'fa-briefcase':source.type == 'INVESTOR', 'fa-user' : source.type =='CONTACT',
+	 			    	'fa-building-o' : source.type == 'COMPANY' || source.type == 'OTHER_COMPANY', 'fa-money' : source.type == 'FUND'}"></i> 
+				    	<span>{{source.name}}</span>  
+				    </ui-select-choices>
+			  	</ui-select>
+			  	<div class="linear-activity" ng-show="showSourceLoader">
+    				<div class="indeterminate"></div>
+				</div>
+			</div>
+		</div>
+		<div class="form-group form-inline form-elements user-col">	
+			<label class="label-width-modal control-label">Amount <span class="required">*</span></label>
+			<input name="fundAmount" ng-class="{'error-input':fundForm.fundAmount.$invalid && !fundForm.fundAmount.$pristine}" number-input ng-model="fund.amount" class="form-control" type="text" placeholder="Amount" required/>  
+			<i class="fa fa-exclamation-triangle icon-red" ng-show="fundForm.fundAmount.$invalid && !fundForm.fundAmount.$pristine" aria-hidden="true"></i>
+			<span class="required msg-error"  ng-show="fundForm.fundAmount.$invalid && !fundForm.fundAmount.$pristine">Amount is required</span> 
+		</div>
+		 <div class="form-group form-inline form-elements modal-autcomp no-margin-bottom">
+	     <label class="label-width-modal control-label">Probability of closing</label>
+	      	<ui-select ng-model="fund.probabilityOfClosing" theme="selectize"  title="Choose Probability of closing" name="probabilityOfClosing" ui-select-open-on-focus>
+			    <ui-select-match placeholder="Probability of closing" ng-click="$select.clear($event)">{{$select.selected.value}}
+			    	                 <a title="Clear" id="cancel" class="fa fa-times clear-button" ng-click="$select.clear($event);"></a></ui-select-match>
+			    </ui-select-match>
+			    <ui-select-choices repeat="fundStatus in fundRaisingParameters.probabilityOfClosing | filter: $select.search">
+			   		<span ng-bind-html="fundStatus.value | highlight: $select.search"></span>
+			    </ui-select-choices>
+  			</ui-select>
+	    </div>
+		<div class="form-group form-inline form-elements clearfx no-margin-bottom">	
+			<label class="label-width-modal control-label">Next Action</label>
+			<input  name="nextAction" class="form-control" type="text" placeholder="Next Action" ng-model="nextAction" ng-keyup="addItem($event.keyCode)"/>
+			<span class="edit-input">
+				<i class="fa fa-check icon-input-item" ng-show="editItemList" aria-hidden="true" ng-click="makeEdition()"></i>
+				<i class="fa fa-plus icon-input-item" ng-show="!editItemList" aria-hidden="true" ng-click="addItem(13)"></i> 
+			</span>
+			<ul class="items">
+				<li class="header-items" ng-show="fund.todoItems.length > 0" >
+					<input type="checkbox" id="check_all" class="checkbox" ng-model="markAll" ng-click="selectAllItem()" />
+					<label class="checkbox-label" ng-class="{'checked-item':item.done}" for="check_all">All</label>
+				</li>
+				<li class="checkbox-modal" ng-repeat="item in fund.todoItems">
+					<input type="checkbox" id="check_{{$index}}" class="checkbox" ng-model="item.done"/>
+					<label class="checkbox-label" ng-class="{'checked-item':item.done}" for="check_{{$index}}" > {{item.action}} </label> 
+					<i class="fa fa-pencil edit-item" aria-hidden="true" ng-click="editItem($index)"></i>
+				</li>
+				<li class="footer-items" ng-if="fund.todoItems.length > 0">
+					<span class="remains">{{"Selected: " + remains()+" / "+fund.todoItems.length}}</span>
+					<span class="clear-items" ng-if="remains() > 0" ng-click="clearItems()">
+						<i class="fa fa-trash-o" aria-hidden="true"></i> 
+						<span>clear : {{remains()}}</span>
+					</span>
+				</li>
+			</ul> 
+		</div>
+		<div class="form-group form-inline form-elements modal-input-date">	
+			<label class="label-width-modal control-label">Next Action Date</label>
+			<input name="nextActionDate" type="text" class="form-control" ng-class="{'error-input':fundForm.activityDate.$error.required && !fundForm.activityDate.$pristine}" uib-datepicker-popup="dd/MM/yyyy" ui-mask="99/99/9999" model-view-value="true" show-button-bar="false" datepicker-options="{showWeeks:false}" ng-model="fund.nextActionDate" popup-placement="bottom-left" is-open="opened" />
+			<span class="input-group-btn">
+				<button type="button" class="btn btn-default" ng-click="opened = !opened"><i class="glyphicon glyphicon-calendar"></i></button>
+			</span> 
+		</div>
+	</div>
+	<div class="modal-footer">
+	 	<button class="btn btn-default"  ng-click="cancel()" >Cancel</button>
+		<button  class="btn btn-complete" ng-click="save()" ng-disabled="fundForm.$invalid">Save</button>
+	</div>
+</form>

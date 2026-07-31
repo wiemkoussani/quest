@@ -1,0 +1,103 @@
+<form #addForm="ngForm" id="formAddUser">
+  <div class="p-grid">
+    <div class="form-groupe p-col-12">
+      <label class="required control-label">{{ 'TABLE.NAME' | translate }} </label>
+      <input
+        #name="ngModel"
+        name="name"
+        [(ngModel)]="user.name"
+        input-validation
+        (invalidInput)="Name.invalid = $event"
+        #Name
+        [ngClass]="{ isInvalid: submitted && name.dirty }"
+        required
+      />
+      <div *ngIf="submitted && (name.dirty || name.invalid)" class="msg">
+        {{ 'REQUIRED.REQUIRED_NAME' | translate }}
+      </div>
+    </div>
+
+    <div class="form-group p-col-12">
+      <label class="control-label"> Description </label>
+      <div #Desc (invalidPlainText)="Desc.invalid = $event" [(text)]="user.description" froala-directive></div>
+    </div>
+
+    <div class="form-group p-col-12">
+      <label class="control-label"
+        >{{ 'TABLE.ROLES' | translate }}
+        <i class="workflow-version fas fa-question-circle" (click)="isWorkflowDialogVisible = true"></i
+      ></label>
+
+      <p-autoComplete
+        #searchDirective="searchDirective"
+        search-directive
+        [suggestions]="searchDirective.searchResults"
+        field="label"
+        [readonly]="data?.readOnly"
+        (completeMethod)="searchDirective.syncSearch($event, selectedWorkflowVersion.roleTitleList, 'label')"
+        [forceSelection]="true"
+        [dropdown]="true"
+        [multiple]="true"
+        [(ngModel)]="user.roles"
+        name="roles"
+        [minLength]="1"
+        styleClass="autocomplete"
+        inputStyleClass="autocomplete-input"
+      >
+      </p-autoComplete>
+    </div>
+  </div>
+</form>
+
+<p-footer>
+  <button label="{{ 'BUTTON.CANCEL' | translate }}" class="gray-btn" type="button" pButton (click)="cancel()"></button>
+  <button
+    label="{{ 'BUTTON.SAVE' | translate }}"
+    class="orange-btn"
+    type="button"
+    pButton
+    (click)="save(Name.invalid)"
+    id="saveUser"
+  ></button>
+</p-footer>
+<p-dialog
+  [(visible)]="isWorkflowDialogVisible"
+  [responsive]="true"
+  appendTo="body"
+  (onShow)="dialog.moveOnTop()"
+  #dialog
+  draggable="true"
+  contentStyleClass="dialog-content-style"
+  styleClass="dialog-style dialog-workflwvisb-max-width"
+>
+  <p-header>
+    {{ 'TABLE.CHOOSE_WORKFLOW' | translate }}
+  </p-header>
+  <div class="control-label-container">
+    <label class="control-label"> {{ 'TABLE.WORKFLOW' | translate }} </label>
+    <p-autoComplete
+      #workflowVersionInput="ngModel"
+      name="types"
+      [(ngModel)]="selectedWorkflowVersion"
+      [required]="true"
+      #searchDirective="searchDirective"
+      search-directive
+      [suggestions]="searchDirective.searchResults"
+      field="workflowVersionDto"
+      (completeMethod)="searchDirective.syncSearch($event, workflowVersions, 'workflowVersionDto')"
+      [forceSelection]="true"
+      [dropdown]="true"
+      [size]="30"
+      [minLength]="1"
+    >
+    </p-autoComplete>
+  </div>
+  <p-footer>
+    <button
+      pButton
+      (click)="updateRolesParameters()"
+      class="orange-btn"
+      label="{{ 'BUTTON.CHANGE' | translate }}"
+    ></button>
+  </p-footer>
+</p-dialog>

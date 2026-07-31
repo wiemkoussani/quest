@@ -1,0 +1,196 @@
+<p-toast></p-toast>
+<p-accordion styleClass="accordion-header-btn" [multiple]="false" [activeIndex]="0">
+  <p-accordionTab>
+    <p-header>
+      <div class="p-grid">
+        <div class="p-col-8 accordion-header-title">
+          {{ 'USER_MANAGER.TEAM' | translate }}
+        </div>
+      </div>
+    </p-header>
+    <div class="accordion-content">
+      <form #TeamForm="ngForm" novalidate class="form">
+        <div>
+          <ng-container>
+            <p-fieldset legend="Grant Team" class="p-col-6 sm-12">
+              <div>
+                <h2 class="Team-title">{{ 'GRANT.GRANT_TEAM' | translate }}</h2>
+              </div>
+              <div class="p-grid">
+                <div class="p-col-3 info-row-container">
+                  <div class="info-row">
+                    <label tooltipPosition="bottom" pTooltip="Investment Support Manager" class="text-black n2 p-col">{{
+                      'GRANT.INVESTMENT_SUPPORT_MANAGER' | translate
+                    }}</label>
+                    <button
+                      tooltipPosition="right"
+                      pTooltip="Add Team Member"
+                      pButton
+                      class="add-member p-col-2"
+                      icon="fas fa-plus"
+                      (click)="addTeamMember('investmentSupportManager')"
+                    ></button>
+                  </div>
+                  <div
+                    *ngIf="team.investmentSupportManager.length === 0"
+                    class="section-not-found member-name-container"
+                  >
+                    {{ 'DEAL.NO_MEMBER_FOUND' | translate }}
+                  </div>
+                  <div *ngIf="team.investmentSupportManager.length > 0">
+                    <div
+                      *ngFor="let investmentSupportManager of team.investmentSupportManager"
+                      class="p-grid member-name-container"
+                    >
+                      <div class="p-grid text-black-container">
+                        <label class="text-black p-col-2">
+                          <img
+                            *ngIf="investmentSupportManager.image == null"
+                            width="32"
+                            height="32"
+                            class="user-img"
+                            src="assets/img/user.png"
+                            alt="member-img"
+                          />
+                          <img
+                            *ngIf="investmentSupportManager.image != null"
+                            width="32"
+                            height="32"
+                            class="user-img"
+                            src="{{ investmentSupportManager.image.blobPath }}"
+                            alt="member-img"
+                          />
+                        </label>
+                        <label class="member-name p-col"
+                          >{{ investmentSupportManager.firstName }} {{ investmentSupportManager.lastName }}</label
+                        >
+                        <span
+                          tooltipPosition="right"
+                          pTooltip="Delete"
+                          class="delete-name-btn p-col-1"
+                          (click)="removeUserFromTeamMembers(investmentSupportManager, 'investmentSupportManager')"
+                          ><i class="fas fa-times"></i
+                        ></span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <div class="p-col-3 info-row-container">
+                  <div class="info-row">
+                    <label tooltipPosition="bottom" pTooltip="Financial Director" class="text-black n2 p-col">{{
+                      'GRANT.FINANCIAL_DIRECTION' | translate
+                    }}</label>
+                    <button
+                      tooltipPosition="right"
+                      pTooltip="Add Team Member"
+                      pButton
+                      class="add-member p-col-2"
+                      icon="fas fa-plus"
+                      (click)="addTeamMember('financialManager')"
+                    ></button>
+                  </div>
+                  <div *ngIf="team.financialDirector.length == 0" class="section-not-found member-name-container">
+                    {{ 'DEAL.NO_MEMBER_FOUND' | translate }}
+                  </div>
+                  <div *ngIf="team.financialDirector.length > 0">
+                    <div *ngFor="let financialManager of team.financialDirector" class="p-grid member-name-container">
+                      <div class="p-grid text-black-container">
+                        <label class="text-black p-col-2">
+                          <img
+                            *ngIf="financialManager.image == null"
+                            width="32"
+                            height="32"
+                            class="user-img"
+                            src="assets/img/user.png"
+                          />
+                          <img
+                            *ngIf="financialManager.image != null"
+                            width="32"
+                            height="32"
+                            class="user-img"
+                            src="{{ financialManager.image.blobPath }}"
+                          />
+                        </label>
+                        <label class="member-name p-col"
+                          >{{ financialManager.firstName }}
+                          {{ financialManager.lastName }}
+                        </label>
+                        <span
+                          tooltipPosition="right"
+                          pTooltip="Delete"
+                          class="delete-name-btn p-col-1"
+                          (click)="removeUserFromTeamMembers(financialManager, 'financialManager')"
+                          ><i class="fas fa-times"></i
+                        ></span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <div class="p-col-3 info-row-container">
+                  <div class="info-row">
+                    <label tooltipPosition="bottom" pTooltip="General Director" class="text-black n2 p-col">{{
+                      'GRANT.GENERAL_MANAGER' | translate
+                    }}</label>
+                    <button
+                      *ngIf="team.generalDirector == null"
+                      tooltipPosition="right"
+                      pTooltip="Add Team Member"
+                      pButton
+                      class="add-member p-col-2"
+                      icon="fas fa-plus"
+                      (click)="addTeamMember('generalManager')"
+                    ></button>
+                  </div>
+                  <div class="p-grid member-name-container">
+                    <div *ngIf="team.generalDirector == null" class="section-not-found">
+                      {{ 'DEAL.NO_MEMBER_FOUND' | translate }}
+                    </div>
+                    <div *ngIf="team.generalDirector != null" class="p-grid text-black-container">
+                      <label class="text-black p-col-2">
+                        <img
+                          *ngIf="team.generalDirector.image == null"
+                          width="32"
+                          height="32"
+                          class="user-img"
+                          src="assets/img/user.png"
+                        />
+                        <img
+                          *ngIf="team.generalDirector.image != null"
+                          width="32"
+                          height="32"
+                          class="user-img"
+                          src="{{ team.generalDirector.image.blobPath }}"
+                        />
+                      </label>
+                      <label class="member-name p-col"
+                        >{{ team.generalDirector.firstName }} {{ team.generalDirector.lastName }}</label
+                      >
+                      <span
+                        tooltipPosition="right"
+                        pTooltip="Delete"
+                        class="delete-name-btn p-col-1"
+                        (click)="removeUserFromTeamMembers(team.generalDirector, 'generalManager')"
+                        ><i class="fas fa-times"></i
+                      ></span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </p-fieldset>
+          </ng-container>
+        </div>
+      </form>
+    </div>
+  </p-accordionTab>
+</p-accordion>
+
+<p-footer>
+  <button pButton type="button" label="{{ 'BUTTON.CANCEL' | translate }}" (click)="cancel()" class="gray-btn"></button>
+  <button
+    pButton
+    type="button"
+    label="{{ 'BUTTON.SAVE' | translate }}"
+    (click)="saveTeam()"
+    class="orange-btn"
+  ></button>
+</p-footer>

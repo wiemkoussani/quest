@@ -1,0 +1,106 @@
+<div class="p-grid">
+  <!-- <div class="p-col-5">
+      <div class="ui-inputgroup">
+          <input type="text" pInputText  placeholder="Global Filter" (input)="dt.filterGlobal($event.target.value, 'contains')">
+          <button type="button" style="width:150px;" class="blue-btn" pButton icon="fas fa-file-download" iconPos="left" label="Export" (click)="customExport()" *ngIf="portfolioList.length > 0; else empty"></button>
+          <ng-template #empty>
+            <button type="button" style="width:150px;" class="blue-btn" pButton icon="fas fa-file-download" iconPos="left" label="Export" [disabled]="true"></button>
+          </ng-template>
+      </div>
+  </div> -->
+
+  <div class="p-col-12">
+    <div class="button-block ui-toolbar" align="right">
+      <p-calendar [(ngModel)]="searchdate" [showIcon]="true" dateFormat="dd/mm/y"></p-calendar>
+      <span style="margin-left: 35px">
+        <p-selectButton
+          [options]="types"
+          [(ngModel)]="selectedCurrency"
+          (onChange)="getFundPortfolio()"
+        ></p-selectButton>
+      </span>
+    </div>
+  </div>
+</div>
+<div class="portfolio-table">
+  <p-table
+    #dt
+    [columns]="cols"
+    [value]="portfolioList"
+    [paginator]="true"
+    [rows]="nbOfRows"
+    (sortFunction)="customSort($event)"
+    [customSort]="true"
+  >
+    <ng-template pTemplate="caption">
+      <div class="p-grid">
+        <div class="p-col-5 p-offset-7 no-padding">
+          <div class="ui-inputgroup">
+            <input
+              type="text"
+              pInputText
+              placeholder="Global Filter"
+              (input)="dt.filterGlobal($event.target.value, 'contains'); getSearchTerm($event.target.value)"
+            />
+            <button
+              type="button"
+              style="width: 150px; margin-left: 0.5rem"
+              class="blue-btn Export"
+              pButton
+              icon="fas fa-file-download"
+              iconPos="left"
+              label="Export"
+              (click)="customExport()"
+              *ngIf="portfolioList.length > 0; else empty"
+            ></button>
+          </div>
+        </div>
+      </div>
+    </ng-template>
+    <ng-template pTemplate="header">
+      <tr>
+        <th class="funds-company-col"></th>
+        <th [attr.colspan]="colspan1"></th>
+        <th [attr.colspan]="colspan2" class="tab-green-block" style="text-align: center">Realized</th>
+        <th [attr.colspan]="colspan3" class="tab-red-block" style="text-align: center">Unrealized</th>
+        <th [attr.colspan]="colspan4" class="tab-blue-block" style="text-align: center">Overall</th>
+        <th class="action"></th>
+      </tr>
+      <tr>
+        <th *ngFor="let col of cols" [pSortableColumn]="col.field" [class]="col.style">
+          {{ col.header }}
+        </th>
+        <th class="action"></th>
+      </tr>
+      <tr>
+        <th *ngFor="let col of cols" [pSortableColumn]="col.field" [class]="col.style">
+          <p-sortIcon
+            [field]="col.field"
+            ariaLabel="Activate to sort"
+            ariaLabelDesc="Activate to sort in descending order"
+            ariaLabelAsc="Activate to sort in ascending order"
+          ></p-sortIcon>
+        </th>
+        <th class="action"></th>
+      </tr>
+    </ng-template>
+    <ng-template pTemplate="body" let-rowData let-columns="cols">
+      <tr>
+        <td *ngFor="let col of cols" [class]="col.style">
+          {{ rowData[col.field] }}
+        </td>
+        <!---->
+        <td class="action">
+          <button class="btn-view" type="button" (click)="showDetails(rowData)" title="View company details">
+            <i class="fa fa-eye"></i>
+          </button>
+        </td>
+      </tr>
+    </ng-template>
+    <ng-template pTemplate="emptymessage" let-columns>
+      <tr>
+        <td [attr.colspan]="columns.length" style="text-align: center">No records found</td>
+      </tr>
+    </ng-template>
+  </p-table>
+</div>

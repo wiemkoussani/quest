@@ -1,0 +1,196 @@
+<p-toast></p-toast>
+
+<div id="listContactsWelcome">
+  <div class="header-component p-grid">
+    <div class="p-col-6">
+      <label class="component-title">{{ 'CONTACTS.TITLE' | translate }}</label>
+    </div>
+    <div class="p-col-6" align="right">
+      <button
+        *ngIf="hasUpdateOperationAccess()"
+        pButton
+        pRipple
+        type="button"
+        label="{{ 'CONTACTS.ADD_CONTACT' | translate }}"
+        (click)="addContact()"
+        class="orange-btn"
+        id="addContact"
+      ></button>
+    </div>
+  </div>
+  <div class="section-not-found" *ngIf="contacts.length == 0 && componentLoaded">
+    {{ 'TABLE.NO_CONTACTS_FOUND' | translate }}
+  </div>
+  <div *ngIf="contacts.length != 0 && componentLoaded">
+    <p-table
+      #ContactsTable
+      [value]="contacts"
+      class="scrollable-table"
+      [totalRecords]="totalRecords"
+      (onPage)="onPageChange($event)"
+      [paginator]="true"
+      [rows]="nbOfRows"
+      [lazy]="true"
+      id="allContacts"
+    >
+      <ng-template pTemplate="caption">
+        <div class="table-search-container">
+          <input
+            id="contactsSearch"
+            type="text"
+            pInputText
+            size="50"
+            [(ngModel)]="filterWord"
+            placeholder="{{ 'FILTER.LABEL' | translate }}"
+            (keyup)="filterDataPage()"
+            class="table-search"
+          />
+        </div>
+      </ng-template>
+      <ng-template pTemplate="header">
+        <tr>
+          <th *ngIf="fundRelated" [pSortableColumn]="'investorName'">
+            {{ 'TABLE.INVESTOR_NAME' | translate }}
+            <p-sortIcon [field]="'investorName'"></p-sortIcon>
+          </th>
+          <th *ngIf="investorRelated || data.isInvestorVehicle" [pSortableColumn]="'fund.name'">
+            {{ 'TABLE.FUND_NAME' | translate }}
+            <p-sortIcon [field]="'fund.name'"></p-sortIcon>
+          </th>
+          <th *ngIf="investorRelated || data.fundRelated" [pSortableColumn]="'investorVehicleName'">
+            Vehicle
+            <p-sortIcon [field]="'name'"></p-sortIcon>
+          </th>
+          <th [pSortableColumn]="'fundRaisingF'">
+            {{ 'TABLE.FUNDRAISING' | translate }}
+            <p-sortIcon [field]="'fundRaisingF'"></p-sortIcon>
+          </th>
+          <th [pSortableColumn]="'acMemberF'">
+            {{ 'TABLE.AC_MEMBER' | translate }}
+            <p-sortIcon [field]="'acMemberF'"></p-sortIcon>
+          </th>
+          <th [pSortableColumn]="'proxyAcMemberF'">
+            {{ 'TABLE.PROXY_AC_MEMBER' | translate }}
+            <p-sortIcon [field]="'proxyAcMemberF'"></p-sortIcon>
+          </th>
+          <th [pSortableColumn]="'signatoryF'">
+            {{ 'TABLE.SIGNATORY' | translate }}
+            <p-sortIcon [field]="'signatoryF'"></p-sortIcon>
+          </th>
+          <th [pSortableColumn]="'monitoringF'">
+            {{ 'TABLE.MONITORING' | translate }}
+            <p-sortIcon [field]="'monitoringF'"></p-sortIcon>
+          </th>
+          <th [pSortableColumn]="'administrationF'">
+            Administration
+            <p-sortIcon [field]="'administrationF'"></p-sortIcon>
+          </th>
+          <th [pSortableColumn]="'capitalCallsF'">
+            {{ 'TABLE.CAPITAL_CALLS' | translate }}
+            <p-sortIcon [field]="'capitalCallsF'"></p-sortIcon>
+          </th>
+          <th [pSortableColumn]="'legalF'">
+            {{ 'TABLE.LEGAL' | translate }}
+            <p-sortIcon [field]="'legalF'"></p-sortIcon>
+          </th>
+          <th *ngIf="hasUpdateOperationAccess()" class="tab-col-3btn"></th>
+        </tr>
+      </ng-template>
+      <ng-template pTemplate="body" let-contact let-index="rowIndex">
+        <tr (dblclick)="!data?.readOnly && !data.isReadOnlyAccessRights ? editDblClickEventHandler(contact) : null">
+          <td *ngIf="fundRelated">
+            {{ contact.investorName }}
+          </td>
+          <td *ngIf="investorRelated || data.isInvestorVehicle">
+            {{ contact.fund?.name }}
+          </td>
+          <td *ngIf="investorRelated || data.fundRelated">
+            {{ contact.investorVehicle?.name }}
+          </td>
+          <td>
+            <!-- <div multiple-values-grid-column [valuesGridColumns]="contact.fundRaising"></div> -->
+            <div [pTooltip]="contact.fundRaisingF" tooltipPosition="bottom" tooltipStyleClass="style">
+              {{ contact.fundRaisingF | limitTo : 15 }}
+            </div>
+          </td>
+          <td>
+            <!-- <div multiple-values-grid-column [valuesGridColumns]="contact.acMember"></div> -->
+            <div [pTooltip]="contact.acMemberF" tooltipPosition="bottom" tooltipStyleClass="style">
+              {{ contact.acMemberF | limitTo : 15 }}
+            </div>
+          </td>
+          <td>
+            <!-- <div multiple-values-grid-column [valuesGridColumns]="contact.proxyAcMember"></div> -->
+            <div [pTooltip]="contact.proxyAcMemberF" tooltipPosition="bottom" tooltipStyleClass="style">
+              {{ contact.proxyAcMemberF | limitTo : 15 }}
+            </div>
+          </td>
+          <td>
+            <!-- <div multiple-values-grid-column [valuesGridColumns]="contact.signatory"></div> -->
+            <div [pTooltip]="contact.signatoryF" tooltipPosition="bottom" tooltipStyleClass="style">
+              {{ contact.signatoryF | limitTo : 15 }}
+            </div>
+          </td>
+          <td>
+            <!-- <div multiple-values-grid-column [valuesGridColumns]="contact.monitoring"></div> -->
+            <div [pTooltip]="contact.monitoringF" tooltipPosition="bottom" tooltipStyleClass="style">
+              {{ contact.monitoringF | limitTo : 15 }}
+            </div>
+          </td>
+          <td>
+            <!-- <div multiple-values-grid-column [valuesGridColumns]="contact.administration"></div> -->
+            <div [pTooltip]="contact.administrationF" tooltipPosition="bottom" tooltipStyleClass="style">
+              {{ contact.administrationF | limitTo : 15 }}
+            </div>
+          </td>
+          <td>
+            <!--  <div multiple-values-grid-column [valuesGridColumns]="contact.capitalCalls"></div> -->
+            <div [pTooltip]="contact.capitalCallsF" tooltipPosition="bottom" tooltipStyleClass="style">
+              {{ contact.capitalCallsF | limitTo : 15 }}
+            </div>
+          </td>
+          <td>
+            <!-- <div multiple-values-grid-column [valuesGridColumns]="contact.legal"></div> -->
+            <div [pTooltip]="contact.legalF" tooltipPosition="bottom" tooltipStyleClass="style">
+              {{ contact.legalF | limitTo : 15 }}
+            </div>
+          </td>
+          <td
+            *ngIf="hasUpdateOperationAccess()"
+            [ngClass]="
+              featureToggleService.isVisible('AUDIT.VIEW_HISTORY') ? 'tab-col-3btn btn-row' : 'tab-col-2btn btn-row'
+            "
+          >
+            <div id="contactListActionButton">
+              <button
+                pButton
+                class="icon-btn blue-border-btn"
+                (click)="editContact(contact)"
+                *ngIf="!data?.readOnly && !data.isReadOnlyAccessRights"
+                icon="fa fa-pencil"
+              ></button>
+              <button
+                pButton
+                type="button"
+                icon="pi pi-trash"
+                (click)="removeContact(index)"
+                *ngIf="!data?.readOnly && !data.isReadOnlyAccessRights"
+                class="icon-btn blue-border-btn"
+              ></button>
+              <button
+                *ngIf="featureToggleService.isVisible('AUDIT.VIEW_HISTORY')"
+                pButton
+                type="button"
+                icon="pi pi-file"
+                class="ui-button-secondary"
+                (click)="viewHistory(contact)"
+                class="gray-border-btn icon-btn"
+              ></button>
+            </div>
+          </td>
+        </tr>
+      </ng-template>
+    </p-table>
+  </div>
+  <div #ContactDialog></div>
+</div>

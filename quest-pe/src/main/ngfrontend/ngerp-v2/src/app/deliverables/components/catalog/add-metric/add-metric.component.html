@@ -1,0 +1,139 @@
+<p-toast></p-toast>
+<form name="form" #metricForm="ngForm" id="formMetric">
+  <div id="metricBasicInfo" class="p-grid">
+    <div class="form-group p-col-6">
+      <label class="control-label required">{{ 'DELIVRABLES.METRIC_NAME' | translate }}</label>
+      <input
+        #name="ngModel"
+        [ngModel]="metric.name"
+        (ngModelChange)="setNameAndIdentifier($event)"
+        name="name"
+        [ngClass]="{ isInvalid: (submitted || name.dirty) && name.invalid }"
+        pInputText
+        required
+        type="text"
+      />
+      <div *ngIf="name.invalid && (submitted || name.dirty)" class="msg">
+        {{ 'REQUIRED.NAME.REQUIRED_NAME' | translate }}
+      </div>
+    </div>
+    <div class="form-group p-col-6">
+      <label class="control-label required">{{ 'DELIVRABLES.IDENTIFIER' | translate }}</label>
+      <input
+        #identifier="ngModel"
+        [(ngModel)]="metric.identifier"
+        name="identifier"
+        [ngClass]="{ isInvalid: (submitted || identifier.dirty) && identifier.invalid }"
+        pInputText
+        required
+        type="text"
+      />
+      <div *ngIf="identifier.invalid && (submitted || identifier.dirty)" class="msg">
+        {{ 'DELIVRABLES.IDENTIFIER_IS_REQUIRED' | translate }}
+      </div>
+    </div>
+  </div>
+  <div id="metricConfiguration" class="p-grid">
+    <div class="form-group p-col-6">
+      <label class="required control-label">{{ 'DELIVRABLES.REPORTING_FORMAT' | translate }}</label>
+      <p-autoComplete
+        #format="ngModel"
+        name="formats"
+        [(ngModel)]="reportingFormat"
+        [required]="true"
+        #searchDirective="searchDirective"
+        search-directive
+        [suggestions]="searchDirective.searchResults"
+        field="value"
+        (completeMethod)="searchDirective.syncSearch($event, metricParameters.reportingFormat, 'value')"
+        [forceSelection]="true"
+        [dropdown]="true"
+        (onClear)="metric.reportingFormat = null"
+        [ngClass]="{ 'isInvalid-autocomplete': (submitted || format.dirty) && format.invalid }"
+        [size]="30"
+        [minLength]="1"
+      >
+      </p-autoComplete>
+      <div *ngIf="format.invalid && (submitted || format.dirty)" class="msg">
+        {{ 'DELIVRABLES.REPORTING_FORMAT_IS_REQUIRED' | translate }}
+      </div>
+    </div>
+    <div class="form-group p-col-4" [hidden]="language === 'EN'">
+      <label class="control-label"> {{ 'DELIVRABLES.DEFINITION_USAGE_GUIDANCE' | translate }} </label>
+      <div
+        #FRDefEn
+        froala-directive
+        (invalidPlainText)="FRDefEn.invalid = $event"
+        [(text)]="this.metric.definitions[1].definition"
+      ></div>
+    </div>
+    <div class="form-group p-col-4 delv-def" [hidden]="language === 'FR'">
+      <label class="control-label"> {{ 'DELIVRABLES.DEFINITION_USAGE_GUIDANCE' | translate }} </label>
+      <div
+        #FRDefFr
+        froala-directive
+        (invalidPlainText)="FRDefFr.invalid = $event"
+        [(text)]="this.metric.definitions[0].definition"
+      ></div>
+    </div>
+    <div class="form-group-language p-col-2">
+      <label class="control-label">l {{ 'DELIVRABLES.LANGUAGE' | translate }}</label>
+      <p-selectButton id="language" [options]="languages" name="definitionLanguage" [(ngModel)]="language">
+      </p-selectButton>
+    </div>
+  </div>
+
+  <div id="metricAdditionalSettings" class="p-grid">
+    <div class="form-group p-col-6">
+      <label class="control-label"> {{ 'DELIVRABLES.QUANTITY_TYPE' | translate }}</label>
+      <p-autoComplete
+        #type="ngModel"
+        name="types"
+        [(ngModel)]="metric.quantityType"
+        #searchDirective="searchDirective"
+        search-directive
+        [suggestions]="searchDirective.searchResults"
+        field="value"
+        (completeMethod)="searchDirective.syncSearch($event, metricParameters.quantityTypes, 'value')"
+        [forceSelection]="true"
+        [dropdown]="true"
+        (onClear)="metric.quantityType = null"
+        [ngClass]="{ 'isInvalid-autocomplete': (submitted || type.dirty) && type.invalid }"
+        [size]="30"
+        [minLength]="1"
+      >
+      </p-autoComplete>
+    </div>
+    <div class="form-group p-col-6">
+      <label class="control-label"> {{ 'DELIVRABLES.METRIC_LEVEL' | translate }}</label>
+      <p-autoComplete
+        #level="ngModel"
+        name="levels"
+        [(ngModel)]="metric.level"
+        #searchDirective="searchDirective"
+        search-directive
+        [suggestions]="searchDirective.searchResults"
+        field="value"
+        (completeMethod)="searchDirective.syncSearch($event, metricParameters.levels, 'value')"
+        [forceSelection]="true"
+        [dropdown]="true"
+        (onClear)="metric.level = null"
+        [ngClass]="{ 'isInvalid-autocomplete': (submitted || level.dirty) && level.invalid }"
+        [size]="30"
+        [minLength]="1"
+      >
+      </p-autoComplete>
+    </div>
+  </div>
+</form>
+<p-footer>
+  <button type="button" pButton (click)="cancel()" label="{{ 'BUTTON.CANCEL' | translate }}" class="gray-btn"></button>
+  <button
+    type="button"
+    pButton
+    (click)="save(FRDefEn.invalid && FRDefFr.invalid)"
+    label="{{ 'BUTTON.SAVE' | translate }}"
+    class="orange-btn"
+    id="saveMetric"
+  ></button>
+</p-footer>

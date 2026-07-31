@@ -1,0 +1,191 @@
+<form id="formdocument" #inputForm="ngForm">
+  <div class="inputContainer">
+    <!--File Drop Upload-->
+    <div *ngIf="!isEditDocumentMode" class="p-grid">
+      <div class="form-group p-col-12">
+        <p-progressBar
+          *ngIf="documentService.multiDocProgressBar"
+          [style]="{ height: '6px' }"
+          [value]="documentService.progressBarValue"
+        ></p-progressBar>
+        <p-progressBar
+          *ngIf="documentService.showIndeterminateProgressBar"
+          [style]="{ height: '6px' }"
+          mode="indeterminate"
+        ></p-progressBar>
+      </div>
+      <div class="form-group p-col-12">
+        <label class="control-label required bold">Documents</label>
+        <div id="localFile" class="container">
+          <div
+            document-upload
+            [isFullDetailsGedMode]="true"
+            [(documents)]="droppedFiles"
+            [addDocumentRelated]="true"
+            [fundRelated]="!dealRelated"
+            (documentCount)="handleUploadFinished($event)"
+            (onUploadFinished)="uploadFinishedEvent($event)"
+          ></div>
+          <div *ngIf="isSubmitted && droppedFiles.length == 0" class="msg">
+            {{ 'DOCUMENT.MESSAGE' | translate }}
+          </div>
+        </div>
+      </div>
+    </div>
+    <!--Edit Document Data-->
+    <div *ngIf="isEditDocumentMode">
+      <div class="p-grid">
+        <div class="p-col-2 no-padding badge-doc-type">
+          <i class="badge-container">
+            <lord-icon
+              class="file-icon-anime"
+              colors="primary:#66b3d9"
+              delay="500"
+              src="assets/icons/rbbnmpcf.json"
+              state="in-file"
+              trigger="in"
+            >
+            </lord-icon>
+            <span class="badge-notify">{{ labelFileExtension }}</span>
+          </i>
+        </div>
+        <div class="p-col-10 no-padding file-parameter">
+          <p>
+            {{ 'DOCUMENT.FILE_NAME' | translate }} :
+            <span> {{ documentDto.documentName != undefined ? documentDto.documentName : documentDto.name }}</span>
+          </p>
+          <p>
+            {{ 'DOCUMENT.LOCATION' | translate }} :
+            <span>
+              ~/<span class="fundDocument">{{ documentDto?.africInvestEntityDto?.type }}</span
+              >/{{ africinvestEntity?.name }}</span
+            >
+          </p>
+        </div>
+      </div>
+      <div class="form-group p-grid">
+        <label class="control-label required">{{ 'DOCUMENT.FILE_NAME' | translate }}</label>
+        <input
+          #fileNameModel="ngModel"
+          (ngModelChange)="updateDocumentName($event)"
+          [ngModel]="documentDto.documentName"
+          name="name"
+          pInputText
+          placeholder="File name..."
+          required
+        />
+        <div *ngIf="isSubmitted && fileNameModel.invalid" class="msg">
+          {{ 'DOCUMENT.DOCUMENT_NAME_REQUIRED' | translate }}
+        </div>
+      </div>
+      <div class="p-grid">
+        <div class="form-group p-col-6">
+          <label class="control-label">{{ 'TABLE.YEAR' | translate }}</label>
+          <div>
+            <input
+              #yearModel="ngModel"
+              [(ngModel)]="documentDto.year"
+              name="date"
+              pInputText
+              pattern="\d{4}"
+              placeholder="YYYY"
+              required
+              type="number"
+            />
+          </div>
+        </div>
+        <div class="form-group p-col-6">
+          <label class="control-label">{{ 'DOCUMENT.CATEGORIES' | translate }}</label>
+          <div>
+            <div
+              (selectedElementsChange)="handleCategoryChange()"
+              [(selectedElements)]="selectedCategories"
+              [editMode]="true"
+              [onlyLowestLevel]="true"
+              categories-tree
+            ></div>
+          </div>
+        </div>
+      </div>
+      <div class="p-grid">
+        <div class="form-group p-col-6">
+          <label class="control-label">Description</label>
+          <div
+            (invalidPlainText)="isDescriptionInvalid = $event"
+            [(text)]="documentDto.description"
+            froala-directive
+          ></div>
+        </div>
+        <div id="documentRelatedTo" class="form-group p-col-6">
+          <label
+            class="control-label"
+            pTooltip="This document can be related to a fund, a company, a contact, an investor, and/or a hashtag e.g. #venturecapital"
+          >
+            {{ 'TABLE.RELATED_TO' | translate }}
+            <i
+              class="fas fa-info-circle"
+              pTooltip="This document can be related to a fund, a company, a contact, an investor, and/or a hashtag e.g. #venturecapital"
+            ></i
+          ></label>
+          <app-search-auto-complete
+            (enterKeyPressed)="transformTagTorelatedToObject($event)"
+            [(model)]="documentDto.relatedTo"
+            [searchableEntities]="searchableEntities"
+            [shouldForceSelection]="false"
+            isMultipleSelection="true"
+          >
+          </app-search-auto-complete>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="control-label">Summary</label>
+        <div [(text)]="documentDto.summary" froala-directive></div>
+      </div>
+      <div [ngClass]="{ hidden: data.readOnly }" class="p-grid expiryDateBtn">
+        <button
+          (click)="openDocumentExpireDate()"
+          class="p-button-rounded p-button-warning"
+          label="Define Expiry Date"
+          pButton
+          type="button"
+        >
+          <lord-icon class="alarm-icon" src="assets/icons/gjlgchju.json" trigger="in"></lord-icon>
+        </button>
+        <button
+          id="documentSmartFill"
+          pTooltip="Automatically fills Year, Categories, and Summary using AI. Accepted files are : 'pdf', 'csv', 'txt', 'png', 'jpg', 'jpeg', 'webp', 'gif'"
+          tooltipPosition="top"
+          (click)="autoFillEdmFieldsUsingAi(documentDto.id)"
+          [disabled]="documentService.showProgressBar"
+          class="p-button-rounded p-button-info autofill-with-ai-btn ai-feature"
+          pButton
+          type="button"
+        >
+          <span class="autofill-icon"><i class="fas fa-magic"></i> </span>
+          <span>Smart Fill</span>
+        </button>
+      </div>
+      <div *ngIf="documentService.showProgressBar" class="form-group p-col-12">
+        <p-progressBar [style]="{ height: '6px', 'margin-top': '10px' }" mode="indeterminate"></p-progressBar>
+      </div>
+    </div>
+  </div>
+  <p-footer [ngClass]="{ hidden: isUpdateTaskDocument || (isFullDetailsGedMode && data.noSave) }" class="revision">
+    <button
+      (click)="cancel()"
+      class="gray-btn"
+      label="{{ 'BUTTON.CANCEL' | translate }}"
+      pButton
+      type="button"
+    ></button>
+    <button
+      (click)="save(isDescriptionInvalid, data?.noSave)"
+      class="orange-btn"
+      id="savedocument"
+      label="{{ 'BUTTON.SAVE' | translate }}"
+      pButton
+      type="button"
+    ></button>
+  </p-footer>
+</form>
+<p-toast></p-toast>

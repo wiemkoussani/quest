@@ -1,0 +1,364 @@
+<form #ReceivableForm="ngForm" id="formReceivable" class="form-scroll">
+  <div class="p-grid">
+    <div class="form-group p-col-6" id="receivableNature">
+      <label class="control-label">Nature</label>
+      <div class="p-grid nature">
+        <p-selectButton
+          [disabled]="data?.readOnly || data?.isReadOnlyAccessRights"
+          #Nature
+          class="nature"
+          [options]="receivableTypes"
+          [(ngModel)]="receivable.payable"
+          name="nature"
+          (onChange)="switchReceivablePayable()"
+        ></p-selectButton>
+      </div>
+    </div>
+    <div class="form-group p-col-6">
+      <label class="control-label required"> Type </label>
+      <p-autoComplete
+        #searchDirective="searchDirective"
+        search-directive
+        [required]="true"
+        name="type"
+        #selectedtype="ngModel"
+        [required]="true"
+        [(ngModel)]="receivable.type"
+        [suggestions]="searchDirective.searchResults"
+        field="value"
+        [forceSelection]="true"
+        (completeMethod)="
+          searchDirective.syncSearch(
+            $event,
+            receivable.payable ? receivableParameters.payableTypes : receivableParameters.receivableTypes,
+            'value'
+          )
+        "
+        [size]="30"
+        [minLength]="1"
+        [ngClass]="{
+          'isInvalid-autocomplete': (receivableState.submitted || selectedtype.dirty) && selectedtype.invalid
+        }"
+        [disabled]="data?.readOnly || data?.isReadOnlyAccessRights"
+        [dropdown]="true"
+        (onClear)="onClear('Type')"
+      >
+      </p-autoComplete>
+      <div *ngIf="(receivableState.submitted || selectedtype.dirty) && selectedtype.invalid" class="msg">
+        {{ 'REQUIRED.REQUIRED_TYPE' | translate }}
+      </div>
+    </div>
+    <div class="form-group p-col-6">
+      <label class="control-label required"> {{ 'RECEIVABLE.PAYER' | translate }}</label>
+
+      <p-autoComplete
+        [required]="true"
+        name="payer"
+        #selectedpayer="ngModel"
+        [(ngModel)]="receivable.payer"
+        [suggestions]="searchDirective.searchResults"
+        field="name"
+        [forceSelection]="true"
+        (completeMethod)="getReceivablePayers($event)"
+        [size]="30"
+        [minLength]="1"
+        [dropdown]="true"
+        [ngClass]="{
+          'isInvalid-autocomplete': (receivableState.submitted || selectedpayer.dirty) && selectedpayer.invalid
+        }"
+        (onClear)="onClear('payer')"
+        (onSelect)="checkCombination()"
+        [disabled]="
+          data.loanRelated ||
+          data?.readOnly ||
+          (!receivableState.isGlobal &&
+            data.loanCategory == 0 &&
+            (data.cofunds == null || data.cofunds.length == 0 || !receivable.payable)) ||
+          data?.isReadOnlyAccessRights ||
+          (!receivableState.isGlobal &&
+            receivable.payable &&
+            data.loanCategory == 1 &&
+            (data.cofunds == null || data.cofunds.length == 0))
+        "
+      >
+      </p-autoComplete>
+
+      <div *ngIf="(receivableState.submitted || selectedpayer.dirty) && selectedpayer.invalid" class="msg">
+        {{ 'REQUIRED.REQUIRED_PAYER' | translate }}
+      </div>
+      <div *ngIf="!receivableState.isValidCombination" class="msg">
+        {{ 'REQUIRED.MESSAGE_COMBINATION' | translate }}
+      </div>
+      <div *ngIf="receivableState.isValidCombination && !receivableState.isValidDealStatus" class="msg">
+        {{ 'REQUIRED.MESSAGE_LOAN_ENABLED' | translate }}
+      </div>
+      <div *ngIf="!receivableState.isValidFundInvestorCombination" class="msg">
+        {{ 'REQUIRED.INVESTOR_FUND_COMBINATION_NOT_VERIFIED' | translate }}
+      </div>
+    </div>
+    <div
+      class="form-group"
+      [ngClass]="{
+        'p-col-12': !featureToggleService.isVisible('RECEIVABLE.RECEIVABLES.PAYABLE'),
+        'p-col-6': featureToggleService.isVisible('RECEIVABLE.RECEIVABLES.PAYABLE')
+      }"
+    >
+      <label class="control-label required">{{ 'RECEIVABLE.RECEIVER' | translate }}</label>
+      <p-autoComplete
+        #Beneficairy="ngModel"
+        [required]="true"
+        name="Beneficiairy"
+        [(ngModel)]="receivable.beneficiary"
+        [suggestions]="searchDirective.searchResults"
+        field="name"
+        (completeMethod)="getReceivableBeneficiaries($event)"
+        [size]="30"
+        [dropdown]="true"
+        [ngClass]="{
+          'isInvalid-autocomplete': (receivableState.submitted || Beneficairy.dirty) && Beneficairy.invalid
+        }"
+        [minLength]="1"
+        (onClear)="onClear('beneficiary')"
+        [disabled]="
+          data?.isReadOnlyAccessRights ||
+          data.loanRelated ||
+          data?.readOnly ||
+          (!receivableState.isGlobal &&
+            data.loanCategory == 0 &&
+            (data.cofunds == null || data.cofunds.length == 0 || receivable.payable)) ||
+          (!receivableState.isGlobal &&
+            !receivable.payable &&
+            data.loanCategory == 1 &&
+            (data.cofunds == null || data.cofunds.length == 0))
+        "
+        (onSelect)="checkCombination()"
+      >
+      </p-autoComplete>
+
+      <div *ngIf="(receivableState.submitted || Beneficairy.dirty) && Beneficairy.invalid" class="msg">
+        {{ 'REQUIRED.REQUIRED_BENEFICIARY' | translate }}
+      </div>
+      <div *ngIf="!receivableState.isValidCombination" class="msg">
+        {{ 'REQUIRED.MESSAGE_COMBINATION' | translate }}
+      </div>
+      <div *ngIf="!receivableState.isValidFundInvestorCombination" class="msg">
+        {{ 'REQUIRED.INVESTOR_FUND_COMBINATION_NOT_VERIFIED' | translate }}
+      </div>
+    </div>
+  </div>
+  <!-- <div *ngIf="receivableState.isGlobal" class="p-grid" [ngClass]="{'p-col-12':!featureToggleService.isEnaabledFields('Receivable.ReceivableOrPayable'),'p-col-6':featureToggleService.isEnaabledFields('Receivable.ReceivableOrPayable')}"> -->
+  <!-- </div> -->
+  <div class="p-grid">
+    <div class="form-group p-col-6">
+      <label class="control-label"> {{ 'RECEIVABLE.CURRENCY' | translate }} </label>
+      <p-autoComplete
+        name="currency"
+        [(ngModel)]="receivable.currency"
+        [suggestions]="searchDirective.searchResults"
+        [disabled]="data?.readOnly || data?.isReadOnlyAccessRights"
+        field="name"
+        [forceSelection]="true"
+        (onSelect)="convertAmount($event)"
+        (completeMethod)="searchDirective.syncSearch($event, receivableParameters.currencies, 'name')"
+        [size]="30"
+        [minLength]="1"
+        [dropdown]="true"
+        (onClear)="onClear('Currency')"
+      >
+      </p-autoComplete>
+    </div>
+  </div>
+  <div class="p-grid">
+    <div class="form-group p-col-6">
+      <label class="control-label">{{ 'RECEIVABLE.AMOUNT' | translate }}</label>
+      <div>
+        <input
+          (number)="receivable.amount = $event"
+          (input)="convertAmountToFundCcyAmount()"
+          (keydown)="onDelete($event)"
+          [stringToNumber]="receivable.amount != null ? receivable.amount.toString(10) : ''"
+          number-format
+          pInputText
+          type="text"
+          name="amount"
+          [disabled]="data.loanRelated || data?.readOnly || data?.isReadOnlyAccessRights"
+        />
+      </div>
+    </div>
+    <div *ngIf="featureToggleService.isVisible('RECEIVABLE.AMOUNT_FUND_CCY')" class="form-group p-col-6">
+      <label class="control-label">{{ 'RECEIVABLE.AMOUNT_FUND_CCY' | translate }}</label>
+      <div>
+        <input
+          (number)="receivable.amountFundCcy = $event"
+          [stringToNumber]="receivable.amountFundCcy != null ? receivable.amountFundCcy.toString(10) : ''"
+          number-format
+          pInputText
+          type="text"
+          name="amountFundCcy"
+          [disabled]="true"
+        />
+      </div>
+    </div>
+  </div>
+  <div class="p-grid" id="receivableDates">
+    <div class="form-group p-col-6">
+      <label class="control-label">{{ 'TABLE.DATE_PAYMENT' | translate }}</label>
+      <div
+        [ngClass]="{
+          isInvalid:
+            ((receivableState.submitted && receivableState.submittedGeneration) || invoiceDate.dirty) &&
+            invoiceDate.invalid
+        }"
+      >
+        <p-calendar
+          #invoiceDate="ngModel"
+          name="invDate"
+          [(ngModel)]="receivable.invoiceDate"
+          [showIcon]="true"
+          dateFormat="dd/mm/yy"
+          [disabled]="data?.readOnly || data?.isReadOnlyAccessRights"
+          required="true"
+        >
+        </p-calendar>
+      </div>
+      <div
+        *ngIf="
+          invoiceDate.invalid &&
+          receivableState.submitted &&
+          receivableState.submittedGeneration &&
+          receivableState.isGlobal
+        "
+        class="msg"
+      >
+        {{ 'RECEIVABLE.RECEIVABLES.REQUIRED_INVOICE_DATE' | translate }}
+      </div>
+    </div>
+    <div class="form-group p-col-3 btn-inline-input">
+      <label class="control-label"></label>
+      <p-checkbox
+        label="{{ 'RECEIVABLE.RECEIVABLES.VALIDATED_INVOICE' | translate }}"
+        name="validated"
+        [(ngModel)]="receivable.validated"
+        binary="true"
+        [disabled]="data?.readOnly || data?.isReadOnlyAccessRights"
+      ></p-checkbox>
+    </div>
+    <div class="form-group p-col-3 btn-inline-input">
+      <label class="control-label"></label>
+      <p-checkbox
+        [disabled]="data?.readOnly || data?.isReadOnlyAccessRights"
+        label="{{ 'RECEIVABLE.RECEIVABLES.PAID' | translate }}"
+        name="paid"
+        [(ngModel)]="receivable.paid"
+        binary="true"
+        (onChange)="onPaidChange($event)"
+      ></p-checkbox>
+    </div>
+  </div>
+  <div class="p-grid">
+    <div class="form-group p-col-6">
+      <label class="control-label required"
+        >{{ 'TABLE.DATE_INVOICE' | translate }}/ {{ 'RECEIVABLE.RECEIVABLES.EXPEC_PAYMT_DATE' | translate }}</label
+      >
+      <div [ngClass]="{ isInvalid: (receivableState.submitted || payDate.dirty) && payDate.invalid }">
+        <p-calendar
+          #payDate="ngModel"
+          [disabled]="data.loanRelated"
+          [required]="true"
+          name="paymentDate"
+          (onSelect)="convertAmountToFundCcyAmount()"
+          [(ngModel)]="receivable.paymentDate"
+          [showIcon]="true"
+          dateFormat="dd/mm/yy"
+          [disabled]="data?.readOnly || data?.isReadOnlyAccessRights"
+        ></p-calendar>
+      </div>
+      <div *ngIf="payDate.invalid && receivableState.submitted && receivableState.isGlobal" class="msg">
+        {{ 'RECEIVABLE.RECEIVABLES.REQUIRED_PAYEMENT_DATE' | translate }}
+      </div>
+    </div>
+    <div class="form-group p-col-3 btn-inline-input">
+      <p-checkbox
+        label="{{ 'RECEIVABLE.RECEIVABLES.REMINDER' | translate }}"
+        [disabled]="data?.readOnly || data?.isReadOnlyAccessRights"
+        name="reminder"
+        [(ngModel)]="receivable.withReminder"
+        binary="true"
+        (onChange)="onReminderChange($event)"
+      ></p-checkbox>
+    </div>
+    <div *ngIf="receivable.withReminder" class="form-group p-col-3">
+      <label class="control-label">{{ 'RECEIVABLE.RECEIVABLES.REMINDER_BEFORE_DAYS' | translate }}</label>
+      <input
+        [disabled]="data?.readOnly || data?.isReadOnlyAccessRights"
+        type="text"
+        number-format
+        pInputText
+        name="rmd"
+        (number)="receivable.reminderBefore = $event"
+        [stringToNumber]="receivable.reminderBefore != null ? receivable.reminderBefore.toString(10) : ''"
+      />
+    </div>
+  </div>
+  <div class="p-grid">
+    <div class="form-group p-col-12">
+      <label class="control-label">Description</label>
+      <div
+        class="p-grid"
+        [disableFroala]="data?.isReadOnlyAccessRights || data?.readOnly"
+        #FRDescription
+        (invalidPlainText)="FRDescription.invalid = $event"
+        froala-directive
+        [(text)]="receivable.description"
+      ></div>
+    </div>
+  </div>
+</form>
+<p-footer>
+  <button
+    type="button"
+    *ngIf="!data?.isReadOnlyAccessRights && !data?.readOnly"
+    pButton
+    pRipple
+    (click)="cancel()"
+    label="{{ 'BUTTON.CANCEL' | translate }}"
+    class="gray-btn"
+  ></button>
+  <button
+    type="button"
+    [disabled]="this.receivable == null || !hasCashFlowPermission() || !hasPermission('editFundCashflow')"
+    *ngIf="!canGenerateCapitallCall() || data.loanCategory == 0"
+    pButton
+    pRipple
+    (click)="generateCashflow()"
+    [label]="getDynamicCashflowButtonLabel()"
+    class="orange-btn"
+    id="generateReceivable"
+  ></button>
+  <button
+    type="button"
+    [disabled]="
+      this.receivable == null ||
+      this.receivable.capitalCallAndDistPermissionLevel < 3 ||
+      !hasPermission('addCapitalCall')
+    "
+    *ngIf="canGenerateCapitallCall()"
+    pButton
+    pRipple
+    (click)="generateCapitalCallsAndDistribution()"
+    class="orange-btn"
+    id="generateReceivable"
+    [label]="getDynamicCapitallCallAndDistributionButtonLabel()"
+  ></button>
+  <button
+    type="button"
+    *ngIf="!data?.isReadOnlyAccessRights && !data?.readOnly"
+    pButton
+    pRipple
+    (click)="saveReceivable(FRDescription.invalid)"
+    label="{{ 'BUTTON.SAVE' | translate }}"
+    class="orange-btn"
+    id="saveReceivable"
+  ></button>
+</p-footer>
+<p-toast></p-toast>

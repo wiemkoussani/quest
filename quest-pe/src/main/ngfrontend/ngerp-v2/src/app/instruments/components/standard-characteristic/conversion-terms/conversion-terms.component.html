@@ -1,0 +1,25 @@
+<div class="p-grid">
+  <div
+    class="form-group p-col-6"
+    *ngIf="featureToggleService.isVisible('INSTRUMENT.STANDARD_CHARACTERISTICS.CONVERSION_TERMS.CONVERSION_TERMS')"
+  >
+    <label class="control-label">
+      {{ 'INSTRUMENT.STANDARD_CHARACTERISTICS.CONVERSION_TERMS.CONVERSION_TERMS' | translate }}
+    </label>
+    <div>
+      <app-multi-text [(textList)]="conversionTerms.terms"></app-multi-text>
+    </div>
+  </div>
+
+  <div
+    class="form-group p-col-6"
+    *ngIf="featureToggleService.isVisible('INSTRUMENT.STANDARD_CHARACTERISTICS.CONVERSION_TERMS.COMMENTS')"
+  >
+    <label class="control-label">
+      {{ 'INSTRUMENT.STANDARD_CHARACTERISTICS.CONVERSION_TERMS.COMMENTS' | translate }}
+    </label>
+    <div>
+      <div class="p-grid" froala-directive [(text)]="conversionTerms.comments"></div>
+    </div>
+  </div>
+</div>

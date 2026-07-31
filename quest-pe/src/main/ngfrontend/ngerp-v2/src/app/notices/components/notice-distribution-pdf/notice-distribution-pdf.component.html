@@ -1,0 +1,165 @@
+<div class="header">
+  <h4>{{ data.preData.type.label }} Notice</h4>
+  <br />
+  <br />
+  <h4>{{ data.fund.name }}</h4>
+  <h4>{{ data.preData.type.label }} - {{ pdfData.issueDate | date : 'dd/MM/yyyy' }}</h4>
+</div>
+
+<div
+  NoticePDFInputData
+  *ngIf="infoSet"
+  [placeholder]="'Notice opening'"
+  [isDisplayMode]="true"
+  [(model)]="pdfData.opening"
+  (valueChanged)="pdfData.opening = $event"
+></div>
+<h4 class="title">1. Date of Notice:</h4>
+<div
+  NoticePDFInputData
+  [(model)]="pdfData.dateOfNoticeDate"
+  [isDisplayMode]="true"
+  (valueChanged)="pdfData.dateOfNoticeDate = $event"
+></div>
+<h4 class="title">2. Total amount and purpose of the Distribution:</h4>
+<div
+  *ngIf="capitallCallPurposeSet"
+  NoticePDFInputData
+  [(model)]="pdfData.purposeOpening"
+  [isDisplayMode]="true"
+  (valueChanged)="pdfData.purposeOpening = $event"
+></div>
+<div class="container" *ngIf="capitallCallPurposeSet">
+  <div class="table-container" class="p-col-8">
+    <div
+      NoticePDFInputData
+      [(model)]="pdfData.purpose"
+      [placeholder]="'Purpose'"
+      [isDisplayMode]="false"
+      (valueChanged)="pdfData.purpose = $event"
+    ></div>
+  </div>
+  <table class="purpose">
+    <thead>
+      <th class="th-1" colspan="2"></th>
+      <th class="th">Total Distribution</th>
+      <th class="th">Investor's pro rata share in {{ data.fund.currency | uppercase }}</th>
+      <th class="th">Investor's pro rata share in %</th>
+    </thead>
+    <tbody>
+      <tr *ngFor="let subType of pdfData.distributions.subContributions; let j = index">
+        <td class="center" colspan="2">{{ subType.label }}</td>
+        <td class="center">
+          <div
+            NoticePDFInputData
+            [(model)]="subType.totalAmount"
+            [isDisplayMode]="true"
+            [dataType]="'NUMBER'"
+            (valueChanged)="subType.totalAmount = $event"
+          ></div>
+        </td>
+        <td class="center">
+          <div
+            NoticePDFInputData
+            [(model)]="subType.shareInEuro"
+            [isDisplayMode]="true"
+            [dataType]="'NUMBER'"
+            (valueChanged)="subType.shareInEuro = $event"
+          ></div>
+        </td>
+        <td class="center">
+          <div
+            NoticePDFInputData
+            [(model)]="subType.sharePercentage"
+            [isDisplayMode]="true"
+            [dataType]="'NUMBER'"
+            (valueChanged)="subType.sharePercentage = $event"
+          ></div>
+        </td>
+      </tr>
+      <tr>
+        <td class="td-1" colspan="2">{{ pdfData.distributions.label }}</td>
+        <td class="center">
+          <div
+            NoticePDFInputData
+            [(model)]="pdfData.distributions.totalAmount"
+            [isDisplayMode]="true"
+            [dataType]="'NUMBER'"
+            (valueChanged)="pdfData.distributions.totalAmount = $event"
+          ></div>
+        </td>
+        <td class="center">
+          <div
+            NoticePDFInputData
+            [(model)]="pdfData.distributions.shareInEuro"
+            [isDisplayMode]="true"
+            [dataType]="'NUMBER'"
+            (valueChanged)="pdfData.distributions.shareInEuro = $event"
+          ></div>
+        </td>
+        <td class="center">
+          <div
+            NoticePDFInputData
+            [(model)]="pdfData.distributions.sharePercentage"
+            [isDisplayMode]="true"
+            [dataType]="'NUMBER'"
+            (valueChanged)="pdfData.distributions.sharePercentage = $event"
+          ></div>
+        </td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+<div class="p-col-8 p-grid aggregate-stats">
+  <div class="p-col-8"><label class="bold-weight">Breakdown of Capital Account:</label></div>
+  <div class="p-col-4"></div>
+  <div class="p-col-8"><label>Name of Investor:</label></div>
+  <div class="p-col-4">{{ data.preData.investor.investorEntity.name }}</div>
+  <div class="p-col-8"><label>Total Commitments as of today:</label></div>
+  <div *ngIf="statsSet" class="p-col-4">
+    <div
+      NoticePDFInputData
+      [(model)]="pdfData.aggregateFundCommitmentsAsOfToday"
+      [isDisplayMode]="true"
+      [dataType]="'NUMBER'"
+      (valueChanged)="pdfData.aggregateFundCommitmentsAsOfToday = $event"
+    ></div>
+  </div>
+  <div class="p-col-8"><label>Investor’s Commitment as a percentage of Total Commitments:</label></div>
+  <div *ngIf="statsSet" class="p-col-4">
+    <div
+      NoticePDFInputData
+      [(model)]="pdfData.investorsCommitmentAsPercentageOfAggregateFundCommitments"
+      [isDisplayMode]="true"
+      [isPercentage]="true"
+      [dataType]="'NUMBER'"
+      (valueChanged)="pdfData.investorsCommitmentAsPercentageOfAggregateFundCommitments = $event"
+    ></div>
+  </div>
+</div>
+
+<h4 class="title">3. Contact:</h4>
+<div
+  *ngIf="infoSet"
+  class="info"
+  NoticePDFInputData
+  [(model)]="pdfData.contacts"
+  [isDisplayMode]="true"
+  (valueChanged)="pdfData.contacts = $event"
+></div>
+<h4 class="title">4. Signature:</h4>
+<h4 class="signature">{{ signaturesIssuedBy }}</h4>
+<span *ngIf="infoSet"
+  ><div *ngFor="let sign of pdfData.signatures; let i = index">
+    <div
+      NoticePDFInputData
+      [(model)]="pdfData.signatures[i]"
+      [isDisplayMode]="true"
+      (valueChanged)="pdfData.signatures[i] = $event"
+    ></div></div
+></span>
+
+<p-footer class="p-col-12 footer-dialog">
+  <button type="button" pButton (click)="cancel()" label="Cancel" class="gray-btn"></button>
+  <button type="button" pButton (click)="save()" label="Export" class="orange-btn"></button>
+</p-footer>

@@ -1,0 +1,397 @@
+<page-loader show-loader="loaderPage"></page-loader>
+<scroll-top></scroll-top>
+<form name="ficheESGForm" novalidate>
+	<div notifybar class="notif-comp" ></div>
+	<div class="deal-management">
+		<div class="header-navigation">
+		 		<ul class="header-navigation_menu">
+		 			<li du-smooth-scroll="ficheESG" du-scrollspy offset="{{scrollToOffset}}" ng-click="scrollToContainer();" duration="700">Fiche ESG</li>
+		 			<li	du-smooth-scroll="standards" du-scrollspy offset="{{scrollToOffset}}" ng-click="scrollToContainer();" duration="700">Standards</li>
+		 			<li du-smooth-scroll="ESGVisitsHistory" du-scrollspy offset="{{scrollToOffset}}" ng-click="scrollToContainer();" duration="700">ESG visits history</li>
+		 			<li du-smooth-scroll="enhancements" du-scrollspy offset="{{scrollToOffset}}" ng-click="scrollToContainer();" duration="700">Enhancements/Improvements</li>
+		 			<li du-smooth-scroll="riskRating" du-scrollspy offset="{{scrollToOffset}}" ng-click="scrollToContainer();" duration="700">Risk rating</li>
+		 			<li du-smooth-scroll="certifications" du-scrollspy offset="{{scrollToOffset}}" ng-click="scrollToContainer();" duration="700">Certifications</li>
+		 			<li du-smooth-scroll="incidents" du-scrollspy offset="{{scrollToOffset}}" ng-click="scrollToContainer();" duration="700">Incidents</li>
+		 		</ul>
+		 	</div>
+		<div>
+			<accordion id="ficheESG" title="Fiche ESG" class="main-accordion">
+				<div class="form-inline clearfx">
+					<div class="form-group col-md-6 no-padding-right">
+					 	<label class="label-form label-width control-label">Project/Company </label>
+					 	<input class="form-control text-width" type="text" placeholder="Project/Company" name="company" ng-model="ficheESGParam.companyName" disabled/>
+					</div>
+					<div class="form-group col-md-6 no-padding-right">
+					 	<label class="label-form label-width control-label">E&S Category</label>
+					 	<input class="form-control text-width" type="text" placeholder="E&S Category " name="category" ng-model="ficheESGParam.environmentalCategory.value" disabled/>
+					</div>
+				</div>
+				<div class="form-inline clearfx">
+						<div class="form-group col-md-6 no-padding-right cmbx-comp no-caret">
+					 	<label class="label-form label-width control-label">Country</label>
+  						<ui-select ng-model="ficheESGParam.country" ng-disabled="true" theme="selectize" title="Country" name="country" ui-select-open-on-focus disabled>
+						    <ui-select-match placeholder="Country" ng-click="$select.clear($event)">{{$select.selected.name}}
+		                        <a title="Clear" id="cancel" class="fa fa-times clear-button" ng-click="$select.clear($event);"></a></ui-select-match>
+						    </ui-select-match>
+							<ui-select-choices repeat="country in countries | filter: $select.search">
+								<span ng-bind-html="country.name | highlight: $select.search"></span>
+							</ui-select-choices>
+	 					</ui-select>
+					</div>
+					<div class="form-group col-md-6 no-padding-right comp-select">
+						<label class="label-form label-width control-label">Towns </label>
+					 	<input class="form-control text-width" type="text" placeholder="Towns" name="company" ng-model="ficheESG.towns" />
+					</div>
+				</div>
+				<div class="form-inline clearfx">
+					<div class="form-group col-md-6 no-padding-right">
+					 	<label class="label-form label-width control-label">Km from capital </label>
+					 	<input class="form-control text-width"  type="number" placeholder="Km from capital" name="kmFromCapital" ng-model="ficheESG.kmFromCapital" required/>
+					</div>
+						<div class="form-group col-md-6 no-padding-right editable-txt">
+						  		<label class="label-form control-label label-width">Dropbox Link</label>
+						    	<span class="edt-text" ng-if="!showEditLnk">
+						    		<input ng-model="ficheESG.dropboxLink" class="form-control edt-text-width" type="text" placeholder="Dropbox Link" name="dropboxLink"/>  
+						    		<span class="edt-actions">
+						    			<button class="btn btn-success" ng-click="editLink()"><i class="fa fa-check" aria-hidden="true"></i></button>
+						    			<button class="btn btn-danger" ng-click="editLink()"><i class="fa fa-times" aria-hidden="true"></i></button>
+						    		</span>
+						    	</span>
+						    	<span ng-if="showEditLnk">						    	
+							    	<span class="edt-link-label text-primary" ng-click="editLink()">
+							    		{{!ficheESG.dropboxLink ? "add dropbox link" : ficheESG.dropboxLink }}					
+							    	</span>
+							    	<a ng-if="ficheESG.dropboxLink" href="{{ficheESG.dropboxLink}}" disabled="disabled" target="_blank"><i class="fa fa-external-link" aria-hidden="true"></i></a>
+						    	</span>
+						 	</div>
+				</div>
+				<div class="form-inline clearfx">
+					<div class="form-group col-md-6 no-padding-right">					  
+						<label class="label-form label-width control-label">Investment date</label>
+					    <input type="text" class="form-control date-contact text-width-date" uib-datepicker-popup="dd/MM/yyyy" ui-mask="99/99/9999" model-view-value="true" show-button-bar="false" datepicker-options="{showWeeks:false}" ng-model="ficheESG.investmentDate" name="investmentDate" is-open="opened" />
+					    <span class="input-group-btn">
+					   		<button type="button" class="btn btn-default btn-icon" ng-click="opened = !opened"><i class="glyphicon glyphicon-calendar"></i></button>
+					    </span>
+					</div>
+					<div class="form-group col-md-6 no-padding-right">					  
+						<label class="label-form label-width control-label">Date of Action plan</label>
+					    <input type="text" class="form-control date-contact text-width-date" uib-datepicker-popup="dd/MM/yyyy" ui-mask="99/99/9999" model-view-value="true" show-button-bar="false" datepicker-options="{showWeeks:false}" ng-model="ficheESG.actionPlanDate" name="actionPlanDate" is-open="isOpened" />
+					    <span class="input-group-btn">
+					   		<button type="button" class="btn btn-default btn-icon" ng-click="isOpened = !isOpened"><i class="glyphicon glyphicon-calendar"></i></button>
+					    </span>
+					</div>
+				</div>
+				<div class="form-inline clearfx">
+					<div class="form-group col-md-6 no-padding-right comp-select">
+					 	<label class="label-form label-width control-label">Sector (GICS)</label>
+  						<ui-select multiple ng-model="ficheESGParam.industrySectors" ng-disabled="true" theme="bootstrap" sortable="true" close-on-select="false" ui-select-open-on-focus class="form-control text-width" disabled>
+						    <ui-select-match placeholder="Industry sectors">{{$item.name}}</ui-select-match>
+						    <ui-select-choices repeat="sector in ficheESGParam.industrySectors |   filter: {name: $select.search}">
+						     	<span>{{sector.name}}</span>
+						    </ui-select-choices>
+						</ui-select>
+					</div>
+					<div class="form-group col-md-6 no-padding-right">
+					 	<label class="label-form label-width control-label">Investment amount</label>
+					 	<input ng-model="ficheESGParam.investmentAmount" number-input class="form-control text-width" ng-class="{'error-input': ficheESGForm.investmentAmount.$invalid && !ficheESGForm.investmentAmount.$pristine}" type="text" placeholder="Investment amount" name="investmentAmount" ng-model="ficheESG.investmentAmount" disabled/>
+					</div>
+				</div>
+				<div class="form-inline">
+					<div class="form-group col-md-6 no-padding-right">
+				  		<label class="label-form label-width control-label">Description of Project / Company </label>
+						<textarea class="form-control textarea-comp scroll-style "  placeholder="Description of Project / Company"  id="soughtTransaction" name="description" ng-model="ficheESGParam.description" disabled></textarea>
+					</div>
+				</div>
+				<div class="form-inline clearfx">
+					<div class="form-inline">
+						<div class="form-group col-md-6 no-padding-right comp-select">
+						 	<label class="label-form label-width control-label">Contacts </label>
+							<div class="content-ui-select">
+								<ui-select multiple ng-model="ficheESG.contacts" theme="bootstrap" sortable="true" close-on-select="false" tab-hide-component=".ui-select-choices" custom-option='{"buttonText": "Add contact","control" : "addSummarizedContact()"}' ui-select-open-on-focus class="form-control text-width">
+								    <ui-select-match placeholder="Contacts">{{$item.firstName}} {{$item.lastName}}</ui-select-match>
+								    <ui-select-choices refresh="refreshNameList($select.search)" repeat="contact in contacts |   filter: {firstName: $select.search}">
+								     	<span>{{contact.firstName}} {{contact.lastName}}</span>
+								    </ui-select-choices>
+								</ui-select>
+								<span class="linear-activity" ng-show="showNameSpinner">
+							  		<div class="indeterminate"></div> 
+					  			</span>
+				  			</div>
+						</div>
+					</div>
+				</div>
+				<div class="form-inline">
+					<div class="form-group col-md-12 no-padding-right">
+					 	<label class="label-form label-width control-label">Position in fund </label>
+					 	<input class="form-control text-width" type="text" placeholder="Position in fund" name="positionInFund" ng-model="ficheESG.posInFund" required/>
+					</div>
+				</div>
+			</accordion>
+			
+			<accordion id="standards" title="Applicable Performance Standards" class="main-accordion">
+				<div class="form-inline clearfx">
+	            	<div class="form-group col-md-6 no-padding-right">
+						<label class="label-form control-label" for="input">
+							<input class="checkbox"  id="check1" type="checkbox" ng-model="ficheESG.aps.socialAndEnvirAssess"/>
+							<label class="text_label checkbox-label" for="check1" >PS1 : Social and environmental assessment and management systems</label>
+						</label>
+	            	</div>
+	            	<div class="form-group col-md-6 no-padding-right">
+						<label class="label-form control-label" for="input">
+							<input class="checkbox"  id="check5" type="checkbox" ng-model="ficheESG.aps.landAquiAndInvolReset"/>
+							<label class="text_label checkbox-label" for="check5" >PS5 : land acquisition and involuntary resettlement </label>
+						</label>
+	            	</div>
+				</div>
+				<div class="form-inline clearfx">
+	            	<div class="form-group col-md-6 no-padding-right">
+						<label class="label-form control-label" for="input">
+							<input class="checkbox"  id="check2" type="checkbox" ng-model="ficheESG.aps.labAndworkCond"/>
+							<label class="text_label checkbox-label" for="check2" >PS2 : Labor and working conditions</label>
+						</label>
+	            	</div>
+	            	<div class="form-group col-md-6 no-padding-right">
+						<label class="label-form control-label" for="input">
+							<input class="checkbox"  id="check6" type="checkbox" ng-model="ficheESG.aps.bioConvAndSustNatResMan"/>
+							<label class="text_label checkbox-label" for="check6" >PS6 : Biodiversity conversations and sustainable natural resource management</label>
+						</label>
+	            	</div>
+				</div>
+				<div class="form-inline clearfx">
+	            	<div class="form-group col-md-6 no-padding-right">
+						<label class="label-form control-label" for="input">
+							<input class="checkbox"  id="check3" type="checkbox" ng-model="ficheESG.aps.pollPrevent"/>
+							<label class="text_label checkbox-label" for="check3" >PS3 : Pollution prevention and abatement</label>
+						</label>
+	            	</div>
+	            	<div class="form-group col-md-6 no-padding-right">
+						<label class="label-form control-label" for="input">
+							<input class="checkbox"  id="check7" type="checkbox" ng-model="ficheESG.aps.indigenousPeoples"/>
+							<label class="text_label checkbox-label" for="check7" >PS7 : Indegenous peoples</label>
+						</label>
+	            	</div>
+				</div>
+				<div class="form-inline clearfx">
+	            	<div class="form-group col-md-6 no-padding-right">
+						<label class="label-form control-label" for="input">
+							<input class="checkbox"  id="check4" type="checkbox" ng-model="ficheESG.aps.commHealthSafeSec"/>
+							<label class="text_label checkbox-label" for="check4" >PS4 : Community health, safety and security</label>
+						</label>
+	            	</div>
+	            	<div class="form-group col-md-6 no-padding-right">
+						<label class="label-form control-label" for="input">
+							<input class="checkbox"  id="check8" type="checkbox" ng-model="ficheESG.aps.culturalHeritage"/>
+							<label class="text_label checkbox-label" for="check8" >PS8 : Cultural heritage</label>
+						</label>
+	            	</div>
+				</div>
+			</accordion>
+			<accordion id="standards" title="Applicable Sustainable Development Goals (SDGs)" class="main-accordion">
+				<div class="form-inline clearfx">
+	            	<div class="form-group col-md-6 no-padding-right">
+						<label class="label-form control-label" for="input">
+							<input class="checkbox"  id="check9" type="checkbox" ng-model="ficheESG.asdg.noPoverty"/>
+							<label class="text_label checkbox-label" for="check9" >No Poverty</label>
+						</label>
+	            	</div>
+	            	<div class="form-group col-md-6 no-padding-right">
+						<label class="label-form control-label" for="input">
+							<input class="checkbox"  id="check10" type="checkbox" ng-model="ficheESG.asdg.zeroHunger"/>
+							<label class="text_label checkbox-label" for="check10" >Zero Hunger </label>
+						</label>
+	            	</div>
+				</div>
+				<div class="form-inline clearfx">
+	            	<div class="form-group col-md-6 no-padding-right">
+						<label class="label-form control-label" for="input">
+							<input class="checkbox"  id="check11" type="checkbox" ng-model="ficheESG.asdg.goodHealthandWellBeingforPeople"/>
+							<label class="text_label checkbox-label" for="check11" >Good Health and Well-Being for people </label>
+						</label>
+	            	</div>
+	            	<div class="form-group col-md-6 no-padding-right">
+						<label class="label-form control-label" for="input">
+							<input class="checkbox"  id="check12" type="checkbox" ng-model="ficheESG.asdg.qualityEducation"/>
+							<label class="text_label checkbox-label" for="check12" >Quality Education </label>
+						</label>
+	            	</div>
+				</div>
+				<div class="form-inline clearfx">
+	            	<div class="form-group col-md-6 no-padding-right">
+						<label class="label-form control-label" for="input">
+							<input class="checkbox"  id="check13" type="checkbox" ng-model="ficheESG.asdg.genderEquality"/>
+							<label class="text_label checkbox-label" for="check13" >Gender Equality </label>
+						</label>
+	            	</div>
+	            	<div class="form-group col-md-6 no-padding-right">
+						<label class="label-form control-label" for="input">
+							<input class="checkbox"  id="check14" type="checkbox" ng-model="ficheESG.asdg.cleanWaterandSanitation"/>
+							<label class="text_label checkbox-label" for="check14" >Clean Water and Sanitation </label>
+						</label>
+	            	</div>
+				</div>
+				<div class="form-inline clearfx">
+	            	<div class="form-group col-md-6 no-padding-right">
+						<label class="label-form control-label" for="input">
+							<input class="checkbox"  id="check15" type="checkbox" ng-model="ficheESG.asdg.affordableAndCleanEnergy"/>
+							<label class="text_label checkbox-label" for="check15" >Affordable and Clean Energy </label>
+						</label>
+	            	</div>
+	            	<div class="form-group col-md-6 no-padding-right">
+						<label class="label-form control-label" for="input">
+							<input class="checkbox"  id="check16" type="checkbox" ng-model="ficheESG.asdg.decentWorkandEconomicGrowth"/>
+							<label class="text_label checkbox-label" for="check16" >Decent Work and Economic Growth </label>
+						</label>
+	            	</div>
+				</div>
+				<div class="form-inline clearfx">
+	            	<div class="form-group col-md-6 no-padding-right">
+						<label class="label-form control-label" for="input">
+							<input class="checkbox"  id="check17" type="checkbox" ng-model="ficheESG.asdg.industryInnovationandInfrastructure"/>
+							<label class="text_label checkbox-label" for="check17" >Industry, Innovation and Infrastructure </label>
+						</label>
+	            	</div>
+	            	<div class="form-group col-md-6 no-padding-right">
+						<label class="label-form control-label" for="input">
+							<input class="checkbox"  id="check18" type="checkbox" ng-model="ficheESG.asdg.reducedInequalities"/>
+							<label class="text_label checkbox-label" for="check18" >Reduced Inequalities</label>
+						</label>
+	            	</div>
+				</div>
+				<div class="form-inline clearfx">
+	            	<div class="form-group col-md-6 no-padding-right">
+						<label class="label-form control-label" for="input">
+							<input class="checkbox"  id="check19" type="checkbox" ng-model="ficheESG.asdg.sustainableCitiesandCommunities"/>
+							<label class="text_label checkbox-label" for="check19" >Sustainable Cities and Communities</label>
+						</label>
+	            	</div>
+	            	<div class="form-group col-md-6 no-padding-right">
+						<label class="label-form control-label" for="input">
+							<input class="checkbox"  id="check20" type="checkbox" ng-model="ficheESG.asdg.responsibleConsumptionandProduction"/>
+							<label class="text_label checkbox-label" for="check20" >Responsible Consumption and Production</label>
+						</label>
+	            	</div>
+				</div>
+				<div class="form-inline clearfx">
+	            	<div class="form-group col-md-6 no-padding-right">
+						<label class="label-form control-label" for="input">
+							<input class="checkbox"  id="check21" type="checkbox" ng-model="ficheESG.asdg.climateAction"/>
+							<label class="text_label checkbox-label" for="check21" >Climate Action</label>
+						</label>
+	            	</div>
+	            	<div class="form-group col-md-6 no-padding-right">
+						<label class="label-form control-label" for="input">
+							<input class="checkbox"  id="check22" type="checkbox" ng-model="ficheESG.asdg.lifeBelowWater"/>
+							<label class="text_label checkbox-label" for="check22" >Life Below Water</label>
+						</label>
+	            	</div>
+				</div>
+				<div class="form-inline clearfx">
+	            	<div class="form-group col-md-6 no-padding-right">
+						<label class="label-form control-label" for="input">
+							<input class="checkbox"  id="check23" type="checkbox" ng-model="ficheESG.asdg.lifeOnLand"/>
+							<label class="text_label checkbox-label" for="check23" >Life on Land</label>
+						</label>
+	            	</div>
+	            	<div class="form-group col-md-6 no-padding-right">
+						<label class="label-form control-label" for="input">
+							<input class="checkbox"  id="check24" type="checkbox" ng-model="ficheESG.asdg.peaceJusticeandStrongInstitutions"/>
+							<label class="text_label checkbox-label" for="check24" >Peace, Justice and Strong Institutions</label>
+						</label>
+	            	</div>
+				</div>
+				<div class="form-inline clearfx">
+	            	<div class="form-group col-md-6 no-padding-right">
+						<label class="label-form control-label" for="input">
+							<input class="checkbox"  id="check25" type="checkbox" ng-model="ficheESG.asdg.partnershipsfortheGoals"/>
+							<label class="text_label checkbox-label" for="check25" >Partnerships for the Goals</label>
+						</label>
+	            	</div>
+				</div>
+			</accordion>
+			<div class="form-inline clearfx ">
+				<div class="col-md-6 no-padding-left">
+					<accordion id="ESGVisitsHistory"  title="ESG visits history" class="main-accordion-small inner-grid "  control="visitHistoryControl">
+						<custom-grid theme="grid-theme" id="ESGVisitsHistoryGrid" class="scrollableSmall" column-defs="visitHistoryColumnDefs" data="ficheESG.visitHistory" options="visitHistoryOptions" exporter-file-name="'ESG visits history'" ></custom-grid>
+		    		</accordion>
+		    	</div>	
+		    	<div class="col-md-6 no-padding-left no-padding-right">
+					<accordion id="enhancements" title="Enhancements/Improvements" class="main-accordion-small inner-grid"  control="enhancementsControl">
+						<custom-grid theme="grid-theme" id="enhancementsGrid" class="scrollableSmall"  column-defs="enhancementsColumnDefs" data="ficheESG.enhancements"  options="enhancementsOptions" exporter-file-name="'Enhancements/Improvements'" ></custom-grid>
+		    		</accordion>
+		    	</div>
+		    </div>	
+		    <div class="form-inline clearfx">
+				<div class="col-md-6 no-padding-left">
+					<accordion id="riskRating" title="Risk rating" class="main-accordion-small inner-grid"  control="riskRatingsControl">
+						<custom-grid theme="grid-theme" id="riskRatingGrid" class="scrollableSmall" column-defs="riskRatingsColumnDefs" data="ficheESG.riskRatings"  options="riskRatingsOptions" exporter-file-name="'Risk rating'" ></custom-grid>
+		    		</accordion>
+		    	</div>	
+		    	<div class="col-md-6 no-padding-left no-padding-right">
+					<accordion id="certifications" title="Certifications" class="main-accordion-small inner-grid "  control="certificationsControl">
+						<custom-grid theme="grid-theme" id="certificationsGrid" class="scrollableSmall" column-defs="certificationsColumnDefs" data="ficheESG.certifications"  options="certificationsOptions" exporter-file-name="'Certifications'" ></custom-grid>
+		    		</accordion>
+		    	</div>
+		    </div>	
+		      <accordion id="standards" title="Development Impact" class="main-accordion">
+						<div class="form-group  no-padding-right">
+						  		<label class="label-form label-width control-label">Development Impact Story</label>
+<!-- 						  		<div style="overflow: auto;" ng-bind-html="deal.comments" ng-class="{'error-input': deal.comments.length > 1000}" class="form-control textarea-comp scroll-style" name="comments" placeholder="Comments" rows="2"></div> -->
+								<div class="large froala-editor textarea-comp full">
+							 		<textarea froala="froalaOptions" ng-model="ficheESG.developmentImpactStory" ></textarea>
+									<a href ng-click="getTextEditor('developmentImpactStory')"><i class="fa fa-ellipsis-h text-editor" aria-hidden="true"   ></i></a>
+								</div>
+<!-- 								<i class="fa fa-ellipsis-h text-editor" aria-hidden="true" ng-click="getTextEditor('comments')"></i> -->
+<!-- 								<textarea ng-model="deal.comments" class="form-control textarea-comp scroll-style" ng-class="{'error-input': deal.comments.length > 1000}" placeholder="Comments" rows="2" id="comments"></textarea> -->
+								<span class="required msg-error"  ng-if="ficheESG.developmentImpactStory.length > 7000">Text too long</span>
+						 	</div>
+							<div class="form-inline clearfx pg-upload-file"  >
+						 		<div class="form-group no-padding-right"  >
+						  		<label class="label-width label-form control-label">Case studies</label>
+								<span class="btn input-file" id="upload">
+									<input type="file" name="activityDocuments" id="file" class="inputfile" multiple ng-model="filesToUpload[0].name"/>
+									<label for="file"><i class="fa fa-download" aria-hidden="true"></i> Choose a file ...</label> 
+									<button class="btn btn-default btn-upload" ng-disabled="filesToUpload.length==0" ng-click="uploadFiles()"><i  class="fa fa-upload btn-upload" aria-hidden="true"></i></button>		
+								</span>
+								
+								<!-- files to upload  -->
+								<div class="progress-file" id="upload" ng-repeat="file in filesToUpload">
+										<span>{{file.name}}</span>
+						                <i ng-click="removeFromUploader(file)" class="fa fa-trash delete-file" aria-hidden="true"></i>
+					             		<progress value="{{file.loaded}}" id="upload"  max="{{file.size}}"></progress>
+						                <div class="file-size">
+						                	<span>{{file.humanSize}}</span>
+						                </div>
+					             </div>
+			
+								<!-- files to attached  -->
+								<div class="progress-file"   ng-repeat="file in ficheESG.documents">
+									<div class="form-group" id="upload">
+					             		<span class="doc-title">{{file.name}}</span>					
+					             		<div class="pull-right doc-actions">
+						             		<i class="fa fa-trash delete-file" aria-hidden="true" ng-click="deleteDocument(file.id)"></i>
+						             		<a ng-href="/africinvest-erp/rest/erp/files/download/{{file.id}}">
+						             			<i class="fa fa-download download-file" aria-hidden="true"></i>
+						             		</a>
+					             		</div>
+					             	</div>
+					            </div>
+					            
+						 	</div>
+						</div>
+			</accordion>
+		    <div class="form-inline  clearfx">
+				<div class="col-md-12 no-padding ">
+					<accordion id="incidents" title="Incidents/Accidents" class="main-accordion-small inner-grid marginLastGrid" control="incidentsControl">
+						<custom-grid theme="grid-theme" id="incidentsGrid" class="scrollableSmall" column-defs="incidentsColumnDefs" data="ficheESG.incidents" options="incidentsOptions" exporter-file-name="'Incidents/Accidents'" pagination-options="incidentPaginationOptions"></custom-grid>
+		    		</accordion>
+		    	</div>	
+		    </div>
+	    </div>
+		<div class="footer-add-contact" ng-class="{'full-footer':state}">
+			<div class="form-group pull-right">
+  				<input type="button" class="btn btn-default btn-form btn-cancel"  value="Cancel" ng-click="cancel()"/>
+  				<input  type="button" class="btn btn-default btn-form btn-save" ng-click="save()" value="Save" /><!-- ng-disabled="ficheESGForm.$invalid " -->
+			</div>
+		</div>
+	</div>
+</form>

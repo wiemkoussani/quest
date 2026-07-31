@@ -1,0 +1,71 @@
+<div>
+  <div class="parent">
+    <div class="side-menu">
+      <p-listbox
+        [(ngModel)]="currentModuleEnum"
+        [options]="moduleEnum"
+        (ngModelChange)="changeCurrentModule()"
+        [disabled]="!isAllModulesLoaded"
+      >
+        <ng-template let-item pTemplate="item">
+          {{ getKey(item) | translate }}
+        </ng-template>
+      </p-listbox>
+    </div>
+
+    <div class="matrix" align="right">
+      <p-fieldset legend="{{ 'ACCESS_RIGHTS.DEFAULT_ACCESS_RIGHTS' | translate }}">
+        <div class="history-button">
+          <button
+            pButton
+            label="{{ 'AUDIT.VIEW_HISTORY' | translate }}"
+            class="blue-btn"
+            *ngIf="featureToggleService.isVisible('AUDIT.VIEW_HISTORY')"
+            (click)="viewHistory(currentModule)"
+            id="viewhistory"
+          ></button>
+        </div>
+        <app-default-access-rights *ngIf="currentModule" [currentModule]="currentModule"></app-default-access-rights>
+      </p-fieldset>
+
+      <p-fieldset class="sharing-rule-fieldset">
+        <ng-template pTemplate="header" class="sharing-rule-header">
+          <div class="sharing-rule">
+            <div>{{ 'ACCESS_RIGHTS.SHARING_RULE' | translate }}</div>
+            <div>
+              <button class="add-sharing-rule orange-btn" pButton (click)="addSharingRule(currentModule)">
+                {{ 'ACCESS_RIGHTS.ADD_SHARING_RULE' | translate }}
+              </button>
+            </div>
+          </div>
+        </ng-template>
+        <app-sharing-rule-list
+          [module]="currentModule"
+          [subModuleList]="currentModule?.subModuleSet"
+        ></app-sharing-rule-list>
+      </p-fieldset>
+    </div>
+  </div>
+
+  <div>
+    <p-footer class="footer-dialog">
+      <button
+        (click)="cancel()"
+        class="gray-btn ui-button-secondary"
+        label="{{ 'BUTTON.CANCEL' | translate }}"
+        pButton
+        pRipple
+        type="button"
+      ></button>
+
+      <button
+        (click)="saveModule(currentModule)"
+        class="orange-btn"
+        label="{{ 'BUTTON.SAVE' | translate }}"
+        pButton
+        pRipple
+        type="button"
+      ></button>
+    </p-footer>
+  </div>
+</div>

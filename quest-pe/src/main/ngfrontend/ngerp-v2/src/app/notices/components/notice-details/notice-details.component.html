@@ -1,0 +1,797 @@
+<p-toolbar *ngIf="!isGlobalByFund()">
+  <div class="ui-toolbar-group-right">
+    <button
+      id="noticeAddDrawdownBtn"
+      pButton
+      pRipple
+      class="orange-btn"
+      label="{{ 'COMPONENT_NAME.ADD_DRAWDOWN_DISTRIBUTION' | translate }}"
+      (click)="addDrawDown()"
+    ></button>
+    <!--  <button pButton class="orange-btn" label="Add Distribution" (click)="addDrawDown('DISTRIBUTION')"></button> -->
+  </div>
+</p-toolbar>
+
+<div class="section-not-found" *ngIf="investors.length === 0">
+  {{ 'FUND.NO_SHAREHOLDERS_FOUND' | translate }}
+</div>
+
+<div
+  id="noticeDetailsTableWrapper"
+  class="table-container"
+  name="table"
+  *ngIf="investors.length > 0"
+  ngDefaultControl
+  ngModel
+>
+  <p-table
+    class="highlight"
+    [columns]="columns"
+    [value]="investors"
+    responsiveLayout="scroll"
+    [resizableColumns]="true"
+    [scrollable]="true"
+    scrollDirection="both"
+    columnResizeMode="expand"
+    styleClass="table-width"
+  >
+    <ng-template pTemplate="header">
+      <tr *ngIf="isGlobalByFund() && columns.length > 0">
+        <th class="global-header global-header-140" pFrozenColumn></th>
+        <th class="global-header global-header-100" pFrozenColumn></th>
+        <th class="global-header global-header-80" pFrozenColumn></th>
+        <ng-container *ngFor="let column of columns; let i = index; trackBy: trackByFn">
+          <th *ngIf="column.drawdownSubTypeList.length == 0" class="global-header global-header-150">
+            <span [pTooltip]="column.notice.subject + ' ' + getDateFromDrawDown(column)" class="ellipsis-lines-2">
+              {{ column.notice.subject }} {{ column.date | date : 'dd/MM/yyyy' }}
+            </span>
+          </th>
+          <ng-container *ngIf="column.drawdownSubTypeList.length != 0">
+            <th class="global-header global-header-subject-150 global-header-subject">
+              <span [pTooltip]="column.notice.subject + ' ' + getDateFromDrawDown(column)" class="ellipsis-lines-2">
+                {{ column.notice.subject }} {{ column.date | date : 'dd/MM/yyyy' }}
+              </span>
+            </th>
+            <ng-container
+              *ngFor="let subType of column.drawdownSubTypeList; let j = index; let first = first; trackBy: trackByFn"
+            >
+              <th class="global-header-subject-150" *ngIf="j != 0"></th>
+            </ng-container>
+
+            <th class="header-col-80"></th>
+            <th class="header-col-80"></th>
+            <th [ngClass]="{ hide: !column.state.isShareholdingVisible, 'header-col-80': true }"></th>
+            <th [ngClass]="{ hide: !column.state.isShareholdingVisible, 'header-col-80': true }"></th>
+            <th [ngClass]="{ hide: !column.state.isShareholdingVisible, 'header-col-60': true }"></th>
+            <th [ngClass]="{ hide: !column.state.isShareholdingVisible, 'header-col-60': true }"></th>
+            <th [ngClass]="{ hide: !column.state.isCumulativeVisible, 'header-col-80': true }"></th>
+            <th [ngClass]="{ hide: !column.state.isCumulativeVisible, 'header-col-60': true }"></th>
+            <th [ngClass]="{ hide: !column.state.isCumulativeVisible, 'header-col-60': true }"></th>
+            <th [ngClass]="{ hide: !column.state.isCumulativeVisible, 'header-col-60': true }"></th>
+            <th [ngClass]="{ hide: !column.state.isCumulativeVisible, 'header-col-60': true }"></th>
+            <th [ngClass]="{ hide: !column.state.isStatsVisible, 'header-col-60': true }"></th>
+            <th [ngClass]="{ hide: !column.state.isStatsVisible, 'header-col-60': true }"></th>
+          </ng-container>
+        </ng-container>
+      </tr>
+      <tr>
+        <th class="drawdown-header drawdown-header-140" pFrozenColumn>{{ 'NOTICE.INVESTORS' | translate }}</th>
+        <th class="drawdown-header drawdown-header-100" pFrozenColumn>{{ 'NOTICE.COMMITEMENT' | translate }}</th>
+        <th class="drawdown-header drawdown-header-80" pFrozenColumn></th>
+        <ng-container *ngFor="let column of columns; let i = index; trackBy: trackByFn">
+          <th *ngIf="column.drawdownSubTypeList.length == 0" class="drawdown-header global-header-subject-150">
+            <span [pTooltip]="column.label + '-' + getDateFromDrawDown(column)" class="ellipsis-with-icons-lines-2">
+              {{ column.label + '-' + getDateFromDrawDown(column) }}
+            </span>
+            <span *ngIf="data?.readOnly != true" class="icons">
+              <i
+                title="edit"
+                *ngIf="!isGlobalByFund()"
+                class="fas fa-pencil-alt drwdwn-icon"
+                (click)="editDrawdown(column, i)"
+              ></i>
+              <i
+                title="add subtitle"
+                *ngIf="!isGlobalByFund()"
+                class="fas fa-plus drwdwn-icon"
+                (click)="addDrawdownSubType(column, i)"
+              ></i>
+              <i
+                title="delete"
+                *ngIf="!isGlobalByFund()"
+                class="fas fa-times drwdwn-icon"
+                (click)="removeDrawdown(column, i)"
+              ></i>
+            </span>
+          </th>
+          <ng-container *ngIf="column.drawdownSubTypeList.length != 0">
+            <th
+              *ngIf="column.drawdownSubTypeList.length != 0"
+              class="drawdown-header global-header-subject global-header-subject-150"
+            >
+              <span [pTooltip]="column.label + '-' + getDateFromDrawDown(column)" class="ellipsis-with-icons-lines-2">
+                {{ column.label + '-' + getDateFromDrawDown(column) }}
+              </span>
+              <span *ngIf="data?.readOnly != true" class="icons">
+                <i
+                  title="Edit"
+                  *ngIf="!isGlobalByFund()"
+                  class="fas fa-pencil-alt drwdwn-icon"
+                  (click)="editDrawdown(column, i)"
+                ></i>
+                <i
+                  title="Add subtitle"
+                  *ngIf="!isGlobalByFund()"
+                  class="fas fa-plus drwdwn-icon"
+                  (click)="addDrawdownSubType(column, i)"
+                ></i>
+                <i
+                  title="Delete"
+                  *ngIf="!isGlobalByFund()"
+                  class="fas fa-times drwdwn-icon"
+                  (click)="removeDrawdown(column, i)"
+                ></i>
+              </span>
+            </th>
+            <ng-container *ngFor="let subType of column.drawdownSubTypeList; let j = index; trackBy: trackByFn">
+              <th class="global-header-subject-150" *ngIf="j != 0"></th>
+            </ng-container>
+
+            <th class="drawdown-header-80-border"></th>
+            <th class="drawdown-header drawdown-header-80">
+              <span class="chart-icons-container">
+                <i
+                  title="Shareholding"
+                  class="fas fa-chart-pie chart-icon"
+                  [ngClass]="{ 'stat-visible': column.state.isShareholdingVisible }"
+                  (click)="handleShareholdingStatVisibilty(column)"
+                ></i>
+
+                <i
+                  title="Cumulative"
+                  class="fas fa-chart-line chart-icon"
+                  [ngClass]="{ 'stat-visible': column.state.isCumulativeVisible }"
+                  (click)="handleCumulativeStatVisibilty(column)"
+                ></i>
+
+                <i
+                  title="Stats"
+                  class="fas fa-bar-chart chart-icon"
+                  [ngClass]="{ 'stat-visible': column.state.isStatsVisible }"
+                  (click)="handleStatsVisibilty(column)"
+                ></i>
+              </span>
+            </th>
+            <th
+              class="tab-green-block"
+              [ngClass]="{ hide: !column.state.isShareholdingVisible, 'drawdown-header': true, 'header-col-80': true }"
+            >
+              Shareholding
+            </th>
+            <th
+              class="tab-green-block"
+              [ngClass]="{ hide: !column.state.isShareholdingVisible, 'drawdown-header': true, 'header-col-80': true }"
+            >
+              <i class="fa fa-chart-pie"></i>
+            </th>
+            <th
+              class="tab-green-block"
+              [ngClass]="{ hide: !column.state.isShareholdingVisible, 'drawdown-header': true, 'header-col-60': true }"
+            ></th>
+            <th
+              class="tab-green-block"
+              [ngClass]="{
+                hide: !column.state.isShareholdingVisible,
+                'drawdown-header': true,
+                'header-col-60-border': true
+              }"
+            >
+              <i title="close" class="fa fa-minus minus-icon" (click)="handleShareholdingStatVisibilty(column)"></i>
+            </th>
+            <th
+              class="orange-col"
+              [ngClass]="{ hide: !column.state.isCumulativeVisible, 'drawdown-header': true, 'header-col-80': true }"
+            >
+              Cumulative
+            </th>
+            <th
+              class="orange-col"
+              [ngClass]="{ hide: !column.state.isCumulativeVisible, 'drawdown-header': true, 'header-col-60': true }"
+            >
+              <i class="fa fa-chart-line"></i>
+            </th>
+            <th
+              class="orange-col"
+              [ngClass]="{ hide: !column.state.isCumulativeVisible, 'drawdown-header': true, 'header-col-60': true }"
+            ></th>
+            <th
+              class="orange-col"
+              [ngClass]="{ hide: !column.state.isCumulativeVisible, 'drawdown-header': true, 'header-col-60': true }"
+            ></th>
+            <th
+              class="orange-col"
+              [ngClass]="{
+                hide: !column.state.isCumulativeVisible,
+                'drawdown-header': true,
+                'header-col-60-border': true
+              }"
+            >
+              <i title="close" class="fa fa-minus minus-icon" (click)="handleCumulativeStatVisibilty(column)"></i>
+            </th>
+            <th
+              class="yellow-col"
+              [ngClass]="{ hide: !column.state.isStatsVisible, 'drawdown-header': true, 'header-col-60': true }"
+            >
+              Stats
+              <i class="fa fa-bar-chart"></i>
+            </th>
+            <th
+              class="yellow-col"
+              [ngClass]="{ hide: !column.state.isStatsVisible, 'drawdown-header': true, 'header-col-60-border': true }"
+            >
+              <i title="close" class="fa fa-minus minus-icon" (click)="handleStatsVisibilty(column)"></i>
+            </th>
+          </ng-container>
+        </ng-container>
+      </tr>
+      <tr>
+        <th class="subType-header subType-header-140" pFrozenColumn></th>
+        <th class="subType-header subType-header-100" pFrozenColumn>{{ 'NOTICE.TOTAL' | translate }}</th>
+        <th class="subType-header subType-header-80" pFrozenColumn>%</th>
+        <ng-container *ngFor="let column of columns; let i = index; trackBy: trackByFn">
+          <th class="subType-header subType-header-150" *ngIf="column.drawdownSubTypeList.length == 0"></th>
+          <ng-container *ngIf="column.drawdownSubTypeList.length != 0">
+            <th
+              pResizableColumn
+              class="subType-header subType-header-border-white"
+              [pTooltip]="subType.label"
+              tooltipPosition="top"
+              *ngFor="let subType of column.drawdownSubTypeList; let j = index; trackBy: trackByFn"
+              (mouseenter)="handleEditOperation(subType)"
+              (mouseleave)="subType.showPencil = false"
+            >
+              <span class="subtype-header-ellipsis-with-icons-lines-2">
+                {{ subType.label }}
+              </span>
+              <span class="subtype-header-icons">
+                <i
+                  *ngIf="subType.showPencil && data?.readOnly != true"
+                  (click)="editDrawdownSubType(subType, i, j)"
+                  class="fas fa-pencil-alt edit"
+                ></i>
+                <span class="header-icons">
+                  <i
+                    class="fa fa-info-circle edit"
+                    (click)="selectedSubType = subType; overlay.toggle($event, $event.target)"
+                  ></i>
+                  <i
+                    *ngIf="!isGlobalByFund() && data?.readOnly != true"
+                    class="fas fa-times drwdwn-icon"
+                    (click)="removeDrawdownSubType(subType, column, j)"
+                  ></i>
+                </span>
+              </span>
+            </th>
+            <th pResizableColumn class="subType-header subType-header-80">{{ 'NOTICE.TOTAL' | translate }}</th>
+            <th pResizableColumn class="subType-header subType-header-80">{{ 'NOTICE.NUMBER_SHARES' | translate }}</th>
+          </ng-container>
+          <th
+            pResizableColumn
+            class="tab-green-block"
+            [ngClass]="{
+              hide: !column.state.isShareholdingVisible,
+              'subType-header': true,
+              'subType-header-80-white': true
+            }"
+            title="Share Issued"
+          >
+            {{ 'NOTICE.TOTAL_ISSUED_SHARES' | translate }}
+          </th>
+          <th
+            pResizableColumn
+            class="tab-green-block"
+            [ngClass]="{
+              hide: !column.state.isShareholdingVisible,
+              'subType-header': true,
+              'subType-header-80-white': true
+            }"
+            title="Share Redeemed"
+          >
+            {{ 'NOTICE.TOTAL_REDEEMED_SHARES' | translate }}
+          </th>
+          <th
+            pResizableColumn
+            class="tab-green-block"
+            [ngClass]="{
+              hide: !column.state.isShareholdingVisible,
+              'subType-header': true,
+              'subType-header-60-white': true
+            }"
+            title="Number of shares"
+          >
+            {{ 'NOTICE.NB_SH' | translate }}
+          </th>
+          <th
+            pResizableColumn
+            class="tab-green-block"
+            [ngClass]="{
+              hide: !column.state.isShareholdingVisible,
+              'subType-header': true,
+              'subType-header-60-white': true
+            }"
+            title="%Shareholding"
+          >
+            {{ 'NOTICE.SH' | translate }}
+          </th>
+          <th
+            pResizableColumn
+            class="orange-col"
+            [ngClass]="{
+              hide: !column.state.isCumulativeVisible,
+              'subType-header': true,
+              'subType-header-80-white': true
+            }"
+            title="Cumulative Contribution"
+          >
+            Cum Contrib
+          </th>
+          <th
+            pResizableColumn
+            class="orange-col"
+            [ngClass]="{
+              hide: !column.state.isCumulativeVisible,
+              'subType-header': true,
+              'subType-header-60-white': true
+            }"
+            title="Distributions of Capital (Recallable)"
+          >
+            {{ 'NOTICE.RECALLABLE' | translate }}
+          </th>
+          <th
+            pResizableColumn
+            class="orange-col"
+            [ngClass]="{
+              hide: !column.state.isCumulativeVisible,
+              'subType-header': true,
+              'subType-header-60-white': true
+            }"
+            title="Distributions of Capital (Non Recallable)"
+          >
+            {{ 'NOTICE.NON_RECALLABLE' | translate }}
+          </th>
+          <th
+            pResizableColumn
+            class="orange-col"
+            [ngClass]="{
+              hide: !column.state.isCumulativeVisible,
+              'subType-header': true,
+              'subType-header-60-white': true
+            }"
+            title="Distributions of Dividends"
+          >
+            {{ 'NOTICE.DIVIDENDS' | translate }}
+          </th>
+          <th
+            pResizableColumn
+            class="orange-col"
+            [ngClass]="{
+              hide: !column.state.isCumulativeVisible,
+              'subType-header': true,
+              'subType-header-60-white': true
+            }"
+            title="Cumulative Distribution"
+          >
+            Cum Distrib
+          </th>
+          <th
+            pResizableColumn
+            class="yellow-col"
+            [ngClass]="{ hide: !column.state.isStatsVisible, 'subType-header': true, 'subType-header-60-white': true }"
+            title="Unfunded Commitment"
+          >
+            Unf. comm
+          </th>
+          <th
+            pResizableColumn
+            class="yellow-col"
+            [ngClass]="{ hide: !column.state.isStatsVisible, 'subType-header': true, 'subType-header-60-white': true }"
+            title="Net Capital Contribution"
+          >
+            {{ 'NOTICE.NET_CAP_CONTRIB' | translate }}
+          </th>
+        </ng-container>
+      </tr>
+    </ng-template>
+    <ng-template pTemplate="body" let-investor let-rowIndex="rowIndex">
+      <tr>
+        <td class="investorShortName" pFrozenColumn [pTooltip]="investor.investor?.name" tooltipPosition="bottom">
+          <span class="ives-name">{{ investor.investor?.name }}</span>
+        </td>
+        <td class="totalCommitment" pFrozenColumn>
+          <span>{{ investor.stats.totalCommitment | numberFormat }}</span>
+        </td>
+        <td class="commitmentPortion" pFrozenColumn>
+          <span>{{ investor.stats.totalCommitmentPortion | numberFormat }}</span>
+        </td>
+        <ng-container *ngFor="let column of columns; let i = index; trackBy: trackByFn">
+          <td class="data-cell-150" *ngIf="column.drawdownSubTypeList.length == 0"></td>
+          <ng-container *ngIf="column.drawdownSubTypeList.length != 0">
+            <td
+              [ngClass]="{ 'gray-border-left': j == 0 }"
+              *ngFor="let subType of column.drawdownSubTypeList; let j = index; trackBy: trackByFn"
+              class="data-cell-150-only"
+              pEditableColumn
+            >
+              <p-cellEditor *ngIf="!isGlobalByFund()">
+                <ng-template pTemplate="input">
+                  <span *ngIf="column.type === 'DRAWDOWN'" class="p-grid">
+                    <p-checkbox
+                      *ngIf="!getDrawdownModel(subType, investor).percentageEditMode"
+                      [(ngModel)]="getDrawdownModel(subType, investor)['checked']"
+                      binary="true"
+                      (onChange)="onContributionChange($event, subType, i, investor)"
+                    >
+                    </p-checkbox>
+                    <input
+                      *ngIf="!getDrawdownModel(subType, investor).percentageEditMode"
+                      (number)="onSubTypeAmountChange(column, subType, investor, $event)"
+                      class="mutation n1"
+                      pInputText
+                      (keydown)="onDelete($event)"
+                      [stringToNumber]="
+                        getDrawdownModel(subType, investor)['amount'] != null
+                          ? getDrawdownModel(subType, investor)['amount'].toString(10)
+                          : '0'
+                      "
+                      number-format
+                      pInputText
+                      type="text"
+                      name="amount"
+                    />
+                    <span
+                      *ngIf="
+                        canBeRecallable(subType) &&
+                        getDrawdownModel(subType, investor)['recallable'] &&
+                        !getDrawdownModel(subType, investor).percentageEditMode
+                      "
+                      class="recallable"
+                      [ngClass]="{ disabled: !getDrawdownModel(subType, investor)['checked'] }"
+                      (click)="getDrawdownModel(subType, investor)['recallable'] = false; onRecallableChange(i)"
+                    >
+                      R
+                    </span>
+                    <span
+                      *ngIf="
+                        canBeRecallable(subType) &&
+                        !getDrawdownModel(subType, investor)['recallable'] &&
+                        !getDrawdownModel(subType, investor).percentageEditMode
+                      "
+                      class="not-recallable"
+                      [ngClass]="{ disabled: !getDrawdownModel(subType, investor)['checked'] }"
+                      (click)="getDrawdownModel(subType, investor)['recallable'] = true; onRecallableChange(i)"
+                    >
+                      NR
+                    </span>
+                    <div *ngIf="getDrawdownModel(subType, investor).percentageEditMode" class="p-col-12">
+                      <input
+                        (number)="onSubTypeAmountPercentageChange(column, subType, investor, $event)"
+                        class="mutation"
+                        pInputText
+                        (keydown)="onDelete($event)"
+                        [stringToNumber]="
+                          getDrawdownModel(subType, investor)['amountPercentage'] != null
+                            ? getDrawdownModel(subType, investor)['amountPercentage'].toString(10)
+                            : '0'
+                        "
+                        number-format
+                        pInputText
+                        type="text"
+                        name="amountPercentage"
+                      />
+                    </div>
+                  </span>
+                  <span *ngIf="column.type === 'DISTRIBUTION'">
+                    <p-checkbox
+                      *ngIf="!getDrawdownModel(subType, investor).percentageEditMode"
+                      [(ngModel)]="getDrawdownModel(subType, investor)['checked']"
+                      binary="true"
+                      (onChange)="onContributionChange($event, subType, i, investor)"
+                    >
+                    </p-checkbox>
+                    <input
+                      *ngIf="!getDrawdownModel(subType, investor).percentageEditMode"
+                      (number)="onSubTypeAmountChange(column, subType, investor, $event)"
+                      class="mutation n1"
+                      pInputText
+                      (keydown)="onDelete($event)"
+                      [stringToNumber]="
+                        getDrawdownModel(subType, investor)['amount'] != null
+                          ? getDrawdownModel(subType, investor)['amount'].toString(10)
+                          : '0'
+                      "
+                      number-format
+                      pInputText
+                      type="text"
+                      name="amount"
+                    />
+                    <span
+                      *ngIf="
+                        canBeRecallable(subType) &&
+                        getDrawdownModel(subType, investor)['recallable'] &&
+                        !getDrawdownModel(subType, investor).percentageEditMode
+                      "
+                      class="recallable"
+                      [ngClass]="{ disabled: !getDrawdownModel(subType, investor)['checked'] }"
+                      (click)="getDrawdownModel(subType, investor)['recallable'] = false; onRecallableChange(i)"
+                    >
+                      R
+                    </span>
+                    <span
+                      *ngIf="
+                        canBeRecallable(subType) &&
+                        !getDrawdownModel(subType, investor)['recallable'] &&
+                        !getDrawdownModel(subType, investor).percentageEditMode
+                      "
+                      class="not-recallable"
+                      [ngClass]="{ disabled: !getDrawdownModel(subType, investor)['checked'] }"
+                      (click)="getDrawdownModel(subType, investor)['recallable'] = true; onRecallableChange(i)"
+                    >
+                      NR
+                    </span>
+                    <div *ngIf="getDrawdownModel(subType, investor).percentageEditMode" class="p-col-12">
+                      <input
+                        (number)="onSubTypeAmountPercentageChange(column, subType, investor, $event)"
+                        class="mutation"
+                        pInputText
+                        (keydown)="onDelete($event)"
+                        [stringToNumber]="
+                          getDrawdownModel(subType, investor)['amountPercentage'] != null
+                            ? getDrawdownModel(subType, investor)['amountPercentage'].toString(10)
+                            : '0'
+                        "
+                        number-format
+                        pInputText
+                        type="text"
+                        name="amountPercentage"
+                      />
+                    </div>
+                  </span>
+                </ng-template>
+                <ng-template pTemplate="output">
+                  <div
+                    class="no-padding"
+                    (mouseenter)="handleEditOperation(subType, investor)"
+                    (mouseleave)="getDrawdownModel(subType, investor).showPencil = false"
+                  >
+                    <span class="p-col-6" tooltipPosition="bottom">{{
+                      getDrawdownModel(subType, investor)['amount'] | numberFormat
+                    }}</span>
+                    <span class="p-col-3"
+                      ><i
+                        *ngIf="getDrawdownModel(subType, investor).showPencil"
+                        title="Edit Amount"
+                        class="fas fa-pencil-alt edit"
+                      ></i
+                    ></span>
+                    <span class="p-col-3"
+                      ><i
+                        *ngIf="getDrawdownModel(subType, investor).showPencil && isNotManualAllocationType(subType)"
+                        title="Edit Percentage"
+                        class="fas fa-percentage edit"
+                        (click)="editPercentage(subType, investor)"
+                      ></i
+                    ></span>
+                  </div>
+                </ng-template>
+              </p-cellEditor>
+              <span *ngIf="isGlobalByFund()" tooltipPosition="bottom">{{
+                getDrawdownModel(subType, investor)['amount'] | numberFormat
+              }}</span>
+            </td>
+            <td class="data-cell-80">{{ getDrawdownTotalByInvestor(column, investor) | numberFormat }}</td>
+            <td class="data-cell-80" pEditableColumn>
+              <p-cellEditor>
+                <ng-template pTemplate="input">
+                  <input
+                    (number)="onValueChange(column, investor, $event)"
+                    class="mutation"
+                    pInputText
+                    (keydown)="onDelete($event)"
+                    [stringToNumber]="
+                      getStatModel(column, investor)['sharesIssued'] != null
+                        ? getStatModel(column, investor)['sharesIssued'].toString(10)
+                        : '0'
+                    "
+                    number-format
+                    pInputText
+                    type="text"
+                    name="shares"
+                  />
+                </ng-template>
+                <ng-template pTemplate="output">
+                  {{ getStatModel(column, investor)['sharesIssued'] | numberFormat : Null : 4 }}
+                </ng-template>
+              </p-cellEditor>
+            </td>
+          </ng-container>
+          <td
+            class="tab-green-block"
+            [ngClass]="{ hide: !column.state.isShareholdingVisible, 'data-cell-80-only': true }"
+          >
+            {{ getStatModel(column, investor)['cumulativeIssuedNbOfShares'] | numberFormat }}
+          </td>
+          <td
+            class="tab-green-block"
+            [ngClass]="{ hide: !column.state.isShareholdingVisible, 'data-cell-80-only': true }"
+          >
+            {{ getStatModel(column, investor)['cumulativeRedeemedNbOfShares'] | numberFormat }}
+          </td>
+          <td
+            class="tab-green-block"
+            [ngClass]="{ hide: !column.state.isShareholdingVisible, 'data-cell-60-only': true }"
+            [pTooltip]="getStatModel(column, investor)['numberOfShares'] | numberFormat"
+          >
+            {{ getStatModel(column, investor)['numberOfShares'] | numberFormat }}
+          </td>
+          <td
+            class="tab-green-block border"
+            [ngClass]="{ hide: !column.state.isShareholdingVisible, 'data-cell-60-only': true }"
+          >
+            {{ getStatModel(column, investor)['percentageShareholding'] | numberFormat }}
+          </td>
+          <td
+            class="orange-col"
+            [ngClass]="{ hide: !column.state.isCumulativeVisible, 'data-cell-80-only': true }"
+            [pTooltip]="getStatModel(column, investor)['cumulativeDrawdownContribution'] | numberFormat"
+          >
+            {{ getStatModel(column, investor)['cumulativeDrawdownContribution'] | numberFormat }}
+          </td>
+          <td
+            class="orange-col"
+            [ngClass]="{ hide: !column.state.isCumulativeVisible, 'data-cell-60-only': true }"
+            [pTooltip]="getStatModel(column, investor)['cumulativeRecallableDistribution'] | numberFormat"
+          >
+            {{ getStatModel(column, investor)['cumulativeRecallableDistribution'] | numberFormat }}
+          </td>
+          <td
+            class="orange-col"
+            [ngClass]="{ hide: !column.state.isCumulativeVisible, 'data-cell-60-only': true }"
+            [pTooltip]="getStatModel(column, investor)['cumulativeNonRecallableDistribution'] | numberFormat"
+          >
+            {{ getStatModel(column, investor)['cumulativeNonRecallableDistribution'] | numberFormat }}
+          </td>
+          <td
+            class="orange-col"
+            [ngClass]="{ hide: !column.state.isCumulativeVisible, 'data-cell-60-only': true }"
+            [pTooltip]="getStatModel(column, investor)['cumulativeDividendsDistribution'] | numberFormat"
+          >
+            {{ getStatModel(column, investor)['cumulativeDividendsDistribution'] | numberFormat }}
+          </td>
+          <td
+            class="orange-col"
+            [ngClass]="{ hide: !column.state.isCumulativeVisible, 'data-cell-60': true }"
+            [pTooltip]="getStatModel(column, investor)['cumulativeDistribution'] | numberFormat"
+          >
+            {{ getStatModel(column, investor)['cumulativeDistribution'] | numberFormat }}
+          </td>
+          <td
+            class="yellow-col"
+            [ngClass]="{ hide: !column.state.isStatsVisible, 'data-cell-60-only': true }"
+            [pTooltip]="getStatModel(column, investor)['unfundedCommitment'] | numberFormat"
+          >
+            {{ getStatModel(column, investor)['unfundedCommitment'] | numberFormat }}
+          </td>
+          <td
+            class="yellow-col"
+            [ngClass]="{ hide: !column.state.isStatsVisible, 'data-cell-60': true }"
+            [pTooltip]="getStatModel(column, investor)['netCapitalContribution'] | numberFormat"
+          >
+            {{ getStatModel(column, investor)['netCapitalContribution'] | numberFormat }}
+          </td>
+        </ng-container>
+      </tr>
+      <tr id="noticeTotalsRow" class="footer-row" *ngIf="rowIndex == investors.length - 1">
+        <td pFrozenColumn class="total">{{ 'NOTICE.TOTAL' | translate }}</td>
+        <td pFrozenColumn class="total-amount">
+          {{ totalAmount | numberFormat }}
+        </td>
+        <td pFrozenColumn class="total-portion">--</td>
+
+        <ng-container *ngFor="let column of columns; let i = index; trackBy: trackByFn">
+          <td class="footer-cell-150" *ngIf="column.drawdownSubTypeList.length == 0">-</td>
+          <ng-container *ngIf="column.drawdownSubTypeList.length != 0">
+            <td
+              class="footer-cell-150-padding"
+              *ngFor="let subType of column.drawdownSubTypeList; let j = index; trackBy: trackByFn"
+            >
+              {{ getSubTypeTotalAmount(subType) | numberFormat }}
+            </td>
+            <td class="footer-cell-80-padding">
+              {{ getDrawdownTotals(column) | numberFormat }}
+            </td>
+            <td class="footer-cell-80-padding">
+              {{ getSharesIssuedTotals(column) | numberFormat }}
+            </td>
+          </ng-container>
+          <td
+            [ngClass]="{ hide: !column.state.isShareholdingVisible, 'footer-cell-80-overflow': true }"
+            [pTooltip]="getStatsTotalByField(column, 'cumulativeIssuedNbOfShares') | numberFormat"
+          >
+            {{ getStatsTotalByField(column, 'cumulativeIssuedNbOfShares') | numberFormat }}
+          </td>
+          <td
+            [ngClass]="{ hide: !column.state.isShareholdingVisible, 'footer-cell-80-overflow': true }"
+            [pTooltip]="getStatsTotalByField(column, 'cumulativeRedeemedNbOfShares') | numberFormat"
+          >
+            {{ getStatsTotalByField(column, 'cumulativeRedeemedNbOfShares') | numberFormat }}
+          </td>
+          <td
+            [ngClass]="{ hide: !column.state.isShareholdingVisible, 'footer-cell-60-overflow': true }"
+            [pTooltip]="getStatsTotalByField(column, 'numberOfShares') | numberFormat"
+          >
+            {{ getStatsTotalByField(column, 'numberOfShares') | numberFormat }}
+          </td>
+          <td
+            [ngClass]="{ hide: !column.state.isShareholdingVisible, 'footer-cell-60-border-overflow': true }"
+            [pTooltip]="getStatsTotalByField(column, 'percentageShareholding') | numberFormat"
+          >
+            {{ getStatsTotalByField(column, 'percentageShareholding') | numberFormat }}
+          </td>
+          <td
+            [ngClass]="{ hide: !column.state.isCumulativeVisible, 'footer-cell-80-overflow': true }"
+            [pTooltip]="getStatsTotalByField(column, 'cumulativeDrawdownContribution') | numberFormat"
+          >
+            {{ getStatsTotalByField(column, 'cumulativeDrawdownContribution') | numberFormat }}
+          </td>
+          <td
+            [ngClass]="{ hide: !column.state.isCumulativeVisible, 'footer-cell-60-overflow': true }"
+            [pTooltip]="getStatsTotalByField(column, 'cumulativeRecallableDistribution') | numberFormat"
+          >
+            {{ getStatsTotalByField(column, 'cumulativeRecallableDistribution') | numberFormat }}
+          </td>
+          <td
+            [ngClass]="{ hide: !column.state.isCumulativeVisible, 'footer-cell-60-overflow': true }"
+            [pTooltip]="getStatsTotalByField(column, 'cumulativeNonRecallableDistribution') | numberFormat"
+          >
+            {{ getStatsTotalByField(column, 'cumulativeNonRecallableDistribution') | numberFormat }}
+          </td>
+          <td
+            [ngClass]="{ hide: !column.state.isCumulativeVisible, 'footer-cell-60-overflow': true }"
+            [pTooltip]="getStatsTotalByField(column, 'cumulativeDividendsDistribution') | numberFormat"
+          >
+            {{ getStatsTotalByField(column, 'cumulativeDividendsDistribution') | numberFormat }}
+          </td>
+          <td
+            [ngClass]="{ hide: !column.state.isCumulativeVisible, 'footer-cell-60-border-overflow': true }"
+            [pTooltip]="getStatsTotalByField(column, 'cumulativeDistribution') | numberFormat"
+          >
+            {{ getStatsTotalByField(column, 'cumulativeDistribution') | numberFormat }}
+          </td>
+          <td
+            [ngClass]="{ hide: !column.state.isStatsVisible, 'footer-cell-60-border-overflow': true }"
+            [pTooltip]="getStatsTotalByField(column, 'unfundedCommitment') | numberFormat"
+          >
+            {{ getStatsTotalByField(column, 'unfundedCommitment') | numberFormat }}
+          </td>
+          <td
+            [ngClass]="{ hide: !column.state.isStatsVisible, 'footer-cell-60-border-overflow': true }"
+            [pTooltip]="getStatsTotalByField(column, 'netCapitalContribution') | numberFormat"
+          >
+            {{ getStatsTotalByField(column, 'netCapitalContribution') | numberFormat }}
+          </td>
+        </ng-container>
+      </tr>
+    </ng-template>
+  </p-table>
+</div>
+
+<p-overlayPanel #overlay [dismissable]="true">
+  <div class="p-grind">
+    <div class="form-group p-col-12">
+      <label class="control-label">{{ 'NOTICE.ALLOCATION_TYPE' | translate }} :</label>
+      <div class="portionInfo">
+        {{ getAllocationType() }}
+      </div>
+    </div>
+  </div>
+</p-overlayPanel>

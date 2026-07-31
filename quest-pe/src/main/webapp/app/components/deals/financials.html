@@ -1,0 +1,55 @@
+<page-loader show-loader="loaderPage"></page-loader>
+<scroll-top></scroll-top>
+<div class="actions-view">
+	<span class="actions-view-container clearfx">
+		<button class="btn btn-default actions-btn" ng-click="add()">
+			<i class="fa fa-file-text-o" aria-hidden="true"></i>
+			Add Financial
+		</button>	
+	</span>
+	
+	<div class="form-inline clearfx advanced-search-container">
+	    <div class="pull-right">
+	    	<button class="btn advanced-search" ng-click="showUpload = !showUpload" ng-class>
+	    		<span><i class="fa fa-cloud-upload" aria-hidden="true"></i></span>
+			</button>
+	    </div>
+    </div>			
+	<!---------------------------------------------------------------->
+	<div class="upload-container clearfx" uib-collapse="!showUpload">
+		<div class="clearfx">					
+			<div class="pull-right">
+				<input type="file" accept=".csv" name="activityDocuments" id="file" class="inputfile" multiple ng-model="filesToUpload[0].name"/>
+				<label for="file">
+					<i class="fa fa-plus-circle" aria-hidden="true"></i>
+				    CSV file
+				</label> 
+				<button class="btn btn-default btn-import" ng-disabled="filesToUpload.length==0" ng-click="uploadFiles()">
+					<i  class="fa fa-cloud-upload btn-import bg-color-upload" aria-hidden="true"> Import</i>
+				</button>		
+			</div>
+		</div>
+		
+		<div  class="selected-file-container">
+			<div class="uploaded-file" ng-show="filesToUpload.length>0">						
+				<span class="progress-label">{{filesToUpload[filesToUpload.length-1].name}}							
+                	<i ng-click="removeFromUploader(filesToUpload[filesToUpload.length-1])" class="fa fa-times-circle remove-file" aria-hidden="true"></i>		                
+				</span>
+                <div class="file-size">
+                	<span>{{filesToUpload[filesToUpload.length-1].humanSize}}</span>
+                </div>
+                <progress style="width:95%;" value="{{filesToUpload[filesToUpload.length-1].loaded}}" max="{{filesToUpload[filesToUpload.length-1].size}}"></progress>
+			</div>
+			<div class="uploaded-file" ng-if="uploadedFile">
+             	<span>{{uploadedFile.name}}</span>
+             	<a ng-href="/africinvest-erp/rest/erp/files/download/{{uploadedFile.id}}">
+           			<i class="fa fa-download download-file" aria-hidden="true"></i>
+           		</a>						
+			</div>
+           </div>			
+	</div>
+	<!------------------------------------------------------------- -->	
+</div>
+<div class="actions-results">
+	<custom-grid theme="grid-theme" class="scrollable" ng-if="showGrid" id="contactGrid" column-defs="columnDefs" data="data" options="options" pagination-options="paginationOptions" exporter-file-name="'Financials'"></custom-grid>
+</div>

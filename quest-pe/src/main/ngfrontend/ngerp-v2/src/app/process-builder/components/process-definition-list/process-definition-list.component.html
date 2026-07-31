@@ -1,0 +1,72 @@
+<p-toast key="pocessToastr"></p-toast>
+<div class="header-component p-grid">
+  <div class="p-col-6">
+    <label class="component-title"
+      >{{ 'PROCESS_DEFINITION_DETAIL.PROCESS' | translate }} {{ 'PROCESS_BUILDER.EDITOR' | translate }}</label
+    >
+  </div>
+
+  <div class="righ-boutton p-col-6" align="right">
+    <button
+      pButton
+      type="button"
+      label="Add New {{ 'PROCESS_DEFINITION_DETAIL.PROCESS' | translate }}"
+      class="btn-add"
+      (click)="openAddProcessWindow()"
+      id="addProcessBuilder"
+    ></button>
+  </div>
+</div>
+
+<q-table
+  [value]="processDefinitionList"
+  [tableUtil]="tableUtil"
+  (onEdit)="openEditProcessWindow($event.entity)"
+  (td)="tableDirective = $event"
+  id="listProcessBuilder"
+>
+  <ng-template qTemplate="name" let-process>{{ process.name }}</ng-template>
+  <ng-template qTemplate="workflow" let-process>{{ process.workflow?.name }}</ng-template>
+  <ng-template qTemplate="description" let-process>{{ process.description }}</ng-template>
+
+  <ng-template qTemplate="controlButtons" let-process>
+    <td
+      [ngClass]="featureToggleService.isVisible('AUDIT.VIEW_HISTORY') ? 'tab-col-3btn' : 'tab-col-2btn'"
+      align="right"
+    >
+      <button
+        pButton
+        type="button"
+        icon="fa fa-pencil"
+        class="icon-btn blue-border-btn"
+        (click)="openEditProcessWindow(process)"
+        id="editworkflowConfig"
+      ></button>
+
+      <button
+        pButton
+        class="icon-btn blue-border-btn"
+        (click)="showPanel($event, op)"
+        icon="fas fa fa-ellipsis-h"
+        pTooltip="More options"
+      ></button>
+
+      <p-overlayPanel #op class="panel-deal no-padding panel-snap" [ngStyle]="{ width: '400px' }">
+        <div
+          *ngIf="featureToggleService.isVisible('AUDIT.VIEW_HISTORY')"
+          (click)="viewHistory(process)"
+          class="more-buttons-container"
+          id="auditworkflowConfig"
+        >
+          <button class="blue-border-btn icon-btn More-buttons" icon="pi pi-file" pButton type="button"></button>
+          <span class="More-buttons-text">Audit</span>
+        </div>
+        <div (click)="remove(process)" id="deleteworkflowConfig" class="more-buttons-container">
+          <button class="icon-btn blue-border-btn More-buttons" icon="pi pi-trash" pButton type="button"></button>
+
+          <span class="More-buttons-text">Delete</span>
+        </div>
+      </p-overlayPanel>
+    </td>
+  </ng-template>
+</q-table>

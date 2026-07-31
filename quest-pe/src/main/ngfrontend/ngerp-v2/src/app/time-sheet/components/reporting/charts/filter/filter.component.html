@@ -1,0 +1,64 @@
+<form [formGroup]="form">
+  <div class="p-grid">
+    <div class="form-group" [ngClass]="{ 'p-col-3': withPosition, 'p-col-6': !withPosition }">
+      <label class="control-label">Months</label>
+      <p-autoComplete
+        #searchDirective="searchDirective"
+        search-directive
+        formControlName="months"
+        [suggestions]="searchDirective.searchResults"
+        (completeMethod)="searchDirective.simpleSyncSearch($event, months)"
+        [forceSelection]="true"
+        [multiple]="true"
+        [dropdown]="true"
+      >
+      </p-autoComplete>
+    </div>
+    <div class="form-group" [ngClass]="{ 'p-col-3': withPosition, 'p-col-6': !withPosition }">
+      <label class="control-label">Collaborator</label>
+      <p-autoComplete
+        #searchDirective="searchDirective"
+        search-directive
+        field="name"
+        formControlName="collaboratorList"
+        [suggestions]="searchDirective.searchResults"
+        (completeMethod)="searchDirective.syncSearch($event, collaborators, 'name')"
+        [forceSelection]="true"
+        [multiple]="true"
+        [dropdown]="true"
+      >
+      </p-autoComplete>
+    </div>
+    <div class="p-col-3 form-group" *ngIf="withPosition">
+      <label class="control-label">Position</label>
+      <p-autoComplete
+        formControlName="positions"
+        [forceSelection]="true"
+        [multiple]="true"
+        [dropdown]="true"
+        field="value"
+        (onSelect)="changeSuggestions()"
+        (onClear)="changeSuggestions()"
+        [suggestions]="searchDirective.searchResults"
+        (completeMethod)="searchDirective.syncSearch($event, parameters.positions, 'value')"
+      >
+      </p-autoComplete>
+    </div>
+    <div class="p-col-3 form-group" *ngIf="withPosition">
+      <label class="control-label">Year</label>
+      <p-autoComplete
+        formControlName="year"
+        [forceSelection]="true"
+        [dropdown]="true"
+        [(ngModel)]="filterYear"
+        field="label"
+        (onClear)="filterYear = null"
+        [suggestions]="searchDirective.searchResults"
+        (completeMethod)="searchDirective.syncSearch($event, years, 'label')"
+        [size]="30"
+        [minLength]="1"
+      >
+      </p-autoComplete>
+    </div>
+  </div>
+</form>

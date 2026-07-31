@@ -1,0 +1,108 @@
+<div class="p-grid">
+  <div class="p-col-12" align="right">
+    <button
+      pButton
+      type="button"
+      label="{{ 'INVESTOR.ADD_INVESTOR' | translate }}"
+      class="orange-btn"
+      (click)="add()"
+      id="addInvestorProtal"
+    ></button>
+  </div>
+</div>
+<div>
+  <div>
+    <q-table
+      [value]="investors"
+      [tableUtil]="tableUtil"
+      (onPageLoad)="onPageLoad()"
+      (onEdit)="edit($event.entity)"
+      (td)="tableDirective = $event"
+      id="investorPortalList"
+    >
+      <ng-template qTemplate="img" let-user>
+        <img
+          width="32"
+          height="32"
+          [src]="(getUserProfilePicture(user.imageDto?.id) | async) || 'assets/img/user.png'"
+          alt="Image"
+        />
+      </ng-template>
+      <ng-template qTemplate="name" let-user>{{ user.firstName }} {{ user.lastName }}</ng-template>
+      <ng-template qTemplate="email" let-user>{{ user.email }}</ng-template>
+      <ng-template qTemplate="investors" let-user>
+        <div multiple-values-grid-column [valuesGridColumns]="user.investors"></div>
+      </ng-template>
+      <ng-template qTemplate="login" let-user>{{ user.login }}</ng-template>
+      <ng-template qTemplate="createdOn" let-user>{{ user.creationDate | date : 'dd/MM/yyyy hh:mm a' }} </ng-template>
+      <ng-template qTemplate="enabled" let-user>
+        <p-inputSwitch
+          id="investorPortalEnabled"
+          class="wide-switch full-width-switch"
+          [(ngModel)]="user.enabled"
+          [disabled]="true"
+          (click)="handleChange(user)"
+        ></p-inputSwitch>
+      </ng-template>
+      <ng-template qTemplate="lastLoginDate" let-user
+        >{{ user.lastLoginDate | date : 'dd/MM/yyyy hh:mm a' }}
+      </ng-template>
+      <ng-template qTemplate="accountStatus" let-user>
+        <div
+          [ngClass]="{
+            account_activated: user.accountStatus === 'ACCOUNT_ACTIVATED',
+            account_locked: user.accountStatus === 'ACCOUNT_LOCKED',
+            account_created: user.accountStatus === 'ACCOUNT_CREATED'
+          }"
+        >
+          {{ user.accountStatus | status }}
+        </div>
+      </ng-template>
+      <ng-template qTemplate="passwordStatus" let-user>
+        <div
+          [ngClass]="{
+            password_reset: user.passwordStatus === 'PASSWORD_RESET',
+            default_password_generated: user.passwordStatus === 'DEFAULT_PASSWORD_GENERATED',
+            default_password_changed: user.passwordStatus === 'DEFAULT_PASSWORD_CHANGED'
+          }"
+        >
+          {{ user.passwordStatus | status }}
+        </div>
+      </ng-template>
+      <ng-template qTemplate="controlButtons" let-user>
+        <td [ngClass]="activeAudit ? 'tab-col-3btn' : 'tab-col-2btn'">
+          <div id="investorPortalActions">
+            <button pButton class="icon-btn blue-border-btn" icon="fa fa-pencil" (click)="edit(user)"></button>
+
+            <button
+              pButton
+              class="icon-btn blue-border-btn"
+              (click)="showPanel($event, op)"
+              icon="fas fa fa-ellipsis-h"
+              pTooltip="More options"
+            ></button>
+
+            <p-overlayPanel #op class="panel-deal no-padding panel-snap" [ngStyle]="{ width: '400px' }">
+              <div
+                *ngIf="featureToggleService.isVisible('AUDIT.VIEW_HISTORY')"
+                (click)="viewUserHistory(user)"
+                class="more-buttons-container"
+                id="auditinvestor"
+              >
+                <button class="blue-border-btn icon-btn More-buttons" icon="pi pi-file" pButton type="button"></button>
+                <span class="More-buttons-text">Audit</span>
+              </div>
+              <div (click)="delete(user)" class="more-buttons-container" id="deleteinvestorPortal">
+                <button class="icon-btn blue-border-btn More-buttons" icon="pi pi-trash" pButton type="button"></button>
+
+                <span class="More-buttons-text">Delete</span>
+              </div>
+            </p-overlayPanel>
+          </div>
+        </td>
+      </ng-template>
+    </q-table>
+  </div>
+</div>
+
+<p-toast></p-toast>

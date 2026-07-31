@@ -1,0 +1,100 @@
+<div class="p-grid">
+  <div class="p-col-12" align="right">
+    <button
+      pButton
+      type="button"
+      label="{{ 'COMPONENT_NAME.ADD_COMPANY_PROFILE' | translate }}"
+      class="orange-btn"
+      (click)="add()"
+      id="addcompanyProfile"
+    ></button>
+  </div>
+</div>
+<div class="section-not-found" *ngIf="companies.length == 0">
+  {{ 'TABLE.NO_COMPANIES_PROFILES_FOUND' | translate }}
+</div>
+<div id="companyProfileList" *ngIf="!(companies.length == 0)">
+  <s-table
+    (onTableColumnVisibilityChange)="updateTableColumnsVisibility($event)"
+    (onEdit)="edit($event.entity)"
+    [sTableConfig]="sTableConfig"
+    [tableColumns]="tableColumns"
+    [elements]="companies"
+  >
+    <ng-template qTemplate="countries" let-rowData>
+      <td>
+        <div multiple-values-grid-column [valuesGridColumns]="rowData.countries"></div>
+      </td>
+    </ng-template>
+
+    <ng-template qTemplate="office" let-rowData>
+      <td>
+        {{ rowData.office?.officeName }}
+      </td>
+    </ng-template>
+
+    <ng-template qTemplate="sectors" let-rowData>
+      <td>
+        <div multiple-values-grid-column [valuesGridColumns]="rowData.sectors"></div>
+      </td>
+    </ng-template>
+
+    <ng-template qTemplate="sector" let-rowData>
+      <td>
+        <div multiple-values-grid-column [valuesGridColumns]="rowData.sector"></div>
+      </td>
+    </ng-template>
+
+    <ng-template qTemplate="funds" let-rowData>
+      <td>
+        <div multiple-values-grid-column [valuesGridColumns]="rowData.funds"></div>
+      </td>
+    </ng-template>
+
+    <ng-template qTemplate="description" let-rowData>
+      <td>
+        <div [froalaView]="rowData.description | limitTo : 70"></div>
+      </td>
+    </ng-template>
+
+    <ng-template appTableButtons let-rowData>
+      <td>
+        <div id="companyProfileActions">
+          <button
+            pButton
+            class="icon-btn blue-border-btn"
+            icon="fa fa-pencil"
+            (click)="edit(rowData)"
+            id="editcompanyProfile"
+          ></button>
+
+          <button
+            pButton
+            class="icon-btn blue-border-btn"
+            (click)="showPanel($event, op)"
+            icon="fas fa fa-ellipsis-h"
+            pTooltip="More options"
+          ></button>
+
+          <p-overlayPanel #op class="panel-deal no-padding panel-snap" [ngStyle]="{ width: '400px' }">
+            <div
+              *ngIf="featureToggleService.isVisible('AUDIT.VIEW_HISTORY')"
+              (click)="viewHistory(rowData)"
+              class="more-buttons-container"
+              id="auditCompanyProfile"
+            >
+              <button class="blue-border-btn icon-btn More-buttons" icon="pi pi-file" pButton type="button"></button>
+              <span class="More-buttons-text">Audit</span>
+            </div>
+            <div (click)="delete(rowData)" id="deleteCompanyProfile" class="more-buttons-container">
+              <button class="icon-btn blue-border-btn More-buttons" icon="pi pi-trash" pButton type="button"></button>
+
+              <span class="More-buttons-text">Delete</span>
+            </div>
+          </p-overlayPanel>
+        </div>
+      </td>
+    </ng-template>
+  </s-table>
+</div>
+<p-toast></p-toast>

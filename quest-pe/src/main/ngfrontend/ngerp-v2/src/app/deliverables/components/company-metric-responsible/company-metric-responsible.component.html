@@ -1,0 +1,40 @@
+<ng-container *ngFor="let categoryResponsibles of companyMetricResponsibleList">
+  <p-fieldset [legend]="categoryResponsibles.category.value">
+    <div class="form-group p-col-12" #searchDirective="searchDirective" search-directive>
+      <label class="control-label"><i class="fas fa-users"></i> {{ 'DELIVRABLES.RESPONSIBLES' | translate }}</label>
+      <!-- <div class="p-inputgroup">
+        <span class="p-inputgroup-addon"><i class="fas fa-search"></i></span>
+        <p-autoComplete
+          [suggestions]="searchDirective.searchResults"
+          field="name"
+          [(ngModel)]="categoryResponsibles.responsibles"
+          [forceSelection]="true"
+          (completeMethod)="searchDirective.asyncSearch($event, searchService.searchUsers)"
+          [minLength]="1"
+          [multiple]="true"
+          dropdown="true"
+          required
+        >
+        </p-autoComplete>
+      </div> -->
+      <custom-search-auto-complete
+        [searchMethod]="searchService.searchUsers"
+        [coverter]="searchService.groupUsers"
+        [(model)]="categoryResponsibles.responsibles"
+        [submitted]="submitted"
+        [isMultipleSelection]="true"
+      >
+      </custom-search-auto-complete>
+    </div>
+  </p-fieldset>
+</ng-container>
+<p-footer>
+  <button
+    type="button"
+    pButton
+    (click)="closeWindow()"
+    label="{{ 'BUTTON.CANCEL' | translate }}"
+    class="gray-btn"
+  ></button>
+  <button type="submit" pButton (click)="save()" label="{{ 'BUTTON.SAVE' | translate }}" class="orange-btn"></button>
+</p-footer>

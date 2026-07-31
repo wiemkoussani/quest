@@ -1,0 +1,94 @@
+<div class="header-component p-grid">
+  <div class="p-col-3">
+    <label class="component-title">{{ build.title | titlecase }}</label>
+  </div>
+</div>
+<div class="p-grid">
+  <div class="p-col-3">
+    <p-fieldset legend="{{ 'RELEASE_NOTES.BUILD_DESCRIPTION_WHATS_NEW' | translate }}">
+      <div [froalaView]="build.description" id="Whatsnew"></div>
+    </p-fieldset>
+  </div>
+  <div class="p-col-9">
+    <div>
+      <p-fieldset legend="{{ 'RELEASE_NOTES.BUG_FIXES' | translate }}" id="bugfixes">
+        <div *ngIf="fixCommits.length == 0" class="no-items-bg">
+          <h2 class="no-items">{{ 'RELEASE_NOTES.NO_ITEMS_FOUND' | translate }}</h2>
+        </div>
+        <div *ngIf="fixCommits.length != 0">
+          <div *ngFor="let commit of fixCommits">
+            <div class="card">
+              <a class="font-size">
+                <a class="release-note-msg"> {{ 'RELEASE_NOTES.COMMIT_TIME' | translate }} : </a>
+                {{ commit.commitTime }}
+              </a>
+              <br />
+              <a class="font-size"> <a class="content"> HashCode : </a> {{ commit.commitIdDescribeShort }} </a>
+              <br />
+              <a class="font-size">
+                <a class="content"> {{ 'RELEASE_NOTES.TITLE' | translate }} : </a> {{ commit.title }}
+              </a>
+              <br />
+              <div class="inline-block">
+                <a class="content n2">{{ 'RELEASE_NOTES.DESCRIPTION' | translate }} :</a>
+                <a [innerHTML]="commit.description" class="commt-disc"></a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </p-fieldset>
+      <p-fieldset legend="{{ 'RELEASE_NOTES.FEATURES' | translate }}" id="features">
+        <div *ngIf="featCommits.length == 0" class="no-items-bg">
+          <h2 class="no-items">{{ 'RELEASE_NOTES.NO_ITEMS_FOUND' | translate }}</h2>
+        </div>
+        <div *ngIf="featCommits.length != 0">
+          <div *ngFor="let commit of featCommits">
+            <div class="card">
+              <a class="font-size">
+                <a class="release-note-msg"> {{ 'RELEASE_NOTES.COMMIT_TIME' | translate }} : </a>
+                {{ commit.commitTime }}
+              </a>
+              <br />
+              <a class="font-size"> <a class="content"> HashCode : </a> {{ commit.commitIdDescribeShort }} </a>
+              <br />
+              <a class="font-size">
+                <a class="content"> {{ 'RELEASE_NOTES.TITLE' | translate }} : </a> {{ commit.title }}
+              </a>
+              <br />
+              <div class="inline-block">
+                <a class="content n2">{{ 'RELEASE_NOTES.DESCRIPTION' | translate }} :</a>
+                <a [innerHTML]="commit.description" class="commt-disc"></a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </p-fieldset>
+      <p-fieldset legend="{{ 'RELEASE_NOTES.OTHERS' | translate }}" id="others">
+        <div *ngIf="otherCommits.length == 0" class="no-items-bg">
+          <h2 class="no-items">{{ 'RELEASE_NOTES.NO_ITEMS_FOUND' | translate }}</h2>
+        </div>
+        <div *ngIf="otherCommits.length != 0">
+          <div *ngFor="let commit of otherCommits">
+            <div class="card">
+              <a class="font-size">
+                <a class="release-note-msg"> {{ 'RELEASE_NOTES.COMMIT_TIME' | translate }} : </a>
+                {{ commit.commitTime }}
+              </a>
+              <br />
+              <a class="font-size"> <a class="content"> HashCode : </a> {{ commit.commitIdDescribeShort }} </a>
+              <br />
+              <a class="font-size">
+                <a class="content"> {{ 'RELEASE_NOTES.TITLE' | translate }} : </a> {{ commit.title }}
+              </a>
+              <br />
+              <div class="inline-block">
+                <a class="content n2">{{ 'RELEASE_NOTES.DESCRIPTION' | translate }} : </a>
+                <a [innerHTML]="commit.description" class="commt-disc"></a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </p-fieldset>
+    </div>
+  </div>
+</div>

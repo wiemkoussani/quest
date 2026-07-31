@@ -1,0 +1,985 @@
+<p-toast></p-toast>
+<div id="chatSection">
+  <div id="chatHeader" class="header">
+    <div class="p-col-10 header-container">
+      <div *ngIf="!currentConversation.chatBot">
+        <img
+          *ngIf="
+            currentConversation != undefined && !currentConversation.group && selectedMember.member.image == undefined
+          "
+          alt="profile_img1"
+          class="image_sender"
+          src="assets/img/user1.png"
+        />
+        <img
+          *ngIf="
+            currentConversation != undefined &&
+            !currentConversation.group &&
+            currentConversation.members.length != 1 &&
+            selectedMember.member.image != undefined &&
+            selectedMember.member.image.id != undefined
+          "
+          alt="profile_img2"
+          class="image_sender"
+          [src]="getSenderBlobPath(selectedMember.member.image).blobPath"
+        />
+
+        <img
+          *ngIf="
+            currentConversation != undefined &&
+            !leftGroup &&
+            !currentConversation.group &&
+            currentConversation.members.length == 1 &&
+            selectedMember != undefined &&
+            selectedMember.id == currentMember.id &&
+            currentMember.member.image != undefined
+          "
+          alt="profile_img"
+          class="image_sender"
+          src="{{ currentMember.member.image.blobPath }}"
+        />
+        <img
+          *ngIf="currentConversation != undefined && currentConversation.group && currentConversation.image == null"
+          alt="profile_img3"
+          class="image_sender"
+          src="assets/img/group-image.jpg"
+        />
+        <img
+          *ngIf="currentConversation != undefined && currentConversation.group && currentConversation.image != null"
+          alt="profile_img4"
+          class="image_sender"
+          src="{{ currentConversation.image.blobPath }}"
+        />
+      </div>
+      <img
+        *ngIf="currentConversation.chatBot"
+        alt="profile_img1"
+        class="image_sender"
+        src="assets/img/chat-bot-image.jpg"
+      />
+
+      <div
+        *ngIf="currentConversation != undefined && currentConversation.group && currentConversation.name != null"
+        class="conversation"
+      >
+        {{ currentConversation.name | titlecase }}
+      </div>
+      <div
+        *ngIf="currentConversation != undefined && !currentConversation.group && selectedMember != null"
+        class="conversation"
+      >
+        {{ selectedMember.name | titlecase }}
+      </div>
+    </div>
+
+    <div class="p-col-2 pull-left no-padding setting-container">
+      <i pTooltip="search" tooltipPosition="top" class="search-icon" (click)="displaySearchInput()">
+        <lord-icon src="assets/icons/kkvxgpti.json" trigger="hover" colors="primary:#4299c9" class="search-icon-anime">
+        </lord-icon>
+      </i>
+      <p-menubar
+        *ngIf="!currentConversation.group"
+        [model]="conversationConfig"
+        class="p-col pull-right no-padding"
+        styleClass="usermanagment-menu"
+      ></p-menubar>
+      <p-menubar
+        *ngIf="
+          currentConversation != undefined && currentConversation.group && !currentConversation.currentMemberLeftGroup
+        "
+        [model]="groupConversationConfig"
+        class="p-col pull-right no-padding"
+        styleClass="usermanagment-menu"
+      ></p-menubar>
+      <p-menubar
+        *ngIf="currentConversation && currentConversation.group && currentConversation.currentMemberLeftGroup"
+        [model]="groupConversationConfigForLeftMember"
+        class="p-col pull-right no-padding"
+        styleClass="usermanagment-menu"
+      ></p-menubar>
+    </div>
+    <div *ngIf="searchInputDisplay" id="chatSearchSection" class="search-container p-grid p-inputgroup">
+      <div class="p-col-8"></div>
+      <a href="#" (click)="cancelSearch()" class="cancel-button">Cancel</a>
+      <div>
+        <div class="search-arrows">
+          <i
+            [ngClass]="{ 'disabled-arrow': isUpArrowDisabled() }"
+            pTooltip="Previous Result"
+            tooltipPosition="bottom"
+            class="add-identifier-btn"
+            (click)="searchArrowUp()"
+          >
+            <lord-icon
+              src="assets/icons/dwoxxgps.json"
+              trigger="hover"
+              colors="primary:#4899c7"
+              class="add-identifier-icon"
+            >
+            </lord-icon>
+          </i>
+          <i
+            [ngClass]="{ 'disabled-arrow': isDownArrowDisabled() }"
+            pTooltip="Next Result"
+            tooltipPosition="bottom"
+            class="add-identifier-btn"
+            (click)="searchArrowDown()"
+          >
+            <lord-icon
+              src="assets/icons/rmkahxvq.json"
+              trigger="hover"
+              colors="primary:#4899c7"
+              class="add-identifier-icon"
+            >
+            </lord-icon>
+          </i>
+        </div>
+        <div class="search-count" *ngIf="searchWord != '' && searchedMessagesCount >= 0">
+          {{ searchArrowIndex }}/{{ searchedMessagesCount }}
+        </div>
+      </div>
+      <div class="p-col-2">
+        <span class="p-inputgroup-addon"><i class="pi pi-search"></i></span>
+        <input
+          type="text"
+          pInputText
+          [(ngModel)]="searchWord"
+          (keyup)="searchMessages(searchWord)"
+          class="search-input"
+          placeholder="{{ 'CHAT.SEARCH' | translate }}"
+        />
+        <div class="found-label" *ngIf="searchWord != '' && searchedMessagesCount >= 0">
+          {{ searchedMessagesCount }} {{ 'CHAT.MATCHES_FOUND' | translate }} !
+        </div>
+      </div>
+    </div>
+  </div>
+  <div id="chatMessagesSection" class="chat">
+    <div *ngIf="(messages | async)?.length !== 0" class="p-col-12 no-padding">
+      <div id="chatMessagesContainer" class="container" #scrollDiv (scroll)="onScroll($event)">
+        <div *ngFor="let msg of messages | async; let i = index" [messageRef]="msg" #messageElement>
+          {{ scrollToMessage(msg) }}
+          <ng-container *ngIf="i === 0 || isDifferentDate(messages | async, i)">
+            <div class="date-separator">
+              <span>{{ formatDateForDisplay(msg.sendingTime) }}</span>
+            </div>
+          </ng-container>
+          <div [ngClass]="{ 'forwarded-message': msg.forwarded }">
+            <i *ngIf="msg.forwarded" class="fa fa-share" pTooltip="{{ 'CHAT.MESSAGE_FORWARDED' | translate }}"></i>
+            <div *ngIf="msg.type == 'OTHER'">
+              <div *ngIf="msg.sender!.id !== currentMember!.id; then otherMemberMsg; else thisMemberMsg"></div>
+              <ng-template #otherMemberMsg class="d-flex justify-content-start mb-5">
+                <div class="container-2">
+                  <div *ngIf="isGroupConversation" class="sender">{{ msg.sender!.name | titlecase }}</div>
+                  <div class="img-sender-container" *ngIf="!currentConversation.chatBot">
+                    <img
+                      *ngIf="msg.sender.member.image == undefined"
+                      alt="no_img"
+                      class="image_sender"
+                      src="assets/img/user1.png"
+                    />
+                    <img
+                      *ngIf="msg.sender.member.image != undefined"
+                      alt="profile_img"
+                      class="image_sender"
+                      [src]="getSenderBlobPath(msg.sender.member.image).blobPath"
+                    />
+                  </div>
+                  <img
+                    *ngIf="currentConversation.chatBot"
+                    alt="profile_img1"
+                    class="image_sender"
+                    src="assets/img/chat-bot-image.jpg"
+                  />
+
+                  <div
+                    *ngIf="msg.documents.length != 0 && !msg.deleted && msg.message == null"
+                    class="msg rcvd inline-block"
+                  >
+                    <div *ngIf="msg.content != null && !msg.deleted">
+                      <div [froalaView]="msg.content"></div>
+                      <div
+                        *ngIf="isContainingLink(msg.content) != null && msg.embeddedHtmlUrl != null"
+                        [innerHTML]="msg.embeddedHtmlUrl"
+                      ></div>
+                    </div>
+                    <div *ngFor="let messageDocument of msg.documents">
+                      <div
+                        *ngIf="messageDocument.document.blobPath != undefined && messageDocument.fileType == 'OTHER'"
+                      >
+                        <a (click)="downloadFile(messageDocument.document.id, messageDocument.document.name)"
+                          ><i class="pi pi-paperclip document">{{ messageDocument.document.name }}</i>
+                        </a>
+                      </div>
+                      <div
+                        *ngIf="messageDocument.document.blobPath != undefined && messageDocument.fileType == 'IMAGE'"
+                        class="msg rcvd inline-block"
+                      >
+                        <img
+                          height="100px"
+                          src="{{ messageDocument.document.blobPath }}"
+                          width="100px"
+                          alt="image"
+                          (click)="viewFile(messageDocument.document.id, messageDocument.document.name)"
+                        />
+                      </div>
+                      <div
+                        *ngIf="messageDocument.document.blobPath != undefined && messageDocument.fileType == 'VIDEO'"
+                        class="msg rcvd inline-block"
+                      >
+                        <video controls height="15rem" width="15rem">
+                          <source src="{{ messageDocument.document.blobPath }}" />
+                        </video>
+                      </div>
+                    </div>
+                  </div>
+                  <div
+                    *ngIf="
+                      msg.message == null &&
+                      msg.content != null &&
+                      !msg.deleted &&
+                      msg.documents.length === 0 &&
+                      msg.message == null
+                    "
+                    class="msg rcvd inline-block"
+                  >
+                    <div [froalaView]="msg.content | highlighter : searchWord : false : 'partial'"></div>
+                    <div
+                      *ngIf="isContainingLink(msg.content) != null && msg.embeddedHtmlUrl != null"
+                      [innerHTML]="msg.embeddedHtmlUrl"
+                    ></div>
+                  </div>
+                  <div
+                    *ngIf="msg.message == null && msg.deleted && msg.message == null"
+                    class="msg deleted-rcvd-msg inline-block"
+                  >
+                    {{ msg.sender.name | titlecase }} {{ 'CHAT.MESSAGE_REMOVED' | translate }}
+                  </div>
+
+                  <div *ngIf="msg.message != undefined && msg.message != null" class="msg rcvd inline-block">
+                    <div *ngIf="msg.message.documents != undefined && msg.message.documents.length > 0">
+                      <div
+                        *ngIf="msg.message.content != null && !msg.message.deleted"
+                        [froalaView]="msg.message.content | highlighter : searchWord : false : 'partial'"
+                      >
+                        <div [froalaView]="msg.message.content | highlighter : searchWord : false : 'partial'"></div>
+                        <div
+                          *ngIf="isContainingLink(msg.message.content) != null && msg.message.embeddedHtmlUrl != null"
+                          [innerHTML]="msg.message.embeddedHtmlUrl"
+                        ></div>
+                      </div>
+                      <div *ngIf="!msg.message.deleted">
+                        <div *ngFor="let messageDocument of msg.message.documents">
+                          <div *ngIf="messageDocument.document.blobPath !== undefined">
+                            <ng-container>
+                              <ng-container
+                                *ngIf="
+                                  getFileType(messageDocument.document.path) == 'IMAGE';
+                                  else videoOrOtherFileTemplate
+                                "
+                              >
+                                <img
+                                  [src]="messageDocument.document.blobPath"
+                                  alt="{{ messageDocument.document.name }}"
+                                  [style.width.px]="isImageResized(messageDocument.document.id) ? 400 : 200"
+                                  [style.height.px]="isImageResized(messageDocument.document.id) ? 400 : 200"
+                                  (click)="toggleImageSize(messageDocument.document.id)"
+                                />
+                                <div class="download-container">
+                                  <button
+                                    *ngIf="isImageResized(messageDocument.document.id)"
+                                    class="download-button"
+                                    (click)="downloadFile(documentItem.document.id, documentItem.document.name)"
+                                  >
+                                    Download
+                                  </button>
+                                </div>
+                              </ng-container>
+                              <ng-template #videoOrOtherFileTemplate>
+                                <ng-container *ngIf="messageDocument.fileType == 'VIDEO'; else otherFileTemplate">
+                                  <video
+                                    width="400"
+                                    height="300"
+                                    controls
+                                    [src]="messageDocument.document.blobPath"
+                                    alt="{{ messageDocument.document.name }}"
+                                  ></video>
+                                </ng-container>
+                              </ng-template>
+                              <ng-template #otherFileTemplate>
+                                <div
+                                  class="other-file"
+                                  (click)="downloadFile(messageDocument.document.id, messageDocument.document.name)"
+                                >
+                                  <i class="pi pi-paperclip document">{{ messageDocument.document.name }}</i>
+                                </div>
+                              </ng-template>
+                            </ng-container>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                    <div
+                      *ngIf="
+                        msg.message.content !== null &&
+                        !msg.message.deleted &&
+                        msg.message.documents != undefined &&
+                        msg.message.documents.length === 0
+                      "
+                      class="inline-block"
+                    >
+                      <div [froalaView]="msg.message.content | highlighter : searchWord : false : 'partial'"></div>
+                      <div
+                        *ngIf="isContainingLink(msg.message.content) != null && msg.message.embeddedHtmlUrl != null"
+                        [innerHTML]="msg.message.embeddedHtmlUrl"
+                      ></div>
+                    </div>
+                    <div *ngIf="msg.message.deleted" class="inline-block">
+                      {{ msg.message.sender.name | titlecase }} {{ 'CHAT.MESSAGE_REMOVED' | translate }}
+                    </div>
+                    <div class="sender-name-rcvd">
+                      {{ msg.message.sender.name | titlecase }} {{ msg.sendingTime | date : 'dd/MM/yyyy hh:mm a' }}
+                    </div>
+                    <hr />
+                    <div *ngIf="msg.content != null && !msg.deleted && msg.documents.length === 0" class="inline-block">
+                      <div [froalaView]="msg.content | highlighter : searchWord : false : 'partial'"></div>
+                      <div
+                        *ngIf="isContainingLink(msg.content) != null && msg.embeddedHtmlUrl != null"
+                        [innerHTML]="msg.embeddedHtmlUrl"
+                      ></div>
+                    </div>
+                    <div *ngIf="msg.documents !== null && msg.documents.length > 0" class="inline-block">
+                      <div *ngFor="let documentItem of msg.documents">
+                        <div *ngIf="documentItem.document.blobPath !== undefined">
+                          <ng-container>
+                            <ng-container
+                              *ngIf="getFileType(documentItem.document.path) == 'IMAGE'; else videoOrOtherFileTemplate"
+                            >
+                              <img
+                                [src]="documentItem.document.blobPath"
+                                alt="{{ documentItem.document.name }}"
+                                [style.width.px]="isImageResized(documentItem.document.id) ? 400 : 200"
+                                [style.height.px]="isImageResized(documentItem.document.id) ? 400 : 200"
+                                (click)="toggleImageSize(documentItem.document.id)"
+                              />
+                              <div class="download-container">
+                                <button
+                                  *ngIf="isImageResized(documentItem.document.id)"
+                                  class="download-button"
+                                  (click)="downloadFile(documentItem.document.id, documentItem.document.name)"
+                                >
+                                  Download
+                                </button>
+                              </div>
+                            </ng-container>
+                            <ng-template #videoOrOtherFileTemplate>
+                              <ng-container *ngIf="documentItem.fileType == 'VIDEO'; else otherFileTemplate">
+                                <video
+                                  width="400"
+                                  height="300"
+                                  controls
+                                  [src]="documentItem.document.blobPath"
+                                  alt="{{ documentItem.document.name }}"
+                                ></video>
+                              </ng-container>
+                            </ng-template>
+                            <ng-template #otherFileTemplate>
+                              <div
+                                class="other-file"
+                                (click)="downloadFile(documentItem.document.id, documentItem.document.name)"
+                              >
+                                <i class="pi pi-paperclip document">{{ messageDocument.document.name }}</i>
+                              </div>
+                            </ng-template>
+                          </ng-container>
+                        </div>
+                      </div>
+                    </div>
+                    <div *ngIf="msg.deleted" class="inline-block">
+                      {{ msg.sender.name | titlecase }} {{ 'CHAT.MESSAGE_REMOVED' | translate }}
+                    </div>
+                  </div>
+                  <span
+                    class="edit-pancil-rcv"
+                    *ngIf="msg.edited == true"
+                    pTooltip="{{ 'CHAT.MESSAGE_EDITED' | translate }}-{{ msg.editeDate | date : 'dd/MM/yyyy hh:mm a' }}"
+                    ><i class="pi pi-pencil"></i
+                  ></span>
+                  <div class="options-container-rcv inline-block" *ngIf="!msg.deleted">
+                    <div pTooltip="{{ 'CHAT.OTHER_OPTIONS' | translate }}">
+                      <i
+                        (click)="op1.toggle($event); getSelectedMsg(msg)"
+                        class="pi pi-ellipsis-v transfer-icon-rcvd"
+                      ></i>
+                    </div>
+                    <p-overlayPanel #op1>
+                      <p-menu [model]="messageReceivedOptions" styleClass="menu-items"></p-menu>
+                    </p-overlayPanel>
+                  </div>
+                  <div class="react-container-rcv inline-block" *ngIf="!msg.deleted">
+                    <div pTooltip="{{ 'CHAT.REACT_MESSAGE' | translate }}">
+                      <i
+                        class="fa fa-smile-o emoji-icon-rcvd fa-1x"
+                        (click)="op2.toggle($event); getSelectedMsg(msg)"
+                      ></i>
+                    </div>
+                    <p-overlayPanel class="emojis-box" #op2 [dismissable]="true">
+                      <ng-template pTemplate class="template">
+                        <p-menubar [model]="emojis" styleClass="menu-items"></p-menubar>
+                      </ng-template>
+                    </p-overlayPanel>
+                  </div>
+                  <div *ngIf="msg.reactions.length > 0 && !msg.deleted" class="reaction-container">
+                    <div *ngFor="let reaction of getReactions(msg)" class="reaction-msg">
+                      <i
+                        [class]="getReactionClass(reaction.reaction)"
+                        pTooltip="{{ reaction.members }}"
+                        tooltipPosition="bottom"
+                        ><span *ngIf="reaction.count > 1"> {{ reaction.count }}</span></i
+                      >
+                    </div>
+                  </div>
+                </div>
+                <div
+                  [ngClass]="{ n2: msg.reactions.length == 0 }"
+                  *ngIf="msg.sender.member.memberType == 'INVESTOR' || msg.sender.member.memberType == 'VEHICLE'"
+                  class="msg_time"
+                >
+                  {{ 'CHAT.SENT_BY' | translate }} {{ msg.senderName | titlecase }} {{ 'CHAT.ON' | translate }}
+                  {{ msg.sendingTime | date : 'dd/MM/yyyy hh:mm a' }}
+                </div>
+                <div
+                  [ngClass]="{ n2: msg.reactions.length == 0 }"
+                  *ngIf="msg.sender.member.memberType != 'INVESTOR' && msg.sender.member.memberType != 'VEHICLE'"
+                  class="msg_time"
+                >
+                  {{ msg.sendingTime | date : 'dd/MM/yyyy hh:mm a' }}
+                </div>
+              </ng-template>
+              <ng-template #thisMemberMsg class="d-flex justify-content-start mb-5">
+                <div class="rr-container">
+                  <div class="rr" align="right">
+                    <div *ngIf="isGroupConversation" class="currentUser">{{ msg.sender!.name | titlecase }}</div>
+                    <span
+                      class="edit-pancil-sent"
+                      *ngIf="msg.edited == true"
+                      pTooltip="{{ 'CHAT.MESSAGE_EDITED' | translate }}-{{
+                        msg.editeDate | date : 'dd/MM/yyyy hh:mm a'
+                      }}"
+                      ><i class="pi pi-pencil"></i
+                    ></span>
+                    <div class="inline-block-pointer" *ngIf="!msg.deleted">
+                      <div pTooltip="{{ 'CHAT.REACT_MESSAGE' | translate }}" tooltipPosition="left">
+                        <i
+                          class="fa fa-smile-o emoji-icon-sent fa-1x"
+                          (click)="op3.toggle($event); getSelectedMsg(msg)"
+                        ></i>
+                      </div>
+                      <p-overlayPanel #op3>
+                        <p-menubar [model]="emojis" styleClass="menu-items"></p-menubar>
+                      </p-overlayPanel>
+                    </div>
+                    <div class="inline-block" *ngIf="!msg.deleted">
+                      <div pTooltip="{{ 'CHAT.OTHER_OPTIONS' | translate }}">
+                        <i
+                          (click)="op5.toggle($event); getSelectedMsg(msg)"
+                          class="pi pi-ellipsis-v transfer-icon-sent"
+                        ></i>
+                      </div>
+                      <p-overlayPanel #op5>
+                        <p-menu [model]="messageSentOptions" styleClass="menu-items"></p-menu>
+                      </p-overlayPanel>
+                    </div>
+                    <div
+                      *ngIf="msg.message == null && msg.documents.length !== 0 && !msg.deleted"
+                      class="msg sent inline-block"
+                    >
+                      <div *ngIf="msg.content != null && !msg.deleted">
+                        <div [froalaView]="msg.content | highlighter : searchWord : false : 'partial'"></div>
+                        <div
+                          *ngIf="isContainingLink(msg.content) != null && msg.embeddedHtmlUrl != null"
+                          [innerHTML]="msg.embeddedHtmlUrl"
+                        ></div>
+                      </div>
+                      <div *ngFor="let messageDocument of msg.documents">
+                        <div
+                          *ngIf="messageDocument.document.blobPath != undefined && messageDocument.fileType == 'OTHER'"
+                        >
+                          <a (click)="downloadFile(messageDocument.document.id, messageDocument.document.name)">
+                            <i class="pi pi-paperclip document">{{ messageDocument.document.name }}</i>
+                          </a>
+                        </div>
+                        <div
+                          *ngIf="messageDocument.document.blobPath != undefined && messageDocument.fileType == 'IMAGE'"
+                          class="msg sent inline-block"
+                        >
+                          <img
+                            height="100px"
+                            src="{{ messageDocument.document.blobPath }}"
+                            width="100px"
+                            alt="image"
+                            (click)="viewFile(messageDocument.document.id, messageDocument.document.name)"
+                          />
+                        </div>
+                        <div
+                          *ngIf="messageDocument.document.blobPath != undefined && messageDocument.fileType == 'VIDEO'"
+                          class="msg sent inline-block"
+                        >
+                          <video controls height="15rem" width="15rem">
+                            <source src="{{ messageDocument.document.blobPath }}" />
+                          </video>
+                        </div>
+                      </div>
+                    </div>
+                    <div
+                      *ngIf="msg.message == null && msg.content != null && !msg.deleted && msg.documents.length === 0"
+                      class="msg sent inline-block"
+                    >
+                      <div *ngIf="msg.content != null && !msg.deleted">
+                        <div
+                          *ngIf="isContainingLink(msg.content) == null"
+                          [froalaView]="msg.content | highlighter : searchWord : false : 'partial'"
+                        ></div>
+                        <div
+                          *ngIf="isContainingLink(msg.content) != null && msg.embeddedHtmlUrl == null"
+                          [froalaView]="msg.content | highlighter : searchWord : true : 'partial'"
+                        ></div>
+                        <div
+                          *ngIf="isContainingLink(msg.content) != null && msg.embeddedHtmlUrl != null"
+                          [froalaView]="msg.embeddedHtmlUrl"
+                        ></div>
+                      </div>
+                    </div>
+                    <div *ngIf="msg.message == null && msg.deleted === true" class="msg deleted-sent-msg inline-block">
+                      {{ 'CHAT.CURRENT_USER_REMOVED_MESSAGE' | translate }}
+                    </div>
+                    <!-- <span style="margin-left: 2px;" *ngIf="msg.edited == true" pTooltip="Edited message"><i class="pi pi-pencil"></i></span> -->
+                    <div *ngIf="msg.message != null && msg.message != undefined" class="msg sent inline-block">
+                      <div *ngIf="msg.message.documents != undefined && msg.message.documents.length > 0">
+                        <div *ngIf="msg.message.content != null && !msg.message.deleted">
+                          <div [froalaView]="msg.message.content | highlighter : searchWord : false : 'partial'"></div>
+                          <div
+                            *ngIf="isContainingLink(msg.message.content) != null && msg.message.embeddedHtmlUrl != null"
+                            [innerHTML]="msg.message.embeddedHtmlUrl"
+                          ></div>
+                        </div>
+                        <div *ngIf="!msg.message.deleted">
+                          <div *ngFor="let messageDocument of msg.message.documents">
+                            <div *ngIf="messageDocument.document.blobPath !== undefined">
+                              <ng-container>
+                                <ng-container
+                                  *ngIf="
+                                    getFileType(messageDocument.document.path) == 'IMAGE';
+                                    else videoOrOtherFileTemplate
+                                  "
+                                >
+                                  <img
+                                    [src]="messageDocument.document.blobPath"
+                                    alt="{{ messageDocument.document.name }}"
+                                    [style.width.px]="isImageResized(messageDocument.document.id) ? 400 : 200"
+                                    [style.height.px]="isImageResized(messageDocument.document.id) ? 400 : 200"
+                                    (click)="toggleImageSize(messageDocument.document.id)"
+                                  />
+                                  <div class="download-container">
+                                    <button
+                                      *ngIf="isImageResized(messageDocument.document.id)"
+                                      class="download-button"
+                                      (click)="downloadFile(documentItem.document.id, documentItem.document.name)"
+                                    >
+                                      Download
+                                    </button>
+                                  </div>
+                                </ng-container>
+                                <ng-template #videoOrOtherFileTemplate>
+                                  <ng-container *ngIf="messageDocument.fileType == 'VIDEO'; else otherFileTemplate">
+                                    <video
+                                      width="400"
+                                      height="300"
+                                      controls
+                                      [src]="messageDocument.document.blobPath"
+                                      alt="{{ messageDocument.document.name }}"
+                                    ></video>
+                                  </ng-container>
+                                </ng-template>
+                                <ng-template #otherFileTemplate>
+                                  <div
+                                    class="other-file"
+                                    (click)="downloadFile(messageDocument.document.id, messageDocument.document.name)"
+                                  >
+                                    <i class="pi pi-paperclip document">{{ messageDocument.document.name }}</i>
+                                  </div>
+                                </ng-template>
+                              </ng-container>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                      <div
+                        *ngIf="
+                          msg.message.content !== null && !msg.message.deleted && msg.message.documents.length === 0
+                        "
+                        class="inline-block"
+                      >
+                        <div [froalaView]="msg.message.content | highlighter : searchWord : false : 'partial'"></div>
+                        <div
+                          *ngIf="isContainingLink(msg.message.content) != null && msg.message.embeddedHtmlUrl != null"
+                          [innerHTML]="msg.message.embeddedHtmlUrl"
+                        ></div>
+                      </div>
+                      <div *ngIf="msg.message.deleted" class="inline-block">
+                        {{ msg.message.sender.name | titlecase }} {{ 'CHAT.MESSAGE_REMOVED' | translate }}
+                      </div>
+                      <div class="sender-name-sent">
+                        {{ msg.message.sender.name | titlecase }} {{ msg.sendingTime | date : 'dd/MM/yyyy hh:mm a' }}
+                      </div>
+                      <hr />
+                      <div *ngIf="msg.content != null && !msg.deleted" class="inline-block">
+                        <div [froalaView]="msg.content | highlighter : searchWord : false : 'partial'"></div>
+                        <div
+                          *ngIf="isContainingLink(msg.content) != null && msg.embeddedHtmlUrl != null"
+                          [innerHTML]="msg.embeddedHtmlUrl"
+                        ></div>
+                      </div>
+                      <div *ngIf="msg.documents !== null && msg.documents.length > 0" class="inline-block">
+                        <div *ngFor="let documentItem of msg.documents">
+                          <div *ngIf="documentItem.document.blobPath !== undefined">
+                            <ng-container>
+                              <ng-container
+                                *ngIf="
+                                  getFileType(documentItem.document.path) == 'IMAGE';
+                                  else videoOrOtherFileTemplate
+                                "
+                              >
+                                <img
+                                  [src]="documentItem.document.blobPath"
+                                  alt="{{ documentItem.document.name }}"
+                                  [style.width.px]="isImageResized(documentItem.document.id) ? 400 : 200"
+                                  [style.height.px]="isImageResized(documentItem.document.id) ? 400 : 200"
+                                  (click)="toggleImageSize(documentItem.document.id)"
+                                />
+                                <div class="download-container">
+                                  <button
+                                    *ngIf="isImageResized(documentItem.document.id)"
+                                    class="download-button"
+                                    (click)="downloadFile(documentItem.document.id, documentItem.document.name)"
+                                  >
+                                    Download
+                                  </button>
+                                </div>
+                              </ng-container>
+                              <ng-template #videoOrOtherFileTemplate>
+                                <ng-container *ngIf="documentItem.fileType == 'VIDEO'; else otherFileTemplate">
+                                  <video
+                                    width="400"
+                                    height="300"
+                                    controls
+                                    [src]="documentItem.document.blobPath"
+                                    alt="{{ documentItem.document.name }}"
+                                  ></video>
+                                </ng-container>
+                              </ng-template>
+                              <ng-template #otherFileTemplate>
+                                <div
+                                  class="other-file"
+                                  (click)="downloadFile(documentItem.document.id, documentItem.document.name)"
+                                >
+                                  <i class="pi pi-paperclip document">{{ messageDocument.document.name }}</i>
+                                </div>
+                              </ng-template>
+                            </ng-container>
+                          </div>
+                        </div>
+                      </div>
+                      <div *ngIf="msg.deleted" class="inline-block">
+                        {{ msg.sender.name | titlecase }} {{ 'CHAT.MESSAGE_REMOVED' | translate }}
+                      </div>
+                    </div>
+                    <img
+                      *ngIf="
+                        currentMember.member.image != undefined && currentMember.member.image.blobPath != undefined
+                      "
+                      [src]="currentMember.member.image.blobPath"
+                      alt="profile_img"
+                      class="image"
+                    />
+                    <img
+                      *ngIf="
+                        currentMember.member.image == undefined || currentMember.member.image.blobPath == undefined
+                      "
+                      alt="profile_img"
+                      class="image"
+                      src="assets/img/user1.png"
+                    />
+                    <div *ngIf="msg.reactions.length > 0 && !msg.deleted" class="reaction-container-2">
+                      <div *ngFor="let reaction of getReactions(msg)" class="reaction-msg">
+                        <i
+                          [class]="getCurrentMemberMessagesReactionClass(reaction.reaction)"
+                          pTooltip="{{ reaction.members }}"
+                          tooltipPosition="bottom"
+                          ><span *ngIf="reaction.count > 1"> {{ reaction.count }}</span></i
+                        >
+                      </div>
+                    </div>
+                    <div
+                      *ngIf="msg.sender.member.memberType == 'INVESTOR' || msg.sender.member.memberType == 'VEHICLE'"
+                      class="msg_time_send"
+                    >
+                      {{ 'CHAT.SENT_BY' | translate }} {{ msg.senderName | titlecase }} {{ 'CHAT.ON' | translate }}
+                      {{ msg.sendingTime | date : 'dd/MM/yyyy hh:mm a' }}
+                    </div>
+                    <div
+                      *ngIf="msg.sender.member.memberType != 'INVESTOR' && msg.sender.member.memberType != 'VEHICLE'"
+                      class="msg_time_send"
+                    >
+                      {{ msg.sendingTime | date : 'dd/MM/yyyy hh:mm a' }}
+                    </div>
+                  </div>
+                </div>
+              </ng-template>
+            </div>
+            <div *ngIf="msg.type == 'ADD_MEMBER'">
+              <div *ngFor="let member of msg.membersUpdates">
+                <div class="added-member-info">
+                  {{ msg.sender.name }} {{ 'CHAT.HAS_ADDED' | translate }} {{ member.name }}
+                </div>
+              </div>
+            </div>
+            <div *ngIf="msg.type == 'LEAVE_MEMBER'">
+              <div class="added-member-info">{{ msg.sender.name }} {{ 'CHAT.LEFT_GROUP' | translate }}</div>
+            </div>
+            <div *ngIf="msg.type == 'DELETE_MEMBER'">
+              <div *ngFor="let member of msg.membersUpdates">
+                <div class="added-member-info">
+                  {{ msg.sender.name }}{{ 'CHAT.HAS_DELETED_MEMBER' | translate }} {{ member.name
+                  }}{{ 'CHAT.FROM_GROUP' | translate }}
+                </div>
+              </div>
+            </div>
+            <div *ngIf="msg.type == 'EDIT_GROUP_IMAGE'">
+              <div class="added-member-info">{{ msg.sender.name }} {{ 'CHAT.EDIT_GROUP_IMAGE' | translate }}</div>
+            </div>
+            <div *ngIf="msg.type == 'EDIT_GROUP_NAME'">
+              <div class="added-member-info">
+                {{ msg.sender.name }}{{ 'CHAT.EDIT_GROUP_NAME' | translate }} {{ msg.content }}
+              </div>
+            </div>
+            <div *ngIf="msg.forwarded" class="forwarded-info">
+              <span>{{ msg.forwardedFrom }},{{ msg.fowardedFromDate | date : 'dd/MM/yyyy hh:mm a' }}</span>
+            </div>
+          </div>
+        </div>
+        <div *ngIf="hasMembersSeen() && !currentConversation.group && !searchMode && isLastMessageFromCurrentMember">
+          <p class="vu"><i class="vu-icon pi pi-check"></i>{{ getTimeOfSeen() }}</p>
+        </div>
+        <div
+          (mouseenter)="showSeenContacts()"
+          (mouseleave)="hideSeenContacts()"
+          *ngIf="countSeen > 0 && currentConversation.group"
+          class="group-seen-container"
+        >
+          <p class="vu"><i class="vu-icon pi pi-check"></i>{{ seenGroupMessage() }}</p>
+          <ul *ngIf="showSeenContactsList">
+            <li *ngFor="let contact of seenContactsList">{{ contact }}</li>
+          </ul>
+        </div>
+        <div [style.visibility]="!isTyping ? 'hidden' : 'visible'" class="typing-container">
+          <div class="typing-indicator">
+            <div class="typing-username">{{ typingMemberName }} {{ 'CHAT.TYPING' | translate }}</div>
+            <span class="dot"></span>
+            <span class="dot"></span>
+            <span class="dot"></span>
+          </div>
+        </div>
+        <button
+          title="Scoll to Bottom"
+          *ngIf="showScrollButton"
+          class="scroll-to-bottom-button"
+          (click)="scrollToEndButton()"
+        >
+          <i class="fas fa-chevron-down"></i>
+        </button>
+      </div>
+    </div>
+  </div>
+  <div *ngIf="(messages | async)?.length === 0 && !loading" class="p-col-12 border no-padding">
+    <div [style]="{ height: height }" class="no-msg-bg">
+      <h2 class="no-msg"><i class="pi pi-comments"></i>{{ 'CHAT.NO_MESSAGE' | translate }}</h2>
+    </div>
+  </div>
+  <div *ngIf="(messages | async)?.length === 0 && loading" class="p-col-12 border no-padding">
+    <div [style]="{ height: height }" class="no-msg-bg">
+      <h2 class="no-msg"><i class="pi pi-spinner"></i>{{ 'CHAT.LOAD_MESSAGES' | translate }}</h2>
+    </div>
+  </div>
+  <div *ngIf="!currentMemberLeftGroup" class="footer-dialog revision" id="chatInputSection">
+    <ng-container>
+      <div *ngIf="isResponse && msgToReply != null">
+        <div class="p-grid">
+          <i class="fa fa-reply"></i>
+          <div class="reply-box p-col-7">
+            <div [froalaView]="msgToReply.content"></div>
+            <div class="reply-time">
+              {{ msgToReply.sender.name }} {{ msgToReply.sendingTime | date : 'dd/MM/yyyy hh:mm a' }}
+            </div>
+          </div>
+          <div class="p-col-1 delete-reply"><i (click)="dropReplyMsg()" class="pi pi-times-circle"></i></div>
+        </div>
+      </div>
+      <div class="p-grid">
+        <div class="sm-msg p-col-12 type-msg">
+          <form [formGroup]="form">
+            <div class="p-col-11 inline-block n1">
+              <div class="p-col-11 inline-block">
+                <textarea
+                  id="froala-editor"
+                  [froalaEditor]="froalaOptions"
+                  [froalaModel]="dialogContent"
+                  (froalaModelChange)="getDialogContent($event)"
+                  formControlName="formModel"
+                ></textarea>
+              </div>
+              <div class="upload-container p-col-1">
+                <div [documents]="documents" [isMultiple]="true" [isFromChat]="true" document-upload></div>
+              </div>
+            </div>
+
+            <div class="send-message-container p-col-1">
+              <button
+                *ngIf="isEditing"
+                (click)="cancelModifyMsg()"
+                class="sm-btn p-align-end blue-button-cancel"
+                pButton
+                type="button"
+                pTooltip="cancel modification"
+                tooltipPosition="top"
+              >
+                <img class="send-icon" src="assets/img/cancel.png" alt="" />
+              </button>
+              <button
+                pTooltip="Send Message"
+                tooltipPosition="top"
+                *ngIf="!isEditing"
+                (click)="sendMsg()"
+                class="sm-btn p-align-end orange-btn"
+                pButton
+                type="button"
+              >
+                <img class="send-icon" src="assets/img/send-icon2.png" alt="" />
+              </button>
+            </div>
+          </form>
+        </div>
+        <div *ngIf="documents != null && documents.length !== 0" class="p-col-12 table-container">
+          <p-table styleClass="table-border" [value]="documents" class="scrollable-table">
+            <ng-template pTemplate="header" let-columns>
+              <tr>
+                <th>{{ 'DOCUMENT.FILE_NAME' | translate }}</th>
+                <th class="tab-col-2btn">
+                  <div class="no-padding no-margin right">
+                    <!--                                 <button pButton type="button" [label]="(supportUpdateBtn)?'Operations':(isMultiple)?'Download All':'Download'"-->
+                    <!--                                         *ngIf="documents != null && documents.length !==0" (click)="downloadAll()" class="tab-header-btn white"></button>-->
+                  </div>
+                </th>
+              </tr>
+            </ng-template>
+            <ng-template pTemplate="body" let-item>
+              <tr>
+                <td>
+                  <div [pTooltip]="item.name" tooltipPosition="top" tooltipStyleClass="style">
+                    {{ item?.name | limitTo : 18 }}
+                  </div>
+                </td>
+                <td class="tab-col-3btn right">
+                  <button
+                    pButton
+                    type="button"
+                    pTooltip="{{ 'CHAT.VIEW_FILE' | translate }}"
+                    (click)="viewFile(item.id, item.name)"
+                    tooltipPosition="top"
+                    class="icon-btn blue-border-btn"
+                    icon="fa fa-eye"
+                  ></button>
+                  <button
+                    pButton
+                    type="button"
+                    pTooltip="{{ 'CHAT.DELETE_FILE' | translate }}"
+                    (click)="deleteFile(item.id)"
+                    tooltipPosition="top"
+                    class="icon-btn gray-border-btn"
+                    icon="fa fa-trash"
+                  ></button>
+                </td>
+              </tr>
+            </ng-template>
+          </p-table>
+        </div>
+      </div>
+    </ng-container>
+    <!-- <button (click)="sendMsg()" class="p-align-end orange-btn"
+              label='Send'
+              pButton style="margin-top: 10px" type="button"></button>-->
+  </div>
+  <div *ngIf="currentMemberLeftGroup" class="footer-dialog revision">
+    <ng-container>
+      <div class="p-grid">
+        <div class="not-permitted-send-msg sm-msg p-col-12">
+          {{ 'CHAT.CANNOT_REPLY_TO_CONVERSATION' | translate }}
+        </div>
+      </div>
+    </ng-container>
+  </div>
+
+  <p-dialog
+    appendTo="body"
+    header="{{ 'CHAT.SILENT_MODE' | translate }}"
+    (onShow)="dialog.moveOnTop()"
+    [responsive]="true"
+    [modal]="true"
+    #dialog
+    draggable="true"
+    [(visible)]="displayDialog"
+    [contentStyle]="{ overflow: 'visible' }"
+    [style]="{ maxWidth: '500px', top: '19rem', right: '35rem' }"
+  >
+    <p>{{ 'CHAT.MUTE_CONVERSATION' | translate }}</p>
+    <p>{{ 'CHAT.RECEIVE_NOTIFICATION_IF_MENTIONED' | translate }}</p>
+    <div class="flex flex-column gap-3">
+      <div class="field-checkbox">
+        <p-radioButton name="option" value="0.5" label="30 minutes" [(ngModel)]="muteDelay"></p-radioButton>
+      </div>
+      <div class="field-checkbox">
+        <p-radioButton
+          name="option"
+          value="1"
+          label="1 {{ 'CHAT.HOUR' | translate }}"
+          [(ngModel)]="muteDelay"
+        ></p-radioButton>
+      </div>
+      <div class="field-checkbox">
+        <p-radioButton
+          name="option"
+          value="8"
+          label="8 {{ 'CHAT.HOURS' | translate }}"
+          [(ngModel)]="muteDelay"
+        ></p-radioButton>
+      </div>
+      <div class="field-checkbox">
+        <p-radioButton
+          name="option"
+          value="100"
+          label="{{ 'CHAT.UNTIL_REACTIVATION' | translate }}"
+          [(ngModel)]="muteDelay"
+        ></p-radioButton>
+      </div>
+    </div>
+    <div class="footer-dialog">
+      <button
+        class="validate-btn"
+        pButton
+        type="button"
+        label="{{ 'BUTTON.VALIDATE' | translate }}"
+        (click)="muteConversation()"
+      ></button>
+    </div>
+  </p-dialog>
+</div>

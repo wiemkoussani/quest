@@ -1,0 +1,163 @@
+<div class="p-grid portfolio-deal-content">
+  <div class="p-col-6 sm-12">
+    <div class="p-grid">
+      <div class="p-col-12 lg-6">
+        <p-fieldset class="deal-profile-content" legend="Deal profile">
+          <div class="form-group">
+            <label class="control-label ui-g-3">Invested amount</label>
+            <div class="ui-g-9">
+              <label class="value-label">{{ deal.dealSize | numberFormat }}</label>
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="control-label ui-g-3">Investing entity</label>
+            <div class="ui-g-9">
+              <label class="value-label">{{ deal.investingEntity }}</label>
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="control-label ui-g-3">Operation type</label>
+            <div class="ui-g-9">
+              <label class="value-label">{{ deal.operationType }}</label>
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="control-label ui-g-3">Currency</label>
+            <div class="ui-g-9">
+              <label class="value-label">{{ deal.currency }}</label>
+            </div>
+          </div>
+        </p-fieldset>
+      </div>
+      <div class="p-col-12 lg-6">
+        <p-fieldset legend="Terms">
+          <p-accordion [multiple]="true" styleClass="small-tabview">
+            <p-accordionTab
+              header="Transaction"
+              [disabled]="true"
+              *ngIf="deal.soughtTrans == null; else TimeCommitment"
+            >
+            </p-accordionTab>
+            <ng-template #TimeCommitment>
+              <p-accordionTab header="Transaction">
+                <div [froalaView]="deal.soughtTrans"></div>
+              </p-accordionTab>
+            </ng-template>
+            <p-accordionTab
+              header="Investment Thesis"
+              [disabled]="true"
+              *ngIf="deal.investmentThesis == null; else InvestmentThesis"
+            >
+            </p-accordionTab>
+            <ng-template #InvestmentThesis>
+              <p-accordionTab header="Investment Thesis">
+                <div [froalaView]="deal.investmentThesis"></div>
+              </p-accordionTab>
+            </ng-template>
+          </p-accordion>
+        </p-fieldset>
+      </div>
+      <div class="p-col-12">
+        <p-fieldset legend="Other information">
+          <div class="form-group">
+            <label class="control-label ui-g-3">Sourcing type</label>
+            <div class="ui-g-9">
+              <label class="value-label">{{ deal.sourceType }}</label>
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="control-label ui-g-3">Sourcing context</label>
+            <div class="ui-g-9">
+              <div class="ui-inputgroup">
+                <div [froalaView]="deal.sourcingContext | limitTo : limit" class="long-text"></div>
+                <button
+                  *ngIf="deal.sourcingContext && deal.sourcingContext.length > limit"
+                  #dsourcont
+                  class="view-more-btn"
+                  pButton
+                  icon="fas fa-ellipsis-h"
+                  (click)="deacontex.toggle($event, dsourcont)"
+                ></button>
+                <p-overlayPanel appendTo="body" #deacontex>
+                  <div [froalaView]="deal.sourcingContext"></div>
+                </p-overlayPanel>
+              </div>
+            </div>
+          </div>
+          <div class="block-border">
+            <h4>Co-investors</h4>
+            <p-table [value]="deal.CoInvestors">
+              <ng-template pTemplate="header">
+                <tr>
+                  <th>Name</th>
+                  <th>Currency</th>
+                  <th>Amount</th>
+                  <th>Instrument</th>
+                  <th>Sourced by</th>
+                </tr>
+              </ng-template>
+              <ng-template pTemplate="body" let-coinv>
+                <tr>
+                  <td>{{ coinv.name }}</td>
+                  <td>{{ coinv.currency }}</td>
+                  <td>{{ coinv.amount | numberFormat }}</td>
+                  <td>{{ coinv.instrument }}</td>
+                  <td>{{ coinv.sourcedBy }}</td>
+                </tr>
+              </ng-template>
+              <ng-template pTemplate="emptymessage">
+                <tr>
+                  <td [attr.colspan]="5" style="text-align: center">No records found</td>
+                </tr>
+              </ng-template>
+            </p-table>
+          </div>
+        </p-fieldset>
+        <p-fieldset legend="Investment Team">
+          <div *ngIf="deal.investmentDealTeamRoles.length == 0" class="form-group members">
+            No Investment team found
+          </div>
+          <div *ngFor="let role of deal.investmentDealTeamRoles" class="form-group members">
+            <label class="control-label ui-g-4">{{ role }}</label>
+            <div class="ui-g-8">
+              <label *ngFor="let member of deal.investmentDealMemebers[role]" class="value-label">{{ member }}</label>
+            </div>
+          </div>
+        </p-fieldset>
+      </div>
+    </div>
+  </div>
+  <!--Financials (Lcy)-->
+  <div class="p-col-6 sm-12">
+    <p-fieldset legend="Financials (Lcy)">
+      <ng-container #financialViewContainerRef> </ng-container>
+      <div class="ui-g-12">
+        <div class="block-border">
+          <h4>Multiples at entry</h4>
+          <table class="static-table">
+            <thead>
+              <tr>
+                <th></th>
+                <th>At entry</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th>EBITDA</th>
+                <td>{{ financial.multipleEbitda | numberFormat }}</td>
+              </tr>
+              <tr>
+                <th>P/E</th>
+                <td>{{ financial.pe | numberFormat }}</td>
+              </tr>
+              <tr>
+                <th>P/B</th>
+                <td>{{ financial.pb | numberFormat }}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </p-fieldset>
+  </div>
+</div>

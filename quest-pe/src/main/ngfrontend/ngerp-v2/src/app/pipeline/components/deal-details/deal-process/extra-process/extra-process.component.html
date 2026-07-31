@@ -1,0 +1,187 @@
+<div id="exceptionalProcessWelcome">
+  <div class="p-col-12" align="right">
+    <button
+      id="launchProcessBtn"
+      pButton
+      pRipple
+      type="button"
+      label="{{ 'PROCESS_DEFINITION_DETAIL.LAUNCH' | translate }}{{ 'PROCESS_DEFINITION_DETAIL.PROCESS' | translate }}"
+      class="btn-add"
+      (click)="openProcessCatalogWindow()"
+    ></button>
+  </div>
+  <div class="table-container">
+    <!--  <q-table [value]="processList" [tableUtil]="tableUtil" (onEdit)="editProcess($event.entity)"-->
+    <!--    (td)="tableDirective = $event">-->
+
+    <!--    <ng-template qTemplate="processInstance" let-process>{{process.instance}}</ng-template>-->
+    <!--    <ng-template qTemplate="state" let-process>{{process.state}}</ng-template>-->
+    <!--    <ng-template qTemplate="start" let-process>{{process.start}}</ng-template>-->
+    <!--    <ng-template qTemplate="view" let-process>{{process.view}}</ng-template>-->
+
+    <!--    <ng-template qTemplate="controlButtons" let-process>-->
+
+    <!--      <td class="tab-col-2btn" align="right">-->
+    <!--        <button pButton type="button" icon="pi pi-pencil" class="icon-btn blue-border-btn"-->
+    <!--          (click)="editProcess(process)"></button>-->
+    <!--        <button pButton type="button" icon="pi pi-trash" class="icon-btn gray-border-btn"-->
+    <!--          (click)="remove(process,index)"></button>-->
+    <!--      </td>-->
+    <!--    </ng-template>-->
+    <!--  </q-table>-->
+
+    <p-table id="extraWorkflowTable" #dt [columns]="cols" [value]="processInstanceList" class="scrollable-table">
+      <ng-template pTemplate="header" let-columns>
+        <tr>
+          <th *ngFor="let col of columns" [pSortableColumn]="col.field">
+            {{ col.header }}
+            <p-sortIcon [field]="'col.field'"></p-sortIcon>
+          </th>
+          <th>
+            {{ 'DEAL.CURRENT_STEP' | translate }}
+          </th>
+          <th>Operations</th>
+          <th class="tab-col-2btn">
+            {{ 'DEAL.VIEW' | translate }}
+          </th>
+        </tr>
+      </ng-template>
+      <ng-template pTemplate="body" let-process>
+        <tr>
+          <td>
+            {{ process.processDefinition.name }}
+          </td>
+          <td>
+            <span class="badge badge-pill badge-info" [ngClass]="getStateClass(process.state)">{{
+              enumToReadable(process.state)
+            }}</span>
+          </td>
+          <td>
+            <div *ngIf="process.state === 'IN_PROGRESS' || process.state === 'PAUSED'">
+              <span *ngFor="let currentstep of process.currentSteps" tooltipPosition="top">
+                {{ currentstep.stepName }}</span
+              >
+            </div>
+          </td>
+          <td>
+            <span
+              id="extraPauseProcess"
+              class="operation-btn"
+              (click)="pauseProcessInstance(process)"
+              *ngIf="process.state === 'IN_PROGRESS' && !data?.isReadOnlyAccessRights"
+              pTooltip="Pause"
+            >
+              <i class="fas fa-pause"></i
+            ></span>
+            <span
+              (click)="resumeProcessInstance(process)"
+              class="operation-btn"
+              *ngIf="process.state === 'PAUSED' && !data?.isReadOnlyAccessRights"
+              pTooltip="Resume"
+            >
+              <i class="fas fa-play"></i
+            ></span>
+            <span
+              id="extraStopProcess"
+              *ngIf="process.state !== 'DEAD' && !data?.isReadOnlyAccessRights && process.state !== 'FINISHED'"
+              (click)="killProcessInstance(process)"
+              class="operation-btn"
+              pTooltip="Stop"
+            >
+              <i class="fas fa-square"></i
+            ></span>
+          </td>
+          <td class="tab-col-2btn" align="right">
+            <button
+              id="extraWorkflowOverview"
+              pButton
+              type="button"
+              icon="pi pi-tag"
+              class="icon-btn blue-border-btn"
+              (click)="editProcess(process)"
+              pTooltip="{{ 'PROCESS_DEFINITION_DETAIL.PROCESS' | translate }} Overview"
+            ></button>
+            <button
+              id="extraWorkflowSummary"
+              pButton
+              type="button"
+              icon="pi pi-eye"
+              class="icon-btn blue-border-btn"
+              (click)="op.toggle($event); previewProcess(process)"
+              pTooltip="Summary"
+            ></button>
+            <!--<button pButton icon="fa fa-file" class="gray-border-btn icon-btn"  *ngIf='featureToggleService.isVisible("AUDIT.VIEW_HISTORY")' (click)="viewHistory(process)"  pTooltip="history"></button>!-->
+          </td>
+        </tr>
+      </ng-template>
+      <ng-template pTemplate="emptymessage" let-columns>
+        <tr class="no-record-found">
+          <td [attr.colspan]="columns.length">
+            {{ 'DEAL.NO_RECORDS_FOUND' | translate }}
+          </td>
+        </tr>
+      </ng-template>
+    </p-table>
+    <p-overlayPanel #op class="panel-deal no-padding">
+      <div class="titlePanel">
+        <label>{{ 'DEAL.DOCUMENT_STATE' | translate }}</label>
+      </div>
+      <div class="form-group size-item scroll">
+        <ng-container *ngFor="let reachedStep of selectedProcessInstance.reachedStepList; let i = index">
+          <div class="step-block">
+            <span class="step-block-span">{{ 'DEAL.STEP' | translate }} {{ i + 1 }} - </span>
+            {{ reachedStep.stepName | limitTo : 100 }}
+            <i
+              *ngIf="reachedStep.stepName.length > 100"
+              class="fas fa-ellipsis-h"
+              [pTooltip]="reachedStep.stepName"
+            ></i>
+            <span
+              ><button
+                pButton
+                [icon]="responseIconList(reachedStep.state)"
+                class="icon-btn icon-state"
+                [ngClass]="responseClassMap(reachedStep.state)"
+                [pTooltip]="reachedStep.state.replaceAll('_', ' ')"
+              ></button
+            ></span>
+            <div>
+              <ng-container *ngFor="let reachedArtifact of reachedStep.reachedArtifactList; let j = index">
+                <span class="step-block-span2">Document {{ rankToLetter(j + 1) }}.</span>
+                {{ reachedArtifact.artifactName | limitTo : 100 }}
+                <i
+                  *ngIf="reachedArtifact.artifactName.length > 100"
+                  class="fas fa-ellipsis-h"
+                  [pTooltip]="reachedArtifact.artifactName"
+                ></i>
+                <span
+                  ><button
+                    pButton
+                    [icon]="responseIconList(reachedArtifact.state)"
+                    class="icon-btn icon-state"
+                    [ngClass]="responseClassMap(reachedArtifact.state)"
+                    [pTooltip]="reachedArtifact.state.replaceAll('_', ' ')"
+                  ></button
+                ></span>
+                <br />
+              </ng-container>
+            </div>
+          </div>
+        </ng-container>
+        <ng-container *ngFor="let step of processStepList; let i = index">
+          <div class="step-block n2">
+            <span>{{ 'DEAL.STEP' | translate }} {{ i + selectedProcessInstance.reachedStepList.length + 1 }} - </span>
+            {{ step.label }} <br />
+            <div class="step-block n2">
+              <ng-container *ngFor="let artifact of step.artifacts; let j = index">
+                <span>Document {{ rankToLetter(j + 1) }}.</span>
+                {{ artifact.label }} <br />
+              </ng-container>
+            </div>
+          </div>
+        </ng-container>
+      </div>
+    </p-overlayPanel>
+  </div>
+  <p-toast></p-toast>
+</div>

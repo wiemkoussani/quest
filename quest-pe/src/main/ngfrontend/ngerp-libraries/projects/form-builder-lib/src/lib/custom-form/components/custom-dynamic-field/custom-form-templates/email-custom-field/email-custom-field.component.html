@@ -1,0 +1,17 @@
+<input
+  #email_field="ngModel"
+  [(ngModel)]="emailValue"
+  (ngModelChange)="sendData($event)"
+  [disabled]="isDisabled"
+  [ngClass]="{ isInvalid: (submitted || email_field.dirty) && email_field.invalid }"
+  [required]="fieldInfo.required || isMandatoryOverview"
+  class="CDinput"
+  email="true"
+  pInputText
+  type="email"
+/>
+
+<div *ngIf="email_field.invalid && (email_field.dirty || submitted)" class="msg">
+  <div *ngIf="email_field.errors?.['required']">This field is required.</div>
+  <div *ngIf="email_field.errors?.email">This is not a valid Email.</div>
+</div>

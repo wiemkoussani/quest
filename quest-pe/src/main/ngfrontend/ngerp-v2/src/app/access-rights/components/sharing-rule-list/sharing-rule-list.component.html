@@ -1,0 +1,53 @@
+<q-table
+  [showSearchBar]="true"
+  [rowsNumber]="5"
+  (td)="tableDirective = $event"
+  [tableUtil]="tableUtil"
+  [value]="sharingRules"
+>
+  <ng-template let-sharingRule qTemplate="">
+    <td class="tab-col-btn follow"></td>
+  </ng-template>
+  <ng-template let-sharingRule qTemplate="name">{{ sharingRule.name }}</ng-template>
+  <ng-template let-sharingRule qTemplate="description">{{ sharingRule.description }} </ng-template>
+
+  <ng-template let-sharingRule qTemplate="controlButtons">
+    <td ngClass="tab-col-2btn">
+      <button
+        class="icon-btn blue-border-btn"
+        icon="pi pi-pencil"
+        id="editcontact"
+        pButton
+        type="button"
+        (click)="editSharingRule(sharingRule)"
+      ></button>
+
+      <button
+        pButton
+        class="icon-btn blue-border-btn"
+        (click)="showPanel($event, op)"
+        icon="fas fa fa-ellipsis-h"
+        id="infoPortfolio"
+        pTooltip="More options"
+      ></button>
+
+      <p-overlayPanel #op class="panel-deal no-padding panel-snap" [ngStyle]="{ width: '400px' }">
+        <div (click)="viewHistory(sharingRule)" class="more-buttons-container">
+          <button
+            *ngIf="featureToggleService.isVisible('AUDIT.VIEW_HISTORY')"
+            class="blue-border-btn icon-btn More-buttons"
+            icon="pi pi-file"
+            pButton
+            type="button"
+          ></button>
+          <span class="More-buttons-text">Audit</span>
+        </div>
+
+        <div class="more-buttons-container" (click)="deleteSharingRule(sharingRule)">
+          <button class="icon-btn blue-border-btn More-buttons" icon="pi pi-trash" pButton type="button"></button>
+          <span class="More-buttons-text">{{ 'GENERAL_BUTTONS.DELETE' | translate }}</span>
+        </div>
+      </p-overlayPanel>
+    </td>
+  </ng-template>
+</q-table>

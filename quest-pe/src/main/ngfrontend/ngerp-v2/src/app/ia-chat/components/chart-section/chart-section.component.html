@@ -1,0 +1,135 @@
+<div class="chart-section">
+  <!-- chart-section.component.html -->
+  <div class="title">AI Chart Generator</div>
+  <div class="autocomplete-container">
+    <p-panel
+      header="Description & Usage Guide"
+      [toggleable]="true"
+      [collapsed]="true"
+      collapsedIcon="pi pi-plus"
+      expandedIcon="pi pi-minus"
+    >
+      <div class="description">
+        <p>
+          Transform your raw data into <strong>clear, compelling charts</strong> with our
+          <strong>AI Chart Generator!</strong>
+          <br />
+          <span class="tip">
+            This tool generates charts and visualizations based on your query about <strong>company metrics</strong>.
+            Make sure your query includes the <strong>company name</strong> for best results.
+            <br />
+            Generating a chart may take some time depending on your query and selected data.
+            <strong>Expected duration: up to 2–3 minutes.</strong>
+          </span>
+        </p>
+
+        <h4>How to write your query:</h4>
+        <ul>
+          <li><strong>Company Name (required):</strong> Specify the company you want to analyze.</li>
+          <li>
+            <strong>Metrics (optional):</strong> e.g., "Revenue", "EBITDA", "Operating Metrics". If omitted, the AI
+            includes all available metrics for the company.
+          </li>
+          <li>
+            <strong>Category or Period (optional):</strong> e.g., "Financial", "2025", "Q1". Helps narrow down results.
+          </li>
+        </ul>
+
+        <h4>Tips for best results:</h4>
+        <ul>
+          <li>Be clear and concise: <em>"Show Revenue and EBITDA for Aziza in 2025"</em></li>
+          <li>Use natural language: <em>"Compare quarterly sales of PCM"</em></li>
+          <li>Do not invent company names—AI only works with existing companies in the dataset.</li>
+          <li>Including metrics or categories helps the AI focus your chart faster and more accurately.</li>
+        </ul>
+
+        <p>Follow these tips to get precise, ready-to-use charts instantly.</p>
+      </div>
+    </p-panel>
+
+    <div class="input-container">
+      <textarea
+        (input)="filterGroupedCity($event)"
+        [(ngModel)]="userQuery"
+        class="custom-textarea"
+        placeholder="Try 'sales over time', 'market share', etc.'"
+      ></textarea>
+      <div class="upload-document">
+        <p-toggleButton
+          (onChange)="onToggleChange($event)"
+          *ngIf="options && !isGenerating"
+          [(ngModel)]="checked"
+          offIcon="pi pi-caret-right"
+          offLabel="Start Custom Mode"
+          onIcon="pi pi-caret-left"
+          onLabel="Custom Mode activated"
+        />
+      </div>
+
+      <!-- Footer section inside the textarea box -->
+      <div class="textarea-footer">
+        <app-audio-transcript (transcript)="handleTranscript($event)" [disabled]="isGenerating"></app-audio-transcript>
+
+        <button
+          (click)="generateChart()"
+          [ngClass]="{ 'disabled-btn': !userQuery || isGenerating, 'generate-btn': true }"
+        >
+          <div *ngIf="isGenerating">
+            <lord-icon
+              class="loader-dots"
+              src="https://cdn.lordicon.com/izqdfqdl.json"
+              state="loop-transparency"
+              trigger="loop"
+            >
+            </lord-icon>
+          </div>
+          <div>Generate</div>
+        </button>
+      </div>
+    </div>
+
+    <!-- Error message -->
+    <div *ngIf="errorMessage" class="error-note">
+      <i class="pi pi-exclamation-circle"></i>
+      {{ errorMessage }}
+    </div>
+
+    <div *ngIf="filteredGroups?.length > 0" class="autocomplete-dropdown">
+      <div *ngFor="let group of filteredGroups" class="autocomplete-group">
+        <div class="group-label">{{ group.label }}</div>
+        <div (click)="selectSuggestion(item.label)" *ngFor="let item of group.items" class="autocomplete-item">
+          {{ item.label }}
+        </div>
+      </div>
+    </div>
+
+    <div [ngClass]="{ loadingchart: isGenerating }" class="input-container">
+      <h2 class="animated-gradient">Generated Chart By AI</h2>
+
+      <!-- Loader shown only when isGenerating is true -->
+      <div *ngIf="isGenerating" class="chart-loader">
+        <span class="loader"></span>
+        <div class="loader-text">Generating chart...</div>
+      </div>
+
+      <div [ngClass]="{ blurred: isGenerating }" id="container"></div>
+    </div>
+
+    <div class="ai-explanation" *ngIf="options">
+      <button class="ai-toggle" (click)="toggleExplanation()">How was this chart generated?</button>
+
+      <div class="ai-content" [class.visible]="showExplanation">
+        <ul>
+          <li><strong>Detected company:</strong> {{ chartExplanation?.company }}</li>
+          <li><strong>Detected category:</strong> {{ chartExplanation?.category }}</li>
+          <li><strong>Selected periods:</strong> {{ chartExplanation?.periods.join(', ') }}</li>
+          <li><strong>Reasoning:</strong> {{ chartExplanation?.reasoning }}</li>
+        </ul>
+
+        <p class="ai-footer">
+          The AI analyzed your query and matched it with available data before generating this visualization.
+        </p>
+      </div>
+    </div>
+  </div>
+</div>

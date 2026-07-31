@@ -1,0 +1,83 @@
+<p-accordion [multiple]="true" styleClass="gridster-accordion">
+  <p-accordionTab (click)="this.displayCustomGrids.emit()" id="template-container" header="Templates">
+    <ul *ngIf="dashboardLayoutTemplates.length > 0" class="content-list template-list">
+      <li *ngFor="let dashboardTemplate of dashboardLayoutTemplates">
+        <div (click)="applyTemplate(dashboardTemplate.customGridsterItems)">
+          <qt-dashboard-layout-template-view class="dashboardLayoutTemplate" [dashboardTemplate]="dashboardTemplate">
+          </qt-dashboard-layout-template-view>
+        </div>
+      </li>
+    </ul>
+  </p-accordionTab>
+  <p-accordionTab
+    *ngIf="!displayVariousDashboard"
+    (click)="this.diplayTemplates.emit()"
+    id="components-container-Components"
+    header="Components"
+  >
+    <ul class="content-list">
+      <li *ngFor="let content of widgetDisplayNames">
+        <div
+          class="draggable"
+          *ngIf="isDraggable(content)"
+          pDraggable="widget"
+          (onDragStart)="dragStart($event, content)"
+          (onDragEnd)="dragEnd()"
+        >
+          {{ content }}
+          <i class="fa fa-arrows pull-right padding"></i>
+        </div>
+        <div
+          class="draggable highlight"
+          (mousedown)="draggableMessage(content)"
+          *ngIf="!isDraggable(content)"
+          (onDragStart)="dragStart($event, content)"
+          (onDragEnd)="dragEnd()"
+        >
+          {{ content }}
+          <i class="fa fa-arrows pull-right padding"></i>
+        </div>
+      </li>
+    </ul>
+  </p-accordionTab>
+  <p-accordionTab *ngIf="displayVariousDashboard" header="Components" id="components-container-Components">
+    <div class="components" *ngIf="displayVariousDashboard">
+      <p-accordionTab
+        *ngFor="let widgetGroup of widgetNames | keyvalue"
+        (click)="this.diplayTemplates.emit()"
+        id="template-container-filter"
+        header="{{ widgetGroup.key }}"
+      >
+        <ul class="content-list">
+          <li
+            class="draggable-component"
+            *ngFor="let content of widgetGroup.value"
+            pDraggable="widget"
+            (onDragStart)="dragStart($event, content)"
+            (onDragEnd)="dragEnd()"
+          >
+            <div>
+              {{ content }}
+              <i class="padding"></i>
+            </div>
+          </li>
+        </ul>
+      </p-accordionTab>
+    </div>
+  </p-accordionTab>
+  <p-accordionTab
+    *ngIf="!displayVariousDashboard"
+    (click)="displayFilter.emit()"
+    id="template-container-filter"
+    header="Filter"
+  >
+  </p-accordionTab>
+  <p-accordionTab *ngIf="displayVariousDashboard" id="template-container-filter" header="Filter">
+    <p-accordionTab header="Deal Filter"><deal-filter></deal-filter></p-accordionTab>
+    <p-accordionTab header="Fund Raising Filter"><fund-raising-filter></fund-raising-filter></p-accordionTab>
+    <p-accordionTab header="Cashflow Filter"><cashflow-filter></cashflow-filter></p-accordionTab>
+    <p-accordionTab header="Esg Action Plan Filter"
+      ><app-esg-action-plans-filter></app-esg-action-plans-filter
+    ></p-accordionTab>
+  </p-accordionTab>
+</p-accordion>

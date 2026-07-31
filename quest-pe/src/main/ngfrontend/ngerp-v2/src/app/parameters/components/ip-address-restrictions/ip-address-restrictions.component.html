@@ -1,0 +1,75 @@
+<p-toast></p-toast>
+<p-fieldset legend="{{ 'ADMINISTRATION.ACCESS_MANAGEMENT.IP_ADDRESS_RESTRICTIONS.DEFINITION' | translate }}">
+  <div class="p-grid">
+    <div class="form-group p-col-6" id="strategy">
+      <label class="control-label">{{
+        'ADMINISTRATION.ACCESS_MANAGEMENT.IP_ADDRESS_RESTRICTIONS.STRATEGY' | translate
+      }}</label>
+      <div class="p-inputgroup">
+        <span class="p-inputgroup-addon"><i class="fas fa-search"></i></span>
+        <p-autoComplete
+          [required]="true"
+          name="strategy"
+          #searchDirective="searchDirective"
+          search-directive
+          #selectedStrategy="ngModel"
+          [(ngModel)]="config.strategy"
+          [suggestions]="searchDirective.searchResults"
+          field="label"
+          [forceSelection]="true"
+          (completeMethod)="searchDirective.syncSearch($event, strategies, 'label')"
+          [size]="30"
+          [minLength]="1"
+          [dropdown]="true"
+          (onClear)="config.strategy = null"
+          (onSelect)="handleStrategyChange()"
+        >
+        </p-autoComplete>
+      </div>
+    </div>
+    <div *ngIf="!isAllStrategy()" class="form-group p-col-6">
+      <label class="control-label">{{
+        'ADMINISTRATION.ACCESS_MANAGEMENT.IP_ADDRESS_RESTRICTIONS.IPV4_ADDRESS' | translate
+      }}</label>
+      <div class="p-inputgroup">
+        <input type="text" pInputText [(ngModel)]="ipv4Address" />
+        <button
+          pButton
+          [disabled]="!isValidIPv4Address()"
+          class="orange-border-btn icon-btn circular"
+          icon="pi pi-plus"
+          (click)="addAddress()"
+        ></button>
+      </div>
+    </div>
+  </div>
+  <div *ngIf="isAllowOrDenyStrategy()" class="p-grid">
+    <div class="p-col-12">
+      <h3>{{ isAllowStrategy() ? this.allowedAddress : this.deniedAddress }}</h3>
+    </div>
+    <div class="p-col-12 p-grid">
+      <div class="p-col-4" *ngFor="let address of config.selectedAddress; let index = index">
+        {{ address }}
+        <i class="address-remove fa fa-times" (click)="removeAddress(address)"></i>
+      </div>
+    </div>
+  </div>
+</p-fieldset>
+<p-footer class="p-col-12 footer-dialog">
+  <button
+    type="button"
+    pButton
+    (click)="cancel()"
+    label="{{ 'ADMINISTRATION.ACCESS_MANAGEMENT.IP_ADDRESS_RESTRICTIONS.CANCEL' | translate }}"
+    class="gray-btn"
+  ></button>
+  <button
+    type="button"
+    [disabled]="invalidSave()"
+    pButton
+    (click)="save()"
+    label="{{ 'ADMINISTRATION.ACCESS_MANAGEMENT.IP_ADDRESS_RESTRICTIONS.SAVE' | translate }}"
+    class="orange-btn"
+    id="save"
+  ></button>
+</p-footer>

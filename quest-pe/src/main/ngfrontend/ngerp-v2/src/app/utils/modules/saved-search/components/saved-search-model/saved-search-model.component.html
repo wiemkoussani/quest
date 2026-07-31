@@ -1,0 +1,26 @@
+<p-fieldset class="saved-search-model-container" legend="Save Search">
+  <ng-template pTemplate="header">
+    <i (click)="save()" class="pi p-m-3 pointer-cursor pi-filter pi-check"> </i>
+    <i (click)="cancelSavedSearch()" class="pi p-m-3 pointer-cursor pi-filter pi-times"> </i>
+  </ng-template>
+  <input
+    #firstInput="ngModel"
+    name="firstInput"
+    [ngClass]="{ isInvalid: firstInput.invalid }"
+    required
+    [(ngModel)]="savedSearchModel.name"
+    class="p-mt-3 CDinput"
+    pInputText
+    placeholder="'Title'"
+    type="text"
+  />
+
+  <input
+    [(ngModel)]="savedSearchModel.description"
+    class="CDinput p-mt-3"
+    placeholder="'Description'"
+    name="Description"
+    pInputText
+    type="text"
+  />
+</p-fieldset>

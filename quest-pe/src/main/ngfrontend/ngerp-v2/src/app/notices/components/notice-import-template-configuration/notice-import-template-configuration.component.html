@@ -1,0 +1,115 @@
+<p-toast></p-toast>
+<form #LoanForm="ngForm">
+  <div class="p-grid">
+    <!--    Select Fund-->
+    <div class="form-group p-col-12">
+      <label class="required control-label">Fund</label>
+      <div class="p-col-12 no-padding">
+        <div class="p-inputgroup">
+          <span class="p-inputgroup-addon"><i class="fas fa-search"></i></span>
+          <p-autoComplete
+            #searchDirective="searchDirective"
+            search-directive
+            #Fund="ngModel"
+            [required]="true"
+            name="Fund"
+            [(ngModel)]="fund"
+            [suggestions]="searchDirective.searchResults"
+            field="name"
+            (completeMethod)="searchDirective.asyncSearch($event, searchService.searchFundsRelatedToNoticeImport)"
+            (onSelect)="setFundId($event)"
+            [size]="30"
+            [minLength]="1"
+            [forceSelection]="true"
+            (onClear)="importConfig.fundId = null"
+          >
+            <ng-template let-entry pTemplate="item">
+              <div class="p-grid">
+                <div class="p-col">
+                  <span>{{ entry.name }}</span>
+                </div>
+              </div>
+            </ng-template>
+          </p-autoComplete>
+        </div>
+      </div>
+    </div>
+    <!--    Notice and Others-->
+    <div *ngIf="isFundSelected()" class="form-group p-col-6">
+      <label class="required control-label">Number of notices to import</label>
+      <input
+        type="text"
+        number-format
+        pInputText
+        name="num"
+        [(ngModel)]="noticesValue"
+        (number)="onNbOfNoticesChange($event)"
+        onfocus="this.select()"
+        (keydown)="onDelete($event)"
+        [stringToNumber]="importConfig.nbOfNotices != null ? importConfig.nbOfNotices.toString(10) : ''"
+      />
+    </div>
+    <!--    <div class="p-col-12">-->
+    <!--      <p-fieldset *ngIf="infoSectionIsShown()" legend="Info By Notice">-->
+    <!--        <div class="p-col-4" style="margin-left: 65%;">-->
+    <!--          <p-autoComplete name="notice" #searchDirective="searchDirective" search-directive #selectedNotice="ngModel"-->
+    <!--                          [(ngModel)]="noticeConfiguration" [suggestions]="searchDirective.searchResults"-->
+    <!--                          field="name" [forceSelection]="true"-->
+    <!--                          (completeMethod)="searchDirective.syncSearch($event,importConfig.noticeConfigurations,'name')"-->
+    <!--                          [size]="30" [minLength]="1"-->
+    <!--                          [dropdown]="true" (onClear)="noticeConfiguration = null">-->
+    <!--          </p-autoComplete>-->
+    <!--        </div>-->
+    <!--        <div *ngIf="isValidConfiguration()">-->
+    <!--          <div class="p-col-12">-->
+    <!--            <div class="form-group p-col-5">-->
+    <!--              <label class="required control-label">Name : </label>-->
+    <!--              <input #NoticeName input-validation (invalidInput)="NoticeName.invalid = $event" id="input"-->
+    <!--                     #subject="ngModel" required name="NoticeConfigName" type="text" size="30" pInputText-->
+    <!--                     [(ngModel)]="noticeConfiguration.name">-->
+    <!--            </div>-->
+    <!--          </div>-->
+    <!--          <div align="right" class="p-col-12">-->
+    <!--            <div class="form-group p-col-5">-->
+    <!--              <button pButton type="button" label="Add Drawdown/Distribution" class="orange-btn"-->
+    <!--                      (click)="addBloc()"></button>-->
+    <!--            </div>-->
+    <!--          </div>-->
+    <!--          <div class="p-col-12">-->
+    <!--            <div *ngFor="let bloc of noticeConfiguration.blocs; let index = index;">-->
+    <!--              <div class="p-grid">-->
+    <!--                <div class="form-group p-col-5">-->
+    <!--                  <label class="required control-label">Type</label>-->
+    <!--                  <p-autoComplete [required]="true" name="type-{{index}}" #searchDirective="searchDirective"-->
+    <!--                                  search-directive #selectedType="ngModel" [(ngModel)]="bloc.type"-->
+    <!--                                  [suggestions]="searchDirective.searchResults"-->
+    <!--                                  field="label" [forceSelection]="true"-->
+    <!--                                  (completeMethod)="searchDirective.syncSearch($event,noticeTypes,'label')" [size]="30"-->
+    <!--                                  [minLength]="1"-->
+    <!--                                  [dropdown]="true" (onClear)="bloc.type = null">-->
+    <!--                  </p-autoComplete>-->
+    <!--                </div>-->
+    <!--                <div class="form-group p-col-5">-->
+    <!--                  <label class="required control-label">Nb Of SubTypes</label>-->
+    <!--                  <input type="text" number-format pInputText name="num-{{index}}"-->
+    <!--                         (number)="bloc.nbOfSubTypes = $event"-->
+    <!--                         onfocus="this.select()" (keydown)="onDelete($event)"-->
+    <!--                         [stringToNumber]="bloc.nbOfSubTypes != null ? bloc.nbOfSubTypes.toString(10):''" />-->
+    <!--                </div>-->
+    <!--                <div align="center" class="p-col-2">-->
+    <!--                  <button pButton class="gray-btn" icon="fa fa-trash" class="icon-btn gray-border-btn"-->
+    <!--                          style="margin-top: 10px;;" (click)="deleteBloc(index)"></button>-->
+    <!--                </div>-->
+    <!--              </div>-->
+    <!--            </div>-->
+    <!--          </div>-->
+    <!--        </div>-->
+    <!--      </p-fieldset>-->
+    <!--    </div>-->
+  </div>
+</form>
+
+<p-footer class="p-col-12 footer-dialog">
+  <button type="button" pButton (click)="cancel()" label="Cancel" class="gray-btn"></button>
+  <button type="button" pButton (click)="save()" label="Save" class="orange-btn"></button>
+</p-footer>

@@ -1,0 +1,72 @@
+<label class="control-label">{{ schema.label }}</label>
+<div class="ui-inputgroup">
+  <input
+    (number)="value._value = $event"
+    [stringToNumber]="value?._value != null ? value._value.toString(10) : '0'"
+    number-format
+    (keydown)="onDelete($event)"
+    pInputText
+    type="text"
+    [disabled]="
+      (this.schema.properties.hasFormula &&
+        this.schema.properties.formula.isMutable &&
+        schema.disabled &&
+        !value?._mutated) ||
+      (!(this.schema.properties.hasFormula && this.schema.properties.formula.isMutable) && schema.disabled)
+    "
+    (changedNumber)="syncFormula($event)"
+  />
+
+  <span
+    *ngIf="schema.properties.hasUnit && !schema.properties.unit.isMutable"
+    pButton
+    type="button"
+    [ngClass]="{
+      'unit-btn-enabled':
+        (this.schema.properties.hasFormula &&
+          this.schema.properties.formula.isMutable &&
+          !(schema.disabled && !value?._mutated)) ||
+        (!(this.schema.properties.hasFormula && this.schema.properties.formula.isMutable) && !schema.disabled),
+      'unit-btn-disabled':
+        (this.schema.properties.hasFormula &&
+          this.schema.properties.formula.isMutable &&
+          schema.disabled &&
+          !value?._mutated) ||
+        (!(this.schema.properties.hasFormula && this.schema.properties.formula.isMutable) && schema.disabled)
+    }"
+  >
+    {{ schema.properties.unit.value.value }}
+  </span>
+
+  <span
+    *ngIf="schema.properties.hasUnit && schema.properties.unit.isMutable && !isAutoCompleteVisible"
+    pButton
+    type="button"
+    class="mutable-unit-btn"
+    (click)="isAutoCompleteVisible = !isAutoCompleteVisible"
+  >
+    {{ value._unit?.value }}</span
+  >
+
+  <p-autoComplete
+    *ngIf="schema.properties.hasUnit && schema.properties.unit.isMutable && isAutoCompleteVisible"
+    [(ngModel)]="value._unit"
+    [suggestions]="filteredUnitListSuggestions"
+    field="value"
+    (completeMethod)="search($event)"
+    [dropdown]="true"
+    (ngModelChange)="isAutoCompleteVisible = !isAutoCompleteVisible"
+    [ngStyle]="{ width: '100px' }"
+    forceSelection="true"
+  >
+  </p-autoComplete>
+
+  <button
+    *ngIf="this.schema.properties.hasFormula && this.schema.properties.formula.isMutable"
+    pButton
+    type="button"
+    [icon]="iconLockUnlock"
+    class="lock-unlock-btn"
+    (click)="onModeChange()"
+  ></button>
+</div>

@@ -1,0 +1,143 @@
+<form #relationForm="ngForm" id="formrelation">
+  <div class="p-grid">
+    <div class="form-group p-col-12">
+      <label class="control-label required">{{ 'INVESTORS.SHORT_NAME' | translate }} </label>
+      <div class="p-inputgroup">
+        <span class="p-inputgroup-addon"><i class="fas fa-search"></i></span>
+        <p-autoComplete
+          #RelationName="ngModel"
+          #SearchDirective="searchDirective"
+          (completeMethod)="SearchDirective.asyncSearch($event, relationOptions.nameOptionsService)"
+          (onBlur)="relationState.touchedName = true"
+          (onClear)="relation.name = null"
+          [(ngModel)]="relation.name"
+          [forceSelection]="true"
+          [minLength]="1"
+          [ngClass]="{
+            'isInvalid-autocomplete': (relationState.submitted || relationState.touchedName) && RelationName.invalid
+          }"
+          [required]="true"
+          [size]="15"
+          [suggestions]="SearchDirective.searchResults"
+          field="name"
+          name="name"
+          search-directive
+        >
+          <ng-template let-ip pTemplate="item">
+            <div class="p-grid">
+              <div class="p-col-fixed" width="25px">
+                <span class="dropdown-icon">
+                  <i class="fa fa-user"></i>
+                </span>
+              </div>
+              <div class="p-col">
+                <span>{{ ip.name }}</span>
+              </div>
+            </div>
+          </ng-template>
+        </p-autoComplete>
+      </div>
+      <div *ngIf="RelationName.invalid && (relationState.submitted || relationState.touchedName)" class="msg">
+        {{ 'INVESTORS.SHORT_NAME_REQUIRED' | translate }}
+      </div>
+    </div>
+
+    <div class="form-group p-col-12">
+      <label class="control-label required"> {{ 'INVESTORS.ROLE' | translate }}</label>
+      <p-autoComplete
+        #relationRole="ngModel"
+        (completeMethod)="SearchDirective.syncSearch($event, relationOptions.rolesList, 'value')"
+        (onBlur)="relationState.touchedRole = true"
+        (onClear)="relation.role = null"
+        [(ngModel)]="relation.role"
+        [dropdown]="true"
+        [forceSelection]="true"
+        [minLength]="1"
+        [ngClass]="{
+          'isInvalid-autocomplete': (relationState.submitted || relationState.touchedRole) && relationRole.invalid
+        }"
+        [required]="true"
+        [size]="15"
+        [suggestions]="SearchDirective.searchResults"
+        field="value"
+        name="role"
+      >
+      </p-autoComplete>
+      <div *ngIf="relationRole.invalid && (relationState.submitted || relationState.touchedRole)" class="msg">
+        {{ 'INVESTORS.ROLE_REQUIRED' | translate }}
+      </div>
+    </div>
+    <div class="form-group p-col-12" *ngIf="!relationState.disabledType">
+      <label class="control-label required">Type</label>
+      <p-autoComplete
+        #relationType="ngModel"
+        (completeMethod)="SearchDirective.syncSearch($event, relationOptions.typesList, 'value')"
+        (onBlur)="relationState.touchedType = true"
+        (onClear)="relation.type = null"
+        [(ngModel)]="relation.type"
+        [dropdown]="true"
+        [forceSelection]="true"
+        [minLength]="1"
+        [ngClass]="{
+          'isInvalid-autocomplete': (relationState.submitted || relationState.touchedType) && relationType.invalid
+        }"
+        [required]="true"
+        [size]="15"
+        [suggestions]="SearchDirective.searchResults"
+        field="value"
+        name="type"
+      >
+      </p-autoComplete>
+      <div *ngIf="relationType.invalid && (relationState.submitted || relationState.touchedType)" class="msg">
+        {{ 'INVESTORS.TYPE_REQUIRED' | translate }}
+      </div>
+    </div>
+    <div class="form-group p-col-12" *ngIf="!relationState.disabledFundName">
+      <label class="control-label required"> {{ 'FUNDRAISING.FUND_NAME' | translate }} </label>
+      <p-autoComplete
+        #fundName="ngModel"
+        (completeMethod)="SearchDirective.syncSearch($event, relationOptions.fundNamesList, 'name')"
+        (onClear)="relation.fund = null"
+        [(ngModel)]="relation.fund"
+        [dropdown]="true"
+        [forceSelection]="true"
+        [minLength]="1"
+        [size]="15"
+        [ngClass]="{
+          'isInvalid-autocomplete': (relationState.submitted || relationState.touchedFund) && fundName.invalid
+        }"
+        [required]="requiredFundName"
+        [suggestions]="SearchDirective.searchResults"
+        field="name"
+        name="fundName"
+      >
+      </p-autoComplete>
+      <div *ngIf="fundName.invalid && (relationState.submitted || relationState.touchedFund)" class="msg">
+        {{ 'FUNDRAISING.FUND_NAME_REQUIRED' | translate }}
+      </div>
+    </div>
+    <div class="form-group p-col-12">
+      <label class="control-label" [ngClass]="{ required: relationState.requiredDescription }">description</label>
+      <div #FRDesc (invalidPlainText)="FRDesc.invalid = $event" [(text)]="relation.description" froala-directive></div>
+    </div>
+  </div>
+  <p-footer>
+    <button
+      (click)="sendCloseWindowNotification()"
+      class="gray-btn"
+      label="{{ 'BUTTON.CANCEL' | translate }}"
+      pButton
+      pRipple
+      type="button"
+    ></button>
+    <button
+      (click)="onAddRelation(FRDesc.invalid)"
+      class="orange-btn"
+      label="{{ 'BUTTON.SAVE' | translate }}"
+      pButton
+      pRipple
+      type="submit"
+      id="saverelation"
+    ></button>
+  </p-footer>
+</form>

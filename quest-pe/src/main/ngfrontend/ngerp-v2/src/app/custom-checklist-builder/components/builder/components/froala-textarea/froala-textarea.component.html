@@ -1,0 +1,26 @@
+<div class="form-group p-grid">
+  <div class="p-col-11 control-label-container">
+    <label class="control-label" [ngClass]="{ required: schema.mandatory }">{{ schema.label }}</label>
+    <div froala-directive [(text)]="value"></div>
+  </div>
+  <div class="p-col-1 refresh-container">
+    <button
+      *ngIf="showOverviewFields && schema.relatedOverviewFields && schema.relatedOverviewFields.length != 0"
+      pTooltip="view overview info"
+      tooltipPosition="bottom"
+      pButton
+      icon="fa fa-info-circle"
+      class="icon-btn gray-border-btn refresh"
+      (click)="op.toggle($event)"
+    ></button>
+    <p-overlayPanel #op>
+      <ng-template pTemplate>
+        <div class="titlePanel">
+          <label>Snapshot – {{ deal.company?.name }} - {{ deal.fund?.name }} </label>
+        </div>
+        <app-deal-fields-overview [deal]="deal" [overviesFields]="schema.relatedOverviewFields">
+        </app-deal-fields-overview>
+      </ng-template>
+    </p-overlayPanel>
+  </div>
+</div>

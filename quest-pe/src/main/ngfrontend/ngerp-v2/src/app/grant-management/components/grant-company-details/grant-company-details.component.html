@@ -1,0 +1,31 @@
+<p-fieldset legend="{{ 'FEES.COMPANY' | translate }}">
+  <div class="form-group p-col-12">
+    <label class="control-label">{{ 'COMPANY.ID' | translate }}</label>
+    <input name="companyId" type="text" pInputText [(ngModel)]="company.uniqueIdentifier" />
+  </div>
+
+  <div class="form-group p-col-12">
+    <label class="control-label">{{ 'COMPANY.NAME' | translate }}</label>
+    <input name="name" type="text" pInputText [(ngModel)]="company.name" />
+  </div>
+  <div class="form-group p-col-12">
+    <label class="control-label">{{ 'COMPANY.LEGAL_FORM' | translate }}</label>
+    <input name="legalForm" type="text" pInputText [(ngModel)]="company.legalForm.value" />
+  </div>
+
+  <div class="input-information p-grid">
+    <div class="form-group p-col-12">
+      <label class="control-label">{{ 'GRANT.ISSUANCE_DATE' | translate }}</label>
+      <p-calendar [(ngModel)]="company.issuanceDate" [showIcon]="true" dateFormat="dd/mm/yy" name="date"> </p-calendar>
+    </div>
+  </div>
+
+  <div class="form-group p-col-12">
+    <label class="control-label">{{ 'COMPANY.RIB' | translate }}</label>
+    <input name="rib" type="number" pInputText [(ngModel)]="company.rib" />
+  </div>
+  <div class="form-group p-col-12">
+    <label class="control-label">{{ 'COMPANY.ADDRESS' | translate }}</label>
+    <input name="address" type="text" pInputText [(ngModel)]="company.address" />
+  </div>
+</p-fieldset>

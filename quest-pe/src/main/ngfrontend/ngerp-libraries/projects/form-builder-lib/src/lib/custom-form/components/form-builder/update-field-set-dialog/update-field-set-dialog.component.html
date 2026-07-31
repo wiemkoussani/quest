@@ -1,0 +1,46 @@
+<div class="fieldset-details-section">
+  <span>Field-set Name :</span>
+  <input [(ngModel)]="updatedFieldsetName" class="fieldset-name-input" pInputText size="30" type="text" />
+  <small class="invalid-fieldset-name" id="fieldsetNameError">{{ errorMsg }}</small>
+</div>
+<div class="form-group">
+  <label class="control-label visibility">Invisible Fieldset : </label>
+  <div>
+    <p-inputSwitch class="switch" name="switch" [(ngModel)]="data.pickedFieldset.invisible"></p-inputSwitch>
+  </div>
+</div>
+
+<div class="fieldset-details-section">
+  <span>Field-sets Order :</span>
+  <small class="invalid-fieldset-name" id="fieldsetOrderError">{{ orderErrorMsg }}</small>
+
+  <div (cdkDropListDropped)="drop($event)" cdkDropList class="fieldset-list scroll-order-list">
+    <div *ngFor="let fieldset of data.customForm.fieldSets">
+      <div
+        [cdkDragDisabled]="fieldset.staticFieldset"
+        [ngClass]="{ isStaticFieldset: fieldset.staticFieldset }"
+        cdkDrag
+        class="draggable-fieldset"
+      >
+        <span>{{ fieldset.fieldsetName }}</span>
+        <i *ngIf="fieldset.staticFieldset" class="pi pi-lock"></i>
+      </div>
+    </div>
+  </div>
+</div>
+
+<p-footer class="footer-dialog revision">
+  <button
+    (click)="delete(data.pickedFieldset)"
+    class="pull-left p-button-danger"
+    icon="pi pi-trash"
+    iconPos="left"
+    label="Delete this Fieldset"
+    pButton
+    type="button"
+  ></button>
+
+  <button (click)="cancel()" class="gray-btn p-button-secondary" label="Cancel" pButton type="button"></button>
+
+  <button (click)="save()" class="orange-btn" label="Save" pButton type="button"></button>
+</p-footer>

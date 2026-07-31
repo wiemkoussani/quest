@@ -1,0 +1,87 @@
+<div [class.content-blur]="isLoading" id="accountSelectWrapper">
+  <div class="form-group p-col-12">Pick An Account</div>
+  <div class="form-group p-col-12 margin-top">
+    <p-dropdown
+      name="apiConfigurations"
+      [options]="configurationsOptions"
+      [(ngModel)]="driveConfiguration"
+      (onChange)="chooseCalendarConfiguration($event)"
+      placeholder="Select an account"
+      appendTo="body"
+    >
+      <ng-template let-item pTemplate="selectedItem">
+        <img src="{{ imgPath }}" class="item-img" />
+        <span class="item-label">{{ item.name }}</span>
+      </ng-template>
+      <ng-template let-item pTemplate="item">
+        <div class="p-helper-clearfix">
+          <img src="{{ imgPath }}" />
+          <div class="meeting-txt">{{ item.name }}</div>
+        </div>
+      </ng-template>
+    </p-dropdown>
+  </div>
+
+  <div class="pull-right" *ngIf="isVisibleFileContainer()">
+    <p-speedDial
+      class="speedDial-container"
+      showIcon="pi pi-ellipsis-v"
+      hideIcon="pi pi-times"
+      [model]="items"
+      direction="left"
+    ></p-speedDial>
+  </div>
+
+  <div class="file-container" *ngIf="isVisibleFileContainer()">
+    <!-- Grid View -->
+    <div *ngIf="isGridView" class="file-grid">
+      <div
+        *ngFor="let file of files"
+        class="file-item"
+        [class.selected]="isSelected(file.id)"
+        (click)="toggleSelection(file.id)"
+      >
+        <div class="file-thumbnail">
+          <img *ngIf="file.thumbnailLink" [src]="file.thumbnailLink" alt="File Icon" (error)="onImageError($event)" />
+          <img *ngIf="!file.thumbnailLink" src="assets/img/googleDrive/google-docs.png" alt="Default Icon" />
+        </div>
+        <div class="file-name">{{ file.name }}</div>
+      </div>
+    </div>
+
+    <!-- List View -->
+    <div *ngIf="!isGridView" class="file-list">
+      <div
+        *ngFor="let file of files"
+        class="file-row"
+        [class.selected]="isSelected(file.id)"
+        (click)="toggleSelection(file.id)"
+      >
+        <div class="file-icon">
+          <img *ngIf="file.thumbnailLink" [src]="file.thumbnailLink" alt="File Icon" (error)="onImageError($event)" />
+          <img *ngIf="!file.thumbnailLink" src="assets/img/googleDrive/google-docs.png" alt="Default Icon" />
+        </div>
+        <div class="file-info">
+          <span>{{ file.name }}</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<p-footer class="footer-dialog revision">
+  <button
+    id="importDriveFileButton"
+    (click)="save()"
+    class="orange-btn"
+    label="{{ 'BUTTON.IMPORT_DOCUMENT' | translate }}"
+    pButton
+    type="button"
+  ></button>
+</p-footer>
+<p-progressSpinner
+  styleClass="w-4rem h-4rem"
+  strokeWidth="8"
+  *ngIf="isLoading"
+  aria-label="Loading"
+  class="spinner-overlay"
+></p-progressSpinner>

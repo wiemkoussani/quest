@@ -1,0 +1,122 @@
+package com.africinvest.erp.dto.deal;
+
+import com.africinvest.erp.dto.company.CompanyDetailsDto;
+import com.africinvest.erp.dto.company.CompanyNameDto;
+import com.africinvest.erp.dto.crm.AfricinvestEntityDto;
+import com.africinvest.erp.dto.crm.InvestmentTypeDto;
+import com.africinvest.erp.dto.crm.ParameterDto;
+import com.africinvest.erp.dto.deal.overview.OverviewMainTermsDto;
+import com.africinvest.erp.dto.document.DocumentDto;
+import com.africinvest.erp.dto.formBuilder.SubmittedFormDto;
+import com.africinvest.erp.dto.fund.FundNameDto;
+import com.africinvest.erp.dto.loan.LocationParticipationDto;
+import com.africinvest.erp.dto.parameter.CurrencyDto;
+import com.africinvest.erp.dto.parameter.OrderedParameterDto;
+import com.africinvest.erp.dto.spv.SPVNameDto;
+import com.africinvest.erp.dto.userManagement.AIUserDto;
+import com.africinvest.erp.dto.workflow.StatusDto;
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
+import lombok.Data;
+
+@Data
+public class DealDetailsDto {
+
+  Boolean singleCountryInvest;
+  private Long asOfDate;
+  private Integer asOfYear;
+  private AIUserDto dealLead;
+  private Set<AIUserDto> dealOwners;
+  private Boolean confidential;
+  private FundNameDto cofund;
+  private List<LocationParticipationDto> countriesOfOperations = new ArrayList<>();
+  private CompanyNameDto company;
+  private CurrencyDto currency;
+  private Double coInvEqLcy;
+  private Double coInvQuasiEqLcy;
+  private Double coInvEqFcy;
+  private Double coInvQuasiEqFcy;
+  private String coInvDescriptionApprovedTransaction;
+  private Boolean coInvIcApproval;
+  private String comments;
+  private Long coInvIcApprovalDate;
+  private List<DocumentDto> documents = new ArrayList<>();
+  private boolean dead;
+  private String descriptionApprovedTransaction;
+  private StatusDto dealStatus;
+  private Double eqLcy;
+  private Double eqFcy;
+  private Double ebitda;
+  private Double revenue;
+  private Double salaries;
+  private InvestmentEntityDto firstInvestmentEntity;
+  private InvestmentEntityDto secondInvestmentEntity;
+  private List<InvestmentEntityDto> coInvestmentEntities = new ArrayList<>();
+  private FollowOnDealDto followOnDeal;
+  private boolean hasFollowOn;
+  private Long id;
+  private Boolean icApproval;
+  private Long icApprovalDate;
+  private InvestmentTypeDto investmentType;
+  private String loanAgr;
+  private FundNameDto mainFund;
+  private Double multipleEbitda;
+  private Double netIncome;
+  private Double netEquity;
+  private Double netDebt;
+  private ParameterDto operationType;
+  private boolean onHold;
+  private OrderedParameterDto hotDeal;
+  private Double priceEarning;
+  private Double priceToBook;
+  private Double premoneyEval;
+  private Double postmoneyEval;
+  private ParameterDto quality;
+  private Double quasiEqLcy;
+  private Double quasiEqFcy;
+  private String reasonOfRejection;
+  private StatusDto requestedStatus;
+  private String soughtTransaction;
+  private String sourcingContext;
+  private Set<DealSourceDto> dealSources = new HashSet<>();
+  private Double sales;
+  private ParameterDto subStatus;
+  private List<AfricinvestEntityDto> sellers = new ArrayList<>();
+  private String shareholdersAgr;
+  private Double totalAssets;
+  private Double turnover;
+  private String useOfFunds;
+  private String investmentThesis;
+  private String identifiedRisk;
+  private boolean cashIn;
+  private boolean cashOut;
+  private Double cashInAmount;
+  private Double cashOutAmount;
+  private SPVNameDto spv;
+  private boolean inPortfolio;
+  private String allocationCriteria;
+  private ParameterDto investmentRange;
+  private String impactThesis;
+
+  private String kpis;
+
+  private Set<IcApprovalDto> icApprovals = new HashSet<>();
+  private OverviewMainTermsDto overviewMainTerms;
+  private SubmittedFormDto customKeyFigures;
+  private SubmittedFormDto customValuationAtEntry;
+  private SubmittedFormDto customDealInfo;
+  private SubmittedFormDto customDealOverview;
+  private ArrayList<KeyFiguresDto> keyFigures = new ArrayList<>();
+  private List<DealDynamicParameterDto> valuationAtEntry = new ArrayList<>();
+  private ArrayList<MainTermDto> mainTerms = new ArrayList<>();
+  private Double exchangeRate;
+  private CompanyDetailsDto companyDetails;
+  private String name;
+  private String statusOpportunity;
+
+  public DealDetailsDto() {
+    this.dealOwners = new HashSet<>();
+  }
+}

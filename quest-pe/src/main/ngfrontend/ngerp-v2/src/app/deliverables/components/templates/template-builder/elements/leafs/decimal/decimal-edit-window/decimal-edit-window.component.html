@@ -1,0 +1,96 @@
+<form name="addTemplateForm" #editWindowDecimal="ngForm">
+  <p-fieldset legend="General">
+    <div class="p-col-12">
+      <label class="control-label"> Label </label>
+      <div>
+        <input pInputText [(ngModel)]="data.schema.label" name="label" class="CDinput" type="text" />
+      </div>
+    </div>
+  </p-fieldset>
+  <p-fieldset *ngIf="data.schema.properties.hasFormula" legend="Formula">
+    <div class="p-col-12">
+      <label class="control-label"> Mutable Formula Value (User can overwrite formula result) </label>
+      <div>
+        <p-inputSwitch [(ngModel)]="data.schema.properties.formula.isMutable" name="formulaIsMutable"></p-inputSwitch>
+      </div>
+    </div>
+    <div class="p-col-12">
+      <label class="control-label required">Formula</label>
+    </div>
+    <div class="p-col-12">
+        <input
+          #exemple
+          type="text"
+          id="expressionInput"
+          placeholder="Type @ to search..."
+          class="form-control"
+          rows="5"
+          [(ngModel)]="data.schema.properties.formula.formulaExpression"
+          mwlTextInputAutocomplete
+          [findChoices]="findChoices.bind(this)"
+          [getChoiceLabel]="getChoiceLabel"
+          (keydown)="checkForCrossFormula($event)"
+          name="formula"
+          (choiceSelected)="setCursor($event)"
+        />
+      <div *ngIf="!validate().response" class="msg">
+        {{ validate().message }}
+      </div>
+    </div>
+  </p-fieldset>
+  <p-fieldset legend="Unit">
+    <div class="p-col-12">
+      <label class="control-label"> Has Unit </label>
+      <div>
+        <p-inputSwitch
+          [(ngModel)]="data.schema.properties.hasUnit"
+          name="hasUnit"
+          (ngModelChange)="handleHasUnitButtonChange($event)"
+        ></p-inputSwitch>
+      </div>
+    </div>
+    <div *ngIf="data.schema.properties.hasUnit" class="p-grid">
+      <div class="p-col-12">
+        <label class="control-label"> Unit Nature </label>
+        <div class="select-button-block">
+          <p-selectButton
+            [options]="unitNatureList"
+            [(ngModel)]="data.schema.properties.unit.nature"
+            (ngModelChange)="this.data.schema.properties.unit.value = null; refreshSuggestions()"
+            name="unitNature"
+          ></p-selectButton>
+        </div>
+      </div>
+      <div *ngIf="this.data.schema.properties.unit.nature === 'unit'" class="p-col-12">
+        <div class="p-col-12">
+          <label class="control-label"> Mutable </label>
+          <div>
+            <p-inputSwitch [(ngModel)]="data.schema.properties.unit.isMutable" name="unitIsMutable"></p-inputSwitch>
+          </div>
+        </div>
+        <div class="p-col-12">
+          <label class="control-label required">Unit</label>
+          <div>
+            <p-autoComplete
+              [(ngModel)]="data.schema.properties.unit.value"
+              [suggestions]="filteredUnitListSuggestions"
+              field="value"
+              (completeMethod)="search($event)"
+              [dropdown]="true"
+              name="unit"
+              #unit="ngModel"
+              required
+              forceSelection="true"
+            >
+            </p-autoComplete>
+            <div *ngIf="unit.invalid && (isSaveBtnClicked || unit.dirty)" class="msg">Unit is required</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </p-fieldset>
+  <p-footer>
+    <button type="button" pButton (click)="cancel()" label="Cancel" class="gray-btn"></button>
+    <button type="submit" pButton (click)="save()" class="orange-btn" label="Save"></button>
+  </p-footer>
+</form>

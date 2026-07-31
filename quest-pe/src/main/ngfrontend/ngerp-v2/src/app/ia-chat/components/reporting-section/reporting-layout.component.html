@@ -1,0 +1,26 @@
+<div class="layout">
+  <div class="layout__main">
+    <button type="button" class="layout__back" title="Back to reports" (click)="onBack()">
+      <i class="pi pi-arrow-left"></i>
+      <span>Home</span>
+    </button>
+    <button
+      type="button"
+      class="layout__back layout__previous"
+      title="Previous phase"
+      *ngIf="activePhase > 1"
+      (click)="onPrevious()"
+    >
+      <i class="pi pi-angle-left"></i>
+      <span>Previous</span>
+    </button>
+    <app-reporting-stepper [activePhase]="activePhase"></app-reporting-stepper>
+    <div
+      class="layout__content"
+      [class.layout__content--tinted]="activePhase !== 1"
+      [class.layout__content--generate]="activePhase === 4"
+    >
+      <ng-content></ng-content>
+    </div>
+  </div>
+</div>

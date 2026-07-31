@@ -1,0 +1,242 @@
+<form #FREventForm="ngForm">
+  <div class="p-grid">
+    <div class="form-group p-col-6">
+      <span>Date</span>
+    </div>
+    <div align="right" class="form-group p-col-6">
+      <p-calendar
+        #IssueDate="ngModel"
+        [required]="true"
+        name="IssueDate"
+        [(ngModel)]="statement.issueDate"
+        dateFormat="dd/mm/yy"
+        [disabled]="data?.readOnly"
+        [ngClass]="{ 'isInvalid-autocomplete': (submitted || IssueDate.dirty) && IssueDate.invalid }"
+      ></p-calendar>
+      <div *ngIf="IssueDate.invalid && (submitted || IssueDate.dirty)" class="msg">Issue date is required</div>
+    </div>
+  </div>
+  <div class="p-grid scroll">
+    <div class="p-col-12">
+      <label class="bold">Cash Flows from Operating Activities</label>
+    </div>
+    <div class="p-col-8">
+      <label class="indicator">Bank interest paid/received</label>
+    </div>
+    <div class="p-col-4">
+      <input
+        type="text"
+        number-format
+        pInputText
+        name="num"
+        [readonly]="data?.readOnly"
+        (number)="statement.bankInterest = $event; onOperatingActivitiesIndicatorChange()"
+        onfocus="this.select()"
+        (keydown)="onDelete($event)"
+        [stringToNumber]="statement.bankInterest != null ? statement.bankInterest.toString(10) : ''"
+      />
+    </div>
+    <div class="p-col-8">
+      <label class="indicator">Other interest received</label>
+    </div>
+    <div class="p-col-4">
+      <input
+        type="text"
+        number-format
+        pInputText
+        name="num"
+        [readonly]="data?.readOnly"
+        (number)="statement.otherInterest = $event; onOperatingActivitiesIndicatorChange()"
+        onfocus="this.select()"
+        (keydown)="onDelete($event)"
+        [stringToNumber]="statement.otherInterest != null ? statement.otherInterest.toString(10) : ''"
+      />
+    </div>
+    <div class="p-col-8">
+      <label class="indicator">Dividends received</label>
+    </div>
+    <div class="p-col-4">
+      <input
+        type="text"
+        number-format
+        pInputText
+        name="num"
+        [readonly]="data?.readOnly"
+        (number)="statement.dividendsReceived = $event; onOperatingActivitiesIndicatorChange()"
+        onfocus="this.select()"
+        (keydown)="onDelete($event)"
+        [stringToNumber]="statement.dividendsReceived != null ? statement.dividendsReceived.toString(10) : ''"
+      />
+    </div>
+    <div class="p-col-8">
+      <label class="indicator">Dividends paid</label>
+    </div>
+    <div class="p-col-4">
+      <input
+        type="text"
+        number-format
+        pInputText
+        name="num"
+        [readonly]="data?.readOnly"
+        (number)="statement.dividendsPaid = $event; onOperatingActivitiesIndicatorChange()"
+        onfocus="this.select()"
+        (keydown)="onDelete($event)"
+        [stringToNumber]="statement.dividendsPaid != null ? statement.dividendsPaid.toString(10) : ''"
+      />
+    </div>
+    <div class="p-col-8">
+      <label class="indicator">Payments to service providers</label>
+    </div>
+    <div class="p-col-4">
+      <input
+        type="text"
+        number-format
+        pInputText
+        name="num"
+        [readonly]="data?.readOnly"
+        (number)="statement.paymentsToServiceProviders = $event; onOperatingActivitiesIndicatorChange()"
+        onfocus="this.select()"
+        (keydown)="onDelete($event)"
+        [stringToNumber]="
+          statement.paymentsToServiceProviders != null ? statement.paymentsToServiceProviders.toString(10) : ''
+        "
+      />
+    </div>
+    <div class="p-col-8">
+      <label class="indicator">Purchase of investments</label>
+    </div>
+    <div class="p-col-4">
+      <input
+        type="text"
+        number-format
+        pInputText
+        name="num"
+        [readonly]="data?.readOnly"
+        (number)="statement.purchaseOfInvestments = $event; onOperatingActivitiesIndicatorChange()"
+        onfocus="this.select()"
+        (keydown)="onDelete($event)"
+        [stringToNumber]="statement.purchaseOfInvestments != null ? statement.purchaseOfInvestments.toString(10) : ''"
+      />
+    </div>
+    <div class="p-col-8">
+      <label class="indicator">Proceeds from sale of investments</label>
+    </div>
+    <div class="p-col-4">
+      <input
+        type="text"
+        number-format
+        pInputText
+        name="num"
+        [readonly]="data?.readOnly"
+        (number)="statement.proceedsFromSaleOfInvestments = $event; onOperatingActivitiesIndicatorChange()"
+        onfocus="this.select()"
+        (keydown)="onDelete($event)"
+        [stringToNumber]="
+          statement.proceedsFromSaleOfInvestments != null ? statement.proceedsFromSaleOfInvestments.toString(10) : ''
+        "
+      />
+    </div>
+    <div class="p-col-12 p-grid total">
+      <div class="p-col-8">
+        <label class="bold">Net Cash used in Operating Activities</label>
+      </div>
+      <div align="center" class="p-col-4">
+        {{ statement.netCashInOperatingActivities | numberFormat }}
+      </div>
+    </div>
+    <div class="p-col-12 top-margin">
+      <label class="bold">Cash Flows from Financing Activities</label>
+    </div>
+    <div class="p-col-8">
+      <label class="indicator">Amounts received on creation of redeemable shares</label>
+    </div>
+    <div class="p-col-4">
+      <input
+        type="text"
+        number-format
+        pInputText
+        name="num"
+        [readonly]="data?.readOnly"
+        (number)="
+          statement.amountReceivedOnCreationOfRedeemableShares = $event;
+          calculateNetCashGeneratedFromFinancingActivities()
+        "
+        onfocus="this.select()"
+        (keydown)="onDelete($event)"
+        [stringToNumber]="
+          statement.amountReceivedOnCreationOfRedeemableShares != null
+            ? statement.amountReceivedOnCreationOfRedeemableShares.toString(10)
+            : ''
+        "
+      />
+    </div>
+    <div class="p-col-8">
+      <label class="indicator">Payments on redemption of redeemable shares</label>
+    </div>
+    <div class="p-col-4">
+      <input
+        type="text"
+        number-format
+        pInputText
+        name="num"
+        [readonly]="data?.readOnly"
+        (number)="
+          statement.paymentsOnRedemptionOfRedeemableShares = $event; calculateNetCashGeneratedFromFinancingActivities()
+        "
+        onfocus="this.select()"
+        (keydown)="onDelete($event)"
+        [stringToNumber]="
+          statement.paymentsOnRedemptionOfRedeemableShares != null
+            ? statement.paymentsOnRedemptionOfRedeemableShares.toString(10)
+            : ''
+        "
+      />
+    </div>
+    <div class="p-col-12 p-grid total">
+      <div class="p-col-8">
+        <label class="bold">Net Cash generated from Financing Activities</label>
+      </div>
+      <div align="center" class="p-col-4">
+        {{ statement.netCashFromFinancingActivities | numberFormat }}
+      </div>
+    </div>
+    <div class="p-col-12 p-grid total top-margin">
+      <div class="p-col-8">
+        <label class="bold">Movements in Cash and Cash Equivalents</label>
+      </div>
+      <div align="center" class="p-col-4">
+        {{ statement.movementsInCashAndCashEquivalents | numberFormat }}
+      </div>
+    </div>
+    <div class="p-col-12 p-grid total top-margin">
+      <div class="p-col-8">
+        <label class="bold">Cash and Cash Equivalents at Beginning of period</label>
+      </div>
+      <div align="center" class="p-col-4">
+        <input
+          type="text"
+          number-format
+          pInputText
+          name="num"
+          [readonly]="data?.readOnly"
+          (number)="statement.cashAndCashEqAtBoP = $event; calculateCashAndCashEquivAtEoP()"
+          onfocus="this.select()"
+          (keydown)="onDelete($event)"
+          [stringToNumber]="statement.cashAndCashEqAtBoP != null ? statement.cashAndCashEqAtBoP.toString(10) : ''"
+        />
+      </div>
+    </div>
+    <div class="p-col-12 p-grid total top-margin">
+      <div class="p-col-8">
+        <label class="bold">Cash and Cash Equivalents at end of period</label>
+      </div>
+      <div align="center" class="p-col-4">
+        {{ statement.cashAndCashEqAtEoP | numberFormat }}
+      </div>
+    </div>
+  </div>
+</form>
+<p-footer class="p-col-12 footer-dialog">
+  <button type="button" pButton (click)="cancel()" label="Cancel" class="gray-btn"></button>
+  <button type="button" pButton (click)="save()" label="Save" class="orange-btn"></button>
+</p-footer>

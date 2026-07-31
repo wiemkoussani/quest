@@ -1,0 +1,954 @@
+<!----main informations---->
+<div class="form-group p-grid">
+  <div *ngIf="overviewFieldsState['currency'].displayed && keys.currency" class="p-col-3">
+    <label class="control-label">{{ 'DEAL.CURRENCY' | translate }}</label>
+  </div>
+  <div *ngIf="overviewFieldsState['currency'].displayed && keys.currency" class="p-col-3">
+    <div
+      *ngIf="mainInformations.currency !== null"
+      class="currency-flag currency-flag-{{ mainInformations.currency.name.toLowerCase() }}"
+      pTooltip="{{ mainInformations.currency.name }}"
+    ></div>
+  </div>
+  <div *ngIf="overviewFieldsState['exchangeRate'].displayed && keys.currency" class="p-col-3">
+    <label class="control-label">{{ 'DEAL.EXCHANGE_RATE' | translate }}</label>
+  </div>
+  <div *ngIf="overviewFieldsState['exchangeRate'].displayed && keys.exchangeRate" class="p-col-3">
+    <div *ngIf="mainInformations.exchangeRate != null">{{ mainInformations.exchangeRate | numberFormat }}</div>
+  </div>
+  <div *ngIf="overviewFieldsState['investmentSize'].displayed && keys.investmentSize" class="p-col-3">
+    <label class="control-label">{{ 'EDIT_DEAL_COMPANY_OVERVIEW.FUND_INVESTMENT_SIZE' | translate }}</label>
+  </div>
+  <div *ngIf="overviewFieldsState['investmentSize'].displayed && keys.investmentSize" class="p-col-3">
+    <div *ngIf="mainInformations.exchangeRate != null">
+      {{
+        mainInformations.firstInvestmentEntity?.investmentSize == 0
+          ? 0
+          : (mainInformations.firstInvestmentEntity?.investmentSize | numberFormat)
+      }}
+      |
+      {{
+        mainInformations.secondInvestmentEntity?.investmentSize == 0
+          ? 0
+          : (mainInformations.secondInvestmentEntity?.investmentSize | numberFormat)
+      }}
+    </div>
+  </div>
+
+  <div *ngIf="overviewFieldsState['dealOwners'].displayed && keys.dealOwners" class="p-col-3">
+    <label class="control-label">{{ 'EDIT_DEAL_COMPANY_OVERVIEW.DEAL_OWNER' | translate }}</label>
+  </div>
+  <div *ngIf="overviewFieldsState['dealOwners'].displayed && keys.dealOwners" class="p-col-3">
+    <div *ngIf="mainInformations.dealOwners != null">{{ getOwnerName() }}</div>
+  </div>
+</div>
+<!--Deal info-->
+<div class="form-group p-grid">
+  <div
+    *ngIf="
+      overviewFieldsState['operationType'].displayed &&
+      keys.operationType &&
+      this.featureToggleService.isVisible('EDIT_DEAL_COMPANY_OVERVIEW.OPERATION_TYPE')
+    "
+    class="p-col-3"
+  >
+    <label class="control-label">{{ 'EDIT_DEAL_COMPANY_OVERVIEW.OPERATION_TYPE' | translate }}</label>
+  </div>
+
+  <div *ngIf="overviewFieldsState['operationType'].displayed && keys.operationType" class="p-col-3">
+    <label class="value-label">{{ dealInfo.operationType?.value }}</label>
+  </div>
+
+  <div *ngIf="overviewFieldsState['dealSources'].displayed && keys.dealSources" class="p-col-3">
+    <label class="control-label">{{ 'DEAL.SOURCES' | translate }}</label>
+  </div>
+  <div *ngIf="overviewFieldsState['dealSources'].displayed && keys.dealSources" class="p-col-3">
+    <div
+      *ngIf="dealInfo.dealSources.length > 0"
+      [valuesGridColumns]="dealInfo.dealSources"
+      multiple-values-grid-column
+    ></div>
+  </div>
+
+  <div
+    *ngIf="overviewFieldsState['sellers'].displayed && keys.sellers && featureToggleService.isVisible('DEAL.SELLER')"
+    class="p-col-3"
+  >
+    <label class="control-label">{{ 'DEAL.SELLER' | translate }}</label>
+  </div>
+  <div
+    *ngIf="overviewFieldsState['sellers'].displayed && keys.sellers && featureToggleService.isVisible('DEAL.SELLER')"
+    class="p-col-3"
+  >
+    <div *ngIf="dealInfo.sellers.length > 0" [valuesGridColumns]="dealInfo.sellers" multiple-values-grid-column></div>
+  </div>
+
+  <div
+    *ngIf="
+      overviewFieldsState['interestedLPs'].displayed &&
+      featureToggleService.isVisible('DEAL.INTERESTED') &&
+      keys.interestedLPs
+    "
+    class="p-col-3"
+  >
+    <label class="control-label">{{ 'DEAL.INTERESTED' | translate }} </label>
+  </div>
+  <div
+    *ngIf="
+      overviewFieldsState['interestedLPs'].displayed &&
+      featureToggleService.isVisible('DEAL.INTERESTED') &&
+      keys.interestedLPs
+    "
+    class="p-col-3"
+  >
+    <div
+      *ngIf="dealInfo.interestedLPs.length > 0"
+      [valuesGridColumns]="dealInfo.interestedLPs"
+      multiple-values-grid-column
+    ></div>
+  </div>
+  <div
+    *ngIf="
+      overviewFieldsState['equityCapitalRepresentative'].displayed &&
+      featureToggleService.isVisible('DEAL.INTERESTED') &&
+      keys.equityCapitalRepresentative
+    "
+    class="p-col-3"
+  >
+    <label class="control-label">{{ 'DEAL.INTERESTED' | translate }} </label>
+  </div>
+  <div
+    *ngIf="
+      overviewFieldsState['equityCapitalRepresentative'].displayed &&
+      featureToggleService.isVisible('DEAL.INTERESTED') &&
+      keys.equityCapitalRepresentative
+    "
+    class="p-col-3"
+  >
+    <label class="value-label">{{ dealInfo.equityCapitalRepresentative?.name }}</label>
+  </div>
+  <div
+    *ngIf="
+      overviewFieldsState['singleOrMultiCountryInvestment'].displayed &&
+      featureToggleService.isVisible('COMPANY.SINGLEMULTICOUNTRYINVEST') &&
+      keys.singleInvestment
+    "
+    class="p-col-3"
+  >
+    <label class="control-label">{{ 'COMPANY.SINGLEMULTICOUNTRYINVEST' | translate }}</label>
+  </div>
+  <div
+    *ngIf="
+      overviewFieldsState['singleOrMultiCountryInvestment'].displayed &&
+      featureToggleService.isVisible('COMPANY.SINGLEMULTICOUNTRYINVEST') &&
+      keys.singleInvestment
+    "
+    class="p-col-3"
+  >
+    <label *ngIf="dealInfo.singleCountryInvest == true" class="value-label">Single</label>
+    <label *ngIf="dealInfo.singleCountryInvest == false" class="value-label">Multi</label>
+  </div>
+  <div
+    *ngIf="
+      overviewFieldsState['allocationCriteria'].displayed &&
+      featureToggleService.isVisible('COMPANY.ALLOCATIONCRITERIA') &&
+      dealInfo.singleCountryInvest == false &&
+      keys.allocationCriteria
+    "
+    class="p-col-3"
+  >
+    <label class="control-label">{{ 'COMPANY.ALLOCATIONCRITERIA' | translate }}</label>
+  </div>
+  <div
+    *ngIf="
+      overviewFieldsState['allocationCriteria'].displayed &&
+      featureToggleService.isVisible('COMPANY.ALLOCATIONCRITERIA') &&
+      dealInfo.singleCountryInvest == false &&
+      keys.allocationCriteria
+    "
+    class="p-col-3"
+  >
+    <label class="value-label">{{ dealInfo.allocationCriteria }}</label>
+  </div>
+
+  <div
+    *ngIf="overviewFieldsState['spv'].displayed && featureToggleService.isVisible('DEAL_AND_COMPANY.SPV') && keys.spv"
+    class="p-col-3"
+  >
+    <label class="control-label">SPV</label>
+  </div>
+  <div
+    *ngIf="overviewFieldsState['spv'].displayed && featureToggleService.isVisible('DEAL_AND_COMPANY.SPV') && keys.spv"
+    class="p-col-3"
+  >
+    <label class="value-label">{{ dealInfo.spv != null ? dealInfo.spv.name : '-' }}</label>
+  </div>
+</div>
+<!----multiples---->
+<div class="p-grid">
+  <div
+    *ngIf="overviewFieldsState['sales'].displayed && featureToggleService.isVisible('DEAL.SALES') && keys.sales"
+    class="form-group p-col-6"
+  >
+    <div class="p-grid">
+      <div class="p-col-6">
+        <label class="control-label">{{ 'DEAL.SALES' | translate }}</label>
+      </div>
+      <div class="p-col-6">
+        <label class="value-label">{{ multiples?.sales == 0 ? 0 : (multiples?.sales | numberFormat) }}</label>
+      </div>
+    </div>
+  </div>
+  <div *ngIf="overviewFieldsState['priceEarning'].displayed && keys.priceEarning" class="form-group p-col-6">
+    <div class="p-grid">
+      <div class="p-col-6">
+        <label class="control-label">P/E</label>
+      </div>
+      <div class="p-col-6">
+        <label class="value-label">{{
+          multiples?.priceEarning == 0 ? 0 : (multiples?.priceEarning | numberFormat)
+        }}</label>
+      </div>
+    </div>
+  </div>
+  <div *ngIf="overviewFieldsState['priceToBook'].displayed && keys.priceToBook" class="form-group p-col-6">
+    <div class="p-grid">
+      <div class="p-col-6">
+        <label class="control-label">P/B</label>
+      </div>
+      <div class="p-col-6">
+        <label class="value-label">{{
+          multiples?.priceToBook == 0 ? 0 : (multiples?.priceToBook | numberFormat)
+        }}</label>
+      </div>
+    </div>
+  </div>
+  <div
+    *ngIf="
+      overviewFieldsState['premoneyEval'].displayed &&
+      featureToggleService.isVisible('DEAL.PRE_MONEY') &&
+      keys.premoneyEval
+    "
+    class="form-group p-col-6"
+  >
+    <div class="p-grid">
+      <div class="p-col-6">
+        <label class="control-label"> {{ 'DEAL.PRE_MONEY' | translate }}</label>
+      </div>
+      <div class="p-col-6">
+        <label class="value-label"
+          >{{ multiples?.premoneyEval == 0 ? 0 : (multiples?.premoneyEval | numberFormat) }}
+        </label>
+      </div>
+    </div>
+  </div>
+  <div
+    *ngIf="
+      overviewFieldsState['postmoneyEval'].displayed &&
+      featureToggleService.isVisible('DEAL.POST_MONEY') &&
+      keys.postmoneyEval
+    "
+    class="form-group p-col-6"
+  >
+    <div class="p-grid">
+      <div class="p-col-6">
+        <label class="control-label"> {{ 'DEAL.POST_MONEY' | translate }}</label>
+      </div>
+      <div class="p-col-6">
+        <label class="value-label">{{
+          multiples?.postmoneyEval == 0 ? 0 : (multiples?.postmoneyEval | numberFormat)
+        }}</label>
+      </div>
+    </div>
+  </div>
+</div>
+<div
+  *ngIf="overviewFieldsState['comments'].displayed && keys.comments && featureToggleService.isVisible('DEAL.COMMENTS')"
+  class="p-grid"
+>
+  <p-accordion>
+    <p-accordionTab
+      [disabled]="multiples?.comments == null || multiples?.comments.length == 0"
+      header="{{ 'DEAL.COMMENTS' | translate }}"
+    >
+      <div [froalaView]="multiples?.comments" class="p-grid"></div>
+    </p-accordionTab>
+  </p-accordion>
+</div>
+<!--    Cash in/ Cash out -->
+
+<div class="p-grid">
+  <div
+    *ngIf="
+      overviewFieldsState['cashIn'].displayed && keys.cashInAmount && featureToggleService.isVisible('DEAL.CASH_IN')
+    "
+    class="form-group p-col-3"
+  >
+    <div class="p-grid">
+      <div class="p-col-6">
+        <label class="control-label">{{ 'DEAL.CASH_IN' | translate }} </label>
+      </div>
+      <div class="p-col-6">
+        <label class="value-label">{{
+          cashInOut?.cashInAmount == 0 ? 0 : (cashInOut?.cashInAmount | numberFormat)
+        }}</label>
+      </div>
+    </div>
+  </div>
+  <div
+    *ngIf="
+      overviewFieldsState['cashOut'].displayed && keys.cashOutAmount && featureToggleService.isVisible('DEAL.CASH_OUT')
+    "
+    class="form-group p-col-3"
+  >
+    <div class="p-grid">
+      <div class="p-col-6">
+        <label class="control-label">{{ 'DEAL.CASH_OUT' | translate }}</label>
+      </div>
+      <div class="p-col-6">
+        <label class="value-label">{{
+          cashInOut?.cashOutAmount == 0 ? 0 : (cashInOut?.cashOutAmount | numberFormat)
+        }}</label>
+      </div>
+    </div>
+  </div>
+  <div
+    *ngIf="
+      overviewFieldsState['anticipatedOwnership'].displayed &&
+      keys.anticipatedOwnership &&
+      featureToggleService.isVisible('DEAL.ANTICIPATED_OWNERSHIP')
+    "
+    class="form-group p-col-6"
+  >
+    <div class="p-grid">
+      <div class="p-col-6">
+        <label class="control-label">{{ 'DEAL.ANTICIPATED_OWNERSHIP' | translate }} </label>
+      </div>
+      <div class="p-col-6">
+        <label class="value-label">{{ cashInOut?.anticipatedOwnership }}</label>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!--- Company  Information--->
+
+<div class="p-grid">
+  <div *ngIf="overviewFieldsState['name'].displayed && keys.name" class="form-group p-col-6">
+    <div class="p-grid">
+      <div class="p-col-6">
+        <label class="control-label">{{ 'DEAL.COMPANY_NAME' | translate }}</label>
+      </div>
+      <div class="p-col-6">
+        <label class="value-label">{{
+          companyProfile.company?.name != null ? companyProfile.company.name : '-'
+        }}</label>
+      </div>
+    </div>
+  </div>
+  <div *ngIf="overviewFieldsState['alias'].displayed && keys.alias" class="form-group p-col-6">
+    <div class="p-grid">
+      <div class="p-col-6">
+        <label class="control-label">Alias</label>
+      </div>
+      <div class="p-col-6">
+        <label class="value-label">{{
+          companyProfile.company?.alias != null ? companyProfile.company.alias : '-'
+        }}</label>
+      </div>
+    </div>
+  </div>
+  <div *ngIf="overviewFieldsState['parentGroup'].displayed && keys.parentGroup" class="form-group p-col-6">
+    <div class="p-grid">
+      <div class="p-col-6">
+        <label class="control-label">{{ 'DEAL.PARENT_GROUP' | translate }}</label>
+      </div>
+      <div class="p-col-6">
+        <label class="value-label">{{
+          companyProfile.parentGroup != null ? companyProfile.parentGroup.name : '-'
+        }}</label>
+      </div>
+    </div>
+  </div>
+  <div class="form-group p-col-6" *ngIf="overviewFieldsState['tags'].displayed && keys.tags">
+    <div class="p-grid">
+      <div class="p-col-6">
+        <label class="control-label">Tags</label>
+      </div>
+      <div class="p-col-6">
+        <label class="value-label">
+          <div [pTooltip]="companyProfile?.tagsDisplayName" tooltipPosition="bottom">
+            {{ companyProfile?.tagsDisplayName | limitTo : 25 }}
+          </div>
+        </label>
+      </div>
+    </div>
+  </div>
+  <div *ngIf="overviewFieldsState['companyCurrency'].displayed && keys.companyCurrency" class="p-col-3">
+    <div
+      *ngIf="companyProfile.currency"
+      class="currency-flag currency-flag-{{ companyProfile.currency.name.toLowerCase() }}"
+      pTooltip="{{ companyProfile.currency.name }}"
+    ></div>
+  </div>
+  <!-- full address -->
+  <div *ngIf="overviewFieldsState['address'].displayed && keys.address" class="form-group p-col-6">
+    <div class="p-grid">
+      <div class="p-col-6">
+        <label class="control-label">{{ 'COMPANY.ADDRESS' | translate }}</label>
+      </div>
+      <div class="p-col-6">
+        <label class="value-label">{{ data?.fullAddress }}</label>
+      </div>
+    </div>
+  </div>
+  <div class="form-group p-col-6" *ngIf="overviewFieldsState['phone'].displayed && keys.phone">
+    <div class="p-grid">
+      <div class="p-col-6">
+        <label class="control-label">{{ 'CONTACTS.PHONE' | translate }}</label>
+      </div>
+      <div class="p-col-6">
+        <label class="value-label">{{ companyProfile.phone != null ? companyProfile.phone : '-' }}</label>
+      </div>
+    </div>
+  </div>
+  <!--    <div class="form-group p-col-6" *ngIf="keys.state">-->
+  <!--        <div class="p-grid">-->
+  <!--            <div class="p-col-6">-->
+  <!--                <label class="control-label">{{'CONTACTS.STATE' | translate}}</label>-->
+  <!--            </div>-->
+  <!--            <div class="p-col-6">-->
+  <!--                <label class="value-label">{{companyProfile.fullAddress != null && companyProfile.fullAddress.state != null ?-->
+  <!--                    companyProfile.fullAddress.state : '-'}}</label>-->
+  <!--            </div>-->
+  <!--        </div>-->
+  <!--    </div>-->
+  <!--    <div class="form-group p-col-6" *ngIf="keys.city">-->
+  <!--        <div class="p-grid">-->
+  <!--            <div class="p-col-6">-->
+  <!--                <label class="control-label">{{'CONTACTS.CITY' | translate}}</label>-->
+  <!--            </div>-->
+  <!--            <div class="p-col-6">-->
+  <!--                <label class="value-label">{{companyProfile.fullAddress != null && companyProfile.fullAddress.city != null ?-->
+  <!--                    companyProfile.fullAddress.city : '-'}}</label>-->
+  <!--            </div>-->
+  <!--        </div>-->
+  <!--    </div>-->
+
+  <div
+    class="form-group p-col-6"
+    *ngIf="overviewFieldsState['countriesOfOperations'].displayed && keys.countriesOfOperations"
+  >
+    <div class="p-grid">
+      <div class="p-col-6">
+        <label class="control-label">{{ 'COMPANY.COUNTRIES_OF_OPERATION' | translate }}</label>
+      </div>
+      <div class="p-col-6">
+        <label class="value-label">
+          <div>
+            {{ companyProfile?.countriesDisplayName | limitTo : 25 }}
+          </div>
+        </label>
+      </div>
+    </div>
+  </div>
+  <div
+    *ngIf="
+      overviewFieldsState['sectors'].displayed &&
+      keys.treeSectors &&
+      featureToggleService.isVisible('COMPANY.SECTOR_GICS')
+    "
+    class="form-group p-col-6"
+  >
+    <div class="p-grid">
+      <div class="p-col-6">
+        <label class="control-label">Sectors(GICS)</label>
+      </div>
+      <div class="p-col-6">
+        <label class="value-label">
+          <div [pTooltip]="companyProfile.sectorsDisplayName" tooltipPosition="bottom">
+            {{ companyProfile?.sectorsDisplayName | limitTo : 25 }}
+          </div>
+        </label>
+      </div>
+    </div>
+  </div>
+  <div
+    *ngIf="
+      overviewFieldsState['mainContacts'].displayed &&
+      featureToggleService.isVisible('FIELDS.MAIN_CONTACT') &&
+      keys.mainContacts
+    "
+    class="form-group p-col-6"
+  >
+    <div class="p-grid">
+      <div class="p-col-6">
+        <label class="control-label">Main Contact</label>
+      </div>
+      <div class="p-col-6">
+        <label class="value-label">
+          {{ companyProfile.displayMainContacts | limitTo : 25 }}
+        </label>
+      </div>
+    </div>
+  </div>
+  <div
+    *ngIf="
+      overviewFieldsState['financialESGSector'].displayed &&
+      featureToggleService.isVisible('DEAL.FINANCIAL_ESG_SECTOR') &&
+      keys.financialESGSector
+    "
+    class="form-group p-col-6"
+  >
+    <div class="p-grid">
+      <div class="p-col-6">
+        <label class="control-label">{{ 'DEAL.FINANCIAL_ESG_SECTOR' | translate }} </label>
+      </div>
+      <div class="p-col-6">
+        <label class="value-label">{{
+          companyProfile.financialESGSector != null ? companyProfile.financialESGSector.value : '-'
+        }}</label>
+      </div>
+    </div>
+  </div>
+  <div
+    *ngIf="
+      overviewFieldsState['monitoringCategory'].displayed &&
+      featureToggleService.isVisible('COMPANY.MONITORING_CATEGORY') &&
+      keys.monitoringCategory
+    "
+    class="form-group p-col-6"
+  >
+    <div class="p-grid">
+      <div class="p-col-6">
+        <label class="control-label">{{ 'COMPANY.MONITORING_CATEGORY' | translate }}</label>
+      </div>
+      <div class="p-col-6">
+        <label class="value-label">{{
+          companyProfile.monitoringCategory != null ? companyProfile.monitoringCategory.value : '-'
+        }}</label>
+      </div>
+    </div>
+  </div>
+  <div *ngIf="overviewFieldsState['website'].displayed && keys.website" class="form-group p-col-6">
+    <div class="p-grid">
+      <div class="p-col-6">
+        <label class="control-label">Website</label>
+      </div>
+      <div class="p-col-6">
+        <a *ngIf="companyProfile.website != null" [href]="companyProfile.website" target="_blank">
+          <button class="icon-btn blue-border-btn" icon="pi pi-external-link" pButton type="button"></button>
+        </a>
+      </div>
+    </div>
+  </div>
+  <div
+    *ngIf="
+      overviewFieldsState['femaleLed'].displayed &&
+      featureToggleService.isVisible('COMPANY.FEMALE_LED') &&
+      keys.femaleLed
+    "
+    class="form-group p-col-6"
+  >
+    <div class="p-grid">
+      <div class="p-col-6">
+        <label class="control-label">{{ 'COMPANY.FEMALE_LED' | translate }}</label>
+      </div>
+      <div class="p-col-6">
+        <label class="value-label">{{
+          companyProfile.femaleLed != null ? (companyProfile.femaleLed ? 'Yes' : 'No') : '-'
+        }}</label>
+      </div>
+    </div>
+  </div>
+  <div
+    *ngIf="
+      overviewFieldsState['youthLed'].displayed && featureToggleService.isVisible('COMPANY.YOUTH_LED') && keys.youthLed
+    "
+    class="form-group p-col-6"
+  >
+    <div class="p-grid">
+      <div class="p-col-6">
+        <label class="control-label">{{ 'COMPANY.YOUTH_LED' | translate }}</label>
+      </div>
+      <div class="p-col-6">
+        <label class="value-label">{{
+          companyProfile.youthLed != null ? (companyProfile.youthLed ? 'Yes' : 'No') : '-'
+        }}</label>
+      </div>
+    </div>
+  </div>
+  <div
+    *ngIf="
+      overviewFieldsState['smeMfi'].displayed &&
+      featureToggleService.isVisible('DEAL_AND_COMPANY.SME_MFI') &&
+      (keys.femaleLed || keys.youthLed)
+    "
+    class="form-group p-col-6"
+  >
+    <div class="p-grid">
+      <div class="p-col-6">
+        <label class="control-label">SME/MFI</label>
+      </div>
+      <div class="p-col-6">
+        <label class="value-label">{{ companyProfile.smeMfi != null ? companyProfile.smeMfi : '-' }}</label>
+      </div>
+    </div>
+  </div>
+  <div
+    *ngIf="
+      overviewFieldsState['businessModelType'].displayed &&
+      featureToggleService.isVisible('COMPANY.BUSINESS_MODEL_TYPE') &&
+      keys.businessModelType
+    "
+    class="form-group p-col-6"
+  >
+    <div class="p-grid">
+      <div class="p-col-6">
+        <label class="control-label">{{ 'COMPANY.BUSINESS_MODEL_TYPE' | translate }}</label>
+      </div>
+      <div class="p-col-6">
+        <label class="value-label">{{
+          companyProfile.businessModelType != null ? companyProfile.businessModelType.value : '-'
+        }}</label>
+      </div>
+    </div>
+  </div>
+  <div
+    *ngIf="
+      overviewFieldsState['sectors'].displayed &&
+      featureToggleService.isVisible('COMPANY.PRIMARY_SECTOR') &&
+      keys.dropDownSectors
+    "
+    class="form-group p-col-6"
+  >
+    <div class="p-grid">
+      <div class="p-col-6">
+        <label class="control-label">{{ 'COMPANY.PRIMARY_SECTOR' | translate }}</label>
+      </div>
+      <div class="p-col-6">
+        <label class="value-label">
+          <div [pTooltip]="companyProfile.sectorDisplayName" tooltipPosition="bottom">
+            {{ companyProfile?.sectorDisplayName | limitTo : 25 }}
+          </div>
+        </label>
+      </div>
+    </div>
+  </div>
+  <div
+    *ngIf="
+      overviewFieldsState['sectors'].displayed &&
+      featureToggleService.isVisible('DEAL.GROUP_INDUSTRY_GICS') &&
+      keys.dropDownSectors
+    "
+    class="form-group p-col-6"
+  >
+    <div class="p-grid">
+      <div class="p-col-6">
+        <label class="control-label">{{ 'DEAL.GROUP_INDUSTRY_GICS' | translate }}</label>
+      </div>
+      <div class="p-col-6">
+        <label class="value-label">
+          <div [pTooltip]="companyProfile.groupIndustryDisplayName" tooltipPosition="bottom">
+            {{ companyProfile?.groupIndustryDisplayName | limitTo : 25 }}
+          </div>
+        </label>
+      </div>
+    </div>
+  </div>
+  <div
+    *ngIf="
+      overviewFieldsState['industry'].displayed && featureToggleService.isVisible('DEAL.INDUSTRY') && keys.treeSectors
+    "
+    class="form-group p-col-6"
+  >
+    <div class="p-grid">
+      <div class="p-col-6">
+        <label class="control-label">{{ 'DEAL.INDUSTRY' | translate }}</label>
+      </div>
+      <div class="p-col-6">
+        <div
+          *ngIf="companyProfile.industry.length > 0"
+          [valuesGridColumns]="companyProfile.industry"
+          multiple-values-grid-column
+        ></div>
+      </div>
+    </div>
+  </div>
+  <div
+    *ngIf="
+      overviewFieldsState['subIndustry'].displayed &&
+      featureToggleService.isVisible('DEAL.SUB_INDUSTRY') &&
+      keys.treeSectors
+    "
+    class="form-group p-col-6"
+  >
+    <div class="p-grid">
+      <div class="p-col-6">
+        <label class="control-label">{{ 'DEAL.SUB_INDUSTRY' | translate }}</label>
+      </div>
+      <div class="p-col-6">
+        <div
+          *ngIf="companyProfile.subIndustry.length > 0"
+          [valuesGridColumns]="companyProfile.subIndustry"
+          multiple-values-grid-column
+        ></div>
+      </div>
+    </div>
+  </div>
+  <div *ngIf="overviewFieldsState['legalForm'].displayed && keys.legalForm" class="form-group p-col-6">
+    <div class="p-grid">
+      <div class="p-col-6">
+        <label class="control-label">{{ 'COMPANY.LEGAL_FORM' | translate }}</label>
+      </div>
+      <div class="p-col-6">
+        <label class="value-label">{{ companyProfile.legalForm != null ? companyProfile.legalForm.value : '-' }}</label>
+      </div>
+    </div>
+  </div>
+  <div
+    class="form-group p-col-6"
+    *ngIf="
+      overviewFieldsState['closingDate'].displayed &&
+      featureToggleService.isVisible('COMPANY.CLOSING_DATE') &&
+      keys.closingDate
+    "
+  >
+    <div class="p-grid">
+      <div class="p-col-6">
+        <label class="control-label">{{ 'COMPANY.CLOSING_DATE' | translate }}</label>
+      </div>
+      <div class="p-col-6">
+        <p-calendar
+          dateFormat="dd/mm"
+          name="closingDate"
+          [(ngModel)]="companyProfile.closingDate"
+          [showIcon]="false"
+          [readonlyInput]="true"
+          [disabled]="true"
+        >
+        </p-calendar>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-------- Main Terms --------->
+<div class="p-grid">
+  <div
+    *ngIf="
+      overviewFieldsState['businessDescription'].displayed &&
+      keys.businessDescription &&
+      featureToggleService.isVisible('COMPANY.BUSINESS_DESCRIPTION')
+    "
+  >
+    <div class="p-grid">
+      <div class="p-col-6">
+        <label class="control-label">{{ 'COMPANY.BUSINESS_DESCRIPTION' | translate }} </label>
+      </div>
+      <div class="p-col-6">
+        <div [froalaView]="overviewMainTerms.businessDescription" class="p-grid"></div>
+      </div>
+    </div>
+  </div>
+
+  <div
+    *ngIf="
+      overviewFieldsState['soughtTransaction'].displayed &&
+      featureToggleService.isVisible('EDIT_DEAL_COMPANY_OVERVIEW.SOUGHT_TRANSACTION') &&
+      keys.soughtTransaction
+    "
+  >
+    <div class="p-grid">
+      <div class="p-col-6">
+        <label class="control-label">{{ 'EDIT_DEAL_COMPANY_OVERVIEW.SOUGHT_TRANSACTION' | translate }} </label>
+      </div>
+      <div class="p-col-6">
+        <div [froalaView]="overviewMainTerms.soughtTransaction" class="p-grid"></div>
+      </div>
+    </div>
+  </div>
+
+  <div
+    *ngIf="
+      overviewFieldsState['descriptionApprovedTransaction'].displayed &&
+      featureToggleService.isVisible('DEAL.APPROVED_TRANSACTION') &&
+      keys.descriptionApprovedTransaction
+    "
+  >
+    <div class="p-grid">
+      <div class="p-col-6">
+        <label class="control-label">{{ 'DEAL.APPROVED_TRANSACTION' | translate }} </label>
+      </div>
+      <div class="p-col-6">
+        <div [froalaView]="overviewMainTerms.descriptionApprovedTransaction" class="p-grid"></div>
+      </div>
+    </div>
+  </div>
+
+  <div *ngIf="keys.investmentThesis && overviewFieldsState['investmentThesis'].displayed">
+    <div class="p-grid">
+      <div class="p-col-6">
+        <label class="control-label">{{ 'DEAL.INVESTMENT_THESIS' | translate }} </label>
+      </div>
+      <div class="p-col-6">
+        <div [froalaView]="overviewMainTerms.investmentThesis" class="p-grid"></div>
+      </div>
+    </div>
+  </div>
+
+  <div
+    *ngIf="
+      overviewFieldsState['impactThesis'].displayed &&
+      featureToggleService.isVisible('DEAL.IMPACT_THESIS') &&
+      keys.impactThesis
+    "
+  >
+    <div class="p-grid">
+      <div class="p-col-6">
+        <label class="control-label">{{ 'DEAL.IMPACT_THESIS' | translate }} </label>
+      </div>
+      <div class="p-col-6">
+        <div [froalaView]="overviewMainTerms.impactThesis" class="p-grid"></div>
+      </div>
+    </div>
+  </div>
+
+  <div
+    *ngIf="
+      overviewFieldsState['sourcingContext'].displayed &&
+      featureToggleService.isVisible('DEAL.SOURCING_CONTEXT') &&
+      keys.sourcingContext
+    "
+  >
+    <div class="p-grid">
+      <div class="p-col-6">
+        <label class="control-label">{{ 'DEAL.SOURCING_CONTEXT' | translate }} </label>
+      </div>
+      <div class="p-col-6">
+        <div [froalaView]="overviewMainTerms.sourcingContext" class="p-grid"></div>
+      </div>
+    </div>
+  </div>
+  <div *ngIf="overviewFieldsState['useOfFunds'].displayed && keys.useOfFunds">
+    <div class="p-grid">
+      <div class="p-col-6">
+        <label class="control-label">{{ 'DEAL.USE_OF_FUNDS' | translate }} </label>
+      </div>
+      <div class="p-col-6">
+        <div [froalaView]="overviewMainTerms.useOfFunds" class="p-grid"></div>
+      </div>
+    </div>
+  </div>
+  <div *ngIf="overviewFieldsState['identifiedRisk'].displayed && keys.identifiedRisk">
+    <div class="p-grid">
+      <div class="p-col-6">
+        <label class="control-label">{{ 'DEAL.IDENTIFIED_RISKS' | translate }} </label>
+      </div>
+      <div class="p-col-6">
+        <div [froalaView]="overviewMainTerms.identifiedRisk" class="p-grid"></div>
+      </div>
+    </div>
+  </div>
+
+  <div
+    *ngIf="
+      overviewFieldsState['shareholdingText'].displayed &&
+      featureToggleService.isVisible('DEAL.INDICATIVE_SHAREHOLDING') &&
+      keys.shareholdingText
+    "
+  >
+    <div class="p-grid">
+      <div class="p-col-6">
+        <label class="control-label">{{ 'DEAL.INDICATIVE_SHAREHOLDING' | translate }} </label>
+      </div>
+      <div class="p-col-6">
+        <div [froalaView]="overviewMainTerms.shareholdingText" class="p-grid"></div>
+      </div>
+    </div>
+  </div>
+
+  <div
+    *ngIf="
+      overviewFieldsState['kpis'].displayed && featureToggleService.isVisible('DEAL_AND_COMPANY.KPIS') && keys.kpis
+    "
+  >
+    <div class="p-grid">
+      <div class="p-col-6">
+        <label class="control-label">KPIs </label>
+      </div>
+      <div class="p-col-6">
+        <div [froalaView]="overviewMainTerms.kpis" class="p-grid"></div>
+      </div>
+    </div>
+  </div>
+
+  <div
+    *ngIf="
+      overviewFieldsState['keyStakeholders'].displayed &&
+      featureToggleService.isVisible('DEAL_AND_COMPANY.KEY_STAKEHOLDERS') &&
+      keys.stakeholders
+    "
+  >
+    <div class="p-grid">
+      <div class="p-col-6">
+        <label class="control-label">{{ 'DEAL_AND_COMPANY.KEY_STAKEHOLDERS' | translate }} </label>
+      </div>
+      <div class="p-col-6">
+        <div [froalaView]="overviewMainTerms.keyStakeholders" class="p-grid"></div>
+      </div>
+    </div>
+  </div>
+
+  <div *ngIf="featureToggleService.isVisible('DEAL.OFFICERS_DIRECTORS.IDENTIFIED_RISKS') && keys.officersAndDirectors">
+    <div class="p-grid">
+      <div class="p-col-6">
+        <label class="control-label">{{ 'DEAL.OFFICERS_DIRECTORS.IDENTIFIED_RISKS' | translate }} </label>
+      </div>
+      <div class="p-col-6">
+        <div [froalaView]="overviewMainTerms.officersAndDirectors" class="p-grid"></div>
+      </div>
+    </div>
+  </div>
+  <div
+    *ngIf="
+      overviewFieldsState['shareholdersAgr'].displayed &&
+      featureToggleService.isVisible('DEAL.SHAREHOLDERS_AGREEMENT') &&
+      keys.shareholdersAgr
+    "
+  >
+    <div class="p-grid">
+      <div class="p-col-6">
+        <label class="control-label">{{ 'DEAL.SHAREHOLDERS_AGREEMENT' | translate }} </label>
+      </div>
+      <div class="p-col-6">
+        <div [froalaView]="overviewMainTerms.shareholdersAgr" class="p-grid"></div>
+      </div>
+    </div>
+  </div>
+  <div
+    *ngIf="
+      overviewFieldsState['loanAgr'].displayed && featureToggleService.isVisible('DEAL.LOAN_AGREEMENT') && keys.loanAgr
+    "
+  >
+    <div class="p-grid">
+      <div class="p-col-6">
+        <label class="control-label">{{ 'DEAL.LOAN_AGREEMENT' | translate }} </label>
+      </div>
+      <div class="p-col-6">
+        <div [froalaView]="overviewMainTerms.loanAgr" class="p-grid"></div>
+      </div>
+    </div>
+  </div>
+
+  <div *ngIf="overviewFieldsState['identifiedRisk'].displayed && keys.identifiedRisk">
+    <div class="p-grid">
+      <div class="p-col-6">
+        <label class="control-label">{{ 'DEAL.IDENTIFIED_RISKS' | translate }} </label>
+      </div>
+      <div class="p-col-6">
+        <div [froalaView]="overviewMainTerms.identifiedRisk" class="p-grid"></div>
+      </div>
+    </div>
+  </div>
+</div>

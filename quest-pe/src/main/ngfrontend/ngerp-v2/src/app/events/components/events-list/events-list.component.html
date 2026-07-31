@@ -1,0 +1,126 @@
+<p-toast></p-toast>
+<div id="eventListWelcome">
+  <p-toolbar>
+    <div class="ui-toolbar-group-right" id="eventFilterSection">
+      <button
+        pButton
+        type="button"
+        label="{{ 'EVENT.ALL_EVENTS' | translate }}"
+        (click)="getChronologicalActivities('all')"
+        [ngClass]="{ 'blue-border-btn': true, activeButton: displayEventParam === 'all' }"
+      ></button>
+      <button
+        pButton
+        type="button"
+        label="{{ 'EVENT.PREVIOUS_EVENTS' | translate }}"
+        (click)="getChronologicalActivities('previous')"
+        [ngClass]="{ 'blue-border-btn': true, activeButton: displayEventParam === 'previous' }"
+      ></button>
+      <button
+        pButton
+        type="button"
+        label="{{ 'EVENT.UPCOMING_EVENTS' | translate }}"
+        (click)="getChronologicalActivities('upComing')"
+        [ngClass]="{ 'blue-border-btn': true, activeButton: displayEventParam === 'upComing' }"
+      ></button>
+    </div>
+    <div class="p-toolbar-group-right">
+      <p-speedDial
+        id="eventTableOptions"
+        class="speedDial-container"
+        [model]="items"
+        direction="left"
+        pTooltip="Other Options"
+        tooltipPosition="top"
+        showIcon="pi pi-ellipsis-v"
+        hideIcon="pi pi-times"
+      ></p-speedDial>
+    </div>
+  </p-toolbar>
+
+  <q-table
+    [value]="fundRaisingEvents"
+    [tableUtil]="tableUtil"
+    (onEdit)="hasPermission('addEvent') && !data?.readOnly ? editFundRaisingEvent($event.entity) : null"
+    (td)="tableDirective = $event"
+    id="eventListTable"
+  >
+    <ng-template qTemplate="eventType" let-event>{{ event.eventType.value }}</ng-template>
+    <ng-template qTemplate="eventName" let-event>{{ event.eventName }}</ng-template>
+    <ng-template qTemplate="startDate" let-event>{{ event.startDate | date : 'dd/MM/yyyy' }}</ng-template>
+    <ng-template qTemplate="endDate" let-event> {{ event.endDate | date : 'dd/MM/yyyy' }}</ng-template>
+    <ng-template qTemplate="location" let-event> {{ event.location }}</ng-template>
+    <ng-template qTemplate="users" let-event>
+      <div multiple-values-grid-column [valuesGridColumns]="event.users"></div>
+    </ng-template>
+    <ng-template qTemplate="targetInvestors" let-event>
+      <div multiple-values-grid-column [valuesGridColumns]="event.targetInvestors"></div>
+    </ng-template>
+    <ng-template qTemplate="fundName" let-event>
+      <div [pTooltip]="event.fundName" tooltipPosition="bottom">{{ event.fundName | limitTo : 50 }}</div>
+    </ng-template>
+
+    <ng-template qTemplate="controlButtons" let-event>
+      <td [ngClass]="featureToggleService.isVisible('AUDIT.VIEW_HISTORY') ? 'tab-col-3btn' : 'tab-col-2btn'">
+        <div id="eventActionButtons">
+          <button
+            *ngIf="hasPermission('addEvent') && !data?.isReadOnly"
+            pButton
+            class="orange-btn"
+            icon="fa fa-pencil"
+            class="icon-btn blue-border-btn"
+            (click)="editFundRaisingEvent(event)"
+            [disabled]="data?.isReadOnly || !isEventViewable(event)"
+          ></button>
+
+          <button
+            *ngIf="!data?.isReadOnly"
+            pButton
+            class="icon-btn blue-border-btn"
+            (click)="showPanel($event, op)"
+            icon="fas fa fa-ellipsis-h"
+            pTooltip="More options"
+          ></button>
+
+          <p-overlayPanel #op class="panel-deal no-padding panel-snap" [ngStyle]="{ width: '400px' }">
+            <div
+              *ngIf="featureToggleService.isVisible('AUDIT.VIEW_HISTORY')"
+              (click)="viewHistory(event)"
+              class="more-buttons-container"
+            >
+              <button
+                class="blue-border-btn icon-btn More-buttons"
+                icon="pi pi-file"
+                pButton
+                [disabled]="data?.isReadOnly"
+                type="button"
+              ></button>
+              <span class="More-buttons-text">Audit</span>
+            </div>
+            <div
+              class="more-buttons-container"
+              *ngIf="hasPermission('removeFundRaising')"
+              (click)="isEventDeletable(event) ? deleteFundRaisingEvent(event) : nope()"
+            >
+              <button
+                class="icon-btn blue-border-btn More-buttons"
+                icon="pi pi-trash"
+                pButton
+                type="button"
+                [disabled]="data?.isReadOnly || !isEventDeletable(event)"
+              ></button>
+
+              <span class="More-buttons-text">{{ 'TABLE.DELETE' | translate }}</span>
+            </div>
+          </p-overlayPanel>
+        </div>
+      </td>
+    </ng-template>
+  </q-table>
+  <app-waiting-state
+    [disappearAfterWithMilliSecond]="5000"
+    [waiting]="waitingForExport"
+    [operation]="Operations.EXPORTING"
+    [Item]="'events.csv'"
+  ></app-waiting-state>
+</div>

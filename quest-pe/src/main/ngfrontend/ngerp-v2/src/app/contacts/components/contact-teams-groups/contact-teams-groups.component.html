@@ -1,0 +1,43 @@
+<div id="contactTeamsSection" class="p-grid scroll">
+  <div class="p-col-4" *ngFor="let teamMembersGroup of teamMembersGroups">
+    <div class="info-row no-left-padding">
+      <label tooltipPosition="bottom" [pTooltip]="teamMembersGroup.label" class="text-black p-col">
+        <i [class]="teamMembersGroup.type === 'Simple' ? 'fas fa-user' : 'fas fa-users'"></i>&nbsp;&nbsp;
+        {{ teamMembersGroup.label }}</label
+      >
+      <button
+        id="contactTeamAction"
+        tooltipPosition="right"
+        [pTooltip]="getTeamMemberIconLabel(teamMembersGroup)"
+        pButton
+        [disabled]="teamMembersGroup.type === 'Simple' && teamMembersGroup.teamMembers.length == 1"
+        class="add-member p-col-2"
+        [icon]="getTeamMemberGroupIcon(teamMembersGroup)"
+        (click)="addEditTeamMemberGroup(teamMembersGroup)"
+      ></button>
+    </div>
+    <div id="contactTeamMembers" class="p-grid member-name-container">
+      <div class="section-not-found" *ngIf="teamMembersGroup.teamMembers.length == 0">
+        {{ 'DEAL.NO_MEMBER_FOUND' | translate }}
+      </div>
+      <div class="p-grid container" *ngFor="let teamMember of teamMembersGroup.teamMembers">
+        <label class="text-black p-col-2">
+          <img
+            width="32"
+            height="32"
+            class="user-img"
+            [src]="(teamMember.image | async) || 'assets/img/user1.png'"
+            alt="Image"
+        /></label>
+        <label class="member-name p-col">{{ teamMember.name }}</label>
+        <span
+          tooltipPosition="right"
+          pTooltip="Delete"
+          class="delete-name-btn p-col-1"
+          (click)="removeFromTemMembers(teamMembersGroup, teamMember)"
+          ><i class="fas fa-times"></i
+        ></span>
+      </div>
+    </div>
+  </div>
+</div>

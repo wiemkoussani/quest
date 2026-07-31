@@ -1,0 +1,19 @@
+<form name="rateForm" novalidate>
+	<div class="modal-header">
+		<h5 class="modal-title">Edit rate value </h5>
+		<i class="fa fa-times-circle close-btn" aria-hidden="true" ng-click="cancel()"></i>
+	</div>
+	
+	<div class="modal-body">
+		<div class="form-group form-inline form-elements">
+			<label class="label-width-modal control-label">{{item.currency.name}}</label>
+			<input name="donnee" type="text" class="form-control" placeholder="Rate" ng-model="item.rate" ng-class="{'error-input': rateForm.donnee.$error.required && !rateForm.donnee.$pristine}"required>
+			<span class="required msg-error"  ng-show="rateForm.donnee.$error.required && !rateForm.donnee.$pristine">Required value</span>
+		</div>
+	</div>
+	
+	<div class="modal-footer">  
+		<button class="btn btn-default" type="button"  ng-click="cancel()"> Cancel </button>
+		<button ng-disabled="rateForm.$invalid" class="btn  btn-complete" type="submit" ng-click="ok()"> Save </button>
+	</div>
+</form>

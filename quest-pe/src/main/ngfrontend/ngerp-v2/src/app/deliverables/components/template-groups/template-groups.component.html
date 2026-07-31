@@ -1,0 +1,101 @@
+<div id="templateGroupSection">
+  <div align="right" class="select-button-block">
+    <p-selectButton
+      id="templateGroupCategory"
+      [options]="categoriesList"
+      [(ngModel)]="selectedCategory"
+      (onOptionClick)="categoryClickHandler($event)"
+    >
+    </p-selectButton>
+  </div>
+
+  <p-fieldset [legend]="selectedCategory.value + ' Template Groups'" id="templateGroupSection">
+    <div class="p-grid">
+      <div class="p-col-12" align="right">
+        <button
+          pButton
+          type="button"
+          label="Add Template Group"
+          class="orange-btn"
+          (click)="openTemplateGroupsDetails()"
+          id="addTemplateGroup"
+        ></button>
+      </div>
+    </div>
+    <div class="section-not-found" *ngIf="groups.length == 0">No Template Groups Found</div>
+    <div *ngIf="groups.length > 0">
+      <p-table
+        #table
+        [columns]="cols"
+        [value]="groups"
+        class="scrollable-table"
+        [paginator]="true"
+        [rows]="10"
+        [totalRecords]="totalRecords"
+        (onPage)="onPageChange($event)"
+        id="templateGroupList"
+      >
+        <ng-template pTemplate="caption">
+          <div id="templateGroupSearch" class="table-search-container">
+            <input
+              type="text"
+              pInputText
+              size="50"
+              [(ngModel)]="filterWord"
+              placeholder="Search"
+              (keyup)="filterDataPage()"
+              class="table-search"
+            />
+          </div>
+        </ng-template>
+        <ng-template pTemplate="colgroup" let-columns>
+          <colgroup>
+            <col *ngFor="let col of columns" />
+          </colgroup>
+        </ng-template>
+        <ng-template pTemplate="header" let-columns>
+          <tr>
+            <th *ngFor="let col of columns" [pSortableColumn]="col.field">
+              {{ col.header }}
+              <p-sortIcon
+                [field]="col.field"
+                ariaLabel="Activate to sort"
+                ariaLabelDesc="Activate to sort in descending order"
+                ariaLabelAsc="Activate to sort in ascending order"
+              >
+              </p-sortIcon>
+            </th>
+            <th class="tab-col-2btn"></th>
+          </tr>
+        </ng-template>
+        <ng-template pTemplate="body" let-rowData let-columns="columns">
+          <tr (dblclick)="openTemplateGroupsDetails(rowData)">
+            <td>
+              {{ rowData.name }}
+            </td>
+            <td>
+              <div multiple-values-grid-column [valuesGridColumns]="rowData.templates"></div>
+            </td>
+            <td id="templateGroupActions" class="tab-col-2btn">
+              <button
+                pButton
+                class="icon-btn blue-border-btn"
+                icon="fa fa-pencil"
+                (click)="openTemplateGroupsDetails(rowData)"
+                id="editTemplateGroup"
+              ></button>
+              <button
+                pButton
+                class="icon-btn gray-border-btn"
+                icon="fa fa-trash"
+                (click)="deleteTemplateGroup(rowData)"
+                id="editTemplateGroup"
+              ></button>
+            </td>
+          </tr>
+        </ng-template>
+      </p-table>
+    </div>
+  </p-fieldset>
+</div>
+<p-toast></p-toast>

@@ -1,0 +1,127 @@
+<div id="fundsSummary">
+  <p-toolbar>
+    <div id="fundsSummaryCalendar" class="p-toolbar-group-right">
+      <p-calendar styleClass="global-calendar" [(ngModel)]="date" [showIcon]="true" dateFormat="dd/mm/yy"></p-calendar>
+
+      <button
+        pButton
+        type="button"
+        title="run"
+        label="run"
+        icon="pi pi-filter"
+        Class="blue-border-btn filter-btn"
+        (click)="getInvestorFundsSummary(id, date)"
+        id="fundsSummaryRunButton"
+      ></button>
+    </div>
+  </p-toolbar>
+  <div>
+    <p-table
+      id="fundsSummaryTable"
+      #dt
+      [columns]="cols"
+      [value]="fundsList"
+      class="scrollable-table"
+      [paginator]="true"
+      [rows]="tableParameters.rows"
+      [groupRowsBy]="['fundGroup']"
+      [totalRecords]="tableParameters.totalRecords"
+      (onPage)="getPage()"
+    >
+      <ng-template pTemplate="caption">
+        <div class="table-search-container">
+          <input
+            type="text"
+            pInputText
+            size="50"
+            [(ngModel)]="filterWord"
+            placeholder="{{ 'TABLE.SEARCH' | translate }} "
+            (keyup)="filterDataPage()"
+            class="table-search"
+          />
+        </div>
+      </ng-template>
+      <ng-template pTemplate="header" let-columns>
+        <tr>
+          <th *ngFor="let col of columns" [pSortableColumn]="col.field">
+            {{ col.header }}
+            <p-sortIcon [field]="col.field"></p-sortIcon>
+          </th>
+        </tr>
+      </ng-template>
+      <ng-template pTemplate="body" let-fund let-rowIndex="rowIndex">
+        <tr>
+          <ng-container *ngIf="isFirstOccurrence(fund.fundGroup, rowIndex)">
+            <td [attr.rowspan]="calculateRowspan(fund.fundGroup)">
+              {{ fund.fund.name }}
+            </td>
+          </ng-container>
+
+          <td *ngIf="data.isInvestorVehicle === undefined">
+            {{ fund.investorVehicle?.name }}
+          </td>
+
+          <td>
+            {{ fund.commitment | numberFormat }}
+          </td>
+          <td>{{ fund.commitmentPortion | numberFormat }} %</td>
+
+          <ng-container *ngIf="isFirstOccurrence(fund.fundGroup, rowIndex)">
+            <td [attr.rowspan]="calculateRowspan(fund.fundGroup)">
+              {{ fund.stats.totalCommitmentPortion | numberFormat }} %
+            </td>
+          </ng-container>
+          <td>
+            {{
+              (fund.commitment / fund.stats.totalCommitment) * fund.stats.totalCommitmentPortionWithinFund
+                | numberFormat
+            }}
+            %
+          </td>
+          <ng-container *ngIf="isFirstOccurrence(fund.fundGroup, rowIndex)">
+            <td [attr.rowspan]="calculateRowspan(fund.fundGroup)">
+              {{ fund.stats.totalCommitmentPortionWithinFund | numberFormat }} %
+            </td>
+          </ng-container>
+          <ng-container *ngIf="isFirstOccurrence(fund.fundGroup, rowIndex)">
+            <td [attr.rowspan]="calculateRowspan(fund.fundGroup)">
+              {{ fund.stats.paidIn | numberFormat }}
+            </td>
+          </ng-container>
+          <ng-container *ngIf="isFirstOccurrence(fund.fundGroup, rowIndex)">
+            <td [attr.rowspan]="calculateRowspan(fund.fundGroup)">
+              {{ fund.stats.distributed | numberFormat }}
+            </td>
+          </ng-container>
+          <ng-container *ngIf="isFirstOccurrence(fund.fundGroup, rowIndex)">
+            <td [attr.rowspan]="calculateRowspan(fund.fundGroup)">
+              {{ fund.stats.residualValue | numberFormat }}
+            </td>
+          </ng-container>
+          <ng-container *ngIf="isFirstOccurrence(fund.fundGroup, rowIndex)">
+            <td [attr.rowspan]="calculateRowspan(fund.fundGroup)">
+              {{ fund.stats.dpi | numberFormat }}
+            </td>
+          </ng-container>
+          <ng-container *ngIf="isFirstOccurrence(fund.fundGroup, rowIndex)">
+            <td [attr.rowspan]="calculateRowspan(fund.fundGroup)">
+              {{ fund.stats.rvpi | numberFormat }}
+            </td>
+          </ng-container>
+          <ng-container *ngIf="isFirstOccurrence(fund.fundGroup, rowIndex)">
+            <td [attr.rowspan]="calculateRowspan(fund.fundGroup)">
+              {{ fund.stats.tvpi | numberFormat }}
+            </td>
+          </ng-container>
+        </tr>
+      </ng-template>
+      <ng-template pTemplate="emptymessage" let-columns>
+        <tr class="no-record-found">
+          <td [attr.colspan]="columns.length">
+            {{ 'INVESTORS.NO_RECORDS_FOUND' | translate }}
+          </td>
+        </tr>
+      </ng-template>
+    </p-table>
+  </div>
+</div>

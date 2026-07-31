@@ -1,0 +1,14 @@
+<p-toast></p-toast>
+<p-steps [model]="steps" [readonly]="!isInfrastructureGrant" [(activeIndex)]="selectedStepIndex"></p-steps>
+
+<div class="p-grid">
+  <div class="field-container">
+    <p-fieldset legend="{{ 'GRANT_PROCESS.HISTORY_OF_UNLOCK_REQUESTS' | translate }}">
+      <app-unlock-requests-history [allRequests]="allRequests"></app-unlock-requests-history>
+    </p-fieldset>
+  </div>
+
+  <div class="p-col-10 border no-padding">
+    <div #container></div>
+  </div>
+</div>

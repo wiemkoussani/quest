@@ -1,0 +1,43 @@
+<p-fieldset id="InvestmentTimeline">
+  <div class="scroll">
+    <div class="card centred-timeline">
+      <custom-steps
+        class="timeline"
+        [model]="items"
+        [submitted]="submitted"
+        [readonly]="false"
+        [activeIndex]="1"
+        [editFromCompany]="true"
+        [orientation]="'vertical'"
+      ></custom-steps>
+    </div>
+    <app-overview-fields
+      [keys]="data.dates"
+      [overviewFieldsState]="data.overviewFieldsState"
+      [submitted]="submitted"
+      [companyProfile]="companyProfile"
+      (companyProfileUpdated)="updateCompanyProfile($event)"
+      (invalidCompanyProfileSave)="invalidCompanyProfileSave = $event"
+      [data]="data"
+    ></app-overview-fields>
+  </div>
+</p-fieldset>
+<p-footer id="generalFooter">
+  <button
+    *ngIf="hasUpdateOperationAccess()"
+    type="button"
+    (click)="cancel()"
+    pButton
+    label="{{ 'BUTTON.CANCEL' | translate }}"
+    class="gray-btn"
+  ></button>
+
+  <button
+    *ngIf="hasUpdateOperationAccess()"
+    type="button"
+    (click)="save()"
+    pButton
+    label="{{ 'BUTTON.SAVE' | translate }}"
+    class="orange-btn"
+  ></button>
+</p-footer>

@@ -1,0 +1,228 @@
+<div class="stepper">
+  <!--<p-toast></p-toast>-->
+  <p-steps [model]="steps" [readonly]="true" [activeIndex]="activeIndex"></p-steps>
+</div>
+
+<div class="content">
+  <ng-container [ngSwitch]="activeIndex">
+    <!-- Zoom App Marketplace -->
+    <ng-container *ngSwitchCase="0">
+      <ol>
+        <li>
+          <p>
+            Go to the <a target="_blank" href="https://marketplace.zoom.us/">Zoom App Marketplace</a> and create an
+            account. Once you are logged in, click <strong>Develop</strong> in the dropdown menu in the top-right corner
+            of the page and select <strong>Build Server-to-Server App</strong>. A new page will appear displaying the
+            available app types.
+          </p>
+        </li>
+        <!-- <li>
+                    <p>Click <strong>Create</strong> in the Server-to-Server OAuth section.</p>
+                </li> -->
+      </ol>
+      <img
+        alt="Server-to-Server OAuth app type"
+        loading="lazy"
+        width="800"
+        height="400"
+        decoding="async"
+        data-nimg="1"
+        src="assets/img/api_configuration_steps/zoom/zoom_step1_img1.webp"
+        class="documentation-figures"
+      />
+      <ol start="3">
+        <li>Add a name for your app and click <strong>Create</strong>.</li>
+      </ol>
+      <img
+        alt="Add Server-to-Server OAuth app name"
+        loading="lazy"
+        width="400"
+        height="400"
+        decoding="async"
+        data-nimg="1"
+        src="assets/img/api_configuration_steps/zoom/zoom_step1_img2.webp"
+        class="documentation-figures"
+      />
+    </ng-container>
+
+    <!-- App credentials -->
+    <ng-container *ngSwitchCase="1">
+      <ol start="4">
+        <li>
+          After the creation is done, you will be redirected to this page, where you can view your
+          <strong>account ID</strong>, <strong>client ID</strong> and <strong>client secret</strong>...
+        </li>
+      </ol>
+      <img
+        alt="Server-to-Server OAuth credentials"
+        loading="lazy"
+        width="800"
+        height="400"
+        decoding="async"
+        data-nimg="1"
+        src="assets/img/api_configuration_steps/zoom/zoom_step2_img1.png"
+        class="documentation-figures"
+      />
+      <ol start="5">
+        <li>
+          Copy the credentials and paste them in the below fields : <br />
+          <div class="form-group p-col-6">
+            <label class="control-label required">Account ID</label>
+            <input
+              id="accountId"
+              [(ngModel)]="accountId"
+              class="CDinput"
+              name="accountId"
+              pInputText
+              [ngClass]="{ isInvalid: submittedCredentialsStep && !accountId }"
+              type="text"
+            />
+          </div>
+          <div class="form-group p-col-6">
+            <label class="control-label required">Client ID</label>
+            <input
+              id="clientId"
+              [(ngModel)]="clientId"
+              class="CDinput"
+              name="clientId"
+              pInputText
+              [ngClass]="{ isInvalid: submittedCredentialsStep && !clientId }"
+              type="text"
+            />
+          </div>
+          <div class="form-group p-col-6">
+            <label class="control-label required">Client secret</label>
+            <input
+              id="clientSecret"
+              [(ngModel)]="clientSecret"
+              class="CDinput"
+              name="secretId"
+              pInputText
+              [ngClass]="{ isInvalid: submittedCredentialsStep && !clientSecret }"
+              type="text"
+            />
+          </div>
+        </li>
+      </ol>
+    </ng-container>
+
+    <!-- App information -->
+    <ng-container *ngSwitchCase="2">
+      <ol start="6">
+        <li>
+          Add information about your app, such as a short description and developer contact information. <br />
+          <strong>All fields shown in the image below are mandatory!</strong>
+        </li>
+      </ol>
+      <img
+        alt="Server-to-Server OAuth credentials"
+        loading="lazy"
+        width="800"
+        height="400"
+        decoding="async"
+        data-nimg="1"
+        src="assets/img/api_configuration_steps/zoom/zoom_step3_img1.png"
+        class="documentation-figures"
+      />
+    </ng-container>
+
+    <!-- Scopes -->
+    <ng-container *ngSwitchCase="3">
+      <ol start="7">
+        <li>
+          We can skip the feature section and move to the <strong>Scopes</strong> section, here we will pick the
+          functionalities we want to use. <br />
+          Click on <strong>Add scopes</strong> so a window will pop up that contains all the scopes.
+        </li>
+        <li>Pick the <strong>Meeting</strong> type in the <strong>Scope type</strong> left bar.</li>
+        <li>
+          Then only pick the 2 scopes <strong>View all user meetings</strong> and
+          <strong>View and manage all user meetings</strong> like in the below image.
+        </li>
+      </ol>
+      <img
+        alt="Server-to-Server OAuth credentials"
+        loading="lazy"
+        width="800"
+        height="400"
+        decoding="async"
+        data-nimg="1"
+        src="assets/img/api_configuration_steps/zoom/zoom_step4_img1.png"
+        class="documentation-figures"
+      />
+    </ng-container>
+
+    <!-- Activation -->
+    <ng-container *ngSwitchCase="4">
+      <ol start="10">
+        <li>Now, all we have to do is to activate our app.</li>
+      </ol>
+      <img
+        alt="Server-to-Server OAuth credentials"
+        loading="lazy"
+        width="800"
+        height="400"
+        decoding="async"
+        data-nimg="1"
+        src="assets/img/api_configuration_steps/zoom/zoom_step5_img1.png"
+        class="documentation-figures"
+      />
+      <ol start="11">
+        <li>Give a name to this configuration.</li>
+        <div class="form-group p-col-6">
+          <label id="configName" class="control-label required">Configuration Name</label>
+          <input
+            [(ngModel)]="configName"
+            class="CDinput"
+            name="configName"
+            pInputText
+            type="text"
+            [ngClass]="{ isInvalid: submittedCredentialsStep && !configName }"
+          />
+        </div>
+      </ol>
+    </ng-container>
+
+    <!-- Done -->
+    <ng-container *ngSwitchCase="5">
+      <img
+        alt="Server-to-Server OAuth credentials"
+        loading="lazy"
+        width="400"
+        height="400"
+        decoding="async"
+        data-nimg="1"
+        src="assets/img/api_configuration_steps/zoom/zoom_step6_img1.png"
+        class="documentation-figures"
+      />
+    </ng-container>
+  </ng-container>
+</div>
+
+<p-footer class="p-col-12 footer-dialog">
+  <button type="button" pButton label="cancel" class="gray-btn" (click)="closeWindow()"></button>
+  <button
+    *ngIf="activeIndex > 0"
+    type="button"
+    pButton
+    label="previous"
+    class="gray-btn"
+    (click)="previousStep()"
+  ></button>
+  <button
+    *ngIf="activeIndex < steps.length - 1"
+    type="button"
+    pButton
+    label="next"
+    class="orange-btn"
+    (click)="nextStep()"
+  ></button>
+  <button
+    *ngIf="activeIndex === steps.length - 1"
+    type="button"
+    pButton
+    label="save"
+    class="orange-btn"
+    (click)="save()"
+  ></button>
+</p-footer>

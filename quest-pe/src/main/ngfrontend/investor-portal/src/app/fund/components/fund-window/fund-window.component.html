@@ -1,0 +1,78 @@
+<div class="ui-g-12 no-padding">
+  <!--TOP-BAR-VALUES-->
+  <div class="p-grid">
+    <div class="p-col-2 auto-complete-header">
+      <p-autoComplete
+        class="auto-complete"
+        [(ngModel)]="text"
+        [suggestions]="filteredFunds"
+        (completeMethod)="search($event)"
+        (onSelect)="getFundDetails($event)"
+        field="name"
+        [dropdown]="true"
+      ></p-autoComplete>
+    </div>
+    <div class="p-col-10 no-padding">
+      <table class="top-value-tab no-padding">
+        <tr>
+          <td rowspan="2"><img src="assets/img/Total-value.png" /></td>
+          <td class="overview-box-title">Total Commitments</td>
+          <td rowspan="2"><img src="assets/img/currency.png" /></td>
+          <td class="overview-box-title">Currency</td>
+          <td rowspan="2"><img src="assets/img/distributed.png" /></td>
+          <td class="overview-box-title">Total paid-in</td>
+          <td rowspan="2"><img src="assets/img/residual-value.png" /></td>
+          <td class="overview-box-title">Distributed</td>
+          <td rowspan="2"><img src="assets/img/nav.png" /></td>
+          <td class="overview-box-title">Residual Value</td>
+          <td rowspan="2"><img src="assets/img/IRR.png" /></td>
+          <td class="overview-box-title">Net IRR</td>
+        </tr>
+        <tr>
+          <td class="overview-box-count">
+            {{ fundProfile.totalCommitment | numberFormat }}
+          </td>
+          <td class="overview-box-count">{{ fundProfile.currency }}</td>
+          <td class="overview-box-count">
+            {{ fundProfile.fundPerformance?.paidIn | numberFormat }}
+          </td>
+          <td class="overview-box-count">
+            {{ fundProfile.fundPerformance?.distributed | numberFormat }}
+          </td>
+          <td class="overview-box-count">
+            {{ fundProfile.fundPerformance?.residualValue | numberFormat }}
+          </td>
+          <td class="overview-box-count">{{ fundProfile.netIrr }}%</td>
+        </tr>
+      </table>
+    </div>
+  </div>
+  <!--TOP-BAR-VALUES-->
+  <div class="ui-g-12 no-padding fund-tab-content">
+    <p-tabView (onChange)="onTabChange($event)" styleClass="tab-view">
+      <p-tabPanel header="Overview" [selected]="true" class="tab_content">
+        <div #fundoverviewComponent></div>
+      </p-tabPanel>
+
+      <p-tabPanel header="Profile">
+        <div #fundprofileComponent></div>
+      </p-tabPanel>
+
+      <p-tabPanel header="Shareholding">
+        <div #shareholdingComponent></div>
+      </p-tabPanel>
+
+      <p-tabPanel header="Capital calls & distribution">
+        <div #capitalcallsComponent></div>
+      </p-tabPanel>
+
+      <p-tabPanel header="Portfolio">
+        <div #fundportfolioComponent></div>
+      </p-tabPanel>
+
+      <p-tabPanel header="Cashflows">
+        <div #cashflowsComponent></div>
+      </p-tabPanel>
+    </p-tabView>
+  </div>
+</div>

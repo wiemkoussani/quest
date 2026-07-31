@@ -1,0 +1,48 @@
+<page-loader show-loader="loaderPage"></page-loader>
+<scroll-top></scroll-top>
+<div notifybar class="notif-comp"></div>
+<accordion id="shareholders" title="Shareholders" class="main-accordion inner-grid" control="shareholdersControl">
+	
+	<div class="slick-component" ng-show="dataShareholders.length > 0">
+			<!-- arrows  -->
+			<div class="slick-arrow" ng-class="{'disabled-arrow': newScrollLeft == 0 }" ng-if="filteredData.length >8">
+				<i class="fa fa-angle-left" aria-hidden="true" ng-disabled="true" ng-click="scrollToLeft('pred')"></i>
+			</div>
+			
+			<!-- content  -->
+			<div class="slick-container">
+				<span class="slick-content" ng-repeat="dateShareholder in filteredData=(shareholdersDates | orderBy: 'date' | unique:'date')">
+					<span class="slick-item" ng-click="filterShareholdersByDate(dateShareholder.date)">{{dateShareholder.date|date:'dd/MM/yyyy'}}</span>
+				</span>
+			</div>
+			
+			<!-- arrows  -->
+			<div class="slick-arrow" ng-class="{'disabled-arrow': newScrollLeft === endOfScroll}" ng-if="filteredData.length >8">
+				<i class="fa fa-angle-right" aria-hidden="true" ng-disabled="true" ng-click="scrollToLeft('next')"></i>
+			</div>
+	</div>
+	
+	<custom-grid theme="grid-theme" class="scrollable" id="shareholdersGrid" column-defs="columnDefsShareholders" data="dataShareholders" options="shareholderOptions"></custom-grid>
+</accordion>
+<accordion id="governance" title="Governance" class="main-accordion inner-grid" >
+	<div class="form-inline sub-row-1 clearfx">					
+		<accordion id="board-directors" title="Board of directors" class="col-md-6 sub-main-accordion inner-grid" control="boardDirectorControl">
+			<custom-grid theme="grid-theme" class="scrollable" id="board-directors-grid" column-defs="columnDefsGovernance" data="dataDirectorBoardMembers" options="boardOfDirectorsOptions"></custom-grid>
+		</accordion>
+		<accordion id="audit-committee" title="Audit commitee" class="col-md-6 sub-main-accordion inner-grid" control="auditCommitteeControl">
+			<custom-grid  theme="grid-theme" class="scrollable" id="audit-committee-grid" column-defs="columnDefsGovernance" data="dataAuditMembers" options="auditCommitteeOptions"></custom-grid>
+		</accordion>
+	</div>
+	<div class="form-inline sub-row-2 clearfx">					
+		<accordion id="remuneration-commitee" title="Remuneration commitee" class="col-md-6 sub-main-accordion inner-grid" control="remunerationCommitteeControl">
+			<custom-grid  theme="grid-theme" class="scrollable" id="remuneration-commitee-grid" column-defs="columnDefsGovernance" data="dataRemunerationMembers" options="remunerationCommitteeOptions"></custom-grid>
+		</accordion>
+		<accordion id="strategic-commitee" title="Strategic commitee" class="col-md-6 sub-main-accordion inner-grid" control="strategicCommitteeControl">
+			<custom-grid  theme="grid-theme" class="scrollable" id="strategic-commitee-grid" column-defs="columnDefsGovernance" data="dataStrategicMembers" options="strategicCommitteeOptions"></custom-grid>
+		</accordion>
+	</div>
+</accordion>
+
+<accordion id="affiliates" title="Affiliates" class="main-accordion inner-grid" control="affiliateControl">
+	<custom-grid theme="grid-theme" class="scrollable" id="affiliates-grid" column-defs="columnDefsAffiliate" data="dataAffiliates" options="affiliateOptions"></custom-grid>
+</accordion>				

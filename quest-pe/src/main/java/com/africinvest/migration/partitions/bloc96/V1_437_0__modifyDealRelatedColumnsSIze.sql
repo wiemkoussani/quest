@@ -1,0 +1,9 @@
+ALTER TABLE deal MODIFY COLUMN kpis TEXT;
+ALTER TABLE deal MODIFY COLUMN coInvDescriptionApprovedTransaction TEXT ;
+ALTER TABLE deal MODIFY COLUMN impactThesis TEXT;
+ALTER TABLE deal MODIFY COLUMN investmentThesis TEXT ;
+ALTER TABLE deal MODIFY COLUMN sourcingContext TEXT;
+ALTER TABLE deal MODIFY COLUMN useOfFunds TEXT ;
+ALTER TABLE deal MODIFY COLUMN identifiedRisk TEXT;
+ALTER TABLE main_term MODIFY COLUMN value TEXT;
+ALTER TABLE company MODIFY COLUMN businessDescription TEXT;

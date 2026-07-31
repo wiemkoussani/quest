@@ -1,0 +1,92 @@
+<div id="globalNoticeDrawDownWelcome">
+  <p-sidebar [visible]="displaySearch" position="right">
+    <div class="big-container filter-section">
+      <div class="filter-header">
+        <button
+          title="close"
+          class="close-sidebar-btn"
+          type="button"
+          (click)="displaySearch = !displaySearch"
+          pButton
+          icon="pi pi-times"
+        ></button>
+        <div class="filter-title">
+          <span>Filter</span>
+          <i class="pi p-m-3 pi-filter filter-icon"> </i>
+        </div>
+      </div>
+      <p-fieldset legend="{{ 'FILTER.CRITERIA' | translate }}">
+        <div class="p-col-12 form-group">
+          <label class="control-label">{{ 'FILTER.FROM' | translate }}</label>
+          <p-calendar
+            #fromDate="ngModel"
+            [required]="true"
+            name="fromDate"
+            [(ngModel)]="filter.fromDate"
+            [showIcon]="true"
+            dateFormat="dd/mm/yy"
+            appendTo="body"
+          ></p-calendar>
+        </div>
+        <div class="p-col-12 form-group">
+          <div>
+            <label class="control-label">{{ 'FILTER.TO' | translate }}</label>
+          </div>
+          <p-calendar
+            #toDate="ngModel"
+            [required]="true"
+            name="toDate"
+            [(ngModel)]="filter.toDate"
+            [showIcon]="true"
+            dateFormat="dd/mm/yy"
+            appendTo="body"
+          ></p-calendar>
+        </div>
+        <div class="form-group p-col-12 btn-container">
+          <div class="form-group btn-inline-input">
+            <button
+              type="button"
+              pButton
+              label="{{ 'FILTER.RESET' | translate }}"
+              class="gray-btn"
+              (click)="resetFilter()"
+            ></button>
+            <button
+              pButton
+              label="{{ 'FILTER.LABEL' | translate }}"
+              class="orange-btn"
+              (click)="filterTable()"
+            ></button>
+          </div>
+        </div>
+      </p-fieldset>
+    </div>
+  </p-sidebar>
+
+  <p-toolbar>
+    <div class="p-toolbar-group-right">
+      <button
+        id="globalNoticeExportBtn"
+        pTooltip="{{ 'BUTTON.EXPORT' | translate }}"
+        tooltipPosition="top"
+        pButton
+        type="button"
+        icon="fa fa-cloud-download"
+        Class="icon-btn icon-30 blue-border-btn"
+        (click)="exportTable()"
+        *ngIf="true"
+      ></button>
+      <button
+        id="globalNoticeFilterBtn"
+        pButton
+        label="{{ 'FILTER.LABEL' | translate }}"
+        icon="pi pi-filter"
+        Class="blue-border-btn filter-btn"
+        iconPos="right"
+        (click)="displaySearch = !displaySearch"
+      ></button>
+    </div>
+  </p-toolbar>
+
+  <div #NoticesTable></div>
+</div>

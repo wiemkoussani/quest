@@ -1,0 +1,22 @@
+<!-- <page-loader show-loader="loaderPage"></page-loader> -->
+<!-- <div notifybar class="notif-comp"></div> -->
+<div class="actions-view">
+	<div class="actions-view-container clearfx">
+		<div class="simulate-container pull-right" >
+			<div class="modal-input-date">
+				<input name="companyIdentificationDate" type="text" class="form-control date-history" uib-datepicker-popup="dd/MM/yyyy" ui-mask="99/99/9999" datepicker-options="{showWeeks:false}" show-button-bar="false"  model-view-value="true" datepicker-options="{'showWeeks':'false'}" ng-model="creationDate" is-open="opened"/>
+				<span class="input-group-btn">
+					<button class="btn" ng-click="opened = !opened"><i class="glyphicon glyphicon-calendar"></i></button>
+					<button class="btn" ng-click="run(creationDate)" uib-tooltip="run" tooltip-is-open="false" tooltip-placement="top">
+	             	  <i class="fa fa-cog" aria-hidden="true"></i></button>
+					<button class="btn" ng-click="addFundShareholding()" uib-tooltip="add Fund Shareholding" tooltip-placement="top" tooltip-class="svgTooltip" tooltip-is-open="false">
+						<svg class="ico-sm" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" x="0px" y="0px" viewBox="0 0 24 24" enable-background="new 0 0 24 24" xml:space="preserve" style="&#10;"><g><circle cx="8" cy="4" r="4"/><path d="M16,12c-3.313,0-6,2.687-6,6s2.687,6,6,6s6-2.687,6-6h-6V12z M20.899,19c-0.465,2.279-2.484,4-4.899,4   c-2.757,0-5-2.243-5-5c0-2.415,1.721-4.435,4-4.899V19H20.899z"/><path d="M17,11v6h6C23,13.687,20.313,11,17,11z"/><path d="M13.64,10.359C13.138,10.133,12.586,10,12,10H4c-2.209,0-4,1.791-4,4v6h8.277c-0.165-0.641-0.262-1.309-0.262-2   C8.015,14.409,10.382,11.371,13.64,10.359z"/></g></svg>
+					</button>	
+				</span>
+			</div>		
+		</div>	
+	</div>
+</div>
+<div class="actions-results">
+	<custom-grid theme="grid-theme" class="scrollable" show-footer="true" ng-if="showGrid" class="scrollable" column-defs="columnDefs" data="dataShareholders" options="options" pagination-options="paginationOptions" exporter-file-name="'Shareholding'"></custom-grid>
+</div>

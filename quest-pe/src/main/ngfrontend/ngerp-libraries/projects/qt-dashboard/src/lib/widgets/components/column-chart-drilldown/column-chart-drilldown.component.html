@@ -1,0 +1,11 @@
+<highcharts-chart (output)="$event"
+        [Highcharts]="Highcharts"
+        [options]="barChart"
+        (chartInstance)="setBarChartInstance($event)"
+        [(update)]="updateFromInput"
+        [oneToOne]="true"
+        style="display: block;width:100%;height: 100%;position: absolute ;"
+>
+</highcharts-chart>
+<loading-spinner *ngIf="isLoading"></loading-spinner>
+<empty-data-set *ngIf="emptyDataSet"></empty-data-set>

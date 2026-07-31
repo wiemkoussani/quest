@@ -1,0 +1,71 @@
+<div id="followUpSection">
+  <p-toast></p-toast>
+  <div class="header-component p-grid">
+    <div class="p-col-6">
+      <label class="component-title">FollowUps List</label>
+    </div>
+    <div class="p-col-6" align="right">
+      <button
+        id="addFollowUpBtn"
+        *ngIf="hasPermission('addFollowUp') && !data?.isReadOnlyAccessRights && !data?.readOnly"
+        pButton
+        pRipple
+        type="button"
+        label="Add FollowUp"
+        (click)="addFollowUp()"
+        class="orange-btn"
+      ></button>
+    </div>
+  </div>
+  <q-table
+    id="followUpTable"
+    (onEdit)="editFollowUp($event.entity)"
+    [showSearchBar]="true"
+    [tableUtil]="tableUtil"
+    (td)="tableDirective = $event"
+  >
+    <ng-template let-followUp qTemplate="name">
+      {{ followUp.name }}
+    </ng-template>
+    <ng-template let-followUp qTemplate="description">
+      {{ formatHtmlToString(followUp.description) }}
+    </ng-template>
+    <ng-template let-followUp qTemplate="dueDate">
+      {{ followUp.dueDate | date : 'dd/MM/yyyy' }}
+    </ng-template>
+    <ng-template let-followUp qTemplate="status">
+      {{ followUp.status?.value }}
+    </ng-template>
+    <ng-template qTemplate="controlButtons" let-followUp>
+      <td [ngClass]="'tab-col-2btn'">
+        <div id="followUpActions" class="action-buttons">
+          <button
+            pButton
+            class="icon-btn blue-border-btn"
+            icon="fa fa-pencil"
+            *ngIf="!data?.readOnly && hasPermission('editFollowUp')"
+            (click)="editFollowUp(followUp)"
+          ></button>
+          <button
+            pButton
+            type="button"
+            icon="pi pi-trash"
+            class="icon-btn gray-border-btn"
+            *ngIf="!data?.readOnly && hasPermission('deleteFollowUp')"
+            [disabled]="data?.isReadOnlyAccessRights"
+            (click)="deleteFollowUp(followUp)"
+          ></button>
+          <button
+            *ngIf="featureToggleService.isVisible('AUDIT.VIEW_HISTORY')"
+            pButton
+            type="button"
+            icon="pi pi-file"
+            class="ui-button-secondary gray-border-btn icon-btn"
+            (click)="viewHistory(followUp)"
+            id="auditFollowUp"
+          ></button>
+        </div>
+      </td>
+    </ng-template>
+  </q-table>
+</div>

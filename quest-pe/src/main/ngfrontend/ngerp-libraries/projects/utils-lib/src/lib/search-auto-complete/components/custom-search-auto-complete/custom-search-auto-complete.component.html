@@ -1,0 +1,161 @@
+<div class="p-inputgroup" #mainDiv>
+  <span class="p-inputgroup-addon"><i class="fas fa-search"></i></span>
+  <p-autoComplete
+    #AutoCompleteInput
+    #searchDirective="searchDirective"
+    search-directive
+    class="selected-item-with-icon"
+    placeholder="Search"
+    #CustomModel="ngModel"
+    name="customAutoCompleteInput"
+    [(ngModel)]="model"
+    [suggestions]="searchDirective.searchResults"
+    field="name"
+    [forceSelection]="true"
+    (completeMethod)="searchDirective.asyncSearch($event, searchMethod, transformer, [], coverter)"
+    [minLength]="1"
+    (onClear)="onClearEvent()"
+    [multiple]="true"
+    [ngClass]="{ 'isInvalid-autocomplete': !isValid && submitted }"
+    required
+    group="true"
+    (onSelect)="onAutoCompleteSelect($event)"
+    (onUnselect)="onAutoCompleteUnselect($event)"
+    [forceSelection]="shouldForceSelection"
+    (ngModelChange)="onModelChange($event)"
+    (keydown.enter)="keydownEnterEvent($event)"
+    [disabled]="isDisabled"
+  >
+    <ng-template let-selected pTemplate="selectedItem">
+      <span *ngIf="selected" class="selected-container">
+        <img
+          *ngIf="selected.type === 'COMPANY'"
+          [src]="imageEntry[selected.id] || 'assets/img/building.png'"
+          class="image-container-selected"
+        />
+        <img
+          *ngIf="selected.type === 'USER'"
+          [src]="imageEntry[selected.id] || 'assets/img/user-1.png'"
+          class="image-container-selected"
+        />
+        <img
+          *ngIf="selected.type === 'CONTACT'"
+          [src]="imageEntry[selected.id] || 'assets/img/user-1.png'"
+          class="image-container-selected"
+        />
+        <img
+          *ngIf="selected.type === 'INVESTOR'"
+          [src]="imageEntry[selected.id] || 'assets/img/user-1.png'"
+          class="image-container-selected"
+        />
+        <img
+          *ngIf="selected.type === 'TAG'"
+          [src]="imageEntry[selected.id] || 'assets/img/tag.png'"
+          class="image-container-selected"
+        />
+        <img
+          *ngIf="selected.type === 'FUND'"
+          [src]="imageEntry[selected.id] || 'assets/img/fund-icon.png'"
+          class="image-container-selected"
+        />
+        <span class="selected">{{ selected.name || selected.companyName }}</span>
+      </span>
+    </ng-template>
+    <ng-template let-entry pTemplate="item">
+      {{ processAutoCompleteEntry(entry) }}
+      <div class="p-grid search-content">
+        <div class="p-col-fixed" width="25px">
+          <span class="dropdown-icon">
+            <i *ngIf="entry.type === 'COMPANY'" class="container">
+              <img
+                [src]="imageEntry[entry.id] || 'assets/img/building.png'"
+                [ngClass]="imageEntry[entry.id] ? 'image-static-container' : 'image-container'"
+            /></i>
+            <i *ngIf="entry.type === 'USER'" class="container">
+              <img
+                [src]="imageEntry[entry.id] || 'assets/img/user-1.png'"
+                [ngClass]="imageEntry[entry.id] ? 'image-static-container' : 'image-container'"
+            /></i>
+            <i *ngIf="entry.type === 'CONTACT'" class="container">
+              <img
+                [src]="imageEntry[entry.id] || 'assets/img/user-1.png'"
+                [ngClass]="imageEntry[entry.id] ? 'image-static-container' : 'image-container'"
+            /></i>
+            <i *ngIf="entry.type === 'INVESTOR'" class="container">
+              <img
+                src="assets/img/investor-icon.png"
+                [ngClass]="imageEntry[entry.id] ? 'image-static-container' : 'image-container'"
+            /></i>
+            <i *ngIf="entry.type === 'TAG'" class="container">
+              <img
+                src="assets/img/tag.png"
+                [ngClass]="imageEntry[entry.id] ? 'image-static-container' : 'image-container'"
+            /></i>
+            <i *ngIf="entry.type === 'FUND'" class="container">
+              <img
+                src="assets/img/Total-value-white.png"
+                [ngClass]="imageEntry[entry.id] ? 'image-static-container' : 'image-container'"
+            /></i>
+          </span>
+        </div>
+        <div class="p-col">
+          <span
+            class="name-container"
+            *ngIf="entry.type === 'COMPANY'"
+            pTooltip="{{ getTooltipDescriptionForCompany(entry.id) }}"
+          >
+            <span class="name">
+              {{ entry.name }}
+            </span>
+
+            <i class="first-level-description">{{ getDescriptionCompany(entry.id) }} </i>
+          </span>
+          <span
+            class="name-container"
+            *ngIf="entry.type === 'USER'"
+            pTooltip="{{ getTooltipDescriptionForUser(entry.id) }}"
+          >
+            <span class="name">
+              {{ entry.name }}
+            </span>
+            <i class="first-level-description">{{ getDescriptionUser(entry.id) }}</i>
+          </span>
+          <span class="name-container" *ngIf="entry.type === 'INVESTOR'">
+            <span class="name">
+              {{ entry.name }}
+            </span>
+            <i class="first-level-description">{{ getDescriptionInvestor(entry.id) }}</i>
+          </span>
+          <span
+            class="name-container"
+            *ngIf="entry.type === 'CONTACT'"
+            pTooltip="{{ getTooltipDescriptionForContact(entry.id) }}"
+          >
+            <span class="name">
+              {{ entry.name }}
+            </span>
+            <i class="first-level-description">{{ getDescriptionContact(entry.id) }}</i>
+          </span>
+          <span class="name-container" *ngIf="entry.type === 'TAG'">
+            <span class="name">
+              {{ entry.name }}
+            </span>
+          </span>
+          <span class="name-container" *ngIf="entry.type === 'FUND'">
+            <span class="name">
+              {{ entry.name }}
+            </span>
+          </span>
+          <div>
+            <img *ngIf="countryEntry[entry.id]" [src]="countryEntry[entry.id]" class="country-container" />
+          </div>
+        </div>
+      </div>
+    </ng-template>
+    <ng-template pTemplate="footer">
+      <span style="display: flex; justify-content: center">
+        <span *ngIf="isNoResultVisible" class="no-result"> No result was found</span>
+      </span>
+    </ng-template>
+  </p-autoComplete>
+</div>

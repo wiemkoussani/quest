@@ -1,0 +1,33 @@
+package com.africinvest.erp.dto.importExcel;
+
+public enum ImportTypeEnum {
+  CONTACT("CONTACT"), FUND("FUND"), DEAL("DEAL"), COMPANY("COMPANY"), FUNDCASHFLOW(
+      "FUNDCASHFLOW"), FINANCIAL("FINANCIAL"), CAPITALCALL("CAPITALCALL"), INVESTOR(
+      "INVESTOR"), IMPACT("IMPACT"), METRIC("METRIC"), PORTFOLIO_LOAN("PORTFOLIO_LOAN"), INVESTOR_LOAN("INVESTOR_LOAN"), NOTICE(
+      "NOTICE"), SHAREHOLDING(
+      "SHAREHOLDING"), PROJECT("PROJECT"), GRANT("GRANT"),
+  REGIONAL_DEVELOPMENT_GRANT("REGIONAL_DEVELOPMENT_GRANT"),
+  ECONOMIC_PERFORMANCE_GRANT("ECONOMIC_PERFORMANCE"),
+  PRIORITY_SECTORS("PRIORITY_SECTORS"),
+  ECONOMIC_SECTORS("ECONOMIC_SECTORS"),
+  SUSTAINABLE_DEVELOPMENT("SUSTAINABLE_DEVELOPMENT"),
+  NATIONAL_INTEREST_PROJECT("NATIONAL_INTEREST_PROJECT"),
+  INVESTMENT_PLAN("INVESTMENT_PLAN"),
+  FINANCIAL_PLAN("FINANCIAL_PLAN"),
+  VALUATION("VALUATION");
+
+  public final String importType;
+
+  ImportTypeEnum(String importType) {
+    this.importType = importType;
+  }
+
+  public static ImportTypeEnum get(String importType) {
+    for (ImportTypeEnum e : values()) {
+      if (e.importType.equals(importType)) {
+        return e;
+      }
+    }
+    return null;
+  }
+}

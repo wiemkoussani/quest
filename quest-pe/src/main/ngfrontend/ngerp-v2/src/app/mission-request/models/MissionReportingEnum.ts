@@ -1,0 +1,7 @@
+export enum MissionReportingEnum {
+  PIECHART,
+  BARCHART,
+  TABLE_BUDGET_EXPENSES,
+  MISSION_EXPENSE_REPORT,
+  MISSION_REPORT,
+}

@@ -1,0 +1,78 @@
+<div class="scroll">
+  <p-fieldset legend="Basic Info">
+    <div class="form-group p-grid">
+      <div class="form-group p-col-4">
+        <label class="required control-label">Name </label>
+        <input
+          input-validation
+          (invalidInput)="name.invalid = $event"
+          name="name"
+          #name="ngModel"
+          type="text"
+          size="30"
+          pInputText
+          [(ngModel)]="alert.name"
+          class="input-valid"
+          [ngClass]="{ isInvalid: (submitted || name.dirty) && name.invalid }"
+          required
+          [disabled]="data?.isReadOnlyAccessRights || data?.isReadOnly"
+        />
+        <div *ngIf="(submitted || name.dirty) && name.invalid" class="msg">Alert name is required !</div>
+      </div>
+      <div class="form-group p-col-4">
+        <label class="required control-label">Alert Scope</label>
+        <p-autoComplete
+          [disabled]="lock || data?.isReadOnlyAccessRights || data?.isReadOnly"
+          appendTo="body"
+          #alertScope="ngModel"
+          name="alertScope"
+          [(ngModel)]="scope"
+          [required]="true"
+          [suggestions]="alertScopesSuggestions"
+          [forceSelection]="true"
+          [dropdown]="true"
+          [ngClass]="{ 'isInvalid-autocomplete': (submitted || alertScope.dirty) && alertScope.invalid }"
+          [size]="30"
+          [minLength]="1"
+          (completeMethod)="searchAlertScopes($event.query)"
+          field="name"
+        >
+        </p-autoComplete>
+        <div *ngIf="alertScope.invalid && (submitted || alertScope.dirty)" class="msg">Alert scope is required !</div>
+      </div>
+      <div class="form-group p-col-4">
+        <label class="control-label">Severity : </label>
+        <p-dropdown
+          [options]="severityList"
+          [(ngModel)]="alert.alertSeverity"
+          [disabled]="data?.isReadOnlyAccessRights || data?.isReadOnly"
+        ></p-dropdown>
+      </div>
+    </div>
+
+    <div class="form-group p-grid">
+      <div class="p-col-12">
+        <label class="control-label">Description</label>
+        <div
+          #Description
+          [disableFroala]="data?.isReadOnlyAccessRights || data?.isReadOnly"
+          class="p-grid"
+          froala-directive
+          (invalidPlainText)="Description.invalid = $event"
+          [(text)]="alert.description"
+          name="description"
+        ></div>
+      </div>
+    </div>
+
+    <div id="alertActiveToggle" class="form-group p-grid">
+      <label class="active-label p-col-1">Active</label>
+      <p-inputSwitch
+        class="p-col-1"
+        [(ngModel)]="alert.active"
+        [disabled]="data?.isReadOnlyAccessRights || data?.isReadOnly"
+      ></p-inputSwitch>
+      <div class="p-col-10"></div>
+    </div>
+  </p-fieldset>
+</div>

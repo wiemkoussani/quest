@@ -1,0 +1,46 @@
+<div class="scroll">
+  <div class="import-task-container">
+    <div *ngIf="tasks.length === 0" class="no-task-found">No Tasks Found</div>
+
+    <div *ngFor="let elt of datesList">
+      <div class="p-grid sorted-task">
+        <span>{{ elt | date : 'dd/MM/yyyy' }}</span>
+      </div>
+      <div *ngFor="let task of taskMap.get(elt); let idx = index">
+        <div (click)="getTaskDetails(task)" class="p-grid task-grid">
+          <div class="p-col-12">
+            <div class="p-grid">
+              <div class="p-col-6 priority">
+                <span
+                  class="type"
+                  [ngClass]="{ 'badge badge-pill': true, 'badge-info': true }"
+                  pTooltip="Type"
+                  tooltipPosition="bottom"
+                  >{{ task.type }}</span
+                >
+              </div>
+              <div class="p-col-6 deadline">
+                <span (click)="deleteTask($event, task.id)" class="ellipsis" title="Delete">
+                  <i class="period-buttons fas fa-trash"></i>
+                </span>
+              </div>
+              <div class="p-col-12 p-grid subject p-mb-2" title="Open Task">
+                <span class="subject">{{ task.name }}</span>
+              </div>
+              <div class="p-col-12 p-grid footer-task">
+                <span class="p-ml-2"
+                  >{{ 'TASKS.CREATED_ON' | translate }}
+                  <!--                            {{task.creationDate | date :'dd/MM/YYYY HH:mm'}}</span>-->
+                  {{ task.creationDate | date : 'dd/MM/YYYY' }}</span
+                >
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <p-footer class="p-col-12 footer-dialog">
+    <button type="button" pButton label="reload" class="gray-btn" (click)="getImportTasks()"></button>
+  </p-footer>
+</div>

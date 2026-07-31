@@ -1,0 +1,101 @@
+<div class="header-component p-grid">
+  <div *ngIf="!data?.readOnly" class="p-offset-6 p-col-6" align="right">
+    <button
+      pButton
+      type="button"
+      label="{{ 'PROCESS_BUILDER.ADD_DOCUMENT' | translate }}"
+      (click)="openAddArtifactWindow()"
+      class="orange-btn"
+    ></button>
+  </div>
+</div>
+<div class="section-not-found" *ngIf="artifacts.length == 0">
+  {{ 'PROCESS_BUILDER.NO_DOCUMENTS_FOUND' | translate }}
+</div>
+<s-table
+  (onTableColumnVisibilityChange)="updateTableColumnVisibility($event)"
+  *ngIf="artifacts.length > 0"
+  (onEdit)="openEditArtifactWindow($event.entity)"
+  [sTableConfig]="sTableConfig"
+  [tableColumns]="tableColumns"
+  [elements]="artifacts"
+>
+  <ng-template qTemplate="label" let-artifact> <i class="fas fa-file"></i> {{ artifact.label }} </ng-template>
+  <ng-template qTemplate="description" let-artifact>
+    <td><div [froalaView]="artifact.description"></div></td>
+  </ng-template>
+  <ng-template qTemplate="type" let-enhancement>
+    <td>{{ enhancement.type.value }}</td>
+  </ng-template>
+  <ng-template appTableButtons [buttonNumber]="3" let-artifact>
+    <td class="tab-col-3btn">
+      <button
+        pButton
+        class="icon-btn blue-border-btn"
+        (click)="showPanel($event, artifact, op)"
+        icon="fa fa-info"
+      ></button>
+      <button
+        pButton
+        class="icon-btn blue-border-btn"
+        *ngIf="!data?.readOnly"
+        (click)="openEditArtifactWindow(artifact)"
+        icon="fa fa-pencil"
+      ></button>
+      <button
+        pButton
+        class="icon-btn gray-border-btn"
+        *ngIf="!data?.readOnly"
+        icon="fa fa-trash"
+        (click)="deleteArtifact(artifact)"
+      ></button>
+    </td>
+  </ng-template>
+</s-table>
+<p-overlayPanel #op>
+  <div class="artifact-overlay">
+    <div class="titlePanel">
+      <label>{{ 'PROCESS_BUILDER.ARTIFACT_INFORMATION' | translate }}</label>
+    </div>
+    <div class="form-group size-item">
+      <label class="bold"> {{ 'PROCESS_BUILDER.REQUIRED' | translate }} </label>
+      {{ overlayPanelArtifact?.required ? 'Yes' : 'No' }}
+    </div>
+    <div class="form-group size-item">
+      <label class="bold"> {{ 'PROCESS_BUILDER.RESPONSABLE_FOR_UPLOAD' | translate }}</label>
+      <div
+        *ngIf="overlayPanelArtifact?.uploaders?.length > 0"
+        class="textSection Desc"
+        [froalaView]="overlayPanelArtifact?.uploaders?.length + ' (Total) '"
+      ></div>
+      <div
+        *ngIf="overlayPanelArtifact?.uploaders?.length > 0"
+        class="textSection Desc scroll"
+        [froalaView]="extractRolesLabelList(overlayPanelArtifact?.uploaders, 'uploader')"
+      ></div>
+      <div *ngIf="overlayPanelArtifact?.uploaders?.length == 0" class="textSection Desc scroll">
+        <span class="process-buldr">{{ 'PROCESS_BUILDER.NONE' | translate }}</span>
+      </div>
+    </div>
+    <div class="form-group size-item">
+      <label class="bold"> {{ 'PROCESS_BUILDER.REPONSIBLE_FOR_VALIDATION' | translate }} </label>
+      <div
+        *ngIf="overlayPanelArtifact?.validators?.length > 0"
+        class="textSection Desc"
+        [froalaView]="overlayPanelArtifact?.validators?.length + ' (Total) '"
+      ></div>
+      <div
+        *ngIf="overlayPanelArtifact?.validators?.length > 0"
+        class="textSection Desc scroll"
+        [froalaView]="extractRolesLabelList(overlayPanelArtifact?.validators, 'validator')"
+      ></div>
+      <div *ngIf="overlayPanelArtifact?.validators?.length == 0" class="textSection Desc scroll">
+        <span class="process-buldr">{{ 'PROCESS_BUILDER.NONE' | translate }}</span>
+      </div>
+    </div>
+    <div class="form-group size-item">
+      <label class="bold"> {{ 'PROCESS_BUILDER.REQUIRED_VALIDATION' | translate }} </label>
+      <i class="fas fa-check-double"></i> {{ overlayPanelArtifact?.requiredValidations }}
+    </div>
+  </div>
+</p-overlayPanel>

@@ -1,0 +1,37 @@
+<!--<ng-container>-->
+<!--  <div class="steps p-grid">-->
+<!--      <span   *ngFor="let item of items " (click)="item.command($event)" class="p-col step-item no-padding">-->
+<!--        <i class="fa fa-check step-icon" [ngClass]="item.styleClass"></i>-->
+<!--        <span [ngClass]="item.styleClass" class="title" >{{item.label}}</span>-->
+
+<!--        &lt;!&ndash;&#45;&#45;<div class="mat-stepper-horizontal-line ng-tns-c21-39 ng-star-inserted"></div>&ndash;&gt;-->
+<!--      </span>-->
+<!--      &lt;!&ndash;<span class="steps-item" [ngClass]="item.styleClass" *ngFor="let item of items " (click)="item.command($event)">-->
+
+<!--      </span>&ndash;&gt;-->
+
+<!--  </div>-->
+<!--</ng-container>-->
+
+<ng-container>
+  <div class="steps p-grid">
+    <span *ngFor="let item of items; let i = index" (click)="item.command($event)" class="p-col step-item no-padding">
+      <!--        <i class="fa fa-check step-icon" [ngClass]="item.styleClass"></i>-->
+      <span class="step-icon" [ngClass]="item.styleClass">{{ i }}</span>
+      <span
+        [ngClass]="item.styleClass"
+        class="title"
+        pTooltip="Reaching this step will split co-investment deals"
+        [tooltipDisabled]="!item.label.includes('*')"
+        >{{ item.label }}</span
+      >
+    </span>
+  </div>
+</ng-container>
+
+<!--<p-steps [model]="items" [readonly]="true"></p-steps>-->
+<div *ngIf="!isPreviewMode" align="right">
+  <span class="icon-container">
+    <i class="fas fa-project-diagram"></i> {{ deal.dynamicLifeCycle.workflowDefinition.version }}
+  </span>
+</div>

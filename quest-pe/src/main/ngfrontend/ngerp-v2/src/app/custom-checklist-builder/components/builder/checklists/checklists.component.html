@@ -1,0 +1,126 @@
+<p-toast></p-toast>
+
+<div class="header-component p-grid">
+  <div class="p-offset-6 p-col-6" align="right">
+    <button
+      pButton
+      type="button"
+      label="{{ 'COMPONENT_NAME.ADD_CHECKLIST' | translate }}"
+      class="btn-add"
+      (click)="addChecklist()"
+    ></button>
+  </div>
+</div>
+
+<div class="section-not-found" *ngIf="checklists.length === 0">
+  {{ 'WORKFLOW.NO_CUSTOM_CHECKLISTS_FOUND' | translate }}
+</div>
+<div *ngIf="checklists.length !== 0">
+  <s-table
+    (onTableColumnVisibilityChange)="updateVisibility($event)"
+    (onEdit)="editChecklist($event.entity)"
+    [sTableConfig]="sTableConfig"
+    [tableColumns]="tableColumns"
+    [elements]="checklists"
+  >
+    <ng-template qTemplate="Description" let-checklist>
+      <td>
+        <div [froalaView]="checklist.description"></div>
+      </td>
+    </ng-template>
+
+    <ng-template appTableButtons [buttonNumber]="3" let-checklist>
+      <td
+        class="td-btn"
+        [ngClass]="featureToggleService.isVisible('WORKFLOW.VIEW_HISTORY') ? 'tab-col-3btn' : 'tab-col-2btn'"
+        align="right"
+      >
+        <button
+          pButton
+          type="button"
+          icon="fa fa-pencil"
+          class="icon-btn blue-border-btn"
+          (click)="editChecklist(checklist)"
+        ></button>
+        <button
+          *ngIf="featureToggleService.isVisible('WORKFLOW.VIEW_HISTORY')"
+          pButton
+          type="button"
+          icon="pi pi-file"
+          class="ui-button-secondary"
+          (click)="viewHistory(checklist)"
+          class="gray-border-btn icon-btn"
+        ></button>
+        <button
+          pButton
+          type="button"
+          icon="pi pi-copy"
+          class="ui-button-secondary"
+          (click)="clone(checklist)"
+          class="gray-border-btn icon-btn"
+        ></button>
+      </td>
+    </ng-template>
+  </s-table>
+</div>
+<p-dialog
+  header="{{ 'WORKFLOW.NEW_CHECKLIST' | translate }}"
+  [(visible)]="addChecklistClicked"
+  [responsive]="true"
+  #dialog
+  showEffect="fade"
+  [modal]="true"
+  width="370"
+  height="auto"
+  [focusOnShow]="false"
+  height="auto"
+  appendTo="body"
+  (onShow)="dialog.moveOnTop()"
+  draggable="true"
+  styleClass="dialog-style dialog-workflwcheck-max-width"
+>
+  <form name="fr" #fr="ngForm">
+    <div class="p-grid">
+      <div class="p-col-12">
+        <label class="control-label required">
+          {{ 'TABLE.CHECKLIST_NAME' | translate }}
+        </label>
+        <div>
+          <input
+            [(ngModel)]="checklist.name"
+            #checklistTitle="ngModel"
+            name="checklistName"
+            class="CDinput"
+            type="text"
+            pInputText
+            required
+            [ngClass]="{ isInvalid: (nextClicked || checklistTitle.dirty) && checklistTitle.invalid }"
+          />
+          <div *ngIf="checklistTitle.invalid && (nextClicked || checklistTitle.dirty)" class="msg">
+            {{ 'REQUIRED.REQUIRED_CHECKLIST_NAME' | translate }}
+          </div>
+        </div>
+      </div>
+
+      <div class="p-col-12">
+        <label class="control-label"> Description </label>
+        <div>
+          <div froala-directive [(text)]="checklist.description"></div>
+        </div>
+      </div>
+
+      <div class="next-btn-container p-col-12">
+        <br />
+        <button
+          class="next-btn"
+          pButton
+          type="button"
+          icon="pi pi-caret-right"
+          iconPos="right"
+          label="{{ 'BUTTON.NEXT' | translate }}"
+          (click)="toEditor()"
+        ></button>
+      </div>
+    </div>
+  </form>
+</p-dialog>

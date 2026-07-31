@@ -1,0 +1,25 @@
+<div class="p-col-12 no-padding">
+  <div class="ui-inputgroup">
+    <input type="text" pInputText [(ngModel)]="newText" [placeholder]="newTextPlaceHolder" />
+    <button pButton icon="fa fa-check" class="icon-btn orange-border-btn" (click)="add(newText)"></button>
+  </div>
+</div>
+<table class="static-table checklist-tab">
+  <tbody>
+    <tr *ngFor="let item of value; let i = index">
+      <td>
+        <input
+          type="text"
+          pInputText
+          [ngModel]="item"
+          (ngModelChange)="updateCache($event, i)"
+          (focus)="cache = item"
+          (blur)="updateValue(i)"
+        />
+      </td>
+      <td class="comment-col">
+        <button pButton icon="fa fa-trash" class="icon-btn gray-border-btn" (click)="delete(i)"></button>
+      </td>
+    </tr>
+  </tbody>
+</table>

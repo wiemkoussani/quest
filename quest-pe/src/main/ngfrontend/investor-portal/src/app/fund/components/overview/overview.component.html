@@ -1,0 +1,395 @@
+<div class="p-grid overview-content scroll">
+  <div class="p-col-12 sm-12 no-padding">
+    <div class="p-grid">
+      <p-fieldset class="p-col-6 ui-g-12 no-padding" legend="Fund Summary">
+        <div class="form-group">
+          <label class="control-label ui-g-5">Name</label>
+          <div class="ui-g-7">
+            <label class="value-label">{{ profile.FundShortName }}</label>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="control-label ui-g-5">Currency</label>
+          <div class="ui-g-7">
+            <label class="value-label">{{ profile.Currency }}</label>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="control-label ui-g-5">Total Commitment (in Fcy)</label>
+          <div class="ui-g-7">
+            <label class="value-label">{{ profile.TotalCommitment | numberFormat }}</label>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="control-label ui-g-5">Region</label>
+          <div class="ui-g-7">
+            <label class="value-label" *ngFor="let region of profile.Region; let i = index"
+              >{{ region.name }}<span *ngIf="i != profile.Region.length - 1">,</span></label
+            >
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="control-label ui-g-5">Incorporation number</label>
+          <div class="ui-g-7">
+            <label class="value-label">{{ profile.IncorporationNumber }}</label>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="control-label ui-g-5">Juridiction</label>
+          <div class="ui-g-7">
+            <label class="value-label">{{ profile.FundJuridiction }}</label>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="control-label ui-g-5">Legal Form</label>
+          <div class="ui-g-7">
+            <label class="value-label">{{ profile.LegalForm }}</label>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="control-label ui-g-5">GP</label>
+          <div class="ui-g-7">
+            <label class="value-label" *ngFor="let mgtCompany of profile.MgtCompany; let i = index"
+              >{{ mgtCompany.name }}<span *ngIf="i != profile.MgtCompany.length - 1">,</span></label
+            >
+          </div>
+        </div>
+      </p-fieldset>
+      <p-fieldset class="p-col-6 ui-g-12 no-padding" legend="Fees">
+        <div class="form-group">
+          <label class="control-label ui-g-5">{{
+            'INVESTOR_PORTAL.FUND_PROFILE.MANAGEMENT_FEES_COMMITMENT_PERIOD' | translate
+          }}</label>
+          <div class="ui-g-7">
+            <label class="value-label"> {{ profile.ManagmentFees }}</label>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="control-label ui-g-5">{{
+            'INVESTOR_PORTAL.FUND_PROFILE.MANAGEMENT_FEES_POST_COMMITMENT_PERIOD' | translate
+          }}</label>
+          <div class="ui-g-7">
+            <label class="value-label">{{ profile.MgtFeesPostCommitmentPeriod }}</label>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="control-label ui-g-5">Hurdle rate</label>
+          <div class="ui-g-7">
+            <label class="value-label">{{ profile.HurdleRate }}</label>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="control-label ui-g-5">LP/LG split</label>
+          <div class="ui-g-7">
+            <label class="value-label">{{ profile.LP_LG_Split }}</label>
+          </div>
+        </div>
+      </p-fieldset>
+    </div>
+    <div class="p-grid ui-g-12 no-padding">
+      <p-fieldset class="p-col-6 ui-g-6 no-padding" legend="Investment summary">
+        <div class="form-group">
+          <label class="control-label ui-g-7">Nbr of companies</label>
+          <div class="ui-g-5">
+            <label class="value-label">{{ performance.ptfCompaniesCount }}</label>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="control-label ui-g-7">total invested amount</label>
+          <div class="ui-g-5">
+            <label class="value-label">{{ performance.totalInvested | numberFormat }}</label>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="control-label ui-g-7">Nbr of exits (incl partial)</label>
+          <div class="ui-g-5">
+            <label class="value-label">{{ performance.exitedCompaniesCount }}</label>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="control-label ui-g-7">Avg investment ticket (mLn)</label>
+          <div class="ui-g-5">
+            <label class="value-label">{{ performance.investmentTicket | numberFormat }}</label>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="control-label ui-g-7">Current investment rate</label>
+          <div class="ui-g-5">
+            <label class="value-label">{{ performance.totalCommitmentRate | numberFormat }}</label>
+          </div>
+        </div>
+      </p-fieldset>
+      <p-fieldset class="p-col-6 ui-g-6 no-padding" legend="Key Dates">
+        <div class="form-group">
+          <label class="control-label ui-g-8">First Closing</label>
+          <div class="ui-g-4">
+            <label class="value-label">{{ profile.FirstClosingDate | date : 'dd/MM/yy' }}</label>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="control-label ui-g-8">Last Closing</label>
+          <div class="ui-g-4">
+            <label class="value-label">{{ profile.LastClosingDate | date : 'dd/MM/yy' }}</label>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="control-label ui-g-8">End of commitment period</label>
+          <div class="ui-g-4">
+            <label class="value-label">{{ profile.EndOfCommitmentPeriod | date : 'dd/MM/yy' }}</label>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="control-label ui-g-8">End of follow-on period</label>
+          <div class="ui-g-4">
+            <label class="value-label">{{ profile.EndOfFollowOnPeriod | date : 'dd/MM/yy' }}</label>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="control-label ui-g-8">Fund's term</label>
+          <div class="ui-g-4">
+            <label class="value-label">{{ profile.FundsTerm | date : 'dd/MM/yy' }}</label>
+          </div>
+        </div>
+      </p-fieldset>
+    </div>
+    <div class="p-grid">
+      <p-fieldset class="p-col-6 ui-g-12 no-padding" legend="Capital calls and distributions">
+        <div class="p-grid p-justify-between">
+          <div class="p-col-1 no-padding">
+            <button class="gray-btn" pButton (click)="moveRight()" icon="fa fa-arrow-left"></button>
+          </div>
+          <div class="p-col-1">
+            <button class="gray-btn" pButton (click)="moveLeft()" icon="fa fa-arrow-right"></button>
+          </div>
+        </div>
+        <div class="p-grid">
+          <highcharts-chart
+            [Highcharts]="Highcharts"
+            [constructorType]="'chart'"
+            [options]="barchart"
+            style="width: 450px; height: 400px; display: block"
+          >
+          </highcharts-chart>
+        </div>
+      </p-fieldset>
+      <p-fieldset class="p-col-6 ui-g-12 no-padding" legend="Shareholding">
+        <highcharts-chart
+          [Highcharts]="Highcharts"
+          [constructorType]="'chart'"
+          [options]="PieChart"
+          style="width: 300px; height: 430px; display: block"
+        >
+        </highcharts-chart>
+      </p-fieldset>
+    </div>
+  </div>
+  <div class="p-col-12 sm-12 no-padding">
+    <p-fieldset class="ui-g-12 no-padding" legend="Performance" class="perf">
+      <table class="static-table">
+        <thead>
+          <tr>
+            <th></th>
+            <th>Realized</th>
+            <th>Unrealized</th>
+            <th>Overall</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th>Cost</th>
+            <td>{{ performance.realizedCost | numberFormat }}</td>
+            <td>{{ performance.unrealizedCost | numberFormat }}</td>
+            <td>{{ performance.overallCost | numberFormat }}</td>
+          </tr>
+          <tr>
+            <th>Capital gain</th>
+            <td>{{ performance.realizedCapitalGain | numberFormat }}</td>
+            <td>{{ performance.unrealizedCapitalGain | numberFormat }}</td>
+            <td>{{ performance.overallCapitalGain | numberFormat }}</td>
+          </tr>
+          <tr>
+            <th>Cost multiple</th>
+            <td *ngIf="performance.realizedCostMultiple !== 0; else default">
+              x{{ performance.realizedCostMultiple | numberFormat }}
+            </td>
+            <td *ngIf="performance.unrealizedCostMultiple !== 0; else default">
+              x{{ performance.unrealizedCostMultiple | numberFormat }}
+            </td>
+            <td *ngIf="performance.overallCostMultiple !== 0; else default">
+              x{{ performance.overallCostMultiple | numberFormat }}
+            </td>
+          </tr>
+          <tr>
+            <th>IRR</th>
+            <td *ngIf="performance.realizedIRR !== 1000; else default">{{ performance.realizedIRR }}%</td>
+            <td *ngIf="performance.unrealizedIRR !== 1000; else default">{{ performance.unrealizedIRR }}%</td>
+            <td *ngIf="performance.overallIRR !== 1000; else default">{{ performance.overallIRR }}%</td>
+            <ng-template #default><td>-</td></ng-template>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="block-border" *ngIf="valuations.length > 0; else notFound">
+        <div class="p-grid ui-g-12">
+          <h4 class="ui-g-6">Valuation</h4>
+          <div class="p-grid ui-g-6">
+            <div class="p-col-1 no-padding" align="right">
+              <button class="gray-btn" pButton (click)="previousValuation()" icon="fa fa-arrow-left"></button>
+            </div>
+            <div class="p-col-10 no-padding" align="center">
+              <h4>
+                {{ selectedValuation.calculationDate | date : 'dd/MM/yy' }}
+              </h4>
+            </div>
+            <div class="p-col-1 no-padding" align="left">
+              <button class="gray-btn" pButton (click)="nextValuation()" icon="fa fa-arrow-right"></button>
+            </div>
+          </div>
+        </div>
+        <div class="p-grid" style="float: left">
+          <div class="ui-g-12">
+            <div class="ui-g-6">
+              <div class="form-group">
+                <label class="control-label ui-g-7">Paid-in</label>
+                <div class="ui-g-5">
+                  <label class="value-label">{{ selectedValuation.paidIn | numberFormat }}</label>
+                </div>
+              </div>
+              <div class="form-group">
+                <label class="control-label ui-g-7">Distributed</label>
+                <div class="ui-g-5">
+                  <label class="value-label">{{ selectedValuation.distributed | numberFormat }}</label>
+                </div>
+              </div>
+              <div class="form-group">
+                <label class="control-label ui-g-7">Fair Value of portfolio</label>
+                <div class="ui-g-5">
+                  <label class="value-label">{{ selectedValuation.fairValue | numberFormat }}</label>
+                </div>
+              </div>
+              <div class="form-group">
+                <label class="control-label ui-g-7">Other assets</label>
+                <div class="ui-g-5">
+                  <label class="value-label">{{ selectedValuation.otherAssets | numberFormat }}</label>
+                </div>
+              </div>
+              <div class="form-group">
+                <label class="control-label ui-g-7">Other Liabilities</label>
+                <div class="ui-g-5">
+                  <label class="value-label">{{ selectedValuation.otherLiabilities | numberFormat }}</label>
+                </div>
+              </div>
+              <div class="form-group">
+                <label class="control-label ui-g-7">Residual value</label>
+                <div class="ui-g-5">
+                  <label class="value-label">{{ selectedValuation.residualValue | numberFormat }}</label>
+                </div>
+              </div>
+            </div>
+            <!---->
+            <div class="ui-g-6">
+              <div class="form-group">
+                <label class="control-label ui-g-7">Gross IRR</label>
+                <div class="ui-g-5">
+                  <label class="value-label">{{ selectedValuation.grossIrr | numberFormat }}</label>
+                </div>
+              </div>
+              <div class="form-group">
+                <label class="control-label ui-g-7">RVPI</label>
+                <div class="ui-g-5">
+                  <label class="value-label">{{ selectedValuation.rvpi | numberFormat }}</label>
+                </div>
+              </div>
+              <div class="form-group">
+                <label class="control-label ui-g-7">DPI</label>
+                <div class="ui-g-5">
+                  <label class="value-label">{{ selectedValuation.dpi | numberFormat }}</label>
+                </div>
+              </div>
+              <div class="form-group">
+                <label class="control-label ui-g-7">TVPI</label>
+                <div class="ui-g-5">
+                  <label class="value-label">{{ selectedValuation.tvpi | numberFormat }}</label>
+                </div>
+              </div>
+              <div class="form-group">
+                <label class="control-label ui-g-7">Net IRR</label>
+                <div class="ui-g-5">
+                  <label class="value-label">{{ selectedValuation.netIrr }}%</label>
+                </div>
+              </div>
+              <div class="form-group">
+                <label class="control-label ui-g-7">Total value</label>
+                <div class="ui-g-5">
+                  <label class="value-label">{{ selectedValuation.totalValue | numberFormat }}</label>
+                </div>
+              </div>
+            </div>
+            <!---->
+          </div>
+        </div>
+      </div>
+      <ng-template #notFound>
+        <div class="block-border">
+          <div class="p-grid ui-g-12">
+            <h4 style="color: darkred">No Valuation was found</h4>
+          </div>
+        </div>
+      </ng-template>
+    </p-fieldset>
+
+    <p-fieldset
+      class="fund-meeting-table p-col-12 no-padding"
+      legend="Fund Meetings"
+      *featureToggle="'INVESTOR_PORTAL.FUND_PROFILE.FUND_MEETINGS_FIELDSET'"
+    >
+      <p-table
+        #MeetingTable
+        [value]="fundMeetings"
+        [paginator]="true"
+        [rows]="nbOfMeetingRows"
+        [scrollable]="true"
+        scrollHeight="200px"
+        [totalRecords]="totalMeetingRecords"
+        (onPage)="onMeetingPageChange($event)"
+      >
+        <ng-template pTemplate="header">
+          <tr>
+            <th [pSortableColumn]="'meetingDate'">
+              Meeting Date
+              <p-sortIcon [field]="'meetingDate'"></p-sortIcon>
+            </th>
+            <th [pSortableColumn]="'type.value'">
+              Type
+              <p-sortIcon [field]="'type.value'"></p-sortIcon>
+            </th>
+            <th [pSortableColumn]="'description'">
+              Description
+              <p-sortIcon [field]="'description'"></p-sortIcon>
+            </th>
+            <th>Related To</th>
+          </tr>
+        </ng-template>
+        <ng-template pTemplate="body" let-meeting>
+          <tr>
+            <td>{{ meeting.meetingDate | date : 'dd/MM/yy' }}</td>
+            <td>{{ meeting.type.value }}</td>
+            <td>
+              <div *ngIf="meeting.description != undefined" [froalaView]="meeting.description"></div>
+            </td>
+            <td>
+              <div multiple-values-grid-column [valuesGridColumns]="meeting.relatedTo"></div>
+            </td>
+          </tr>
+        </ng-template>
+        <ng-template pTemplate="emptymessage">
+          <tr class="no-record-found">
+            <td [attr.colspan]="4">No Records Found</td>
+          </tr>
+        </ng-template>
+      </p-table>
+    </p-fieldset>
+  </div>
+</div>

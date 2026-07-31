@@ -1,0 +1,816 @@
+<div #searchDirective="searchDirective" search-directive></div>
+
+<div
+  id="companyProfileFormSection"
+  [ngClass]="{
+    'workflow-scroll': aboutCompanyData.taskId == null && !aboutCompanyData.editCompanyProfileMode,
+    hidden: loading
+  }"
+  class="p-col-12 no-padding"
+>
+  <p-accordion styleClass="accordion-header-btn scroll-inside">
+    <p-accordionTab id="companyMainTab" [selected]="true" class="accord-1">
+      <p-header>
+        <div>
+          <div>
+            {{ 'COMPANY.COMPANY_DEAL' | translate }}
+          </div>
+        </div>
+      </p-header>
+      <div class="p-grid">
+        <div [ngClass]="aboutCompanyData.taskId != undefined ? 'p-col-12' : 'p-col-6 sm-12'">
+          <p-fieldset
+            id="companyEditMainInformationSection"
+            legend="{{ 'COMPANY.LEGENDS.0' | translate }}"
+            *ngIf="
+              this.featureToggleService.isVisible('COMPANY.LEGENDS.0') &&
+              (!aboutCompanyData.isFillMandatoryMode ||
+                (this.aboutCompanyData.fieldSetsWithRelatedFields['COMPANY_MAIN_INFORMATION']['ALL_FIELDS'] &&
+                  hasUnfilledKeys(
+                    this.aboutCompanyData.fieldSetsWithRelatedFields['COMPANY_MAIN_INFORMATION']['ALL_FIELDS']
+                  )))
+            "
+          >
+            <form #MainForm="ngForm">
+              <div class="p-grid">
+                <ng-container
+                  *ngIf="this.aboutCompanyData?.fieldSetsWithRelatedFields['COMPANY_MAIN_INFORMATION']['ALL_FIELDS']"
+                >
+                  <app-about-deal-and-company-fields
+                    #mainInformation
+                    [init]="init"
+                    [companyLogoPicture]="imageToShow"
+                    [aboutDealParameters]="aboutDealParameters"
+                    [company]="company"
+                    [revisionId]="aboutCompanyData.data?.revisionId"
+                    (companyUpdated)="updateCompany($event)"
+                    [dealDetails]="aboutCompanyData?.deal"
+                    (dealUpdated)="updateDeal($event)"
+                    [data]="this.incommonData"
+                    [overviewFieldState]="overviewFieldsState"
+                    [isReadOnly]="isReadOnly"
+                    [submitted]="state.submitted"
+                    [editCompanyProfileMode]="aboutCompanyData?.editCompanyProfileMode"
+                    [unfilledKeys]="
+                      getKeysConfiguration(
+                        aboutCompanyData?.fieldSetsWithRelatedFields['COMPANY_MAIN_INFORMATION']['ALL_FIELDS']
+                      )
+                    "
+                  >
+                    <div
+                      company-unique-identifier
+                      class="form-group p-col-6"
+                      *ngIf="
+                        ((aboutCompanyData.isFillMandatoryMode &&
+                          getKeysConfiguration(
+                            aboutCompanyData?.fieldSetsWithRelatedFields['COMPANY_MAIN_INFORMATION']['ALL_FIELDS']
+                          ).uniqueIdentifier &&
+                          overviewFieldsState['uniqueIdentifier'].displayed) ||
+                          (!aboutCompanyData.isFillMandatoryMode &&
+                            overviewFieldsState['uniqueIdentifier'].displayed)) &&
+                        featureToggleService.isVisible('COMPANY.ID')
+                      "
+                    >
+                      <label
+                        class="control-label"
+                        [ngClass]="{ required: overviewFieldsState['uniqueIdentifier'].mandatory }"
+                        >{{ 'COMPANY.ID' | translate }}</label
+                      >
+                      <input
+                        name="companyId"
+                        #companyId="ngModel"
+                        type="text"
+                        pInputText
+                        [disabled]="isReadOnly || company.hasGrant"
+                        [(ngModel)]="company.uniqueIdentifier"
+                        (ngModelChange)="
+                          companyIdChanged($event); updateCompanyNameAndShortName($event); updateCompany(company)
+                        "
+                        [ngClass]="{
+                          isInvalid:
+                            (overviewFieldsState['uniqueIdentifier'].mandatory &&
+                              submitted &&
+                              (company.uniqueIdentifier == null || company.uniqueIdentifier.length == 0)) ||
+                            (aboutCompanyData.isFillMandatoryMode &&
+                              submitted &&
+                              (company.uniqueIdentifier == null || company.uniqueIdentifier.length == 0))
+                        }"
+                      />
+                      <span *ngIf="isDuplicatedCompanyId" class="msg">
+                        {{ 'COMPANY.COMPANY_ID_ALREADY_EXISTS' | translate }}
+                      </span>
+                      <div
+                        *ngIf="
+                          (overviewFieldsState['uniqueIdentifier'].mandatory &&
+                            submitted &&
+                            (company.uniqueIdentifier == null || company.uniqueIdentifier.length == 0)) ||
+                          (aboutCompanyData.isFillMandatoryMode &&
+                            submitted &&
+                            (company.uniqueIdentifier == null || company.uniqueIdentifier.length == 0))
+                        "
+                        class="msg"
+                      >
+                        {{ 'COMPANY.ID' | translate }} {{ 'REQUIRED.IS_REQUIRED' | translate }}
+                      </div>
+                    </div>
+                  </app-about-deal-and-company-fields>
+                </ng-container>
+
+                <div
+                  class="form-group p-col-6"
+                  *ngIf="
+                    featureToggleService.isVisible('COMPANY.COMPANY_STATUS') &&
+                    !aboutCompanyData.isFillMandatoryMode &&
+                    company.category == 'DEAL' &&
+                    !aboutCompanyData.fromTaskOpportunity &&
+                    !featureToggleService.isCompanyPortal()
+                  "
+                >
+                  <label class="control-label">{{ 'COMPANY.COMPANY_STATUS' | translate }} </label>
+                  <input
+                    name="companyStatus"
+                    type="text"
+                    pInputText
+                    [(ngModel)]="companyStatus[company.status]"
+                    [disabled]="true"
+                  />
+                </div>
+                <div
+                  class="form-group p-col-6"
+                  *ngIf="
+                    featureToggleService.isVisible('COMPANY.CATEGORY') &&
+                    !aboutCompanyData.isFillMandatoryMode &&
+                    aboutCompanyData?.editCompanyProfileMode
+                  "
+                >
+                  <label class="control-label" [ngClass]="{ required: true }">{{
+                    'COMPANY.CATEGORY' | translate
+                  }}</label>
+                  <input [disabled]="true" name="cat" type="text" pInputText [(ngModel)]="company.category" />
+                </div>
+                <div
+                  class="form-group p-col-6"
+                  *ngIf="
+                    featureToggleService.isVisible('COMPANY.TYPE') &&
+                    !aboutCompanyData.isFillMandatoryMode &&
+                    !featureToggleService.isCompanyPortal() &&
+                    !aboutCompanyData.fromTaskOpportunity
+                  "
+                >
+                  <label class="control-label" [ngClass]="{ required: true }">{{ 'COMPANY.TYPE' | translate }}</label>
+                  <p-autoComplete
+                    #SearchDirective="searchDirective"
+                    search-directive
+                    [forceSelection]="true"
+                    [required]="true"
+                    (onClear)="company.companyType = null"
+                    field="value"
+                    [(ngModel)]="company.companyType"
+                    [disabled]="isDisabledCompanyType()"
+                    #type="ngModel"
+                    name="companyType"
+                    [suggestions]="SearchDirective.searchResults"
+                    [ngClass]="{
+                      'isInvalid-autocomplete':
+                        ((state.submitted || type.dirty) && type.invalid) ||
+                        (aboutCompanyData.isFillMandatoryMode && submitted && company.companyType == null)
+                    }"
+                    (completeMethod)="SearchDirective.syncSearch($event, parameters.companyTypes, 'value')"
+                    [size]="15"
+                    [minLength]="1"
+                    [dropdown]="true"
+                    appendTo="body"
+                  >
+                  </p-autoComplete>
+                  <div
+                    *ngIf="
+                      (type.invalid && (state.submitted || type.dirty)) ||
+                      (aboutCompanyData.isFillMandatoryMode && submitted && company.companyType == null)
+                    "
+                    class="msg"
+                  >
+                    {{ 'COMPANY.TYPE' | translate }} {{ 'REQUIRED.IS_REQUIRED' | translate }}
+                  </div>
+                </div>
+                <div *ngIf="featureToggleService.isVisible('COMPANY.HAS_GRANT')" class="form-group p-col-6">
+                  <ng-content select="[company-has-grant]"></ng-content>
+                </div>
+
+                <div *featureToggle="'COMPANY.RIB'" class="form-group p-col-6">
+                  <div
+                    *ngIf="
+                      (aboutCompanyData.isFillMandatoryMode &&
+                        getKeysConfiguration(
+                          aboutCompanyData?.fieldSetsWithRelatedFields['COMPANY_MAIN_INFORMATION']['ALL_FIELDS']
+                        ).rib &&
+                        overviewFieldsState['rib'].displayed) ||
+                      (!aboutCompanyData.isFillMandatoryMode && overviewFieldsState['rib'].displayed)
+                    "
+                  >
+                    <label class="control-label" [ngClass]="{ required: overviewFieldsState['rib'].mandatory }">{{
+                      'COMPANY.RIB' | translate
+                    }}</label>
+                    <input
+                      name="rib"
+                      type="number"
+                      pInputText
+                      (ngModelChange)="updateCompany(company)"
+                      [(ngModel)]="company.rib"
+                      [disabled]="company.hasGrant"
+                    />
+                    <div
+                      *ngIf="
+                        (overviewFieldsState['rib'].mandatory &&
+                          submitted &&
+                          (company.rib == null || company.rib.length == 0)) ||
+                        (aboutCompanyData.isFillMandatoryMode &&
+                          submitted &&
+                          (company.rib == null || company.rib.length == 0))
+                      "
+                      class="msg"
+                    >
+                      {{ 'COMPANY.RIB' | translate }} {{ 'REQUIRED.IS_REQUIRED' | translate }}
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <app-form-renderer
+                #formRenderer1
+                *ngIf="showCustomFields"
+                [customForm]="customForm"
+                [statusConfig]="customAboutCompanyConfigMap"
+                [entityId]="getId()"
+                [isStatic]="true"
+                [staticFieldsetHTML_ID]="'Company: main form'"
+                [formScope]="'COMPANY_PROFILE'"
+                [data]="company.submittedForm"
+                [submitted]="state.submitted"
+                [isReadOnly]="isReadOnly"
+                (outputValue)="company.submittedForm = $event"
+                (isValidOutput)="validCustomFields = $event"
+                [relatedToEntity]="aboutCompanyData?.data?.relatedToEntity"
+                fieldsLayout="form-group p-col-6"
+                class="custom-fields-wrapper"
+              ></app-form-renderer>
+            </form>
+          </p-fieldset>
+          <p-fieldset
+            id="companyInternalContactsSection"
+            legend="{{ 'COMPANY.LEGENDS.6' | translate }}"
+            *ngIf="
+              this.featureToggleService.isVisible('COMPANY.LEGENDS.6') &&
+              (!aboutCompanyData.isFillMandatoryMode ||
+                (this.aboutCompanyData.fieldSetsWithRelatedFields['COMPANY_INTERNAL_CONTACTS']['ALL_FIELDS'] &&
+                  hasUnfilledKeys(
+                    this.aboutCompanyData.fieldSetsWithRelatedFields['COMPANY_INTERNAL_CONTACTS']['ALL_FIELDS']
+                  )))
+            "
+          >
+            <div class="p-grid">
+              <div
+                *ngIf="
+                  featureToggleService.isVisible('COMPANY.COMPANY_OWNER') &&
+                  !aboutCompanyData.isFillMandatoryMode &&
+                  !featureToggleService.isCompanyPortal()
+                "
+                class="form-group p-col-6"
+              >
+                <label class="control-label required">
+                  {{ 'COMPANY.COMPANY_OWNER' | translate }}
+                </label>
+
+                <app-search-auto-complete
+                  (onSelect)="onSelectCompanyOwner($event)"
+                  (onUnselect)="onUnselectCompanyOwner($event)"
+                  [searchableEntities]="userSearchEntity"
+                  [(model)]="owners"
+                  [isFieldRequired]="true"
+                  [searchMethod]="searchService.searchUsers"
+                  [requireMessage]="'COMPANY.OWNER_REQUIRED' | translate"
+                  [isDisabled]="!canUpdateOwner"
+                  [isMultipleSelection]="true"
+                  [appendTo]="'body'"
+                >
+                </app-search-auto-complete>
+                <div
+                  *ngIf="
+                    (owners == null && state.submitted) ||
+                    (aboutCompanyData.isFillMandatoryMode && submitted && owners == null)
+                  "
+                  class="msg"
+                >
+                  {{ 'COMPANY.OWNER_REQUIRED' | translate }}
+                </div>
+              </div>
+
+              <!-- LINKED TO ENTITIES-->
+              <div
+                *ngIf="
+                  featureToggleService.isVisible('COMPANY.LINKED_TO') &&
+                  !aboutCompanyData.isFillMandatoryMode &&
+                  !aboutCompanyData.fromTaskOpportunity &&
+                  !featureToggleService.isCompanyPortal()
+                "
+                class="form-group p-col-6"
+              >
+                <div class="p-col-12 no-padding">
+                  <label class="control-label" [pTooltip]="'COMPANY.LINKED_TO_DESCRIPTION' | translate"
+                    >{{ 'COMPANY.LINKED_TO' | translate }} <i class="fas fa-info-circle"></i
+                  ></label>
+                </div>
+
+                <p-autoComplete
+                  #type="ngModel"
+                  [(ngModel)]="company.linkedTo"
+                  [minLength]="1"
+                  [multiple]="true"
+                  [required]="true"
+                  class="selected-item-with-icon"
+                  disabled="true"
+                  field="value"
+                  name="type"
+                  appendTo="body"
+                >
+                  <ng-template let-entry pTemplate="selectedItem">
+                    <span>
+                      <i class="fa fa-user"></i> <span>{{ entry.name }}</span></span
+                    >
+                  </ng-template>
+                  <ng-template let-entry pTemplate="item">
+                    <div class="p-grid">
+                      <div class="p-col-fixed" width="25px">
+                        <span class="dropdown-icon">
+                          <i class="fa fa-user"></i>
+                        </span>
+                      </div>
+                      <div class="p-col">
+                        <span>{{ entry.name }}</span>
+                      </div>
+                    </div>
+                  </ng-template>
+                </p-autoComplete>
+              </div>
+              <div class="p-col-12">
+                <ng-container
+                  *ngIf="this.aboutCompanyData?.fieldSetsWithRelatedFields['COMPANY_INTERNAL_CONTACTS']['ALL_FIELDS']"
+                >
+                  <app-about-deal-and-company-fields
+                    #region
+                    [init]="init"
+                    [companyLogoPicture]="imageToShow"
+                    [aboutDealParameters]="aboutDealParameters"
+                    [overviewFieldState]="overviewFieldsState"
+                    [isReadOnly]="isReadOnly"
+                    [submitted]="state.submitted"
+                    (companyUpdated)="updateCompany($event)"
+                    [dealDetails]="aboutCompanyData?.deal"
+                    (dealUpdated)="updateDeal($event)"
+                    [company]="company"
+                    [revisionId]="aboutCompanyData.data?.revisionId"
+                    [data]="this.incommonData"
+                    [unfilledKeys]="
+                      getKeysConfiguration(
+                        aboutCompanyData?.fieldSetsWithRelatedFields['COMPANY_INTERNAL_CONTACTS']['ALL_FIELDS']
+                      )
+                    "
+                  ></app-about-deal-and-company-fields>
+                </ng-container>
+              </div>
+            </div>
+          </p-fieldset>
+          <p-fieldset
+            id="companyRegionSection"
+            legend="{{ 'COMPANY.LEGENDS.1' | translate }}"
+            *ngIf="
+              this.featureToggleService.isVisible('COMPANY.LEGENDS.1') &&
+              ((!aboutCompanyData.isFillMandatoryMode &&
+                checkVisibilityStaticFieldset('COMPANY_REGION', 'ALL_FIELDS', 'Company: region form')) ||
+                (aboutCompanyData.isFillMandatoryMode &&
+                  (!aboutCompanyData.isFillMandatoryMode ||
+                    (this.aboutCompanyData.fieldSetsWithRelatedFields['COMPANY_REGION']['ALL_FIELDS'] &&
+                      hasUnfilledKeys(aboutCompanyData.fieldSetsWithRelatedFields['COMPANY_REGION']['ALL_FIELDS'])))))
+            "
+          >
+            <form #RegionForm="ngForm">
+              <ng-container *ngIf="this.aboutCompanyData?.fieldSetsWithRelatedFields['COMPANY_REGION']['ALL_FIELDS']">
+                <app-about-deal-and-company-fields
+                  #region
+                  [init]="init"
+                  [companyLogoPicture]="imageToShow"
+                  [aboutDealParameters]="aboutDealParameters"
+                  [overviewFieldState]="overviewFieldsState"
+                  [isReadOnly]="isReadOnly"
+                  [submitted]="state.submitted"
+                  (companyUpdated)="updateCompany($event)"
+                  [dealDetails]="aboutCompanyData?.deal"
+                  (dealUpdated)="updateDeal($event)"
+                  [company]="company"
+                  [revisionId]="aboutCompanyData.data?.revisionId"
+                  [data]="this.incommonData"
+                  [unfilledKeys]="
+                    getKeysConfiguration(aboutCompanyData?.fieldSetsWithRelatedFields['COMPANY_REGION']['ALL_FIELDS'])
+                  "
+                ></app-about-deal-and-company-fields>
+              </ng-container>
+
+              <app-form-renderer
+                #formRenderer2
+                *ngIf="showCustomFields"
+                [customForm]="customForm"
+                [statusConfig]="customAboutCompanyConfigMap"
+                [entityId]="getId()"
+                [isStatic]="true"
+                [staticFieldsetHTML_ID]="'Company: region form'"
+                [formScope]="'COMPANY_PROFILE'"
+                [data]="company.submittedForm"
+                [submitted]="state.submitted"
+                [isReadOnly]="isReadOnly"
+                (outputValue)="company.submittedForm = $event"
+                (isValidOutput)="validCustomFields = $event"
+                [relatedToEntity]="aboutCompanyData?.data?.relatedToEntity"
+                fieldsLayout="form-group p-col-6"
+                class="custom-fields-wrapper"
+              ></app-form-renderer>
+            </form>
+          </p-fieldset>
+          <p-fieldset
+            id="companyAdditionalInformationSection"
+            legend="{{ 'COMPANY.LEGENDS.2' | translate }}"
+            *ngIf="
+              this.featureToggleService.isVisible('COMPANY.LEGENDS.2') &&
+              ((!aboutCompanyData.isFillMandatoryMode &&
+                checkVisibilityStaticFieldset('COMPANY_OTHER_INFORMATION', 'ALL_FIELDS', null)) ||
+                (aboutCompanyData.isFillMandatoryMode &&
+                  aboutCompanyData.fieldSetsWithRelatedFields['COMPANY_OTHER_INFORMATION']['ALL_FIELDS'] &&
+                  hasUnfilledKeys(
+                    aboutCompanyData.fieldSetsWithRelatedFields['COMPANY_OTHER_INFORMATION']['ALL_FIELDS']
+                  )))
+            "
+          >
+            <div>
+              <ng-container
+                *ngIf="aboutCompanyData?.fieldSetsWithRelatedFields['COMPANY_OTHER_INFORMATION']['ALL_FIELDS']"
+              >
+                <app-about-deal-and-company-fields
+                  [init]="init"
+                  [companyLogoPicture]="imageToShow"
+                  [aboutDealParameters]="aboutDealParameters"
+                  [overviewFieldState]="overviewFieldsState"
+                  [isReadOnly]="isReadOnly"
+                  [submitted]="state.submitted"
+                  (companyUpdated)="updateCompany($event)"
+                  [dealDetails]="aboutCompanyData?.deal"
+                  (dealUpdated)="updateDeal($event)"
+                  [company]="company"
+                  [revisionId]="aboutCompanyData.data?.revisionId"
+                  [data]="this.incommonData"
+                  [unfilledKeys]="
+                    getKeysConfiguration(
+                      aboutCompanyData?.fieldSetsWithRelatedFields['COMPANY_OTHER_INFORMATION']['ALL_FIELDS']
+                    )
+                  "
+                ></app-about-deal-and-company-fields>
+              </ng-container>
+              <div
+                *ngIf="
+                  featureToggleService.isVisible('COMPANY.DROPBOX_LINK') &&
+                  !aboutCompanyData.isFillMandatoryMode &&
+                  overviewFieldsState['dropboxLink'].displayed
+                "
+                class="form-group p-col-6"
+              >
+                <label class="control-label" [ngClass]="{ required: overviewFieldsState['dropboxLink'].mandatory }"
+                  >{{ 'COMPANY.DROPBOX_LINK' | translate }}
+                </label>
+                <div *ngIf="company.dropboxLink != null && !showDrpBoxLinkSection" class="p-grid">
+                  <div class="p-col-10">
+                    <span class="p-col-4 text-primary p-align-center" (click)="showDpBoxLinkSection()">{{
+                      company.dropboxLink
+                    }}</span>
+                  </div>
+                  <div class="p-col-2">
+                    <a
+                      *ngIf="!showDrpBoxLinkSection && company.dropboxLink != null"
+                      [href]="company.dropboxLink"
+                      target="_blank"
+                    >
+                      <button
+                        pButton
+                        type="button"
+                        class="icon-btn blue-border-btn"
+                        icon="pi pi-external-link"
+                      ></button>
+                    </a>
+                  </div>
+                </div>
+                <div
+                  *ngIf="
+                    featureToggleService.isVisible('COMPANY.ADD_DROPBOX_LINK') &&
+                    company.dropboxLink == null &&
+                    !showDrpBoxLinkSection
+                  "
+                  class="p-col-12 p-ml-1"
+                >
+                  <span class="editable-link text-primary" (click)="showDpBoxLinkSection()">{{
+                    'COMPANY.ADD_DROPBOX_LINK' | translate
+                  }}</span>
+                </div>
+                <div *ngIf="showDrpBoxLinkSection" class="p-grid">
+                  <div class="p-col-8 pull-left no-padding">
+                    <input
+                      type="text"
+                      #DpBox
+                      name="dropbox"
+                      pInputText
+                      [(ngModel)]="dropboxLink"
+                      input-validation
+                      (invalidInput)="DpBox.invalid = $event"
+                    />
+                  </div>
+                  <div class="p-col-4 pull-left no-padding">
+                    <button
+                      pButton
+                      type="button"
+                      icon="pi pi-check"
+                      (click)="saveDrpBoxLink()"
+                      class="icon-btn blue-border-btn"
+                    ></button>
+                    <button
+                      pButton
+                      type="button"
+                      icon="pi pi-times"
+                      (click)="showDrpBoxLinkSection = false"
+                      class="icon-btn blue-border-btn"
+                    ></button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </p-fieldset>
+        </div>
+        <div [ngClass]="aboutCompanyData.taskId != undefined ? 'p-col-12' : 'p-col-6 sm-12'">
+          <p-fieldset
+            id="companyActivitySectorSection"
+            legend="{{ 'COMPANY.LEGENDS.3' | translate }}"
+            *ngIf="
+              this.featureToggleService.isVisible('COMPANY.LEGENDS.3') &&
+              ((!aboutCompanyData.isFillMandatoryMode &&
+                checkVisibilityStaticFieldset('COMPANY_ACTIVITY', 'ALL_FIELDS', 'Company: activity form')) ||
+                (aboutCompanyData.isFillMandatoryMode &&
+                  (!aboutCompanyData.isFillMandatoryMode ||
+                    (aboutCompanyData.fieldSetsWithRelatedFields['COMPANY_ACTIVITY']['ALL_FIELDS'] &&
+                      hasUnfilledKeys(aboutCompanyData.fieldSetsWithRelatedFields['COMPANY_ACTIVITY']['ALL_FIELDS'])))))
+            "
+          >
+            <form #ActivityForm="ngForm">
+              <div class="p-col-12 activity-container">
+                <ng-container *ngIf="aboutCompanyData?.fieldSetsWithRelatedFields['COMPANY_ACTIVITY']['ALL_FIELDS']">
+                  <app-about-deal-and-company-fields
+                    [init]="init"
+                    [companyLogoPicture]="imageToShow"
+                    [aboutDealParameters]="aboutDealParameters"
+                    [overviewFieldState]="overviewFieldsState"
+                    [isReadOnly]="isReadOnly"
+                    [submitted]="state.submitted"
+                    (companyUpdated)="updateCompany($event)"
+                    [dealDetails]="aboutCompanyData?.deal"
+                    (dealUpdated)="updateDeal($event)"
+                    [company]="company"
+                    [revisionId]="aboutCompanyData.data?.revisionId"
+                    [data]="this.incommonData"
+                    [unfilledKeys]="
+                      getKeysConfiguration(
+                        aboutCompanyData?.fieldSetsWithRelatedFields['COMPANY_ACTIVITY']['ALL_FIELDS']
+                      )
+                    "
+                  ></app-about-deal-and-company-fields>
+                </ng-container>
+              </div>
+
+              <div
+                class="form-group p-col-12"
+                *ngIf="
+                  featureToggleService.isApplicable('SECTORS_MODE.GICS_SECTOR') &&
+                  featureToggleService.isVisible('COMPANY.SECTOR_GICS') &&
+                  !aboutCompanyData.isFillMandatoryMode &&
+                  overviewFieldsState['sectors'].displayed
+                "
+              >
+                <label class="control-label" [ngClass]="{ required: overviewFieldsState['sectors'].mandatory }">{{
+                  'COMPANY.SECTOR_GICS' | translate
+                }}</label>
+                <div
+                  #SectorTree
+                  sectors-tree
+                  [onlyLowestLevel]="false"
+                  [withPercentage]="true"
+                  [editMode]="true"
+                  [(selectedElements)]="company.sectors"
+                  (isValid)="state.validSectorsPer = $event"
+                ></div>
+                <div *ngIf="!state.validSectorsPer" class="msg">
+                  {{ 'COMPANY.VALID_SECTOR_GICS' | translate }}
+                </div>
+              </div>
+
+              <app-form-renderer
+                #formRenderer3
+                *ngIf="showCustomFields"
+                [customForm]="customForm"
+                [statusConfig]="customAboutCompanyConfigMap"
+                [entityId]="getId()"
+                [isStatic]="true"
+                [staticFieldsetHTML_ID]="'Company: activity form'"
+                [formScope]="'COMPANY_PROFILE'"
+                [data]="company.submittedForm"
+                [submitted]="state.submitted"
+                [isReadOnly]="isReadOnly"
+                (outputValue)="company.submittedForm = $event"
+                (isValidOutput)="validCustomFields = $event"
+                [relatedToEntity]="aboutCompanyData?.data?.relatedToEntity"
+                fieldsLayout="form-group p-col-12"
+                class="custom-fields-wrapper"
+              ></app-form-renderer>
+            </form>
+          </p-fieldset>
+          <p-fieldset
+            id="companyKeyFiguresSection"
+            legend="{{ 'COMPANY.LEGENDS.4' | translate }}"
+            *ngIf="
+              featureToggleService.isVisible('COMPANY.LEGENDS.4') &&
+              !aboutCompanyData.isFillMandatoryMode &&
+              aboutCompanyData.fieldSetsWithRelatedFields['DEAL_KEY_FIGURES']['ALL_FIELDS'] &&
+              hasUnfilledKeys(aboutCompanyData.fieldSetsWithRelatedFields['DEAL_KEY_FIGURES']['ALL_FIELDS'])
+            "
+          >
+            <ng-container *ngIf="aboutCompanyData?.fieldSetsWithRelatedFields['DEAL_KEY_FIGURES']['ALL_FIELDS']">
+              <app-about-deal-and-company-fields
+                [init]="init"
+                [companyLogoPicture]="imageToShow"
+                [aboutDealParameters]="aboutDealParameters"
+                [overviewFieldState]="overviewFieldsState"
+                [isReadOnly]="isReadOnly"
+                [submitted]="state.submitted"
+                (companyUpdated)="updateCompany($event)"
+                [dealDetails]="aboutCompanyData?.deal"
+                (dealUpdated)="updateDeal($event)"
+                [company]="company"
+                [revisionId]="aboutCompanyData.data?.revisionId"
+                [data]="this.incommonData"
+                [unfilledKeys]="
+                  getKeysConfiguration(aboutCompanyData?.fieldSetsWithRelatedFields['DEAL_KEY_FIGURES']['ALL_FIELDS'])
+                "
+              >
+              </app-about-deal-and-company-fields>
+            </ng-container>
+          </p-fieldset>
+          <p-fieldset
+            id="companyMainTermsSection"
+            legend="{{ 'COMPANY.LEGENDS.5' | translate }}"
+            *ngIf="
+              featureToggleService.isVisible('COMPANY.LEGENDS.5') &&
+              ((!aboutCompanyData.isFillMandatoryMode &&
+                checkVisibilityStaticFieldset('MAIN_TERMS', 'COMPANY_MAIN_TERMS', 'Company: mainterms form')) ||
+                (aboutCompanyData.isFillMandatoryMode &&
+                  aboutCompanyData.isFillMandatoryMode &&
+                  aboutCompanyData.fieldSetsWithRelatedFields['MAIN_TERMS']['COMPANY_MAIN_TERMS'] &&
+                  hasUnfilledKeys(aboutCompanyData.fieldSetsWithRelatedFields['MAIN_TERMS']['COMPANY_MAIN_TERMS'])))
+            "
+          >
+            <ng-container *ngIf="aboutCompanyData?.fieldSetsWithRelatedFields['MAIN_TERMS']['COMPANY_MAIN_TERMS']">
+              <app-about-deal-and-company-fields
+                [init]="init"
+                [companyLogoPicture]="imageToShow"
+                [aboutDealParameters]="aboutDealParameters"
+                [overviewFieldState]="overviewFieldsState"
+                [isReadOnly]="isReadOnly"
+                [submitted]="state.submitted"
+                (companyUpdated)="updateCompany($event)"
+                [dealDetails]="aboutCompanyData?.deal"
+                (dealUpdated)="updateDeal($event)"
+                [company]="company"
+                [revisionId]="aboutCompanyData.data?.revisionId"
+                [data]="this.incommonData"
+                [unfilledKeys]="
+                  getKeysConfiguration(aboutCompanyData?.fieldSetsWithRelatedFields['MAIN_TERMS']['COMPANY_MAIN_TERMS'])
+                "
+              ></app-about-deal-and-company-fields>
+            </ng-container>
+
+            <app-form-renderer
+              #formRenderer4
+              *ngIf="showCustomFields"
+              [customForm]="customForm"
+              [statusConfig]="customAboutCompanyConfigMap"
+              [entityId]="getId()"
+              [isStatic]="true"
+              [staticFieldsetHTML_ID]="'Company: mainterms form'"
+              [formScope]="'COMPANY_PROFILE'"
+              [data]="company.submittedForm"
+              [submitted]="state.submitted"
+              [isReadOnly]="isReadOnly"
+              (outputValue)="company.submittedForm = $event"
+              (isValidOutput)="validCustomFields = $event"
+              [relatedToEntity]="aboutCompanyData?.data?.relatedToEntity"
+              fieldsLayout="form-group p-col-12"
+              class="custom-fields-wrapper"
+            ></app-form-renderer>
+          </p-fieldset>
+          <!--                    company key dates -->
+          <p-fieldset
+            id="companyKeyDatesSection"
+            class="dates-steps"
+            legend="Dates"
+            *ngIf="
+              (aboutCompanyData.dynamicCompanyKeyDate != null && aboutCompanyData.dynamicCompanyKeyDate.length != 0) ||
+              (!aboutCompanyData.isFillMandatoryMode &&
+                featureToggleService.isVisible('COMPANY.KEY_DATES_FIEDLSET') &&
+                (checkVisibilityStaticFieldset('COMPANY_DATES', 'ALL_FIELDS', null) || KeyDates.length > 0))
+            "
+          >
+            <div class="p-grid" *ngIf="KeyDates.length > 0">
+              <div class="p-col-12 p-my-2">
+                <custom-steps
+                  [submitted]="submitted"
+                  appendTo="body"
+                  [model]="KeyDates"
+                  [readonly]="
+                    aboutCompanyData.relatedValidationTaskId != undefined &&
+                    aboutCompanyData.relatedValidationTaskId != null
+                  "
+                  [activeIndex]="1"
+                  [editFromCompany]="true"
+                ></custom-steps>
+              </div>
+            </div>
+
+            <ng-container *ngIf="aboutCompanyData?.fieldSetsWithRelatedFields['COMPANY_DATES']['ALL_FIELDS']">
+              <app-about-deal-and-company-fields
+                [init]="init"
+                [companyLogoPicture]="imageToShow"
+                [aboutDealParameters]="aboutDealParameters"
+                [overviewFieldState]="overviewFieldsState"
+                [isReadOnly]="isReadOnly"
+                [submitted]="state.submitted"
+                (companyUpdated)="updateCompany($event)"
+                [dealDetails]="aboutCompanyData?.deal"
+                (dealUpdated)="updateDeal($event)"
+                [company]="company"
+                [revisionId]="aboutCompanyData.data?.revisionId"
+                [data]="this.incommonData"
+                [unfilledKeys]="
+                  getKeysConfiguration(aboutCompanyData?.fieldSetsWithRelatedFields['COMPANY_DATES']['ALL_FIELDS'])
+                "
+              ></app-about-deal-and-company-fields>
+            </ng-container>
+          </p-fieldset>
+
+          <ng-container
+            *ngIf="
+              featureToggleService.isApplicable('ABOUT_COMPANY_METRICS_AT_ENTRY.YES') &&
+              !aboutCompanyData.isFillMandatoryMode
+            "
+            #MetricsAtEntry
+          ></ng-container>
+        </div>
+        <app-form-renderer
+          #formRenderer5
+          *ngIf="showCustomFields"
+          [customForm]="customForm"
+          [statusConfig]="customAboutCompanyConfigMap"
+          [entityId]="getId()"
+          [formScope]="'COMPANY_PROFILE'"
+          [data]="company.submittedForm"
+          [submitted]="state.submitted"
+          [isReadOnly]="isReadOnly"
+          (outputValue)="company.submittedForm = $event"
+          (isValidOutput)="validCustomFields = $event"
+          [relatedToEntity]="aboutCompanyData?.data?.relatedToEntity"
+          class="custom-fieldsets-wrapper"
+          fieldsetsLayout="sm-12 p-col-6"
+        ></app-form-renderer>
+      </div>
+    </p-accordionTab>
+    <p-accordionTab
+      id="companyAssociatedDealsSection"
+      *ngIf="featureToggleService.isVisible('COMPANY.ASSOCIATED_RELATIONS') && displayAssociatedDealsSection"
+      class="accord-2"
+    >
+      <p-header>
+        <div class="company-assoc-container">
+          <div>
+            {{ 'COMPANY.ASSOCIATED_RELATIONS' | translate }}
+          </div>
+          <!-- <div align="right">
+            <button pButton class="orange-border-btn icon-btn" icon="pi pi-plus" (click)="aboutTheCompanyService.addDeal(company,aboutCompanyData.deal);$event.stopPropagation()"></button>
+          </div> -->
+        </div>
+      </p-header>
+      <ng-content select="[associated-deals]"></ng-content>
+    </p-accordionTab>
+  </p-accordion>
+  <!-- footer -->
+  <ng-content select="[edit-company-footer]"></ng-content>
+
+  <div #AddCompany></div>
+</div>

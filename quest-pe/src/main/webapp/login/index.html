@@ -1,0 +1,270 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<link rel="shortcut icon" href="../assets/img/favicon.ico" />
+<link ref="stylesheet" type='text/css'
+  href='https://cdnjs.cloudflare.com/ajax/libs/normalize/5.0.0/normalize.min.css'>
+<link rel='stylesheet' type='text/css' href='http://fonts.googleapis.com/css?family=Open+Sans'>
+<link rel="stylesheet" type="text/css"
+  href="../assets/bower_components/bootstrap/dist/css/bootstrap.min.css" />
+<link rel="stylesheet" type="text/css"
+  href="../assets/bower_components/components-font-awesome/css/font-awesome.min.css" />
+<link rel="stylesheet" href="../assets/libs/ui-grid/ui-grid.min.css">
+<link rel="stylesheet" href="../assets/bower_components/angular-ui-select/dist/select.css">
+<link rel="stylesheet" type="text/css" href="../assets/css/fonts.css" />
+<link rel="stylesheet" type="text/css" href="../assets/css/homeLayout.css" />
+<link rel="stylesheet" type="text/css" href="../assets/css/components.css">
+<!-- Directives  -->
+<link rel="stylesheet" type="text/css" href="../app/shared/autocomplete/autocomplete.css">
+<link rel="stylesheet" type="text/css" href="../app/shared/accordion/accordion.css">
+<link rel="stylesheet" type="text/css" href="../app/shared/wizard/wizard.css">
+<link rel="stylesheet" type="text/css" href="../app/shared/tooltip/tooltip.css">
+<link rel="stylesheet" type="text/css" href="../app/shared/customGrid/customGrid.css">
+<link rel="stylesheet" type="text/css" href="https://cdnjs.cloudflare.com/ajax/libs/angular.js/1.6.1/angular-csp.css">
+<title>AfricInvest Intranet</title>
+</head>
+<body ng-../app="africinvest../app" ng-cloak ng-controller="../appCtrl" class="background-../app" >
+	<p>Loading</p>
+  <!------------------------------------------------- HEADER ------------------------------------------------->
+<!--   <div class="header"> -->
+<!--     <nav class="navbar large-nav"> -->
+<!--       <div class="navbar-header"> -->
+<!--         <a class="navbar-brand" href="#" ng-class="{'collapse-brand':state}"> -->
+<!--           <span class="collapse-item" ng-click="toggleSideBar()"> -->
+<!--             <i class="fa fa-bars" aria-hidden="true"></i> -->
+<!--           </span> -->
+<!--           <img alt="Brand" class="logo-img" src="../assets/img/logo_img.png"> <img alt="Brand" -->
+<!--             class="logo-text" src="../assets/img/text_logo.png"> -->
+<!--         </a> -->
+<!--       </div> -->
+<!--       <div class="header-container"> -->
+<!--         <form class="search-form"> -->
+<!--           <div class="input-group"> -->
+<!--             <input type="text" class="form-control" placeholder="Global Search" name="q"> -->
+<!--             <div class="input-group-btn"> -->
+<!--               <button class="btn btn-default"> -->
+<!--                 <i class="glyphicon glyphicon-search"></i> -->
+<!--               </button> -->
+<!--             </div> -->
+<!--           </div> -->
+<!--         </form> -->
+<!--       </div> -->
+<!--       <div class="navbar-form navbar-right logout-section"> -->
+<!--         <div class="dropdown user"> -->
+<!--           <i class="fa fa-user-circle user-dash" aria-hidden="true" data-toggle="dropdown"></i> -->
+<!--           <ul class="dropdown-menu user-dopdown"> -->
+<!--             <li> -->
+<!--               <a href="#"> -->
+<!--                 <i class="fa fa-user" aria-hidden="true"></i> Profile -->
+<!--               </a> -->
+<!--             </li> -->
+<!--             <li> -->
+<!--               <a href="logout"> -->
+<!--                 <i class="fa fa-power-off" aria-hidden="true"></i>Logout -->
+<!--               </a> -->
+<!--             </li> -->
+<!--           </ul> -->
+<!--         </div> -->
+<!--       </div> -->
+<!--     </nav> -->
+<!--   </div> -->
+  <!------------------------------------------------- MAIN LAYOUT ------------------------------------------------->
+<!--     <div class="main-content-layout"> -->
+    
+	      <!------------------------------------------------- CONTENT LAYOUT ------------------------------------------------->
+<!-- 	      <div class="sidebar-col"  sidebar-directive="state" id="sidebar"> -->
+<!-- 	        <ul class="sidebar-menu" id="menu"> -->
+<!-- 	          <li ng-class="{'sidebar-dropdown':state}" ng-click="open(0)"> -->
+<!-- 	            <div ng-show="!state"> -->
+<!-- 		           <a href="contacts.html" > -->
+<!-- 		              <i class="fa fa-users fa-2x icon-img"></i> -->
+<!-- 		              <span class="icon-title">Contacts</span> -->
+<!-- 		           </a> -->
+<!-- 		           <div uib-collapse="items[0]"> -->
+<!-- 				       	<ul class="left-submenu"> -->
+<!-- 				        	<li><a ui-sref="company" class="submenu-item">Investors</a></li> -->
+<!-- 				            <li><a ui-sref="activity" class="submenu-item">Prospects</a></li> -->
+<!-- 				            <li><a ui-sref="autoComplete" class="submenu-item">Portfolio Companies</a></li> -->
+<!-- 				            <li><a href="activities.html" class="submenu-item">Activities</a></li> -->
+<!-- 				       	</ul> -->
+<!-- 		           </div> -->
+<!-- 	            </div> -->
+<!-- 	            <div ng-if="state"> -->
+<!-- 	            	<a class="show-icon"> -->
+<!-- 	              		<i class="fa fa-users fa-2x icon-img hidden-icon" ng-class="{'shown-icon': state}"></i> -->
+<!-- 	            	</a> -->
+<!-- 		            <ul class="dropdown-submenu"> -->
+<!-- 		              <li><a ui-sref="company" class="submenu-item">Investors</a></li> -->
+<!-- 		              <li> <a ui-sref="activity" class="submenu-item">Prospects</a></li> -->
+<!-- 		              <li><a ui-sref="autoComplete" class="submenu-item">Portfolio Companies</a></li> -->
+<!-- 		              <li><a ui-sref="allActivities" class="submenu-item">Activities</a></li> -->
+<!-- 		            </ul> -->
+<!-- 	            </div> -->
+<!-- 	          </li> -->
+<!-- 			<li  ng-class="{'sidebar-dropdown':state}" ng-click="open(1)"> -->
+<!-- 				<div ng-show="!state"> -->
+<!-- 	 				<a href="#"> -->
+<!-- 		              <i class="fa fa-handshake-o fa-2x icon-img"></i> -->
+<!-- 		              <span class="icon-title"> Pipeline </span> -->
+<!-- 		            </a> -->
+<!-- 		           <div uib-collapse="items[1]"> -->
+<!-- 			            <ul class="left-submenu"> -->
+<!-- 			              <li><a ui-sref="pipeline.activeDealsByStaus" class="submenu-item">Active deals by status</a></li> -->
+<!-- 			              <li><a ui-sref="pipeline.activeDealsByCountry" class="submenu-item">Active deals by country</a></li> -->
+<!-- 			              <li><a ui-sref="pipeLine.lastActivities" class="submenu-item">Last activities</a></li> -->
+<!-- 			            </ul> -->
+<!-- 		           </div> -->
+<!-- 				</div> -->
+<!-- 	            <div ng-if="state"> -->
+<!-- 		        	<a class="show-icon"><i class="fa fa-handshake-o fa-2x icon-img hidden-icon" ng-class="{'shown-icon': state}"></i></a> -->
+<!-- 		            <ul class="dropdown-submenu"> -->
+<!-- 		              <li><a ui-sref="pipeline.activeDealsByStaus" class="submenu-item">Active deals by status</a></li> -->
+<!-- 		              <li><a ui-sref="pipeline.activeDealsByCountry" class="submenu-item">Active deals by country</a></li> -->
+<!-- 		              <li><a ui-sref="pipeLine.lastActivities" class="submenu-item">Last activities</a></li> -->
+<!-- 		            </ul>	             -->
+<!-- 	            </div> -->
+<!-- 	         </li> -->
+<!-- 	        </ul> -->
+<!-- 	      </div> -->
+	      
+	      
+	      
+	      <!------------------------------------------------- CONTENT LAYOUT ------------------------------------------------->
+<!-- 		  <div class="content-layout" ng-class="{'fluid-content':state}" ui-view> -->
+<!-- 		  	<div class="container-fluid"> -->
+<!-- 		  		<div class="row"> -->
+<!-- 		  			<div class="col-md-12"> -->
+<!-- 		  			<h3>Autocomplete</h3> -->
+<!-- 		  				<auto-complete items-data="persons" label-add-item="add user"></auto-complete> -->
+<!-- 		  				<h3>Accordion</h3> -->
+<!-- 				  		<accordion title="Legend title" class="main-accordion"> -->
+<!-- 					      <accordion title="Sub Legend title" class="sub-accordion"> -->
+<!-- 					      	<label class="col-sm-2 control-label">Sector (GICS)</label> -->
+<!-- 					      	<div class="col-sm-10"> -->
+<!-- 					      		<input class="form-control" type="text" placeholder="Sector (GICS)"/> -->
+<!-- 					      	</div> -->
+<!-- 					        <label class="col-sm-2 control-label">Industry (GICS)</label> -->
+<!-- 						    <div class="col-sm-10"> -->
+<!-- 						    	<input  class="form-control" type="text" placeholder="Industry (GICS)"/> -->
+<!-- 					        </div> -->
+<!-- 					        <label class="col-sm-2 control-label">Sub industry (GICS)</label> -->
+<!-- 					        <div class="col-sm-10"> -->
+<!-- 					        	<input  class="form-control" type="text" placeholder="Sub industry (GICS)"/>   -->
+<!-- 					      	</div> -->
+<!-- 					      </accordion> -->
+<!-- 					     <accordion title="Sub Legend title" class="sub-accordion"> -->
+<!-- 					      	 <label class="col-sm-2 control-label" ng-class="{'red-error':validate}">Office in charge</label> -->
+<!-- 					         <div class="col-sm-10">  -->
+<!-- 					         	<input class="form-control" ng-class="{'error-input':validate}" type="text" placeholder="Office in charge"/> -->
+<!-- 					         	<span class="msg-error" ng-show="validate">Office in charge is required</span> -->
+<!-- 					         </div> -->
+
+<!-- 					         <label class="col-sm-2 control-label" ng-class="{'red-error':validate}">Country</label> -->
+<!-- 					         <div class="col-sm-10">  -->
+<!-- 						          <input class="form-control"  ng-class="{'error-input':validate}" type="text" placeholder="Country"/> -->
+<!-- 						          <span class="msg-error" ng-show="validate">Country is required</span> -->
+<!-- 					         </div> -->
+					         
+<!-- 					         <label class="col-sm-2 control-label" ng-class="{'red-error':validate}">Country in charge</label> -->
+<!-- 					         <div class="col-sm-10">  -->
+<!-- 					          <input class="form-control" ng-class="{'error-input':validate}" type="text" placeholder="Country in charge"/> -->
+<!-- 					          <span class="msg-error" ng-show="validate">Country in charge</span> -->
+<!-- 					         </div> -->
+					         
+<!-- 					         <label class="col-sm-2 control-label" ng-class="{'red-error':validate}">Address</label> -->
+<!-- 					         <div class="col-sm-10">  -->
+<!-- 					          <input class="form-control" ng-class="{'error-input':validate}" type="text" placeholder="Address"/> -->
+<!-- 					          <span class="msg-error" ng-show="validate">Country in charge</span> -->
+<!-- 					         </div> -->
+<!-- 					         <button class="btn btn-validate" ng-click="validate = !validate">validate</button> -->
+<!-- 					      </accordion> -->
+<!-- 					    </accordion> -->
+<!-- 					    <h3>Wizard</h3> -->
+<!-- 			    		<wizard active-input-wizard="true" current-status="screening commitee"></wizard> -->
+<!-- 			    		<h3>Tabs</h3> -->
+<!-- 				        <div class="tabs"> -->
+<!-- 					        <uib-tabset active="activeTab"> -->
+<!-- 					          <uib-tab heading="Static title">Static content</uib-tab> -->
+<!-- 					          <uib-tab ng-repeat="tab in tabs"  heading="{{tab.title}}"> -->
+<!-- 					              {{tab.content}} -->
+<!-- 					          </uib-tab> -->
+<!-- 					          <uib-tab select="addNewTab()"> -->
+<!-- 					            <uib-tab-heading> -->
+<!-- 					              <i class="glyphicon glyphicon-plus"></i> -->
+<!-- 					            </uib-tab-heading> -->
+<!-- 					          </uib-tab> -->
+<!-- 					        </uib-tabset> -->
+<!-- 				        </div> -->
+<!-- 				        <h3>Tooltips</h3> -->
+<!-- 				         <button tooltip-placement="top" tooltip-is-open="openTooltip" ng-click="openTooltip = !openTooltip" uib-tooltip-template="'../assets/shared_component/tooltip/info-tpl-tooltip.html'" tooltip-class="info-tooltip" class="btn btn-default btn-show-tooltip">Tooltip</button> -->
+<!-- 				       	 <h3>Datepicker</h3> -->
+<!-- 				         <p class="input-group"> -->
+<!--           			   	 <input type="text" class="form-control"   uib-datepicker-popup="dd/MM/yyyy"  show-button-bar="false" show-weeks="'false'" datepicker-options="dateOptions" ng-model="dt" is-open="opened" /> -->
+<!-- 				         <span class="input-group-btn"> -->
+<!-- 				        	<button type="button" class="btn btn-default" ng-click="opened = !opened"><i class="glyphicon glyphicon-calendar"></i></button> -->
+<!-- 				         </span> -->
+<!--         			     </p> -->
+<!--         			     <h3>Tagging</h3> -->
+<!-- 						  <ui-select multiple tagging tagging-label="(custom 'new' label)" ng-model="multipleDemo.colors" theme="bootstrap" sortable="true"> -->
+<!-- 						     <ui-select-match placeholder="Select colors..." ><span  ng-class="{'new-tag': availableColors.indexOf($item) == -1 }">{{$item}}</span></ui-select-match> -->
+<!-- 						     <ui-select-choices repeat="color in availableColors | filter:$select.search"> -->
+<!-- 						     	{{color}} -->
+<!-- 						    </ui-select-choices> -->
+<!-- 						  </ui-select> -->
+
+<!-- 							<h3>Contact grid</h3>						  	 -->
+<!-- 							<custom-grid id="contactGrid" column-defs="columnDefs" data="data" options="options"></custom-grid> -->
+<!-- 							<h3>Activity grid</h3>						  	 -->
+<!-- 							<custom-grid id="activityGrid" column-defs="activitiesColumnDefs" data="dataActivity" custom-cell-template-map="customCellTemplateMap"></custom-grid> -->
+							
+<!-- 							<h3>Roles grid</h3>						  	 -->
+<!-- 							<custom-grid id="rolesGrid" column-defs="rolesColumnDefs" data="usersRole"></custom-grid> -->
+<!-- 				       </div>		    		 -->
+<!-- 		  		</div> -->
+<!-- 		  	</div> -->
+<!-- 		  </div> -->
+<!--   </div> -->
+</body>
+	<script type="text/javascript" src="../assets/bower_components/jquery/dist/jquery.min.js"></script>
+	<script type="text/javascript" src="../assets/bower_components/angular/angular.min.js"></script>
+	<script type="text/javascript" src="../assets/bower_components/bootstrap/dist/js/bootstrap.min.js"></script>
+	<script type="text/javascript" src="../assets/bower_components/angular-cookies/angular-cookies.js"></script>
+	<script type="text/javascript" src="../assets/bower_components/angular-animate/angular-animate.min.js"></script>
+	<script type="text/javascript" src="../assets/bower_components/angular-resource/angular-resource.min.js"></script>
+	<script type="text/javascript" src="../assets/bower_components/angular-route/angular-route.min.js"></script>
+	<script type="text/javascript" src="../assets/bower_components/angular-sanitize/angular-sanitize.js"></script>
+	<script type="text/javascript" src="../assets/bower_components/angular-ui-router/release/angular-ui-router.min.js"></script>
+	<script type="text/javascript" src="../assets/bower_components/jquery-ui/jquery-ui.min.js"></script>
+	<script type="text/javascript" src="../assets/bower_components/angular-bootstrap/ui-bootstrap-tpls.min.js"></script>
+
+	<!-- uiGrid -->
+	<script src="../assets/libs/ui-grid/vfs_fonts.js"></script>
+	<script type="text/javascript" src="../assets/bower_components/angular-ui-grid/ui-grid.min.js"></script>	
+	
+	<!-- ui-select -->
+	<script type="text/javascript" src="../assets/bower_components/angular-ui-select/dist/select.js"></script>
+	<!-- file Saver -->
+	<script type="text/javascript" src="../assets/libs/fileSaver/FileSaver.js"></script>
+	<!-- autocomplete -->
+	<script type="text/javascript" src="../assets/libs/autocomplete/angucomplete-alt.min.js"></script>
+	
+	
+	<!-- src js -->	
+	<!-- ../app.js  -->
+	<script src="../app/app.js"></script>
+	<script src="../app/components/crm/Contact.js"></script> 	
+	<script src="../app/components/crm/CrmResources.js"></script>
+		<!-- factories -->
+		
+	
+	<!-- Directives  -->
+	<script type="text/javascript" src="../app/shared/autocomplete/autocomplete.js"></script>
+	<script type="text/javascript" src="../app/shared/sidebar/sidebar.js"></script>
+	<script type="text/javascript" src="../app/shared/accordion/counter.js"></script>
+	<script type="text/javascript" src="../app/shared/accordion/accordion.js"></script>
+	<script type="text/javascript" src="../app/shared/wizard/wizard.js"></script>
+	<script type="text/javascript" src="../app/shared/customGrid/customGrid.js"></script>
+	<script type="text/javascript" src="../app/shared/customGrid/customGridService.js"></script>
+</html>

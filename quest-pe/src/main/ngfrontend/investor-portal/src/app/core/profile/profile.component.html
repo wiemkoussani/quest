@@ -1,0 +1,218 @@
+<div class="p-col">
+  <div class="p-grid ui-md-6">
+    <div class="p-col-2">
+      <div class="p-col-4">
+        <img class="user-image" width="100" height="100" src="assets/img/user1.png" />
+      </div>
+    </div>
+    <div class="p-col-10 user-info">
+      <div class="p-col-3">
+        <i class="pi pi-user icon"></i>
+        <label>Name : </label>
+        <span class="info">{{ user.fullName }}</span>
+      </div>
+      <div class="p-col-3">
+        <i class="pi pi-user icon"></i>
+        <label>Username : </label>
+        <span class="info">{{ user.login }}</span>
+      </div>
+      <div class="p-col-6">
+        <i class="pi pi-envelope icon"></i>
+        <label>Email : </label>
+        <span class="info">{{ user.email }}</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="p-col-12">
+  <h5 class="account-setting-title">General account settings</h5>
+  <div id="field" class="p-grid">
+    <div class="p-col-3">
+      <label class="profile-label">Name</label>
+    </div>
+    <div class="p-col-6">
+      <span *ngIf="!nameEdit" style="color: #90949c">{{ user.fullName }}</span>
+      <div *ngIf="nameEdit" class="p-grid">
+        <div class="p-col-4">
+          <input pInputText [(ngModel)]="newUser.firstName" />
+          <div *ngIf="newUser.firstName.length == 0" class="error-msg">First name is required</div>
+        </div>
+        <div class="p-col-4">
+          <input pInputText [(ngModel)]="newUser.lastName" />
+          <div *ngIf="newUser.lastName.length == 0" class="error-msg">Last name is required</div>
+        </div>
+        <div class="p-col-4">
+          <button
+            pButton
+            type="button"
+            label="Cancel"
+            class="ui-button-secondary cancel-btn"
+            (click)="nameEdit = !nameEdit"
+          ></button>
+          <button
+            pButton
+            type="button"
+            label="Save"
+            class="btn-save"
+            [disabled]="verif('Name')"
+            style="margin-left: 5px"
+            (click)="save('Name')"
+          ></button>
+        </div>
+      </div>
+    </div>
+    <div class="p-col-3" style="text-align: right">
+      <a class="edit-btn" (click)="edit('Name')"> <i class="pi pi-pencil"></i>Edit</a>
+    </div>
+  </div>
+  <div id="field" class="p-grid">
+    <div class="p-col-3">
+      <label class="profile-label">Username</label>
+    </div>
+    <div class="p-col-6">
+      <span *ngIf="!usernameEdit" style="color: #90949c">{{ user.login }}</span>
+      <div *ngIf="usernameEdit" class="p-grid">
+        <div class="p-col-8">
+          <input pInputText [(ngModel)]="newUser.login" style="width: 60%" />
+          <div *ngIf="usernameExist" class="error-msg">Username already exists</div>
+        </div>
+        <div class="p-col-4">
+          <button
+            pButton
+            type="button"
+            label="Cancel"
+            class="ui-button-secondary cancel-btn"
+            (click)="usernameEdit = !usernameEdit"
+          ></button>
+          <button
+            pButton
+            type="button"
+            label="Save"
+            class="btn-save"
+            [disabled]="verif('Username')"
+            style="margin-left: 5px"
+            (click)="save('Username')"
+          ></button>
+        </div>
+      </div>
+    </div>
+    <div class="p-col-3" style="text-align: right">
+      <a class="edit-btn" (click)="edit('Username')"> <i class="pi pi-pencil"></i>Edit</a>
+    </div>
+  </div>
+  <div id="field" class="p-grid">
+    <div class="p-col-3">
+      <label class="profile-label">Email</label>
+    </div>
+    <div class="p-col-6">
+      <span *ngIf="!emailEdit" style="color: #90949c">{{ user.email }}</span>
+      <div *ngIf="emailEdit" class="p-grid">
+        <div class="p-col-8">
+          <input
+            pInputText
+            pattern="[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,4}$"
+            [(ngModel)]="newUser.email"
+            (ngModelChange)="validateEmail()"
+            style="width: 100%"
+          />
+          <div style="margin-bottom: 10px">
+            <span *ngIf="!validmail" class="error-msg">Invalid Email</span>
+            <span *ngIf="emailExist" class="error-msg">Email already exists</span>
+          </div>
+        </div>
+        <div class="p-col-4">
+          <button
+            pButton
+            type="button"
+            label="Cancel"
+            class="ui-button-secondary cancel-btn"
+            (click)="emailEdit = !emailEdit"
+          ></button>
+          <button
+            pButton
+            type="button"
+            label="Save"
+            class="btn-save"
+            [disabled]="verif('Email')"
+            style="margin-left: 5px"
+            (click)="save('Email')"
+          ></button>
+        </div>
+      </div>
+    </div>
+    <div class="p-col-3" style="text-align: right">
+      <a class="edit-btn" (click)="edit('Email')"> <i class="pi pi-pencil"></i>Edit</a>
+    </div>
+  </div>
+  <div id="field" class="p-grid">
+    <div class="p-col-3">
+      <label class="profile-label">Password</label>
+    </div>
+    <div class="p-col-6">
+      <span *ngIf="!pwEdit" style="color: #90949c">****</span>
+      <div *ngIf="pwEdit" class="p-grid">
+        <div class="p-grid">
+          <div class="p-col-12">
+            <div class="p-grid">
+              <div class="p-col-4">
+                <label>Current Password</label>
+              </div>
+              <div class="p-col-8">
+                <input type="password" pInputText [(ngModel)]="userPassword.currentPassword" />
+                <div *ngIf="userPassword.currentPassword?.length == 0" class="error-msg">
+                  Current password is required
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="p-col-12">
+            <div class="p-grid">
+              <div class="p-col-4">
+                <label>New Password</label>
+              </div>
+              <div class="p-col-8">
+                <input type="password" pInputText [(ngModel)]="userPassword.newPassword" />
+                <div *ngIf="userPassword.newPassword?.length == 0" class="error-msg">New password is required</div>
+              </div>
+            </div>
+          </div>
+          <div class="p-col-12">
+            <div class="p-grid">
+              <div class="p-col-4">
+                <label>Confirm Password</label>
+              </div>
+              <div class="p-col-8">
+                <input type="password" pInputText [(ngModel)]="confirmedPwd" />
+                <div *ngIf="confirmedPwd?.length == 0" class="error-msg">Password confirmation is required</div>
+                <div *ngIf="userPassword.newPassword != confirmedPwd" class="error-msg">Passwords do not match</div>
+                <div *ngIf="isWrongPassword" class="error-msg">Please check your current password !</div>
+              </div>
+            </div>
+          </div>
+          <div class="p-col-12">
+            <button
+              pButton
+              type="button"
+              label="Cancel"
+              class="ui-button-secondary cancel-btn"
+              (click)="pwEdit = !pwEdit"
+            ></button>
+            <button
+              pButton
+              type="button"
+              label="Save"
+              [disabled]="!validPwd()"
+              class="btn-save"
+              style="margin-left: 5px"
+              (click)="save('PW')"
+            ></button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="p-col-3" style="text-align: right">
+      <a class="edit-btn" (click)="edit('PW')"> <i class="pi pi-pencil"></i>Edit</a>
+    </div>
+  </div>
+</div>

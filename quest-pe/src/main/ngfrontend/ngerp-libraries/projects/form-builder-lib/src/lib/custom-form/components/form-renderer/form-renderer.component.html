@@ -1,0 +1,159 @@
+<ng-container *ngIf="formLoaded">
+  <!-- Show only custom field-sets-->
+  <ng-container *ngIf="!isStatic">
+    <ng-container *ngFor="let fieldset of customForm.fieldSets">
+      <ng-container *ngIf="!fieldset.staticFieldset && fieldset.fields.length > 0">
+        <ng-container *ngIf="!fieldset.invisible">
+          <p-fieldset
+            *ngIf="customFieldSetVisibilityMap?.[fieldset.id]!=false && checkVisibilityCustomFieldset(fieldset)"
+            [ngClass]="fieldsetsLayout"
+            legend="{{ fieldset.fieldsetName }}"
+          >
+            <ng-container *ngFor="let field of fieldset.fields">
+              <ng-container *ngIf="customFieldVisibilityMap?.[field.id]!=false">
+                <app-custom-dynamic-field
+                  (outputValue)="handleFieldValues($event, field)"
+                  *ngIf="!isOverviewRelated && !isCompanyRelated"
+                  [fieldInfo]="field"
+                  [fieldValue]="getFieldValue(field)"
+                  [submitted]="submitted"
+                  [isDisabled]="isReadOnly || field.formulaDetails != null"
+                  [entity]="entity"
+                  [ngClass]="fieldsLayout"
+                  [relatedToEntity]="relatedToEntity"
+                ></app-custom-dynamic-field>
+                <app-custom-dynamic-field
+                  (outputValue)="handleFieldValues($event, field)"
+                  *ngIf="isOverviewRelated && statusConfig.get(field.id) && statusConfig.get(field.id).displayed"
+                  [fieldInfo]="field"
+                  [fieldValue]="getFieldValue(field)"
+                  [isMandatoryOverview]="statusConfig.get(field.id) && statusConfig.get(field.id).mandatory"
+                  [submitted]="submitted"
+                  [isDisabled]="isReadOnly || field.formulaDetails != null"
+                  [entity]="entity"
+                  [ngClass]="fieldsLayout"
+                  [relatedToEntity]="relatedToEntity"
+                ></app-custom-dynamic-field>
+                <app-custom-dynamic-field
+                  (outputValue)="handleFieldValues($event, field)"
+                  *ngIf="
+                    !isOverviewRelated &&
+                    isCompanyRelated &&
+                    statusConfig.get(field.id) &&
+                    statusConfig.get(field.id).displayed
+                  "
+                  [fieldInfo]="field"
+                  [fieldValue]="getFieldValue(field)"
+                  [submitted]="submitted"
+                  [isMandatoryOverview]="statusConfig.get(field.id) && statusConfig.get(field.id).mandatory"
+                  [isDisabled]="isReadOnly || field.formulaDetails != null"
+                  [entity]="entity"
+                  [ngClass]="fieldsLayout"
+                  [relatedToEntity]="relatedToEntity"
+                ></app-custom-dynamic-field>
+              </ng-container>
+            </ng-container>
+          </p-fieldset>
+        </ng-container>
+        <ng-container *ngIf="fieldset.invisible && customFieldSetVisibilityMap?.[fieldset.id]!=false">
+          <ng-container *ngFor="let field of fieldset.fields">
+            <ng-container *ngIf="customFieldVisibilityMap?.[field.id]!=false">
+              <app-custom-dynamic-field
+                (outputValue)="handleFieldValues($event, field)"
+                *ngIf="!isOverviewRelated && !isCompanyRelated"
+                [fieldInfo]="field"
+                [fieldValue]="getFieldValue(field)"
+                [submitted]="submitted"
+                [entity]="entity"
+                [isDisabled]="isReadOnly || field.formulaDetails != null"
+                [ngClass]="fieldsLayout"
+                [relatedToEntity]="relatedToEntity"
+              ></app-custom-dynamic-field>
+              <app-custom-dynamic-field
+                (outputValue)="handleFieldValues($event, field)"
+                *ngIf="isOverviewRelated && statusConfig.get(field.id) && statusConfig.get(field.id).displayed"
+                [fieldInfo]="field"
+                [fieldValue]="getFieldValue(field)"
+                [isMandatoryOverview]="statusConfig.get(field.id) && statusConfig.get(field.id).mandatory"
+                [submitted]="submitted"
+                [entity]="entity"
+                [isDisabled]="isReadOnly || field.formulaDetails != null"
+                [ngClass]="fieldsLayout"
+                [relatedToEntity]="relatedToEntity"
+              ></app-custom-dynamic-field>
+
+              <app-custom-dynamic-field
+                (outputValue)="handleFieldValues($event, field)"
+                *ngIf="
+                  !isOverviewRelated &&
+                  isCompanyRelated &&
+                  statusConfig.get(field.id) &&
+                  statusConfig.get(field.id).displayed
+                "
+                [fieldInfo]="field"
+                [fieldValue]="getFieldValue(field)"
+                [isMandatoryOverview]="statusConfig.get(field.id) && statusConfig.get(field.id).mandatory"
+                [submitted]="submitted"
+                [entity]="entity"
+                [isDisabled]="isReadOnly || field.formulaDetails != null"
+                [ngClass]="fieldsLayout"
+                [relatedToEntity]="relatedToEntity"
+              ></app-custom-dynamic-field>
+            </ng-container>
+          </ng-container>
+        </ng-container>
+      </ng-container>
+    </ng-container>
+  </ng-container>
+
+  <!-- Show only the fields of the suitable static field-set-->
+  <ng-container *ngIf="isStatic">
+    <ng-container *ngFor="let fieldset of customForm.fieldSets">
+      <ng-container
+        *ngIf="fieldset.htmlId === staticFieldsetHTML_ID && customFieldSetVisibilityMap?.[fieldset.id]!=false"
+      >
+        <ng-container *ngFor="let field of fieldset.fields">
+          <ng-container *ngIf="customFieldVisibilityMap?.[field.id]!=false">
+            <app-custom-dynamic-field
+              (outputValue)="handleFieldValues($event, field)"
+              *ngIf="!isOverviewRelated && !isCompanyRelated"
+              [fieldInfo]="field"
+              [fieldValue]="getFieldValue(field)"
+              [ngClass]="fieldsLayout"
+              [submitted]="submitted"
+              [isDisabled]="isReadOnly || field.formulaDetails != null"
+              [relatedToEntity]="relatedToEntity"
+            ></app-custom-dynamic-field>
+            <app-custom-dynamic-field
+              (outputValue)="handleFieldValues($event, field)"
+              *ngIf="isOverviewRelated && statusConfig.get(field.id) && statusConfig.get(field.id).displayed"
+              [fieldInfo]="field"
+              [fieldValue]="getFieldValue(field)"
+              [isMandatoryOverview]="statusConfig.get(field.id) && statusConfig.get(field.id).mandatory"
+              [ngClass]="fieldsLayout"
+              [submitted]="submitted"
+              [isDisabled]="isReadOnly || field.formulaDetails != null"
+              [relatedToEntity]="relatedToEntity"
+            ></app-custom-dynamic-field>
+            <app-custom-dynamic-field
+              (outputValue)="handleFieldValues($event, field)"
+              *ngIf="
+                !isOverviewRelated &&
+                isCompanyRelated &&
+                statusConfig.get(field.id) &&
+                statusConfig.get(field.id).displayed
+              "
+              [fieldInfo]="field"
+              [fieldValue]="getFieldValue(field)"
+              [ngClass]="fieldsLayout"
+              [submitted]="submitted"
+              [isMandatoryOverview]="statusConfig.get(field.id) && statusConfig.get(field.id).mandatory"
+              [isDisabled]="isReadOnly || field.formulaDetails != null"
+              [relatedToEntity]="relatedToEntity"
+            ></app-custom-dynamic-field>
+          </ng-container>
+        </ng-container>
+      </ng-container>
+    </ng-container>
+  </ng-container>
+</ng-container>

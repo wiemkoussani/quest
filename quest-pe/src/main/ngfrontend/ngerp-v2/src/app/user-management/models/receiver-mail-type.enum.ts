@@ -1,0 +1,6 @@
+export enum ReceiverMailTypeEnum {
+  CONTACT = 'CONTACT',
+  AIUSER = 'AI_USER',
+  INVESTORPORTAL = 'INVESTOR_PORTAL',
+  COMPANYPORTAL = 'COMPANY_PORTAL',
+}

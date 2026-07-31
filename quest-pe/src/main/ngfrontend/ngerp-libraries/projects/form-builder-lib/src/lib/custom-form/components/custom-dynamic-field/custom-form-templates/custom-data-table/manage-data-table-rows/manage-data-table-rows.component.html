@@ -1,0 +1,17 @@
+<div class="row-edit-container">
+  <div *ngIf="valuesLoaded" class="data-table-cells-data">
+    <app-custom-dynamic-field
+      class="cell-data"
+      *ngFor="let col of data.columns; let index = index"
+      (outputValue)="handleFieldValues($event)"
+      [fieldInfo]="col"
+      [fieldValue]="filledValues.get(col.id)"
+      [submitted]="submitted"
+    ></app-custom-dynamic-field>
+  </div>
+
+  <p-footer class="footer-dialog revision">
+    <button type="button" pButton label="Cancel" (click)="cancel()" class="gray-btn ui-button-secondary"></button>
+    <button type="button" pButton label="Save" (click)="save()" class="orange-btn"></button>
+  </p-footer>
+</div>

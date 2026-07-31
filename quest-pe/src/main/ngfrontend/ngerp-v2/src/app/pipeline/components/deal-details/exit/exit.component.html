@@ -1,0 +1,15 @@
+<div class="ui-g-12 no-padding fund-tab-content">
+  <p-tabView [(activeIndex)]="activeIndex" (onChange)="onTabChange($event)" styleClass="tab-view" [lazy]="true">
+    <p-tabPanel header="{{ 'DEAL.EXIT_OUTLOOK' | translate }}" [selected]="true" class="tab_content">
+      <ng-container *ngIf="activeIndex === 0">
+        <div #OutlookComponent></div>
+      </ng-container>
+    </p-tabPanel>
+
+    <p-tabPanel header="{{ 'DEAL.EXIT_TERMS' | translate }}">
+      <ng-container *ngIf="activeIndex === 1">
+        <div #TermsComponent></div>
+      </ng-container>
+    </p-tabPanel>
+  </p-tabView>
+</div>

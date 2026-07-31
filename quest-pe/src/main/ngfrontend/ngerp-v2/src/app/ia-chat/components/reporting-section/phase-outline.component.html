@@ -1,0 +1,144 @@
+<div class="outline" *ngIf="(outline$ | async) as sections">
+  <!-- Left: Chat panel -->
+  <div class="outline__chat-panel">
+    <div class="outline__chat-header">
+      <h3>Conversation</h3>
+    </div>
+
+    <div class="outline__chat-bubbles" #chatBubbles *ngIf="chat$ | async as chat">
+      <div
+        class="bubble"
+        [class.bubble--user]="b.role === 'user'"
+        [class.bubble--assistant]="b.role === 'assistant'"
+        *ngFor="let b of chat; trackBy: trackBubble"
+      >
+        <p class="bubble__text">{{ b.text }}</p>
+        <div class="bubble__suggestions" *ngIf="b.role === 'assistant' && b.suggestions?.length">
+          <button type="button" class="chip" *ngFor="let s of b.suggestions" (click)="promptFromSuggestion(s)">
+            {{ s }}
+          </button>
+        </div>
+      </div>
+
+      <div class="bubble bubble--assistant bubble--pending" *ngIf="generating$ | async">
+        <p class="bubble__text">…</p>
+      </div>
+    </div>
+
+    <div class="outline__chat-input">
+      <input
+        type="text"
+        class="outline__input"
+        [(ngModel)]="prompt"
+        (keydown.enter)="sendOutlineEdit()"
+        [disabled]="(generating$ | async) === true"
+        placeholder="Suggest changes to the outline..."
+        autocomplete="off"
+      />
+      <button
+        type="button"
+        class="outline__send"
+        (click)="sendOutlineEdit()"
+        [disabled]="!prompt.trim() || (generating$ | async) === true"
+        title="Send message"
+      >
+        <i class="pi pi-send"></i>
+      </button>
+    </div>
+  </div>
+
+  <!-- Right: Sections panel -->
+  <div class="outline__sections-panel">
+    <div class="outline__hero">
+      <h2 class="outline__title">Fix Your Outline</h2>
+      <p class="outline__tagline">Edit, reorder or add sections — then move to templates.</p>
+    </div>
+
+    <div
+      class="outline__sections"
+      cdkDropList
+      (cdkDropListDropped)="onSectionDrop($event)"
+    >
+      <div
+        class="section"
+        *ngFor="let section of sections; let i = index; trackBy: trackSection"
+        cdkDrag
+      >
+        <div class="section__grip" cdkDragHandle title="Drag to reorder">
+          <i class="pi pi-bars"></i>
+        </div>
+
+        <div class="section__content">
+          <div class="section__header">
+            <span class="section__badge">{{ i + 1 }}</span>
+            <input
+              class="section__title"
+              type="text"
+              [value]="section.title"
+              (change)="renameSection(section.id, $any($event.target).value)"
+            />
+            <span
+              class="section__agent"
+              *ngIf="section.agentName"
+              [title]="section.focus || ''"
+            >{{ section.agentName }}</span>
+          </div>
+          <p class="section__focus" *ngIf="section.focus" [title]="section.focus">{{ section.focus }}</p>
+        </div>
+
+        <button
+          type="button"
+          class="section__remove"
+          title="Remove section"
+          (click)="removeSection(section.id)"
+        >
+          ×
+        </button>
+
+        <div
+          class="section__subs"
+          cdkDropList
+          [cdkDropListData]="section.subsections"
+          (cdkDropListDropped)="onSubsectionDrop(section.id, $event)"
+        >
+          <div
+            class="sub"
+            *ngFor="let sub of section.subsections; trackBy: trackSub"
+            cdkDrag
+          >
+            <input
+              class="sub__title"
+              type="text"
+              [value]="sub.title"
+              (change)="renameSubsection(section.id, sub.id, $any($event.target).value)"
+            />
+            <button
+              type="button"
+              class="sub__remove"
+              title="Remove subsection"
+              (click)="removeSubsection(section.id, sub.id)"
+            >
+              ×
+            </button>
+          </div>
+
+          <button
+            type="button"
+            class="sub sub--add"
+            (click)="addSubsection(section.id)"
+          >
+            +
+          </button>
+        </div>
+      </div>
+
+      <button type="button" class="outline__add-section" (click)="addSection()">
+        + Add Section
+      </button>
+    </div>
+
+    <div class="outline__footer">
+      <button type="button" class="outline__submit" (click)="submit()">Continue to Templates</button>
+    </div>
+  </div>
+</div>

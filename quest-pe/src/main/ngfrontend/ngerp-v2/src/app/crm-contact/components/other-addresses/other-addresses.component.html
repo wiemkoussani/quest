@@ -1,0 +1,164 @@
+<div class="header-component p-grid">
+  <div class="p-grid p-col-12" align="left"></div>
+  <div class="p-grid p-col-12">
+    <div class="p-col-4">
+      <label class="component-title">{{ 'COMMON.ADDRESSES_LIST' | translate }}</label>
+    </div>
+    <div align="right" class="p-col-8" *ngIf="!data?.readOnly">
+      <button
+        (click)="add()"
+        class="btn-add"
+        label="{{ 'OTHER_ADDRESSES.ADD' | translate }}"
+        pButton
+        type="button"
+        id="addAddress"
+      ></button>
+    </div>
+  </div>
+</div>
+
+<div class="p-col-12 no-padding">
+  <p-table #AddressesTable [value]="addresses" class="scrollable-table" id="listAddresses">
+    <ng-template pTemplate="header">
+      <tr>
+        <th>{{ 'COMMON.ADDRESS' | translate }}</th>
+        <th>{{ 'COMMON.CITY' | translate }}</th>
+        <th>{{ 'COMMON.STATE' | translate }}</th>
+        <th>{{ 'COMMON.COUNTRY' | translate }}</th>
+
+        <th>{{ 'COMMON.ZIP_CODE' | translate }}</th>
+        <th>Type</th>
+        <th class="tab-col-2btn"></th>
+      </tr>
+    </ng-template>
+    <ng-template pTemplate="body" let-address>
+      <tr>
+        <!-- Address -->
+        <td>
+          <input
+            type="text"
+            [(ngModel)]="address.address"
+            [disabled]="data?.isReadOnlyAccessRights || data?.readOnly"
+            placeholder="{{ 'COMMON.ADDRESS' | translate }}"
+          />
+
+          <div
+            *ngIf="(!address.address || address.address === '' || address.address.trim() === '') && submitted"
+            class="msg"
+          >
+            * Address is required.
+          </div>
+        </td>
+        <!-- City -->
+        <td>
+          <input
+            type="text"
+            [(ngModel)]="address.city"
+            [disabled]="data?.isReadOnlyAccessRights || data?.readOnly"
+            placeholder="{{ 'COMMON.CITY' | translate }}"
+          />
+        </td>
+        <!-- State -->
+        <td>
+          <input
+            type="text"
+            [(ngModel)]="address.state"
+            [disabled]="data?.isReadOnlyAccessRights || data?.readOnly"
+            placeholder="{{ 'COMMON.STATE' | translate }}"
+          />
+        </td>
+        <!-- Country -->
+        <td>
+          <p-autoComplete
+            #SearchDirective="searchDirective"
+            #countries="ngModel"
+            (completeMethod)="SearchDirective.syncSearch($event, countriesName, 'name')"
+            (onClear)="address.country = null"
+            [(ngModel)]="address.country"
+            [dropdown]="true"
+            [forceSelection]="true"
+            [minLength]="1"
+            [suggestions]="SearchDirective.searchResults"
+            field="name"
+            name="country"
+            appendTo="body"
+            search-directive
+          >
+          </p-autoComplete>
+        </td>
+        <!-- Zip Code -->
+        <td>
+          <input
+            #zipCodes="ngModel"
+            [(ngModel)]="address.zip"
+            name="zipCode"
+            pInputText
+            type="text"
+            [disabled]="data?.isReadOnlyAccessRights || data?.readOnly"
+            placeholder="{{ 'COMMON.ZIP_CODE' | translate }}"
+          />
+        </td>
+        <!-- Type -->
+        <td>
+          <p-autoComplete
+            #addressType="ngModel"
+            #searchDirective="searchDirective"
+            (completeMethod)="searchDirective.syncSearch($event, addressTypes, 'value')"
+            [(ngModel)]="address.type"
+            [dropdown]="true"
+            [forceSelection]="true"
+            [minLength]="1"
+            [suggestions]="searchDirective.searchResults"
+            field="value"
+            name="addressType"
+            appendTo="body"
+            search-directive
+          ></p-autoComplete>
+        </td>
+
+        <!-- ACTION BUTTONS -->
+
+        <td
+          [ngClass]="featureToggleService.isVisible('CONTACTS.VIEW_HISTORY') ? 'tab-col-3btn' : 'tab-col-2btn'"
+          align="right"
+        >
+          <div id="addressActions">
+            <button
+              pButton
+              type="button"
+              icon="pi pi-trash"
+              class="icon-btn gray-border-btn"
+              *ngIf="!data?.readOnly"
+              #globalDeleteDirective="globalDeleteDirective"
+              global-delete
+              (click)="remove(address)"
+              entityId="{{ address.id }}"
+              operation="removeContact"
+              entityName="{{ address.address }}"
+              type="address"
+            ></button>
+            <button
+              pButton
+              icon="fa fa-file"
+              class="gray-border-btn icon-btn"
+              *ngIf="featureToggleService.isVisible('CONTACTS.VIEW_HISTORY')"
+              (click)="viewHistory(address)"
+            ></button>
+          </div>
+        </td>
+      </tr>
+    </ng-template>
+  </p-table>
+</div>
+<p-footer id="addressFooter" class="footer-dialog" *ngIf="!data?.readOnly">
+  <button
+    type="button"
+    pButton
+    (click)="cancel()"
+    label="{{ 'BUTTON.CANCEL' | translate }}"
+    class="gray-btn ui-button-secondary"
+  ></button>
+  <button type="button" pButton (click)="save()" label="{{ 'BUTTON.SAVE' | translate }}" class="orange-btn"></button>
+</p-footer>
+
+<p-toast></p-toast>

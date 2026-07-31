@@ -1,0 +1,136 @@
+<form name="form" #governanceForm="ngForm" id="formGovernance">
+  <div class="p-grid">
+    <div class="form-group p-col-12">
+      <label class="control-label required"> {{ 'GOVERNANCE.NAME' | translate }} </label>
+      <app-search-auto-complete
+        [searchableEntities]="searchingList"
+        [(model)]="governance.name"
+        [searchMethod]="searchService.foundInvestorsCompaniesOtherCompaniesContactsUsers"
+        [isFieldRequired]="true"
+        [requireMessage]="'GOVERNANCE.NAME_REQUIRED' | translate"
+        >>
+      </app-search-auto-complete>
+    </div>
+  </div>
+  <div class="p-grid">
+    <div class="form-group p-col-8">
+      <label class="control-label">{{ 'GOVERNANCE.REPRESENTING' | translate }}</label>
+      <div class="p-inputgroup no-padding p-col-12">
+        <p-autoComplete
+          [(ngModel)]="governance.representing"
+          name="representing"
+          #searchDirective="searchDirective"
+          search-directive
+          [suggestions]="searchDirective.searchResults"
+          field="name"
+          (completeMethod)="searchRepresenting($event)"
+          [forceSelection]="true"
+          (onClear)="clearItem('Representing')"
+          [dropdown]="true"
+          [size]="30"
+        >
+        </p-autoComplete>
+        <button
+          *ngIf="hasPermission('addContact')"
+          pTooltip="{{ 'CONTACTS.ADD_CONTACT' | translate }}"
+          tooltipPosition="top"
+          class="icon-btn bleu-border-btn"
+          type="button"
+          pButton
+          icon="fas fa-user-plus"
+          (click)="addContact('representing')"
+          id="addcontactGovernance2"
+        ></button>
+        <button
+          *ngIf="hasPermission('addCompany')"
+          pTooltip="{{ 'CONTACTS.ADD_OTHER_COMPANY' | translate }}"
+          tooltipPosition="top"
+          class="icon-btn bleu-border-btn"
+          type="button"
+          (click)="addOtherCompany('representing')"
+          pButton
+          icon="far fa-building"
+          id="addcompanyGovernance2"
+        ></button>
+      </div>
+    </div>
+    <div class="form-group p-col-4 btn-inline-input">
+      <p-checkbox
+        label="Independent ?"
+        [(ngModel)]="governance.independant"
+        name="independent"
+        binary="true"
+      ></p-checkbox>
+    </div>
+  </div>
+  <div class="p-grid">
+    <div class="form-group p-col-6">
+      <label class="control-label">{{ 'GOVERNANCE.FROM' | translate }}</label>
+      <p-calendar
+        #startDate="ngModel"
+        [(ngModel)]="governance.startDate"
+        name="startDate"
+        [showIcon]="true"
+        dateFormat="dd/mm/yy"
+        [ngClass]="{
+          'isInvalid-autocomplete': (submitted || startDate.dirty) && governance.startDate > governance.endDate
+        }"
+      ></p-calendar>
+      <div *ngIf="(submitted || startDate.dirty) && governance.startDate > governance.endDate" class="msg">
+        {{ 'GOVERNANCE.START_DATE_MUST_BE_LESS_THAN_THE_END_DATE' | translate }}
+      </div>
+    </div>
+    <div class="form-group p-col-6">
+      <label class="control-label p-grid">{{ 'GOVERNANCE.TO' | translate }}</label>
+      <p-calendar
+        #endDate="ngModel"
+        [(ngModel)]="governance.endDate"
+        name="endDate"
+        [showIcon]="true"
+        dateFormat="dd/mm/yy"
+        [ngClass]="{
+          'isInvalid-autocomplete': (submitted || endDate.dirty) && governance.startDate > governance.endDate
+        }"
+      ></p-calendar>
+      <div *ngIf="(submitted || endDate.dirty) && governance.startDate > governance.endDate" class="msg">
+        {{ 'GOVERNANCE.END_DATE_MUST_BE_GREATER_THAN_THE_START_DATE' | translate }}
+      </div>
+    </div>
+  </div>
+
+  <app-form-renderer
+    [autoLoad]="true"
+    [entityId]="governance.id"
+    [data]="governance.submittedForm"
+    [submitted]="submitted"
+    (outputValue)="governance.submittedForm = $event"
+    (isValidOutput)="validCustomFields = $event"
+    [customFormVisibilityMap]="customFormVisibilityMap"
+    (visiblityDataChange)="updateVisibilityMap()"
+    [customTabViewId]="data?.customTabView?.id"
+    [customFormModuleName]="'COMMITTEE_MEMBER'"
+    [customSectionName]="data?.customSection?.sectionName"
+    [relatedToEntity]="data?.relatedToEntity"
+    class="custom-fieldsets-wrapper"
+    fieldsetsLayout="p-col-12"
+    fieldsLayout="form-group p-col-6"
+  ></app-form-renderer>
+
+  <p-footer>
+    <button
+      type="button"
+      pButton
+      (click)="cancel()"
+      label="{{ 'BUTTON.CANCEL' | translate }}"
+      class="gray-btn"
+    ></button>
+    <button
+      type="button"
+      pButton
+      (click)="save()"
+      label="{{ 'BUTTON.SAVE' | translate }}"
+      class="orange-btn"
+      id="saveGovernance"
+    ></button>
+  </p-footer>
+</form>

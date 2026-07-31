@@ -1,0 +1,155 @@
+<form name="actionForm" novalidate>
+	<div class="modal-header">
+		<h5 class="modal-title">{{title}}</h5>
+		<i class="fa fa-times-circle close-btn" aria-hidden="true" ng-click="cancel()"></i>
+	</div>
+	<div class="modal-body scrollable-modal">
+		<div class="form-group form-inline form-elements no-margin-bottom modal-autcomp">	
+			<label class="label-width-modal control-label">Performance Standard</label>
+			<ui-select ng-model="actionPlan.standardPerformance" theme="selectize" ng-disabled="disabled"  title="Standard Performance" name="StandardPerformance" ui-select-open-on-focus>
+			    <ui-select-match placeholder="Performance Standard" ng-click="$select.clear($event)">{{$select.selected.value}}
+                        <a title="Clear" id="cancel" class="fa fa-times clear-button" ng-click="$select.clear($event);"></a></ui-select-match>
+			    </ui-select-match>
+			    <ui-select-choices repeat="parameter in actionPlanParameters.standardPerformance | filter: {value: $select.search}">
+			   		<span ng-bind-html="parameter.value | highlight: $select.search"></span>
+			    </ui-select-choices>
+  			</ui-select>
+		</div>
+		<div class="form-group form-inline form-elements large-pop-action-plan froala-modal ">	
+			<label class="label-width-modal control-label">Corrective action</label>
+<!-- 			<div style="overflow: auto;" ng-bind-html="actionPlan.correctiveAction" ng-class="{'error-input': actionPlan.correctiveAction.length > 1000}" class="form-control textarea-comp scroll-style" name="description" placeholder="Corrective action" rows="2"></div> -->
+			<textarea froala="froalaOptions" ng-model="actionPlan.correctiveAction"></textarea>
+			<a href ng-click="getTextEditor('correctiveAction')"><i class="fa fa-ellipsis-h text-editor action-ellipsis" aria-hidden="true"   ></i></a>
+<!-- 			<i class="fa fa-ellipsis-h text-editor" aria-hidden="true" ng-click="getTextEditor('correctiveAction')"></i> -->
+<!-- 			<textarea name="activityNotes" ng-class="{'error-input': actionPlan.correctiveAction.length > 1000}" class="form-control area-width scroll-style y-large-area" placeholder="Corrective action" ng-model="actionPlan.correctiveAction"></textarea>   -->
+			<span class="required msg-error"  ng-if="actionPlan.correctiveAction.length > 7000">Text too long</span>
+		</div>
+		
+		
+	
+		<div class="form-group form-inline form-elements">	
+			<label class="label-width-modal control-label">Deliverable</label>
+			<input  name="deliverable" class="form-control" ng-class="{'error-input':actionForm.deliverable.$invalid && !actionForm.deliverable.$pristine}" type="text" placeholder="Deliverable" ng-model="actionPlan.deliverable"/> 
+		</div>
+		<div class="form-group form-inline form-elements no-margin-bottom modal-autcomp">	
+			<label class="label-width-modal control-label">Severity</label>
+			<ui-select ng-model="actionPlan.severity" theme="selectize" ng-disabled="disabled"  title="Severity" name="Severity" ui-select-open-on-focus>
+			    <ui-select-match placeholder="Severity" ng-click="$select.clear($event)">{{$select.selected.value}}
+                        <a title="Clear" id="cancel" class="fa fa-times clear-button" ng-click="$select.clear($event);"></a></ui-select-match>
+			    </ui-select-match>
+			    <ui-select-choices repeat="parameter in actionPlanParameters.severityList | filter: {value: $select.search}">
+			   		<span ng-bind-html="parameter.value | highlight: $select.search"></span>
+			    </ui-select-choices>
+  			</ui-select>
+		</div>
+		<div class="form-group form-inline form-elements">	
+			<label class="label-width-modal control-label">Responsible</label>
+			<input  name="responsible" class="form-control" ng-class="{'error-input':actionForm.responsible.$invalid && !actionForm.responsible.$pristine}" type="text" placeholder="Responsible" ng-model="actionPlan.responsible"/> 
+		</div>
+		<div class="form-group form-inline form-elements no-margin-bottom">	
+			<label class="label-width-modal control-label">Completion indicator</label>
+			<ui-select ng-model="actionPlan.completionIndicator" theme="selectize" ng-disabled="disabled"  title="Completion indicator" name="activityCreatedBy" ui-select-open-on-focus>
+			    <ui-select-match placeholder="Completion indicator" ng-click="$select.clear($event)" >{{$select.selected.value}}
+		                <a title="Clear" id="cancel" class="fa fa-times clear-button" ng-click="$select.clear($event);"></a></ui-select-match>
+			    </ui-select-match>
+			    <ui-select-choices repeat="parameter in actionPlanParameters.completionIndicatorList | filter: {value: $select.search}">
+			   		<span ng-bind-html="parameter.value | highlight: $select.search"></span>
+			    </ui-select-choices>
+  			</ui-select>
+		</div>
+		
+		<div class="form-group form-inline form-elements modal-input-date">	
+			<label class="label-width-modal control-label">Planned start date</label>
+			<input name="activityDate" type="text" class="form-control" uib-datepicker-popup="dd/MM/yyyy" ui-mask="99/99/9999"  model-view-value="true" show-button-bar="false" datepicker-options="{showWeeks:false}" ng-model="actionPlan.plannedStartDate" popup-placement="bottom-left" is-open="opened"  />
+			<span class="input-group-btn">
+				<button type="button" class="btn btn-default" ng-click="opened = !opened"><i class="glyphicon glyphicon-calendar"></i></button>
+			</span> 
+		</div>
+		
+		<div class="form-group form-inline form-elements modal-input-date">	
+			<label class="label-width-modal control-label">Planned completion date</label>
+			<input name="activityDate" type="text" class="form-control" uib-datepicker-popup="dd/MM/yyyy" ui-mask="99/99/9999"  model-view-value="true" show-button-bar="false" datepicker-options="{showWeeks:false}" ng-model="actionPlan.plannedCompletionDate" popup-placement="bottom-left" is-open="opened1"  ng-disabled="actionPlan.plannedCompletionDateState == 'Continuous' || actionPlan.plannedCompletionDateState == 'Immediate'" />
+			<span class="input-group-btn">
+				<button type="button" class="btn btn-default" ng-click="opened1 = !opened1"><i class="glyphicon glyphicon-calendar"></i></button>
+			</span>
+			<div class="radio-inputs radio-date" >						
+				<div class="form-group">
+					<input id="checkbox-1" class="radio" type="radio"  value="Continuous" ng-model="actionPlan.plannedCompletionDateState">
+					<label for="checkbox-1" class="radio-label" >Continuous</label>
+				</div>
+				<div class="form-group">
+					<input id="checkbox-2" class="radio" type="radio" value="Immediate" ng-model="actionPlan.plannedCompletionDateState" >
+					<label for="checkbox-2" class="radio-label">Immediate/as soon as possible</label>						
+				</div>
+			</div> 
+		</div>
+		
+		<div class="form-group form-inline form-elements modal-input-date">	
+			<label class="label-width-modal control-label">Last review date</label>
+			<input name="activityDate" type="text" class="form-control" uib-datepicker-popup="dd/MM/yyyy" ui-mask="99/99/9999"  model-view-value="true" show-button-bar="false" datepicker-options="{showWeeks:false}" ng-model="actionPlan.reviewDate" popup-placement="bottom-left" is-open="opened2"  />
+			<span class="input-group-btn">
+				<button type="button" class="btn btn-default" ng-click="opened2 = !opened2"><i class="glyphicon glyphicon-calendar"></i></button>
+			</span> 
+		</div>
+		
+		<div class="form-group form-inline form-elements">	
+			<label class="label-width-modal control-label">Progress</label>
+			<span class="comp-rang">		
+				<span class="val-rang pull-right">{{actionPlan.progress}}</span>
+				<span class="rang-input">				
+					<input type="range" name="range" ng-model="actionPlan.progress" ng-init="actionPlan.progress = 50" ng-change="updateValue(actionPlan.progress)" min="{{minProgress}}"  max="{{maxProgress}}" />
+					<span class="clearfx"><i class="pull-left born-val">{{minProgress}}</i><i class="pull-right born-val">{{maxProgress}}</i></span>
+				</span>
+			</span>
+		</div>
+		
+		<div class="form-group form-inline form-elements large-pop-action-plan froala-modal">	
+			<label class="label-width-modal control-label">Comment</label>
+<!-- 			<div style="overflow: auto;" ng-bind-html="actionPlan.comment" ng-class="{'error-input': actionPlan.comment.length > 1000}" class="form-control textarea-comp scroll-style" name="description" placeholder="Comment" rows="2"></div> -->
+			<textarea froala="froalaOptions" ng-model="actionPlan.comment"></textarea>
+			<a href ng-click="getTextEditor('comment')"><i class="fa fa-ellipsis-h text-editor action-ellipsis" aria-hidden="true"   ></i></a>
+<!-- 			<i class="fa fa-ellipsis-h text-editor" aria-hidden="true" ng-click="getTextEditor('comment')"></i> -->
+<!-- 			<textarea name="Comment" ng-class="{'error-input': actionPlan.comment.length > 1000}" class="form-control area-width scroll-style" placeholder="Comment" ng-model="actionPlan.comment"></textarea>   -->
+			<span class="required msg-error"  ng-if="actionPlan.comment.length > 7000">Text too long</span>
+		</div>
+		<div class="form-group form-inline form-elements">	
+			<label class="label-width-modal control-label">Document</label>
+			<span class="btn modal-file">
+				<input type="file" name="actionPlanDocuments" id="file" class="inputfile" multiple ng-model="filesToUpload[0].name"/>
+				<label for="file"><i class="fa fa-download" aria-hidden="true"></i> Choose a file ...</label> 
+				<button class="btn btn-default btn-upload" ng-disabled="filesToUpload.length==0" ng-click="uploadFiles()"><i  class="fa fa-upload btn-upload" aria-hidden="true"></i></button>
+			</span>
+			
+			<!-- files to upload  -->
+			<div class="progress-file" ng-repeat="file in filesToUpload">
+				<div>
+					<span>{{file.name}}</span>
+	                <i ng-click="removeFromUploader(file)" class="fa fa-trash delete-file" aria-hidden="true"></i>
+             		<progress style="width:413px;" value="{{file.loaded}}" max="{{file.size}}"></progress>
+	                <div class="file-size">
+	                	<span>{{file.humanSize}}</span>
+	                </div>
+				</div>
+             </div>
+             
+             
+             <!-- documents attached to this activity  -->
+             <div  class="progress-file"  ng-repeat="document in actionPlan.documents">
+             	<div>
+             		<span>{{document.name}}</span>
+             		<i class="fa fa-trash delete-file" aria-hidden="true" ng-click="deleteDocument(document.id)"></i>
+             		<a ng-href="/africinvest-erp/rest/erp/files/download/{{document.id}}">
+             			<i class="fa fa-download download-file" aria-hidden="true"></i>
+             		</a>
+             	</div>
+             </div>
+             
+		</div>
+	</div>
+	
+	<div class="modal-footer">
+	 	<button type="button" class="btn btn-default"  ng-click="cancel()" >Cancel</button>
+		<button class="btn btn-primary  btn-primary-padding" ng-click="showHistory()" >Monitoring</button>
+		<button ng-disabled="actionForm.$invalid||actionPlan.comment.length > 7000||actionPlan.correctiveAction > 7000" class="btn btn-complete" ng-click="save()">Save</button>
+	</div>
+</form>

@@ -1,0 +1,57 @@
+<div class="alerts-page">
+  <div class="page-header">
+    <button class="back-btn" type="button" (click)="goBack()">← Intelligence</button>
+    <div class="page-header-copy">
+      <h1>{{ companyName || 'Risks & Opportunities' }}</h1>
+      <span class="generated-at" *ngIf="generatedAt">{{ generatedAt }}</span>
+    </div>
+  </div>
+
+  <div *ngIf="loading" class="page-state loading">
+    Loading alerts…
+  </div>
+
+  <div *ngIf="!loading && error" class="page-state error">
+    {{ error }}
+  </div>
+
+  <ng-container *ngIf="!loading && !error">
+    <div class="stat-row">
+      <div class="stat risk">{{ counts.risk }} Risks</div>
+      <div class="stat opp">{{ counts.opportunity }} Opportunities</div>
+      <div class="stat anom">{{ counts.anomaly }} Anomalies</div>
+      <div class="stat total">{{ counts.total }} Total</div>
+    </div>
+
+    <div class="filter-bar">
+      <button [class.active]="activeFilter === 'all'" (click)="applyFilter('all')">All</button>
+      <button [class.active]="activeFilter === 'risk'" (click)="applyFilter('risk')">Risks</button>
+      <button [class.active]="activeFilter === 'opportunity'" (click)="applyFilter('opportunity')">Opportunities</button>
+      <button [class.active]="activeFilter === 'anomaly'" (click)="applyFilter('anomaly')">Anomalies</button>
+    </div>
+
+    <div *ngIf="filteredAlerts.length === 0" class="empty-state">
+      No {{ activeFilter === 'all' ? '' : activeFilter }} alerts found.
+    </div>
+
+    <div *ngIf="filteredAlerts.length > 0" class="alert-feed">
+      <div
+        *ngFor="let alert of filteredAlerts"
+        class="alert-card"
+        [class.risk]="alert.type === 'risk'"
+        [class.opportunity]="alert.type === 'opportunity'"
+        [class.anomaly]="alert.type === 'anomaly'"
+      >
+        <div class="card-header">
+          <span class="type-badge" [ngClass]="alert.type">{{ alert.type | uppercase }}</span>
+          <span class="severity-badge" [ngClass]="alert.severity">{{ alert.severity | uppercase }}</span>
+          <span class="category-badge">{{ alert.category }}</span>
+        </div>
+
+        <div class="card-title">{{ alert.title }}</div>
+        <div class="card-body">{{ alert.body }}</div>
+        <div class="card-source">Source: {{ alert.sourceField }}</div>
+      </div>
+    </div>
+  </ng-container>
+</div>

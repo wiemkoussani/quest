@@ -1,0 +1,81 @@
+<div *ngIf="currentWorkflowStatusList?.length > 0" class="container">
+  <div class="control-label-container">
+    <label class="control-label">
+      {{ 'WORKFLOW.ENABLE_ADDING_FOLLOW_ON' | translate }}
+    </label>
+    <p-autoComplete
+      #searchDirective="searchDirective"
+      search-directive
+      (completeMethod)="searchDirective.syncSearch($event, currentWorkflowStatusList, 'label')"
+      [(ngModel)]="enableFollowOnStatus"
+      [forceSelection]="true"
+      [minLength]="1"
+      [size]="15"
+      [suggestions]="searchDirective.searchResults"
+      field="label"
+      on
+      name="cashflow"
+      multiple="true"
+      [dropdown]="true"
+    >
+    </p-autoComplete>
+  </div>
+  <div class="control-label-container">
+    <label class="control-label">
+      {{ 'WORKFLOW.SELECT_WORKFLOW_FOR_DEALS' | translate }}
+    </label>
+    <p-autoComplete
+      #searchDirective="searchDirective"
+      search-directive
+      (completeMethod)="searchDirective.syncSearch($event, customWorkflowList, 'name')"
+      [(ngModel)]="followOnWorkflow"
+      [forceSelection]="true"
+      [minLength]="1"
+      [size]="15"
+      [suggestions]="searchDirective.searchResults"
+      field="name"
+      (ngModelChange)="loadApprovalStatusOptions(followOnWorkflow.id); approvalFollowOnStatus = []"
+      name="cashflow"
+      [dropdown]="true"
+    >
+    </p-autoComplete>
+  </div>
+  <div class="control-label-container">
+    <label class="control-label">
+      {{ 'WORKFLOW.FOLLOW_ON_APPROVALS_STATUS' | translate }}
+    </label>
+    <p-autoComplete
+      #searchDirective="searchDirective"
+      search-directive
+      (completeMethod)="searchDirective.syncSearch($event, followOnWorkflowStatusList, 'label')"
+      [(ngModel)]="approvalFollowOnStatus"
+      [forceSelection]="true"
+      [minLength]="1"
+      [size]="15"
+      [suggestions]="searchDirective.searchResults"
+      field="label"
+      name="cashflow"
+      multiple="true"
+      [dropdown]="true"
+    >
+    </p-autoComplete>
+  </div>
+</div>
+<div *ngIf="currentWorkflowStatusList?.length === 0" class="section-not-found">No deal status found</div>
+<p-toast></p-toast>
+<p-footer class="p-col-12 footer-dialog" align="right">
+  <button
+    type="button"
+    pButton
+    (click)="cancel()"
+    label="{{ 'BUTTON.CANCEL' | translate }}"
+    class="gray-btn ui-button-secondary"
+  ></button>
+  <button
+    type="button"
+    pButton
+    (click)="save()"
+    label="{{ 'BUTTON.SAVE' | translate }}"
+    class="orange-btn btn-save"
+  ></button>
+</p-footer>

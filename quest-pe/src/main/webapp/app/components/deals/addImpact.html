@@ -1,0 +1,72 @@
+<page-loader show-loader="loaderPage"></page-loader>
+<form name="ficheESGForm" novalidate>
+	<div class="deal-management">
+	<div notifybar class="notif-comp"></div>
+	<div class="row">
+			<div class="header-row" style="margin-right:15px;">
+				<button style="width: 88px;" type="button" class="btn btn-default btn-form btn-save" ng-click="duplicate()" value="Duplicate">Duplicate</button> 
+				<button  class="btn pagination-button" ng-click="previousImpact()" value="Prev." ng-disabled="!hasPrev"><i class="fa fa-angle-left" aria-hidden="true"></i></button>
+				<button  class="btn pagination-button" ng-click="nextImpact()" value="Next" ng-disabled="!hasNext"><i class="fa fa-angle-right" aria-hidden="true"></i></button>
+			</div>
+	</div>			
+	<accordion id="otherIndicator" title="General" class="main-accordion no-margin-bottom inner-grid">
+				<div class="form-group col-md-12 no-padding margin-top-divid">
+					<div class="form-group col-md-6 no-padding-right cmbx-comp">
+						<label class="label-form control-label label-width">Type<span class="required">*</span></label>
+				    	<ui-select ng-model="impactData.financialSector" ng-change="changeTemplate(impactData.financialSector.value)" theme="selectize" title="Type" name="type" 
+				    			ng-disabled="true" ui-select-open-on-focus required>
+							<ui-select-match placeholder="Type">{{$select.selected.value}}
+			                        <a title="Clear" id="cancel" class="fa fa-times clear-button" ng-click="$select.clear($event);"></a></ui-select-match>
+							</ui-select-match>
+							<ui-select-choices repeat="type in [financialParameters.financialSector]| filter: $select.search">
+								<span ng-bind-html="type.value | highlight: $select.search"></span>
+							</ui-select-choices>
+						</ui-select>  
+						<span class="required msg-error"  ng-show="ficheESGForm.type.$error.required && !ficheESGForm.type.$pristine">Type is required</span>
+					</div>
+					<div class="form-group col-md-6 no-padding-right cmbx-comp">
+						<label class="label-form control-label label-width">year<span class="required">*</span></label>
+				    	<ui-select ng-model="impactData.year" theme="selectize" title="year" name="year" ui-select-open-on-focus required>
+							<ui-select-match placeholder="year">{{$select.selected}}
+			                        <a title="Clear" id="cancel" class="fa fa-times clear-button" ng-click="$select.clear($event);"></a></ui-select-match>
+							</ui-select-match>
+							<ui-select-choices repeat="year in years |orderBy:year:true | filter: $select.search">
+								<span ng-bind-html="year | highlight: $select.search"></span>
+							</ui-select-choices>
+						</ui-select>  
+						<span class="required msg-error" ng-show="ficheESGForm.year.$error.required && !ficheESGForm.year.$pristine">Year is required</span>
+					</div>
+	            </div>
+	            <div class="form-group col-md-12 no-padding margin-top-divid">
+	            	<div class="form-group col-md-6 no-padding-right cmbx-comp">
+					<label class="label-form control-label label-width">Local currency<span class="required">*</span></label>
+			   			 <ui-select ng-model="impactData.currency" theme="selectize" title="currency" name="currency" ui-select-open-on-focus required>
+							<ui-select-match placeholder="Currency">{{$select.selected.name}}
+			                        <a title="Clear" id="cancel" class="fa fa-times clear-button" ng-click="$select.clear($event);"></a></ui-select-match>
+							</ui-select-match>
+							<ui-select-choices repeat="currency in financialParameters.currencies| filter: $select.search">
+								<span ng-bind-html="currency.name | highlight: $select.search"></span>
+							</ui-select-choices>
+						</ui-select>  
+						<span class="required msg-error"  ng-show="ficheESGForm.currency.$error.required && !ficheESGForm.currency.$pristine">Currency is required</span>
+					</div>
+					<div class="form-group col-md-6 no-padding-right cmbx-comp">
+					<span class="ch-radio-input">
+					<label class="label-form control-label label-width"></label>
+		  			<input id="checkbox-11" class="radio" type="radio" name="optradio0" ng-model="impactData.entryOrExit" value="ENTRY" checked>
+					<label for="checkbox-11" class="radio-label" >Entry</label>
+					<input id="checkbox-12" class="radio" type="radio" name="optradio0" ng-model="impactData.entryOrExit" value="EXIT">
+					<label for="checkbox-12" class="radio-label">Exit</label>
+		  		</span>
+					</div>
+	            </div>
+	</accordion>
+	<div ng-include="template"></div>
+	<div class="footer-add-contact" ng-class="{'full-footer':state}">
+		<div class="form-group pull-right">
+  			<input type="button" class="btn btn-default btn-form btn-cancel" value="Cancel" ng-click="cancel()"/>
+  			<input ng-disabled="ficheESGForm.$invalid " type="button" class="btn btn-default btn-form btn-save" ng-click="save()" value="Save" />
+		</div>
+	</div>
+	</div>
+</form>

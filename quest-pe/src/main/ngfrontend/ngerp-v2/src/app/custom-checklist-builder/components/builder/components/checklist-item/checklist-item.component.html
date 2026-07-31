@@ -1,0 +1,107 @@
+<div class="p-grid">
+  <div class="p-col-10">
+    <button
+      pButton
+      icon="{{ responseIconList[value.response] }}"
+      class="icon-btn"
+      [ngClass]="responseClassMap[value.response]"
+      (click)="showResponse($event, op1, 'ddRequestList')"
+      [disabled]="forValidation"
+    ></button>
+    <label class="control-label" [ngClass]="{ required: schema.mandatory }">{{ schema.label }}</label>
+  </div>
+  <div class="p-col-1">
+    <div class="response-item-container">
+      <button
+        pButton
+        [ngClass]="{ commented: value.comment.length != 0 }"
+        icon="fa fa-commenting-o"
+        class="response-item icon-btn"
+        [class.notEmpty]="value.comment !== ''"
+        (click)="showComment()"
+      ></button>
+    </div>
+  </div>
+  <div class="p-col-1">
+    <button
+      *ngIf="showOverviewFields && schema.relatedOverviewFields && schema.relatedOverviewFields.length != 0"
+      pTooltip="view overview info"
+      tooltipPosition="bottom"
+      pButton
+      icon="fa fa-info-circle"
+      class="icon-btn gray-border-btn refresh"
+      (click)="op.toggle($event)"
+    ></button>
+  </div>
+  <p-overlayPanel #op>
+    <ng-template pTemplate>
+      <div class="titlePanel">
+        <label>Snapshot – {{ deal.company?.name }} - {{ deal.fund?.name }} </label>
+      </div>
+      <app-deal-fields-overview
+        [deal]="deal"
+        [overviesFields]="schema.relatedOverviewFields"
+      ></app-deal-fields-overview>
+    </ng-template>
+  </p-overlayPanel>
+
+  <div class="p-col-12 text-areaa-container">
+    <textarea
+      class="text-areaa"
+      placeholder="enter your comment here ..."
+      *ngIf="displayComment"
+      [(ngModel)]="value.comment"
+      [rows]="1"
+      pInputTextarea
+      autoResize="autoResize"
+      [disabled]="forValidation"
+    >
+    </textarea>
+  </div>
+
+  <p-overlayPanel #op1>
+    <div class="p-inputgroup">
+      <button
+        *ngIf="!showOverviewFields && mode != 'view' && mode != 'submit'"
+        pTooltip="No default response"
+        tooltipPosition="bottom"
+        pButton
+        icon="fa fa-question response-item"
+        class="icon-btn question"
+        (click)="responseResult('null', op1)"
+      ></button>
+      <button
+        pTooltip="Yes"
+        tooltipPosition="bottom"
+        pButton
+        icon="fa fa-check response-item"
+        class="icon-btn check"
+        (click)="responseResult('YES', op1)"
+      ></button>
+      <button
+        pTooltip="No"
+        tooltipPosition="bottom"
+        pButton
+        icon="fa fa-times"
+        class="icon-btn gray-border-btn times"
+        (click)="responseResult('NO', op1)"
+      ></button>
+      <button
+        pTooltip="Ongoing"
+        tooltipPosition="bottom"
+        pButton
+        icon="fa fa-refresh"
+        class="icon-btn gray-border-btn refresh"
+        (click)="responseResult('ONGOING', op1)"
+      ></button>
+      <button
+        pTooltip="N/A"
+        tooltipPosition="bottom"
+        pButton
+        icon="fa fa-ban"
+        class="icon-btn gray-border-btn ban"
+        (click)="responseResult('N_A', op1)"
+      ></button>
+    </div>
+  </p-overlayPanel>
+</div>

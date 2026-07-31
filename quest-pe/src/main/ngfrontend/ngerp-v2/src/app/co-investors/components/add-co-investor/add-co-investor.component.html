@@ -1,0 +1,140 @@
+<p-toast></p-toast>
+<form #coInvestorForm="ngForm" id="formco-investor">
+  <div class="p-grid">
+    <div class="form-group p-col-6">
+      <label class="control-label required">{{ 'TABLE.NAME' | translate }}</label>
+      <app-search-auto-complete
+        [searchableEntities]="searchingList"
+        [(model)]="coInvestor.name"
+        [isFieldRequired]="true"
+        name="coInvestor.name"
+      >
+      </app-search-auto-complete>
+      <div *ngIf="submitted && !coInvestor.name" class="msg">
+        {{ 'CO_INVESTOR.NAME_REQUIRED' | translate }}
+      </div>
+    </div>
+    <div class="p-col-6 checkbox-container">
+      <p-checkbox
+        label="{{ 'INVESTORS.CO_INVESTOR.INVITED' | translate }}"
+        name="invited"
+        [(ngModel)]="coInvestor.invited"
+        binary="true"
+      ></p-checkbox>
+      <p-checkbox
+        label="{{ 'INVESTORS.CO_INVESTOR.MADETYPE' | translate }}"
+        name="made"
+        [(ngModel)]="coInvestor.made"
+        binary="true"
+      ></p-checkbox>
+      <p-checkbox
+        label="{{ 'INVESTORS.CO_INVESTOR.DECLINED' | translate }}"
+        name="declined"
+        [(ngModel)]="coInvestor.declined"
+        binary="true"
+      ></p-checkbox>
+    </div>
+  </div>
+  <div class="p-grid">
+    <div class="form-group p-col-6">
+      <label class="control-label">{{ 'TABLE.CURRENCY' | translate }}</label>
+      <p-autoComplete
+        [required]="true"
+        name="currency"
+        [(ngModel)]="coInvestor.currency"
+        [suggestions]="SearchDirective.searchResults"
+        field="name"
+        [forceSelection]="true"
+        (completeMethod)="SearchDirective.syncSearch($event, currencies, 'name')"
+        [size]="30"
+        [minLength]="1"
+        [dropdown]="true"
+        (onClear)="coInvestor.currency = null"
+      >
+      </p-autoComplete>
+    </div>
+    <div class="form-group p-col-6">
+      <label class="control-label">{{ 'TABLE.AMOUNT' | translate }}</label>
+      <input
+        (number)="coInvestor.amount = $event"
+        [stringToNumber]="coInvestor.amount != null ? coInvestor.amount.toString(10) : ''"
+        number-format
+        pInputText
+        type="text"
+        name="amount"
+      />
+    </div>
+  </div>
+  <div class="p-grid">
+    <div
+      class="form-group p-col-6"
+      [hidden]="featureToggleService.isApplicable('COINVESTOR_INSTRUMENT_TYPE.PARAMETER')"
+    >
+      <label class="control-label">Instrument</label>
+      <input
+        #Instrument
+        input-validation
+        (invalidInput)="Instrument.invalid = $event"
+        pInputText
+        [(ngModel)]="coInvestor.instrument"
+        #instrument="ngModel"
+        name="instrument"
+      />
+    </div>
+    <div class="form-group p-col-6" [hidden]="featureToggleService.isApplicable('COINVESTOR_INSTRUMENT_TYPE.STRING')">
+      <label class="control-label">Instrument</label>
+      <p-autoComplete
+        #SearchDirective="searchDirective"
+        search-directive
+        [required]="true"
+        name="instrumentParam"
+        [(ngModel)]="coInvestor.instrumentParam"
+        [suggestions]="SearchDirective.searchResults"
+        field="value"
+        [forceSelection]="true"
+        (completeMethod)="SearchDirective.syncSearch($event, instruments, 'value')"
+        [size]="30"
+        [minLength]="1"
+        [dropdown]="true"
+        (onClear)="coInvestor.instrumentParam = null"
+      >
+      </p-autoComplete>
+    </div>
+    <div class="form-group p-col-6">
+      <label class="control-label">{{ 'TABLE.SOURCED_BY' | translate }}</label>
+      <input
+        #SourcedBy
+        input-validation
+        (invalidInput)="SourcedBy.invalid = $event"
+        pInputText
+        [(ngModel)]="coInvestor.sourcedBy"
+        name="sourcedBy"
+      />
+    </div>
+    <div class="form-group p-col-12">
+      <label class="control-label">Description</label>
+      <div
+        class="p-grid"
+        #FRDescription
+        (invalidPlainText)="FRDescription.invalid = $event"
+        froala-directive
+        [(text)]="coInvestor.reasonOfRejection"
+      ></div>
+    </div>
+  </div>
+</form>
+<p-footer>
+  <button type="button" pButton (click)="cancel()" label="{{ 'BUTTON.CANCEL' | translate }}" class="gray-btn"></button>
+  <button
+    type="button"
+    pButton
+    (click)="
+      featureToggleService.isApplicable('COINVESTOR_INSTRUMENT_TYPE.PARAMETER')
+        ? saveCoInvestor(SourcedBy.invalid || FRDescription.invalid)
+        : saveCoInvestor(Instrument.invalid || SourcedBy.invalid || FRDescription.invalid)
+    "
+    label="{{ 'BUTTON.SAVE' | translate }}"
+    class="orange-btn"
+    id="saveco-investor"
+  ></button>
+</p-footer>

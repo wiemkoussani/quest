@@ -1,0 +1,135 @@
+<p-toast></p-toast>
+<div id="instrumentWelcome">
+  <div id="instrumentHeaderSection" class="header-component p-grid">
+    <div class="p-col-6">
+      <label class="component-title">Instrument List</label>
+    </div>
+    <div class="p-col-6" align="right">
+      <button
+        id="instrumentAddBtn"
+        pButton
+        pRipple
+        type="button"
+        label="Add Instrument"
+        (click)="addInstrument()"
+        class="orange-btn"
+      ></button>
+    </div>
+  </div>
+  <p-toolbar>
+    <div class="p-toolbar-group-right">
+      <p-speedDial
+        id="instrumentToolbar"
+        class="speedDial-container"
+        [model]="items"
+        direction="left"
+        pTooltip="Other Options"
+        tooltipPosition="top"
+        showIcon="pi pi-ellipsis-v"
+        hideIcon="pi pi-times"
+      ></p-speedDial>
+    </div>
+  </p-toolbar>
+
+  <q-table
+    id="instrumentTable"
+    (onEdit)="editInstrument($event.entity)"
+    [showSearchBar]="true"
+    [tableUtil]="tableUtil"
+    (td)="tableDirective = $event"
+  >
+    <ng-template let-instrument qTemplate="company">
+      {{ instrument.company?.name }}
+    </ng-template>
+    <ng-template let-instrument qTemplate="issueDate">
+      {{ instrument.issueDate | date : 'dd/MM/yyyy' }}
+    </ng-template>
+    <ng-template let-instrument qTemplate="name">
+      {{ instrument.name }}
+    </ng-template>
+    <ng-template let-instrument qTemplate="instrumentType">
+      {{ instrument.instrumentType }}
+    </ng-template>
+    <ng-template let-instrument qTemplate="currency">
+      {{ instrument.currency?.name }}
+    </ng-template>
+    <ng-template let-instrument qTemplate="shortCode">
+      {{ instrument.shortCode }}
+    </ng-template>
+    <ng-template let-instrument qTemplate="comment">
+      {{ instrument.comment }}
+    </ng-template>
+    <ng-template let-instrument qTemplate="docsName">
+      {{ instrument.docsName | limitTo : '30' }}
+    </ng-template>
+
+    <ng-template qTemplate="controlButtons" let-instrument>
+      <td id="instrumentActionButtons" [ngClass]="'tab-col-2btn'">
+        <button
+          pButton
+          class="orange-btn"
+          icon="fa fa-pencil"
+          class="icon-btn blue-border-btn"
+          (click)="editInstrument(instrument)"
+          [disabled]="!isInstrumentViewable(instrument)"
+        ></button>
+
+        <button
+          pButton
+          class="icon-btn blue-border-btn"
+          (click)="showPanel($event, op)"
+          icon="fas fa fa-ellipsis-h"
+          pTooltip="More options"
+        ></button>
+
+        <p-overlayPanel #op class="panel-deal no-padding panel-snap" [ngStyle]="{ width: '400px' }">
+          <div
+            #globalDeleteDirective="globalDeleteDirective"
+            global-delete
+            entityId="{{ instrument.id }}"
+            entityName="{{ instrument.name }}"
+            (click)="
+              isInstrumentDeletable(instrument)
+                ? globalDeleteDirective.remove(
+                    instrumentService.checkJointsOnDelete,
+                    instrumentService.deleteInstrument
+                  )
+                : null
+            "
+            type="instrument"
+            class="more-buttons-container"
+          >
+            <button
+              class="icon-btn blue-border-btn More-buttons"
+              icon="pi pi-trash"
+              pButton
+              type="button"
+              [disabled]="!isInstrumentDeletable(instrument)"
+            ></button>
+
+            <span class="More-buttons-text">{{ 'TABLE.DELETE' | translate }}</span>
+          </div>
+          <div class="more-buttons-container">
+            <button
+              *ngIf="featureToggleService.isEnabledFields('audit.viewHistory')"
+              pButton
+              type="button"
+              icon="pi pi-file"
+              class="ui-button-secondary"
+              (click)="viewHistory(instrument)"
+              class="icon-btn blue-border-btn More-buttons"
+              id="auditInstrument"
+            ></button>
+            <span class="More-buttons-text">Audit</span>
+          </div>
+        </p-overlayPanel>
+      </td>
+    </ng-template>
+  </q-table>
+  <app-waiting-state
+    [disappearAfterWithMilliSecond]="5000"
+    [waiting]="waitingForExport"
+    [operation]="Operations.EXPORTING"
+    [Item]="'Instruments.csv'"
+  ></app-waiting-state>
+</div>

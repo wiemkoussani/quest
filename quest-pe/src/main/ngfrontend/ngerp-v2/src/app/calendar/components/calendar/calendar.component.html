@@ -1,0 +1,94 @@
+<div id="receivableCalendarWelcome">
+  <div class="p-grid calendar-section">
+    <div class="p-col-4" align="left" id="calendarNavigation">
+      <div class="p-inputgroup">
+        <div
+          class="calendar-btn"
+          mwlCalendarPreviousView
+          [view]="view"
+          [(viewDate)]="viewDate"
+          (viewDateChange)="activeDayIsOpen = false; getEvents($event)"
+        >
+          {{ 'ALERT.ALERTS.PREVIOUS' | translate }}
+        </div>
+        <div class="calendar-btn" mwlCalendarToday [(viewDate)]="viewDate" (viewDateChange)="getEvents($event)">
+          {{ 'ALERT.ALERTS.TODAY' | translate }}
+        </div>
+        <div
+          class="calendar-btn"
+          mwlCalendarNextView
+          [view]="view"
+          [(viewDate)]="viewDate"
+          (viewDateChange)="activeDayIsOpen = false; getEvents($event)"
+        >
+          {{ 'ALERT.ALERTS.NEXT' | translate }}
+        </div>
+      </div>
+    </div>
+    <div class="p-col-4 calender-date-container" id="calendarDateTitle">
+      <lord-icon
+        src="assets/icons/abfverha.json"
+        trigger="in"
+        delay="500"
+        state="in-calendar"
+        colors="primary:#3399cc"
+        class="calender-icon-anime"
+      >
+      </lord-icon>
+      <h3>{{ viewDate | calendarDate : view + 'ViewTitle' : 'en' }}</h3>
+    </div>
+    <div id="calendarViewSelector" class="p-col-4">
+      <div class="p-inputgroup pull-right">
+        <div
+          class="calendar-btn"
+          (click)="onFilterChange('Month')"
+          [class.calendar-btn-selected]="view === CalendarView.Month"
+        >
+          {{ 'ALERT.ALERTS.MONTH' | translate }}
+        </div>
+        <div
+          class="calendar-btn"
+          (click)="onFilterChange('Week')"
+          [class.calendar-btn-selected]="view === CalendarView.Week"
+        >
+          {{ 'ALERT.ALERTS.WEEK' | translate }}
+        </div>
+        <div
+          class="calendar-btn"
+          (click)="onFilterChange('Day')"
+          [class.calendar-btn-selected]="view === CalendarView.Day"
+        >
+          {{ 'ALERT.ALERTS.DAY' | translate }}
+        </div>
+      </div>
+    </div>
+  </div>
+  <div [ngSwitch]="view" class="calender-scroll" id="calendarView">
+    <mwl-calendar-month-view
+      #monthViewCalendar
+      *ngSwitchCase="CalendarView.Month"
+      [viewDate]="viewDate"
+      [events]="events"
+      [refresh]="refresh"
+      [activeDayIsOpen]="activeDayIsOpen"
+      (dayClicked)="dayClicked($event.day)"
+    >
+    </mwl-calendar-month-view>
+    <mwl-calendar-week-view
+      #weekViewCalendar
+      *ngSwitchCase="CalendarView.Week"
+      [viewDate]="viewDate"
+      [events]="events"
+      [refresh]="refresh"
+    >
+    </mwl-calendar-week-view>
+    <mwl-calendar-day-view
+      #dayViewCalendar
+      *ngSwitchCase="CalendarView.Day"
+      [viewDate]="viewDate"
+      [events]="events"
+      [refresh]="refresh"
+    >
+    </mwl-calendar-day-view>
+  </div>
+</div>

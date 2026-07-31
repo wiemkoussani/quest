@@ -1,0 +1,18 @@
+<div class="login-form-content">
+  <div class="p-grid">
+    <label class="control-label p-grid">Select the Investor</label>
+    <div class="form-group p-grid">
+      <div class="form-box">
+        <div *ngFor="let investor of investors; let i = index">
+          <span class="box" [ngClass]="{ highlited: investor.selected }" (click)="selectInvestor(investor, i)">
+            {{ investor.investorEntity?.name }}</span
+          >
+        </div>
+      </div>
+
+      <button class="btn_signin" type="button" (click)="apply()">
+        <span>Select</span>
+      </button>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,15 @@
+<input
+  #text_field="ngModel"
+  [(ngModel)]="textValue"
+  (ngModelChange)="sendData($event)"
+  [disabled]="isDisabled"
+  [ngClass]="{ isInvalid: (submitted || text_field.dirty) && text_field.invalid }"
+  [required]="fieldInfo.required || isMandatoryOverview"
+  class="CDinput"
+  pInputText
+  type="text"
+/>
+
+<div *ngIf="text_field.invalid && (text_field.dirty || submitted)" class="msg">
+  <div *ngIf="text_field.errors?.['required']">This field is required.</div>
+</div>

@@ -1,0 +1,16 @@
+<q-table
+  [value]="projects"
+  [showSearchBar]="showSearchBar"
+  [tableUtil]="tableUtil"
+  (onEdit)="editDblClickEventHandler($event.entity)"
+>
+  <ng-template qTemplate="declarationDepositCertificateNumber" let-project>{{
+    project.declarationDepositCertificateNumber
+  }}</ng-template>
+  <ng-template qTemplate="natureOfInvestment" let-project>{{ project.natureOfInvestment.value }}</ng-template>
+  <ng-template qTemplate="sector" let-project>{{ project.sector.value }} </ng-template>
+  <ng-template qTemplate="activity" let-project>{{ project.activity.value }}</ng-template>
+  <ng-template qTemplate="investmentProcessProgressPercentage" let-project
+    >{{ project.investmentProcessProgressPercentage * 100 }} %</ng-template
+  >
+</q-table>

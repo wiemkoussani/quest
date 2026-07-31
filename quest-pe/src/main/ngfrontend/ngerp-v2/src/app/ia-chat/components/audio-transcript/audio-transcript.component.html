@@ -1,0 +1,24 @@
+<div class="record-section">
+    <div class="record-wrapper" (mouseenter)="showNote = true" (mouseleave)="showNote = false">
+        <lord-icon
+                (click)="startListening()"
+                *ngIf="!isListening"
+                class="record-button"
+                colors="primary:#7166ee,secondary:#66a1ee"
+                src="https://cdn.lordicon.com/vycwlttg.json"
+                state="loop-recording"
+                trigger="hover"
+        ></lord-icon>
+
+        <lord-icon
+                (click)="endListening()"
+                *ngIf="isListening"
+                class="record-button"
+                colors="primary:#7166ee,secondary:#66a1ee"
+                src="https://cdn.lordicon.com/ybkyryaa.json"
+                trigger="hover"
+        ></lord-icon>
+
+        <span *ngIf="showNote" class="micro-note">Start Recording...</span>
+    </div>
+</div>

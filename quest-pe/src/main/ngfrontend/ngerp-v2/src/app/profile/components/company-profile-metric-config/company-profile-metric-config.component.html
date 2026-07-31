@@ -1,0 +1,68 @@
+<div class="p-grid">
+  <div class="p-col-12" align="right">
+    <button pButton type="button" label="Add Configurations" class="orange-btn" (click)="add()"></button>
+  </div>
+</div>
+<div class="section-not-found" *ngIf="configurations.length == 0">No Companies Profiles found</div>
+<div class="p-grid" *ngIf="!(configurations.length == 0)">
+  <p-table
+    #table
+    [columns]="cols"
+    [value]="configurations"
+    [scrollable]="true"
+    scrollHeight="350px"
+    [paginator]="true"
+    [rows]="itemsPerPage"
+    [totalRecords]="totalRecords"
+    (onPage)="onPageChange($event)"
+  >
+    <ng-template pTemplate="caption">
+      <div class="table-search-container">
+        <input
+          type="text"
+          pInputText
+          size="50"
+          [(ngModel)]="filterWord"
+          placeholder="Search"
+          (keyup)="filterDataPage()"
+          class="table-search"
+        />
+      </div>
+    </ng-template>
+    <!--     <ng-template pTemplate="colgroup" let-columns>
+      <colgroup>
+        <col *ngFor="let col of columns" [style.width]="col.width">
+      </colgroup>
+    </ng-template> -->
+    <ng-template pTemplate="header" let-columns>
+      <tr>
+        <th *ngFor="let col of columns" [pSortableColumn]="col.field">
+          {{ col.header }}
+          <p-sortIcon
+            [field]="col.field"
+            ariaLabel="Activate to sort"
+            ariaLabelDesc="Activate to sort in descending order"
+            ariaLabelAsc="Activate to sort in ascending order"
+          >
+          </p-sortIcon>
+        </th>
+        <th class="tab-col-2btn"></th>
+      </tr>
+    </ng-template>
+    <ng-template pTemplate="body" let-rowData let-columns="columns">
+      <tr (dblclick)="edit(rowData)">
+        <td>
+          {{ rowData.companyProfile.name }}
+        </td>
+        <td>
+          <div multiple-values-grid-column [valuesGridColumns]="rowData.templates"></div>
+        </td>
+        <td class="tab-col-2btn">
+          <button pButton class="icon-btn blue-border-btn" icon="fa fa-pencil" (click)="edit(rowData)"></button>
+          <button pButton class="icon-btn gray-border-btn" icon="fa fa-trash" (click)="delete(rowData)"></button>
+        </td>
+      </tr>
+    </ng-template>
+  </p-table>
+</div>
+<p-toast></p-toast>

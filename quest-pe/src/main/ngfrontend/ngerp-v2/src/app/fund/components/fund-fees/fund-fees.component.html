@@ -1,0 +1,203 @@
+<div id="fundFeesWelcome">
+  <div class="scroll-fund">
+    <p-fieldset legend="{{ 'FUND.FEES' | translate }}" id="fees">
+      <div id="feesCommitment" class="p-grid">
+        <div class="form-group p-col-6">
+          <label class="control-label"> {{ 'FUND.FUND_PROFILE.MANEGEMENT_FEES_COMMITMENT_PERIOD' | translate }}</label>
+
+          <input
+            #FeesCommPeriod
+            input-validation
+            (invalidInput)="FeesCommPeriod.invalid = $event"
+            type="text"
+            pInputText
+            [(ngModel)]="fund.mgtFeesCommitmentPeriod"
+          />
+        </div>
+
+        <div class="form-group p-col-6">
+          <label class="control-label"> {{ 'FUND.CAP_FUND_EXPENSES' | translate }}</label>
+
+          <input
+            #CapFundExpense
+            input-validation
+            (invalidInput)="CapFundExpense.invalid = $event"
+            type="text"
+            pInputText
+            [(ngModel)]="fund.capOnFundExpenses"
+          />
+        </div>
+      </div>
+
+      <div id="feesPostCommitment" class="p-grid">
+        <div class="form-group p-col-6">
+          <label class="control-label"> {{ 'FUND.ORGANISATIONAL_EXPENSES' | translate }} </label>
+          <input
+            #CapOrgExpense
+            input-validation
+            (invalidInput)="CapOrgExpense.invalid = $event"
+            type="text"
+            pInputText
+            [(ngModel)]="fund.capOnOrganisationalExpenses"
+          />
+        </div>
+
+        <div class="form-group p-col-6">
+          <label class="control-label">
+            {{ 'FUND.FUND_PROFILE.MANEGEMENT_FEES_POST_COMMITMENT_PERIOD' | translate }}
+          </label>
+          <input
+            #FeesPostComPeriod
+            input-validation
+            (invalidInput)="FeesPostComPeriod.invalid = $event"
+            type="text"
+            pInputText
+            [(ngModel)]="fund.mgtFeesPostCommitmentPeriod"
+          />
+        </div>
+      </div>
+
+      <div id="feesStructure" class="p-grid">
+        <div class="form-group p-col-6 pull-left">
+          <label class="control-label"> {{ 'FUND.BROKEN_DEAL_FEES' | translate }} </label>
+          <input
+            #CapBrokenFees
+            input-validation
+            (invalidInput)="CapBrokenFees.invalid = $event"
+            type="text"
+            pInputText
+            [(ngModel)]="fund.capOnBrokenDealFees"
+          />
+        </div>
+
+        <div class="form-group p-col-3 pull-left">
+          <label class="control-label"> {{ 'FUND.HURDLE_RATE' | translate }}</label>
+
+          <input
+            #HurdleRate
+            input-validation
+            (invalidInput)="HurdleRate.invalid = $event"
+            type="text"
+            pInputText
+            [(ngModel)]="fund.hurdleRate"
+          />
+        </div>
+        <div class="form-group p-col-3">
+          <label class="control-label"> {{ 'FUND.LP_GP_SPLIT' | translate }} </label>
+
+          <input
+            #LPGPSplit
+            input-validation
+            (invalidInput)="LPGPSplit.invalid = $event"
+            type="text"
+            pInputText
+            [(ngModel)]="fund.lpLgSplitPercent"
+          />
+        </div>
+      </div>
+
+      <div #ManagmtFees id="feesManagement" class="p-grid">
+        <div class="form-group p-col-6" *featureToggle="'FUND.MANAGEMENT_FEES'">
+          <label class="control-label"> {{ 'FUND.MANAGEMENT_FEES' | translate }}</label>
+          <input
+            input-validation
+            (invalidInput)="ManagmtFees.invalid = $event"
+            type="text"
+            pInputText
+            [(ngModel)]="fund.managementFees"
+          />
+        </div>
+
+        <div class="form-group p-col-6">
+          <label class="control-label"> {{ 'FUND.CARRIED_INTEREST' | translate }}</label>
+
+          <input
+            #CarrIntrstArrgmnt
+            input-validation
+            (invalidInput)="CarrIntrstArrgmnt.invalid = $event"
+            type="text"
+            pInputText
+            [(ngModel)]="fund.carriedInterestArrangement"
+          />
+        </div>
+
+        <div class="form-group p-col-6">
+          <label class="control-label">{{ 'FUND.SHARE_VALUE' | translate }}</label>
+          <input
+            (number)="fund.shareValuePerUnit = $event"
+            [stringToNumber]="fund.shareValuePerUnit != null ? fund.shareValuePerUnit.toString(10) : ''"
+            number-format
+            pInputText
+            type="text"
+          />
+        </div>
+      </div>
+
+      <app-form-renderer
+        [customForm]="customForm"
+        [autoLoad]="false"
+        [isStatic]="true"
+        [entityId]="getFundId()"
+        [staticFieldsetHTML_ID]="'Fund: Fees'"
+        [data]="fund.submittedForm"
+        [submitted]="fundState.submitted"
+        (outputValue)="fund.submittedForm = $event"
+        (isValidOutput)="validCustomFields = $event"
+        [customTabViewId]="customTabView.id"
+        [customFormModuleName]="'FUND'"
+        [customSectionName]="data?.customSectionName"
+        [relatedToEntity]="data?.relatedToEntity"
+        fieldsLayout="form-group p-col-6"
+        class="custom-fields-wrapper"
+      ></app-form-renderer>
+    </p-fieldset>
+    <app-form-renderer
+      [customForm]="customForm"
+      [autoLoad]="false"
+      [entityId]="getFundId()"
+      [data]="fund.submittedForm"
+      [submitted]="fundState.submitted"
+      (outputValue)="fund.submittedForm = $event"
+      (isValidOutput)="validCustomFields = $event"
+      [customTabViewId]="customTabView.id"
+      [customFormModuleName]="'FUND'"
+      [customSectionName]="data?.customSectionName"
+      [relatedToEntity]="data?.relatedToEntity"
+      class="custom-fieldsets-wrapper"
+      fieldsetsLayout="p-col-6"
+    ></app-form-renderer>
+  </div>
+
+  <p-footer>
+    <button
+      *ngIf="hasUpdateAccess()"
+      pButton
+      pRipple
+      type="button"
+      label="{{ 'BUTTON.CANCEL' | translate }}"
+      (click)="cancel()"
+      class="gray-btn"
+    ></button>
+    <button
+      *ngIf="hasUpdateAccess()"
+      pButton
+      pRipple
+      type="button"
+      label="{{ 'BUTTON.SAVE' | translate }}"
+      (click)="
+        saveFundFees(
+          FeesCommPeriod.invalid ||
+            CapFundExpense.invalid ||
+            CapOrgExpense.invalid ||
+            FeesPostComPeriod.invalid ||
+            CapBrokenFees.invalid ||
+            HurdleRate.invalid ||
+            LPGPSplit.invalid ||
+            (featureToggleService.isVisible('FUND.MANAGEMENT_FEES') && ManagmtFees.invalid)
+        )
+      "
+      class="orange-btn"
+      id="save"
+    ></button>
+  </p-footer>
+</div>

@@ -1,0 +1,85 @@
+<p-fieldset legend="{{ 'GRANT.GRANT_INFO' | translate }}">
+  <div class="p-grid input-information">
+    <div class="form-group p-col-12">
+      <label class="control-label">{{ 'PROJECT.BENEFIT_GRANT_DECISION_NUMBER' | translate }}</label>
+      <input
+        #BenefitGrantDecisionNumber
+        #benefitGrantDecisionNumber="ngModel"
+        [(ngModel)]="grant.benefitGrantDecisionNumber"
+        class="CDinput"
+        input-validation
+        name="benefitGrantDecisionNumber"
+        pInputText
+        type="text"
+      />
+    </div>
+  </div>
+  <div class="p-grid input-information">
+    <div class="form-group p-col-12">
+      <label class="control-label">{{ 'GRANT.GRANT_AMOUNT' | translate }}</label>
+      <div>
+        <input
+          #Amount
+          #amount="ngModel"
+          (invalidInput)="amount.invalid = $event"
+          [(ngModel)]="grant.amount"
+          [ngClass]="{
+            isInvalid: (submitted || amount.dirty) && amount.invalid
+          }"
+          class="CDinput"
+          input-validation
+          name="amount"
+          pInputText
+          type="text"
+        />
+      </div>
+    </div>
+  </div>
+
+  <div class="p-grid input-information">
+    <div class="form-group p-col-12">
+      <label class="control-label">{{ 'GRANT.BENEFIT_NAME' | translate }}</label>
+      <input
+        #BenefitName
+        [value]="'GRANT_TYPE.' + grant.benefitName | translate"
+        [disabled]="true"
+        class="CDinput"
+        input-validation
+        name="benefitName"
+        pInputText
+        required
+        type="text"
+      />
+    </div>
+  </div>
+  <div class="form-group p-col-12">
+    <label class="control-label required">{{ 'GRANT.CATEGORY' | translate }}</label>
+    <p-autoComplete
+      #SearchDirective="searchDirective"
+      #category="ngModel"
+      (completeMethod)="SearchDirective.syncSearch($event, categories, 'value')"
+      [(ngModel)]="grant.category"
+      [dropdown]="true"
+      [minLength]="1"
+      [suggestions]="SearchDirective.searchResults"
+      field="value"
+      name="category"
+      search-directive
+    >
+    </p-autoComplete>
+  </div>
+
+  <div class="p-grid input-information">
+    <div class="form-group p-col-12">
+      <label class="control-label">{{ 'GRANT.DECREE_REFERENCES' | translate }}</label>
+      <input
+        #decreeReferences
+        [(ngModel)]="grant.decreeReferences"
+        class="CDinput"
+        name="decreeReferences"
+        pInputText
+        type="text"
+      />
+    </div>
+  </div>
+</p-fieldset>

@@ -1,0 +1,33 @@
+<form name="companyForm" novalidate>
+	<div class="modal-header">
+		<h5 class="modal-title">Add Impact Indicator </h5>
+		<i class="fa fa-times-circle close-btn" aria-hidden="true" ng-click="cancel()"></i>
+	</div>
+	<div class="modal-body">
+	
+		<div class="form-group form-inline form-elements company-col ">	
+			<label class="label-width-modal control-label">Accident Type<span class="required">*</span></label>
+			<input ng-disabled="!editType" name="companyName" ng-class="{'error-input':companyForm.companyName.$invalid && !companyForm.companyName.$pristine}" class="form-control" type="text" placeholder="Indicator Name" ng-model="indicator.indicator.accidentType" required/> 
+			<i class="fa fa-exclamation-triangle icon-red" ng-if="companyForm.companyName.$invalid && !companyForm.companyName.$pristine" aria-hidden="true"></i>
+			<span class="required msg-error"  ng-show="companyForm.companyName.$invalid && !companyForm.companyName.$pristine">Company name is required</span> 
+		</div>
+		
+		<div class="form-group form-inline form-elements comp-select no-margin-bottom">	
+			<label class="label-width-modal control-label">Number of accident</label>
+			<input name="companyName" ng-class="{'error-input':companyForm.companyName.$invalid && !companyForm.companyName.$pristine}" class="form-control" number-input type="text"  placeholder="Number Of Accident" ng-model="indicator.numberOfAccident"/> 
+		</div> 
+		<div class="form-group form-inline form-elements froala-modal" >	
+			<label class="label-width-modal control-label">Comment</label>
+<!-- 			<div style="overflow: auto;" ng-bind-html="actionPlan.comment" ng-class="{'error-input': actionPlan.comment.length > 1000}" class="form-control textarea-comp scroll-style" name="description" placeholder="Comment" rows="2"></div> -->
+			<textarea froala="froalaOptions" ng-model="indicator.comment" ></textarea>
+			<a href ng-click="getTextEditor('comment')"><i class="fa fa-ellipsis-h text-editor " aria-hidden="true"   ></i></a>
+<!-- 			<i class="fa fa-ellipsis-h text-editor" aria-hidden="true" ng-click="getTextEditor('comment')"></i> -->
+<!-- 			<textarea name="Comment" ng-class="{'error-input': actionPlan.comment.length > 1000}" class="form-control area-width scroll-style" placeholder="Comment" ng-model="actionPlan.comment"></textarea>   -->
+		
+	</div>
+	</div>
+	<div class="modal-footer">
+	 	<button type="button" class="btn btn-default"  ng-click="cancel()" >Cancel</button>
+		<button type="submit" ng-disabled="companyForm.$invalid" class="btn btn-complete" ng-click="save()">Save</button>
+	</div>
+</form>

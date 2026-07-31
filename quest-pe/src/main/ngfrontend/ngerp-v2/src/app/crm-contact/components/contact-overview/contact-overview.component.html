@@ -1,0 +1,19 @@
+<div>
+  <p-tabView (onChange)="executeCommand(itemsMenu[$event.index])" #tabView>
+    <p-tabPanel
+      *ngFor="let item of itemsMenu; let i = index"
+      [disabled]="item.disabled"
+      [selected]="i === selectedElement"
+    >
+      <ng-template pTemplate="header">
+        <i class="{{ item.icon }} home-icon"></i>
+        <span class="menu-title">{{ item.label }}</span>
+        <i
+          class="fa fa-pencil p-ml-3 transparent-border-btn"
+          *ngIf="item.label !== undefined && item.label.length > 0"
+        ></i>
+      </ng-template>
+    </p-tabPanel>
+  </p-tabView>
+  <div #container style="width: 100%"></div>
+</div>

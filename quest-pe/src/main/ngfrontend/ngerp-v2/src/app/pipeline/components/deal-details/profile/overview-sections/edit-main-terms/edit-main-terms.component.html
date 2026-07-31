@@ -1,0 +1,119 @@
+<div id="mainTermsSection">
+  <p-fieldset>
+    <div class="scroll">
+      <form #MainTerms="ngForm" [ngClass]="{ hidden: data.isSummaryLegalTerms }">
+        <app-overview-fields
+          [keys]="data.keys"
+          [overviewFieldsState]="data.overviewFieldsState"
+          [submitted]="submitted"
+          [overviewMainTerms]="overviewMainTerms"
+          (overviewMainTermsUpdated)="updateOverviewMainTerms($event)"
+          (invalidOverviewMainTermsSave)="invalidOverviewMainTermsSave = $event"
+          [data]="{ parameters: parameters }"
+        ></app-overview-fields>
+
+        <div *ngFor="let mainTerm of overviewMainTerms.mainTerms; let index = index">
+          <div class="p-grid">
+            <div
+              class="p-col-12"
+              *ngIf="
+                mainTerm.mainTermParameter.active &&
+                overviewFieldsState[mainTerm.mainTermParameter.value.replace(regex, '')]?.displayed
+              "
+            >
+              <label
+                class="control-label"
+                [ngClass]="{
+                  required: overviewFieldsState[mainTerm.mainTermParameter.value.replace(regex, '')]?.mandatory
+                }"
+              >
+                {{ mainTerm.mainTermParameter.value }}</label
+              >
+
+              <div [(text)]="mainTerm.value" class="p-grid" froala-directive></div>
+              <div
+                *ngIf="
+                  overviewFieldsState[mainTerm.mainTermParameter.value.replace(regex, '')]?.mandatory &&
+                  submitted &&
+                  (mainTerm.value == null || mainTerm.value.length == 0)
+                "
+                class="msg"
+              >
+                {{ mainTerm.mainTermParameter.value }} {{ 'REQUIRED.IS_REQUIRED' | translate }}
+              </div>
+            </div>
+          </div>
+        </div>
+      </form>
+
+      <form #SummaryLegalTerms="ngForm" [ngClass]="{ hidden: !data.isSummaryLegalTerms }">
+        <div
+          class="p-grid"
+          *ngIf="
+            overviewFieldsState['shareholdersAgr'].displayed &&
+            featureToggleService.isVisible('DEAL.SHAREHOLDERS_AGREEMENT')
+          "
+        >
+          <div class="form-group p-col-12">
+            <label class="control-label" [ngClass]="{ required: overviewFieldsState['shareholdersAgr'].mandatory }">{{
+              'DEAL.SHAREHOLDERS_AGREEMENT' | translate
+            }}</label>
+            <div [(text)]="overviewMainTerms.shareholdersAgr" class="p-grid" froala-directive></div>
+            <div
+              *ngIf="
+                overviewFieldsState['shareholdersAgr'].mandatory &&
+                submitted &&
+                (overviewMainTerms.shareholdersAgr?.length == 0 || overviewMainTerms.shareholdersAgr == null)
+              "
+              class="msg"
+            >
+              {{ 'REQUIRED.REQUIRED_AGREEMENT' | translate }}
+            </div>
+          </div>
+        </div>
+
+        <div
+          class="p-grid"
+          *ngIf="overviewFieldsState['loanAgr'].displayed && featureToggleService.isVisible('DEAL.LOAN_AGREEMENT')"
+        >
+          <div class="form-group p-col-12">
+            <label class="control-label" [ngClass]="{ required: overviewFieldsState['loanAgr'].mandatory }">
+              {{ 'DEAL.LOAN_AGREEMENT' | translate }}
+            </label>
+            <div [(text)]="overviewMainTerms.loanAgr" class="p-grid" froala-directive></div>
+            <div
+              *ngIf="
+                overviewFieldsState['loanAgr'].mandatory &&
+                submitted &&
+                (overviewMainTerms.loanAgr?.length == 0 || overviewMainTerms.loanAgr == null)
+              "
+              class="msg"
+            >
+              Loan Agreement is required
+            </div>
+          </div>
+        </div>
+      </form>
+    </div>
+  </p-fieldset>
+
+  <p-footer id="generalFooter">
+    <button
+      type="button"
+      *ngIf="hasUpdateOperationAccess()"
+      (click)="cancel()"
+      pButton
+      label="{{ 'BUTTON.CANCEL' | translate }}"
+      class="gray-btn"
+    ></button>
+
+    <button
+      *ngIf="hasUpdateOperationAccess()"
+      type="button"
+      (click)="save()"
+      pButton
+      label="{{ 'BUTTON.SAVE' | translate }}"
+      class="orange-btn"
+    ></button>
+  </p-footer>
+</div>

@@ -1,0 +1,548 @@
+<p-toast></p-toast>
+
+<div class="container">
+  <div class="add-action-plan-form">
+    <!-- COMPANY -->
+    <div class="form-group p-col-6">
+      <label class="control-label required">{{ 'TABLE.COMPANY' | translate }}</label>
+      <app-search-auto-complete
+        [searchMethod]="searchService.searchDealCompanies"
+        [searchableEntities]="searchDealCompany"
+        [(model)]="actionPlanEdit.company"
+        [isFieldRequired]="true"
+        [isDisabled]="disabledCompany"
+        [requireMessage]="'REQUIRED.REQUIRED_COMPANY' | translate"
+      >
+      </app-search-auto-complete>
+      <!-- <div class="p-inputgroup">
+                                                                                                                <span class="p-inputgroup-addon"><i class="fas fa-search"></i></span>
+                                                                                                                <p-autoComplete #SearchDirective="searchDirective" search-directive
+                                                                                                                                name="Company" #Company="ngModel" [(ngModel)]="actionPlanEdit.company" [required]="true"
+                                                                                                                                [suggestions]="SearchDirective.searchResults" field="name"
+                                                                                                                                (completeMethod)="SearchDirective.asyncSearch($event,searchService.searchDealCompanies)"
+                                                                                                                                [forceSelection]="true" (onClear)="actionPlanEdit.company=null"
+                                                                                                                                [size]="30" [minLength]="1"
+                                                                                                                                [ngClass]="{ 'isInvalid-autocomplete': Company.invalid && (Company.dirty||submitted) }"
+                                                                                                                                [disabled]="disabledCompany">
+                                                                                                                </p-autoComplete>
+                                                                                                            </div>
+                                                                                                            <div *ngIf="Company.invalid && (Company.dirty||submitted)" class="msg">
+                                                                                                                {{"REQUIRED.REQUIRED_COMPANY" | translate}}
+                                                                                                            </div> -->
+    </div>
+
+    <!-- CATEGORY & PERFORMANCE-->
+    <div class="p-grid form-group p-col-6">
+      <!-- CATEGORY -->
+      <div class="label-container-1" *featureToggle="'ESG.ACTION_PLAN_CATEGORY'">
+        <label class="control-label required">{{ 'ESG.ACTION_PLAN_CATEGORY' | translate }}</label>
+        <p-autoComplete
+          #actionPlanCategory="ngModel"
+          [required]="true"
+          [(ngModel)]="actionPlanEdit.actionPlanCategory"
+          field="value"
+          [dropdown]="true"
+          [forceSelection]="true"
+          [disabled]="isEsgActionPlan"
+          (onClear)="actionPlanEdit.actionPlanCategory = null"
+          [suggestions]="SearchDirective.searchResults"
+          [ngClass]="{
+            'isInvalid-autocomplete': actionPlanCategory.invalid && (actionPlanCategory.dirty || submitted)
+          }"
+          (completeMethod)="SearchDirective.syncSearch($event, conf.actionPlanCategories, 'value')"
+          (ngModelChange)="checkPerformanceStandard($event)"
+        ></p-autoComplete>
+
+        <div *ngIf="actionPlanCategory.invalid && (actionPlanCategory.dirty || submitted)" class="msg">
+          {{ 'ESG.ACTION_PLAN_CATEGORY' | translate }} {{ 'REQUIRED.IS_REQUIRED' | translate }}
+        </div>
+      </div>
+
+      <!-- PERFORMANCE -->
+      <div
+        class="label-container-2"
+        *ngIf="
+          featureToggleService.isApplicable('ACTION_PLAN_MODE.DEFAULT') ||
+          (actionPlanEdit.actionPlanCategory && actionPlanEdit.actionPlanCategory.actionPlanCategoryEnum === 'ESG')
+        "
+      >
+        <label class="control-label required">{{ 'ESG.PERFORMANCE_STANDARD_LABEL' | translate }}</label>
+        <p-autoComplete
+          #Performance="ngModel"
+          [(ngModel)]="actionPlanEdit.standardPerformance"
+          required
+          field="value"
+          dropdown="true"
+          forceSelection="true"
+          [suggestions]="SearchDirective.searchResults"
+          [ngClass]="{ 'isInvalid-autocomplete': Performance.invalid && (Performance.dirty || submitted) }"
+          (onClear)="actionPlanEdit.standardPerformance = null"
+          (completeMethod)="SearchDirective.syncSearch($event, conf.standardPerformance, 'value')"
+        >
+        </p-autoComplete>
+
+        <div *ngIf="Performance.invalid && (Performance.dirty || submitted)" class="msg">
+          Performance {{ 'REQUIRED.IS_REQUIRED' | translate }}
+        </div>
+      </div>
+    </div>
+
+    <!-- CORRECTIVE ACTION -->
+    <div id="actionPlanCorrectiveAction" class="form-group p-col-6">
+      <label class="control-label">{{ 'ESG.ESGACTIONPLAN.CORRECTIVEACTION' | translate }}</label>
+      <div
+        #FRCorrective
+        (invalidPlainText)="FRCorrective.invalid = $event"
+        class="p-grid"
+        froala-directive
+        [(text)]="actionPlanEdit.correctiveAction"
+      ></div>
+    </div>
+
+    <!-- SEVERITY -->
+    <div id="actionPlanSeverity" class="form-group p-col-6">
+      <label class="control-label">{{ 'TABLE.SEVERITY' | translate }}</label>
+      <p-autoComplete
+        #SearchDirective="searchDirective"
+        search-directive
+        [(ngModel)]="actionPlanEdit.severity"
+        field="value"
+        [dropdown]="true"
+        #severity="ngModel"
+        [forceSelection]="true"
+        (onClear)="actionPlanEdit.severity = null"
+        [suggestions]="SearchDirective.searchResults"
+        (completeMethod)="SearchDirective.syncSearch($event, conf.severityList, 'value')"
+      >
+      </p-autoComplete>
+    </div>
+
+    <!-- RESPONSIBLES CATEGORIES-->
+    <div id="actionPlanResponsibleCategory" class="p-grid form-group p-col-6">
+      <div class="label-container-1">
+        <label class="control-label">{{ 'ESG.RESPONSIBLE_CATEGORY' | translate }}</label>
+        <p-autoComplete
+          #responsibleCategory="ngModel"
+          [(ngModel)]="actionPlanEdit.responsibleCategory"
+          (ngModelChange)="hideOtherResponsibleInput($event)"
+          field="value"
+          [multiple]="false"
+          [dropdown]="true"
+          [forceSelection]="true"
+          (onClear)="actionPlanEdit.responsibles = null"
+          [suggestions]="SearchDirective.searchResults"
+          (completeMethod)="SearchDirective.syncSearch($event, conf.responsibles, 'value')"
+        ></p-autoComplete>
+      </div>
+
+      <div class="label-container-2" [hidden]="hideOtherResponsible">
+        <label class="control-label">{{ 'TABLE.OTHER' | translate }}</label>
+        <input
+          #OtherResponsible
+          input-validation
+          (invalidInput)="OtherResponsible.invalid = $event"
+          pInputText
+          [(ngModel)]="actionPlanEdit.otherResponsible"
+          type="text"
+        />
+      </div>
+    </div>
+
+    <!-- RESPONSIBLES-->
+    <ng-container *featureToggle="'TABLE.RESPONSIBLE'">
+      <div id="actionPlanResponsiblePersons" class="form-group p-col-6">
+        <div>
+          <label class="control-label">{{ 'TABLE.RESPONSIBLE' | translate }}</label>
+        </div>
+        <app-search-auto-complete
+          [searchMethod]="searchService.foundContactsUsers"
+          [searchableEntities]="searchContactUser"
+          [(model)]="actionPlanEdit.responsiblesIdentities"
+          isMultipleSelection="true"
+        >
+        </app-search-auto-complete>
+        <!-- <div class="p-inputgroup">
+                                                                                                                                                    <span class="p-inputgroup-addon"><i class="fas fa-search"></i></span>
+                                                                                                                                                    <p-autoComplete #searchDirective='searchDirective'
+                                                                                                                                                                    (completeMethod)="searchDirective.asyncSearch($event,searchService.foundContactsUsers)"
+                                                                                                                                                                    [(ngModel)]="actionPlanEdit.responsiblesIdentities" [forceSelection]="true" [minLength]="1"
+                                                                                                                                                                    [multiple]="true" [size]="15" [suggestions]="searchDirective.searchResults"
+                                                                                                                                                                    class="selected-item-without-icon" field="name" name="introducers"
+                                                                                                                                                                    search-directive>
+                                                                                                                                                    </p-autoComplete>
+                                                                                                                                                    <button [(entity)]="actionPlanEdit.responsiblesIdentities"
+                                                                                                                                                            [dataInput]="windowDisplayConfig.CONTACT_MULTIPLE_CONFIG"
+                                                                                                                                                            class="icon-btn blue-border-btn" contact-otherCompany-window-display
+                                                                                                                                                            pTooltip="{{ 'CONTACTS.ADD_CONTACT' | translate }}" tooltipPosition="top"
+                                                                                                                                                            icon="fas fa-user-plus" pButton type="button"></button>
+                                                                                                                                                </div> -->
+      </div>
+    </ng-container>
+
+    <!-- DELIVERABLE -->
+    <div id="actionPlanDeliverable" class="form-group p-col-6">
+      <label class="control-label">{{ 'TABLE.DELIVERABLE' | translate }}</label>
+      <input
+        #Deliverable
+        input-validation
+        (invalidInput)="Deliverable.invalid = $event"
+        pInputText
+        [(ngModel)]="actionPlanEdit.deliverable"
+        type="text"
+      />
+    </div>
+
+    <!-- COMPLETION INDICATOR -->
+    <ng-container *featureToggle="'TABLE.COMPLETION_INDICATOR'">
+      <div id="actionPlanCompletionIndicator" class="form-group p-col-6">
+        <label class="control-label">{{ 'TABLE.COMPLETION_INDICATOR' | translate }}</label>
+        <p-autoComplete
+          [(ngModel)]="actionPlanEdit.completionIndicator"
+          field="value"
+          [dropdown]="true"
+          #completionIndicator="ngModel"
+          [forceSelection]="true"
+          (onClear)="actionPlanEdit.completionIndicator = null"
+          [suggestions]="SearchDirective.searchResults"
+          (completeMethod)="SearchDirective.syncSearch($event, conf.completionIndicatorList, 'value')"
+        >
+        </p-autoComplete>
+      </div>
+    </ng-container>
+
+    <!-- QUARTER PROGRESS -->
+    <div id="actionPlanQuarterProgress" class="form-group p-col-6" *featureToggle="'ESG.ACTION_PLAN_QUARTER_PROGRESS'">
+      <label class="control-label">{{ 'ESG.ACTION_PLAN_QUARTER_PROGRESS' | translate }}</label>
+      <p-autoComplete
+        #quarterProgress="ngModel"
+        [(ngModel)]="actionPlanEdit.quarterProgress"
+        field="value"
+        [dropdown]="true"
+        [forceSelection]="true"
+        (onClear)="actionPlanEdit.quarterProgress = null"
+        [suggestions]="SearchDirective.searchResults"
+        (completeMethod)="SearchDirective.syncSearch($event, conf.quarterProgressList, 'value')"
+      ></p-autoComplete>
+    </div>
+
+    <!-- DATES -->
+    <!-- PLANNED START DATES -->
+    <div id="actionPlanPlannedStartDate" *featureToggle="'TABLE.PLANNED_START_DATE'" class="form-group p-col-6">
+      <label class="control-label">{{ 'TABLE.PLANNED_START_DATE' | translate }}</label>
+      <p-calendar
+        [(ngModel)]="actionPlanEdit.plannedStartDate"
+        [showIcon]="actionPlanEdit"
+        [monthNavigator]="true"
+        [yearNavigator]="true"
+        yearRange="1900:2100"
+        dateFormat="dd/mm/yy"
+        name="plannedStartDate"
+        (ngModelChange)="
+          onDateSelect(
+            $event,
+            'START',
+            'plannedStartDate',
+            'plannedCompletionDate',
+            'isPlannedStartDateBeforePlannedEndDate',
+            'isPlannedEndDateAfterPlannedStartDate'
+          )
+        "
+      ></p-calendar>
+      <div *ngIf="!isPlannedStartDateBeforePlannedEndDate" class="msg">
+        {{ 'REQUIRED.START_DATE_BEFORE_END_DATE' | translate }}
+      </div>
+    </div>
+    <!-- PLANNED END DATES -->
+    <div *featureToggle="'TABLE.PLANNED_COMPLETION_DATE'" [ngClass]="getGridCol()">
+      <label class="control-label" [ngClass]="requiredIfNotPlanned()">{{
+        'TABLE.PLANNED_COMPLETION_DATE' | translate
+      }}</label>
+      <p-calendar
+        name="deadlineDate"
+        #Date="ngModel"
+        [required]="
+          (actionPlanEdit.completionIndicator != null && actionPlanEdit.completionIndicator.synonym !== 'Planned') ||
+          requiredDeadLineField
+        "
+        [ngClass]="{ 'isInvalid-autocomplete': (submitted || Date.dirty) && Date.invalid }"
+        [(ngModel)]="actionPlanEdit.plannedCompletionDate"
+        dateFormat="dd/mm/yy"
+        [showIcon]="actionPlanEdit"
+        [monthNavigator]="true"
+        [yearNavigator]="true"
+        yearRange="1900:2100"
+        (ngModelChange)="
+          onDateSelect(
+            $event,
+            'END',
+            'plannedStartDate',
+            'plannedCompletionDate',
+            'isPlannedStartDateBeforePlannedEndDate',
+            'isPlannedEndDateAfterPlannedStartDate'
+          )
+        "
+      ></p-calendar>
+      <div *ngIf="!isPlannedEndDateAfterPlannedStartDate" class="msg">
+        {{ 'REQUIRED.END_DATE_AFTER_START_DATE' | translate }}
+      </div>
+      <div
+        *ngIf="
+          Date.invalid &&
+          (submitted || Date.dirty) &&
+          requiredDeadLineField &&
+          actionPlanEdit?.completionIndicator?.value != null
+        "
+        class="msg"
+      >
+        {{ 'ESG.ESGACTIONPLAN.PLANNEDCOMPLETIONDATE' | translate }} {{ 'REQUIRED.REQUIRED_ACTION_PLAN' | translate }}
+        {{ actionPlanEdit.completionIndicator.value }}
+      </div>
+      <div
+        *ngIf="
+          Date.invalid &&
+          (submitted || Date.dirty) &&
+          requiredDeadLineField &&
+          actionPlanEdit?.completionIndicator?.value == null
+        "
+        class="msg"
+      >
+        {{ 'ESG.ESGACTIONPLAN.PLANNEDCOMPLETIONDATE' | translate }} {{ 'REQUIRED.IS_REQUIRED' | translate }}
+      </div>
+    </div>
+    <!-- REAL START DATES -->
+    <div *featureToggle="'TABLE.REAL_START_DATE'" [ngClass]="getGridCol()">
+      <label class="control-label">{{ 'TABLE.REAL_START_DATE' | translate }}</label>
+      <p-calendar
+        [(ngModel)]="actionPlanEdit.realStartDate"
+        dateFormat="dd/mm/yy"
+        name="realStartDate"
+        [showIcon]="actionPlanEdit"
+        [monthNavigator]="true"
+        [yearNavigator]="true"
+        yearRange="1900:2100"
+        (ngModelChange)="
+          onDateSelect(
+            $event,
+            'START',
+            'realStartDate',
+            'realEndDate',
+            'isRealStartDateBeforeRealEndDate',
+            'isRealEndDateAfterRealStartDate'
+          )
+        "
+      ></p-calendar>
+      <div *ngIf="!isRealStartDateBeforeRealEndDate" class="msg">
+        {{ 'REQUIRED.START_DATE_BEFORE_END_DATE' | translate }}
+      </div>
+    </div>
+    <!-- REAL END DATES -->
+    <div *featureToggle="'TABLE.REAL_END_DATE'" [ngClass]="getGridCol()">
+      <label class="control-label">{{ 'TABLE.REAL_END_DATE' | translate }}</label>
+      <p-calendar
+        [(ngModel)]="actionPlanEdit.realEndDate"
+        dateFormat="dd/mm/yy"
+        name="realEndDate"
+        [showIcon]="actionPlanEdit"
+        [monthNavigator]="true"
+        [yearNavigator]="true"
+        yearRange="1900:2100"
+        (ngModelChange)="
+          onDateSelect(
+            $event,
+            'END',
+            'realStartDate',
+            'realEndDate',
+            'isRealStartDateBeforeRealEndDate',
+            'isRealEndDateAfterRealStartDate'
+          )
+        "
+      ></p-calendar>
+      <div *ngIf="!isRealEndDateAfterRealStartDate" class="msg">
+        {{ 'REQUIRED.END_DATE_AFTER_START_DATE' | translate }}
+      </div>
+    </div>
+    <!-- REVIEW DATES -->
+    <div *featureToggle="'TABLE.LAST_REVIEW_DATE'" class="form-group p-col-6">
+      <label class="control-label">{{ 'TABLE.LAST_REVIEW_DATE' | translate }}</label>
+      <p-calendar
+        [(ngModel)]="actionPlanEdit.reviewDate"
+        [disabled]="true"
+        dateFormat="dd/mm/yy"
+        [showIcon]="true"
+        [monthNavigator]="true"
+        [yearNavigator]="true"
+        yearRange="1900:2100"
+      ></p-calendar>
+    </div>
+
+    <!-- COUNTRY/REGION -->
+    <ng-container *featureToggle="'ESG.ESGACTIONPLAN.COUNTRY_REGION'">
+      <div class="form-group p-col-6">
+        <label class="control-label required">{{ 'ESG.ESGACTIONPLAN.COUNTRY_REGION' | translate }}</label>
+        <p-autoComplete
+          [required]="true"
+          #CountryHQ="ngModel"
+          name="countryHQ"
+          [(ngModel)]="actionPlanEdit.concernedCountry"
+          [suggestions]="SearchDirective.searchResults"
+          field="name"
+          [forceSelection]="true"
+          (completeMethod)="SearchDirective.syncSearch($event, conf.concernedCountries, 'name')"
+          [ngClass]="{ 'isInvalid-autocomplete': CountryHQ.invalid && (CountryHQ.dirty || submitted) }"
+          [minLength]="1"
+          [dropdown]="true"
+          (onClear)="actionPlanEdit.concernedCountry = null"
+        >
+        </p-autoComplete>
+        <div *ngIf="CountryHQ.invalid && (CountryHQ.dirty || submitted)" class="msg">
+          {{ 'ESG.ESGACTIONPLAN.COUNTRY_REGION' | translate }} {{ 'REQUIRED.IS_REQUIRED' | translate }}
+        </div>
+      </div>
+    </ng-container>
+
+    <!-- CONTINUITY -->
+    <ng-container *featureToggle="'ESG.ESGACTIONPLAN.CONTINUOUS'">
+      <div *ngIf="!isGlobal" class="form-group p-col-6">
+        <div>
+          <p-radioButton
+            name="group1"
+            [value]="'Continuous'"
+            [(ngModel)]="plannedCompletitionDateStateValue"
+            label="{{ 'ESG.ESGACTIONPLAN.CONTINUOUS' | translate }}"
+            inputId="opt1"
+          ></p-radioButton>
+        </div>
+        <div>
+          <p-radioButton
+            name="group1"
+            [value]="'Immediate'"
+            [(ngModel)]="plannedCompletitionDateStateValue"
+            label="{{ 'ESG.ESGACTIONPLAN.IMMEDIATE' | translate }}"
+            inputId="opt2"
+          ></p-radioButton>
+        </div>
+      </div>
+    </ng-container>
+
+    <!-- ISSUE -->
+    <ng-container *featureToggle="'TABLE.ISSUE'">
+      <div class="form-group p-col-6">
+        <label class="control-label">{{ 'TABLE.ISSUE' | translate }}</label>
+        <div
+          #Issue
+          (invalidPlainText)="Issue.invalid = $event"
+          class="p-grid"
+          froala-directive
+          [(text)]="actionPlanEdit.issue"
+        ></div>
+      </div>
+    </ng-container>
+
+    <!-- benefitsForCompany -->
+    <ng-container *featureToggle="'ESG.BENEFITS_FOR_COMPANY'">
+      <div id="actionPlanBenefits" class="form-group p-col-6">
+        <label class="control-label">{{ 'ESG.BENEFITS_FOR_COMPANY' | translate }}</label>
+        <div
+          #benefitsForCompany
+          (invalidPlainText)="benefitsForCompany.invalid = $event"
+          class="p-grid"
+          froala-directive
+          [(text)]="actionPlanEdit.benefitsForCompany"
+        ></div>
+      </div>
+    </ng-container>
+
+    <!-- EXPECTED COST -->
+    <div id="actionPlanExpectedCost" class="form-group p-col-6" *featureToggle="'ESG.EXPECTEdD_COST'">
+      <label class="control-label">{{ 'Expected Cost' | translate }}</label>
+      <input
+        (keydown)="onDelete($event)"
+        (number)="actionPlanEdit.expectedCost = $event"
+        [stringToNumber]="actionPlanEdit.expectedCost ? actionPlanEdit.expectedCost.toString(10) : '0'"
+        name="CapExResources"
+        number-format
+        pInputText
+        type="text"
+      />
+    </div>
+
+    <!-- RESOURCES -->
+    <ng-container *featureToggle="'TABLE.RESOURCES_OP'">
+      <div class="form-group p-col-6">
+        <label class="control-label">{{ 'TABLE.RESOURCES_OP' | translate }}</label>
+        <input
+          (keydown)="onDelete($event)"
+          (number)="actionPlanEdit.resourcesOpEx = $event"
+          [stringToNumber]="actionPlanEdit.resourcesOpEx ? actionPlanEdit.resourcesOpEx.toString(10) : '0'"
+          name="OpExResources"
+          number-format
+          pInputText
+          type="text"
+        />
+      </div>
+      <div class="form-group p-col-6">
+        <label class="control-label">{{ 'TABLE.RESOURCES_CAP' | translate }}</label>
+        <input
+          (keydown)="onDelete($event)"
+          (number)="actionPlanEdit.resourcesCapEx = $event"
+          [stringToNumber]="actionPlanEdit.resourcesCapEx ? actionPlanEdit.resourcesCapEx.toString(10) : '0'"
+          name="CapExResources"
+          number-format
+          pInputText
+          type="text"
+        />
+      </div>
+    </ng-container>
+
+    <!-- COMMENT -->
+    <ng-container *featureToggle="'TABLE.COMMENT'">
+      <div class="form-group p-col-12">
+        <label class="control-label">{{ 'TABLE.COMMENT' | translate }}</label>
+        <div class="p-grid" froala-directive [(text)]="actionPlanEdit.comment"></div>
+      </div>
+    </ng-container>
+
+    <!-- PROGRESS -->
+    <ng-container *featureToggle="'TABLE.PROGRESS'">
+      <div class="form-group p-col-12">
+        <label class="control-label">{{ 'TABLE.PROGRESS' | translate }}</label>
+        <input type="tel" pInputText [(ngModel)]="actionPlanEdit.progress" [disabled]="true" />
+        <p-slider [disabled]="true" [(ngModel)]="actionPlanEdit.progress"></p-slider>
+      </div>
+    </ng-container>
+
+    <!-- DOCUMENT -->
+    <div class="p-col-12" *featureToggle="'TABLE.PROGRESS'">
+      <label class="control-label">Documents</label>
+      <div document-upload [documents]="actionPlanEdit.documents"></div>
+    </div>
+  </div>
+
+  <p-footer id="actionPlanFooter">
+    <button
+      pButton
+      pRipple
+      type="button"
+      class="gray-btn"
+      (click)="cancel()"
+      label="{{ 'BUTTON.CANCEL' | translate }}"
+    ></button>
+    <button
+      *featureToggle="'BUTTON.MONITORING'"
+      pButton
+      pRipple
+      type="button"
+      class="blue-btn"
+      (click)="monitoring()"
+      label="{{ 'BUTTON.MONITORING' | translate }}"
+    ></button>
+    <button
+      pButton
+      pRipple
+      type="button"
+      class="orange-btn"
+      (click)="save(Deliverable.invalid || OtherResponsible.invalid || FRCorrective.invalid)"
+      label="{{ 'BUTTON.SAVE' | translate }}"
+    ></button>
+  </p-footer>
+</div>

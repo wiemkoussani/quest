@@ -1,0 +1,21 @@
+<ul
+  *ngIf="choices?.length > 0"
+  #dropdownMenu
+  class="dropdown-menu"
+  [style.top.px]="position?.top"
+  [style.left.px]="position?.left"
+>
+  <li
+    *ngFor="let choice of choices; trackBy: trackById"
+    [class.active]="activeChoice === choice"
+    pTooltip="{{ choice.isStaticDateField ? choice.description : '' }}"
+  >
+    <a href="javascript:;" (click)="selectChoice.next(choice)" *ngIf="choice.fieldName">
+      {{ choice.fieldName }}
+      <span *ngIf="choice.fieldSetName"> [{{ choice.fieldSetName }}] </span>
+    </a>
+    <a *ngIf="choice && !choice.fieldName" href="javascript:;" (click)="selectChoice.next(choice)">
+      {{ choice }}
+    </a>
+  </li>
+</ul>

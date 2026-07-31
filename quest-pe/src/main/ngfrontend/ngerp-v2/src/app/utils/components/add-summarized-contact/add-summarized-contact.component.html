@@ -1,0 +1,156 @@
+<form #addForm="ngForm" id="formcontact">
+  <div class="form-group p-col-12">
+    <label class="control-label required">{{ 'CONTACTS.FIRST_NAME' | translate }}</label>
+    <input
+      #FirstName
+      pInputText
+      type="text"
+      input-validation
+      (invalidInput)="FirstName.invalid = $event"
+      name="firstName"
+      [(ngModel)]="newContact.firstName"
+      [ngClass]="{ isInvalid: (submitted || firstName.dirty) && firstName.invalid }"
+      (ngModelChange)="firstNameChanged($event)"
+      #firstName="ngModel"
+      class="CDinput"
+      required
+    />
+    <div *ngIf="firstName.invalid && (submitted || firstName.dirty)" class="msg">
+      {{ 'CONTACTS.FIRST_NAME_REQUIRED' | translate }}
+    </div>
+  </div>
+  <div class="form-group p-col-12">
+    <label class="control-label required">{{ 'CONTACTS.LAST_NAME' | translate }}</label>
+    <input
+      #LastName
+      pInputText
+      type="text"
+      input-validation
+      (invalidInput)="LastName.invalid = $event"
+      name="lastName"
+      [(ngModel)]="newContact.lastName"
+      [ngClass]="{ isInvalid: (submitted || lastName.dirty) && lastName.invalid }"
+      (ngModelChange)="lastNameChanged($event)"
+      #lastName="ngModel"
+      class="CDinput"
+      required
+    />
+    <div *ngIf="lastName.invalid && (submitted || lastName.dirty)" class="msg">
+      {{ 'CONTACTS.LAST_NAME_REQUIRED' | translate }}
+    </div>
+  </div>
+  <div class="form-group p-col-12">
+    <label class="control-label">{{ 'CONTACTS.EMPLOYED_BY' | translate }}</label>
+    <app-search-auto-complete [searchableEntities]="searchEntitiesForCompany" [(model)]="newContact.employedBy">
+    </app-search-auto-complete>
+
+    <!-- <div class="p-col-12 no-padding p-inputgroup" >
+                <span class="p-inputgroup-addon"><i class="fas fa-search"></i></span>
+                <p-autoComplete  #employedBy="ngModel" name="employedBy" field="displayName" [forceSelection]="true"
+                    (onClear)="selectedEmployer=null" [(ngModel)]="selectedEmployer" [suggestions]="filteredEmployers" (completeMethod)="filter($event)"
+                    [size]="15" [minLength]="1">
+                    <ng-template let-e pTemplate="item">
+                            <div class="p-grid">
+                                    <div class="p-col-fixed" width="25px">
+                                      <span class="dropdown-icon">
+                                            <i *ngIf="e.original.type === 'OTHER_COMPANY' || e.original.type === 'COMPANY'" class="far fa-building"></i>
+                                            <i *ngIf="e.original.type === 'CONTACT'" class="fa fa-user"></i>
+                                            <i *ngIf="e.original.type === 'INVESTOR'" class="fas fa-suitcase"></i>
+                                            <i *ngIf="e.original.type === 'FUND'" class="far fa-money-bill-alt"></i>
+                                      </span>
+                                    </div>
+                                    <div class="p-col">
+                                      <span>{{e.displayName}}</span>
+                                    </div>
+                            </div>
+                    </ng-template>
+                </p-autoComplete>
+                <button *ngIf="!data?.disableAddCompany" pTooltip="{{ 'CONTACTS.ADD_OTHER_COMPANY' | translate }}" tooltipPosition="right" type="button" pButton icon="far fa-building"  class="icon-btn blue-border-btn" (click)="addCompany()" id="addothercompanycontact"></button>
+            </div> -->
+  </div>
+
+  <div class="input-information form-group p-col-12">
+    <label class="control-label">{{ 'CONTACTS.ADD_CONTACT_CONTACT_OWNER' | translate }}</label>
+
+    <app-search-auto-complete
+      (onUnselect)="onUnselectContactOwner($event)"
+      [isMultipleSelection]="true"
+      [searchableEntities]="searchEntitiesForContactOwner"
+      [(model)]="newContact.contactOwner"
+      [isDisabled]="true"
+    >
+    </app-search-auto-complete>
+  </div>
+
+  <div class="form-group p-col-12" *ngIf="showJobTitle">
+    <label class="control-label">{{ 'CONTACTS.JOB_TITLE' | translate }}</label>
+    <input pInputText type="text" name="jobTitle" [(ngModel)]="newContact.jobTitle" #jobTitle="ngModel" />
+  </div>
+  <div class="form-group p-col-12">
+    <label class="control-label">Email</label>
+    <input
+      name="email"
+      pInputText
+      #email="ngModel"
+      [pattern]="emailRegex"
+      type="email"
+      [(ngModel)]="newContact.mainMail"
+      (ngModelChange)="validateEmail()"
+      [ngClass]="{ isInvalid: email.value && email.invalid && (email.dirty || submitted) }"
+      required
+    />
+    <div *ngIf="email.value && email.invalid && (email.dirty || submitted)" class="msg">
+      {{ 'USER_MANAGER.EMAIL_REQUIRED' | translate }}
+    </div>
+    <div *ngIf="alreadyExists" class="msg">
+      {{ 'USER_MANAGER.EMAIL_EXIST' | translate }}
+    </div>
+  </div>
+  <div class="form-group p-col-12">
+    <label class="control-label">{{ 'CONTACTS.PHONE' | translate }} </label>
+
+    <lib-custom-input
+      #phoneNumber="ngModel"
+      [(ngModel)]="phone"
+      [maxlength]="20"
+      class="phone"
+      placeholder="Enter phone number"
+      name="phone-Number"
+    ></lib-custom-input>
+  </div>
+  <div class="form-group p-col-12 country">
+    <label class="control-label">{{ 'CONTACTS.COUNTRY' | translate }}</label>
+    <p-autoComplete
+      #SearchDirective="searchDirective"
+      #countries="ngModel"
+      (completeMethod)="SearchDirective.syncSearch($event, countriesName, 'name')"
+      (onClear)="country = null"
+      [(ngModel)]="country"
+      [dropdown]="true"
+      [forceSelection]="true"
+      [minLength]="1"
+      [suggestions]="SearchDirective.searchResults"
+      field="name"
+      name="country"
+      search-directive
+    >
+    </p-autoComplete>
+  </div>
+  <p-footer>
+    <button
+      type="button"
+      pButton
+      label="{{ 'BUTTON.CANCEL' | translate }}"
+      (click)="closeEvent.emit('close')"
+      class="gray-btn"
+    ></button>
+    <button
+      type="submit"
+      pButton
+      (click)="onSubmit(FirstName.invalid || LastName.invalid)"
+      label="{{ 'BUTTON.SAVE' | translate }}"
+      class="orange-btn"
+      id="savecontact"
+    ></button>
+  </p-footer>
+</form>

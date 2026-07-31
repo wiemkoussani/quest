@@ -1,0 +1,8 @@
+<div ui-tree-handle data-nodrag class="tree-node tree-node-content">
+      <a class="btn btn-collapse btn-xs" ng-if="node.nodes && node.nodes.length > 0" data-nodrag ng-click="toggle(this)">
+		<span class="glyphicon" ng-class="{'glyphicon-chevron-right': collapsed, 'glyphicon-chevron-down': !collapsed}"></span>
+	 </a> {{node.title}}
+</div>
+<ol ui-tree-nodes data-nodrag ng-model="node.nodes" ng-class="{hidden: collapsed}">
+	<li ng-repeat="node in node.nodes" ui-tree-node ng-include="'treeNodes/childNode.html'">  </li>
+</ol>

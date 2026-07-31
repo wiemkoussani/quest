@@ -1,0 +1,328 @@
+<p-toast></p-toast>
+<div id="committeeSection">
+  <div class="header-component p-grid">
+    <div class="p-col-6">
+      <label class="component-title">{{ 'DEAL.COMMITTEE_LIST' | translate }}</label>
+    </div>
+    <div class="p-col-6" align="right">
+      <button
+        id="addCommitteeButton"
+        *ngIf="hasPermission('addCommittee') && hasUpdateAccessOperation()"
+        pButton
+        pRipple
+        type="button"
+        label="{{ 'COMPONENT_NAME.ADD_COMMITTEE' | translate }}"
+        (click)="addCommittee()"
+        class="orange-btn"
+      ></button>
+    </div>
+  </div>
+
+  <app-table-menu
+    id="committeeTableMenu"
+    (filterButtonClick)="displaySearch = !displaySearch"
+    [filterCounter]="totalOfFilteredElements"
+    [items]="items"
+    [filterElements]="formControlProperties"
+    demoFilterId="committeeFilterButton"
+    speedDialId="committeeListSpeedDial"
+  >
+  </app-table-menu>
+
+  <p-sidebar [(visible)]="displaySearch" position="right" #sidebarRef>
+    <div class="p-col-12 filter-section">
+      <div class="filer-header">
+        <button
+          title="close"
+          class="close-sidebar-btn"
+          type="button"
+          (click)="closeFilterSideBar()"
+          pButton
+          icon="pi pi-times"
+        ></button>
+        <div class="filter-title">
+          <span>Committee Filter</span>
+          <i class="pi pi-filter filter-icon"> </i>
+        </div>
+      </div>
+      <div class="p-col-12 no-padding">
+        <app-saved-search-Info
+          (cancel)="onSavedSearchInfoCancel()"
+          [currentSavedSearchName]="currentSavedSearchName"
+          *ngIf="currentSavedSearchName !== ''"
+        >
+        </app-saved-search-Info>
+
+        <p-fieldset legend="{{ 'FILTER.CRITERIA' | translate }}">
+          <div class="p-grid">
+            <div class="p-col-12 form-group">
+              <label class="control-label">Type</label>
+              <p-autoComplete
+                #searchDirective="searchDirective"
+                search-directive
+                #type="ngModel"
+                [required]="true"
+                name="type"
+                [(ngModel)]="filter.type"
+                [suggestions]="searchDirective.searchResults"
+                field="value"
+                [forceSelection]="true"
+                (completeMethod)="searchDirective.syncSearch($event, parameters.commiteeTypes, 'value')"
+                [minLength]="1"
+                [multiple]="true"
+                [dropdown]="true"
+                (onClear)="filter.type = []"
+              >
+              </p-autoComplete>
+            </div>
+
+            <div class="p-col-12 form-group">
+              <label class="control-label">Deal</label>
+              <p-autoComplete
+                #searchDirective="searchDirective"
+                search-directive
+                #DealTopic="ngModel"
+                [required]="true"
+                name="deal"
+                [(ngModel)]="selectedFilterDeals"
+                [suggestions]="searchDirective.searchResults"
+                field="dealName"
+                [forceSelection]="true"
+                [multiple]="true"
+                [dropdown]="true"
+                (completeMethod)="searchDirective.syncSearch($event, deals, 'dealName')"
+                [minLength]="1"
+                (onClear)="filter.deals = []"
+                [disabled]="dealMode && selectedFilterDeals.length > 0"
+              >
+              </p-autoComplete>
+            </div>
+
+            <div class="p-col-12 form-group">
+              <label class="control-label">{{ 'TABLE.FUND' | translate }}</label>
+              <p-autoComplete
+                search-directive
+                #searchDirective="searchDirective"
+                [(ngModel)]="selectedFilterFunds"
+                [suggestions]="searchDirective.searchResults"
+                field="name"
+                name="fund"
+                [multiple]="true"
+                [required]="true"
+                [dropdown]="true"
+                (completeMethod)="searchDirective.asyncSearch($event, searchService.searchFunds)"
+                [size]="30"
+                [minLength]="1"
+                [forceSelection]="true"
+                class="selected-item-with-icon"
+                [disabled]="(fundMode || dealMode) && selectedFilterFunds.length > 0"
+              >
+                <ng-template let-entry pTemplate="item">
+                  <div class="p-grid">
+                    <div class="p-col-fixed" width="25px">
+                      <span class="dropdown-icon">
+                        <i class="fa fa-briefcase"></i>
+                      </span>
+                    </div>
+                    <div class="p-col">
+                      <span>{{ entry.name }}</span>
+                    </div>
+                  </div>
+                </ng-template>
+              </p-autoComplete>
+            </div>
+
+            <div class="p-col-12 form-group">
+              <label class="control-label">Date</label>
+              <p-calendar
+                #Date="ngModel"
+                [required]="true"
+                name="Date"
+                [(ngModel)]="filter.startDate"
+                dateFormat="dd/mm/yy"
+                [showIcon]="true"
+              ></p-calendar>
+            </div>
+            <div class="p-col-12 form-group">
+              <label class="control-label">{{ 'FILTER.LOCATION' | translate }}</label>
+              <p-autoComplete
+                search-directive
+                #location="ngModel"
+                [required]="true"
+                name="location"
+                [(ngModel)]="filter.locations"
+                [suggestions]="searchDirective.searchResults"
+                field="value"
+                [forceSelection]="true"
+                (completeMethod)="searchDirective.syncSearch($event, parameters.committeeLocations, 'value')"
+                [minLength]="1"
+                [multiple]="true"
+                [dropdown]="true"
+                (onClear)="filter.locations = []"
+              ></p-autoComplete>
+            </div>
+          </div>
+          <div class="p-col-12 form-group">
+            <label class="control-label">Participants</label>
+            <p-autoComplete
+              #searchDirective="searchDirective"
+              search-directive
+              #parts="ngModel"
+              [required]="true"
+              name="parts"
+              [(ngModel)]="filter.participants"
+              [suggestions]="searchDirective.searchResults"
+              field="username"
+              [forceSelection]="true"
+              (completeMethod)="searchDirective.syncSearch($event, parameters.participants, 'username')"
+              [minLength]="1"
+              [multiple]="true"
+              [dropdown]="true"
+              (onClear)="filter.participants = []"
+            >
+            </p-autoComplete>
+          </div>
+          <div class="form-group p-col-12 btn-inline-input" align="right">
+            <button
+              class="gray-btn"
+              type="button"
+              pButton
+              label="{{ 'FILTER.RESET' | translate }}"
+              (click)="resetFilter()"
+            ></button>
+            <button
+              type="submit"
+              pButton
+              (click)="filterCommittees()"
+              class="orange-btn"
+              label="{{ 'FILTER.LABEL' | translate }}"
+            ></button>
+          </div>
+        </p-fieldset>
+        <app-saved-search
+          #savedSearchComponent
+          (saveNewSearch)="syncroniseFormWithNgModel()"
+          [formGroup]="filterForm"
+          [formToSaveAsString]="this.filter"
+          [savedSearchType]="'COMMITTEE'"
+          (selectedSavedSearch)="setFormValue($event)"
+        >
+        </app-saved-search>
+      </div>
+    </div>
+  </p-sidebar>
+  <q-table
+    id="committeeListTable"
+    [value]="committees"
+    [showSearchBar]="true"
+    [tableUtil]="tableUtil"
+    (onEdit)="editDblClickEventHandler($event.entity)"
+    (td)="tableDirective = $event"
+  >
+    <ng-container *ngFor="let committeeTemplate of committeeTemplates">
+      <ng-template
+        *ngIf="committeeTemplate.dtoField != null"
+        let-committee
+        qTemplate="{{ committeeTemplate.template }}"
+      >
+        {{ ContentUtil.getTransformedValue(committeeTemplate, committee) }}
+      </ng-template>
+    </ng-container>
+    <ng-template qTemplate="type" let-committee>
+      <app-filterable-column
+        [name]="committee?.committeeType?.value"
+        (iconClick)="patchFiler(committee?.committeeType?.value)"
+        >{{ committee?.committeeType?.value }}
+      </app-filterable-column>
+    </ng-template>
+    <ng-template qTemplate="fund" let-committee>
+      <app-clickable-column
+        [entityName]="committee?.fund?.name"
+        [styleClass]="'center-align'"
+        (iconClick)="onFundClick(committee?.fund?.id)"
+      >
+      </app-clickable-column>
+    </ng-template>
+
+    <ng-template qTemplate="date" let-committee>
+      <app-filterable-column
+        [name]="committee?.date"
+        [styleClass]="'center-align'"
+        (iconClick)="patchDate(committee?.date)"
+        >{{ committee?.date | date : 'dd/MM/yyyy' }}
+      </app-filterable-column>
+    </ng-template>
+
+    <ng-template qTemplate="location" let-committee>
+      <app-filterable-column
+        [isIconAppear]="isCommitteeLocation(committee?.committeeLocation?.type)"
+        [name]="committee?.committeeLocation?.value"
+        [styleClass]="'center-align'"
+        (iconClick)="patchLocation(committee?.committeeLocation?.value)"
+        >{{ committee?.committeeLocation?.value }}
+      </app-filterable-column>
+    </ng-template>
+
+    <ng-template qTemplate="deals" let-committee>
+      <div multiple-values-grid-column [valuesGridColumns]="committee.deals"></div>
+    </ng-template>
+    <ng-template qTemplate="controlButtons" let-committee>
+      <td
+        *ngIf="hasUpdateAccessOperation()"
+        [ngClass]="featureToggleService.isVisible('AUDIT.VIEW_HISTORY') ? 'tab-col-3btn' : 'tab-col-2btn'"
+      >
+        <div id="committeeActionsButtons">
+          <button
+            pButton
+            class="orange-btn"
+            icon="fa fa-pencil"
+            class="icon-btn blue-border-btn"
+            *ngIf="hasPermission('editCommittee')"
+            (click)="editCommittee(committee)"
+            [disabled]="!isCommitteeViewable(committee)"
+          ></button>
+
+          <button
+            pButton
+            class="icon-btn blue-border-btn"
+            (click)="showPanel($event, op)"
+            icon="fas fa fa-ellipsis-h"
+            pTooltip="More options"
+          ></button>
+
+          <p-overlayPanel #op class="panel-deal no-padding panel-snap" [ngStyle]="{ width: '400px' }">
+            <div
+              *ngIf="featureToggleService.isVisible('AUDIT.VIEW_HISTORY')"
+              (click)="viewHistory(committee)"
+              class="more-buttons-container"
+            >
+              <button class="blue-border-btn icon-btn More-buttons" icon="pi pi-file" pButton type="button"></button>
+              <span class="More-buttons-text">Audit</span>
+            </div>
+            <div class="more-buttons-container" (click)="deleteCommittee(committee)">
+              <button
+                class="icon-btn blue-border-btn More-buttons"
+                icon="pi pi-trash"
+                pButton
+                type="button"
+                [disabled]="!isCommitteeDeletable(committee)"
+              ></button>
+
+              <span class="More-buttons-text">{{ 'TABLE.DELETE' | translate }}</span>
+            </div>
+          </p-overlayPanel>
+        </div>
+      </td>
+    </ng-template>
+  </q-table>
+  <div *ngIf="!tableMode">
+    <p-paginator [rows]="20" [totalRecords]="totalRecords" (onPageChange)="paginate($event)"></p-paginator>
+  </div>
+
+  <app-waiting-state
+    [disappearAfterWithMilliSecond]="5000"
+    [waiting]="waitingForExport"
+    [operation]="Operations.EXPORTING"
+    [Item]="'Committee.csv'"
+  ></app-waiting-state>
+</div>

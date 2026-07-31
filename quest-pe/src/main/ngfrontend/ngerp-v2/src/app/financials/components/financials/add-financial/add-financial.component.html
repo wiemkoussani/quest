@@ -1,0 +1,163 @@
+<div *ngIf="data.isEdit" align="right">
+  <button
+    class="icon-btn gray-border-btn"
+    [disabled]="previousFinancialId == null"
+    icon="fa fa-angle-left"
+    (click)="loadFinancial('previous')"
+    pButton
+    type="button"
+    title="Previous Financial"
+  ></button>
+  <button
+    class="icon-btn gray-border-btn"
+    [disabled]="nextFinancialId == null"
+    icon="fa fa-angle-right"
+    (click)="loadFinancial('next')"
+    pButton
+    type="button"
+    title="Next Financial"
+  ></button>
+</div>
+<div>
+  <div [ngClass]="{ hide: financials == undefined }">
+    <form #GeneralInfoForm="ngForm">
+      <div class="p-grid">
+        <div class="form-group p-col-6">
+          <label class="control-label required">Financial Sector</label>
+          <input name="financialSector" [(ngModel)]="sector.value" [disabled]="true" pInputText type="text" />
+        </div>
+        <div class="form-group p-col-6">
+          <label class="control-label required">Year</label>
+          <p-autoComplete
+            #searchDirective="searchDirective"
+            search-directive
+            #Year="ngModel"
+            [required]="true"
+            name="Year"
+            [(ngModel)]="data.year"
+            [suggestions]="searchDirective.searchResults"
+            field="value"
+            (completeMethod)="searchDirective.syncSearch($event, years, 'value')"
+            [size]="30"
+            [minLength]="1"
+            [forceSelection]="true"
+            [dropdown]="true"
+            (onClear)="onClear('Year')"
+            [ngClass]="{ 'isInvalid-autocomplete': (submitted || Year.dirty) && Year.invalid }"
+          >
+          </p-autoComplete>
+          <div *ngIf="Year.invalid && (submitted || Year.dirty)" class="msg">Year is required</div>
+        </div>
+      </div>
+      <div class="p-grid">
+        <div class="form-group p-col-6">
+          <label class="control-label required">Currency</label>
+          <p-autoComplete
+            #Ccy="ngModel"
+            [required]="true"
+            name="Ccy"
+            [(ngModel)]="data.currency"
+            [suggestions]="searchDirective.searchResults"
+            field="name"
+            (completeMethod)="searchDirective.syncSearch($event, currencies, 'name')"
+            [size]="30"
+            [minLength]="1"
+            [forceSelection]="true"
+            [dropdown]="true"
+            (onClear)="onClear('Currency')"
+            [ngClass]="{ 'isInvalid-autocomplete': (submitted || Ccy.dirty) && Ccy.invalid }"
+          >
+          </p-autoComplete>
+          <div *ngIf="Ccy.invalid && (submitted || Ccy.dirty)" class="msg">Currency is required</div>
+        </div>
+        <div class="form-group p-col-6">
+          <label class="control-label required">Financial type</label>
+          <p-autoComplete
+            #Type="ngModel"
+            [required]="true"
+            name="Type"
+            [(ngModel)]="data.financialType"
+            [suggestions]="searchDirective.searchResults"
+            field="value"
+            (completeMethod)="searchDirective.syncSearch($event, financialTypes, 'value')"
+            [size]="30"
+            [minLength]="1"
+            [forceSelection]="true"
+            [dropdown]="true"
+            (onClear)="onClear('FinancialType')"
+            (onSelect)="changeView(data.financialType)"
+            [ngClass]="{ 'isInvalid-autocomplete': (submitted || Type.dirty) && Type.invalid }"
+          >
+          </p-autoComplete>
+          <div *ngIf="Type.invalid && (submitted || Type.dirty)" class="msg">Financial Type is required</div>
+        </div>
+      </div>
+      <div class="p-grid">
+        <div class="form-group p-col-6">
+          <label class="control-label">Financial Status</label>
+          <p-autoComplete
+            #Status="ngModel"
+            [required]="true"
+            name="Status"
+            [(ngModel)]="data.financialStatus"
+            [suggestions]="searchDirective.searchResults"
+            field="value"
+            (completeMethod)="searchDirective.syncSearch($event, financialStatus, 'value')"
+            [size]="30"
+            [minLength]="1"
+            [forceSelection]="true"
+            [dropdown]="true"
+            (onClear)="onClear('FinancialStatus')"
+          >
+          </p-autoComplete>
+        </div>
+        <div class="form-group p-col-6 btn-inline-input">
+          <p-checkbox
+            label="Consolidated"
+            name="group2"
+            binary="true"
+            value="data.consolidated"
+            [(ngModel)]="data.consolidated"
+          ></p-checkbox>
+          <p-radioButton name="entryOrexit" value="ENTRY" label="Entry" [(ngModel)]="data.entryOrExit"></p-radioButton>
+          <p-radioButton name="entryOrexit" value="EXIT" label="Exit" [(ngModel)]="data.entryOrExit"></p-radioButton>
+        </div>
+      </div>
+      <div class="p-grid">
+        <div class="form-group p-col-12">
+          <label class="control-label">Comment</label>
+          <div
+            #FRComment
+            (invalidPlainText)="FRComment.invalid = $event"
+            class="p-grid froala-max-width"
+            froala-directive
+            [(text)]="data.comment"
+          ></div>
+        </div>
+        <div class="form-group p-col-12">
+          <label class="control-label">Document</label>
+          <div class="p-col-12">
+            <div document-upload [documents]="data.documents"></div>
+          </div>
+        </div>
+      </div>
+    </form>
+  </div>
+  <div [ngClass]="{ hide: !banking }">
+    <div #financialBanking></div>
+  </div>
+  <div [ngClass]="{ hide: !classic }">
+    <div #financialClassic></div>
+  </div>
+  <div [ngClass]="{ hide: !reducedClassic }">
+    <div #reducedFinancialClassic></div>
+  </div>
+  <div [ngClass]="{ hide: !insurance }">
+    <div #financialInsurance></div>
+  </div>
+</div>
+<p-footer>
+  <button pButton type="button" label="Cancel" (click)="cancel()" class="gray-btn"></button>
+  <button pButton type="button" label="Save" (click)="saveFinancial(FRComment.invalid)" class="orange-btn"></button>
+</p-footer>
+<p-toast></p-toast>

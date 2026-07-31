@@ -1,0 +1,340 @@
+<div class="p-inputgroup" #mainDiv>
+  <span class="p-inputgroup-addon"><i class="fas fa-search"></i></span>
+
+  <p-autoComplete
+    (click)="onSearchClick()"
+    (onKeyUp)="toggleSearchHistory.next(false)"
+    #searchDirective="searchDirective"
+    #AutoCompleteInput
+    search-directive
+    [suggestions]="suggessions"
+    field="name"
+    required
+    [group]="searchHistoryActive ? !lastFromHistoryMode : true"
+    (ngModelChange)="onModelChange($event)"
+    #autoCompleteInput="ngModel"
+    name="autoCompleteInput"
+    [(ngModel)]="model"
+    completeOnFocus="true"
+    (completeMethod)="search(searchDirective, $event)"
+    (onSelect)="onAutoCompleteSelect($event)"
+    (onUnselect)="onAutoCompleteUnselect($event)"
+    [forceSelection]="shouldForceSelection"
+    [style]="{ width: '100%' }"
+    [inputStyle]="{ width: '100%' }"
+    [size]="30"
+    [minLength]="1"
+    [multiple]="true"
+    class="selected-item-with-icon"
+    [ngClass]="{
+      isInvalid:
+        autoCompleteInput.invalid && (autoCompleteInput.dirty || isSubmitted) && !shouldOpenWindow && isFieldRequired
+    }"
+    placeholder="Search"
+    (onHide)="this.shouldDisplayAllData = false"
+    [showEmptyMessage]="searchHistoryActive ? !lastFromHistoryMode : true"
+    scrollHeight="600px"
+    size="100%"
+    [disabled]="isDisabled"
+    (input)="setInputText($event)"
+    (keyup.enter)="onEnterKeyPressed()"
+    [appendTo]="appendTo"
+    (focusout)="resetText($event)"
+    (keydown.enter)="keydownEnterEvent($event)"
+  >
+    <ng-template pTemplate="header">
+      <span *ngIf="lastFromHistoryMode && searchHistoryActive" class="title-style"> Recent Search </span>
+    </ng-template>
+
+    <ng-template let-selected pTemplate="selectedItem">
+      <span *ngIf="selected" class="selected-container">
+        <img
+          *ngIf="selected.type === 'COMPANY'"
+          [src]="imageEntry[selected.id] || 'assets/img/building.png'"
+          class="image-container-selected"
+        />
+
+        <img
+          *ngIf="selected.type === 'USER'"
+          [src]="imageEntry[selected.id] || 'assets/img/user-1.png'"
+          class="image-container-selected"
+        />
+
+        <img
+          *ngIf="selected.type === 'CONTACT'"
+          [src]="imageEntry[selected.id] || 'assets/img/user-1.png'"
+          class="image-container-selected"
+        />
+
+        <img
+          *ngIf="selected.type === 'TAG'"
+          [src]="imageEntry[selected.id] || 'assets/img/tag.png'"
+          class="image-container-selected"
+        />
+
+        <img
+          *ngIf="selected.type === 'FUND'"
+          [src]="imageEntry[selected.id] || 'assets/img/fund-icon.png'"
+          class="image-container-selected"
+        />
+
+        <img
+          *ngIf="selected.type === 'INVESTOR'"
+          [src]="imageEntry[selected.id] || 'assets/img/user-1.png'"
+          class="image-container-selected"
+        />
+
+        <img
+          *ngIf="selected.type === 'DEAL'"
+          [src]="imageEntry[selected.id] || 'assets/img/deal-icon.png'"
+          class="image-container-selected"
+        />
+
+        <span class="selected">{{ selected.name || selected.dealShortName || selected.companyName }}</span>
+      </span>
+    </ng-template>
+    <ng-template let-entry pTemplate="item">
+      {{ processAutoCompleteEntry(entry) }}
+      <div class="p-grid search-content">
+        <div class="p-col-fixed" width="25px">
+          <span class="dropdown-icon">
+            <i *ngIf="entry.type === 'COMPANY'" class="container">
+              <img
+                [src]="imageEntry[entry.id] || 'assets/img/building.png'"
+                [ngClass]="imageEntry[entry.id] ? 'image-static-container' : 'image-container'"
+            /></i>
+
+            <i *ngIf="entry.type === 'CONTACT'" class="container">
+              <img
+                [src]="imageEntry[entry.id] || 'assets/img/user-1.png'"
+                [ngClass]="imageEntry[entry.id] ? 'image-static-container' : 'image-container'"
+            /></i>
+
+            <i *ngIf="entry.type === 'USER'" class="container">
+              <img
+                [src]="imageEntry[entry.id] || 'assets/img/user-1.png'"
+                [ngClass]="imageEntry[entry.id] ? 'image-static-container' : 'image-container'"
+            /></i>
+
+            <i *ngIf="entry.type === 'TAG'" class="container">
+              <img
+                src="assets/img/tag.png"
+                [ngClass]="imageEntry[entry.id] ? 'image-static-container' : 'image-container'"
+            /></i>
+
+            <i *ngIf="entry.type === 'FUND'" class="container">
+              <img
+                src="assets/img/Total-value-white.png"
+                [ngClass]="imageEntry[entry.id] ? 'image-static-container' : 'image-container'"
+            /></i>
+
+            <i *ngIf="entry.type === 'FUNDRAISING'" class="container">
+              <img
+                src="assets/img/distributed-white.png"
+                [ngClass]="imageEntry[entry.id] ? 'image-static-container' : 'image-container'"
+            /></i>
+
+            <i *ngIf="entry.type === 'INVESTOR'" class="container">
+              <img
+                src="assets/img/investor-icon.png"
+                [ngClass]="imageEntry[entry.id] ? 'image-static-container' : 'image-container'"
+            /></i>
+
+            <i *ngIf="entry.type === 'DEAL'" class="container">
+              <img
+                src="assets/img/deal-icon.png"
+                [ngClass]="imageEntry[entry.id] ? 'image-static-container' : 'image-container'"
+            /></i>
+          </span>
+        </div>
+        <div class="p-col">
+          <span
+            class="name-container"
+            *ngIf="entry.type === 'COMPANY'"
+            pTooltip="{{ getTooltipDescriptionForCompany(entry.id) }}"
+          >
+            <span class="name">
+              {{ entry.name }}
+            </span>
+
+            <i class="first-level-description">{{ getDescriptionCompany(entry.id) }} </i>
+          </span>
+
+          <span
+            class="name-container"
+            *ngIf="entry.type === 'CONTACT'"
+            pTooltip="{{ getTooltipDescriptionForContact(entry.id) }}"
+          >
+            <span class="name">
+              {{ entry.name }}
+            </span>
+            <i class="first-level-description">{{ getDescriptionContact(entry.id) }}</i>
+          </span>
+
+          <span
+            class="name-container"
+            *ngIf="entry.type === 'USER'"
+            pTooltip="{{ getTooltipDescriptionForUser(entry.id) }}"
+          >
+            <span class="name">
+              {{ entry.name }}
+            </span>
+            <i class="first-level-description">{{ getDescriptionUser(entry.id) }}</i>
+          </span>
+
+          <span
+            class="name-container"
+            *ngIf="entry.type === 'FUND'"
+            pTooltip="{{ getTooltipDescriptionForFund(entry.id) }} "
+          >
+            <span class="name">
+              {{ entry.name }}
+            </span>
+
+            <i class="first-level-description">{{ getDescriptionFund(entry.id) }}</i>
+          </span>
+
+          <span class="name-container" *ngIf="entry.type === 'TAG'">
+            <span class="name">
+              {{ entry.name }}
+            </span>
+          </span>
+
+          <span class="name-container" *ngIf="entry.type === 'INVESTOR'">
+            <span class="name">
+              {{ entry.name }}
+            </span>
+            <i class="first-level-description">{{ getDescriptionInvestor(entry.id) }}</i>
+          </span>
+
+          <span class="name-container" *ngIf="entry.type === 'SPV'">
+            <span class="name">
+              {{ entry.name }}
+            </span>
+          </span>
+
+          <span class="name-container" *ngIf="entry.type === 'FUNDRAISING'">
+            <span class="name">
+              {{ entry.name }}
+            </span>
+          </span>
+
+          <span class="name-container" *ngIf="entry.type === 'DEAL'">
+            <span class="name">
+              {{ entry.dealShortName }}
+            </span>
+            <i class="first-level-description">{{ entry.concreteStatus ?? 'Pipeline' }}</i>
+          </span>
+
+          <div>
+            <img *ngIf="countryEntry[entry.id]" [src]="countryEntry[entry.id]" class="country-container" />
+          </div>
+        </div>
+      </div>
+    </ng-template>
+
+    <ng-template pTemplate="footer">
+      <span style="display: flex; justify-content: center">
+        <button
+          *ngIf="isShowMareVisible"
+          class="showmore-btn"
+          pButton
+          type="button"
+          (click)="showMore($event)"
+          [label]="shouldDisplayAllData ? '^' : '...'"
+        ></button>
+        <span *ngIf="isNoResultVisible" class="no-result"> No result was found</span>
+      </span>
+    </ng-template>
+  </p-autoComplete>
+
+  <button
+    *ngIf="
+      containsSearchableEntity(contactEnum) &&
+      !shouldOpenWindow &&
+      !isDisabled &&
+      this.hasPermission('addContact') &&
+      isAddEntityActive
+    "
+    pTooltip="{{ 'CONTACTS.ADD_CONTACT' | translate }}"
+    tooltipPosition="right"
+    type="button"
+    pButton
+    icon="fas fa-user-plus"
+    class="icon-btn blue-border-btn"
+    contact-otherCompany-window-display
+    [dataInput]="windowDisplayConfig.CONTACT_SINGULAR_CONFIG"
+    [(entity)]="newEntity"
+    (entityChange)="addEntity()"
+  ></button>
+  <button
+    *ngIf="
+      containsSearchableEntity(companyEnum) &&
+      !shouldOpenWindow &&
+      !isDisabled &&
+      isDisplayed &&
+      !isCompanyInvestor &&
+      companyCategory == 'other' &&
+      this.hasPermission('addCompany') &&
+      isAddEntityActive
+    "
+    pTooltip="{{ 'CONTACTS.ADD_OTHER_COMPANY' | translate }}"
+    tooltipPosition="right"
+    type="button"
+    pButton
+    icon="fas fa-building"
+    class="icon-btn blue-border-btn"
+    contact-otherCompany-window-display
+    [dataInput]="windowDisplayConfig.OTHER_COMPANY_SINGULAR_CONFIG"
+    [(entity)]="newEntity"
+    (entityChange)="addEntity()"
+    id="addcompanyauto"
+  ></button>
+  <button
+    *ngIf="
+      containsSearchableEntity(companyEnum) &&
+      !shouldOpenWindow &&
+      companyCategory == 'investor' &&
+      this.hasPermission('addCompany') &&
+      isAddEntityActive
+    "
+    pTooltip="{{ 'CONTACTS.ADD_INVESTOR_COMPANY' | translate }}"
+    tooltipPosition="right"
+    type="button"
+    pButton
+    icon="fas fa-building"
+    class="icon-btn blue-border-btn"
+    contact-otherCompany-window-display
+    [dataInput]="windowDisplayConfig.INVESTOR_COMPANY_SINGULAR_CONFIG"
+    [(entity)]="newEntity"
+    (entityChange)="addEntity()"
+    id="addcompanyauto"
+  ></button>
+  <button
+    *ngIf="
+      containsSearchableEntity(companyEnum) &&
+      !shouldOpenWindow &&
+      companyCategory == 'deal' &&
+      this.hasPermission('addCompany') &&
+      isAddEntityActive
+    "
+    pTooltip="{{ 'CONTACTS.ADD_DEAL_COMPANY' | translate }}"
+    tooltipPosition="right"
+    type="button"
+    pButton
+    icon="fas fa-building"
+    class="icon-btn blue-border-btn"
+    contact-otherCompany-window-display
+    [dataInput]="windowDisplayConfig.DEAL_COMPANY_SINGULAR_CONFIG"
+    [(entity)]="newEntity"
+    (entityChange)="addEntity()"
+    id="addcompanyauto"
+  ></button>
+</div>
+
+<div
+  *ngIf="autoCompleteInput.invalid && (autoCompleteInput.dirty || isSubmitted) && !shouldOpenWindow && isFieldRequired"
+  class="msg"
+>
+  {{ requireMessage }}
+</div>

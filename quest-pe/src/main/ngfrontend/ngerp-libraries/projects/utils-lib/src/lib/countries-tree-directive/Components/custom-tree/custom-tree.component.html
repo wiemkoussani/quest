@@ -1,0 +1,113 @@
+<div #input class="p-inputgroup">
+  <p-autoComplete
+    #elements
+    #SearchDirective="searchDirective"
+    search-directive
+    [(ngModel)]="elementsToBeDisplayed"
+    [suggestions]="SearchDirective.searchResults"
+    (completeMethod)="SearchDirective.syncSearch($event, searchArray, 'label')"
+    [multiple]="true"
+    (onSelect)="updateSelectedElements(true, $event.value, 'auto complete')"
+    (onUnselect)="removeChip($event)"
+    (onBlur)="touched = true"
+  >
+    <ng-template let-element pTemplate="selectedItem">
+      <div *ngIf="checkSelection(element)">
+        {{ element.displayLabel }}
+        <ng-container *ngIf="!element?.selectable">
+          <ng-container *ngFor="let child of element?.children">
+            <ng-container *ngIf="child?.selectable && withPercentage">
+              {{ child.displayLabel }}
+              <i
+                (click)="$event.stopPropagation(); selectNodeAndChildren(child, false, false); equalizePourcent()"
+                class="p-autocomplete-token-icon p-autocomplete-token-icon-margin pi pi-times-circle ng-tns-c168-76 ng-star-inserted"
+              ></i>
+            </ng-container>
+            <ng-container *ngIf="child?.selectable && !withPercentage">
+              {{ child.label }}
+            </ng-container>
+          </ng-container>
+        </ng-container>
+      </div>
+    </ng-template>
+  </p-autoComplete>
+
+  <button
+    pButton
+    type="button"
+    class="edit-country"
+    *ngIf="!show && type === 'region'"
+    icon="fas fa-globe-europe"
+    (click)="show = !show; panel.toggle($event, elements)"
+  ></button>
+  <button
+    pButton
+    type="button"
+    class="edit-country"
+    *ngIf="!show && type === 'sector'"
+    icon="fas fa-industry"
+    (click)="show = !show; panel.toggle($event, elements)"
+  ></button>
+  <button
+    pButton
+    type="button"
+    class="edit-country"
+    *ngIf="!show && type === 'category'"
+    [icon]="icon"
+    (click)="show = !show; panel.toggle($event, elements)"
+  ></button>
+  <button
+    pButton
+    type="button"
+    class="edit-country"
+    *ngIf="show"
+    icon="pi pi-times"
+    (click)="show = !show; panel.toggle($event, elements)"
+  >
+    <!-- closePanel() -->
+  </button>
+  <button
+    pButton
+    type="button"
+    class="edit-country"
+    *ngIf="withInput"
+    icon="fas fa-chart-pie"
+    (click)="displayPercentageDistribution()"
+  ></button>
+</div>
+
+<p-overlayPanel appendTo="input" styleClass="overlay-tree" [dismissable]="true" #panel>
+  <input
+    type="text"
+    class="searchInput searchBorder"
+    pInputText
+    placeholder="&#61442;"
+    [(ngModel)]="filter"
+    (ngModelChange)="search()"
+  />
+  <p-tree styleClass="dropdown-tree" [value]="treeData">
+    <ng-template let-node pTemplate="default">
+      <div
+        class="checkbox-wrapper"
+        [ngClass]="{ elements: node.children == undefined }"
+        (click)="$event.stopPropagation()"
+      >
+        <span *ngIf="node.checkable">
+          <label class="custom-checkbox" [class.indeterminate]="node?.partialSelected">
+            <input
+              type="checkbox"
+              [checked]="node.selectable"
+              (change)="updateSelectedElements($event.target.checked, node, 'tree')"
+              (click)="$event.stopPropagation()"
+            />
+            <span class="checkmark"></span>
+          </label>
+        </span>
+
+        <span (click)="node.checkable && updateSelectedElements({ checked: !node.selectable }, node, 'tree')">
+          {{ node.label }}
+        </span>
+      </div>
+    </ng-template>
+  </p-tree>
+</p-overlayPanel>

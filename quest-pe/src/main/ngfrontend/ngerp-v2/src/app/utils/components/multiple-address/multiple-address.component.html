@@ -1,0 +1,78 @@
+<div class="p-grid">
+  <div class="form-group p-col-6 pull-left height">
+    <label class="control-label">{{ 'CONTACTS.ADDRESS' | translate }}</label>
+    <input #addresses [(ngModel)]="address.address" class="CDinput" name="address" pInputText type="text" />
+  </div>
+  <div class="form-group p-col-6">
+    <div class="p-col-12 no-padding">
+      <label class="control-label">Type</label>
+    </div>
+    <p-autoComplete
+      #addressType="ngModel"
+      #searchDirective="searchDirective"
+      (completeMethod)="searchDirective.syncSearch($event, addressTypes, 'value')"
+      [(ngModel)]="address.type"
+      [dropdown]="true"
+      [forceSelection]="true"
+      [minLength]="1"
+      [suggestions]="searchDirective.searchResults"
+      field="value"
+      name="addressType"
+      search-directive
+      appendTo="body"
+    ></p-autoComplete>
+  </div>
+</div>
+<div class="p-grid">
+  <div class="form-group p-col-6 pull-left height">
+    <label class="control-label">{{ 'CONTACTS.CITY' | translate }}</label>
+    <input
+      #cities="ngModel"
+      [(ngModel)]="address.city"
+      class="CDinput"
+      input-validation
+      name="city"
+      pInputText
+      type="text"
+    />
+  </div>
+  <div class="form-group p-col-6 country">
+    <label class="control-label">{{ 'CONTACTS.COUNTRY' | translate }}</label>
+    <p-autoComplete
+      #SearchDirective="searchDirective"
+      #countries="ngModel"
+      (completeMethod)="SearchDirective.syncSearch($event, countriesName, 'name')"
+      (onClear)="address.country = null"
+      [(ngModel)]="address.country"
+      [dropdown]="true"
+      [forceSelection]="true"
+      [minLength]="1"
+      [suggestions]="SearchDirective.searchResults"
+      field="name"
+      name="country"
+      search-directive
+      appendTo="body"
+    >
+    </p-autoComplete>
+  </div>
+</div>
+<div class="p-grid">
+  <div class="form-group p-col-6 pull-left height">
+    <label class="control-label">{{ 'CONTACTS.STATE' | translate }}</label>
+    <input #state [(ngModel)]="address.state" class="CDinput" name="state" pInputText type="text" />
+  </div>
+  <div class="form-group p-col-6 pull-left height">
+    <label class="control-label">{{ 'CONTACTS.ZIP_CODE' | translate }}</label>
+    <input #zipCode [(ngModel)]="address.zip" class="CDinput" name="zipCode" pInputText type="text" />
+  </div>
+  <div class="p-col-12 right-btn">
+    <button
+      (click)="addOtherAddresses()"
+      class="center blue-border-btn"
+      label="{{ 'CONTACTS.OTHERS' | translate }} ({{ getOtherAddressesCount() }})"
+      pButton
+      type="button"
+      id="addSecondaryAddressButton"
+    ></button>
+  </div>
+</div>

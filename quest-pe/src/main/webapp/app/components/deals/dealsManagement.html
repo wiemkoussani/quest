@@ -1,0 +1,167 @@
+<div class="container-fluid height-all">
+	<div class="row">
+		<div class="header-view">
+			<h4 class="header-view_title"> {{title}}</h4>
+		</div>
+		<div class="content-view height-all deal-container">
+			<div class="breadcrumbs-container">
+				<ul class="breadcrumbs-menu-main">
+					<li class="item-breadcumbs">
+				    	<svg class="home-breadcrumbs" ng-click="openSubMenu('principalMenu')" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:svg="http://www.w3.org/2000/svg" xmlns="http://www.w3.org/2000/svg" xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" fill="#000000" version="1.1" x="0px" y="0px" viewBox="0 0 100 100">
+							<g transform="translate(0,-952.36218)"><path style="text-indent:0;text-transform:none;direction:ltr;block-progression:tb;baseline-shift:baseline;color:#000000;enable-background:accumulate;" d="m 49.994492,961.78371 c -0.61421,0.011 -1.23798,0.22983 -1.84375,0.625 l -38.000001,30 c -0.9761601,0.96925 -1.6623901,3.05625 -0.6562501,4.34375 1.0061301,1.28751 3.1221901,1.46026 4.3437501,0.375 l 36.156251,-28.53125 36.15625,28.53125 c 1.22156,1.08526 3.38223,0.94616 4.34375,-0.375 0.84367,-1.15924 0.63613,-3.37746 -0.65625,-4.34375 l -38,-30 c -0.62489,-0.43912 -1.22954,-0.63599 -1.84375,-0.625 z m -24,29.28125 -6,4.75 0,28.96874 a 3.0003,3.0003 0 0 0 3,3 l 19,0 a 3.0003,3.0003 0 0 0 3,-3 l 0,-17 10,0 0,17 a 3.0003,3.0003 0 0 0 3,3 l 19,0 a 3.0003,3.0003 0 0 0 3,-3 l 0,-28.96874 -6,-4.75 0,30.71874 -13,0 0,-17 a 3.0003,3.0003 0 0 0 -3,-3 l -16,0 a 3.0003,3.0003 0 0 0 -3,3 l 0,17 -13,0 0,-30.71874 z" fill="#000000" fill-opacity="1" stroke="none" marker="none" visibility="visible" display="inline" overflow="visible"></path></g></svg>
+				    	<span class="label-breadcrumbs" ng-if="!subMenu && !showItem">{{viewTitle}}</span>			    	
+				    </li>
+				    <li class="item-breadcumbs" ng-if="alertsAndReceivables">
+				    	<i class="fa fa-angle-right" aria-hidden="true"></i>
+				    	<span class="label-breadcrumbs" ng-click="openSubMenu('alertsAndReceivables')">Alerts and Receivables</span>
+				    </li>
+				    <li class="item-breadcumbs" ng-if="profileMenu">
+				    	<i class="fa fa-angle-right" aria-hidden="true"></i>
+				    	<span class="label-breadcrumbs" ng-click="openSubMenu('profile')">Profile</span>
+				    </li>
+				    <li class="item-breadcumbs" ng-if="esgMenu">
+				    	<i class="fa fa-angle-right" aria-hidden="true"></i>
+				    	<span class="label-breadcrumbs" ng-click="openSubMenu('esg')" >ESG</span>
+				    </li>
+				    <li class="item-breadcumbs" ng-if="financialMenu">
+				    	<i class="fa fa-angle-right" aria-hidden="true"></i>
+				    	<span class="label-breadcrumbs" ng-click="openSubMenu('financials')">Financial</span>
+				    </li>
+				     <li class="item-breadcumbs" ng-if="exit">
+				    	<i class="fa fa-angle-right" aria-hidden="true"></i>
+				    	<span class="label-breadcrumbs" ng-click="openSubMenu('exit')">Exit</span>
+				    </li>
+   				</ul>
+   				
+   				<!-- Principal Menu -->
+   				<div class="breadcrumbs-menu-container">
+    				<ul class="breadcrumbs-menu" ng-if="principalMenu">
+    				 	<li class="item-style" ui-sref="aboutDeal({id: dealId})" ng-click="openView('About the deal');openSubMenu('profile')" ng-class="{'active-submenu':profileMenu}">
+<!-- 						<li class="item-style" ng-click="openSubMenu('profile')" ng-class="{'active-submenu':profileMenu}"> -->
+							<i class="fa fa-user" aria-hidden="true"></i>
+						 	<span>Profile</span>
+						</li>
+						<li class="item-style" ui-sref="alertsAndReceivablesAlerts({id: dealId})" ng-click="openView('Alerts');openSubMenu('alertsAndReceivables')" ng-class="{'active-submenu':alertsAndReceivables}">
+							<i class="fa fa-bell" aria-hidden="true"></i>
+						 	<span>Alerts and Receivables</span>
+						</li>
+						<li  class="item-style" ng-click="checkCondition()" ng-class="{'selected-view active-submenu':isActive('Investment And Cashflows')}">
+							<i class="fa fa-money" aria-hidden="true"></i>
+							<span>Investment And Cashflows</span>
+						</li>
+						<li class="item-style"   ui-sref="financials({id: dealId})" ng-click="openView('Financials')" ng-class="{'selected-view active-submenu':isActive('Financials')}">
+							<i class="fa fa-briefcase" aria-hidden="true"></i>
+							<span>Financials</span>
+						</li>
+						<li class="item-style" ui-sref="ficheESG({id: dealId})" ng-click="openView('Fiche ESG');openSubMenu('esg')" ng-class="{'active-submenu':esgMenu}">
+							<i class="fa fa-globe" aria-hidden="true"></i>
+							<span>ESG</span>
+						</li>
+						<li class="item-style" ui-sref="team({id: dealId})" ng-click="openView('Team')" ng-class="{'selected-view active-submenu':isActive('Team')}">
+							<i class="fa fa-users" aria-hidden="true"></i>
+						 	<span>Team</span> 
+						</li>
+						<li class="item-style" ui-sref="checklists({id: dealId})" ng-click="openView('Checklists')" ng-class="{'selected-view active-submenu':isActive('Checklists')}">
+							<i class="fa fa-list" aria-hidden="true"></i>
+						 	<span>Checklists</span>
+						</li>
+						<li class="item-style" ui-sref="exitOutlook({id: dealId})" ng-click="openView('Exit Outlook');openSubMenu('exit')" ng-class="{'active-submenu':exit}">
+							<i class="fa fa-list" aria-hidden="true"></i>
+						 	<span>Exit</span>
+						</li>
+  					</ul>
+  					
+  					<!-- ESG -->
+  					<ul class="breadcrumbs-menu submenu" ng-if="esgMenu">
+  						<li class="item-style" ui-sref="ficheESG({id: dealId})" ng-click="openView('Fiche ESG')" ng-class="{'selected-view':isActive('Fiche ESG')}">
+							<i class="fa fa-file-text-o" aria-hidden="true"></i>
+							<span>Fiche ESG</span>
+						</li>
+						<li class="item-style" ui-sref="actionPlan({id: dealId})" ng-click="openView('Action Plan')" ng-class="{'selected-view':isActive('Action Plan')}">
+							<i class="fa fa-handshake-o" aria-hidden="true"></i>
+							<span>Action Plan</span>
+						</li>
+						<li class="item-style" ui-sref="impacts({id: dealId})" ng-click="openView('Impacts')" ng-class="{'selected-view':isActive('Impacts')}">
+							<i class="fa fa-list-alt" aria-hidden="true"></i>
+							<span>Impact Data</span>
+						</li>
+  					</ul>
+  					
+  					<!-- Financials -->
+  					<ul class="breadcrumbs-menu submenu" ng-if="financialMenu">
+						<li class="item-style" ui-sref="financials({id: dealId})" ng-click="openView('Financials')" ng-class="{'selected-view':isActive('Financials')}">
+							<i class="fa fa-list-alt" aria-hidden="true"></i>
+							<span>Financials </span>
+						</li>
+  					</ul>
+  					
+  					<!-- Profile -->
+    				<ul class="breadcrumbs-menu submenu" ng-if="profileMenu">
+    					<li class="item-style" ui-sref="aboutDeal({id: dealId})" ng-click="openView('About the deal')" ng-class="{'selected-view':isActive('About the deal')}">
+							<i class="fa fa-handshake-o" aria-hidden="true"></i>
+							<span>About the deal</span>
+						</li>
+						<li class="item-style" ui-sref="aboutCompany({id: dealId})" ng-click="openView('About the company')" ng-class="{'selected-view':isActive('About the company')}">
+							<i class="fa fa-building" aria-hidden="true"></i>
+							<span>About the company</span>
+						</li>
+						<li class="item-style" ui-sref="activitiesAndMeetings({id: dealId})" ng-click="openView('Activities And Meetings')" ng-class="{'selected-view':isActive('Activities And Meetings')}">
+							<i class="fa fa-handshake-o" aria-hidden="true"></i>
+							<span>Activities And Meetings</span>								
+						</li>
+						<li class="item-style" ui-sref="dealContacts({id: dealId})" ng-click="openView('Contacts')" ng-class="{'selected-view':isActive('Contacts')}">
+							<i class="fa fa-address-card-o" aria-hidden="true"></i>
+							<span>Contacts</span>
+						</li>
+						<li class="item-style" ui-sref="shareholdersAndGovernance({id: dealId})" ng-click="openView('Shareholders And Governance')" ng-class="{'selected-view':isActive('Shareholders And Governance')}">
+							<i class="fa fa-building" aria-hidden="true"></i>
+							<span>Shareholders And Governance</span>
+						</li>
+						<li class="item-style" ui-sref="coInvestors({id: dealId})" ng-click="openView('Co-Investors')" ng-class="{'selected-view':isActive('Co-Investors')}">
+							<i class="fa fa-users" aria-hidden="true"></i>
+							<span>Co-Investors</span>
+						</li>
+						<li class="item-style" ui-sref="phaseHistory({id: dealId})" ng-click="openView('Phase History')" ng-class="{'selected-view':isActive('Phase History')}">
+							<i class="fa fa-history" aria-hidden="true"></i>
+							<span>Phase History</span>
+						</li>
+						<li class="item-style" ui-sref="documentList({id: dealId})" ng-click="openView('Documents')" ng-class="{'selected-view':isActive('Documents')}">
+							<i class="fa fa-file-text" aria-hidden="true"></i>
+							<span>Documents</span>
+						</li>
+  					</ul>
+  					
+  					<!-- Alerts And Receivables  -->
+  					<ul class="breadcrumbs-menu submenu" ng-if="alertsAndReceivables">
+						<li class="item-style" ui-sref="alertsAndReceivablesAlerts({id: dealId})" ng-click="openView('Alerts')" ng-class="{'selected-view':isActive('Alerts')}">
+							<i class="fa fa-bell" aria-hidden="true"></i>
+							<span>Alerts</span>
+						</li>
+						<li class="item-style" ui-sref="alertsAndReceivablesReceivables({id: dealId})" ng-click="openView('Receivables')" ng-class="{'selected-view':isActive('Receivables')}">
+							<svg class="lbl-icon" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" fill="#000000" version="1.1" x="0px" y="0px" viewBox="0 0 100.0 100"><path d="M250,652 l1000,0 c50,0,50,0,50,50 l0,449 c0,50,0,50,-50,50 l-1000,0 c-50,0,-50,0,-50,-50 l0,-449 c0,-50,0,-50,50,-50 Z M750,777 c-82,0,-150,67,-150,150 c0,82,68,150,150,150 c83,0,150,-68,150,-150 c0,-83,-67,-150,-150,-150 Z M-100,500 l0,-600 l200,0 l0,600 Z M200,500 l0,-438 c92,-29,196,-62,310,-62 c301,0,520,180,716,321 c53,38,60,88,38,121 c-19,29,-61,45,-113,29 l-240,-76 c0,-80,-98,-140,-153,-140 l-331,0 c6,30,48,80,160,80 l161,0 c60,0,89,41,89,82 c0,41,-30,83,-89,83 Z M200,500 " fill="#000000" stroke="none" stroke-dasharray="none" stroke-linecap="inherit" stroke-linejoin="inherit" stroke-width="1" transform="matrix(0.05,0.0,0.0,-0.05,20.0,80.0)"/></svg>
+							<span>Receivables</span>
+						</li>
+  					</ul>
+  					
+  					<!-- Exit -->
+  					<ul class="breadcrumbs-menu submenu" ng-if="exit">
+  						<li class="item-style"  ui-sref="exitOutlook({id: dealId})" ng-click="openView('Exit Outlook')" ng-class="{'selected-view active-submenu':isActive('Exit Outlook')}">
+							<i class="fa fa-sign-out" aria-hidden="true"></i>
+						 	<span>Exit Outlook</span>
+						</li>
+						<li class="item-style"  ui-sref="exitTerm({id: dealId})" ng-click="openView('Exit Term')" ng-class="{'selected-view':isActive('Exit Term')}">
+							<i class="fa fa-sign-out" aria-hidden="true"></i>
+							<span>Exit Terms</span>
+						</li>
+  					</ul>
+  					
+    				</div>
+		 </div>
+		 <div class="deal-wizard">				
+				<wizard  active-input-wizard="false" dead-deal="deal.dead" on-hold-deal="deal.onHold || deal.followOnDeal.onHold" current-status="deal.dealStatus" follow-on-deal="deal.followOnDeal.dealStatus" change-deal-status-function="changeDealStatus(newStatus)" requested-status="deal.requestedStatus"></wizard>
+		 </div>
+		 
+		<div ui-view></div>
+	</div>
+</div>
+</div>

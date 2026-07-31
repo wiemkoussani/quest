@@ -1,0 +1,284 @@
+<lib-custom-spinner
+  [spinnerName]="'spinnerDefaultName'"
+  [spinnerUniqueName]="'spinnerUniqueName'"
+  [onSpinnerLoading]="isLoading"
+>
+</lib-custom-spinner>
+
+<div class="sidebar-holder">
+  <div>
+    <!-- <app-deal-life-cycle-steps [workflow-details]="workflowDetails"></app-deal-life-cycle-steps> -->
+    <div *ngIf="isComponentVisible('PIPELINE_PROFILE') && !isLoading" class="container">
+      <div id="workflowSection" class="p-grid indicators-section-container" *ngIf="!workflowHidden">
+        <div class="indicators-section">
+          <app-deal-life-cycle-steps
+            [workflow-details]="workflowDetails"
+            [readOnly]="data.readOnly || isComponentReadOnly('PIPELINE_PROFILE')"
+            (onDealStatusChange)="refreshDealDetailsEvent.emit(); refresh()"
+          ></app-deal-life-cycle-steps>
+        </div>
+      </div>
+      <!--    <div>-->
+      <!--            <div class="p-grid indicators-section-container">-->
+      <!--                <div class="indicators-section" >-->
+      <!--                    <app-deal-life-cycle-steps [workflow-details]="workflowDetails" [readonly]="data.readOnly"-->
+      <!--                                               (onDealStatusChange)="refreshDealDetailsEvent.emit();refresh()"></app-deal-life-cycle-steps>-->
+      <!--                </div>-->
+      <!--    </div>-->
+      <div *ngIf="workflowHidden" [ngClass]="{ 'editable-section': true }" class="indicators-section">
+        <div id="overviewIndicators" class="main-info">
+          <div class="card-container" *ngIf="overviewFieldsState['currency'].displayed">
+            <p-card class="p-card-overview p-col">
+              <div class="p-grid bande">
+                <div class="circle-icon-bond p-col-3">
+                  <img class="deal-header-icon" src="assets/img/deal-details-pics/different-currencies.svg" />
+                </div>
+                <div class="title-dashbord p-col">
+                  <div class="bande-title">{{ 'DEAL.CURRENCY' | translate }}</div>
+                  <div
+                    *ngIf="dealOverview.mainInformations.currency != null"
+                    class="currency-flag currency-flag-{{ dealOverview.mainInformations.currency.name.toLowerCase() }}"
+                    pTooltip="{{ dealOverview.mainInformations.currency.name }}"
+                  ></div>
+                </div>
+              </div>
+            </p-card>
+          </div>
+          <div class="card-container" *ngIf="overviewFieldsState['exchangeRate'].displayed">
+            <p-card class="p-card-overview p-col">
+              <div class="p-grid bande">
+                <div class="circle-icon-bond p-col-3">
+                  <span class="box-icon"><i class="fas fa-dollar-sign"></i> </span>
+                </div>
+                <div class="title-dashbord p-col">
+                  <div class="bande-title">{{ 'DEAL.EXCHANGE_RATE' | translate }}</div>
+                  <div>
+                    {{ dealOverview.mainInformations.exchangeRate | numberFormat }}
+                  </div>
+                </div>
+              </div>
+            </p-card>
+          </div>
+          <div class="card-container" *ngIf="overviewFieldsState['investmentSize'].displayed && !isCoInvestedDeal()">
+            <p-card class="p-card-overview">
+              <div class="p-grid bande">
+                <div class="circle-icon-bond p-col-3">
+                  <img class="deal-header-icon" src="assets/img/deal-details-pics/TicketSize(FCY)icon.svg" />
+                </div>
+                <div class="title-dashbord p-col">
+                  <div class="bande-title">Ticket Size</div>
+                  <div style="display: flex">
+                    <div class="band-values">
+                      <span class="fcy-lcy">FCY:</span>
+                      {{
+                        dealOverview.mainInformations.firstInvestmentEntity?.investmentSize == 0
+                          ? 0
+                          : (dealOverview.mainInformations.firstInvestmentEntity?.investmentSize | numberFormat)
+                      }}
+                    </div>
+                    <div class="band-values">
+                      <span class="fcy-lcy">LCY:</span>
+                      {{
+                        dealOverview.mainInformations.firstInvestmentEntity?.investmentSizeLcy == 0
+                          ? 0
+                          : (dealOverview.mainInformations.firstInvestmentEntity?.investmentSizeLcy | numberFormat)
+                      }}
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </p-card>
+          </div>
+          <div class="card-container" *ngIf="overviewFieldsState['initialTicket'].displayed && !isCoInvestedDeal()">
+            <p-card class="p-card-overview">
+              <div class="p-grid bande">
+                <div class="circle-icon-bond p-col-3">
+                  <img class="deal-header-icon" src="assets/img/deal-details-pics/TotalTransactionSizeicon.svg" />
+                </div>
+                <div class="p-col title-dashbord">
+                  <div class="bande-title">Total Transaction Size</div>
+                  <div style="display: flex">
+                    <div class="band-values">
+                      <span class="fcy-lcy">FCY:</span>
+                      {{
+                        dealOverview.mainInformations.firstInvestmentEntity?.initialTicket == 0
+                          ? 0
+                          : (dealOverview.mainInformations.firstInvestmentEntity?.initialTicket | numberFormat)
+                      }}
+                    </div>
+                    <div class="band-values">
+                      <span class="fcy-lcy">LCY:</span>
+                      {{
+                        dealOverview.mainInformations.firstInvestmentEntity?.initialTicketLcy == 0
+                          ? 0
+                          : (dealOverview.mainInformations.firstInvestmentEntity?.initialTicketLcy | numberFormat)
+                      }}
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </p-card>
+          </div>
+          <div class="card-container" *ngIf="overviewFieldsState['investmentRange'].displayed">
+            <p-card class="p-card-overview">
+              <div class="p-grid bande">
+                <!--                            <div class="circle-icon-bond p-col-3"><img-->
+                <!--                                    src="assets/img/deal-details-pics/TotalTransactionSizeicon.svg"/></div>-->
+                <div class="circle-icon-bond p-col-3">
+                  <span class="box-icon"><i class="fas fa-coins"></i></span>
+                </div>
+                <div class="p-col title-dashbord">
+                  <div class="bande-title">{{ 'FUND.INVESTMENT_RANGE' | translate }}</div>
+                  <div>
+                    {{
+                      dealOverview.mainInformations.investmentRange != null
+                        ? dealOverview.mainInformations.investmentRange.value
+                        : '-'
+                    }}
+                  </div>
+                </div>
+              </div>
+            </p-card>
+          </div>
+          <div
+            class="card-container"
+            *ngIf="
+              featureToggleService.isVisible('DEAL.POTENTIAL_FOLLOW_ON') &&
+              overviewFieldsState['potentialFollowOnInvestment'].displayed &&
+              !isCoInvestedDeal()
+            "
+          >
+            <p-card class="p-card-overview">
+              <div class="p-grid bande">
+                <div class="circle-icon-bond p-col-3">
+                  <span class="box-icon"><i class="fas fa-search-dollar"></i></span>
+                </div>
+                <div class="p-col title-dashbord">
+                  <div class="bande-title">{{ 'DEAL.POTENTIAL_FOLLOW_ON' | translate }}</div>
+                  <div>
+                    {{
+                      dealOverview.mainInformations.firstInvestmentEntity?.potentialFollowOnInvestment == 0
+                        ? 0
+                        : (dealOverview.mainInformations.firstInvestmentEntity?.potentialFollowOnInvestment
+                          | numberFormat)
+                    }}
+                  </div>
+                </div>
+              </div>
+            </p-card>
+          </div>
+          <div class="card-container" *ngIf="overviewFieldsState['dealOwners'].displayed">
+            <p-card class="p-card-overview">
+              <div class="p-grid bande">
+                <div class="circle-icon-bond p-col-3">
+                  <img class="deal-header-icon" src="assets/img/deal-details-pics/DealOwnericon.svg" />
+                </div>
+                <div class="p-col title-dashbord">
+                  <div class="bande-title">{{ 'EDIT_DEAL_COMPANY_OVERVIEW.DEAL_OWNER' | translate }}</div>
+                  <div>
+                    {{ getOwnerName() }}
+                  </div>
+                </div>
+              </div>
+            </p-card>
+          </div>
+          <div
+            class="card-container"
+            *ngIf="overviewFieldsState['office'].displayed && featureToggleService.isVisible('DEAL.OFFICE_IN_CHARGE')"
+          >
+            <p-card class="p-card-overview">
+              <div class="p-grid bande">
+                <div class="circle-icon-bond p-col-3">
+                  <img class="deal-header-icon" src="assets/img/deal-details-pics/broche-de-localisation.svg" />
+                </div>
+                <div class="title-dashbord p-col">
+                  <div class="bande-title">{{ 'DEAL.OFFICE_IN_CHARGE' | translate }}</div>
+                  <div>
+                    {{
+                      dealOverview.mainInformations.office != null
+                        ? dealOverview.mainInformations.office.officeName
+                        : '-'
+                    }}
+                  </div>
+                </div>
+              </div>
+            </p-card>
+          </div>
+        </div>
+      </div>
+      <div class="edit-buttons">
+        <!--            <div class="arrow-slider">-->
+        <!--                <button (click)="editMainInformations()" *ngIf="hasUpdateOperationAccess()&&data.readOnly!=true"-->
+        <!--                        align="right"-->
+        <!--                        icon="fa fa-pencil"-->
+        <!--                        pButton></button>-->
+        <!--            </div>-->
+        <div id="showworkflow" class="arrow-slider" (click)="manageWorkflowBanner()">
+          <button
+            *ngIf="workflowHidden"
+            pTooltip="{{ 'DEAL.SHOW_WORKFLOW' | translate }}"
+            tooltipPosition="right"
+            pButton
+            icon="fa fa-recycle"
+          ></button>
+          <button
+            *ngIf="!workflowHidden"
+            pTooltip="{{ 'DEAL.HIDE_WORKFLOW' | translate }}"
+            tooltipPosition="right"
+            pButton
+            icon="fa fa-times"
+          ></button>
+        </div>
+      </div>
+    </div>
+    <div *ngIf="getVisibility() == 'ALL'" class="p-grid container-scroll">
+      <aside id="dealNavigationMenu" class="investor-menu-section p-col-2 scroll" [ngClass]="{ hidden: isLoading }">
+        <p-accordion expandIcon="" collapseIcon="">
+          <ng-container *ngFor="let item of items; let itemIndex = index">
+            <ng-container *ngIf="item.visible">
+              <p-accordionTab [disabled]="item.disabled" (click)="executeCommand(item)" [selected]="itemIndex == 0">
+                <ng-template pTemplate="header">
+                  <i class="{{ item.icon }}"></i>
+                  <span class="menu-title">{{ item.label }}</span>
+                  <i class="pi pi-angle-right" *ngIf="item.items != undefined && item.items.length > 0"></i>
+                </ng-template>
+                <ng-template pTemplate="content">
+                  <ng-container *ngIf="item.expanded">
+                    <p-menubar
+                      #menu
+                      *ngIf="item.items && item.items.length > 0"
+                      [model]="item.items"
+                      styleClass="investor-menu deal-details-menu"
+                    ></p-menubar>
+                  </ng-container>
+                </ng-template>
+              </p-accordionTab>
+            </ng-container>
+          </ng-container>
+        </p-accordion>
+      </aside>
+      <div class="p-col-10 border no-padding scroll">
+        <div #Container></div>
+      </div>
+    </div>
+    <div *ngIf="getVisibility() == 'PARTIAL'" class="p-grid">
+      <div #Container></div>
+    </div>
+
+    <p-toast></p-toast>
+
+    <div
+      *ngIf="dealShortcut.screeningMemoLink != null && overviewFieldsState['screeningMemoLink']?.displayed"
+      class="sticky-icons-wrap"
+    >
+      <div id="sticky-icons">
+        <a [href]="dealShortcut.screeningMemoLink" target="_blank" class="icon">
+          <div class="image fa fa-dropbox"></div>
+          <div class="label">
+            <span>{{ 'DEAL.SCREENING_MEMO' | translate }} </span>
+          </div>
+        </a>
+      </div>
+    </div>
+  </div>
+</div>

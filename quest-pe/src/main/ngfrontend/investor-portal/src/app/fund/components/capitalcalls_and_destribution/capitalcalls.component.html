@@ -1,0 +1,192 @@
+<div class="p-grid scroll">
+  <div class="p-col-12">
+    <div class="button-block ui-toolbar" align="right">
+      <!-- <button pButton icon="fa fa-cloud-download" type="button" Class="icon-button icon-30 blue-border-icon" (click)="exportCashflows()"></button> -->
+      <button
+        type="button"
+        pButton
+        label="Filter"
+        icon="pi pi-filter"
+        (click)="showFilterSection()"
+        class="blue-border-btn filter-btn"
+      ></button>
+    </div>
+    <div class="p-grid filter-section" [ngClass]="{ filterHidden: !filterOn }">
+      <div class="p-col-12 no-padding">
+        <div class="p-grid">
+          <div class="p-col form-group">
+            <div class="p-grid">
+              <label class="control-label">Cashflow type</label>
+              <p-autoComplete
+                [(ngModel)]="filter.typeCashflow"
+                [suggestions]="suggestedTypes"
+                (completeMethod)="filterField($event, 'CashflowType')"
+                field="code"
+                [minLength]="1"
+                [multiple]="true"
+                [dropdown]="true"
+              ></p-autoComplete>
+            </div>
+          </div>
+          <div class="p-col form-group">
+            <div class="p-grid">
+              <label class="control-label">Start date</label>
+              <div class="calendar">
+                <p-calendar
+                  [(ngModel)]="filter.startDate"
+                  [showIcon]="true"
+                  dateFormat="dd/mm/yy"
+                  [style]="{ width: '100%' }"
+                  [inputStyle]="{ width: '90%' }"
+                ></p-calendar>
+              </div>
+            </div>
+          </div>
+          <div class="p-col form-group">
+            <div class="p-grid">
+              <label class="control-label">End date</label>
+              <div class="calendar">
+                <p-calendar
+                  [(ngModel)]="filter.endDate"
+                  [showIcon]="true"
+                  dateFormat="dd/mm/yy"
+                  [style]="{ width: '100%' }"
+                  [inputStyle]="{ width: '90%' }"
+                ></p-calendar>
+              </div>
+            </div>
+          </div>
+          <div class="p-col form-group">
+            <div class="p-grid investor-grid">
+              <label class="control-label">Investor</label>
+              <div class="investor-serch-grid">
+                <span class="ui-inputgroup-addon"> <i class="fas fa-search"></i></span>
+                <p-autoComplete
+                  [(ngModel)]="filter.investors"
+                  [suggestions]="suggestedInvestors"
+                  [style]="{ width: '100%' }"
+                  [inputStyle]="{ width: '100%' }"
+                  (completeMethod)="filterField($event, 'Investor')"
+                  field="name"
+                  [minLength]="1"
+                  [multiple]="true"
+                ></p-autoComplete>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="p-grid">
+          <div class="p-col-12 btn-inline-input no-padding no-margin" align="right">
+            <button pButton label="Reset" (click)="resetFilters()" type="button" class="gray-btn"></button>
+            <button
+              pButton
+              label="Filter"
+              type="button"
+              (click)="filterCashflows()"
+              class="orange-btn filter-btn"
+            ></button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="p-col-12 lg-8 capital-calls-dist-table">
+    <p-table
+      #dt
+      [columns]="cols"
+      [value]="capitalCallList"
+      styleClass="fund-cap-call-tab"
+      [scrollable]="true"
+      [resizableColumns]="true"
+      [paginator]="true"
+      [rows]="nbOfRows"
+      [totalRecords]="totalRecords"
+      (onPage)="onPageChange($event)"
+    >
+      <ng-template pTemplate="caption">
+        <div class="p-grid">
+          <div class="p-col-5 p-offset-7 no-padding tab-caption">
+            <div class="ui-inputgroup">
+              <input
+                class="global-filter"
+                type="text"
+                pInputText
+                placeholder="Global Filter"
+                (input)="dt.filterGlobal($event.target.value, 'contains'); getSearchTerm($event.target.value)"
+              />
+              <button
+                type="button"
+                style="width: 150px; margin-left: 0.5rem"
+                class="blue-btn Export"
+                pButton
+                icon="fas fa-file-download"
+                iconPos="left"
+                label="Export"
+                (click)="exportCashflows()"
+              ></button>
+            </div>
+          </div>
+        </div>
+      </ng-template>
+      <ng-template pTemplate="header">
+        <tr>
+          <th *ngFor="let col of cols" [pSortableColumn]="col.field">
+            {{ col.header }}
+            <p-sortIcon
+              [field]="col.field"
+              ariaLabel="Activate to sort"
+              ariaLabelDesc="Activate to sort in descending order"
+              ariaLabelAsc="Activate to sort in ascending order"
+            ></p-sortIcon>
+          </th>
+        </tr>
+      </ng-template>
+      <ng-template pTemplate="body" let-capitalCall>
+        <tr>
+          <td class="col-date">{{ capitalCall.date }}</td>
+          <td>{{ capitalCall.investorName }}</td>
+          <td>{{ capitalCall.typeCashflow }}</td>
+
+          <td>{{ capitalCall.amount }}</td>
+          <td>
+            <div [froalaView]="capitalCall?.description"></div>
+          </td>
+        </tr>
+      </ng-template>
+      <ng-template pTemplate="emptymessage" let-columns>
+        <tr>
+          <td [attr.colspan]="columns.length" style="text-align: center">No records found</td>
+        </tr>
+      </ng-template>
+      <ng-template pTemplate="footer" let-columns>
+        <div class="rows-count-section" align="right">
+          <p-dropdown
+            #rowsDropdown
+            class="rows-count"
+            [options]="rowsOptions"
+            (onChange)="onPageSizeChange($event)"
+            appendTo="body"
+          ></p-dropdown>
+        </div>
+      </ng-template>
+    </p-table>
+  </div>
+  <div class="p-col-12 lg-4">
+    <highcharts-chart
+      [Highcharts]="Highcharts"
+      [constructorType]="'chart'"
+      [options]="barchart"
+      style="width: 500px; height: 400px; display: block"
+    >
+    </highcharts-chart>
+    <div class="p-grid p-justify-between">
+      <div class="p-col-1 no-padding">
+        <button class="gray-btn" pButton (click)="moveRight()" icon="fa fa-arrow-left"></button>
+      </div>
+      <div class="p-col-1">
+        <button class="gray-btn" pButton (click)="moveLeft()" icon="fa fa-arrow-right"></button>
+      </div>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,37 @@
+<div class="p-grid">
+  <div *ngIf="data.assigneeName != null" class="p-col-5">
+    <label class="control-label">Submitted by </label>
+    <span> {{ data?.assigneeName }}</span>
+  </div>
+
+  <div *ngIf="data.submissionDate != null" class="p-col-5">
+    <label class="control-label">Submission Date </label>
+    <span> {{ data?.submissionDate | date : 'dd/MM/yyyy' }}</span>
+  </div>
+</div>
+<div class="p-grid">
+  <div *ngIf="data.validatorName != null" class="p-col-5">
+    <label class="control-label">Validated by </label>
+    <span> {{ data?.validatorName }}</span>
+  </div>
+
+  <div *ngIf="data.validationDate != null" class="p-col-5">
+    <label class="control-label">Validation Date</label>
+    <span> {{ data?.validationDate | date : 'dd/MM/yyyy' }}</span>
+  </div>
+</div>
+<p-tabView styleClass="tab-view deal-tabview">
+  <p-tabPanel [disabled]="!hasDealFields" header="About the deal" [selected]="hasDealFields">
+    <div #AboutDeal></div>
+  </p-tabPanel>
+
+  <p-tabPanel [disabled]="!hasCompanyFields" header="About the company" [selected]="!hasDealFields">
+    <div #AboutTheCompany></div>
+  </p-tabPanel>
+</p-tabView>
+<p-footer *ngIf="(data.relatedTaskId == null || data.relatedTaskId == undefined) && data.viewStepContext == undefined">
+  <div class="p-col-12" align="right">
+    <button pButton type="button" label="Cancel" (click)="cancel()" class="gray-btn"></button>
+    <button pButton type="button" label="Save" (click)="saveDealAndCompany()" class="orange-btn"></button>
+  </div>
+</p-footer>

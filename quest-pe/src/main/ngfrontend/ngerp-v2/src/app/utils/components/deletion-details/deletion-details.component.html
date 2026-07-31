@@ -1,0 +1,29 @@
+<div class="p-grid">
+    <div class="p-col-12 search-result-block">
+        <div *ngFor="let conflictedEntity of conflictedEntities; let categoryIdx = index" class="conflict-block">
+            <div class="header-row" style="display: flex; justify-content: space-between; align-items: center; width: 100%;">
+                <h4 class="mb-0">{{ conflictedEntity.category }}</h4>
+                <div style="flex: 0 0 auto;">
+                    <button *ngIf="isOwnerDelegateAllActive(conflictedEntity.category)" pButton type="button" label="Delegate All" class="orange-btn" (click)="onOwnerDelegateAll(conflictedEntity, categoryIdx)"></button>
+                </div>
+            </div>
+            <p-scrollPanel [styleClass]="conflictedEntity.relatedEntities.length > 19 ? 'scroll-panel-1' : 'scroll-panel-2'">
+                <div *ngFor="let elt of conflictedEntity.relatedEntities; let idx = index" class="inline-block">
+                    <div
+                            class="tab-list-tag"
+                            *ngIf="elt.name !== undefined && elt.isFroalaView"
+                            [froalaView]="elt.name"
+                            (click)="showSearchItem(elt, categoryIdx, idx)"
+                    ></div>
+                    <p
+                            class="tab-list-tag"
+                            *ngIf="elt.name !== undefined && !elt.isFroalaView"
+                            (click)="showSearchItem(elt, categoryIdx, idx)"
+                    >
+                        {{ elt.name }}
+                    </p>
+                </div>
+            </p-scrollPanel>
+        </div>
+    </div>
+</div>

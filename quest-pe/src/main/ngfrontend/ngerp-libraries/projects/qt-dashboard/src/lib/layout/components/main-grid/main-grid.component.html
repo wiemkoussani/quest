@@ -1,0 +1,25 @@
+<gridster [options]="gridsterOptions">
+  <gridster-item *ngFor="let item of customGridsterComponents; let i = index;" [item]="item" dragdrop="true"
+                 dragdropScope="selectedContents" pDroppable="widget" (onDrop)="dropGridsterItemContent(i)">
+    <div class="gridster-item-content dashboard-item-content  dashboard-item-content">
+      <ng-container qtDashboardLayoutItem [customGridsterComponent]="item"
+                    [gridsterOptions]="gridsterOptions" [onGridResize]="gridResizeEvent"
+                    [initializer]="initializer" [onItemResize]="itemResizeEvent"
+                    [widgetsMap]="widgetsMap" [usedWidgets]="usedWidgets" (onDataChange)="onDataChangeHandler($event,i)"></ng-container>
+    </div>
+    <div class="item-buttons">
+<!--      <button icon="pi pi-cog" pButton class="green-btn drag-handler container-icon"-->
+<!--              *ngIf="showUpdateInputBtn(i)"-->
+<!--              (click)="openUpdateInputDialog(i)">-->
+<!--      </button>-->
+      <button icon="pi pi-th-large" pButton class="blue-btn drag-handler container-icon">
+      </button>
+      <button icon="pi pi-trash" pButton class="red-btn remove-button container-icon"
+              (click)="removeItem(i)">
+      </button>
+      <button icon="pi pi-ban" pButton class="orange-btn clear-button container-icon"
+              (click)="clearCell(i)">
+      </button>
+    </div>
+  </gridster-item>
+</gridster>

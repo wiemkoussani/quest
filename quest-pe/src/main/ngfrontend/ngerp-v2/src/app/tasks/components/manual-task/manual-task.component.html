@@ -1,0 +1,49 @@
+<p-toast></p-toast>
+<div id="welcomeTask" class="header-component p-grid">
+  <div class="p-col-12" align="right">
+    <button
+      id="addTaskBtn"
+      pButton
+      type="button"
+      label="{{ 'COMPONENT_NAME.ADD_TASK' | translate }}"
+      class="orange-btn"
+      (click)="addTask()"
+    ></button>
+  </div>
+  <q-table
+    id="tasksTable"
+    [value]="manualTasks"
+    [tableUtil]="tableUtil"
+    (onEdit)="editTask($event)"
+    (td)="tableDirective = $event"
+  >
+    <ng-template qTemplate="Date" let-task>{{ task.deadlineDate | date : 'dd/MM/yyyy' }}</ng-template>
+    <ng-template qTemplate="Subject" let-task>{{ task.subject }}</ng-template>
+    <ng-template qTemplate="Description" let-task>
+      <div class="note-td" *ngIf="task.description != undefined" [froalaView]="task.description"></div>
+    </ng-template>
+    <ng-template qTemplate="Assignees" let-task>
+      <div class="participant-col" multiple-values-grid-column [valuesGridColumns]="task.assignees"></div>
+    </ng-template>
+
+    <ng-template qTemplate="Status" let-task>
+      <span class="badge badge-pill badge-warning" *ngIf="task.status === 'NOT_ANSWERED'">OnGoing</span>
+      <span class="badge badge-pill badge-danger" *ngIf="task.status === 'REJECTED'">Rejected</span>
+      <span class="badge badge-pill badge-success" *ngIf="task.status === 'VALIDATED'">Done</span>
+    </ng-template>
+
+    <ng-template qTemplate="controlButtons" let-task>
+      <td class="tab-col-btn" align="right">
+        <button
+          id="editTask"
+          [disabled]="task.status != 'NOT_ANSWERED'"
+          pButton
+          type="button"
+          icon="pi pi-pencil"
+          (click)="editTask(task)"
+          class="icon-btn blue-border-btn"
+        ></button>
+      </td>
+    </ng-template>
+  </q-table>
+</div>

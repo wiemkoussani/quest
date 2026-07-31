@@ -1,0 +1,48 @@
+<s-table
+  (onTableColumnVisibilityChange)="updateVisibility($event)"
+  [sTableConfig]="sTableConfig"
+  [tableColumns]="tableColumns"
+  [elements]="workflowDetails"
+>
+  <ng-template qTemplate="date" let-request>
+    <td>{{ request.date | date : 'dd/MM/yyyy' }}</td>
+  </ng-template>
+
+  <ng-template qTemplate="applicant" let-request>
+    <td>{{ request.applicant.firstName + ' ' + request.applicant.lastName }}</td>
+  </ng-template>
+
+  <ng-template qTemplate="description" let-enhancement>
+    <td [froalaView]="enhancement.description != undefined ? enhancement.description : null"></td>
+  </ng-template>
+  <ng-template qTemplate="type" let-enhancement>
+    <td>{{ enhancement.type.value }}</td>
+  </ng-template>
+  <ng-template appTableButtons [buttonNumber]="1" let-request>
+    <button
+      pButton
+      class="icon-btn blue-border-btn"
+      (click)="showPanel($event, request, op)"
+      icon="fa fa-info"
+    ></button>
+  </ng-template>
+</s-table>
+
+<p-overlayPanel ngClass="overlayPanel" #op>
+  <div *ngFor="let validation of request.validationRequest; let j = index">
+    <div class="p-grid">
+      <div class="form-group p-col-3">
+        <button
+          id="workflowDetailsInfoBtn"
+          pButton
+          class="icon-btn"
+          icon="{{ validation.validated ? 'fa fa-check' : 'fa fa-refresh' }}"
+          [ngClass]="validationClass[validation.validated]"
+        ></button>
+      </div>
+      <div class="form-group p-col-9">
+        {{ validation.validator.firstName + ' ' + validation.validator.lastName }}
+      </div>
+    </div>
+  </div>
+</p-overlayPanel>

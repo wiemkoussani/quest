@@ -1,0 +1,53 @@
+<form name="relationForm" novalidate>
+	<div class="modal-header">
+		<h5 class="modal-title">{{title}} </h5>
+		<i class="fa fa-times-circle close-btn" aria-hidden="true" ng-click="cancel()"></i>
+	</div>
+	<div class="modal-body">
+		<div class="form-group form-inline form-elements modal-autcomp no-margin-bottom no-caret">	
+			<label class="label-width-modal control-label">Name<span class="required">*</span></label>
+			<div class="content-ui-select">			
+				<ui-select ng-model="relation.name" theme="selectize"   title="Name" name="relationName" tab-hide-component=".ui-select-choices" custom-option='{"buttonText": "Add contact","buttonText2": "Add Other Company","control" : "addSummarizedContact()" , "control2" : "addCompany()"}' ui-select-open-on-focus required>
+					<ui-select-match placeholder="Name">{{$select.selected.name}}
+						 <a title="Clear" id="cancel" class="fa fa-times clear-button" ng-click="$select.clear($event);"></a></ui-select-match>
+					</ui-select-match>
+					<ui-select-choices refresh="refreshNameParameters($select.search)" repeat="relationName in nameParameters | filter: $select.search">
+						<i class="fa " aria-hidden="true" ng-class="{'fa-briefcase':relationName.type == 'INVESTOR',
+				  		'fa-building-o' : relationName.type == 'COMPANY' || relationName.type == 'OTHER_COMPANY'}"></i>
+						<span ng-bind-html="relationName.name | highlight: $select.search"></span>
+					</ui-select-choices>
+				</ui-select>
+				<span class="spinner-load-icon modal-spinner" ng-show="showNameSpinner">
+					<i class="fa fa-circle-o-notch fa-spin"></i>
+			    </span>
+			    <i class="fa fa-exclamation-triangle modal-spinner icon-red " ng-if="relationForm.relationName.$invalid && !relationForm.relationName.$pristine" aria-hidden="true" ></i>
+			</div>
+			
+			<span class="required msg-error"  ng-show="relationForm.relationName.$invalid && !relationForm.relationName.$pristine">Relation name is required</span>
+		</div>
+		
+		<div class="form-group form-inline form-elements modal-autcomp no-margin-bottom">	
+			<label class="label-width-modal control-label">Role</label>
+			<ui-select ng-model="relation.role" theme="selectize"   title="Role" name="relationRole" ui-select-open-on-focus>
+				<ui-select-match placeholder="Role" ng-click="$select.clear($event)" >{{$select.selected.value}}
+				     <a title="Clear" id="cancel" class="fa fa-times clear-button" ng-click="$select.clear($event);"></a></ui-select-match>
+				</ui-select-match>
+				<ui-select-choices repeat="role in relationParameters.relationTypesList | filter: $select.search">
+					<span ng-bind-html="role.value | highlight: $select.search"></span>
+				</ui-select-choices>
+			</ui-select>
+		</div>
+		<div class="form-group form-inline form-elements froala-modal">	
+			<label class="label-width-modal control-label">Description</label>
+<!-- 			<div style="overflow: auto;" ng-bind-html="relation.description" ng-class="{'error-input': relation.description.length > 1000}" class="form-control textarea-comp scroll-style" name="description" placeholder="Description" rows="3"></div> -->
+			<textarea froala="froalaOptions" ng-model="relation.description"></textarea>
+			<a href ng-click="getTextEditor('description')"><i class="fa fa-ellipsis-h text-editor" aria-hidden="true"   ></i></a>
+<!-- 			<i class="fa fa-ellipsis-h text-editor" aria-hidden="true" ng-click="getTextEditor('description')"></i> -->
+			<span class="required msg-error"  ng-if="relation.description.length > 7000">Text too long</span>
+		</div>
+	</div>
+	<div class="modal-footer">
+	 	<button class="btn btn-default" type="submit" ng-click="cancel()" >Cancel</button>
+		<button ng-disabled="relationForm.$invalid||relation.description.length > 7000"  class="btn btn-complete" type="submit"  ng-click="save()" >Save</button>
+	</div>
+</form>

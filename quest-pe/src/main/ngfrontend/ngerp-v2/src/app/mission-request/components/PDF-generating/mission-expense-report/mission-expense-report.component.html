@@ -1,0 +1,74 @@
+<p-footer class="p-col-12 footer-dialog">
+  <button type="button" pButton (click)="cancel()" label="Cancel" class="gray-btn"></button>
+  <button type="button" pButton (click)="printMissionDocument()" label="Export" class="orange-btn"></button>
+</p-footer>
+<div #content class="container">
+  <div class="p-grid container">
+    <div class="p-col-10">
+      <div class="header">
+        <h1 class="title">Mission <span>Expenses Report</span></h1>
+      </div>
+    </div>
+    <div class="p-col-2">
+      <img
+        src="https://quest-snapshot.aderivatives.com/quest-pe/v2/auth/assets/img/logo.auth.png"
+        alt="Quest Logo"
+        width="50px"
+      /><br />
+      <h2 class="-mr-3">Quest</h2>
+    </div>
+  </div>
+  <hr class="hr-colored" />
+
+  <div class="p-grid infos">
+    <div class="p-col-7">
+      <p><span class="info-title">Mission name: </span>{{ data.label }}</p>
+      <p><span class="info-title">Departure: </span> {{ data.departure.name }}</p>
+      <p><span class="info-title">Destination: </span>{{ data.destination.name }}</p>
+    </div>
+    <div class="p-col-5">
+      <p><span class="info-title">Start date: </span>{{ data.startDate | date : 'dd/MM/yyyy' }}</p>
+      <p><span class="info-title">End date: </span>{{ data.endDate | date : 'dd/MM/yyyy' }}</p>
+    </div>
+  </div>
+  <div>
+    <div *ngFor="let category of categories | keyvalue">
+      <div class="blue-text">{{ category.key }}</div>
+
+      <table class="purpose">
+        <thead>
+          <th>Label</th>
+          <th>Cost</th>
+          <th>Cuurency</th>
+        </thead>
+        <tbody>
+          <tr *ngFor="let expense of category.value; let j = index">
+            <td class="center">{{ expense.label }}</td>
+            <td class="center">{{ expense.cost }}</td>
+            <td class="center">{{ expense.currency?.name }}</td>
+          </tr>
+          <tr class="mb-4">
+            <td class="border-none"></td>
+            <td class="blue-text td">Total:</td>
+            <td class="blue-text td">{{ sumByCategory(category.key, category.value) }} &euro;</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <br />
+    <hr class="hr-colored" />
+    <div class="total_footer">Total {{ calculateTotal() }} &euro;</div>
+    <div class="p-grid">
+      <div class="p-col-3">
+        <h3>
+          Date<br />
+          {{ currentDate }}
+        </h3>
+      </div>
+      <div class="p-col-3">
+        <h3>Signature<br /></h3>
+        <hr height="30px" />
+      </div>
+    </div>
+  </div>
+</div>

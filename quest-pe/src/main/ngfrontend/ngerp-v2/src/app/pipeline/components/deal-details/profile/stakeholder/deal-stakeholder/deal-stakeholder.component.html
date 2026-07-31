@@ -1,0 +1,69 @@
+<form #addForm="ngForm" name="form" id="formstakeholder">
+  <div class="p-grid">
+    <div id="stakeholderSelector" class="form-groupe p-col-12">
+      <label class="control-label required">{{ 'DEAL.STAKEHOLDER' | translate }}</label>
+      <app-search-auto-complete
+        [searchableEntities]="searchingList"
+        [(model)]="this.stakeholder.stakeholderInfo"
+        [isFieldRequired]="true"
+      >
+      </app-search-auto-complete>
+    </div>
+    <div id="stakeholderRole" class="form-group p-col-12">
+      <label class="control-label required">{{ 'DEAL.ROLE' | translate }}</label>
+      <p-autoComplete
+        #spv="ngModel"
+        #searchDirective="searchDirective"
+        search-directive
+        required
+        (completeMethod)="searchDirective.syncSearch($event, dealStakeholderRoles, 'value')"
+        (onClear)="stakeholder.role = null"
+        [(ngModel)]="stakeholder.role"
+        [dropdown]="true"
+        [forceSelection]="true"
+        [minLength]="1"
+        [size]="15"
+        [suggestions]="searchDirective.searchResults"
+        field="value"
+        name="SPV"
+        [ngClass]="{ isInvalid: (submitted || spv.dirty) && spv.invalid }"
+        [disabled]="data.role != null"
+      ></p-autoComplete>
+      <div *ngIf="spv.invalid && (submitted || spv.dirty)" class="msg">Role is required</div>
+    </div>
+
+    <app-form-renderer
+      id="stakeholderCustomFields"
+      [autoLoad]="true"
+      [entityId]="stakeholder.id"
+      [data]="stakeholder.submittedForm"
+      [submitted]="submitted"
+      (outputValue)="stakeholder.submittedForm = $event"
+      (isValidOutput)="validCustomFields = $event"
+      class="custom-fieldsets-wrapper"
+      fieldsetsLayout="p-col-12"
+      [customFormVisibilityMap]="customFormVisibilityMap"
+      (visiblityDataChange)="updateVisibilityMap()"
+      [customTabViewId]="data?.customTabView?.id"
+      [customFormModuleName]="'STAKEHOLDER'"
+      [customSectionName]="data?.customSection?.sectionName"
+      [relatedToEntity]="data?.relatedToEntity"
+      fieldsLayout="form-group p-col-12"
+    ></app-form-renderer>
+  </div>
+</form>
+
+<p-footer>
+  <button label="{{ 'BUTTON.CANCEL' | translate }}" class="gray-btn" type="button" pButton (click)="cancel()"></button>
+  <!-- <button label="{{ 'BUTTON.SAVE' | translate }}" class="orange-btn" type="button" pButton
+          (click)="save(spv.invalid || stakeholderInfo.invalid)" id="saveStakeholder"></button> -->
+
+  <button
+    label="{{ 'BUTTON.SAVE' | translate }}"
+    class="orange-btn"
+    type="button"
+    pButton
+    (click)="save(spv.invalid)"
+    id="saveStakeholder"
+  ></button>
+</p-footer>

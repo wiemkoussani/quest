@@ -1,0 +1,94 @@
+<p-toast class="toast-style"></p-toast>
+<div [ngClass]="{ hidden: data.ruleRelated == true }" id="googleContactsSection">
+  <div class="header-component p-grid">
+    <div class="p-col-6">
+      <label class="component-title">Google Contact List</label>
+    </div>
+  </div>
+
+  <p-toolbar>
+    <div id="googleContactsToolbar" class="p-toolbar-group-right config-but">
+      <p-dropdown
+        name="apiConfigurations"
+        [options]="configurationsOptions"
+        [(ngModel)]="contactConfiguration"
+        (onChange)="chooseCalendarConfiguration($event)"
+        placeholder="Select an account"
+        appendTo="body"
+      >
+        <ng-template let-item pTemplate="selectedItem">
+          <img src="{{ imgPath }}" class="item-img" />
+          <span class="item-label">{{ item.name }}</span>
+        </ng-template>
+        <ng-template let-item pTemplate="item">
+          <div class="p-helper-clearfix">
+            <img src="{{ imgPath }}" />
+            <div class="meeting-txt">{{ item.name }}</div>
+          </div>
+        </ng-template>
+      </p-dropdown>
+      <button
+        pButton
+        type="button"
+        [label]="allContactsSelected() ? 'Unselect All' : 'Select All'"
+        class="blue-border-btn filter-btn select-all-but"
+        (click)="allContactsSelected() ? unselectAll() : selectAll()"
+      ></button>
+    </div>
+  </p-toolbar>
+  <br />
+  <br />
+  <div class="import-contacts-tab">
+    <p-table [value]="contacts" [rows]="10" [paginator]="true" [pageLinks]="3" id="googleContactsTable">
+      <ng-template pTemplate="header">
+        <tr>
+          <th class="empty-th-col"></th>
+          <th class="image-cell">Image</th>
+          <th>Name</th>
+          <th>Family Name</th>
+          <th>Phone Number</th>
+          <th>Email Address</th>
+        </tr>
+      </ng-template>
+      <ng-template pTemplate="body" let-contact>
+        <tr>
+          <td>
+            <label class="checkbox-label">
+              <input
+                type="checkbox"
+                class="center-checkbox"
+                [(ngModel)]="contact.selected"
+                (change)="checkValue(contact.selected ? selectContact(contact) : unSelectContact(contact))"
+              />
+              <span class="checkbox-custom"></span>
+            </label>
+          </td>
+          <td class="image-cell">
+            <img
+              class="user-img"
+              [src]="contact.profilePicturePath"
+              alt="Profile Picture"
+              width="30"
+              height="30"
+              (error)="onImageError($event)"
+            />
+          </td>
+          <td>{{ contact.givenName }}</td>
+          <td>{{ contact.familyName }}</td>
+          <td>{{ contact.phoneNumber }}</td>
+          <td>{{ contact.emailAddress }}</td>
+        </tr>
+      </ng-template>
+    </p-table>
+  </div>
+  <p-footer id="googleContactsFooter" class="p-col-12 footer-dialog">
+    <button type="button" pButton label="cancel" class="gray-btn" (click)="closeWindow()"></button>
+    <button
+      (click)="saveContact()"
+      class="orange-btn"
+      label="{{ 'BUTTON.SAVE' | translate }}"
+      pButton
+      type="button"
+    ></button>
+  </p-footer>
+</div>

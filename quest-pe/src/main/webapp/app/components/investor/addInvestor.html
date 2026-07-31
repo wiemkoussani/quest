@@ -1,0 +1,239 @@
+<page-loader show-loader="loaderPage"></page-loader>
+<scroll-top></scroll-top>
+<div notifybar class="notif-comp"></div>
+<form name="profileForm" novalidate>
+<!--   	<div class="container-fluid height-all"> -->
+<!--   		<div class="row"> -->
+		<div class="investor-management">
+  			<!-- <div class="header-view">
+				<h4 class="header-view_title">{{title}}</h4>
+			</div> -->
+			<div class="header-navigation">
+				<ul class="header-navigation_menu">
+					<li du-smooth-scroll="profile" du-scrollspy offset="{{scrollToOffset}}" ng-click="scrollToContainer();" duration="700">Profile</li>
+					<li du-smooth-scroll="relation" du-scrollspy offset="{{scrollToOffset}}" ng-click="scrollToContainer();" duration="700">Relations</li>
+				</ul>
+		  	</div>
+<!-- 			<div class="content-view height-all clearfx"> -->
+  				<accordion id="profile" title="Profile" class="main-accordion">
+  					<div class="form-inline">					 
+					 	<div class="form-group col-md-6 no-padding-right">
+						 	<label class="label-form label-width control-label">Short name <span class="required">*</span></label>
+						 	<input class="form-control text-width" ng-class="{'error-input': profileForm.shortName.$invalid && !profileForm.shortName.$pristine}" type="text" placeholder="Short name" name="shortName" ng-model="investor.shortName" required />
+						 	<i class="fa fa-exclamation-triangle icon-red" ng-if="profileForm.shortName.$invalid && !profileForm.shortName.$pristine" aria-hidden="true"></i>
+						 	<span class="required msg-error"  ng-if="profileForm.shortName.$invalid && !profileForm.shortName.$pristine">Short name is required</span>
+						</div>
+						<div class="form-group col-md-6 no-padding-right">
+							<label class="label-form label-width control-label">Investor Status </label>				 
+							<input  class="form-control text-width"  type="text" name="status" ng-model="investor.status" placeholder="Investor Status"	ng-disabled="true"/>
+						</div>
+					</div>
+  					<div class="form-inline">					 
+					 	<div class="form-group col-md-6 no-padding-right">
+						 	<label class="label-form label-width control-label">Institution name <span class="required">*</span></label>
+						 	<input class="form-control text-width" ng-class="{'error-input': profileForm.institutionName.$invalid && !profileForm.institutionName.$pristine}" type="text" placeholder="Institution name" name="institutionName" ng-model="investor.institutionName" required/>
+						 	<i class="fa fa-exclamation-triangle icon-red" ng-if="profileForm.institutionName.$invalid && !profileForm.institutionName.$pristine" aria-hidden="true"></i>
+						 	<span class="required msg-error"  ng-if="profileForm.institutionName.$invalid && !profileForm.institutionName.$pristine">Institution name is required</span>
+						</div>
+						<div class="form-group col-md-6 no-padding-right">
+					  		<label class="label-form label-width control-label">Establishment Date</label>
+					  		<input type="text" class="form-control date-contact text-width-date" uib-datepicker-popup="dd/MM/yyyy" ui-mask="99/99/9999" model-view-value="true" show-button-bar="false" datepicker-options="{showWeeks:false}" ng-model="investor.establishmentDate" name="dealIncorporationDate" is-open="opened2" popup-placement="bottom-left" />
+					        <span class="input-group-btn">
+					      	  <button type="button" class="btn btn-default btn-icon" ng-click="opened2 = !opened2">
+					      	  	<i class="glyphicon glyphicon-calendar"></i>
+					      	  </button>
+					        </span>
+				 		</div>
+					</div>
+					<div class="form-inline clearfx">
+						<div class="form-group col-md-6 no-padding-right">
+							<label class="label-form label-width control-label">Website </label>				 
+							<input  class="form-control text-width"  type="text" name="Website" 
+							ng-pattern="/^(http[s]?:\/\/){0,1}(www\.){1}[a-zA-Z0-9\.\-]+\.[a-zA-Z]{2,5}[\.]{0,1}/"
+							ng-class="{'error-input': profileForm.Website.$error.pattern}"
+							 ng-model="investor.website" placeholder="http://www.example.com"	/>
+	                        <i class="fa fa-exclamation-triangle icon-red" ng-if="profileForm.Website.$error.pattern" aria-hidden="true"></i>
+		                <span class="required msg-error"  ng-if="profileForm.Website.$error.pattern">Website is required and should be valid </span>
+														
+						</div>
+						<div class="form-group col-md-6 no-padding-right">
+							<label class="label-form label-width control-label">AMU ($M)</label>
+							<input ng-model="investor.aum" number-input  class="form-control text-width" type="text" placeholder="AMU ($M)" name="EquityKFcy"/>  
+						</div>
+					</div>
+					<div class="form-inline clearfx">
+						<div class="form-group col-md-6 no-padding-right cmbx-comp">
+							<label class="label-form label-width control-label">Investor category<span class="required">*</span></label>
+							<!-- to modify -->
+							<ui-select ng-model="investor.category" theme="selectize" title="Parent group" name="investorCategory" ui-select-open-on-focus required>
+							    <ui-select-match placeholder="Investor category" ng-click="$select.clear($event)">{{$select.selected.value}}
+							    	                        <a title="Clear" id="cancel" class="fa fa-times clear-button" ng-click="$select.clear($event);"></a></ui-select-match>
+							    </ui-select-match>
+							    <ui-select-choices repeat="category in profileParameters.investorCategory | filter: $select.search">
+							   		<span ng-bind-html="category.value | highlight: $select.search"></span>
+							    </ui-select-choices>
+	  						</ui-select>
+	  						<span class="required msg-error"  ng-if="profileForm.investorCategory.$invalid && !profileForm.investorCategory.$pristine">Investor category is required</span>
+						</div>
+						<div class="form-group col-md-6 no-padding-right clearfx" >
+					  		<label class="label-form label-width control-label">Investor</label>
+					  		<span class="ch-radio-input">
+					  			<input id="checkbox-11" class="radio" type="radio" name="optradio0" ng-model="investor.investorType" value="DFI" checked>
+								<label for="checkbox-11" class="radio-label" >DFI</label>
+								<input id="checkbox-12" class="radio" type="radio" name="optradio0" ng-model="investor.investorType" value="PUBLIC">
+								<label for="checkbox-12" class="radio-label">Public</label>
+								<input id="checkbox-13" class="radio" type="radio" name="optradio0" ng-model="investor.investorType" value="PRIVATE">
+								<label for="checkbox-13" class="radio-label">Private</label>
+					  		</span>
+					  	</div>
+					</div>
+					<div class="form-inline">
+						<div class="form-group col-md-6 no-padding-right comp-select">						
+							<label class="label-form label-width control-label">Country/Region<span class="required">*</span></label>
+							<tree-country-component show-last-level-country="showLastLevelCountry" regions="profileParameters.regions" model="investor.countries" is-Required="true"></tree-country-component>
+						     <span class="required msg-error"  ng-show="profileForm.countryTree.$invalid && !profileForm.countryTree.$pristine">Country/Region is required</span> 
+						    
+						</div>
+						<div class="form-group col-md-6 no-padding-right comp-select">
+						<label class="label-width-modal control-label"> Placement Agent</label>
+						  	<div class="content-ui-select">					  	
+							  	<ui-select multiple ng-model="investor.placementAgent"tagging="false" theme="bootstrap" sortable="true" tagging tagging-label="false" tab-hide-component=".ui-select-choices"  close-on-select="true" ui-select-open-on-focus>
+								    <ui-select-match placeholder="Placement Agent">{{$item.name}}</ui-select-match>
+								    <ui-select-choices refresh="refreshOtherCompaniesContactsParameters($select.search)"  repeat="person in placementAgent |   filter: $select.search">
+								    <i class="fa " aria-hidden="true" ng-class="{'fa-user' : person.type =='CONTACT','fa-building-o' : person.type == 'OTHER_COMPANY'}"></i> 	
+								     	<span>{{person.name}}</span>
+								    </ui-select-choices>
+								</ui-select>
+								<div class="linear-activity" ng-show="showPlacementAgentLoader">
+	    							<div class="indeterminate"></div>
+								</div>
+						  	</div>
+					</div>
+						
+					</div>
+					<div class="form-inline">
+					<div class="form-group col-md-6 no-padding-right">
+						 	<label class="label-form label-width control-label">Address</label>
+						 	<div class="froala-editor textarea-comp">
+						 		<textarea froala="froalaOptions" ng-model="investor.adress"></textarea>
+								<a href ng-click="getTextEditor('adress')"><i class="fa fa-ellipsis-h text-editor" aria-hidden="true"></i></a>
+							</div>
+						 	<i class="fa fa-exclamation-triangle icon-red" ng-if="profileForm.adress.$invalid && !profileForm.adress.$pristine" aria-hidden="true"></i>
+						 	<span class="required msg-error"  ng-if="investor.adress.length > 7000">Text too long</span>
+						</div>
+						<div class="form-group col-md-6 no-padding-right">
+						 	<label class="label-form label-width control-label">About</label>
+						 	<div class="froala-editor textarea-comp">
+						 		<textarea froala="froalaOptions" ng-model="investor.about"></textarea>
+								<a href ng-click="getTextEditor('about')"><i class="fa fa-ellipsis-h text-editor" aria-hidden="true"></i></a>
+							</div>
+						 	<i class="fa fa-exclamation-triangle icon-red" ng-if="profileForm.About.$invalid && !profileForm.About.$pristine" aria-hidden="true"></i>
+						 	<span class="required msg-error"  ng-if="investor.about.length > 7000">Text too long</span>
+						</div>
+					</div>
+					<div class="form-inline">
+<!-- 						<div class="form-group col-md-12 no-padding-right"> -->
+<!-- 						 	<label class="label-form label-width control-label">About</label> -->
+<!-- 						 	<div class="largeinvestor froala-editor textarea-comp full"> -->
+<!-- 						 		<textarea froala="froalaOptions" ng-model="investor.about"></textarea> -->
+<!-- 								<a href ng-click="getTextEditor('about')"><i class="fa fa-ellipsis-h text-editor" aria-hidden="true"></i></a> -->
+<!-- 							</div> -->
+<!-- 						 	<i class="fa fa-exclamation-triangle icon-red" ng-if="profileForm.About.$invalid && !profileForm.About.$pristine" aria-hidden="true"></i> -->
+<!-- 						 	<span class="required msg-error"  ng-if="investor.about.length > 7000">Text too long</span> -->
+<!-- 						</div> -->
+						
+					</div>
+					
+					<div class="form-inline">
+						<div class="form-group col-md-12 no-padding-right">
+						 	<label class="label-form label-width control-label">Other Fund Exposure</label>
+<!-- 						 	<div style="overflow: auto;" ng-bind-html="investor.adress" ng-class="{'error-input': investor.adress.length > 1000}" class="form-control textarea-comp scroll-style" name="adress" placeholder="Address" rows="2"></div> -->
+<!-- 							<a href ng-click="getTextEditor('adress')"><i class="fa fa-ellipsis-h text-editor" aria-hidden="true"   ></i></a> -->
+<!-- 							<i class="fa fa-ellipsis-h text-editor" aria-hidden="true" ng-click="getTextEditor('adress')"></i> -->
+						 	<div class="largeinvestor froala-editor textarea-comp full">
+						 		<textarea froala="froalaOptions" ng-model="investor.otherFundExposure"></textarea>
+<!-- 									  	<div style="overflow: auto;" ng-class="{'error-input': contact.haveReputationIssues && !contact.issuesDescription ||contact.issuesDescription.length > 1000}"  ng-disabled="!contact.haveReputationIssues" ng-bind-html="contact.issuesDescription" ng-class="{'error-input': contactForm.contactReputationIssuesDescription.$invalid && !contactForm.contactReputationIssuesDescription.$pristine||contact.haveReputationIssues.length > 1000}" class="form-control textarea-comp kyc-textarea scroll-style" name="contactReputationIssuesDescription" placeholder="Reputation issues" rows="2" ng-required="contact.haveReputationIssues"></div> -->
+								<a href ng-click="getTextEditor('otherFundExposure')"><i class="fa fa-ellipsis-h text-editor" aria-hidden="true"></i></a>
+							</div>
+						</div>
+					</div>
+  				</accordion>
+  				
+  				<accordion id="profile" title="Interests" class="main-accordion">
+					<div class="form-inline clearfx">
+					<div class="form-group col-md-6 no-padding-right clearfx" >
+					  		<label class="label-form label-width control-label">Active PE Investor? </label>
+					  		<span class="ch-radio-input">
+					  			<input id="checkbox-3" class="radio" type="radio" name="optradio2" ng-model="investor.activePeInvestor" ng-value="true">
+								<label for="checkbox-3" class="radio-label" >Yes</label>
+								<input id="checkbox-4" class="radio" type="radio" name="optradio2" ng-model="investor.activePeInvestor" ng-value="false">
+								<label for="checkbox-4" class="radio-label">No</label>
+								<input id="checkbox-14" class="radio" type="radio" name="optradio2" ng-model="investor.activePeInvestor" ng-value="null">
+								<label for="checkbox-14" class="radio-label">N/A</label>
+					  		</span>
+					  	</div>
+						<div class="form-group col-md-6 no-padding-right clearfx" >
+					  		<label class="label-form label-width control-label">Africa Investor?</label>
+					  		<span class="ch-radio-input">
+					  			<input id="checkbox-1" class="radio" type="radio" name="optradio1" ng-model="investor.africaInvestor" ng-value="true">
+								<label for="checkbox-1" class="radio-label" >Yes</label>
+								<input id="checkbox-2" class="radio" type="radio" name="optradio1" ng-model="investor.africaInvestor" ng-value="false">
+								<label for="checkbox-2" class="radio-label">No</label>
+								<input id="checkbox-15" class="radio" type="radio" name="optradio1" ng-model="investor.africaInvestor" ng-value="null">
+								<label for="checkbox-15" class="radio-label">N/A</label>
+					  		</span>
+					  	</div>
+					</div>
+					<div class="form-inline clearfx">
+						<div class="form-group col-md-6 no-padding-right clearfx" >
+					  		<label class="label-form label-width control-label">Impact Investor?</label>
+					  		<span class="ch-radio-input">
+					  			<input id="checkbox-9" class="radio" type="radio" name="optradio5" ng-model="investor.impactInvestor" ng-value="true">
+								<label for="checkbox-9" class="radio-label" >Yes</label>
+								<input id="checkbox-10" class="radio" type="radio" name="optradio5" ng-model="investor.impactInvestor" ng-value="false">
+								<label for="checkbox-10" class="radio-label">No</label>
+								<input id="checkbox-16" class="radio" type="radio" name="optradio5" ng-model="investor.impactInvestor" ng-value="null">
+								<label for="checkbox-16" class="radio-label">N/A</label>
+					  		</span>
+					  	</div>
+					  	<div class="form-group col-md-6 no-padding-right clearfx" >
+					  		<label class="label-form label-width control-label">Active VC Investor?</label>
+					  		<span class="ch-radio-input">
+					  			<input id="checkbox-5" class="radio" type="radio" name="optradio3" ng-model="investor.activeVcInvestor" ng-value="true">
+								<label for="checkbox-5" class="radio-label" >Yes</label>
+								<input id="checkbox-6" class="radio" type="radio" name="optradio3" ng-model="investor.activeVcInvestor" ng-value="false">
+								<label for="checkbox-6" class="radio-label">No</label>
+								<input id="checkbox-17" class="radio" type="radio" name="optradio3" ng-model="investor.activeVcInvestor" ng-value="null">
+								<label for="checkbox-17" class="radio-label">N/A</label>
+					  		</span>
+					  	</div>
+					</div>
+					<div class="form-inline clearfx">
+						<div class="form-group col-md-6 no-padding-right clearfx" >
+					  		<label class="label-form label-width control-label">Active Debt Investor/Provider?</label>
+					  		<span class="ch-radio-input">
+					  			<input id="checkbox-7" class="radio" type="radio" name="optradio4" ng-model="investor.activeDebtInvestorProvider" ng-value="true">
+								<label for="checkbox-7" class="radio-label" >Yes</label>
+								<input id="checkbox-8" class="radio" type="radio" name="optradio4" ng-model="investor.activeDebtInvestorProvider" ng-value="false">
+								<label for="checkbox-8" class="radio-label">No</label>
+								<input id="checkbox-18" class="radio" type="radio" name="optradio4" ng-model="investor.activeDebtInvestorProvider" ng-value="null">
+								<label for="checkbox-18" class="radio-label">N/A</label>
+					  		</span>
+					  	</div>
+					</div>
+  				</accordion>
+  				
+  				<accordion id="relation" title="Relations" class="main-accordion inner-grid" control="relationsControl" >
+					<custom-grid theme="grid-theme" class="scrollable" ng-if="showGrid" id="relations" column-defs="relationsColumnDefs" data="investor.relations"  options="relationsOptions" exporter-file-name="'Relations'"></custom-grid>  				
+  				</accordion>
+ 			</div> 
+		  	<div class="footer-add-contact" ng-class="{'full-footer':state}">
+				<div class="form-group pull-right">
+					<input type="button" class="btn btn-default btn-form btn-cancel" value="Cancel" ng-click="cancel()"/>
+					<input ng-disabled="profileForm.$invalid ||investor.about.length > 7000" type="button" class="btn btn-default btn-form btn-save" ng-click="save()" value="Save" />
+				</div>
+			</div>
+		</div>
+<!--   		</div> -->
+<!--   	</div> -->
+</form>

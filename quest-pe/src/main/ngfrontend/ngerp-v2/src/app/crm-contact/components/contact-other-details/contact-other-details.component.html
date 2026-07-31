@@ -1,0 +1,466 @@
+<div id="contactDetailsWelcome">
+  <p-toast></p-toast>
+
+  <div>
+    <form #contactForm="ngForm" class="p-col-12 form-scroll" name="form">
+      <div class="p-col-12 form-container">
+        <p-fieldset *ngIf="!contact.exclusiveMail || showEmail" class="p-col-12" id="email">
+          <p-header>
+            Email
+            <button
+              *ngIf="contact.exclusiveMail && showEmail"
+              class="icon-btn transparent-border-btn"
+              pButton
+              type="button"
+              icon="fa fa-lock"
+              (click)="contact.exclusiveMail = !contact.exclusiveMail"
+              title="Private email"
+            ></button>
+            <button
+              id="emailPrivacyToggle"
+              *ngIf="!contact.exclusiveMail && showEmail"
+              class="icon-btn transparent-border-btn"
+              pButton
+              type="button"
+              icon="fa fa-unlock"
+              (click)="contact.exclusiveMail = !contact.exclusiveMail"
+              title="Public email"
+            ></button>
+          </p-header>
+
+          <div class="p-grid">
+            <div class="form-group p-col-6">
+              <label class="control-label">Email </label>
+              <input
+                #mail="ngModel"
+                [(ngModel)]="mainEmail.value"
+                (ngModelChange)="validateEmail($event)"
+                [ngClass]="{ isInvalid: (mail.value && mail.invalid && (mail.dirty || submitted)) || alreadyExists }"
+                name="email"
+                pInputText
+                [pattern]="emailRegex"
+                type="email"
+              />
+              <div *ngIf="mail.value && mail.invalid && (mail.dirty || submitted)" class="msg">
+                {{ 'USER_MANAGER.EMAIL_REQUIRED' | translate }}
+              </div>
+              <div *ngIf="alreadyExists" class="msg">
+                {{ 'USER_MANAGER.EMAIL_EXIST' | translate }}
+              </div>
+            </div>
+            <div class="form-group p-col-6">
+              <div class="p-col-12 no-padding">
+                <label class="control-label">Type</label>
+              </div>
+              <p-autoComplete
+                #emailtype="ngModel"
+                #searchDirective="searchDirective"
+                (completeMethod)="searchDirective.syncSearch($event, emailTypes, 'value')"
+                [(ngModel)]="mainEmail.type"
+                [dropdown]="true"
+                [forceSelection]="true"
+                [minLength]="1"
+                [suggestions]="searchDirective.searchResults"
+                field="value"
+                name="emailType"
+                search-directive
+              >
+              </p-autoComplete>
+            </div>
+            <!--Custom fields for the static Fieldset <<CONTACT_EMAIL>> -->
+            <app-form-renderer
+              [customForm]="customForm"
+              [autoLoad]="false"
+              [entityId]="getContactId()"
+              [data]="contact.submittedForm"
+              [isStatic]="true"
+              [staticFieldsetHTML_ID]="'Contact: Email'"
+              [submitted]="submitted"
+              (isValidOutput)="validCustomFields = $event"
+              (outputValue)="contact.submittedForm = $event"
+              fieldsLayout="form-group p-col-6"
+              class="custom-fields-wrapper"
+              [customFormVisibilityMap]="customFormVisibilityMap"
+              (visiblityDataChange)="updateVisibilityMap()"
+              [relatedToEntity]="data?.relatedToEntity"
+            ></app-form-renderer>
+            <div class="p-col-12 right-btn">
+              <button
+                (click)="addOtherEmails()"
+                class="center blue-border-btn"
+                label="{{ 'CONTACTS.OTHERS' | translate }} ({{ getContactOtherEmailsCount() }})"
+                pButton
+                pRipple
+                type="button"
+                id="othersemail"
+              ></button>
+            </div>
+          </div>
+        </p-fieldset>
+        <p-fieldset class="p-col-12" *ngIf="!contact.exclusivePhone || showPhones" id="phone">
+          <p-header>
+            Phone
+            <button
+              *ngIf="contact.exclusivePhone && showPhones"
+              class="icon-btn transparent-border-btn"
+              pButton
+              type="button"
+              icon="fa fa-lock"
+              (click)="contact.exclusivePhone = !contact.exclusivePhone"
+              title="Private phone"
+              id="phonePrivacyToggle"
+            ></button>
+            <button
+              *ngIf="!contact.exclusivePhone && showPhones"
+              class="icon-btn transparent-border-btn"
+              pButton
+              type="button"
+              icon="fa fa-unlock"
+              (click)="contact.exclusivePhone = !contact.exclusivePhone"
+              title="Public phone"
+            ></button>
+          </p-header>
+          <div class="p-grid">
+            <div class="form-group p-col-6" *ngIf="this.featureToggleService.isVisible('CONTACTS.PHONE')">
+              <label class="control-label">{{ 'CONTACTS.PHONE' | translate }} </label>
+
+              <lib-custom-input
+                #phoneNumber="ngModel"
+                [(ngModel)]="mainPhone.value"
+                [maxlength]="20"
+                class="phone"
+                placeholder="Enter phone number"
+                name="phoneNumber"
+                #phoneInput
+              ></lib-custom-input>
+            </div>
+            <div class="form-group p-col-6">
+              <div class="p-col-12 no-padding">
+                <label class="control-label">Type</label>
+              </div>
+              <p-autoComplete
+                #phoneType="ngModel"
+                #searchDirective="searchDirective"
+                (completeMethod)="searchDirective.syncSearch($event, phoneTypes, 'value')"
+                [(ngModel)]="mainPhone.type"
+                [dropdown]="true"
+                [forceSelection]="true"
+                [minLength]="1"
+                [multiple]="false"
+                [suggestions]="searchDirective.searchResults"
+                field="value"
+                name="phoneType"
+                search-directive
+              >
+              </p-autoComplete>
+            </div>
+            <!--Custom fields for the static Fieldset <<CONTACT_PHONE>> -->
+            <app-form-renderer
+              [customForm]="customForm"
+              [autoLoad]="false"
+              [entityId]="getContactId()"
+              [data]="contact.submittedForm"
+              [isStatic]="true"
+              [staticFieldsetHTML_ID]="'Contact: Phone'"
+              [submitted]="submitted"
+              (isValidOutput)="validCustomFields = $event"
+              (outputValue)="contact.submittedForm = $event"
+              fieldsLayout="form-group p-col-6"
+              class="custom-fields-wrapper"
+              [customFormVisibilityMap]="customFormVisibilityMap"
+              (visiblityDataChange)="updateVisibilityMap()"
+              [relatedToEntity]="data?.relatedToEntity"
+            ></app-form-renderer>
+            <div class="p-col-12 right-btn">
+              <button
+                (click)="addOtherPhones()"
+                class="center blue-border-btn"
+                label="{{ 'CONTACTS.OTHERS' | translate }} ({{ getContactOtherPhonesCount() }})"
+                pButton
+                pRipple
+                type="button"
+              ></button>
+            </div>
+          </div>
+        </p-fieldset>
+      </div>
+      <div class="p-col-12 fieldset-container">
+        <p-fieldset
+          class="p-col-12 contact-fieldset details-fieldset"
+          legend="{{ 'CONTACTS.ADDRESS' | translate }}"
+          id="address"
+        >
+          <div class="p-grid">
+            <div class="form-group p-col-6 pull-left">
+              <label class="control-label">{{ 'CONTACTS.ADDRESS' | translate }}</label>
+              <input
+                #addresses
+                [disabled]="isPromoter()"
+                [(ngModel)]="address.address"
+                class="CDinput"
+                name="address"
+                pInputText
+                type="text"
+              />
+            </div>
+            <div class="form-group p-col-6">
+              <div class="p-col-12 no-padding">
+                <label class="control-label">Type</label>
+              </div>
+              <p-autoComplete
+                #addressType="ngModel"
+                #searchDirective="searchDirective"
+                (completeMethod)="searchDirective.syncSearch($event, addressTypes, 'value')"
+                [(ngModel)]="address.type"
+                [dropdown]="true"
+                [forceSelection]="true"
+                [minLength]="1"
+                [suggestions]="searchDirective.searchResults"
+                field="value"
+                name="addressType"
+                search-directive
+              ></p-autoComplete>
+            </div>
+          </div>
+          <div class="p-grid">
+            <div class="form-group p-col-6 pull-left">
+              <label class="control-label">{{ 'CONTACTS.CITY' | translate }}</label>
+              <input
+                #cities="ngModel"
+                [(ngModel)]="address.city"
+                class="CDinput"
+                input-validation
+                name="city"
+                pInputText
+                type="text"
+              />
+            </div>
+            <div class="form-group p-col-6 country">
+              <label class="control-label">{{ 'CONTACTS.COUNTRY' | translate }}</label>
+              <p-autoComplete
+                #SearchDirective="searchDirective"
+                #countries="ngModel"
+                (completeMethod)="SearchDirective.syncSearch($event, countriesName, 'name')"
+                (onClear)="address.country = null"
+                [(ngModel)]="address.country"
+                [dropdown]="true"
+                [forceSelection]="true"
+                [minLength]="1"
+                [suggestions]="SearchDirective.searchResults"
+                field="name"
+                name="country"
+                search-directive
+              >
+              </p-autoComplete>
+            </div>
+          </div>
+          <div class="p-grid">
+            <div class="form-group p-col-6 pull-left">
+              <label class="control-label">{{ 'CONTACTS.STATE' | translate }}</label>
+              <input #state [(ngModel)]="address.state" class="CDinput" name="state" pInputText type="text" />
+            </div>
+            <div class="form-group p-col-6 pull-left">
+              <label class="control-label">{{ 'CONTACTS.ZIP_CODE' | translate }}</label>
+              <input #zipCode [(ngModel)]="address.zip" class="CDinput" name="zipCode" pInputText type="text" />
+            </div>
+            <!--Custom fields for the static Fieldset <<CONTACT_REGION>> -->
+            <app-form-renderer
+              [customForm]="customForm"
+              [autoLoad]="false"
+              [entityId]="getContactId()"
+              [data]="contact.submittedForm"
+              [isStatic]="true"
+              [staticFieldsetHTML_ID]="'Contact: Region'"
+              [submitted]="submitted"
+              (isValidOutput)="validCustomFields = $event"
+              (outputValue)="contact.submittedForm = $event"
+              fieldsLayout="form-group p-col-6"
+              class="custom-fields-wrapper"
+              [customFormVisibilityMap]="customFormVisibilityMap"
+              (visiblityDataChange)="updateVisibilityMap()"
+              [relatedToEntity]="data?.relatedToEntity"
+            ></app-form-renderer>
+            <div class="p-col-12 right-btn">
+              <button
+                (click)="addOtherAddresses()"
+                class="center blue-border-btn"
+                label="{{ 'CONTACTS.OTHERS' | translate }} ({{ getContactOtherAddressesCount() }})"
+                pButton
+                pRipple
+                type="button"
+              ></button>
+            </div>
+          </div>
+        </p-fieldset>
+      </div>
+      <div class="p-col-12">
+        <p-fieldset legend="{{ 'CONTACTS.SOCIAL_MEDIA' | translate }}" id="socialMedia">
+          <div class="p-grid">
+            <div class="form-group p-col-6">
+              <label class="control-label">WhatsApp </label>
+
+              <lib-custom-input
+                #whatsappNumber="ngModel"
+                [(ngModel)]="contact.whatsappNumber"
+                [maxlength]="20"
+                class="phone"
+                placeholder="Enter phone number"
+                name="whatsappNumber"
+              ></lib-custom-input>
+            </div>
+            <div #InstagramWebsite class="form-group p-col-6">
+              <label class="control-label">Instagram</label>
+              <div *ngIf="contact.instagramLink != null && !addInstagramLink" class="p-grid">
+                <div class="p-col-10">
+                  <span class="p-col-4 text-primary" (click)="showLinkSection('instagram')">{{
+                    contact.instagramLink
+                  }}</span>
+                </div>
+                <div class="p-col-2">
+                  <a
+                    *ngIf="!addInstagramLink && contact.instagramLink != null"
+                    [href]="contact.instagramLink"
+                    target="_blank"
+                  >
+                    <button pButton type="button" class="icon-btn blue-border-btn" icon="pi pi-external-link"></button>
+                  </a>
+                </div>
+              </div>
+              <div *ngIf="contact.instagramLink == null && !addInstagramLink" class="p-col-12">
+                <span class="editable-link text-primary" (click)="showLinkSection('instagram')">{{
+                  'CONTACTS.ADD_WEBSITE_LINK' | translate
+                }}</span>
+              </div>
+              <div *ngIf="addInstagramLink" class="p-grid">
+                <div class="p-col-8 pull-left no-padding">
+                  <input
+                    input-validation
+                    (invalidInput)="InstagramWebsite.invalid = $event"
+                    type="text"
+                    name="dropbox"
+                    pInputText
+                    [(ngModel)]="instagramLink"
+                  />
+                </div>
+                <div class="p-col-4 pull-left no-padding">
+                  <button
+                    pButton
+                    type="button"
+                    icon="pi pi-check"
+                    (click)="saveLink('instagram')"
+                    class="icon-btn blue-border-btn"
+                  ></button>
+                  <button
+                    pButton
+                    type="button"
+                    icon="pi pi-times"
+                    (click)="addInstagramLink = false"
+                    class="icon-btn blue-border-btn"
+                  ></button>
+                </div>
+              </div>
+            </div>
+
+            <div #LinkedInWebsite class="form-group p-col-6" *featureToggle="'CONTACTS.LINkED_IN_LINK'">
+              <label class="control-label">LinkedIn</label>
+              <div *ngIf="contact.linkedInLink != null && !showLinkedInSection" class="p-grid">
+                <div class="p-col-10">
+                  <span class="p-col-4 text-primary" (click)="showLinkSection('linkedin')">{{
+                    contact.linkedInLink
+                  }}</span>
+                </div>
+                <div class="p-col-2">
+                  <a
+                    *ngIf="!showLinkedInSection && contact.linkedInLink != null"
+                    [href]="contact.linkedInLink"
+                    target="_blank"
+                  >
+                    <button pButton type="button" class="icon-btn blue-border-btn" icon="pi pi-external-link"></button>
+                  </a>
+                </div>
+              </div>
+              <div *ngIf="contact.linkedInLink == null && !showLinkedInSection" class="p-col-12">
+                <span class="editable-link text-primary" (click)="showLinkSection('linkedin')">{{
+                  'CONTACTS.ADD_WEBSITE_LINK' | translate
+                }}</span>
+              </div>
+              <div *ngIf="showLinkedInSection" class="p-grid">
+                <div class="p-col-8 pull-left no-padding">
+                  <input
+                    input-validation
+                    (invalidInput)="LinkedInWebsite.invalid = $event"
+                    type="text"
+                    name="dropbox"
+                    pInputText
+                    [(ngModel)]="linkedInLink"
+                  />
+                </div>
+                <div class="p-col-4 pull-left no-padding">
+                  <button
+                    pButton
+                    type="button"
+                    icon="pi pi-check"
+                    (click)="saveLink('linkedin')"
+                    class="icon-btn blue-border-btn"
+                  ></button>
+                  <button
+                    pButton
+                    type="button"
+                    icon="pi pi-times"
+                    (click)="showLinkedInSection = false"
+                    class="icon-btn blue-border-btn"
+                  ></button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </p-fieldset>
+      </div>
+      <app-form-renderer
+        [customForm]="customForm"
+        [autoLoad]="false"
+        [entityId]="getContactId()"
+        [data]="contact.submittedForm"
+        [submitted]="submitted"
+        (isValidOutput)="validCustomFields = $event"
+        (outputValue)="contact.submittedForm = $event"
+        class="p-grid p-col-12"
+        [customFormVisibilityMap]="customFormVisibilityMap"
+        (visiblityDataChange)="updateVisibilityMap()"
+        [relatedToEntity]="data?.relatedToEntity"
+      ></app-form-renderer>
+    </form>
+  </div>
+  <p-footer class="footer-dialog revision">
+    <button
+      id="sendEmailButton"
+      *ngIf="!contact.exclusiveMail || showEmail"
+      (click)="sendEmails()"
+      [disabled]="!originalMainEmail"
+      class="orange-btn pull-left"
+      label="{{ 'CONTACTS.ADD_ACTIVITY_SEND_EMAIL' | translate }}"
+      pButton
+      pRipple
+      type="button"
+    ></button>
+    <div id="actionButtons" class="actionButtons">
+      <button
+        (click)="cancel()"
+        class="gray-btn ui-button-secondary"
+        label="{{ 'BUTTON.CANCEL' | translate }}"
+        pButton
+        pRipple
+        type="button"
+      ></button>
+
+      <button
+        (click)="saveContact()"
+        class="orange-btn"
+        label="{{ 'BUTTON.SAVE' | translate }}"
+        pButton
+        pRipple
+        type="button"
+      ></button>
+    </div>
+  </p-footer>
+</div>

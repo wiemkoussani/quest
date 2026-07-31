@@ -1,0 +1,64 @@
+<p-toast></p-toast>
+<div class="p-grid">
+  <div class="p-col-12" align="right">
+    <button
+      pButton
+      type="button"
+      label="{{ 'USER_MANAGER.ADD_ROLE' | translate }}"
+      class="orange-btn"
+      (click)="addRole()"
+      id="addrole"
+    ></button>
+  </div>
+</div>
+<div>
+  <s-table
+    id="rolesList"
+    (onTableColumnVisibilityChange)="updateRoleVisibility($event)"
+    (onEdit)="edit($event.entity)"
+    [sTableConfig]="sTableConfig"
+    [tableColumns]="tableColumns"
+    [elements]="roles"
+  >
+    <ng-template appTableButtons let-rowData>
+      <td [ngClass]="featureToggleService.isVisible('AUDIT.VIEW_HISTORY') ? 'tab-col-3btn' : 'tab-col-2btn'">
+        <button
+          pButton
+          class="icon-btn blue-border-btn"
+          icon="fa fa-pencil"
+          (click)="edit(rowData)"
+          id="editrole"
+        ></button>
+        <button
+          pButton
+          class="icon-btn blue-border-btn"
+          (click)="showPanel($event, op)"
+          icon="fas fa fa-ellipsis-h"
+          pTooltip="More options"
+        ></button>
+
+        <p-overlayPanel #op class="panel-deal no-padding panel-snap" [ngStyle]="{ width: '400px' }">
+          <div
+            *ngIf="featureToggleService.isVisible('AUDIT.VIEW_HISTORY')"
+            (click)="viewHistory(rowData)"
+            class="more-buttons-container"
+            id="auditrole"
+          >
+            <button class="blue-border-btn icon-btn More-buttons" icon="pi pi-file" pButton type="button"></button>
+            <span class="More-buttons-text">Audit</span>
+          </div>
+          <div
+            *ngIf="rowData.roleDto != 'Super Admin'"
+            (click)="delete(rowData)"
+            id="deleterole"
+            class="more-buttons-container"
+          >
+            <button class="icon-btn blue-border-btn More-buttons" icon="pi pi-trash" pButton type="button"></button>
+
+            <span class="More-buttons-text">Delete</span>
+          </div>
+        </p-overlayPanel>
+      </td>
+    </ng-template>
+  </s-table>
+</div>

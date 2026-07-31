@@ -1,0 +1,161 @@
+<div class="p-grid document-section">
+  <div class="p-col-12 no-padding" align="right">
+    <button
+      pButton
+      type="button"
+      label="Filter"
+      icon="pi pi-filter"
+      class="blue-border-btn filter-btn"
+      (click)="hideFilter()"
+    ></button>
+  </div>
+  <div *ngIf="showFilter" class="p-col-12">
+    <p-fieldset legend="Filter">
+      <div class="p-grid">
+        <label class="control-label" style="margin-left: 0.75rem"> By Funds</label>
+        <div class="p-col-12 select-button-block">
+          <p-selectButton [options]="types" [(ngModel)]="selectedFunds" (onChange)="filterTable()" multiple="multiple">
+          </p-selectButton>
+        </div>
+        <div class="p-col-7">
+          <div class="p-col-12 form-group">
+            <label class="control-label"> By Categories</label>
+            <div
+              categories-tree
+              [onlyLowestLevel]="true"
+              [editMode]="true"
+              [(selectedElements)]="selectedCategories"
+              (selectedElementsChange)="filterTable($event)"
+              [treeType]="'Category'"
+            ></div>
+          </div>
+        </div>
+        <div class="p-col-5 years-filter-block">
+          <div class="p-grid">
+            <div class="p-col-12">
+              <label class="control-label"> By Years</label>
+              <div class="p-grid">
+                <div class="p-col-fixed arrow-slider" width="1.25rem">
+                  <button
+                    pButton
+                    icon="fa fa-caret-left"
+                    [style.color]="leftButtonVisible ? '#3399cc' : '#7fbcda'"
+                    (click)="previousPageYearsFilter()"
+                  ></button>
+                  <!-- <i [style.color]="leftButtonVisible? 'rgb(53, 153, 204)':'rgb(167, 211, 233)'" class="pi pi-chevron-circle-left" (click)="previousPageYearsFilter()"></i> -->
+                </div>
+                <div class="p-col" style="border: 1px solid #a7d3e9">
+                  <div class="p-grid">
+                    <div class="p-col-auto" style="margin: 0.125rem" *ngFor="let year of filterYears">
+                      <p-checkbox
+                        [value]="year.value"
+                        [label]="year.label"
+                        [(ngModel)]="selectedDates"
+                        (onChange)="filterTable()"
+                      ></p-checkbox>
+                    </div>
+                  </div>
+                </div>
+                <div class="p-col-fixed arrow-slider" width="1.25rem">
+                  <button
+                    pButton
+                    icon="fa fa-caret-right"
+                    [style.color]="rightButtonVisible ? '#3399cc' : '#7fbcda'"
+                    (click)="nextPageYearsFilter()"
+                  ></button>
+                  <!-- <i [style.color]="rightButtonVisible? 'rgb(53, 153, 204)':'rgb(167, 211, 233)'" class="pi pi-chevron-circle-right" (click)="nextPageYearsFilter()"></i> -->
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="p-col-12 no-padding" align="right" style="margin-top: 0.625rem">
+        <button class="blue-border-btn reset-btn" pButton type="button" label="Reset" (click)="resetFilters()"></button>
+      </div>
+    </p-fieldset>
+  </div>
+
+  <div class="p-col-12 no-padding">
+    <p-fieldset legend="Document">
+      <div class="p-grid">
+        <div class="p-col-12 no-padding">
+          <p-table
+            #dt
+            [value]="documents"
+            [paginator]="true"
+            [rows]="10"
+            [totalRecords]="totalRecords"
+            [globalFilterFields]="['name']"
+            (onPage)="onPageChange($event)"
+          >
+            <ng-template pTemplate="caption">
+              <div class="p-col-12 no-padding" align="right">
+                <input
+                  type="text"
+                  pInputText
+                  size="50"
+                  placeholder="Global Filter"
+                  [(ngModel)]="globalFilter"
+                  (input)="filterChange($event.target.value)"
+                  style="width: auto"
+                />
+              </div>
+            </ng-template>
+            <ng-template pTemplate="header">
+              <tr>
+                <th width="5%"></th>
+                <th width="45%">Document name</th>
+                <th>Belongs To</th>
+                <th width="26%">Document type</th>
+                <th width="12%">Year</th>
+              </tr>
+            </ng-template>
+            <ng-template pTemplate="body" let-doc>
+              <tr>
+                <td width="5%">
+                  <p-checkbox
+                    value="{{ doc.id }}"
+                    [(ngModel)]="selectedDocuments"
+                    (onChange)="addDocument($event, doc)"
+                  >
+                  </p-checkbox>
+                </td>
+                <td width="45%">{{ doc.name }}</td>
+                <td>{{ doc.belongsTo.name }}</td>
+                <td width="26%">{{ doc.type }}</td>
+                <td width="12%">{{ doc.date }}</td>
+              </tr>
+            </ng-template>
+            <ng-template pTemplate="emptymessage">
+              <tr>
+                <td [attr.colspan]="5" style="text-align: center">No records found</td>
+              </tr>
+            </ng-template>
+          </p-table>
+        </div>
+        <div *ngIf="downloadDocuments.length != 0" class="p-col-12 no-padding">
+          <div class="p-grid">
+            <div class="form-group">
+              <label class="control-label p-col-3" style="position: relative; top: 0.5rem">Selected documents</label>
+              <div class="ui-inputgroup p-col-9">
+                <p-chips
+                  (keydown)="disableAdd($event)"
+                  [(ngModel)]="downloadDocuments"
+                  (onRemove)="removeDownload($event)"
+                ></p-chips>
+                <button
+                  class="blue-btn"
+                  pButton
+                  type="button"
+                  label="Download"
+                  (click)="downloadZipDocuments()"
+                ></button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </p-fieldset>
+  </div>
+</div>

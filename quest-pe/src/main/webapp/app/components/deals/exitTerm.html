@@ -1,0 +1,188 @@
+<form name="dealForm" novalidate>
+	<div class="deal-management">
+		<accordion id="multiples-at-entry" title="Exit Term" class="main-accordion">
+						<div class="form-inline clearfx">
+							<div class="form-group col-md-6 no-padding-right cmbx-comp">
+								<label class="label-form label-width control-label">Exit Type</label>
+								<ui-select ng-model="exit.exitType" theme="selectize" title="Exit Type" name="exitType" ui-select-open-on-focus>
+									<ui-select-match placeholder="Exit Type" ng-click="$select.clear($event)">{{$select.selected.value}}
+										                        <a title="Clear" id="cancel" class="fa fa-times clear-button" ng-click="$select.clear($event);"></a></ui-select-match>
+									</ui-select-match>
+										<ui-select-choices repeat="dealQuality in parameters.exitTypes | filter: $select.search">
+										<span ng-bind-html="dealQuality.value | highlight: $select.search"></span>
+									</ui-select-choices> 
+								</ui-select>
+								<span class="required msg-error" ng-if="sreening && !deal.quality">This field is required to go to the requested status</span>
+							</div>
+						 	<div class="form-group col-md-6 no-padding-right">
+						  		<label class="label-form label-width control-label">Withholding Taxes</label>
+						  		<input ng-model="exit.withholdingTax" class="form-control text-width" number-input type="text" placeholder="Withholding Taxes" name="WithholdingTaxes"/>  
+						 	</div>
+						</div>
+						<div class="form-inline clearfx">
+							<div class="form-group col-md-12 no-padding-right">
+						  		<label class="label-form label-width control-label">Exit Characteristics</label>
+								<div class="froala-editor textarea-comp full">
+							 		<textarea froala="froalaOptions" ng-model="exit.exitCharacteristics"></textarea>
+									<a href ng-click="getTextEditor('exitCharacteristics')"><i class="fa fa-ellipsis-h text-editor" aria-hidden="true"   ></i></a>
+								</div>
+								<span class="required msg-error"  ng-if="exit.exitCharacteristics.length > 7000">Text too long</span>
+						 	</div>
+						</div>
+					</accordion>
+					<accordion id="financials-at-entry" title="Financials at exit in (K'Lcy)" class="main-accordion">
+						<div class="form-inline clearfx">
+						 	<div class="form-group col-md-6 no-padding-right cmbx-comp">
+						  		<label class="label-form label-width control-label">Currency</label>
+								<ui-select ng-model="exit.currency" theme="selectize" title="Currency" name="currency" ui-select-open-on-focus>
+									<ui-select-match placeholder="Currency" ng-click="$select.clear($event)">{{$select.selected.name}}
+									      <a title="Clear" id="cancel" class="fa fa-times clear-button" ng-click="$select.clear($event);"></a></ui-select-match>
+									</ui-select-match>
+									<ui-select-choices repeat="currency in parameters.currencies | filter: $select.search">
+										<span ng-bind-html="currency.name | highlight: $select.search"></span>
+									</ui-select-choices>
+		  						</ui-select>
+						 	</div>
+						 	<div class="form-group col-md-6 no-padding-right cmbx-comp">
+						  		<label class="label-form label-width control-label">As of date</label>
+						  		<input type="text" class="form-control date-contact text-width-date" uib-datepicker-popup="dd/MM/yyyy" ui-mask="99/99/9999" model-view-value="true" show-button-bar="false" datepicker-options="{showWeeks:false}" ng-model="exit.asOfDate" popup-placement="bottom-left" name="asOfDate" is-open="openAsOfDate" />
+						        <span class="input-group-btn">
+						      	  <button type="button" class="btn btn-default btn-icon" ng-click="openAsOfDate = !openAsOfDate">
+						      	  	<i class="glyphicon glyphicon-calendar"></i>
+						      	  </button>
+						        </span>
+						 	</div>
+						</div>
+						
+						<div class="form-inline clearfx">
+							<div class="form-group col-md-6 no-padding-right">
+						  		<label class="label-form label-width control-label">Pre-money Valuation</label>
+						  		<input ng-model="exit.premoneyEval" class="form-control text-width" number-input type="text" placeholder="Pre-money Valuation" name="premoneyEvaluation"/>  
+						 	</div>
+						 	<div class="form-group col-md-6 no-padding-right">
+						  		<label class="label-form label-width control-label">Post-Money Valuation </label>
+						  		<input ng-model="exit.postmoneyEval" class="form-control text-width" number-input type="text" placeholder="Post-Money Valuation" name="dropboxLink"/>  
+						 	</div>						 	
+						</div>
+						
+						<div class="form-inline clearfx">
+							<div class="form-group col-md-6 no-padding-right">
+						  		<label class="label-form label-width control-label">Sales</label>
+						  		<input ng-model="exit.sales" class="form-control text-width" number-input type="text" placeholder="Sales" name="premoneyEvaluation"/>  
+						 	</div>
+						 	<div class="form-group col-md-6 no-padding-right">
+						  		<label class="label-form label-width control-label">EBITDA</label>
+						  		<input ng-model="exit.multipleEbitda" class="form-control text-width" number-input type="text" placeholder="EBITDA" name="EBITDA"/>  
+						 	</div>
+						</div>
+						
+						<div class="form-inline clearfx">
+						 	<div class="form-group col-md-6 no-padding-right cmbx-comp">
+						  		<label class="label-form label-width control-label">Salaries</label>
+								<input ng-model="exit.salaries" class="form-control text-width" number-input type="text" placeholder="Salaries" name="deal-size"/>
+						 	</div>
+						 	<div class="form-group col-md-6 no-padding-right">
+						  		<label class="label-form control-label label-width">Net Income</label>
+						    	<input ng-model="exit.netIncome" class="form-control text-width" number-input type="text" placeholder="Net Income" name="NetIncome"/>  
+						 	</div>
+						 	
+						</div>
+						
+						<div class="form-inline clearfx">
+						 	<div class="form-group col-md-6 no-padding-right">
+						  		<label class="label-form control-label label-width">Net Equity</label>
+						    	<input ng-model="exit.netEquity" class="form-control text-width" number-input type="text" placeholder="Net of Equity" name="dropboxLink"/>  
+						 	</div>
+							<div class="form-group col-md-6 no-padding-right cmbx-comp">
+						  		<label class="label-form label-width control-label">Net Debt</label>
+								<input ng-model="exit.netDebt" class="form-control text-width" number-input type="text" placeholder="Net Debt" name="NetDebt"/>
+						 	</div>
+						</div>
+						
+						<div class="form-inline clearfx">
+							<div class="form-group col-md-6 no-padding-right">
+						  		<label class="label-form control-label label-width">Total Assets</label>
+						    	<input ng-model= "exit.totalAssets" class="form-control text-width" number-input type="text" placeholder="Total Assets" name="totalAssets"/>  
+						 	</div>
+							<div class="form-group col-md-6 no-padding-right">
+						  		<label class="label-form control-label label-width">Number of employees</label>
+						    	<input ng-model="exit.numberOfEmployees" class="form-control text-width" number-input type="text" placeholder="Number of employees" name="Number of employees"/>  
+						 	</div>
+						</div>
+					</accordion>
+					
+					
+					<accordion id="multiples-at-entry" title="Multiples at exit" class="main-accordion">
+						<div class="form-inline clearfx">
+							<div class="form-group col-md-6 no-padding-right">
+						  		<label class="label-form label-width control-label">Sales</label>
+						  		<input ng-model="exit.multipleSales" class="form-control text-width" number-input type="text" placeholder="Sales" name="dropboxLink"/>  
+						 	</div>
+							<div class="form-group col-md-6 no-padding-right">
+						  		<label class="label-form control-label label-width">P/E</label>
+						    	<input ng-model="exit.priceEarning" class="form-control text-width" number-input type="text" placeholder="P/E" name="dropboxLink"/>  
+						 	</div>
+						</div>
+						<div class="form-inline clearfx">
+							<div class="form-group col-md-6 no-padding-right">
+						  		<label class="label-form label-width control-label">EBITDA</label>
+						  		<input ng-model="exit.multipleEbitda" class="form-control text-width" number-input type="text" placeholder="EBITDA" name="dropboxLink"/>  
+						 	</div>
+							<div class="form-group col-md-6 no-padding-right">
+						  		<label class="label-form control-label label-width">P/B</label>
+						    	<input ng-model="exit.priceToBook" class="form-control text-width" number-input type="text" placeholder="P/B" name="dropboxLink"/>  
+						 	</div>
+						</div>
+						<div class="form-inline clearfx pg-upload-file" >
+							<div class="form-group col-md-6 no-padding-right">
+						  		<label class="label-form label-width control-label">Comments</label>
+<!-- 						  		<div style="overflow: auto;" ng-bind-html="deal.comments" ng-class="{'error-input': exit.comments.length > 1000}" class="form-control textarea-comp scroll-style" name="comments" placeholder="Comments" rows="2"></div> -->
+								<div class="froala-editor textarea-comp">
+							 		<textarea froala="froalaOptions" ng-model="exit.multipleComment"></textarea>
+									<a href ng-click="getTextEditor('multipleComment')"><i class="fa fa-ellipsis-h text-editor" aria-hidden="true"   ></i></a>
+								</div>
+<!-- 								<i class="fa fa-ellipsis-h text-editor" aria-hidden="true" ng-click="getTextEditor('comments')"></i> -->
+<!-- 								<textarea ng-model="exit.comments" class="form-control textarea-comp scroll-style" ng-class="{'error-input': exit.comments.length > 1000}" placeholder="Comments" rows="2" id="comments"></textarea> -->
+								<span class="required msg-error"  ng-if="exit.comments.length > 7000">Text too long</span>
+						 	</div>
+						 	<div class="form-group col-md-6 no-padding-right">
+						  		<label class="label-width label-form control-label">Document</label>
+								<span class="btn input-file">
+									<input type="file" name="activityDocuments" id="file" class="inputfile" multiple ng-model="filesToUpload[0].name"/>
+									<label for="file"><i class="fa fa-download" aria-hidden="true"></i> Choose a file ...</label> 
+									<button class="btn btn-default btn-upload" ng-disabled="filesToUpload.length==0" ng-click="uploadFiles()"><i  class="fa fa-upload btn-upload" aria-hidden="true"></i></button>		
+								</span>
+								
+								<!-- files to upload  -->
+								<div class="progress-file" ng-repeat="file in filesToUpload">
+										<span>{{file.name}}</span>
+						                <i ng-click="removeFromUploader(file)" class="fa fa-trash delete-file" aria-hidden="true"></i>
+					             		<progress value="{{file.loaded}}" max="{{file.size}}"></progress>
+						                <div class="file-size">
+						                	<span>{{file.humanSize}}</span>
+						                </div>
+					             </div>
+			
+								<!-- files to attached  -->
+								<div class="progress-file" ng-repeat="file in exit.documents">
+									<div class="form-group">
+					             		<span class="doc-title">{{file.name}}</span>					
+					             		<div class="pull-right doc-actions">
+						             		<i class="fa fa-trash delete-file" aria-hidden="true" ng-click="deleteDocument(file.id)"></i>
+						             		<a ng-href="/africinvest-erp/rest/erp/files/download/{{file.id}}">
+						             			<i class="fa fa-download download-file" aria-hidden="true"></i>
+						             		</a>
+					             		</div>
+					             	</div>
+					            </div>
+						 	</div>
+						</div>
+					</accordion>
+		<div class="footer-add-contact" ng-class="{'full-footer':state}">
+			<div class="form-group pull-right">
+  				<input type="button" class="btn btn-default btn-form btn-cancel" value="Cancel" ng-click="cancel()"/>
+  				<input type="button" class="btn btn-default btn-form btn-save" ng-click="save()" value="Save"/>
+			</div>
+		</div>
+	</div>
+</form>

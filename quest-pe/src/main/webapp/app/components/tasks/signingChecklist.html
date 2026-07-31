@@ -1,0 +1,1351 @@
+<page-loader show-loader="loaderPage"></page-loader>
+<scroll-top></scroll-top>
+<div class="checklist">
+<div class="header-view clearfx" style="margin-bottom:2px;">
+		<h4 class="header-view_title">Signing checklist</h4>
+	</div>
+<div class="container-fluid height-all">
+	<div notifybar class="notif-comp"></div>
+		<accordion id="compliance-checklist" title="Conflicts of interest and kyc/pep clearance" class="main-accordion">
+		<div class="form-inline clearfx">
+			<div class="form-group col-md-6 no-padding-right">
+		  		<label class="label-form label-width control-label">Company name</label>
+		  		<input class="form-control text-width" type="text" placeholder="Company name" name="companyName" ng-model="dealCheckListParameters.companyName" disabled/>
+		 	</div>
+		 	<div class="form-group col-md-6 no-padding-right">
+		  		<label class="label-form label-width control-label">Country</label>
+		  		<input class="form-control text-width" type="text" placeholder="Country" name="country" ng-model="dealCheckListParameters.country.name" disabled/>
+		 	</div>
+		</div>
+		<div class="form-inline clearfx">
+			<div class="form-group col-md-6 no-padding-right comp-select">
+		  		<label class="label-form label-width control-label">Activity</label>
+		  		<ui-select multiple ng-model="dealCheckListParameters.activity" theme="bootstrap" sortable="true" close-on-select="false" ui-select-open-on-focus ng-disabled="true">
+					<ui-select-match placeholder="Internal participants">{{$item.name}}</ui-select-match>
+					<ui-select-choices repeat="activity in dealCheckListParameters.activity |  filter: {owner: $select.search}">
+						<span>{{activity.name}}</span>
+					</ui-select-choices>
+				</ui-select>
+		 	</div>
+		 	<div class="form-group col-md-6 no-padding-right editable-txt">
+						  		<label class="label-form control-label label-width"  >Dropbox Link</label>
+						    	<span class="edt-text" ng-if="!showEditLnk">
+						    		<input ng-model="dealCheckListParameters.dropboxLink" ng-if="dealCheckListParameters.dropboxLink" class="form-control edt-text-width" type="text" placeholder="Dropbox Link" name="dropboxLink"/>  
+						    		<span class="edt-actions">
+						    			<button class="btn btn-success" ng-click="editLink()"><i class="fa fa-check" aria-hidden="true"></i></button>
+						    			<button class="btn btn-danger" ng-click="editLink()"><i class="fa fa-times" aria-hidden="true"></i></button>
+						    		</span>
+						    	</span>
+						    	<span ng-if="showEditLnk">						    	
+							    	<span class="edt-link-label text-primary" >
+							    		{{!dealCheckListParameters.dropboxLink ? "" : dealCheckListParameters.dropboxLink }}					
+							    	</span>
+							    	<a ng-if="dealCheckListParameters.dropboxLink" href="{{dealCheckListParameters.dropboxLink}}" disabled="disabled" target="_blank"><i class="fa fa-external-link" aria-hidden="true"></i></a>
+						    	</span>
+		   </div>
+		</div>
+	</accordion>
+	<div class="col-md-6 section-left">
+		<h4 class="section-title">1. Check List</h4>
+		<!-- ****************************************************************************** -->
+		<div class="form-group  clearfx" >
+	  		<label class="label-form checklist-item control-label">0.1.Compliance Check List</label>
+	  		<span class="pull-right popover-answer">
+				<i class="fa fa-comment response-item" ng-class="{'filled-item':sigingCheckList.complianceCheckList.comment.length > 0}" popover-trigger="'outsideClick'" aria-hidden="true" popover-placement="right" uib-popover-template="'complianceCheckListComment.html'"></i>	  			
+	  		</span>
+	  		<span class="pull-right popover-answer">	  		
+	  			<i class="fa fa-question response-item" popover-trigger="'outsideClick'" ng-if="!sigingCheckList.complianceCheckList.response" popover-placement="left" uib-popover-template="'complianceCheckList.html'"></i>
+				<i class="fa fa-check response-item checked-answer" popover-trigger="'outsideClick'" ng-if="sigingCheckList.complianceCheckList.response=='YES'" popover-placement="left" uib-popover-template="'complianceCheckList.html'"></i>
+				<i class="fa fa-times response-item bg-no" popover-trigger="'outsideClick'" ng-if="sigingCheckList.complianceCheckList.response=='NO'"  popover-placement="left" uib-popover-template="'complianceCheckList.html'"></i>
+				<i class="fa fa-refresh response-item bg-ongoing" popover-trigger="'outsideClick'" ng-if="sigingCheckList.complianceCheckList.response=='ONGOING'" popover-placement="left" uib-popover-template="'complianceCheckList.html'"></i>
+				<i class="fa fa-ban response-item bg-na" popover-trigger="'outsideClick'" ng-if="sigingCheckList.complianceCheckList.response=='N_A'" popover-placement="left" uib-popover-template="'complianceCheckList.html'"></i>	 
+	  		</span>
+	  		
+			<script type="text/ng-template" id="complianceCheckList.html">
+				<check-list-item name="complianceCheckList" ng-model="sigingCheckList.complianceCheckList.response"></check-list-item>
+			</script>
+	    	<script type="text/ng-template" id="complianceCheckListComment.html">
+				<comment-item name="complianceCheckListComment" ng-model="sigingCheckList.complianceCheckList.comment"></comment-item>
+    		</script>
+		</div>
+		
+		<!-- ********************************************************************************* -->
+		<h4  class="section-title">I. Due Diligence Documents </h4>
+		<h5 class="checklist-subtitle">I.1 Company</h5>
+		<!-- ********************************************************************************* -->
+		<div class="form-group  clearfx" >
+	  		<label class="label-form checklist-item control-label">I.1.1 DD Request List</label>
+	  		<span class="pull-right popover-answer">
+				<i class="fa fa-comment response-item" ng-class="{'filled-item':sigingCheckList.ddRequestList.comment.length > 0}" popover-trigger="'outsideClick'" aria-hidden="true" popover-placement="right" uib-popover-template="'ddRequestListComment.html'"></i>	  			
+	  		</span>
+	  		<span class="pull-right popover-answer">	  		
+	  			<i class="fa fa-question response-item" popover-trigger="'outsideClick'" ng-if="!sigingCheckList.ddRequestList.response" popover-placement="left" uib-popover-template="'ddRequestList.html'"></i>
+				<i class="fa fa-check response-item checked-answer" popover-trigger="'outsideClick'" ng-if="sigingCheckList.ddRequestList.response=='YES'" popover-placement="left" uib-popover-template="'ddRequestList.html'"></i>
+				<i class="fa fa-times response-item bg-no" popover-trigger="'outsideClick'" ng-if="sigingCheckList.ddRequestList.response=='NO'"  popover-placement="left" uib-popover-template="'ddRequestList.html'"></i>
+				<i class="fa fa-refresh response-item bg-ongoing" popover-trigger="'outsideClick'" ng-if="sigingCheckList.ddRequestList.response=='ONGOING'" popover-placement="left" uib-popover-template="'ddRequestList.html'"></i>
+				<i class="fa fa-ban response-item bg-na" popover-trigger="'outsideClick'" ng-if="sigingCheckList.ddRequestList.response=='N_A'" popover-placement="left" uib-popover-template="'ddRequestList.html'"></i>	 
+	  		</span>
+	  		
+	  		<script type="text/ng-template" id="ddRequestList.html">
+				<check-list-item name="ddRequestList" ng-model="sigingCheckList.ddRequestList.response"></check-list-item>
+			</script>
+	    	<script type="text/ng-template" id="ddRequestListComment.html">
+				<comment-item name="ddRequestListComment" ng-model="sigingCheckList.ddRequestList.comment"></comment-item>
+    		</script>
+		</div>
+		<!-- ********************************************************************************* -->
+		<div class="form-group  clearfx" >
+	  		<label class="label-form checklist-item control-label">I.1.2 Certificate of Incorporation</label>
+	  		<span class="pull-right popover-answer">
+				<i class="fa fa-comment response-item" ng-class="{'filled-item':sigingCheckList.certificateOfIncorporation.comment.length > 0}" popover-trigger="'outsideClick'" aria-hidden="true" popover-placement="right" uib-popover-template="'certificateOfIncorporationComment.html'"></i>	  			
+	  		</span>
+	  		<span class="pull-right popover-answer">	  		
+	  			<i class="fa fa-question response-item" popover-trigger="'outsideClick'" ng-if="!sigingCheckList.certificateOfIncorporation.response" popover-placement="left" uib-popover-template="'certificateOfIncorporation.html'"></i>
+				<i class="fa fa-check response-item checked-answer" popover-trigger="'outsideClick'" ng-if="sigingCheckList.certificateOfIncorporation.response=='YES'" popover-placement="left" uib-popover-template="'certificateOfIncorporation.html'"></i>
+				<i class="fa fa-times response-item bg-no" popover-trigger="'outsideClick'" ng-if="sigingCheckList.certificateOfIncorporation.response=='NO'"  popover-placement="left" uib-popover-template="'certificateOfIncorporation.html'"></i>
+				<i class="fa fa-refresh response-item bg-ongoing" popover-trigger="'outsideClick'" ng-if="sigingCheckList.certificateOfIncorporation.response=='ONGOING'" popover-placement="left" uib-popover-template="'certificateOfIncorporation.html'"></i>
+				<i class="fa fa-ban response-item bg-na" popover-trigger="'outsideClick'" ng-if="sigingCheckList.certificateOfIncorporation.response=='N_A'" popover-placement="left" uib-popover-template="'certificateOfIncorporation.html'"></i>	 
+	  		</span>
+	  		
+	  		<script type="text/ng-template" id="certificateOfIncorporation.html">
+				<check-list-item name="certificateOfIncorporation" ng-model="sigingCheckList.certificateOfIncorporation.response"></check-list-item>
+			</script>
+	    	<script type="text/ng-template" id="certificateOfIncorporationComment.html">
+				<comment-item name="certificateOfIncorporationComment" ng-model="sigingCheckList.certificateOfIncorporation.comment"></comment-item>
+    		</script>
+		</div>
+		<!-- ********************************************************************************* -->
+		<div class="form-group  clearfx" >
+	  		<label class="label-form checklist-item control-label">I.1.3Certificate of Non-Bankruptcy</label>
+	  		<span class="pull-right popover-answer">
+				<i class="fa fa-comment response-item" ng-class="{'filled-item':sigingCheckList.certificateOfNonBankruptcy.comment.length > 0}" popover-trigger="'outsideClick'" aria-hidden="true" popover-placement="right" uib-popover-template="'certificateOfNonBankruptcyComment.html'"></i>	  			
+	  		</span>
+	  		<span class="pull-right popover-answer">	  		
+	  			<i class="fa fa-question response-item" popover-trigger="'outsideClick'" ng-if="!sigingCheckList.certificateOfNonBankruptcy.response" popover-placement="left" uib-popover-template="'certificateOfNonBankruptcy.html'"></i>
+				<i class="fa fa-check response-item checked-answer" popover-trigger="'outsideClick'" ng-if="sigingCheckList.certificateOfNonBankruptcy.response=='YES'" popover-placement="left" uib-popover-template="'certificateOfNonBankruptcy.html'"></i>
+				<i class="fa fa-times response-item bg-no" popover-trigger="'outsideClick'" ng-if="sigingCheckList.certificateOfNonBankruptcy.response=='NO'"  popover-placement="left" uib-popover-template="'certificateOfNonBankruptcy.html'"></i>
+				<i class="fa fa-refresh response-item bg-ongoing" popover-trigger="'outsideClick'" ng-if="sigingCheckList.certificateOfNonBankruptcy.response=='ONGOING'" popover-placement="left" uib-popover-template="'certificateOfNonBankruptcy.html'"></i>
+				<i class="fa fa-ban response-item bg-na" popover-trigger="'outsideClick'" ng-if="sigingCheckList.certificateOfNonBankruptcy.response=='N_A'" popover-placement="left" uib-popover-template="'certificateOfNonBankruptcy.html'"></i>	 
+	  		</span>
+	  		
+	  		<script type="text/ng-template" id="certificateOfNonBankruptcy.html">
+				<check-list-item name="certificateOfNonBankruptcy" ng-model="sigingCheckList.certificateOfNonBankruptcy.response"></check-list-item>
+			</script>
+	    	<script type="text/ng-template" id="certificateOfNonBankruptcyComment.html">
+				<comment-item name="certificateOfNonBankruptcyComment" ng-model="sigingCheckList.certificateOfNonBankruptcy.comment"></comment-item>
+    		</script>
+		</div>
+		<!-- ********************************************************************************* -->
+		<div class="form-group  clearfx" >
+	  		<label class="label-form checklist-item control-label">I.1.4 Bylaws</label>
+	  		<span class="pull-right popover-answer">
+				<i class="fa fa-comment response-item" ng-class="{'filled-item':sigingCheckList.bylaws.comment.length > 0}" popover-trigger="'outsideClick'" aria-hidden="true" popover-placement="right" uib-popover-template="'bylawsComment.html'"></i>	  			
+	  		</span>
+	  		<span class="pull-right popover-answer">	
+	  			<i class="fa fa-question response-item" popover-trigger="'outsideClick'" ng-if="!sigingCheckList.bylaws.response" popover-placement="left" uib-popover-template="'bylaws.html'"></i>
+				<i class="fa fa-check response-item checked-answer" popover-trigger="'outsideClick'" ng-if="sigingCheckList.bylaws.response=='YES'" popover-placement="left" uib-popover-template="'bylaws.html'"></i>
+				<i class="fa fa-times response-item bg-no" popover-trigger="'outsideClick'" ng-if="sigingCheckList.bylaws.response=='NO'"  popover-placement="left" uib-popover-template="'bylaws.html'"></i>
+				<i class="fa fa-refresh response-item bg-ongoing" popover-trigger="'outsideClick'" ng-if="sigingCheckList.bylaws.response=='ONGOING'" popover-placement="left" uib-popover-template="'bylaws.html'"></i>
+				<i class="fa fa-ban response-item bg-na" popover-trigger="'outsideClick'" ng-if="sigingCheckList.bylaws.response=='N_A'" popover-placement="left" uib-popover-template="'bylaws.html'"></i>	 
+	  		</span>
+	  		
+	  		<script type="text/ng-template" id="bylaws.html">
+				<check-list-item name="bylaws" ng-model="sigingCheckList.bylaws.response"></check-list-item>
+			</script>
+	    	<script type="text/ng-template" id="bylawsComment.html">
+				<comment-item name="bylawsComment" ng-model="sigingCheckList.bylaws.comment"></comment-item>
+    		</script>
+		</div>
+			<!-- ********************************************************************************* -->
+		<div class="form-group  clearfx" >
+	  		<label class="label-form checklist-item control-label">I.1.5 Shareholders register and history of capital changes</label>
+	  		<span class="pull-right popover-answer">
+				<i class="fa fa-comment response-item" ng-class="{'filled-item':sigingCheckList.shareholdersRegisterAndHistoryOfCapitalChanges.comment.length > 0}" popover-trigger="'outsideClick'" aria-hidden="true" popover-placement="right" uib-popover-template="'shareholdersRegisterAndHistoryOfCapitalChangesComment.html'"></i>	  			
+	  		</span>
+	  		<span class="pull-right popover-answer">	  		
+	  			<i class="fa fa-question response-item" popover-trigger="'outsideClick'" ng-if="!sigingCheckList.shareholdersRegisterAndHistoryOfCapitalChanges.response" popover-placement="left" uib-popover-template="'shareholdersRegisterAndHistoryOfCapitalChanges.html'"></i>
+				<i class="fa fa-check response-item checked-answer" popover-trigger="'outsideClick'" ng-if="sigingCheckList.shareholdersRegisterAndHistoryOfCapitalChanges.response=='YES'" popover-placement="left" uib-popover-template="'shareholdersRegisterAndHistoryOfCapitalChanges.html'"></i>
+				<i class="fa fa-times response-item bg-no" popover-trigger="'outsideClick'" ng-if="sigingCheckList.shareholdersRegisterAndHistoryOfCapitalChanges.response=='NO'"  popover-placement="left" uib-popover-template="'shareholdersRegisterAndHistoryOfCapitalChanges.html'"></i>
+				<i class="fa fa-refresh response-item bg-ongoing" popover-trigger="'outsideClick'" ng-if="sigingCheckList.shareholdersRegisterAndHistoryOfCapitalChanges.response=='ONGOING'" popover-placement="left" uib-popover-template="'shareholdersRegisterAndHistoryOfCapitalChanges.html'"></i>
+				<i class="fa fa-ban response-item bg-na" popover-trigger="'outsideClick'" ng-if="sigingCheckList.shareholdersRegisterAndHistoryOfCapitalChanges.response=='N_A'" popover-placement="left" uib-popover-template="'shareholdersRegisterAndHistoryOfCapitalChanges.html'"></i>	
+	  		</span>
+	  		
+	  		<script type="text/ng-template" id="shareholdersRegisterAndHistoryOfCapitalChanges.html">
+				<check-list-item name="shareholdersRegisterAndHistoryOfCapitalChanges" ng-model="sigingCheckList.shareholdersRegisterAndHistoryOfCapitalChanges.response"></check-list-item>
+			</script>
+	    	<script type="text/ng-template" id="shareholdersRegisterAndHistoryOfCapitalChangesComment.html">
+				<comment-item name="shareholdersRegisterAndHistoryOfCapitalChangesComment" ng-model="sigingCheckList.shareholdersRegisterAndHistoryOfCapitalChanges.comment"></comment-item>
+    		</script>
+		</div>
+		<!-- ********************************************************************************* -->
+		<div class="form-group  clearfx" >
+	  		<label class="label-form checklist-item control-label">I.1.6 Certificate of Good standing</label>
+	  		<span class="pull-right popover-answer">
+				<i class="fa fa-comment response-item" ng-class="{'filled-item':sigingCheckList.certificateOfGoodStanding.comment.length > 0}" popover-trigger="'outsideClick'" aria-hidden="true" popover-placement="right" uib-popover-template="'certificateOfGoodStandingComment.html'"></i>	  			
+	  		</span>
+	  		<span class="pull-right popover-answer">	  		
+	  			<i class="fa fa-question response-item" popover-trigger="'outsideClick'" ng-if="!sigingCheckList.certificateOfGoodStanding.response" popover-placement="left" uib-popover-template="'certificateOfGoodStanding.html'"></i>
+				<i class="fa fa-check response-item checked-answer" popover-trigger="'outsideClick'" ng-if="sigingCheckList.certificateOfGoodStanding.response=='YES'" popover-placement="left" uib-popover-template="'certificateOfGoodStanding.html'"></i>
+				<i class="fa fa-times response-item bg-no" popover-trigger="'outsideClick'" ng-if="sigingCheckList.certificateOfGoodStanding.response=='NO'"  popover-placement="left" uib-popover-template="'certificateOfGoodStanding.html'"></i>
+				<i class="fa fa-refresh response-item bg-ongoing" popover-trigger="'outsideClick'" ng-if="sigingCheckList.certificateOfGoodStanding.response=='ONGOING'" popover-placement="left" uib-popover-template="'certificateOfGoodStanding.html'"></i>
+				<i class="fa fa-ban response-item bg-na" popover-trigger="'outsideClick'" ng-if="sigingCheckList.certificateOfGoodStanding.response=='N_A'" popover-placement="left" uib-popover-template="'certificateOfGoodStanding.html'"></i>	
+	  		</span>
+	  		
+	  		<script type="text/ng-template" id="certificateOfGoodStanding.html">
+				<check-list-item name="certificateOfGoodStanding" ng-model="sigingCheckList.certificateOfGoodStanding.response"></check-list-item>
+			</script>
+	    	<script type="text/ng-template" id="certificateOfGoodStandingComment.html">
+				<comment-item name="certificateOfGoodStandingComment" ng-model="sigingCheckList.certificateOfGoodStanding.comment"></comment-item>
+    		</script>
+		</div>
+		<!-- ********************************************************************************* -->
+		<!-- ********************************************************************************* -->
+		<div class="form-group  clearfx" >
+	  		<label class="label-form checklist-item control-label">I.1.7 Tax & Social security registration</label>
+	  		<span class="pull-right popover-answer">
+				<i class="fa fa-comment response-item" ng-class="{'filled-item':sigingCheckList.taxRegistration.comment.length > 0}" popover-trigger="'outsideClick'" aria-hidden="true" popover-placement="right" uib-popover-template="'taxRegistrationComment.html'"></i>	  			
+	  		</span>
+	  		<span class="pull-right popover-answer">	  		
+	  			<i class="fa fa-question response-item" popover-trigger="'outsideClick'" ng-if="!sigingCheckList.taxRegistration.response" popover-placement="left" uib-popover-template="'taxRegistration.html'"></i>
+				<i class="fa fa-check response-item checked-answer" popover-trigger="'outsideClick'" ng-if="sigingCheckList.taxRegistration.response=='YES'" popover-placement="left" uib-popover-template="'taxRegistration.html'"></i>
+				<i class="fa fa-times response-item bg-no" popover-trigger="'outsideClick'" ng-if="sigingCheckList.taxRegistration.response=='NO'"  popover-placement="left" uib-popover-template="'taxRegistration.html'"></i>
+				<i class="fa fa-refresh response-item bg-ongoing" popover-trigger="'outsideClick'" ng-if="sigingCheckList.taxRegistration.response=='ONGOING'" popover-placement="left" uib-popover-template="'taxRegistration.html'"></i>
+				<i class="fa fa-ban response-item bg-na" popover-trigger="'outsideClick'" ng-if="sigingCheckList.taxRegistration.response=='N_A'" popover-placement="left" uib-popover-template="'taxRegistration.html'"></i>	
+	  		</span>
+	  		
+	  		<script type="text/ng-template" id="taxRegistration.html">
+				<check-list-item name="taxRegistration" ng-model="sigingCheckList.taxRegistration.response"></check-list-item>
+			</script>
+	    	<script type="text/ng-template" id="taxRegistrationComment.html">
+				<comment-item name="taxRegistrationComment" ng-model="sigingCheckList.taxRegistration.comment"></comment-item>
+    		</script>
+		</div>
+		<!-- ********************************************************************************* -->
+		<!-- ********************************************************************************* -->
+		<div class="form-group  clearfx" >
+	  		<label class="label-form checklist-item control-label">I.1.8 Certificate from API</label>
+	  		<span class="pull-right popover-answer">
+				<i class="fa fa-comment response-item" ng-class="{'filled-item':sigingCheckList.certificateFromAPI.comment.length > 0}" popover-trigger="'outsideClick'" aria-hidden="true"  popover-placement="right" uib-popover-template="'certificateFromAPIComment.html'"></i>	  			
+	  		</span>
+	  		<span class="pull-right popover-answer">	  	
+	  			<i class="fa fa-question response-item" popover-trigger="'outsideClick'" ng-if="!sigingCheckList.certificateFromAPI.response" popover-placement="left" uib-popover-template="'certificateFromAPI.html'"></i>
+				<i class="fa fa-check response-item checked-answer" popover-trigger="'outsideClick'" ng-if="sigingCheckList.certificateFromAPI.response=='YES'" popover-placement="left" uib-popover-template="'certificateFromAPI.html'"></i>
+				<i class="fa fa-times response-item bg-no" popover-trigger="'outsideClick'" ng-if="sigingCheckList.certificateFromAPI.response=='NO'"  popover-placement="left" uib-popover-template="'certificateFromAPI.html'"></i>
+				<i class="fa fa-refresh response-item bg-ongoing" popover-trigger="'outsideClick'" ng-if="sigingCheckList.certificateFromAPI.response=='ONGOING'" popover-placement="left" uib-popover-template="'certificateFromAPI.html'"></i>
+				<i class="fa fa-ban response-item bg-na" popover-trigger="'outsideClick'" ng-if="sigingCheckList.certificateFromAPI.response=='N_A'" popover-placement="left" uib-popover-template="'certificateFromAPI.html'"></i>	
+	  		</span>
+	  		
+	  		<script type="text/ng-template" id="certificateFromAPI.html">
+				<check-list-item name="certificateFromAPI" ng-model="sigingCheckList.certificateFromAPI.response"></check-list-item>
+			</script>
+	    	<script type="text/ng-template" id="certificateFromAPIComment.html">
+				<comment-item name="certificateFromAPIComment" ng-model="sigingCheckList.certificateFromAPI.comment"></comment-item>
+    		</script>
+		</div>
+		<!-- ********************************************************************************* -->
+		<div class="form-group  clearfx" >
+	  		<label class="label-form checklist-item control-label">I.1.9 Existing shareholders agreement</label>
+	  		<span class="pull-right popover-answer">
+				<i class="fa fa-comment response-item" ng-class="{'filled-item':sigingCheckList.existingShareholdersAgreement.comment.length > 0}" popover-trigger="'outsideClick'" aria-hidden="true"  popover-placement="right" uib-popover-template="'existingShareholdersAgreementComment.html'"></i>	  			
+	  		</span>
+	  		<span class="pull-right popover-answer">	  		
+	  			<i class="fa fa-question response-item" popover-trigger="'outsideClick'" ng-if="!sigingCheckList.existingShareholdersAgreement.response" popover-placement="left" uib-popover-template="'existingShareholdersAgreement.html'"></i>
+				<i class="fa fa-check response-item checked-answer" popover-trigger="'outsideClick'" ng-if="sigingCheckList.existingShareholdersAgreement.response=='YES'" popover-placement="left" uib-popover-template="'existingShareholdersAgreement.html'"></i>
+				<i class="fa fa-times response-item bg-no" popover-trigger="'outsideClick'" ng-if="sigingCheckList.existingShareholdersAgreement.response=='NO'"  popover-placement="left" uib-popover-template="'existingShareholdersAgreement.html'"></i>
+				<i class="fa fa-refresh response-item bg-ongoing" popover-trigger="'outsideClick'" ng-if="sigingCheckList.existingShareholdersAgreement.response=='ONGOING'" popover-placement="left" uib-popover-template="'existingShareholdersAgreement.html'"></i>
+				<i class="fa fa-ban response-item bg-na" popover-trigger="'outsideClick'" ng-if="sigingCheckList.existingShareholdersAgreement.response=='N_A'" popover-placement="left" uib-popover-template="'existingShareholdersAgreement.html'"></i>	
+	  		</span>
+	  		
+	  		<script type="text/ng-template" id="existingShareholdersAgreement.html">
+				<check-list-item name="existingShareholdersAgreement" ng-model="sigingCheckList.existingShareholdersAgreement.response"></check-list-item>
+			</script>
+	    	<script type="text/ng-template" id="existingShareholdersAgreementComment.html">
+				<comment-item name="existingShareholdersAgreementComment" ng-model="sigingCheckList.existingShareholdersAgreement.comment"></comment-item>
+    		</script>
+		</div>
+		<!-- ********************************************************************************* -->
+		<div class="form-group  clearfx" >
+	  		<label class="label-form checklist-item control-label">I.1.10 Regulatory licenses</label>
+	  		<span class="pull-right popover-answer">
+				<i class="fa fa-comment response-item" ng-class="{'filled-item':sigingCheckList.regulatoryLicenses.comment.length > 0}" popover-trigger="'outsideClick'" aria-hidden="true" popover-placement="right" uib-popover-template="'regulatoryLicensesComment.html'"></i>	  			
+	  		</span>
+	  		<span class="pull-right popover-answer">	  		
+	  			<i class="fa fa-question response-item" popover-trigger="'outsideClick'" ng-if="!sigingCheckList.regulatoryLicenses.response" popover-placement="left" uib-popover-template="'regulatoryLicenses.html'"></i>
+				<i class="fa fa-check response-item checked-answer" popover-trigger="'outsideClick'" ng-if="sigingCheckList.regulatoryLicenses.response=='YES'" popover-placement="left" uib-popover-template="'regulatoryLicenses.html'"></i>
+				<i class="fa fa-times response-item bg-no" popover-trigger="'outsideClick'" ng-if="sigingCheckList.regulatoryLicenses.response=='NO'"  popover-placement="left" uib-popover-template="'regulatoryLicenses.html'"></i>
+				<i class="fa fa-refresh response-item bg-ongoing" popover-trigger="'outsideClick'" ng-if="sigingCheckList.regulatoryLicenses.response=='ONGOING'" popover-placement="left" uib-popover-template="'regulatoryLicenses.html'"></i>
+				<i class="fa fa-ban response-item bg-na" popover-trigger="'outsideClick'" ng-if="sigingCheckList.regulatoryLicenses.response=='N_A'" popover-placement="left" uib-popover-template="'regulatoryLicenses.html'"></i>	
+	  		</span>
+	  		
+	  		<script type="text/ng-template" id="regulatoryLicenses.html">
+				<check-list-item name="regulatoryLicenses" ng-model="sigingCheckList.regulatoryLicenses.response"></check-list-item>
+			</script>
+	    	<script type="text/ng-template" id="regulatoryLicensesComment.html">
+				<comment-item name="regulatoryLicensesComment" ng-model="sigingCheckList.regulatoryLicenses.comment"></comment-item>
+    		</script>
+		</div>
+		<!-- ********************************************************************************* -->
+		<div class="form-group  clearfx" >
+	  		<label class="label-form checklist-item control-label">I.1.11 Minutes of the Constitutive First Shareholders Meeting</label>
+	  		<span class="pull-right popover-answer">
+				<i class="fa fa-comment response-item" ng-class="{'filled-item':sigingCheckList.minutesOfTheConstitutiveFirstShareholdersMeeting.comment.length > 0}" popover-trigger="'outsideClick'" aria-hidden="true"  popover-placement="right" uib-popover-template="'minutesOfTheConstitutiveFirstShareholdersMeetingComment.html'"></i>	  			
+	  		</span>
+	  		<span class="pull-right popover-answer">	  		
+	  			<i class="fa fa-question response-item" popover-trigger="'outsideClick'" ng-if="!sigingCheckList.minutesOfTheConstitutiveFirstShareholdersMeeting.response" popover-placement="left" uib-popover-template="'minutesOfTheConstitutiveFirstShareholdersMeeting.html'"></i>
+				<i class="fa fa-check response-item checked-answer" popover-trigger="'outsideClick'" ng-if="sigingCheckList.minutesOfTheConstitutiveFirstShareholdersMeeting.response=='YES'" popover-placement="left" uib-popover-template="'minutesOfTheConstitutiveFirstShareholdersMeeting.html'"></i>
+				<i class="fa fa-times response-item bg-no" popover-trigger="'outsideClick'" ng-if="sigingCheckList.minutesOfTheConstitutiveFirstShareholdersMeeting.response=='NO'"  popover-placement="left" uib-popover-template="'minutesOfTheConstitutiveFirstShareholdersMeeting.html'"></i>
+				<i class="fa fa-refresh response-item bg-ongoing" popover-trigger="'outsideClick'" ng-if="sigingCheckList.minutesOfTheConstitutiveFirstShareholdersMeeting.response=='ONGOING'" popover-placement="left" uib-popover-template="'minutesOfTheConstitutiveFirstShareholdersMeeting.html'"></i>
+				<i class="fa fa-ban response-item bg-na" popover-trigger="'outsideClick'" ng-if="sigingCheckList.minutesOfTheConstitutiveFirstShareholdersMeeting.response=='N_A'" popover-placement="left" uib-popover-template="'minutesOfTheConstitutiveFirstShareholdersMeeting.html'"></i>	
+	  		</span>
+	  		
+	  		<script type="text/ng-template" id="minutesOfTheConstitutiveFirstShareholdersMeeting.html">
+				<check-list-item name="minutesOfTheConstitutiveFirstShareholdersMeeting" ng-model="sigingCheckList.minutesOfTheConstitutiveFirstShareholdersMeeting.response"></check-list-item>
+			</script>
+	    	<script type="text/ng-template" id="minutesOfTheConstitutiveFirstShareholdersMeetingComment.html">
+				<comment-item name="minutesOfTheConstitutiveFirstShareholdersMeetingComment" ng-model="sigingCheckList.minutesOfTheConstitutiveFirstShareholdersMeeting.comment"></comment-item>
+    		</script>
+		</div>
+		<!-- ********************************************************************************* -->
+		<div class="form-group  clearfx" >
+	  		<label class="label-form checklist-item-sm control-label">
+	  			I.1.12 {{"Minutes of Ordinary General Meetings for the last 3 years (including last OGM approving the last audited accounts)" | limitTo:50}}
+				<i class="fa fa-ellipsis-h more-information" 
+	  			   uib-tooltip="Minutes of Ordinary General Meetings for the last 3 years (including last OGM approving the last audited accounts)"
+	  			   tooltip-placement="top-left"
+	  			   tooltip-trigger="'mouseenter'"
+             	   aria-hidden="true"></i>
+	  		</label>
+	  		<span class="pull-right popover-answer">
+				<i class="fa fa-comment response-item" ng-class="{'filled-item':sigingCheckList.minutesOfOrdinaryGeneralMeetingsForTheLastTreeYears.comment.length > 0}" popover-trigger="'outsideClick'" aria-hidden="true" popover-placement="right" uib-popover-template="'minutesOfOrdinaryGeneralMeetingsForTheLastTreeYearsComment.html'"></i>	  			
+	  		</span>
+	  		<span class="pull-right popover-answer">	  		
+	  			<i class="fa fa-question response-item" popover-trigger="'outsideClick'" ng-if="!sigingCheckList.minutesOfOrdinaryGeneralMeetingsForTheLastTreeYears.response" popover-placement="left" uib-popover-template="'minutesOfOrdinaryGeneralMeetingsForTheLastTreeYears.html'"></i>
+				<i class="fa fa-check response-item checked-answer" popover-trigger="'outsideClick'" ng-if="sigingCheckList.minutesOfOrdinaryGeneralMeetingsForTheLastTreeYears.response=='YES'" popover-placement="left" uib-popover-template="'minutesOfOrdinaryGeneralMeetingsForTheLastTreeYears.html'"></i>
+				<i class="fa fa-times response-item bg-no" popover-trigger="'outsideClick'" ng-if="sigingCheckList.minutesOfOrdinaryGeneralMeetingsForTheLastTreeYears.response=='NO'"  popover-placement="left" uib-popover-template="'minutesOfOrdinaryGeneralMeetingsForTheLastTreeYears.html'"></i>
+				<i class="fa fa-refresh response-item bg-ongoing" popover-trigger="'outsideClick'" ng-if="sigingCheckList.minutesOfOrdinaryGeneralMeetingsForTheLastTreeYears.response=='ONGOING'" popover-placement="left" uib-popover-template="'minutesOfOrdinaryGeneralMeetingsForTheLastTreeYears.html'"></i>
+				<i class="fa fa-ban response-item bg-na" popover-trigger="'outsideClick'" ng-if="sigingCheckList.minutesOfOrdinaryGeneralMeetingsForTheLastTreeYears.response=='N_A'" popover-placement="left" uib-popover-template="'minutesOfOrdinaryGeneralMeetingsForTheLastTreeYears.html'"></i>	
+	  		</span>
+	  		
+	  		<script type="text/ng-template" id="minutesOfOrdinaryGeneralMeetingsForTheLastTreeYears.html">
+				<check-list-item name="minutesOfOrdinaryGeneralMeetingsForTheLastTreeYears" ng-model="sigingCheckList.minutesOfOrdinaryGeneralMeetingsForTheLastTreeYears.response"></check-list-item>
+			</script>
+	    	<script type="text/ng-template" id="minutesOfOrdinaryGeneralMeetingsForTheLastTreeYearsComment.html">
+				<comment-item name="minutesOfOrdinaryGeneralMeetingsForTheLastTreeYearsComment" ng-model="sigingCheckList.minutesOfOrdinaryGeneralMeetingsForTheLastTreeYears.comment"></comment-item>
+    		</script>
+		</div>
+		<!-- ********************************************************************************* -->
+		<div class="form-group  clearfx" >
+	  		<label class="label-form checklist-item-sm control-label">
+	  			I.1.13 {{"Minutes of Extraordinary General Meetings for the last 3 years" | limitTo:50 }}
+	  			<i class="fa fa-ellipsis-h more-information" 
+	  			   uib-tooltip="Minutes of Extraordinary General Meetings for the last 3 years"
+	  			   tooltip-placement="top-left"
+	  			   tooltip-trigger="'mouseenter'"
+             	   aria-hidden="true"></i>
+	  		</label>
+	  		<span class="pull-right popover-answer">
+				<i class="fa fa-comment response-item" ng-class="{'filled-item':sigingCheckList.minutesOfExtraordinaryGeneralMeetingsForTheLastTreeYears.comment.length > 0}" popover-trigger="'outsideClick'" aria-hidden="true" popover-placement="right" uib-popover-template="'minutesOfExtraordinaryGeneralMeetingsForTheLastTreeYearsComment.html'"></i>	  			
+	  		</span>
+	  		<span class="pull-right popover-answer">	  		
+	  			<i class="fa fa-question response-item" popover-trigger="'outsideClick'" ng-if="!sigingCheckList.minutesOfExtraordinaryGeneralMeetingsForTheLastTreeYears.response" popover-placement="left" uib-popover-template="'minutesOfExtraordinaryGeneralMeetingsForTheLastTreeYears.html'"></i>
+				<i class="fa fa-check response-item checked-answer" popover-trigger="'outsideClick'" ng-if="sigingCheckList.minutesOfExtraordinaryGeneralMeetingsForTheLastTreeYears.response=='YES'" popover-placement="left" uib-popover-template="'minutesOfExtraordinaryGeneralMeetingsForTheLastTreeYears.html'"></i>
+				<i class="fa fa-times response-item bg-no" popover-trigger="'outsideClick'" ng-if="sigingCheckList.minutesOfExtraordinaryGeneralMeetingsForTheLastTreeYears.response=='NO'"  popover-placement="left" uib-popover-template="'minutesOfExtraordinaryGeneralMeetingsForTheLastTreeYears.html'"></i>
+				<i class="fa fa-refresh response-item bg-ongoing" popover-trigger="'outsideClick'" ng-if="sigingCheckList.minutesOfExtraordinaryGeneralMeetingsForTheLastTreeYears.response=='ONGOING'" popover-placement="left" uib-popover-template="'minutesOfExtraordinaryGeneralMeetingsForTheLastTreeYears.html'"></i>
+				<i class="fa fa-ban response-item bg-na" popover-trigger="'outsideClick'" ng-if="sigingCheckList.minutesOfExtraordinaryGeneralMeetingsForTheLastTreeYears.response=='N_A'" popover-placement="left" uib-popover-template="'minutesOfExtraordinaryGeneralMeetingsForTheLastTreeYears.html'"></i>	
+	  		</span>
+	  		<script type="text/ng-template" id="minutesOfExtraordinaryGeneralMeetingsForTheLastTreeYears.html">
+				<check-list-item name="minutesOfExtraordinaryGeneralMeetingsForTheLastTreeYears" ng-model="sigingCheckList.minutesOfExtraordinaryGeneralMeetingsForTheLastTreeYears.response"></check-list-item>
+			</script>
+	    	<script type="text/ng-template" id="minutesOfExtraordinaryGeneralMeetingsForTheLastTreeYearsComment.html">
+				<comment-item name="minutesOfExtraordinaryGeneralMeetingsForTheLastTreeYearsComment" ng-model="sigingCheckList.minutesOfExtraordinaryGeneralMeetingsForTheLastTreeYears.comment"></comment-item>
+    		</script>
+		</div>
+		<!-- ********************************************************************************* -->
+		<div class="form-group  clearfx" >
+	  		<label class="label-form checklist-item control-label">I.1.14 Board Minutes for the last 3 years</label>
+	  		<span class="pull-right popover-answer">
+				<i class="fa fa-comment response-item" ng-class="{'filled-item':sigingCheckList.boardMinutesForTheLastTreeYears.comment.length > 0}" popover-trigger="'outsideClick'" aria-hidden="true"  popover-placement="right" uib-popover-template="'boardMinutesForTheLastTreeYearsComment.html'"></i>	  			
+	  		</span>
+	  		<span class="pull-right popover-answer">	  		
+	  			<i class="fa fa-question response-item" popover-trigger="'outsideClick'" ng-if="!sigingCheckList.boardMinutesForTheLastTreeYears.response" popover-placement="left" uib-popover-template="'boardMinutesForTheLastTreeYears.html'"></i>
+				<i class="fa fa-check response-item checked-answer" popover-trigger="'outsideClick'" ng-if="sigingCheckList.boardMinutesForTheLastTreeYears.response=='YES'" popover-placement="left" uib-popover-template="'boardMinutesForTheLastTreeYears.html'"></i>
+				<i class="fa fa-times response-item bg-no" popover-trigger="'outsideClick'" ng-if="sigingCheckList.boardMinutesForTheLastTreeYears.response=='NO'"  popover-placement="left" uib-popover-template="'boardMinutesForTheLastTreeYears.html'"></i>
+				<i class="fa fa-refresh response-item bg-ongoing" popover-trigger="'outsideClick'" ng-if="sigingCheckList.boardMinutesForTheLastTreeYears.response=='ONGOING'" popover-placement="left" uib-popover-template="'boardMinutesForTheLastTreeYears.html'"></i>
+				<i class="fa fa-ban response-item bg-na" popover-trigger="'outsideClick'" ng-if="sigingCheckList.boardMinutesForTheLastTreeYears.response=='N_A'" popover-placement="left" uib-popover-template="'boardMinutesForTheLastTreeYears.html'"></i>	
+	  		</span>
+	  		
+	  		<script type="text/ng-template" id="boardMinutesForTheLastTreeYears.html">
+				<check-list-item name="boardMinutesForTheLastTreeYears" ng-model="sigingCheckList.boardMinutesForTheLastTreeYears.response"></check-list-item>
+			</script>
+	    	<script type="text/ng-template" id="boardMinutesForTheLastTreeYearsComment.html">
+				<comment-item name="boardMinutesForTheLastTreeYearsComment" ng-model="sigingCheckList.boardMinutesForTheLastTreeYears.comment"></comment-item>
+    		</script>
+		</div>
+		<!-- ********************************************************************************* -->
+		<div class="form-group  clearfx" >
+	  		<label class="label-form checklist-item control-label">I.1.15 Material Commercial Agreements</label>
+	  		<span class="pull-right popover-answer">
+				<i class="fa fa-comment response-item" ng-class="{'filled-item':sigingCheckList.materialCommercialAgreements.comment.length > 0}" popover-trigger="'outsideClick'" aria-hidden="true"  popover-placement="right" uib-popover-template="'materialCommercialAgreementsComment.html'"></i>	  			
+	  		</span>
+	  		<span class="pull-right popover-answer">	  		
+	  			<i class="fa fa-question response-item" popover-trigger="'outsideClick'" ng-if="!sigingCheckList.materialCommercialAgreements.response" popover-placement="left" uib-popover-template="'materialCommercialAgreements.html'"></i>
+				<i class="fa fa-check response-item checked-answer" popover-trigger="'outsideClick'" ng-if="sigingCheckList.materialCommercialAgreements.response=='YES'" popover-placement="left" uib-popover-template="'materialCommercialAgreements.html'"></i>
+				<i class="fa fa-times response-item bg-no" popover-trigger="'outsideClick'" ng-if="sigingCheckList.materialCommercialAgreements.response=='NO'"  popover-placement="left" uib-popover-template="'materialCommercialAgreements.html'"></i>
+				<i class="fa fa-refresh response-item bg-ongoing" popover-trigger="'outsideClick'" ng-if="sigingCheckList.materialCommercialAgreements.response=='ONGOING'" popover-placement="left" uib-popover-template="'materialCommercialAgreements.html'"></i>
+				<i class="fa fa-ban response-item bg-na" popover-trigger="'outsideClick'" ng-if="sigingCheckList.materialCommercialAgreements.response=='N_A'" popover-placement="left" uib-popover-template="'materialCommercialAgreements.html'"></i>	
+	  		</span>
+	  		<script type="text/ng-template" id="materialCommercialAgreements.html">
+				<check-list-item name="materialCommercialAgreements" ng-model="sigingCheckList.materialCommercialAgreements.response"></check-list-item>
+			</script>
+	    	<script type="text/ng-template" id="materialCommercialAgreementsComment.html">
+				<comment-item name="materialCommercialAgreements" ng-model="sigingCheckList.materialCommercialAgreements.comment"></comment-item>
+    		</script>
+		</div>
+		<!-- ********************************************************************************* -->
+		<div class="form-group  clearfx" >
+	  		<label class="label-form checklist-item control-label">I.1.16 Material Financing Agreement</label>
+	  		<span class="pull-right popover-answer">
+				<i class="fa fa-comment response-item" ng-class="{'filled-item':sigingCheckList.materialFinancingAgreement.comment.length > 0}" popover-trigger="'outsideClick'" aria-hidden="true" popover-placement="right" uib-popover-template="'materialFinancingAgreementComment.html'"></i>	  			
+	  		</span>
+	  		<span class="pull-right popover-answer">	  		
+	  			<i class="fa fa-question response-item" popover-trigger="'outsideClick'" ng-if="!sigingCheckList.materialFinancingAgreement.response" popover-placement="left" uib-popover-template="'materialFinancingAgreement.html'"></i>
+				<i class="fa fa-check response-item checked-answer" popover-trigger="'outsideClick'" ng-if="sigingCheckList.materialFinancingAgreement.response=='YES'" popover-placement="left" uib-popover-template="'materialFinancingAgreement.html'"></i>
+				<i class="fa fa-times response-item bg-no" popover-trigger="'outsideClick'" ng-if="sigingCheckList.materialFinancingAgreement.response=='NO'"  popover-placement="left" uib-popover-template="'materialFinancingAgreement.html'"></i>
+				<i class="fa fa-refresh response-item bg-ongoing" popover-trigger="'outsideClick'" ng-if="sigingCheckList.materialFinancingAgreement.response=='ONGOING'" popover-placement="left" uib-popover-template="'materialFinancingAgreement.html'"></i>
+				<i class="fa fa-ban response-item bg-na" popover-trigger="'outsideClick'" ng-if="sigingCheckList.materialFinancingAgreement.response=='N_A'" popover-placement="left" uib-popover-template="'materialFinancingAgreement.html'"></i>	
+	  		</span>
+	  		
+	  		<script type="text/ng-template" id="materialFinancingAgreement.html">
+				<check-list-item name="materialFinancingAgreement" ng-model="sigingCheckList.materialFinancingAgreement.response"></check-list-item>
+			</script>
+	    	<script type="text/ng-template" id="materialFinancingAgreementComment.html">
+				<comment-item name="materialFinancingAgreement" ng-model="sigingCheckList.materialFinancingAgreement.comment"></comment-item>
+    		</script>
+		</div>
+		<!-- ********************************************************************************* -->
+		<div class="form-group  clearfx" >
+	  		<label class="label-form checklist-item control-label">I.1.17 Signed Auditors Reports for the last 3 years</label>
+	  		<span class="pull-right popover-answer">
+				<i class="fa fa-comment response-item" ng-class="{'filled-item':sigingCheckList.signedAuditorsReportsForTheLastTreeYears.comment.length > 0}" popover-trigger="'outsideClick'" aria-hidden="true" popover-placement="right" uib-popover-template="'signedAuditorsReportsForTheLastTreeYearsComment.html'"></i>	  			
+	  		</span>
+	  		<span class="pull-right popover-answer">	  		
+	  			<i class="fa fa-question response-item" popover-trigger="'outsideClick'" ng-if="!sigingCheckList.signedAuditorsReportsForTheLastTreeYears.response" popover-placement="left" uib-popover-template="'signedAuditorsReportsForTheLastTreeYears.html'"></i>
+				<i class="fa fa-check response-item checked-answer" popover-trigger="'outsideClick'" ng-if="sigingCheckList.signedAuditorsReportsForTheLastTreeYears.response=='YES'" popover-placement="left" uib-popover-template="'signedAuditorsReportsForTheLastTreeYears.html'"></i>
+				<i class="fa fa-times response-item bg-no" popover-trigger="'outsideClick'" ng-if="sigingCheckList.signedAuditorsReportsForTheLastTreeYears.response=='NO'"  popover-placement="left" uib-popover-template="'signedAuditorsReportsForTheLastTreeYears.html'"></i>
+				<i class="fa fa-refresh response-item bg-ongoing" popover-trigger="'outsideClick'" ng-if="sigingCheckList.signedAuditorsReportsForTheLastTreeYears.response=='ONGOING'" popover-placement="left" uib-popover-template="'signedAuditorsReportsForTheLastTreeYears.html'"></i>
+				<i class="fa fa-ban response-item bg-na" popover-trigger="'outsideClick'" ng-if="sigingCheckList.signedAuditorsReportsForTheLastTreeYears.response=='N_A'" popover-placement="left" uib-popover-template="'signedAuditorsReportsForTheLastTreeYears.html'"></i>	
+	  		</span>
+	  		<script type="text/ng-template" id="signedAuditorsReportsForTheLastTreeYears.html">
+				<check-list-item name="signedAuditorsReportsForTheLastTreeYears" ng-model="sigingCheckList.signedAuditorsReportsForTheLastTreeYears.response"></check-list-item>
+			</script>
+	    	<script type="text/ng-template" id="signedAuditorsReportsForTheLastTreeYearsComment.html">
+				<comment-item name="signedAuditorsReportsForTheLastTreeYears" ng-model="sigingCheckList.signedAuditorsReportsForTheLastTreeYears.comment"></comment-item>
+    		</script>
+		</div>
+		<!-- ********************************************************************************* -->
+		<div class="form-group  clearfx" >
+	  		<label class="label-form checklist-item control-label">I.1.18 External Legal and Financial DD Report</label>
+	  		<span class="pull-right popover-answer">
+				<i class="fa fa-comment response-item" ng-class="{'filled-item':sigingCheckList.externalLegalAndFinancialDDReport.comment.length > 0}" popover-trigger="'outsideClick'" aria-hidden="true" aria-hidden="true" popover-placement="right" uib-popover-template="'externalLegalAndFinancialDDReportComment.html'"></i>	  			
+	  		</span>
+	  		<span class="pull-right popover-answer">	  		
+	  			<i class="fa fa-question response-item" popover-trigger="'outsideClick'" ng-if="!sigingCheckList.externalLegalAndFinancialDDReport.response" popover-placement="left" uib-popover-template="'externalLegalAndFinancialDDReport.html'"></i>
+				<i class="fa fa-check response-item checked-answer" popover-trigger="'outsideClick'" ng-if="sigingCheckList.externalLegalAndFinancialDDReport.response=='YES'" popover-placement="left" uib-popover-template="'externalLegalAndFinancialDDReport.html'"></i>
+				<i class="fa fa-times response-item bg-no" popover-trigger="'outsideClick'" ng-if="sigingCheckList.externalLegalAndFinancialDDReport.response=='NO'"  popover-placement="left" uib-popover-template="'externalLegalAndFinancialDDReport.html'"></i>
+				<i class="fa fa-refresh response-item bg-ongoing" popover-trigger="'outsideClick'" ng-if="sigingCheckList.externalLegalAndFinancialDDReport.response=='ONGOING'" popover-placement="left" uib-popover-template="'externalLegalAndFinancialDDReport.html'"></i>
+				<i class="fa fa-ban response-item bg-na" popover-trigger="'outsideClick'" ng-if="sigingCheckList.externalLegalAndFinancialDDReport.response=='N_A'" popover-placement="left" uib-popover-template="'externalLegalAndFinancialDDReport.html'"></i>	
+	  		</span>
+	  		<script type="text/ng-template" id="externalLegalAndFinancialDDReport.html">
+				<check-list-item name="externalLegalAndFinancialDDReport" ng-model="sigingCheckList.externalLegalAndFinancialDDReport.response"></check-list-item>
+			</script>
+	    	<script type="text/ng-template" id="externalLegalAndFinancialDDReportComment.html">
+				<comment-item name="externalLegalAndFinancialDDReport" ng-model="sigingCheckList.externalLegalAndFinancialDDReport.comment"></comment-item>
+    		</script>
+		</div>
+		<!-- ********************************************************************************* -->
+<!-- 		<h5 class="checklist-subtitle">2.2 Subsidiaries</h5> -->
+<!-- 		<p class="checklist-item rq">Please add here the DD documents on the main subsidiaries (more than 30%) under the same numbering as 1.1 above</p> -->
+		
+		<h4 class="section-title">II. Transaction Documents</h4>
+		<!-- ********************************************************************************* -->
+		<div class="form-group  clearfx" >
+	  		<label class="label-form checklist-item control-label">II.1 NDA (Signed)</label>
+	  		<span class="pull-right popover-answer">
+				<i class="fa fa-comment response-item"  ng-class="{'filled-item':sigingCheckList.nda.comment.length > 0}" popover-trigger="'outsideClick'" aria-hidden="true" popover-placement="right" uib-popover-template="'ndaComment.html'"></i>	  			
+	  		</span>
+	  		<span class="pull-right popover-answer">	  		
+				<i class="fa fa-question response-item" popover-trigger="'outsideClick'" ng-if="!sigingCheckList.nda.response" popover-placement="left" uib-popover-template="'nda.html'"></i>
+				<i class="fa fa-check response-item checked-answer" popover-trigger="'outsideClick'" ng-if="sigingCheckList.nda.response=='YES'" popover-placement="left" uib-popover-template="'nda.html'"></i>
+				<i class="fa fa-times response-item bg-no" popover-trigger="'outsideClick'" ng-if="sigingCheckList.nda.response=='NO'"  popover-placement="left" uib-popover-template="'nda.html'"></i>
+				<i class="fa fa-refresh response-item bg-ongoing" popover-trigger="'outsideClick'" ng-if="sigingCheckList.nda.response=='ONGOING'" popover-placement="left" uib-popover-template="'nda.html'"></i>
+				<i class="fa fa-ban response-item bg-na" popover-trigger="'outsideClick'" ng-if="sigingCheckList.nda.response=='N_A'" popover-placement="left" uib-popover-template="'nda.html'"></i>	
+	  		</span>
+	  		<script type="text/ng-template" id="nda.html">
+				<check-list-item name="nda" ng-model="sigingCheckList.nda.response"></check-list-item>
+			</script>
+	    	<script type="text/ng-template" id="ndaComment.html">
+				<comment-item name="ndaComment" ng-model="sigingCheckList.nda.comment"></response-item>
+    		</script>
+		</div>
+		<!-- ********************************************************************************* -->
+		<div class="form-group clearfx" >
+	  		<label class="label-form checklist-item control-label">II.2 Term sheet / Letter of Intent (Signed)</label>
+	  		<span class="pull-right popover-answer">
+				<i class="fa fa-comment response-item" ng-class="{'filled-item':sigingCheckList.termSheetLetterOfIntent.comment.length > 0}" popover-trigger="'outsideClick'" aria-hidden="true" popover-placement="right" uib-popover-template="'termSheetLetterOfIntentComment.html'"></i>	  			
+	  		</span>
+	  		<span class="pull-right popover-answer">	  		
+	  			<i class="fa fa-question response-item" popover-trigger="'outsideClick'" ng-if="!sigingCheckList.termSheetLetterOfIntent.response" popover-placement="left" uib-popover-template="'termSheetLetterOfIntent.html'"></i>
+				<i class="fa fa-check response-item checked-answer" popover-trigger="'outsideClick'" ng-if="sigingCheckList.termSheetLetterOfIntent.response=='YES'" popover-placement="left" uib-popover-template="'termSheetLetterOfIntent.html'"></i>
+				<i class="fa fa-times response-item bg-no" popover-trigger="'outsideClick'" ng-if="sigingCheckList.termSheetLetterOfIntent.response=='NO'"  popover-placement="left" uib-popover-template="'termSheetLetterOfIntent.html'"></i>
+				<i class="fa fa-refresh response-item bg-ongoing" popover-trigger="'outsideClick'" ng-if="sigingCheckList.termSheetLetterOfIntent.response=='ONGOING'" popover-placement="left" uib-popover-template="'termSheetLetterOfIntent.html'"></i>
+				<i class="fa fa-ban response-item bg-na" popover-trigger="'outsideClick'" ng-if="sigingCheckList.termSheetLetterOfIntent.response=='N_A'" popover-placement="left" uib-popover-template="'termSheetLetterOfIntent.html'"></i>	
+	  		</span>
+	  		
+	  		<script type="text/ng-template" id="termSheetLetterOfIntent.html">
+				<check-list-item name="termSheetLetterOfIntent" ng-model="sigingCheckList.termSheetLetterOfIntent.response"></check-list-item>
+			</script>
+	    	<script type="text/ng-template" id="termSheetLetterOfIntentComment.html">
+				<comment-item name="termSheetLetterOfIntentComment" ng-model="sigingCheckList.termSheetLetterOfIntent.comment"></comment-item>
+    		</script>
+		</div>
+		<!-- ********************************************************************************* -->
+		<div class="form-group clearfx" >
+	  		<label class="label-form checklist-item control-label">II.3 Investment agreement (Final word Draft)[Delete if not relevant]</label>
+	  		<span class="pull-right popover-answer">
+				<i class="fa fa-comment response-item" ng-class="{'filled-item':sigingCheckList.investmentAgreement.comment.length > 0}" popover-trigger="'outsideClick'" aria-hidden="true" popover-placement="right" uib-popover-template="'investmentAgreementComment.html'"></i>	  			
+	  		</span>
+	  		<span class="pull-right popover-answer">	  		
+	  			<i class="fa fa-question response-item" popover-trigger="'outsideClick'" ng-if="!sigingCheckList.investmentAgreement.response" popover-placement="left" uib-popover-template="'investmentAgreement.html'"></i>
+				<i class="fa fa-check response-item checked-answer" popover-trigger="'outsideClick'" ng-if="sigingCheckList.investmentAgreement.response=='YES'" popover-placement="left" uib-popover-template="'investmentAgreement.html'"></i>
+				<i class="fa fa-times response-item bg-no" popover-trigger="'outsideClick'" ng-if="sigingCheckList.investmentAgreement.response=='NO'"  popover-placement="left" uib-popover-template="'investmentAgreement.html'"></i>
+				<i class="fa fa-refresh response-item bg-ongoing" popover-trigger="'outsideClick'" ng-if="sigingCheckList.investmentAgreement.response=='ONGOING'" popover-placement="left" uib-popover-template="'investmentAgreement.html'"></i>
+				<i class="fa fa-ban response-item bg-na" popover-trigger="'outsideClick'" ng-if="sigingCheckList.investmentAgreement.response=='N_A'" popover-placement="left" uib-popover-template="'investmentAgreement.html'"></i>	
+	  		</span>
+	  		
+	  		<script type="text/ng-template" id="investmentAgreement.html">
+				<check-list-item name="investmentAgreement" ng-model="sigingCheckList.investmentAgreement.response"></check-list-item>
+			</script>
+	    	<script type="text/ng-template" id="investmentAgreementComment.html">
+				<comment-item name="investmentAgreementComment" ng-model="sigingCheckList.investmentAgreement.comment"></comment-item>
+    		</script>
+		</div>
+    		<!-- ********************************************************************************* -->
+		<div class="form-group clearfx" >
+	  		<label class="label-form checklist-item control-label">II.4 Shareholders’ agreement (Final word Draft)[Delete if not relevant]</label>
+	  		<span class="pull-right popover-answer">
+				<i class="fa fa-comment response-item" ng-class="{'filled-item':sigingCheckList.shareholdersAgreement.comment.length > 0}" popover-trigger="'outsideClick'" aria-hidden="true" popover-placement="right" uib-popover-template="'shareholdersAgreementComment.html'"></i>	  			
+	  		</span>
+	  		<span class="pull-right popover-answer">	  		
+	  			<i class="fa fa-question response-item" popover-trigger="'outsideClick'" ng-if="!sigingCheckList.shareholdersAgreement.response" popover-placement="left" uib-popover-template="'shareholdersAgreement.html'"></i>
+				<i class="fa fa-check response-item checked-answer" popover-trigger="'outsideClick'" ng-if="sigingCheckList.shareholdersAgreement.response=='YES'" popover-placement="left" uib-popover-template="'shareholdersAgreement.html'"></i>
+				<i class="fa fa-times response-item bg-no" popover-trigger="'outsideClick'" ng-if="sigingCheckList.shareholdersAgreement.response=='NO'"  popover-placement="left" uib-popover-template="'shareholdersAgreement.html'"></i>
+				<i class="fa fa-refresh response-item bg-ongoing" popover-trigger="'outsideClick'" ng-if="sigingCheckList.shareholdersAgreement.response=='ONGOING'" popover-placement="left" uib-popover-template="'shareholdersAgreement.html'"></i>
+				<i class="fa fa-ban response-item bg-na" popover-trigger="'outsideClick'" ng-if="sigingCheckList.shareholdersAgreement.response=='N_A'" popover-placement="left" uib-popover-template="'shareholdersAgreement.html'"></i>	
+	  		</span>
+	  		
+	  		<script type="text/ng-template" id="shareholdersAgreement.html">
+				<check-list-item name="shareholdersAgreement" ng-model="sigingCheckList.shareholdersAgreement.response"></check-list-item>
+			</script>
+	    	<script type="text/ng-template" id="shareholdersAgreementComment.html">
+				<comment-item name="shareholdersAgreementComment" ng-model="sigingCheckList.shareholdersAgreement.comment"></comment-item>
+    		</script>
+		</div>
+		<!-- ********************************************************************************* -->
+		<div class="form-group clearfx" >
+	  		<label class="label-form checklist-item control-label">II.5 Share Subscription Agreement (Final word Draft)[Delete if not relevant]</label>
+	  		<span class="pull-right popover-answer">
+				<i class="fa fa-comment response-item" ng-class="{'filled-item':sigingCheckList.shareSubscriptionAgreement.comment.length > 0}" popover-trigger="'outsideClick'" aria-hidden="true" popover-placement="right" uib-popover-template="'shareSubscriptionAgreementComment.html'"></i>	  			
+	  		</span>
+	  		<span class="pull-right popover-answer">	  		
+	  			<i class="fa fa-question response-item" popover-trigger="'outsideClick'" ng-if="!sigingCheckList.shareSubscriptionAgreement.response" popover-placement="left" uib-popover-template="'shareSubscriptionAgreement.html'"></i>
+				<i class="fa fa-check response-item checked-answer" popover-trigger="'outsideClick'" ng-if="sigingCheckList.shareSubscriptionAgreement.response=='YES'" popover-placement="left" uib-popover-template="'shareSubscriptionAgreement.html'"></i>
+				<i class="fa fa-times response-item bg-no" popover-trigger="'outsideClick'" ng-if="sigingCheckList.shareSubscriptionAgreement.response=='NO'"  popover-placement="left" uib-popover-template="'shareSubscriptionAgreement.html'"></i>
+				<i class="fa fa-refresh response-item bg-ongoing" popover-trigger="'outsideClick'" ng-if="sigingCheckList.shareSubscriptionAgreement.response=='ONGOING'" popover-placement="left" uib-popover-template="'shareSubscriptionAgreement.html'"></i>
+				<i class="fa fa-ban response-item bg-na" popover-trigger="'outsideClick'" ng-if="sigingCheckList.shareSubscriptionAgreement.response=='N_A'" popover-placement="left" uib-popover-template="'shareSubscriptionAgreement.html'"></i>	
+	  		</span>
+	  		
+	  		<script type="text/ng-template" id="shareSubscriptionAgreement.html">
+				<check-list-item name="shareSubscriptionAgreement" ng-model="sigingCheckList.shareSubscriptionAgreement.response"></check-list-item>
+			</script>
+	    	<script type="text/ng-template" id="shareSubscriptionAgreementComment.html">
+				<comment-item name="shareSubscriptionAgreementComment" ng-model="sigingCheckList.shareSubscriptionAgreement.comment"></comment-item>
+    		</script>
+		</div>
+		
+		<div class="form-group clearfx" >
+	  		<label class="label-form checklist-item control-label">II.6 Shareholder loan agreement  (Final word Draft)[Delete if not relevant]</label>
+	  		<span class="pull-right popover-answer">
+				<i class="fa fa-comment response-item" ng-class="{'filled-item':sigingCheckList.shareholderLoanAgreement.comment.length > 0}" popover-trigger="'outsideClick'" aria-hidden="true" popover-placement="right" uib-popover-template="'shareholderLoanAgreementComment.html'"></i>	  			
+	  		</span>
+	  		<span class="pull-right popover-answer">	  		
+	  			<i class="fa fa-question response-item" popover-trigger="'outsideClick'" ng-if="!sigingCheckList.shareholderLoanAgreement.response" popover-placement="left" uib-popover-template="'shareholderLoanAgreement.html'"></i>
+				<i class="fa fa-check response-item checked-answer" popover-trigger="'outsideClick'" ng-if="sigingCheckList.shareholderLoanAgreement.response=='YES'" popover-placement="left" uib-popover-template="'shareholderLoanAgreement.html'"></i>
+				<i class="fa fa-times response-item bg-no" popover-trigger="'outsideClick'" ng-if="sigingCheckList.shareholderLoanAgreement.response=='NO'"  popover-placement="left" uib-popover-template="'shareholderLoanAgreement.html'"></i>
+				<i class="fa fa-refresh response-item bg-ongoing" popover-trigger="'outsideClick'" ng-if="sigingCheckList.shareholderLoanAgreement.response=='ONGOING'" popover-placement="left" uib-popover-template="'shareholderLoanAgreement.html'"></i>
+				<i class="fa fa-ban response-item bg-na" popover-trigger="'outsideClick'" ng-if="sigingCheckList.shareholderLoanAgreement.response=='N_A'" popover-placement="left" uib-popover-template="'shareholderLoanAgreement.html'"></i>	
+	  		</span>
+	  		
+	  		<script type="text/ng-template" id="shareholderLoanAgreement.html">
+				<check-list-item name="shareholderLoanAgreement" ng-model="sigingCheckList.shareholderLoanAgreement.response"></check-list-item>
+			</script>
+	    	<script type="text/ng-template" id="shareholderLoanAgreementComment.html">
+				<comment-item name="shareholderLoanAgreementComment" ng-model="sigingCheckList.shareholderLoanAgreement.comment"></comment-item>
+    		</script>
+		</div>
+		<!-- ********************************************************************************* -->
+		<div class="form-group clearfx" >
+	  		<label class="label-form checklist-item control-label">II.7 Share Purchase Agreement (Final word Draft)[Delete if not relevant]</label>
+	  		<span class="pull-right popover-answer">
+				<i class="fa fa-comment response-item" ng-class="{'filled-item':sigingCheckList.sharePurchaseAgreement.comment.length > 0}" popover-trigger="'outsideClick'" aria-hidden="true"  popover-placement="right" uib-popover-template="'sharePurchaseAgreementComment.html'"></i>	  			
+	  		</span>
+	  		<span class="pull-right popover-answer">	  		
+	  			<i class="fa fa-question response-item" popover-trigger="'outsideClick'" ng-if="!sigingCheckList.sharePurchaseAgreement.response" popover-placement="left" uib-popover-template="'sharePurchaseAgreement.html'"></i>
+				<i class="fa fa-check response-item checked-answer" popover-trigger="'outsideClick'" ng-if="sigingCheckList.sharePurchaseAgreement.response=='YES'" popover-placement="left" uib-popover-template="'sharePurchaseAgreement.html'"></i>
+				<i class="fa fa-times response-item bg-no" popover-trigger="'outsideClick'" ng-if="sigingCheckList.sharePurchaseAgreement.response=='NO'"  popover-placement="left" uib-popover-template="'sharePurchaseAgreement.html'"></i>
+				<i class="fa fa-refresh response-item bg-ongoing" popover-trigger="'outsideClick'" ng-if="sigingCheckList.sharePurchaseAgreement.response=='ONGOING'" popover-placement="left" uib-popover-template="'sharePurchaseAgreement.html'"></i>
+				<i class="fa fa-ban response-item bg-na" popover-trigger="'outsideClick'" ng-if="sigingCheckList.sharePurchaseAgreement.response=='N_A'" popover-placement="left" uib-popover-template="'sharePurchaseAgreement.html'"></i>	
+	  		</span>
+	  		
+	  		<script type="text/ng-template" id="sharePurchaseAgreement.html">
+				<check-list-item name="sharePurchaseAgreement" ng-model="sigingCheckList.sharePurchaseAgreement.response"></check-list-item>
+			</script>
+	    	<script type="text/ng-template" id="sharePurchaseAgreementComment.html">
+				<comment-item name="sharePurchaseAgreementComment" ng-model="sigingCheckList.sharePurchaseAgreement.comment"></comment-item>
+    		</script>
+		</div>
+		<!-- ********************************************************************************* -->
+		<div class="form-group clearfx" >
+	  		<label class="label-form checklist-item control-label">II.8 Assets and liability guarantee/indemnity Agreement (Final word Draft)[Delete if not relevant]</label>
+	  		<span class="pull-right popover-answer">
+				<i class="fa fa-comment response-item" ng-class="{'filled-item':sigingCheckList.assetsAndLiabilityGuaranteeIndemnityAgreement.comment.length > 0}" popover-trigger="'outsideClick'" aria-hidden="true" popover-placement="right" uib-popover-template="'assetsAndLiabilityGuaranteeIndemnityAgreementComment.html'"></i>	  			
+	  		</span>
+	  		<span class="pull-right popover-answer">	  		
+	  			<i class="fa fa-question response-item" popover-trigger="'outsideClick'" ng-if="!sigingCheckList.assetsAndLiabilityGuaranteeIndemnityAgreement.response" popover-placement="left" uib-popover-template="'assetsAndLiabilityGuaranteeIndemnityAgreement.html'"></i>
+				<i class="fa fa-check response-item checked-answer" popover-trigger="'outsideClick'" ng-if="sigingCheckList.assetsAndLiabilityGuaranteeIndemnityAgreement.response=='YES'" popover-placement="left" uib-popover-template="'assetsAndLiabilityGuaranteeIndemnityAgreement.html'"></i>
+				<i class="fa fa-times response-item bg-no" popover-trigger="'outsideClick'" ng-if="sigingCheckList.assetsAndLiabilityGuaranteeIndemnityAgreement.response=='NO'"  popover-placement="left" uib-popover-template="'assetsAndLiabilityGuaranteeIndemnityAgreement.html'"></i>
+				<i class="fa fa-refresh response-item bg-ongoing" popover-trigger="'outsideClick'" ng-if="sigingCheckList.assetsAndLiabilityGuaranteeIndemnityAgreement.response=='ONGOING'" popover-placement="left" uib-popover-template="'assetsAndLiabilityGuaranteeIndemnityAgreement.html'"></i>
+				<i class="fa fa-ban response-item bg-na" popover-trigger="'outsideClick'" ng-if="sigingCheckList.assetsAndLiabilityGuaranteeIndemnityAgreement.response=='N_A'" popover-placement="left" uib-popover-template="'assetsAndLiabilityGuaranteeIndemnityAgreement.html'"></i>
+	  		</span>
+	  		
+	  		<script type="text/ng-template" id="assetsAndLiabilityGuaranteeIndemnityAgreement.html">
+				<check-list-item name="assetsAndLiabilityGuaranteeIndemnityAgreement" ng-model="sigingCheckList.assetsAndLiabilityGuaranteeIndemnityAgreement.response"></check-list-item>
+			</script>
+	    	<script type="text/ng-template" id="assetsAndLiabilityGuaranteeIndemnityAgreementComment.html">
+				<comment-item name="assetsAndLiabilityGuaranteeIndemnityAgreementComment" ng-model="sigingCheckList.assetsAndLiabilityGuaranteeIndemnityAgreement.comment"></comment-item>
+    		</script>
+		</div>
+		<!-- ********************************************************************************* -->
+		<div class="form-group clearfx" >
+	  		<label class="label-form checklist-item control-label">II.9 Put Option Agreement (Final word Draft)[Delete if not relevant]</label>
+	  		<span class="pull-right popover-answer">
+				<i class="fa fa-comment response-item" ng-class="{'filled-item':sigingCheckList.putOptionAgreement.comment.length > 0}" popover-trigger="'outsideClick'" aria-hidden="true" popover-placement="right" uib-popover-template="'putOptionAgreementComment.html'"></i>	  			
+	  		</span>
+	  		<span class="pull-right popover-answer">	  		
+	  			<i class="fa fa-question response-item" popover-trigger="'outsideClick'" ng-if="!sigingCheckList.putOptionAgreement.response" popover-placement="left" uib-popover-template="'putOptionAgreement.html'"></i>
+				<i class="fa fa-check response-item checked-answer" popover-trigger="'outsideClick'" ng-if="sigingCheckList.putOptionAgreement.response=='YES'" popover-placement="left" uib-popover-template="'putOptionAgreement.html'"></i>
+				<i class="fa fa-times response-item bg-no" popover-trigger="'outsideClick'" ng-if="sigingCheckList.putOptionAgreement.response=='NO'"  popover-placement="left" uib-popover-template="'putOptionAgreement.html'"></i>
+				<i class="fa fa-refresh response-item bg-ongoing" popover-trigger="'outsideClick'" ng-if="sigingCheckList.putOptionAgreement.response=='ONGOING'" popover-placement="left" uib-popover-template="'putOptionAgreement.html'"></i>
+				<i class="fa fa-ban response-item bg-na" popover-trigger="'outsideClick'" ng-if="sigingCheckList.putOptionAgreement.response=='N_A'" popover-placement="left" uib-popover-template="'putOptionAgreement.html'"></i>
+	  		</span>
+	  		
+	  		<script type="text/ng-template" id="putOptionAgreement.html">
+				<check-list-item name="putOptionAgreement" ng-model="sigingCheckList.putOptionAgreement.response"></check-list-item>
+			</script>
+	    	<script type="text/ng-template" id="putOptionAgreementComment.html">
+				<comment-item name="putOptionAgreementComment" ng-model="sigingCheckList.putOptionAgreement.comment"></comment-item>
+    		</script>
+		</div>
+		<!-- ********************************************************************************* -->
+		<div class="form-group clearfx" >
+	  		<label class="label-form checklist-item control-label">II.10 Share Pledge agreement (Final word Draft)[Delete if not relevant]</label>
+	  		<span class="pull-right popover-answer">
+				<i class="fa fa-comment response-item" ng-class="{'filled-item':sigingCheckList.sharePledgeAgreement.comment.length > 0}" popover-trigger="'outsideClick'" aria-hidden="true"  popover-placement="right" uib-popover-template="'sharePledgeAgreementComment.html'"></i>	  			
+	  		</span>
+	  		<span class="pull-right popover-answer">	  		
+	  			<i class="fa fa-question response-item" popover-trigger="'outsideClick'" ng-if="!sigingCheckList.sharePledgeAgreement.response" popover-placement="left" uib-popover-template="'sharePledgeAgreement.html'"></i>
+				<i class="fa fa-check response-item checked-answer" popover-trigger="'outsideClick'" ng-if="sigingCheckList.sharePledgeAgreement.response=='YES'" popover-placement="left" uib-popover-template="'sharePledgeAgreement.html'"></i>
+				<i class="fa fa-times response-item bg-no" popover-trigger="'outsideClick'" ng-if="sigingCheckList.sharePledgeAgreement.response=='NO'"  popover-placement="left" uib-popover-template="'sharePledgeAgreement.html'"></i>
+				<i class="fa fa-refresh response-item bg-ongoing" popover-trigger="'outsideClick'" ng-if="sigingCheckList.sharePledgeAgreement.response=='ONGOING'" popover-placement="left" uib-popover-template="'sharePledgeAgreement.html'"></i>
+				<i class="fa fa-ban response-item bg-na" popover-trigger="'outsideClick'" ng-if="sigingCheckList.sharePledgeAgreement.response=='N_A'" popover-placement="left" uib-popover-template="'sharePledgeAgreement.html'"></i>
+	  		</span>
+	  		
+	  		<script type="text/ng-template" id="sharePledgeAgreement.html">
+				<check-list-item name="sharePledgeAgreement" ng-model="sigingCheckList.sharePledgeAgreement.response"></check-list-item>
+			</script>
+	    	<script type="text/ng-template" id="sharePledgeAgreementComment.html">
+				<comment-item name="sharePledgeAgreementComment" ng-model="sigingCheckList.sharePledgeAgreement.comment"></comment-item>
+    		</script>
+		</div>
+		<!-- ********************************************************************************* -->
+		<div class="form-group clearfx" >
+	  		<label class="label-form checklist-item control-label">II.11 Proxies and power of attorney for signing parties (Signed)</label>
+	  		<span class="pull-right popover-answer">
+		    	<i class="fa fa-comment response-item" ng-class="{'filled-item':sigingCheckList.proxiesAndPowerOfAttorneyForSigningParties.comment.length > 0}" popover-trigger="'outsideClick'" aria-hidden="true"  popover-placement="right" uib-popover-template="'proxiesAndPowerOfAttorneyForSigningPartiesComment.html'"></i>	  			
+	  		</span>
+	  		<span class="pull-right popover-answer">	  		
+	  			<i class="fa fa-question response-item" popover-trigger="'outsideClick'" ng-if="!sigingCheckList.proxiesAndPowerOfAttorneyForSigningParties.response" popover-placement="left" uib-popover-template="'proxiesAndPowerOfAttorneyForSigningParties.html'"></i>
+				<i class="fa fa-check response-item checked-answer" popover-trigger="'outsideClick'" ng-if="sigingCheckList.proxiesAndPowerOfAttorneyForSigningParties.response=='YES'" popover-placement="left" uib-popover-template="'proxiesAndPowerOfAttorneyForSigningParties.html'"></i>
+				<i class="fa fa-times response-item bg-no" popover-trigger="'outsideClick'" ng-if="sigingCheckList.proxiesAndPowerOfAttorneyForSigningParties.response=='NO'"  popover-placement="left" uib-popover-template="'proxiesAndPowerOfAttorneyForSigningParties.html'"></i>
+				<i class="fa fa-refresh response-item bg-ongoing" popover-trigger="'outsideClick'" ng-if="sigingCheckList.proxiesAndPowerOfAttorneyForSigningParties.response=='ONGOING'" popover-placement="left" uib-popover-template="'proxiesAndPowerOfAttorneyForSigningParties.html'"></i>
+				<i class="fa fa-ban response-item bg-na" popover-trigger="'outsideClick'" ng-if="sigingCheckList.proxiesAndPowerOfAttorneyForSigningParties.response=='N_A'" popover-placement="left" uib-popover-template="'proxiesAndPowerOfAttorneyForSigningParties.html'"></i>
+	  		</span>
+	  		<script type="text/ng-template" id="proxiesAndPowerOfAttorneyForSigningParties.html">
+				<check-list-item name="proxiesAndPowerOfAttorneyForSigningParties" ng-model="sigingCheckList.proxiesAndPowerOfAttorneyForSigningParties.response"></check-list-item>
+			</script>
+	    	<script type="text/ng-template" id="proxiesAndPowerOfAttorneyForSigningPartiesComment.html">
+				<comment-item name="proxiesAndPowerOfAttorneyForSigningPartiesComment" ng-model="sigingCheckList.proxiesAndPowerOfAttorneyForSigningParties.comment"></comment-item>
+    		</script>
+		</div>
+		<!--************************************************************************************* -->
+		<div class="form-group clearfx" >
+	  		<label class="label-form checklist-item control-label">II.12 Any other important Agreement in relation with our investment</label>
+	  		<span class="pull-right popover-answer">
+				<i class="fa fa-comment response-item" ng-class="{'filled-item':sigingCheckList.otherImportantAgreement.comment.length > 0}" popover-trigger="'outsideClick'" aria-hidden="true" popover-placement="right" uib-popover-template="'otherImportantAgreementComment.html'"></i>	  			
+	  		</span>
+	  		<span class="pull-right popover-answer">	  		
+	  			<i class="fa fa-question response-item" popover-trigger="'outsideClick'" ng-if="!sigingCheckList.otherImportantAgreement.response" popover-placement="left" uib-popover-template="'otherImportantAgreement.html'"></i>
+				<i class="fa fa-check response-item checked-answer" popover-trigger="'outsideClick'" ng-if="sigingCheckList.otherImportantAgreement.response=='YES'" popover-placement="left" uib-popover-template="'otherImportantAgreement.html'"></i>
+				<i class="fa fa-times response-item bg-no" popover-trigger="'outsideClick'" ng-if="sigingCheckList.otherImportantAgreement.response=='NO'"  popover-placement="left" uib-popover-template="'otherImportantAgreement.html'"></i>
+				<i class="fa fa-refresh response-item bg-ongoing" popover-trigger="'outsideClick'" ng-if="sigingCheckList.otherImportantAgreement.response=='ONGOING'" popover-placement="left" uib-popover-template="'otherImportantAgreement.html'"></i>
+				<i class="fa fa-ban response-item bg-na" popover-trigger="'outsideClick'" ng-if="sigingCheckList.otherImportantAgreement.response=='N_A'" popover-placement="left" uib-popover-template="'otherImportantAgreement.html'"></i>	
+	  		</span>
+	  		
+	  		<script type="text/ng-template" id="otherImportantAgreement.html">
+				<check-list-item name="otherImportantAgreement" ng-model="sigingCheckList.otherImportantAgreement.response"></check-list-item>
+			</script>
+	    	<script type="text/ng-template" id="otherImportantAgreementComment.html">
+				<comment-item name="otherImportantAgreementComment" ng-model="sigingCheckList.otherImportantAgreement.comment"></comment-item>
+    		</script>
+		</div>
+		<!-- ********************************************************************************* -->
+		<div class="form-group clearfx" >
+	  		<label class="label-form checklist-item-sm control-label">
+	  			II.13 {{"Legal Opinion covering  (i) the Company (Duly organized and existing, no insolvency) and (ii) the Agreements (Duly authorized and executed and legal, valid and binding) (Final Word Draft)" | limitTo:50 }}
+	  			<i class="fa fa-ellipsis-h more-information" 
+	  			   uib-tooltip="Legal Opinion covering  (i) the Company (Duly organized and existing, no insolvency) and (ii) the Agreements (Duly authorized and executed and legal, valid and binding) (Final Word Draft)"
+	  			   tooltip-placement="top-left"
+	  			   tooltip-trigger="'mouseenter'"
+             	   aria-hidden="true"></i>
+	  		</label>
+	  		<span class="pull-right popover-answer">
+			  		<i class="fa fa-comment response-item" ng-class="{'filled-item':sigingCheckList.legalOpinionCoveringRepatriationOfProceedsOfTheInvestment.comment.length > 0}" popover-trigger="'outsideClick'" aria-hidden="true" popover-placement="right" uib-popover-template="'legalOpinionCoveringRepatriationOfProceedsOfTheInvestmentComment.html'"></i>	  			
+	  		</span>
+	  		<span class="pull-right popover-answer">	  		
+	  			<i class="fa fa-question response-item" popover-trigger="'outsideClick'" ng-if="!sigingCheckList.legalOpinionCoveringRepatriationOfProceedsOfTheInvestment.response" popover-placement="left" uib-popover-template="'legalOpinionCoveringRepatriationOfProceedsOfTheInvestment.html'"></i>
+				<i class="fa fa-check response-item checked-answer" popover-trigger="'outsideClick'" ng-if="sigingCheckList.legalOpinionCoveringRepatriationOfProceedsOfTheInvestment.response=='YES'" popover-placement="left" uib-popover-template="'legalOpinionCoveringRepatriationOfProceedsOfTheInvestment.html'"></i>
+				<i class="fa fa-times response-item bg-no" popover-trigger="'outsideClick'" ng-if="sigingCheckList.legalOpinionCoveringRepatriationOfProceedsOfTheInvestment.response=='NO'"  popover-placement="left" uib-popover-template="'legalOpinionCoveringRepatriationOfProceedsOfTheInvestment.html'"></i>
+				<i class="fa fa-refresh response-item bg-ongoing" popover-trigger="'outsideClick'" ng-if="sigingCheckList.legalOpinionCoveringRepatriationOfProceedsOfTheInvestment.response=='ONGOING'" popover-placement="left" uib-popover-template="'legalOpinionCoveringRepatriationOfProceedsOfTheInvestment.html'"></i>
+				<i class="fa fa-ban response-item bg-na" popover-trigger="'outsideClick'" ng-if="sigingCheckList.legalOpinionCoveringRepatriationOfProceedsOfTheInvestment.response=='N_A'" popover-placement="left" uib-popover-template="'legalOpinionCoveringRepatriationOfProceedsOfTheInvestment.html'"></i>
+	  		</span>
+	  		<script type="text/ng-template" id="legalOpinionCoveringRepatriationOfProceedsOfTheInvestment.html">
+				<check-list-item name="legalOpinionCoveringRepatriationOfProceedsOfTheInvestment" ng-model="sigingCheckList.legalOpinionCoveringRepatriationOfProceedsOfTheInvestment.response"></check-list-item>
+			</script>
+	    	<script type="text/ng-template" id="legalOpinionCoveringRepatriationOfProceedsOfTheInvestmentComment.html">
+				<comment-item name="legalOpinionCoveringRepatriationOfProceedsOfTheInvestmentComment" ng-model="sigingCheckList.legalOpinionCoveringRepatriationOfProceedsOfTheInvestment.comment"></comment-item>
+    		</script>
+		</div>
+    	<!-- ******************************************************************************* -->
+
+	</div>
+	<div class="col-md-6 no-padding-right">
+		<h4 class="section-title">III. Authorizations– Fund Documents</h4> 		
+		<!-- ******************************************************************************* -->
+		<div class="form-group clearfx" >
+	  		<label class="label-form checklist-item control-label">III.1 Screening Memo</label>
+	  		<span class="pull-right popover-answer">
+			  	<i class="fa fa-comment response-item" ng-class="{'filled-item':sigingCheckList.screeningMemo.comment.length > 0}" popover-trigger="'outsideClick'" aria-hidden="true" popover-placement="left" uib-popover-template="'screeningMemoComment.html'"></i>	  			
+	  		</span>
+	  		<span class="pull-right popover-answer">	  		
+	  			<i class="fa fa-question response-item" popover-trigger="'outsideClick'" ng-if="!sigingCheckList.screeningMemo.response" popover-placement="left" uib-popover-template="'screeningMemo.html'"></i>
+				<i class="fa fa-check response-item checked-answer" popover-trigger="'outsideClick'" ng-if="sigingCheckList.screeningMemo.response=='YES'" popover-placement="left" uib-popover-template="'screeningMemo.html'"></i>
+				<i class="fa fa-times response-item bg-no" popover-trigger="'outsideClick'" ng-if="sigingCheckList.screeningMemo.response=='NO'"  popover-placement="left" uib-popover-template="'screeningMemo.html'"></i>
+				<i class="fa fa-refresh response-item bg-ongoing" popover-trigger="'outsideClick'" ng-if="sigingCheckList.screeningMemo.response=='ONGOING'" popover-placement="left" uib-popover-template="'screeningMemo.html'"></i>
+				<i class="fa fa-ban response-item bg-na" popover-trigger="'outsideClick'" ng-if="sigingCheckList.screeningMemo.response=='N_A'" popover-placement="left" uib-popover-template="'screeningMemo.html'"></i>
+	  		</span>
+	  		<script type="text/ng-template" id="screeningMemo.html">
+				<check-list-item name="screeningMemo" ng-model="sigingCheckList.screeningMemo.response"></check-list-item>
+			</script>
+	    	<script type="text/ng-template" id="screeningMemoComment.html">
+				<comment-item name="screeningMemoComment" ng-model="sigingCheckList.screeningMemo.comment"></comment-item>
+    		</script>
+		</div>
+    	<!-- ******************************************************************************* -->
+		
+		<div class="form-group clearfx" >
+	  		<label class="label-form checklist-item control-label">III.2 Investment Proposal (IP)</label>
+	  		<span class="pull-right popover-answer">
+			  		<i class="fa fa-comment response-item" ng-class="{'filled-item':sigingCheckList.investmentProposal.comment.length > 0}" popover-trigger="'outsideClick'" aria-hidden="true" popover-placement="left" uib-popover-template="'investmentProposalComment.html'"></i>	  			
+	  		</span>
+	  		<span class="pull-right popover-answer">	  		
+	  			<i class="fa fa-question response-item" popover-trigger="'outsideClick'" ng-if="!sigingCheckList.investmentProposal.response" popover-placement="left" uib-popover-template="'investmentProposal.html'"></i>
+				<i class="fa fa-check response-item checked-answer" popover-trigger="'outsideClick'" ng-if="sigingCheckList.investmentProposal.response=='YES'" popover-placement="left" uib-popover-template="'investmentProposal.html'"></i>
+				<i class="fa fa-times response-item bg-no" popover-trigger="'outsideClick'" ng-if="sigingCheckList.investmentProposal.response=='NO'"  popover-placement="left" uib-popover-template="'investmentProposal.html'"></i>
+				<i class="fa fa-refresh response-item bg-ongoing" popover-trigger="'outsideClick'" ng-if="sigingCheckList.investmentProposal.response=='ONGOING'" popover-placement="left" uib-popover-template="'investmentProposal.html'"></i>
+				<i class="fa fa-ban response-item bg-na" popover-trigger="'outsideClick'" ng-if="sigingCheckList.investmentProposal.response=='N_A'" popover-placement="left" uib-popover-template="'investmentProposal.html'"></i>
+	  		</span>
+	  		
+	  		<script type="text/ng-template" id="investmentProposal.html">
+				<check-list-item name="investmentProposal" ng-model="sigingCheckList.investmentProposal.response"></check-list-item>
+			</script>
+	    	<script type="text/ng-template" id="investmentProposalComment.html">
+				<comment-item name="investmentProposalComment" ng-model="sigingCheckList.investmentProposal.comment"></comment-item>
+    		</script>
+		</div>
+		<!-- ******************************************************************************* -->
+		<div class="form-group clearfx" >
+	  		<label class="label-form checklist-item control-label">III.3 Investment Committee minutes approving the investment (Signed)</label>
+	  		<span class="pull-right popover-answer">
+			  		<i class="fa fa-comment response-item" ng-class="{'filled-item':sigingCheckList.investmentCommitteeMinutesApprovingTheInvestment.comment.length > 0}" popover-trigger="'outsideClick'" aria-hidden="true" popover-placement="left" uib-popover-template="'investmentCommitteeMinutesApprovingTheInvestmentComment.html'"></i>	  			
+	  		</span>
+	  		<span class="pull-right popover-answer">	  		
+	  			<i class="fa fa-question response-item" popover-trigger="'outsideClick'" ng-if="!sigingCheckList.investmentCommitteeMinutesApprovingTheInvestment.response" popover-placement="left" uib-popover-template="'investmentCommitteeMinutesApprovingTheInvestment.html'"></i>
+				<i class="fa fa-check response-item checked-answer" popover-trigger="'outsideClick'" ng-if="sigingCheckList.investmentCommitteeMinutesApprovingTheInvestment.response=='YES'" popover-placement="left" uib-popover-template="'investmentCommitteeMinutesApprovingTheInvestment.html'"></i>
+				<i class="fa fa-times response-item bg-no" popover-trigger="'outsideClick'" ng-if="sigingCheckList.investmentCommitteeMinutesApprovingTheInvestment.response=='NO'"  popover-placement="left" uib-popover-template="'investmentCommitteeMinutesApprovingTheInvestment.html'"></i>
+				<i class="fa fa-refresh response-item bg-ongoing" popover-trigger="'outsideClick'" ng-if="sigingCheckList.investmentCommitteeMinutesApprovingTheInvestment.response=='ONGOING'" popover-placement="left" uib-popover-template="'investmentCommitteeMinutesApprovingTheInvestment.html'"></i>
+				<i class="fa fa-ban response-item bg-na" popover-trigger="'outsideClick'" ng-if="sigingCheckList.investmentCommitteeMinutesApprovingTheInvestment.response=='N_A'" popover-placement="left" uib-popover-template="'investmentCommitteeMinutesApprovingTheInvestment.html'"></i>
+	  		</span>
+	  		
+	  		<script type="text/ng-template" id="investmentCommitteeMinutesApprovingTheInvestment.html">
+				<check-list-item name="investmentCommitteeMinutesApprovingTheInvestment" ng-model="sigingCheckList.investmentCommitteeMinutesApprovingTheInvestment.response"></check-list-item>
+			</script>
+	    	<script type="text/ng-template" id="investmentCommitteeMinutesApprovingTheInvestmentComment.html">
+				<comment-item name="investmentCommitteeMinutesApprovingTheInvestmentComment" ng-model="sigingCheckList.investmentCommitteeMinutesApprovingTheInvestment.comment"></comment-item>
+    		</script>
+		</div>
+		<!-- ******************************************************************************* -->
+		<div class="form-group clearfx" >
+	  		<label class="label-form checklist-item control-label">III.4 Investment Decision and Authorization (Signed)</label>
+	  		<span class="pull-right popover-answer">
+			  		<i class="fa fa-comment response-item" ng-class="{'filled-item':sigingCheckList.investmentDecisionAndAuthorization.comment.length > 0}" popover-trigger="'outsideClick'" aria-hidden="true"  popover-placement="left" uib-popover-template="'investmentDecisionAndAuthorizationComment.html'"></i>	  			
+	  		</span>
+	  		<span class="pull-right popover-answer">	  		
+	  			<i class="fa fa-question response-item" popover-trigger="'outsideClick'" ng-if="!sigingCheckList.investmentDecisionAndAuthorization.response" popover-placement="left" uib-popover-template="'investmentDecisionAndAuthorization.html'"></i>
+				<i class="fa fa-check response-item checked-answer" popover-trigger="'outsideClick'" ng-if="sigingCheckList.investmentDecisionAndAuthorization.response=='YES'" popover-placement="left" uib-popover-template="'investmentDecisionAndAuthorization.html'"></i>
+				<i class="fa fa-times response-item bg-no" popover-trigger="'outsideClick'" ng-if="sigingCheckList.investmentDecisionAndAuthorization.response=='NO'"  popover-placement="left" uib-popover-template="'investmentDecisionAndAuthorization.html'"></i>
+				<i class="fa fa-refresh response-item bg-ongoing" popover-trigger="'outsideClick'" ng-if="sigingCheckList.investmentDecisionAndAuthorization.response=='ONGOING'" popover-placement="left" uib-popover-template="'investmentDecisionAndAuthorization.html'"></i>
+				<i class="fa fa-ban response-item bg-na" popover-trigger="'outsideClick'" ng-if="sigingCheckList.investmentDecisionAndAuthorization.response=='N_A'" popover-placement="left" uib-popover-template="'investmentDecisionAndAuthorization.html'"></i>
+	  		</span>
+	  		<script type="text/ng-template" id="investmentDecisionAndAuthorization.html">
+				<check-list-item name="investmentDecisionAndAuthorization" ng-model="sigingCheckList.investmentDecisionAndAuthorization.response"></check-list-item>
+			</script>
+	    	<script type="text/ng-template" id="investmentDecisionAndAuthorizationComment.html">
+				<comment-item name="investmentDecisionAndAuthorizationComment" ng-model="sigingCheckList.investmentDecisionAndAuthorization.comment"></comment-item>
+    		</script>
+		</div>
+		<!-- ******************************************************************************* -->
+		<div class="form-group clearfx" >	
+		 	<ul class="item-desc">
+		  		<li>III.5 Minutes of the Board of Directors of the Fund (Signed)</li>
+		  		<li>approving the investment </li>
+		  		<li>giving a delegation to sign the agreement</li>
+		  		<li>appointing the Fund’s representatives at the Board of the Portfolio Company</li>
+		  	</ul>
+			<span class="pull-right popover-answer">
+			  		<i class="fa fa-comment response-item" ng-class="{'filled-item':sigingCheckList.minutesOfTheBoardOfDirectorsOfTheFund.comment.length > 0}" popover-trigger="'outsideClick'" aria-hidden="true" popover-placement="left" uib-popover-template="'minutesOfTheBoardOfDirectorsOfTheFundComment.html'"></i>	  			
+	  		</span>
+			<span class="pull-right popover-answer">	  		
+		  		<i class="fa fa-question response-item" popover-trigger="'outsideClick'" ng-if="!sigingCheckList.minutesOfTheBoardOfDirectorsOfTheFund.response" popover-placement="left" uib-popover-template="'minutesOfTheBoardOfDirectorsOfTheFund.html'"></i>
+				<i class="fa fa-check response-item checked-answer" popover-trigger="'outsideClick'" ng-if="sigingCheckList.minutesOfTheBoardOfDirectorsOfTheFund.response=='YES'" popover-placement="left" uib-popover-template="'minutesOfTheBoardOfDirectorsOfTheFund.html'"></i>
+				<i class="fa fa-times response-item bg-no" popover-trigger="'outsideClick'" ng-if="sigingCheckList.minutesOfTheBoardOfDirectorsOfTheFund.response=='NO'"  popover-placement="left" uib-popover-template="'minutesOfTheBoardOfDirectorsOfTheFund.html'"></i>
+				<i class="fa fa-refresh response-item bg-ongoing" popover-trigger="'outsideClick'" ng-if="sigingCheckList.minutesOfTheBoardOfDirectorsOfTheFund.response=='ONGOING'" popover-placement="left" uib-popover-template="'minutesOfTheBoardOfDirectorsOfTheFund.html'"></i>
+				<i class="fa fa-ban response-item bg-na" popover-trigger="'outsideClick'" ng-if="sigingCheckList.minutesOfTheBoardOfDirectorsOfTheFund.response=='N_A'" popover-placement="left" uib-popover-template="'minutesOfTheBoardOfDirectorsOfTheFund.html'"></i>
+		  	</span>
+		  	
+		  	<script type="text/ng-template" id="minutesOfTheBoardOfDirectorsOfTheFund.html">
+				<check-list-item name="minutesOfTheBoardOfDirectorsOfTheFund" ng-model="sigingCheckList.minutesOfTheBoardOfDirectorsOfTheFund.response"></check-list-item>
+			</script>
+	    	<script type="text/ng-template" id="minutesOfTheBoardOfDirectorsOfTheFundComment.html">
+				<comment-item name="minutesOfTheBoardOfDirectorsOfTheFundComment" ng-model="sigingCheckList.minutesOfTheBoardOfDirectorsOfTheFund.comment"></comment-item>
+    		</script>
+	    </div>
+	    <!-- ******************************************************************************* -->
+		
+		<div class="form-group clearfx" >
+	  		<label class="label-form checklist-item control-label">III.6 Approval of the Advisory Committee in case of conflict of interest</label>
+	  		<span class="pull-right popover-answer">
+			  		<i class="fa fa-comment response-item" ng-class="{'filled-item':sigingCheckList.approvalOfTheAdvisoryCommitteeInCaseOfConflictOfInterest.comment.length > 0}" popover-trigger="'outsideClick'" aria-hidden="true" popover-placement="left" uib-popover-template="'approvalOfTheAdvisoryCommitteeInCaseOfConflictOfInterestComment.html'"></i>	  			
+	  		</span>
+	  		<span class="pull-right popover-answer">	  		
+	  			<i class="fa fa-question response-item" popover-trigger="'outsideClick'" ng-if="!sigingCheckList.approvalOfTheAdvisoryCommitteeInCaseOfConflictOfInterest.response" popover-placement="left" uib-popover-template="'approvalOfTheAdvisoryCommitteeInCaseOfConflictOfInterest.html'"></i>
+				<i class="fa fa-check response-item checked-answer" popover-trigger="'outsideClick'" ng-if="sigingCheckList.approvalOfTheAdvisoryCommitteeInCaseOfConflictOfInterest.response=='YES'" popover-placement="left" uib-popover-template="'approvalOfTheAdvisoryCommitteeInCaseOfConflictOfInterest.html'"></i>
+				<i class="fa fa-times response-item bg-no" popover-trigger="'outsideClick'" ng-if="sigingCheckList.approvalOfTheAdvisoryCommitteeInCaseOfConflictOfInterest.response=='NO'"  popover-placement="left" uib-popover-template="'approvalOfTheAdvisoryCommitteeInCaseOfConflictOfInterest.html'"></i>
+				<i class="fa fa-refresh response-item bg-ongoing" popover-trigger="'outsideClick'" ng-if="sigingCheckList.approvalOfTheAdvisoryCommitteeInCaseOfConflictOfInterest.response=='ONGOING'" popover-placement="left" uib-popover-template="'approvalOfTheAdvisoryCommitteeInCaseOfConflictOfInterest.html'"></i>
+				<i class="fa fa-ban response-item bg-na" popover-trigger="'outsideClick'" ng-if="sigingCheckList.approvalOfTheAdvisoryCommitteeInCaseOfConflictOfInterest.response=='N_A'" popover-placement="left" uib-popover-template="'approvalOfTheAdvisoryCommitteeInCaseOfConflictOfInterest.html'"></i>
+	  		</span>
+	  		
+	  		<script type="text/ng-template" id="approvalOfTheAdvisoryCommitteeInCaseOfConflictOfInterest.html">
+				<check-list-item name="approvalOfTheAdvisoryCommitteeInCaseOfConflictOfInterest" ng-model="sigingCheckList.approvalOfTheAdvisoryCommitteeInCaseOfConflictOfInterest.response"></check-list-item>
+			</script>
+	    	<script type="text/ng-template" id="approvalOfTheAdvisoryCommitteeInCaseOfConflictOfInterestComment.html">
+				<comment-item name="approvalOfTheAdvisoryCommitteeInCaseOfConflictOfInterestComment" ng-model="sigingCheckList.approvalOfTheAdvisoryCommitteeInCaseOfConflictOfInterest.comment"></comment-item>
+    		</script>
+		</div>
+		  <!-- ******************************************************************************* -->
+		<div class="form-group clearfx" >
+	  		<label class="label-form checklist-item control-label">III.7 Email of approval of Legal Department on final word versions of the agreements</label>
+	  		<span class="pull-right popover-answer">
+			  		<i class="fa fa-comment response-item" ng-class="{'filled-item':sigingCheckList.emailOfApprovalOfLegalDepartmentOnfinalWordVersions.comment.length > 0}" popover-trigger="'outsideClick'" aria-hidden="true" popover-placement="left" uib-popover-template="'emailOfApprovalOfLegalDepartmentOnfinalWordVersionsOfTheAgreementsComment.html'"></i>	  			
+	  		</span>
+	  		<span class="pull-right popover-answer">	  		
+	  			<i class="fa fa-question response-item" popover-trigger="'outsideClick'" ng-if="!sigingCheckList.emailOfApprovalOfLegalDepartmentOnfinalWordVersions.response" popover-placement="left" uib-popover-template="'emailOfApprovalOfLegalDepartmentOnfinalWordVersionsOfTheAgreements.html'"></i>
+				<i class="fa fa-check response-item checked-answer" popover-trigger="'outsideClick'" ng-if="sigingCheckList.emailOfApprovalOfLegalDepartmentOnfinalWordVersions.response=='YES'" popover-placement="left" uib-popover-template="'emailOfApprovalOfLegalDepartmentOnfinalWordVersionsOfTheAgreements.html'"></i>
+				<i class="fa fa-times response-item bg-no" popover-trigger="'outsideClick'" ng-if="sigingCheckList.emailOfApprovalOfLegalDepartmentOnfinalWordVersions.response=='NO'"  popover-placement="left" uib-popover-template="'emailOfApprovalOfLegalDepartmentOnfinalWordVersionsOfTheAgreements.html'"></i>
+				<i class="fa fa-refresh response-item bg-ongoing" popover-trigger="'outsideClick'" ng-if="sigingCheckList.emailOfApprovalOfLegalDepartmentOnfinalWordVersions.response=='ONGOING'" popover-placement="left" uib-popover-template="'emailOfApprovalOfLegalDepartmentOnfinalWordVersionsOfTheAgreements.html'"></i>
+				<i class="fa fa-ban response-item bg-na" popover-trigger="'outsideClick'" ng-if="sigingCheckList.emailOfApprovalOfLegalDepartmentOnfinalWordVersions.response=='N_A'" popover-placement="left" uib-popover-template="'emailOfApprovalOfLegalDepartmentOnfinalWordVersionsOfTheAgreements.html'"></i>
+	  		</span>
+	  		
+	  		<script type="text/ng-template" id="emailOfApprovalOfLegalDepartmentOnfinalWordVersionsOfTheAgreements.html">
+				<check-list-item name="emailOfApprovalOfLegalDepartmentOnfinalWordVersionsOfTheAgreements" ng-model="sigingCheckList.emailOfApprovalOfLegalDepartmentOnfinalWordVersions.response"></check-list-item>
+			</script>
+	    	<script type="text/ng-template" id="emailOfApprovalOfLegalDepartmentOnfinalWordVersionsOfTheAgreementsComment.html">
+				<comment-item name="emailOfApprovalOfLegalDepartmentOnfinalWordVersionsOfTheAgreementsComment" ng-model="sigingCheckList.emailOfApprovalOfLegalDepartmentOnfinalWordVersions.comment"></comment-item>
+    		</script>
+		</div>
+		 <!-- ******************************************************************************* -->
+		<div class="form-group clearfx" >
+	  		<label class="label-form checklist-item control-label">III.8 Conformity with Term Sheet and IC approval</label>
+	  		<span class="pull-right popover-answer">
+			  		<i class="fa fa-comment response-item" ng-class="{'filled-item':sigingCheckList.conformityWithTermSheetAndICApproval.comment.length > 0}" popover-trigger="'outsideClick'" aria-hidden="true" popover-placement="left" uib-popover-template="'conformityWithTermSheetAndICApprovalComment.html'"></i>	  			
+	  		</span>
+	  		<span class="pull-right popover-answer">	  		
+	  			<i class="fa fa-question response-item" popover-trigger="'outsideClick'" ng-if="!sigingCheckList.conformityWithTermSheetAndICApproval.response" popover-placement="left" uib-popover-template="'conformityWithTermSheetAndICApproval.html'"></i>
+				<i class="fa fa-check response-item checked-answer" popover-trigger="'outsideClick'" ng-if="sigingCheckList.conformityWithTermSheetAndICApproval.response=='YES'" popover-placement="left" uib-popover-template="'conformityWithTermSheetAndICApproval.html'"></i>
+				<i class="fa fa-times response-item bg-no" popover-trigger="'outsideClick'" ng-if="sigingCheckList.conformityWithTermSheetAndICApproval.response=='NO'"  popover-placement="left" uib-popover-template="'conformityWithTermSheetAndICApproval.html'"></i>
+				<i class="fa fa-refresh response-item bg-ongoing" popover-trigger="'outsideClick'" ng-if="sigingCheckList.conformityWithTermSheetAndICApproval.response=='ONGOING'" popover-placement="left" uib-popover-template="'conformityWithTermSheetAndICApproval.html'"></i>
+				<i class="fa fa-ban response-item bg-na" popover-trigger="'outsideClick'" ng-if="sigingCheckList.conformityWithTermSheetAndICApproval.response=='N_A'" popover-placement="left" uib-popover-template="'conformityWithTermSheetAndICApproval.html'"></i>
+	  		
+	  		</span>
+	  		
+	  		<script type="text/ng-template" id="conformityWithTermSheetAndICApproval.html">
+				<check-list-item name="conformityWithTermSheetAndICApproval" ng-model="sigingCheckList.conformityWithTermSheetAndICApproval.response"></check-list-item>
+			</script>
+	    	<script type="text/ng-template" id="conformityWithTermSheetAndICApprovalComment.html">
+				<comment-item name="conformityWithTermSheetAndICApprovalComment" ng-model="sigingCheckList.conformityWithTermSheetAndICApproval.comment"></comment-item>
+    		</script>
+		</div> 
+		 <!-- ******************************************************************************* -->
+<!-- 		 <div class="col-md-6 no-padding-right"> -->
+		<h4 class="section-title">IV. Compliance </h4> 		
+		<!-- ******************************************************************************* -->
+		<div class="form-group clearfx" >
+	  		<label class="label-form checklist-item control-label">IV.1 Integrity Due Diligence Questionnaire, with the annexes (document to be completed and signed by the Company)</label>
+	  		<span class="pull-right popover-answer">
+			  		<i class="fa fa-comment response-item" ng-class="{'filled-item':sigingCheckList.integrityDueDiligenceQuestionnaire.comment.length > 0}" popover-trigger="'outsideClick'" aria-hidden="true" popover-placement="left" uib-popover-template="'integrityDueDiligenceQuestionnaireComment.html'"></i>	  			
+	  		</span>
+	  		<span class="pull-right popover-answer">	  		
+	  			<i class="fa fa-question response-item" popover-trigger="'outsideClick'" ng-if="!sigingCheckList.integrityDueDiligenceQuestionnaire.response" popover-placement="left" uib-popover-template="'integrityDueDiligenceQuestionnaire.html'"></i>
+				<i class="fa fa-check response-item checked-answer" popover-trigger="'outsideClick'" ng-if="sigingCheckList.integrityDueDiligenceQuestionnaire.response=='YES'" popover-placement="left" uib-popover-template="'integrityDueDiligenceQuestionnaire.html'"></i>
+				<i class="fa fa-times response-item bg-no" popover-trigger="'outsideClick'" ng-if="sigingCheckList.integrityDueDiligenceQuestionnaire.response=='NO'"  popover-placement="left" uib-popover-template="'integrityDueDiligenceQuestionnaire.html'"></i>
+				<i class="fa fa-refresh response-item bg-ongoing" popover-trigger="'outsideClick'" ng-if="sigingCheckList.integrityDueDiligenceQuestionnaire.response=='ONGOING'" popover-placement="left" uib-popover-template="'integrityDueDiligenceQuestionnaire.html'"></i>
+				<i class="fa fa-ban response-item bg-na" popover-trigger="'outsideClick'" ng-if="sigingCheckList.integrityDueDiligenceQuestionnaire.response=='N_A'" popover-placement="left" uib-popover-template="'integrityDueDiligenceQuestionnaire.html'"></i>
+	  		</span>
+	  		
+	  		<script type="text/ng-template" id="integrityDueDiligenceQuestionnaire.html">
+				<check-list-item name="integrityDueDiligenceQuestionnaire" ng-model="sigingCheckList.integrityDueDiligenceQuestionnaire.response"></check-list-item>
+			</script>
+	    	<script type="text/ng-template" id="integrityDueDiligenceQuestionnaireComment.html">
+				<comment-item name="integrityDueDiligenceQuestionnaireComment" ng-model="sigingCheckList.integrityDueDiligenceQuestionnaire.comment"></comment-item>
+    		</script>
+		</div>
+		<div class="form-group clearfx" >
+	  		<label class="label-form checklist-item control-label">IV.2 Anti-Bribery and Corruption (ABC) Risk assessment (internal document to be completed by the Investment Officer)</label>
+	  		<span class="pull-right popover-answer">
+			  		<i class="fa fa-comment response-item" ng-class="{'filled-item':sigingCheckList.riskAssessment.comment.length > 0}" popover-trigger="'outsideClick'" aria-hidden="true" popover-placement="left" uib-popover-template="'riskAssessmentComment.html'"></i>	  			
+	  		</span>
+	  		<span class="pull-right popover-answer">	  		
+	  			<i class="fa fa-question response-item" popover-trigger="'outsideClick'" ng-if="!sigingCheckList.riskAssessment.response" popover-placement="left" uib-popover-template="'riskAssessment.html'"></i>
+				<i class="fa fa-check response-item checked-answer" popover-trigger="'outsideClick'" ng-if="sigingCheckList.riskAssessment.response=='YES'" popover-placement="left" uib-popover-template="'riskAssessment.html'"></i>
+				<i class="fa fa-times response-item bg-no" popover-trigger="'outsideClick'" ng-if="sigingCheckList.riskAssessment.response=='NO'"  popover-placement="left" uib-popover-template="'riskAssessment.html'"></i>
+				<i class="fa fa-refresh response-item bg-ongoing" popover-trigger="'outsideClick'" ng-if="sigingCheckList.riskAssessment.response=='ONGOING'" popover-placement="left" uib-popover-template="'riskAssessment.html'"></i>
+				<i class="fa fa-ban response-item bg-na" popover-trigger="'outsideClick'" ng-if="sigingCheckList.riskAssessment.response=='N_A'" popover-placement="left" uib-popover-template="'riskAssessment.html'"></i>
+	  		</span>
+	  		
+	  		<script type="text/ng-template" id="riskAssessment.html">
+				<check-list-item name="riskAssessment" ng-model="sigingCheckList.riskAssessment.response"></check-list-item>
+			</script>
+	    	<script type="text/ng-template" id="riskAssessmentComment.html">
+				<comment-item name="riskAssessmentComment" ng-model="sigingCheckList.riskAssessment.comment"></comment-item>
+    		</script>
+		</div>	
+		<div class="form-group clearfx" >
+	  		<label class="label-form checklist-item control-label">IV.3 {{"Is the Investment vehicule domiciled in any jurisdiction that is a Harmful Tax Regime (“Harmful Tax Regime” shall mean any country (a) whose tax regime has not undergone a peer review as part of the Global Forum or (b) which, following a phase I review, has either not been permitted by the Global Forum to proceed to a phase 2 peer review or has proceeded to a phase 2 peer review and not received an overall rating of compliant or largely compliant.)"| limitTo : 108}} 
+	  		<i class="fa fa-ellipsis-h more-information" 
+	  			   uib-tooltip="Is the Investment vehicule domiciled in any jurisdiction that is a Harmful Tax Regime (“Harmful Tax Regime” shall mean any country (a) whose tax regime has not undergone a peer review as part of the Global Forum or (b) which, following a phase I review, has either not been permitted by the Global Forum to proceed to a phase 2 peer review or has proceeded to a phase 2 peer review and not received an overall rating of compliant or largely compliant.)"
+	  			   tooltip-placement="top-left"
+	  			   tooltip-trigger="'mouseenter'"
+             	   aria-hidden="true"></i></label>
+	  		<span class="pull-right popover-answer">
+			  		<i class="fa fa-comment response-item" ng-class="{'filled-item':sigingCheckList.harmfulTaxRegime.comment.length > 0}" popover-trigger="'outsideClick'" aria-hidden="true" popover-placement="left" uib-popover-template="'harmfulTaxRegimeComment.html'"></i>	  			
+	  		</span>
+	  		<span class="pull-right popover-answer">	  		
+	  			<i class="fa fa-question response-item" popover-trigger="'outsideClick'" ng-if="!sigingCheckList.harmfulTaxRegime.response" popover-placement="left" uib-popover-template="'harmfulTaxRegime.html'"></i>
+				<i class="fa fa-check response-item checked-answer" popover-trigger="'outsideClick'" ng-if="sigingCheckList.harmfulTaxRegime.response=='YES'" popover-placement="left" uib-popover-template="'harmfulTaxRegime.html'"></i>
+				<i class="fa fa-times response-item bg-no" popover-trigger="'outsideClick'" ng-if="sigingCheckList.harmfulTaxRegime.response=='NO'"  popover-placement="left" uib-popover-template="'harmfulTaxRegime.html'"></i>
+				<i class="fa fa-refresh response-item bg-ongoing" popover-trigger="'outsideClick'" ng-if="sigingCheckList.harmfulTaxRegime.response=='ONGOING'" popover-placement="left" uib-popover-template="'harmfulTaxRegime.html'"></i>
+				<i class="fa fa-ban response-item bg-na" popover-trigger="'outsideClick'" ng-if="sigingCheckList.harmfulTaxRegime.response=='N_A'" popover-placement="left" uib-popover-template="'harmfulTaxRegime.html'"></i>
+	  		</span>
+	  		
+	  		<script type="text/ng-template" id="harmfulTaxRegime.html">
+				<check-list-item name="harmfulTaxRegime" ng-model="sigingCheckList.harmfulTaxRegime.response"></check-list-item>
+			</script>
+	    	<script type="text/ng-template" id="harmfulTaxRegimeComment.html">
+				<comment-item name="harmfulTaxRegimeComment" ng-model="sigingCheckList.harmfulTaxRegime.comment"></comment-item>
+    		</script>
+    		<a  href="http://www.eoi-tax.org/library#reviews"  target="_blank"><i class="fa fa-external-link" aria-hidden="true"></i></a>
+		</div>	
+<!-- 		</div> -->
+		<h4 class="section-title">V. ESG</h4>
+		<div class="form-group clearfx" >
+	  		<label class="label-form checklist-item control-label">V.1 E&S Questionnaire (mandatory) and DD report (if applicable)</label>
+	  		<span class="pull-right popover-answer">
+			  		<i class="fa fa-comment response-item" ng-class="{'filled-item':sigingCheckList.eAndSQuestionnaireAndDDReport.comment.length > 0}" popover-trigger="'outsideClick'" aria-hidden="true" popover-placement="left" uib-popover-template="'EAndSQuestionnaireAndDDReportComment.html'"></i>	  			
+	  		</span>
+	  		<span class="pull-right popover-answer">	  		
+	  			<i class="fa fa-question response-item" popover-trigger="'outsideClick'" ng-if="!sigingCheckList.eAndSQuestionnaireAndDDReport.response" popover-placement="left" uib-popover-template="'EAndSQuestionnaireAndDDReport.html'"></i>
+				<i class="fa fa-check response-item checked-answer" popover-trigger="'outsideClick'" ng-if="sigingCheckList.eAndSQuestionnaireAndDDReport.response=='YES'" popover-placement="left" uib-popover-template="'EAndSQuestionnaireAndDDReport.html'"></i>
+				<i class="fa fa-times response-item bg-no" popover-trigger="'outsideClick'" ng-if="sigingCheckList.eAndSQuestionnaireAndDDReport.response=='NO'"  popover-placement="left" uib-popover-template="'EAndSQuestionnaireAndDDReport.html'"></i>
+				<i class="fa fa-refresh response-item bg-ongoing" popover-trigger="'outsideClick'" ng-if="sigingCheckList.eAndSQuestionnaireAndDDReport.response=='ONGOING'" popover-placement="left" uib-popover-template="'EAndSQuestionnaireAndDDReport.html'"></i>
+				<i class="fa fa-ban response-item bg-na" popover-trigger="'outsideClick'" ng-if="sigingCheckList.eAndSQuestionnaireAndDDReport.response=='N_A'" popover-placement="left" uib-popover-template="'EAndSQuestionnaireAndDDReport.html'"></i>
+	  		</span>
+	  		
+	  		<script type="text/ng-template" id="EAndSQuestionnaireAndDDReport.html">
+				<check-list-item name="EAndSQuestionnaireAndDDReport" ng-model="sigingCheckList.eAndSQuestionnaireAndDDReport.response"></check-list-item>
+			</script>
+	    	<script type="text/ng-template" id="EAndSQuestionnaireAndDDReportComment.html">
+				<comment-item name="EAndSQuestionnaireAndDDReportComment" ng-model="sigingCheckList.eAndSQuestionnaireAndDDReport.comment"></comment-item>
+    		</script>
+		</div>
+		<div class="form-group clearfx" >
+	  		<label class="label-form checklist-item control-label">V.2 Corporate Governance Questionnaire (mandatory)</label>
+	  		<span class="pull-right popover-answer">
+			  		<i class="fa fa-comment response-item" ng-class="{'filled-item':sigingCheckList.corporateGovernanceQuestionnaire.comment.length > 0}" popover-trigger="'outsideClick'" aria-hidden="true" popover-placement="left" uib-popover-template="'corporateGovernanceQuestionnaireComment.html'"></i>	  			
+	  		</span>
+	  		<span class="pull-right popover-answer">	  		
+	  			<i class="fa fa-question response-item" popover-trigger="'outsideClick'" ng-if="!sigingCheckList.corporateGovernanceQuestionnaire.response" popover-placement="left" uib-popover-template="'corporateGovernanceQuestionnaire.html'"></i>
+				<i class="fa fa-check response-item checked-answer" popover-trigger="'outsideClick'" ng-if="sigingCheckList.corporateGovernanceQuestionnaire.response=='YES'" popover-placement="left" uib-popover-template="'corporateGovernanceQuestionnaire.html'"></i>
+				<i class="fa fa-times response-item bg-no" popover-trigger="'outsideClick'" ng-if="sigingCheckList.corporateGovernanceQuestionnaire.response=='NO'"  popover-placement="left" uib-popover-template="'corporateGovernanceQuestionnaire.html'"></i>
+				<i class="fa fa-refresh response-item bg-ongoing" popover-trigger="'outsideClick'" ng-if="sigingCheckList.corporateGovernanceQuestionnaire.response=='ONGOING'" popover-placement="left" uib-popover-template="'corporateGovernanceQuestionnaire.html'"></i>
+				<i class="fa fa-ban response-item bg-na" popover-trigger="'outsideClick'" ng-if="sigingCheckList.corporateGovernanceQuestionnaire.response=='N_A'" popover-placement="left" uib-popover-template="'corporateGovernanceQuestionnaire.html'"></i>
+	  		</span>
+	  		
+	  		<script type="text/ng-template" id="corporateGovernanceQuestionnaire.html">
+				<check-list-item name="corporateGovernanceQuestionnaire" ng-model="sigingCheckList.corporateGovernanceQuestionnaire.response"></check-list-item>
+			</script>
+	    	<script type="text/ng-template" id="corporateGovernanceQuestionnaireComment.html">
+				<comment-item name="corporateGovernanceQuestionnaireComment" ng-model="sigingCheckList.corporateGovernanceQuestionnaire.comment"></comment-item>
+    		</script>
+		</div>
+		<div class="form-group clearfx" >
+	  		<label class="label-form checklist-item control-label">V.3 CPP Questionnaire (if applicable)</label>
+	  		<span class="pull-right popover-answer">
+			  		<i class="fa fa-comment response-item" ng-class="{'filled-item':sigingCheckList.cppQuestionnaire.comment.length > 0}" popover-trigger="'outsideClick'" aria-hidden="true" popover-placement="left" uib-popover-template="'cppQuestionnaireComment.html'"></i>	  			
+	  		</span>
+	  		<span class="pull-right popover-answer">	  		
+	  			<i class="fa fa-question response-item" popover-trigger="'outsideClick'" ng-if="!sigingCheckList.cppQuestionnaire.response" popover-placement="left" uib-popover-template="'cppQuestionnaire.html'"></i>
+				<i class="fa fa-check response-item checked-answer" popover-trigger="'outsideClick'" ng-if="sigingCheckList.cppQuestionnaire.response=='YES'" popover-placement="left" uib-popover-template="'cppQuestionnaire.html'"></i>
+				<i class="fa fa-times response-item bg-no" popover-trigger="'outsideClick'" ng-if="sigingCheckList.cppQuestionnaire.response=='NO'"  popover-placement="left" uib-popover-template="'cppQuestionnaire.html'"></i>
+				<i class="fa fa-refresh response-item bg-ongoing" popover-trigger="'outsideClick'" ng-if="sigingCheckList.cppQuestionnaire.response=='ONGOING'" popover-placement="left" uib-popover-template="'cppQuestionnaire.html'"></i>
+				<i class="fa fa-ban response-item bg-na" popover-trigger="'outsideClick'" ng-if="sigingCheckList.cppQuestionnaire.response=='N_A'" popover-placement="left" uib-popover-template="'cppQuestionnaire.html'"></i>
+	  		</span>
+	  		
+	  		<script type="text/ng-template" id="cppQuestionnaire.html">
+				<check-list-item name="cppQuestionnaire" ng-model="sigingCheckList.cppQuestionnaire.response"></check-list-item>
+			</script>
+	    	<script type="text/ng-template" id="cppQuestionnaireComment.html">
+				<comment-item name="cppQuestionnaireComment" ng-model="sigingCheckList.cppQuestionnaire.comment"></comment-item>
+    		</script>
+		</div>
+		<div class="form-group clearfx" >
+	  		<label class="label-form checklist-item control-label">V.4 ESG DD report (mandatory)</label>
+	  		<span class="pull-right popover-answer">
+			  		<i class="fa fa-comment response-item" ng-class="{'filled-item':sigingCheckList.esgDDReport.comment.length > 0}" popover-trigger="'outsideClick'" aria-hidden="true" popover-placement="left" uib-popover-template="'esgDDReportComment.html'"></i>	  			
+	  		</span>
+	  		<span class="pull-right popover-answer">	  		
+	  			<i class="fa fa-question response-item" popover-trigger="'outsideClick'" ng-if="!sigingCheckList.esgDDReport.response" popover-placement="left" uib-popover-template="'esgDDReport.html'"></i>
+				<i class="fa fa-check response-item checked-answer" popover-trigger="'outsideClick'" ng-if="sigingCheckList.esgDDReport.response=='YES'" popover-placement="left" uib-popover-template="'esgDDReport.html'"></i>
+				<i class="fa fa-times response-item bg-no" popover-trigger="'outsideClick'" ng-if="sigingCheckList.esgDDReport.response=='NO'"  popover-placement="left" uib-popover-template="'esgDDReport.html'"></i>
+				<i class="fa fa-refresh response-item bg-ongoing" popover-trigger="'outsideClick'" ng-if="sigingCheckList.esgDDReport.response=='ONGOING'" popover-placement="left" uib-popover-template="'esgDDReport.html'"></i>
+				<i class="fa fa-ban response-item bg-na" popover-trigger="'outsideClick'" ng-if="sigingCheckList.esgDDReport.response=='N_A'" popover-placement="left" uib-popover-template="'esgDDReport.html'"></i>
+	  		</span>
+	  		
+	  		<script type="text/ng-template" id="esgDDReport.html">
+				<check-list-item name="esgDDReport" ng-model="sigingCheckList.esgDDReport.response"></check-list-item>
+			</script>
+	    	<script type="text/ng-template" id="esgDDReportComment.html">
+				<comment-item name="esgDDReportComment" ng-model="sigingCheckList.esgDDReport.comment"></comment-item>
+    		</script>
+		</div>
+		<div class="form-group clearfx" >
+	  		<label class="label-form checklist-item control-label">V.5 ESG Requirements annex including the corrective action plan (as part of the Shareholders agreement) [delete if not applicable]</label>
+	  		<span class="pull-right popover-answer">
+			  		<i class="fa fa-comment response-item" ng-class="{'filled-item':sigingCheckList.esgRequirementsAnnex.comment.length > 0}" popover-trigger="'outsideClick'" aria-hidden="true" popover-placement="left" uib-popover-template="'esgRequirementsAnnexComment.html'"></i>	  			
+	  		</span>
+	  		<span class="pull-right popover-answer">	  		
+	  			<i class="fa fa-question response-item" popover-trigger="'outsideClick'" ng-if="!sigingCheckList.esgRequirementsAnnex.response" popover-placement="left" uib-popover-template="'esgRequirementsAnnex.html'"></i>
+				<i class="fa fa-check response-item checked-answer" popover-trigger="'outsideClick'" ng-if="sigingCheckList.esgRequirementsAnnex.response=='YES'" popover-placement="left" uib-popover-template="'esgRequirementsAnnex.html'"></i>
+				<i class="fa fa-times response-item bg-no" popover-trigger="'outsideClick'" ng-if="sigingCheckList.esgRequirementsAnnex.response=='NO'"  popover-placement="left" uib-popover-template="'esgRequirementsAnnex.html'"></i>
+				<i class="fa fa-refresh response-item bg-ongoing" popover-trigger="'outsideClick'" ng-if="sigingCheckList.esgRequirementsAnnex.response=='ONGOING'" popover-placement="left" uib-popover-template="'esgRequirementsAnnex.html'"></i>
+				<i class="fa fa-ban response-item bg-na" popover-trigger="'outsideClick'" ng-if="sigingCheckList.esgRequirementsAnnex.response=='N_A'" popover-placement="left" uib-popover-template="'esgRequirementsAnnex.html'"></i>
+	  		</span>
+	  		
+	  		<script type="text/ng-template" id="esgRequirementsAnnex.html">
+				<check-list-item name="esgRequirementsAnnex" ng-model="sigingCheckList.esgRequirementsAnnex.response"></check-list-item>
+			</script>
+	    	<script type="text/ng-template" id="esgRequirementsAnnexComment.html">
+				<comment-item name="esgRequirementsAnnexComment" ng-model="sigingCheckList.esgRequirementsAnnex.comment"></comment-item>
+    		</script>
+		</div>
+		 <!-- ******************************************************************************* -->
+		<h4 class="section-title">VI. KYC documents</h4>
+		<h5 class="checklist-subtitle">A. For the Company itself</h5>
+		<div class="form-group clearfx" >
+	  		<label class="label-form checklist-item control-label">VI.A.1 The KYC form for a Legal Entity.</label>
+	  		<span class="pull-right popover-answer">
+			  		<i class="fa fa-comment response-item" ng-class="{'filled-item':sigingCheckList.kycFormForALegalEntity.comment.length > 0}" popover-trigger="'outsideClick'" aria-hidden="true" popover-placement="left" uib-popover-template="'kycFormForALegalEntityComment.html'"></i>	  			
+	  		</span>
+	  		<span class="pull-right popover-answer">	  		
+	  			<i class="fa fa-question response-item" popover-trigger="'outsideClick'" ng-if="!sigingCheckList.kycFormForALegalEntity.response" popover-placement="left" uib-popover-template="'kycFormForALegalEntity.html'"></i>
+				<i class="fa fa-check response-item checked-answer" popover-trigger="'outsideClick'" ng-if="sigingCheckList.kycFormForALegalEntity.response=='YES'" popover-placement="left" uib-popover-template="'kycFormForALegalEntity.html'"></i>
+				<i class="fa fa-times response-item bg-no" popover-trigger="'outsideClick'" ng-if="sigingCheckList.kycFormForALegalEntity.response=='NO'"  popover-placement="left" uib-popover-template="'kycFormForALegalEntity.html'"></i>
+				<i class="fa fa-refresh response-item bg-ongoing" popover-trigger="'outsideClick'" ng-if="sigingCheckList.kycFormForALegalEntity.response=='ONGOING'" popover-placement="left" uib-popover-template="'kycFormForALegalEntity.html'"></i>
+				<i class="fa fa-ban response-item bg-na" popover-trigger="'outsideClick'" ng-if="sigingCheckList.kycFormForALegalEntity.response=='N_A'" popover-placement="left" uib-popover-template="'kycFormForALegalEntity.html'"></i>
+	  		</span>
+	  		
+	  		<script type="text/ng-template" id="kycFormForALegalEntity.html">
+				<check-list-item name="kycFormForALegalEntity" ng-model="sigingCheckList.kycFormForALegalEntity.response"></check-list-item>
+			</script>
+	    	<script type="text/ng-template" id="kycFormForALegalEntityComment.html">
+				<comment-item name="kycFormForALegalEntityComment" ng-model="sigingCheckList.kycFormForALegalEntity.comment"></comment-item>
+    		</script>
+		</div>
+		<!-- ******************************************************************************* -->
+		<div class="form-group clearfx" >
+	  		<label class="label-form checklist-item control-label">VI.A.2 Certificate of Incorporation or registration.</label>
+	  		<span class="pull-right popover-answer">
+			  		<i class="fa fa-comment response-item" ng-class="{'filled-item':sigingCheckList.certificateOfIncorporationPostInvestment.comment.length > 0}" popover-trigger="'outsideClick'" aria-hidden="true"  popover-placement="left" uib-popover-template="'certificateOfIncorporationPostInvestmentComment.html'"></i>	  			
+	  		</span>
+	  		<span class="pull-right popover-answer">	  		
+	  			<i class="fa fa-question response-item" popover-trigger="'outsideClick'" ng-if="!sigingCheckList.certificateOfIncorporationPostInvestment.response" popover-placement="left" uib-popover-template="'certificateOfIncorporationPostInvestment.html'"></i>
+				<i class="fa fa-check response-item checked-answer" popover-trigger="'outsideClick'" ng-if="sigingCheckList.certificateOfIncorporationPostInvestment.response=='YES'" popover-placement="left" uib-popover-template="'certificateOfIncorporationPostInvestment.html'"></i>
+				<i class="fa fa-times response-item bg-no" popover-trigger="'outsideClick'" ng-if="sigingCheckList.certificateOfIncorporationPostInvestment.response=='NO'"  popover-placement="left" uib-popover-template="'certificateOfIncorporationPostInvestment.html'"></i>
+				<i class="fa fa-refresh response-item bg-ongoing" popover-trigger="'outsideClick'" ng-if="sigingCheckList.certificateOfIncorporationPostInvestment.response=='ONGOING'" popover-placement="left" uib-popover-template="'certificateOfIncorporationPostInvestment.html'"></i>
+				<i class="fa fa-ban response-item bg-na" popover-trigger="'outsideClick'" ng-if="sigingCheckList.certificateOfIncorporationPostInvestment.response=='N_A'" popover-placement="left" uib-popover-template="'certificateOfIncorporationPostInvestment.html'"></i>
+	  		</span>
+	  		
+	  		<script type="text/ng-template" id="certificateOfIncorporationPostInvestment.html">
+				<check-list-item name="certificateOfIncorporationPostInvestment" ng-model="sigingCheckList.certificateOfIncorporationPostInvestment.response"></check-list-item>
+			</script>
+	    	<script type="text/ng-template" id="certificateOfIncorporationPostInvestmentComment.html">
+				<comment-item name="certificateOfIncorporationPostInvestmentComment" ng-model="sigingCheckList.certificateOfIncorporationPostInvestment.comment"></comment-item>
+    		</script>
+		</div>
+		<!-- ******************************************************************************* -->
+		<div class="form-group clearfx" >
+	  		<label class="label-form checklist-item control-label">VI.A.3 A copy of the Memorandum or Articles of Association of the Company (or equivalent constitutional document necessary for its valid legal existence in its legal jurisdiction of domicile).</label>
+	  		<span class="pull-right popover-answer">
+			  		<i class="fa fa-comment response-item" ng-class="{'filled-item':sigingCheckList.copyOfTheMemorandumOrArticlesOfAssociationOfTheCompany.comment.length > 0}" popover-trigger="'outsideClick'" aria-hidden="true" popover-placement="left" uib-popover-template="'copyOfTheMemorandumOrArticlesOfAssociationOfTheCompanyComment.html'"></i>	  			
+	  		</span>
+	  		<span class="pull-right popover-answer">	  		
+	  			<i class="fa fa-question response-item" popover-trigger="'outsideClick'" ng-if="!sigingCheckList.copyOfTheMemorandumOrArticlesOfAssociationOfTheCompany.response" popover-placement="left" uib-popover-template="'certificateOfIncorporationPostInvestment.html'"></i>
+				<i class="fa fa-check response-item checked-answer" popover-trigger="'outsideClick'" ng-if="sigingCheckList.copyOfTheMemorandumOrArticlesOfAssociationOfTheCompany.response=='YES'" popover-placement="left" uib-popover-template="'copyOfTheMemorandumOrArticlesOfAssociationOfTheCompany.html'"></i>
+				<i class="fa fa-times response-item bg-no" popover-trigger="'outsideClick'" ng-if="sigingCheckList.copyOfTheMemorandumOrArticlesOfAssociationOfTheCompany.response=='NO'"  popover-placement="left" uib-popover-template="'copyOfTheMemorandumOrArticlesOfAssociationOfTheCompany.html'"></i>
+				<i class="fa fa-refresh response-item bg-ongoing" popover-trigger="'outsideClick'" ng-if="sigingCheckList.copyOfTheMemorandumOrArticlesOfAssociationOfTheCompany.response=='ONGOING'" popover-placement="left" uib-popover-template="'copyOfTheMemorandumOrArticlesOfAssociationOfTheCompany.html'"></i>
+				<i class="fa fa-ban response-item bg-na" popover-trigger="'outsideClick'" ng-if="sigingCheckList.copyOfTheMemorandumOrArticlesOfAssociationOfTheCompany.response=='N_A'" popover-placement="left" uib-popover-template="'copyOfTheMemorandumOrArticlesOfAssociationOfTheCompany.html'"></i>
+	  		</span>
+	  		
+	  		<script type="text/ng-template" id="copyOfTheMemorandumOrArticlesOfAssociationOfTheCompany.html">
+				<check-list-item name="copyOfTheMemorandumOrArticlesOfAssociationOfTheCompany" ng-model="sigingCheckList.copyOfTheMemorandumOrArticlesOfAssociationOfTheCompany.response"></check-list-item>
+			</script>
+	    	<script type="text/ng-template" id="copyOfTheMemorandumOrArticlesOfAssociationOfTheCompanyComment.html">
+				<comment-item name="copyOfTheMemorandumOrArticlesOfAssociationOfTheCompanyComment" ng-model="sigingCheckList.copyOfTheMemorandumOrArticlesOfAssociationOfTheCompany.comment"></comment-item>
+    		</script>
+		</div>
+		<!-- ******************************************************************************* -->
+		<div class="form-group clearfx" >
+	  		<label class="label-form checklist-item control-label">VI.A.4 Copy of the latest audited report.</label>
+	  		<span class="pull-right popover-answer">
+			  		<i class="fa fa-comment response-item" ng-class="{'filled-item':sigingCheckList.copyOfTheLatestAuditedReport.comment.length > 0}" popover-trigger="'outsideClick'" aria-hidden="true" popover-placement="left" uib-popover-template="'copyOfTheLatestAuditedReportComment.html'"></i>	  			
+	  		</span>
+	  		<span class="pull-right popover-answer">	  		
+	  			<i class="fa fa-question response-item" popover-trigger="'outsideClick'" ng-if="!sigingCheckList.copyOfTheLatestAuditedReport.response" popover-placement="left" uib-popover-template="'copyOfTheLatestAuditedReport.html'"></i>
+				<i class="fa fa-check response-item checked-answer" popover-trigger="'outsideClick'" ng-if="sigingCheckList.copyOfTheLatestAuditedReport.response=='YES'" popover-placement="left" uib-popover-template="'copyOfTheLatestAuditedReport.html'"></i>
+				<i class="fa fa-times response-item bg-no" popover-trigger="'outsideClick'" ng-if="sigingCheckList.copyOfTheLatestAuditedReport.response=='NO'"  popover-placement="left" uib-popover-template="'copyOfTheLatestAuditedReport.html'"></i>
+				<i class="fa fa-refresh response-item bg-ongoing" popover-trigger="'outsideClick'" ng-if="sigingCheckList.copyOfTheLatestAuditedReport.response=='ONGOING'" popover-placement="left" uib-popover-template="'copyOfTheLatestAuditedReport.html'"></i>
+				<i class="fa fa-ban response-item bg-na" popover-trigger="'outsideClick'" ng-if="sigingCheckList.copyOfTheLatestAuditedReport.response=='N_A'" popover-placement="left" uib-popover-template="'copyOfTheLatestAuditedReport.html'"></i>
+	  		</span>
+	  		
+	  		<script type="text/ng-template" id="copyOfTheLatestAuditedReport.html">
+				<check-list-item name="copyOfTheLatestAuditedReport" ng-model="sigingCheckList.copyOfTheLatestAuditedReport.response"></check-list-item>
+			</script>
+	    	<script type="text/ng-template" id="copyOfTheLatestAuditedReportComment.html">
+				<comment-item name="copyOfTheLatestAuditedReportComment" ng-model="sigingCheckList.copyOfTheLatestAuditedReport.comment"></comment-item>
+    		</script>
+		</div>
+		<!-- ******************************************************************************* -->
+		<div class="form-group clearfx" >
+	  		<label class="label-form checklist-item control-label">VI.A.5 The ownership structure of the Company signed and printed on its letterhead.</label>
+	  		<span class="pull-right popover-answer">
+			  		<i class="fa fa-comment response-item" ng-class="{'filled-item':sigingCheckList.theOwnershipStructureOfTheCompanySigned.comment.length > 0}" popover-trigger="'outsideClick'" aria-hidden="true" popover-placement="left" uib-popover-template="'theOwnershipStructureOfTheCompanySignedComment.html'"></i>	  			
+	  		</span>
+	  		<span class="pull-right popover-answer">	  		
+	  			<i class="fa fa-question response-item" popover-trigger="'outsideClick'" ng-if="!sigingCheckList.theOwnershipStructureOfTheCompanySigned.response" popover-placement="left" uib-popover-template="'theOwnershipStructureOfTheCompanySigned.html'"></i>
+				<i class="fa fa-check response-item checked-answer" popover-trigger="'outsideClick'" ng-if="sigingCheckList.theOwnershipStructureOfTheCompanySigned.response=='YES'" popover-placement="left" uib-popover-template="'theOwnershipStructureOfTheCompanySigned.html'"></i>
+				<i class="fa fa-times response-item bg-no" popover-trigger="'outsideClick'" ng-if="sigingCheckList.theOwnershipStructureOfTheCompanySigned.response=='NO'"  popover-placement="left" uib-popover-template="'theOwnershipStructureOfTheCompanySigned.html'"></i>
+				<i class="fa fa-refresh response-item bg-ongoing" popover-trigger="'outsideClick'" ng-if="sigingCheckList.theOwnershipStructureOfTheCompanySigned.response=='ONGOING'" popover-placement="left" uib-popover-template="'theOwnershipStructureOfTheCompanySigned.html'"></i>
+				<i class="fa fa-ban response-item bg-na" popover-trigger="'outsideClick'" ng-if="sigingCheckList.theOwnershipStructureOfTheCompanySigned.response=='N_A'" popover-placement="left" uib-popover-template="'theOwnershipStructureOfTheCompanySigned.html'"></i>
+	  		</span>
+	  		<script type="text/ng-template" id="theOwnershipStructureOfTheCompanySigned.html">
+				<check-list-item name="theOwnershipStructureOfTheCompanySigned" ng-model="sigingCheckList.theOwnershipStructureOfTheCompanySigned.response"></check-list-item>
+			</script>
+	    	<script type="text/ng-template" id="theOwnershipStructureOfTheCompanySignedComment.html">
+				<comment-item name="theOwnershipStructureOfTheCompanySignedComment" ng-model="sigingCheckList.theOwnershipStructureOfTheCompanySigned.comment"></comment-item>
+    		</script>
+		</div>
+		<!-- ******************************************************************************* -->
+		
+		<div class="form-group clearfx" >
+	  		<label class="label-form checklist-item control-label">VI.A.6 A chart that describes the legal structure of the Project and its related companies (affiliates and shareholders) (if any) with their ownerships (we accept MS office files), until we reach the Ultimate Beneficiary Owners (UBOs).</label>
+	  		<span class="pull-right popover-answer">
+			  		<i class="fa fa-comment response-item" ng-class="{'filled-item':sigingCheckList.aChartThatDescribesTheLegalStructureOfTheProject.comment.length > 0}" popover-trigger="'outsideClick'" aria-hidden="true"  popover-placement="left" uib-popover-template="'aChartThatDescribesTheLegalStructureOfTheProjectComment.html'"></i>	  			
+	  		</span>
+	  		<span class="pull-right popover-answer">	  		
+	  			<i class="fa fa-question response-item" popover-trigger="'outsideClick'" ng-if="!sigingCheckList.aChartThatDescribesTheLegalStructureOfTheProject.response" popover-placement="left" uib-popover-template="'aChartThatDescribesTheLegalStructureOfTheProject.html'"></i>
+				<i class="fa fa-check response-item checked-answer" popover-trigger="'outsideClick'" ng-if="sigingCheckList.aChartThatDescribesTheLegalStructureOfTheProject.response=='YES'" popover-placement="left" uib-popover-template="'aChartThatDescribesTheLegalStructureOfTheProject.html'"></i>
+				<i class="fa fa-times response-item bg-no" popover-trigger="'outsideClick'" ng-if="sigingCheckList.aChartThatDescribesTheLegalStructureOfTheProject.response=='NO'"  popover-placement="left" uib-popover-template="'aChartThatDescribesTheLegalStructureOfTheProject.html'"></i>
+				<i class="fa fa-refresh response-item bg-ongoing" popover-trigger="'outsideClick'" ng-if="sigingCheckList.aChartThatDescribesTheLegalStructureOfTheProject.response=='ONGOING'" popover-placement="left" uib-popover-template="'aChartThatDescribesTheLegalStructureOfTheProject.html'"></i>
+				<i class="fa fa-ban response-item bg-na" popover-trigger="'outsideClick'" ng-if="sigingCheckList.aChartThatDescribesTheLegalStructureOfTheProject.response=='N_A'" popover-placement="left" uib-popover-template="'aChartThatDescribesTheLegalStructureOfTheProject.html'"></i>
+	  		</span>
+	  		<script type="text/ng-template" id="aChartThatDescribesTheLegalStructureOfTheProject.html">
+				<check-list-item name="aChartThatDescribesTheLegalStructureOfTheProject" ng-model="sigingCheckList.aChartThatDescribesTheLegalStructureOfTheProject.response"></check-list-item>
+			</script>
+	    	<script type="text/ng-template" id="aChartThatDescribesTheLegalStructureOfTheProjectComment.html">
+				<comment-item name="aChartThatDescribesTheLegalStructureOfTheProjectComment" ng-model="sigingCheckList.aChartThatDescribesTheLegalStructureOfTheProject.comment"></comment-item>
+    		</script>
+		</div>
+		<!-- ******************************************************************************* -->
+		<div class="form-group clearfx" >
+	  		<label class="label-form checklist-item control-label">VI.A.7 If applicable: a Certificate of Incorporation of each Legal Entity holding (directly or indirectly) 10% or more of the capital of the Company.</label>
+	  		<span class="pull-right popover-answer">
+			  		<i class="fa fa-comment response-item" ng-class="{'filled-item':sigingCheckList.certificateOfIncorporationOfEachLegalEntityHolding.comment.length > 0}" popover-trigger="'outsideClick'" aria-hidden="true"  popover-placement="left" uib-popover-template="'certificateOfIncorporationOfEachLegalEntityHoldingComment.html'"></i>	  			
+	  		</span>
+	  		<span class="pull-right popover-answer">	  		
+	  			<i class="fa fa-question response-item" popover-trigger="'outsideClick'" ng-if="!sigingCheckList.certificateOfIncorporationOfEachLegalEntityHolding.response" popover-placement="left" uib-popover-template="'certificateOfIncorporationOfEachLegalEntityHolding.html'"></i>
+				<i class="fa fa-check response-item checked-answer" popover-trigger="'outsideClick'" ng-if="sigingCheckList.certificateOfIncorporationOfEachLegalEntityHolding.response=='YES'" popover-placement="left" uib-popover-template="'certificateOfIncorporationOfEachLegalEntityHolding.html'"></i>
+				<i class="fa fa-times response-item bg-no" popover-trigger="'outsideClick'" ng-if="sigingCheckList.certificateOfIncorporationOfEachLegalEntityHolding.response=='NO'"  popover-placement="left" uib-popover-template="'certificateOfIncorporationOfEachLegalEntityHolding.html'"></i>
+				<i class="fa fa-refresh response-item bg-ongoing" popover-trigger="'outsideClick'" ng-if="sigingCheckList.certificateOfIncorporationOfEachLegalEntityHolding.response=='ONGOING'" popover-placement="left" uib-popover-template="'certificateOfIncorporationOfEachLegalEntityHolding.html'"></i>
+				<i class="fa fa-ban response-item bg-na" popover-trigger="'outsideClick'" ng-if="sigingCheckList.certificateOfIncorporationOfEachLegalEntityHolding.response=='N_A'" popover-placement="left" uib-popover-template="'certificateOfIncorporationOfEachLegalEntityHolding.html'"></i>
+	  		</span>
+	  		
+	  		<script type="text/ng-template" id="certificateOfIncorporationOfEachLegalEntityHolding.html">
+				<check-list-item name="certificateOfIncorporationOfEachLegalEntityHolding" ng-model="sigingCheckList.certificateOfIncorporationOfEachLegalEntityHolding.response"></check-list-item>
+			</script>
+	    	<script type="text/ng-template" id="certificateOfIncorporationOfEachLegalEntityHoldingComment.html">
+				<comment-item name="certificateOfIncorporationOfEachLegalEntityHoldingComment" ng-model="sigingCheckList.certificateOfIncorporationOfEachLegalEntityHolding.comment"></comment-item>
+    		</script>
+		</div>
+		<!-- ******************************************************************************* -->
+		<div class="form-group clearfx" >
+	  		<label class="label-form checklist-item control-label">VI.A.8 Copy of the written authorization to represent or act on behalf of Company (Board Resolution and/or Power of Attorney).</label>
+	  		<span class="pull-right popover-answer">
+			  		<i class="fa fa-comment response-item" ng-class="{'filled-item':sigingCheckList.copyOfTheWrittenAuthorization.comment.length > 0}" popover-trigger="'outsideClick'" aria-hidden="true"  popover-placement="left" uib-popover-template="'copyOfTheWrittenAuthorizationComment.html'"></i>	  			
+	  		</span>
+	  		<span class="pull-right popover-answer">	  		
+				<i class="fa fa-question response-item" popover-trigger="'outsideClick'" ng-if="!sigingCheckList.copyOfTheWrittenAuthorization.response" popover-placement="left" uib-popover-template="'copyOfTheWrittenAuthorization.html'"></i>
+				<i class="fa fa-check response-item checked-answer" popover-trigger="'outsideClick'" ng-if="sigingCheckList.copyOfTheWrittenAuthorization.response=='YES'" popover-placement="left" uib-popover-template="'copyOfTheWrittenAuthorization.html'"></i>
+				<i class="fa fa-times response-item bg-no" popover-trigger="'outsideClick'" ng-if="sigingCheckList.copyOfTheWrittenAuthorization.response=='NO'"  popover-placement="left" uib-popover-template="'copyOfTheWrittenAuthorization.html'"></i>
+				<i class="fa fa-refresh response-item bg-ongoing" popover-trigger="'outsideClick'" ng-if="sigingCheckList.copyOfTheWrittenAuthorization.response=='ONGOING'" popover-placement="left" uib-popover-template="'copyOfTheWrittenAuthorization.html'"></i>
+				<i class="fa fa-ban response-item bg-na" popover-trigger="'outsideClick'" ng-if="sigingCheckList.copyOfTheWrittenAuthorization.response=='N_A'" popover-placement="left" uib-popover-template="'copyOfTheWrittenAuthorization.html'"></i>
+	  		</span>
+	  		
+	  		<script type="text/ng-template" id="copyOfTheWrittenAuthorization.html">
+				<check-list-item name="copyOfTheWrittenAuthorization" ng-model="sigingCheckList.copyOfTheWrittenAuthorization.response"></check-list-item>
+			</script>
+	    	<script type="text/ng-template" id="copyOfTheWrittenAuthorizationComment.html">
+				<comment-item name="copyOfTheWrittenAuthorizationComment" ng-model="sigingCheckList.copyOfTheWrittenAuthorization.comment"></comment-item>
+    		</script>
+		</div>
+		<!-- ******************************************************************************* -->
+		<h5 class="checklist-subtitle">B. Copies (in color) of the passports of:</h5>
+		<div class="form-group clearfx" >
+	  		<label class="label-form checklist-item control-label">VI.B.1 The Ultimate Beneficiary Owners (UBOs) holding 10% or more of the capital of the Company. If not applicable, please provide a written confirmation that there are no UBOs holding 10% or more</label>
+	  		<span class="pull-right popover-answer">
+			  		<i class="fa fa-comment response-item" ng-class="{'filled-item':sigingCheckList.theUltimateBeneficiaryOwners.comment.length > 0}" popover-trigger="'outsideClick'" aria-hidden="true" popover-placement="left" uib-popover-template="'theUltimateBeneficiaryOwnersAuthoritiesComment.html'"></i>	  			
+	  		</span>
+	  		<span class="pull-right popover-answer">	  		
+	  			<i class="fa fa-question response-item" popover-trigger="'outsideClick'" ng-if="!sigingCheckList.theUltimateBeneficiaryOwners.response" popover-placement="left" uib-popover-template="'theUltimateBeneficiaryOwnersAuthorities.html'"></i>
+				<i class="fa fa-check response-item checked-answer" popover-trigger="'outsideClick'" ng-if="sigingCheckList.theUltimateBeneficiaryOwners.response=='YES'" popover-placement="left" uib-popover-template="'theUltimateBeneficiaryOwnersAuthorities.html'"></i>
+				<i class="fa fa-times response-item bg-no" popover-trigger="'outsideClick'" ng-if="sigingCheckList.theUltimateBeneficiaryOwners.response=='NO'"  popover-placement="left" uib-popover-template="'theUltimateBeneficiaryOwnersAuthorities.html'"></i>
+				<i class="fa fa-refresh response-item bg-ongoing" popover-trigger="'outsideClick'" ng-if="sigingCheckList.theUltimateBeneficiaryOwners.response=='ONGOING'" popover-placement="left" uib-popover-template="'theUltimateBeneficiaryOwnersAuthorities.html'"></i>
+				<i class="fa fa-ban response-item bg-na" popover-trigger="'outsideClick'" ng-if="sigingCheckList.theUltimateBeneficiaryOwners.response=='N_A'" popover-placement="left" uib-popover-template="'theUltimateBeneficiaryOwnersAuthorities.html'"></i>
+	  		</span>
+	  		<script type="text/ng-template" id="theUltimateBeneficiaryOwnersAuthorities.html">
+				<check-list-item name="theUltimateBeneficiaryOwnersAuthorities" ng-model="sigingCheckList.theUltimateBeneficiaryOwners.response"></check-list-item>
+			</script>
+	    	<script type="text/ng-template" id="theUltimateBeneficiaryOwnersAuthoritiesComment.html">
+				<comment-item name="theUltimateBeneficiaryOwnersAuthoritiesComment" ng-model="sigingCheckList.theUltimateBeneficiaryOwners.comment"></comment-item>
+    		</script>
+		</div>
+		<!-- ******************************************************************************* -->
+		<div class="form-group clearfx" >
+	  		<label class="label-form checklist-item control-label">VI.B.2 The Legal Representatives</label>
+	  		<span class="pull-right popover-answer">
+			  		<i class="fa fa-comment response-item" ng-class="{'filled-item':sigingCheckList.theLegalRepresentatives.comment.length > 0}" popover-trigger="'outsideClick'" aria-hidden="true"  popover-placement="left" uib-popover-template="'theLegalRepresentativesComment.html'"></i>	  			
+	  		</span>
+	  		<span class="pull-right popover-answer">	  		
+	  			<i class="fa fa-question response-item" popover-trigger="'outsideClick'" ng-if="!sigingCheckList.theLegalRepresentatives.response" popover-placement="left" uib-popover-template="'theLegalRepresentatives.html'"></i>
+				<i class="fa fa-check response-item checked-answer" popover-trigger="'outsideClick'" ng-if="sigingCheckList.theLegalRepresentatives.response=='YES'" popover-placement="left" uib-popover-template="'theLegalRepresentatives.html'"></i>
+				<i class="fa fa-times response-item bg-no" popover-trigger="'outsideClick'" ng-if="sigingCheckList.theLegalRepresentatives.response=='NO'"  popover-placement="left" uib-popover-template="'theLegalRepresentatives.html'"></i>
+				<i class="fa fa-refresh response-item bg-ongoing" popover-trigger="'outsideClick'" ng-if="sigingCheckList.theLegalRepresentatives.response=='ONGOING'" popover-placement="left" uib-popover-template="'theLegalRepresentatives.html'"></i>
+				<i class="fa fa-ban response-item bg-na" popover-trigger="'outsideClick'" ng-if="sigingCheckList.theLegalRepresentatives.response=='N_A'" popover-placement="left" uib-popover-template="'theLegalRepresentatives.html'"></i>
+	  		</span>
+	  		
+	  		<script type="text/ng-template" id="theLegalRepresentatives.html">
+				<check-list-item name="theLegalRepresentatives" ng-model="sigingCheckList.theLegalRepresentatives.response"></check-list-item>
+			</script>
+	    	<script type="text/ng-template" id="theLegalRepresentativesComment.html">
+				<comment-item name="theLegalRepresentativesComment" ng-model="sigingCheckList.theLegalRepresentatives.comment"></comment-item>
+    		</script>
+		</div>
+		<h4 class="section-title">VII. Documents</h4>
+		<div class="form-group clearfx">					 
+			  <label class="label-width-modal control-label">Document</label>
+			<span class="btn modal-file">
+				<input type="file" name="activityDocuments" id="file" class="inputfile" multiple ng-model="filesToUpload[0].name"/>
+				<label for="file"><i class="fa fa-download" aria-hidden="true"></i> Choose a file ...</label> 
+				<button class="btn btn-default btn-upload" ng-disabled="filesToUpload.length==0" ng-click="uploadFiles()"><i  class="fa fa-upload btn-upload" aria-hidden="true"></i></button>
+			</span>
+			
+			<!-- files to upload  -->
+			<div class="progress-file" ng-repeat="file in filesToUpload">
+				<div>
+					<span>{{file.name}}</span>
+	                <i ng-click="removeFromUploader(file)" class="fa fa-trash delete-file" aria-hidden="true"></i>
+             		<progress style="width:413px;" value="{{file.loaded}}" max="{{file.size}}"></progress>
+	                <div class="file-size">
+	                	<span>{{file.humanSize}}</span>
+	                </div>
+				</div>
+             </div>
+             
+             
+             <!-- documents attached to this activity  -->
+             <div  class="progress-file"  ng-repeat="document in sigingCheckList.documents">
+             	<div>
+             		<span>{{document.name}}</span>
+             		<i class="fa fa-trash delete-file" aria-hidden="true" ng-click="deleteDocument(document.id)"></i>
+             		<a ng-href="/africinvest-erp/rest/erp/files/download/{{document.id}}">
+             			<i class="fa fa-download download-file" aria-hidden="true"></i>
+             		</a>
+             	</div>
+             </div>
+				</div>
+		
+	</div>
+</div>
+</div>
+<div class="footer-add-contact" ng-class="{'full-footer':state}">
+	<div class="form-group pull-right">
+ 			<input type="button" class="btn btn-default btn-form btn-cancel" value="Cancel" ng-click="cancel()"/>
+ 			<input type="button" class="btn btn-default btn-form btn-save" value="Save" ng-click="save()"  />
+	</div>
+</div>

@@ -1,0 +1,318 @@
+<!--<div class="no-padding scroll">-->
+<div class="dash-container p-m-2">
+  <div class="p-grid">
+    <div class="c-6 p-col-4 sm-5">
+      <p-card id="fundSummary" header="Fund Summary" class="first-position-card">
+        <div class="companyLogo">
+          <img *ngIf="fund.fundLogo == null" class="default-logo" src="assets/img/image.png" />
+          <img *ngIf="fund.fundLogo != null" [src]="fundLogoPicture" class="img-logo" />
+        </div>
+        <div class="company-name-status">
+          <span pTooltip="{{ fund.name }}" class="td-1-span fund-title">{{ fund.name | limitTo : '10' }}</span>
+          <span
+            *ngIf="fund.fundStatusParameter?.value === 'Investing'"
+            class="badge badge-pill badge-default fund-profile-status"
+            >{{ fund.fundStatusParameter?.value }}</span
+          >
+          <span
+            *ngIf="fund.fundStatusParameter?.value === 'Exiting'"
+            class="badge badge-pill badge-success fund-profile-status"
+            >{{ fund.fundStatusParameter?.value }}</span
+          >
+          <span
+            *ngIf="fund.fundStatusParameter?.value === 'Liquidated'"
+            class="badge badge-pill badge-danger fund-profile-status"
+            >{{ fund.fundStatusParameter?.value }}</span
+          >
+          <span
+            *ngIf="fund.fundStatusParameter?.value === 'Fund Raising'"
+            class="badge badge-pill badge-info fund-profile-status"
+            >{{ fund.fundStatusParameter?.value }}</span
+          >
+        </div>
+        <div class="section-not-found" *ngIf="isEmptyFundText(fund.legalFormDescription); else displayDescription">
+          No Fund Description!
+        </div>
+        <ng-template #displayDescription>
+          <div
+            class="fund-description"
+            pTooltip="{{ stripHtml(fund.legalFormDescription) }}"
+            [froalaView]="fund.legalFormDescription"
+          ></div>
+        </ng-template>
+
+        <div class="section-not-found" *ngIf="isEmptyFundText(fund.investmentRange); else displayInvestmentRange">
+          No Investment Range Found!
+        </div>
+        <ng-template #displayInvestmentRange>
+          <div class="summary-labels-title">Investment Range</div>
+          <div
+            class="fund-summary-fields"
+            [froalaView]="fund.investmentRange"
+            pTooltip="{{ stripHtml(fund.investmentRange) }}"
+          >
+            {{ fund.investmentRange }}
+          </div>
+        </ng-template>
+        <div class="section-not-found" *ngIf="isEmptyFundText(fund.riskManagement); else displayRiskManagment">
+          No Risk Management Found!
+        </div>
+        <ng-template #displayRiskManagment>
+          <div class="summary-labels-title">Risk Management</div>
+          <div
+            class="fund-summary-fields"
+            [froalaView]="fund.riskManagement"
+            pTooltip="{{ stripHtml(fund.riskManagement) }}"
+          ></div>
+        </ng-template>
+      </p-card>
+    </div>
+    <div class="c-6 p-col-4 sm-7">
+      <p-card id="fundSize" header="Fund Size" class="first-position-card">
+        <div class="p-grid">
+          <p-card class="fund-size-card p-col-6">
+            <div class="p-grid bande">
+              <div class="circle-icon p-col-1"><img src="assets/img/commited.png" /></div>
+              <div class="fund-size-label p-col">
+                <div class="bande-title">{{ 'VALUATION.TOTAL_COMMITED' | translate }}</div>
+                <div class="fund-size-value" *ngIf="!emptyCurrentValuation">
+                  {{ currentValuation.totalCommitted | numberFormat }}
+                </div>
+              </div>
+            </div>
+          </p-card>
+          <p-card class="fund-size-card p-col-6">
+            <div class="p-grid bande">
+              <div class="circle-icon p-col-3"><img src="assets/img/nb-companies.png" /></div>
+              <div class="fund-size-label p-col">
+                <div class="bande-title">Nb of Companies</div>
+                <div class="fund-size-value" *ngIf="!emptyCurrentValuation">
+                  {{ fund.totalCompaniesNumber | numberFormat }}
+                </div>
+              </div>
+            </div>
+          </p-card>
+          <p-card class="fund-size-card p-col-6">
+            <div class="p-grid bande">
+              <div class="circle-icon p-col-1"><img src="assets/img/paid-in.png" /></div>
+              <div class="fund-size-label p-col">
+                <div class="bande-title">{{ 'VALUATION.PAID_IN' | translate }}</div>
+                <div class="fund-size-value" *ngIf="!emptyCurrentValuation">
+                  {{ currentValuation.paidIn | numberFormat }}
+                </div>
+              </div>
+            </div>
+          </p-card>
+          <p-card class="fund-size-card p-col-6">
+            <div class="p-grid bande">
+              <div class="circle-icon p-col-3"><img src="assets/img/nb-companies.png" /></div>
+              <div class="fund-size-label p-col">
+                <div class="bande-title">Nb Of Current Companies</div>
+                <div class="fund-size-value" *ngIf="!emptyCurrentValuation">
+                  {{ fund.companiesNumberInPortfolio | numberFormat }}
+                </div>
+              </div>
+            </div>
+          </p-card>
+          <p-card class="fund-size-card p-col-6">
+            <div class="p-grid bande">
+              <div class="circle-icon p-col-1"><img src="assets/img/distributed.png" /></div>
+              <div class="fund-size-label p-col">
+                <div class="bande-title">Distributed</div>
+                <div class="fund-size-value" *ngIf="!emptyCurrentValuation">
+                  {{ currentValuation.distributed | numberFormat }}
+                </div>
+              </div>
+            </div>
+          </p-card>
+          <p-card class="fund-size-card p-col-6">
+            <div class="p-grid bande">
+              <div class="circle-icon fund-ic p-col-3"><img src="assets/img/fund-icons/invested.svg" /></div>
+              <div class="fund-size-label p-col">
+                <div class="bande-title">Total Invested</div>
+                <div class="fund-size-value" *ngIf="!emptyCurrentValuation">
+                  {{ data.fund.investedCapital | numberFormat }}
+                </div>
+              </div>
+            </div>
+          </p-card>
+        </div>
+      </p-card>
+    </div>
+    <div class="p-col-4 sm-6">
+      <p-card id="fundAllocation" header="Allocation" class="first-position-card">
+        <p-selectButton
+          id="allocationSwitch"
+          class="split-button-allocation"
+          [options]="sectorCountryOptions"
+          [(ngModel)]="selectedAllocationChart"
+          optionLabel="label"
+          optionValue="value"
+          (onChange)="updateSelectedAllocationChart()"
+        ></p-selectButton>
+        <div class="section-not-found" *ngIf="isEmptyAllocation && isLoaded">
+          {{ 'FUND.NO_ALLOCATION_FOUND' | translate }}
+        </div>
+        <ng-template #allocationPieChart></ng-template>
+      </p-card>
+    </div>
+    <div class="p-col-4 sm-6">
+      <p-card id="fundShareholders" header="Fund Shareholders" class="second-position-card">
+        <div class="shareholders-input">
+          <div class="container">
+            <p-calendar
+              styleClass="global-calendar"
+              [(ngModel)]="filterDate"
+              [showIcon]="true"
+              dateFormat="dd/mm/yy"
+              class="small-calendar p-mr-2"
+              (ngModelChange)="filterShareholders()"
+            ></p-calendar>
+          </div>
+        </div>
+        <div class="section-not-found" *ngIf="chartShareHoldersOptions.series[0].data.length == 0">
+          {{ 'FUND.NO_SHAREHOLDERS_FOUND' | translate }}
+        </div>
+        <div *ngIf="chartShareHoldersOptions.series[0].data.length != 0">
+          <highcharts-chart
+            [Highcharts]="Highcharts"
+            [constructorType]="chartConstructor"
+            [options]="chartShareHoldersOptions"
+            (chartInstance)="setChartInstance($event)"
+            [(update)]="updateFromInput"
+            class="Highcharts"
+          >
+          </highcharts-chart>
+        </div>
+      </p-card>
+    </div>
+    <div class="p-col-8 sm-12">
+      <p-card id="fundPerformance" header="Fund Performance Overtime" class="second-position-card">
+        <div class="section-not-found" *ngIf="emptyCurrentValuation; else notempty">
+          <i class="fas fa-table"></i> {{ 'TABLE.NO_KEY_METRICS' | translate }}
+        </div>
+        <ng-template #notempty>
+          <div class="p-grid">
+            <div class="performance-keys p-col-3">
+              <p-card>
+                <label class="fund-performance-label">NET IRR</label>
+                <div>{{ currentValuation.netIrr }}%</div>
+              </p-card>
+              <p-card class="performance-keys">
+                <label class="fund-performance-label">GrossIRR</label>
+                <div>{{ currentValuation.grossIrr }}%</div>
+              </p-card>
+              <p-card class="performance-keys">
+                <label class="fund-performance-label">TVPI</label>
+                <div>{{ currentValuation.tvpi }}</div>
+              </p-card>
+              <p-card class="performance-keys">
+                <label class="fund-performance-label">DPI</label>
+                <div>{{ currentValuation.dpi }}</div>
+              </p-card>
+              <p-card class="performance-keys">
+                <label class="fund-performance-label">RVPI</label>
+                <div>{{ currentValuation.rvpi }}</div>
+              </p-card>
+            </div>
+            <div class="performance-chart p-col-9">
+              <p-treeSelect
+                [ngModel]="selectedMetricValue"
+                [options]="metricSelect"
+                display="chip"
+                [metaKeySelection]="false"
+                selectionMode="checkbox"
+                placeholder="Select Metric"
+                (onNodeSelect)="onNodeSelect($event)"
+                (onNodeUnselect)="onNodeUnselect($event)"
+              >
+              </p-treeSelect>
+              <!--                            <p-chart class="line-chart" type="line" [data]="lineChartMetric" height="13rem"-->
+              <!--                                     width="100%"></p-chart>-->
+              <highcharts-chart
+                [Highcharts]="Highcharts"
+                [constructorType]="chartConstructor"
+                [options]="lineChartOptions"
+              >
+              </highcharts-chart>
+            </div>
+          </div>
+        </ng-template>
+      </p-card>
+    </div>
+  </div>
+  <div class="p-grid">
+    <!-- <div class="p-col-12 p-md-4 p-lg-4">
+                                        <p-card header="Fund Shareholders" class="second-position-card">
+                                            <div class=" shareholders-input">
+                                                <div class="container">
+                                                    <p-calendar styleClass="global-calendar" [(ngModel)]="filterDate" [showIcon]="true"
+                                                                dateFormat="dd/mm/yy" class="small-calendar"
+                                                                (ngModelChange)="filterShareholders()"></p-calendar>
+                                                </div>
+                                            </div>
+                                            <div class="section-not-found" *ngIf="chartShareHoldersOptions.series[0].data.length==0">
+                                                {{ 'FUND.NO_SHAREHOLDERS_FOUND' |translate }}
+                                            </div>
+                                            <div *ngIf="chartShareHoldersOptions.series[0].data.length!=0">
+                            
+                                                <highcharts-chart [Highcharts]="Highcharts" [constructorType]="chartConstructor"
+                                                                  [options]="chartShareHoldersOptions" (chartInstance)="setChartInstance($event)"
+                                                                  [(update)]="updateFromInput"
+                                                                  class="Highcharts">
+                                                </highcharts-chart>
+                                            </div>
+                                        </p-card>
+                                    </div> -->
+    <!-- <div class="p-col-12 sm-12">
+                                        <p-card header="Fund Performance Overtime" class="second-position-card">
+                                            <div class="section-not-found" *ngIf="emptyCurrentValuation else notempty">
+                                                <i class="fas fa-table"></i> {{ 'TABLE.NO_KEY_METRICS' | translate }}
+                                            </div>
+                                            <ng-template #notempty>
+                                                <div class="p-grid">
+                                                    <div class="performance-keys p-col-3">
+                                                        <p-card>
+                                                            <label class="fund-performance-label">NET IRR</label>
+                                                            <div>{{ currentValuation.netIrr }}%</div>
+                                                        </p-card>
+                                                        <p-card class="performance-keys">
+                                                            <label class="fund-performance-label">GrossIRR</label>
+                                                            <div>{{ currentValuation.grossIrr }}%</div>
+                                                        </p-card>
+                                                        <p-card class="performance-keys">
+                                                            <label class="fund-performance-label">TVPI</label>
+                                                            <div>{{ currentValuation.tvpi }}</div>
+                                                        </p-card>
+                                                        <p-card class="performance-keys">
+                                                            <label class="fund-performance-label">DPI</label>
+                                                            <div>{{ currentValuation.dpi }}</div>
+                                                        </p-card>
+                                                        <p-card class="performance-keys">
+                                                            <label class="fund-performance-label">RVPI</label>
+                                                            <div>{{ currentValuation.rvpi }}</div>
+                                                        </p-card>
+                                                    </div>
+                                                    <div class="p-col-9">
+                                                        <p-treeSelect [(ngModel)]="selectedMetricValue" [options]="metricSelect" display="chip"
+                                                                      [metaKeySelection]="false" selectionMode="checkbox"
+                                                                      placeholder="Select Metric"
+                                                                      (onNodeSelect)="onNodeSelect($event)"
+                                                                      (onNodeUnselect)="onNodeUnselect($event)">
+                                                        </p-treeSelect>
+                                                      <p-chart class="line-chart" type="line" [data]="lineChartMetric" height="13rem"
+                                                               width="100%"></p-chart>
+                                                        <highcharts-chart
+                                                                [Highcharts]="Highcharts"
+                                                                [constructorType]="chartConstructor"
+                                                                [options]="lineChartOptions"
+                                                        >
+                            
+                                                        </highcharts-chart>
+                                                    </div>
+                                                </div>
+                                            </ng-template>
+                                        </p-card>
+                                    </div> -->
+  </div>
+</div>

@@ -1,0 +1,42 @@
+<form name="addTemplateForm" #addTemplateForm="ngForm">
+  <div class="p-grid">
+    <div class="p-col-12">
+      <label class="control-label required"> Template Name </label>
+      <div>
+        <input
+          [(ngModel)]="formTemplate.name"
+          #templateName="ngModel"
+          name="templateName"
+          class="CDinput"
+          type="text"
+          pInputText
+          required
+          [ngClass]="{ isInvalid: (isSaveBtnClicked || templateName.dirty) && templateName.invalid }"
+        />
+        <div *ngIf="templateName.invalid && (isSaveBtnClicked || templateName.dirty)" class="msg">
+          Template name is required
+        </div>
+      </div>
+    </div>
+    <div class="p-col-12">
+      <label class="control-label"> Template Category </label>
+      <div>
+        <p-dropdown
+          name="templateCategory"
+          [options]="templateCategoryOptions"
+          [(ngModel)]="formTemplate.category"
+        ></p-dropdown>
+      </div>
+    </div>
+    <div class="p-col-12">
+      <label class="control-label"> Template Description </label>
+      <div>
+        <div froala-directive [(text)]="formTemplate.description"></div>
+      </div>
+    </div>
+    <p-footer>
+      <button type="button" pButton (click)="cancel()" label="Cancel" class="gray-btn"></button>
+      <button type="submit" pButton (click)="saveTemplate()" class="orange-btn" label="Save"></button>
+    </p-footer>
+  </div>
+</form>

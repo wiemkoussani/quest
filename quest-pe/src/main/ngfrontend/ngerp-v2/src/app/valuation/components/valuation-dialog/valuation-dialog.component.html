@@ -1,0 +1,590 @@
+<form id="valuationForm" #ValuationForm="ngForm">
+  <div class="p-grid scroll">
+    <div id="valuationRunSection" class="p-col-12">
+      <div class="ui-toolbar-group-right">
+        <button
+          pButton
+          type="button"
+          label="{{ 'BUTTON.RUN_FUND_VALUATION' | translate }}"
+          align="right"
+          class="blue-border-btn"
+          [disabled]="emptyAssets || emptyLiabilities"
+          (click)="evaluateFund()"
+        ></button>
+      </div>
+    </div>
+
+    <div id="valuationLeftBlock" class="p-col-6 pull-left">
+      <div class="p-grid">
+        <div class="form-group p-col-6">
+          <label class="control-label">Date </label>
+
+          <div>
+            <p-calendar
+              #ValDate="ngModel"
+              [required]="true"
+              name="date"
+              [(ngModel)]="valuationParameter.calculationDate"
+              [showIcon]="true"
+              dateFormat="dd/mm/yy"
+              [ngClass]="{ 'isInvalid-autocomplete': (submitted || ValDate.dirty) && ValDate.invalid }"
+              [disabled]="data?.readOnly"
+              (onSelect)="evaluationPerformed = false"
+            ></p-calendar>
+            <div *ngIf="ValDate.invalid && (submitted || ValDate.dirty)" class="msg">
+              {{ 'REQUIRED.REQUIRED_DATE' | translate }}
+            </div>
+          </div>
+        </div>
+
+        <div class="form-group p-col-6">
+          <label class="control-label">{{ 'VALUATION.TOTAL_COMMITED' | translate }} </label>
+
+          <div>
+            <input
+              (number)="valuation.fundPerformance.totalCommitted = $event"
+              [stringToNumber]="
+                valuation.fundPerformance.totalCommitted != null
+                  ? valuation.fundPerformance.totalCommitted.toString(10)
+                  : ''
+              "
+              number-format
+              pInputText
+              type="text"
+            />
+          </div>
+        </div>
+      </div>
+
+      <div class="p-grid">
+        <div class="form-group p-col-6">
+          <label class="control-label">{{ 'VALUATION.PAID_IN' | translate }} </label>
+
+          <div>
+            <input
+              (number)="valuation.fundPerformance.paidIn = $event"
+              [stringToNumber]="
+                valuation.fundPerformance.paidIn != null ? valuation.fundPerformance.paidIn.toString(10) : ''
+              "
+              number-format
+              pInputText
+              type="text"
+            />
+          </div>
+        </div>
+
+        <div class="form-group p-col-6">
+          <label class="control-label">{{ 'VALUATION.FAIR_VALUE_PORTFOLIO' | translate }}</label>
+
+          <div>
+            <input
+              (number)="valuation.fundPerformance.fairValue = $event"
+              [stringToNumber]="
+                valuation.fundPerformance.fairValue != null ? valuation.fundPerformance.fairValue.toString(10) : ''
+              "
+              number-format
+              pInputText
+              type="text"
+            />
+          </div>
+        </div>
+      </div>
+
+      <div class="p-grid" *featureToggle="'!VALUATION.OTHER_ASSETS'">
+        <div class="form-group p-col-6">
+          <label class="control-label required">{{ 'VALUATION.OTHER_ASSETS' | translate }}</label>
+
+          <div>
+            <input
+              (number)="valuationParameter.otherAssets = $event; evaluationPerformed = false"
+              [stringToNumber]="
+                valuationParameter.otherAssets != null ? valuationParameter.otherAssets.toString(10) : ''
+              "
+              [disabled]="data?.readOnly"
+              number-format
+              (keydown)="onDelete($event)"
+              pInputText
+              type="text"
+              (emptyNumber)="emptyAssets = $event"
+              [ngClass]="{ isInvalid: (submitted && emptyAssets) || emptyAssets }"
+            />
+
+            <div *ngIf="emptyAssets || (submitted && emptyAssets)" class="msg">
+              {{ 'REQUIRED.REQUIRED_ASSETS' | translate }}Other assets is required
+            </div>
+          </div>
+        </div>
+
+        <div class="form-group p-col-6">
+          <label class="control-label required">{{ 'VALUATION.OTHER_LIABILITIES' | translate }} </label>
+
+          <div>
+            <input
+              (number)="valuationParameter.otherLiabilities = $event; evaluationPerformed = false"
+              [stringToNumber]="
+                valuationParameter.otherLiabilities != null ? valuationParameter.otherLiabilities.toString(10) : ''
+              "
+              number-format
+              (keydown)="onDelete($event)"
+              pInputText
+              type="text"
+              (emptyNumber)="emptyLiabilities = $event"
+              [disabled]="data?.readOnly"
+              [ngClass]="{ isInvalid: (submitted && emptyLiabilities) || emptyLiabilities }"
+            />
+
+            <div *ngIf="emptyLiabilities || (submitted && emptyLiabilities)" class="msg">
+              {{ 'REQUIRED.REQUIRED_LIABLILITIES' | translate }}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="p-grid" *featureToggle="'VALUATION.OTHER_ASSETS'">
+        <div class="form-group p-col-6">
+          <label class="control-label">{{ 'VALUATION.OTHER_ASSETS' | translate }}</label>
+          <div>
+            <input
+              (number)="valuation.fundPerformance.otherAssets = $event"
+              [disabled]="data?.readOnly"
+              [stringToNumber]="
+                valuation.fundPerformance.otherAssets != null ? valuation.fundPerformance.otherAssets.toString(10) : ''
+              "
+              number-format
+              pInputText
+              type="text"
+              pTooltip="Other Assets"
+            />
+          </div>
+        </div>
+        <div class="form-group p-col-6">
+          <label class="control-label">{{ 'VALUATION.LIABILITIES' | translate }} </label>
+          <div>
+            <input
+              (number)="valuation.fundPerformance.liabilities = $event"
+              [disabled]="data?.readOnly"
+              [stringToNumber]="
+                valuation.fundPerformance.liabilities != null ? valuation.fundPerformance.liabilities.toString(10) : ''
+              "
+              number-format
+              pInputText
+              type="text"
+              pTooltip="Liabilities"
+            />
+          </div>
+        </div>
+      </div>
+      <div class="p-grid">
+        <div class="form-group p-col-4">
+          <label class="control-label">{{ 'VALUATION.RESIDUAL_VALUE' | translate }} </label>
+          <div>
+            <input
+              (number)="valuation.fundPerformance.residualValue = $event"
+              [stringToNumber]="
+                valuation.fundPerformance.residualValue != null
+                  ? valuation.fundPerformance.residualValue.toString(10)
+                  : ''
+              "
+              number-format
+              pInputText
+              type="text"
+            />
+          </div>
+        </div>
+
+        <div class="form-group p-col-4">
+          <label class="control-label">RVPI </label>
+
+          <div>
+            <input
+              (number)="valuation.fundPerformance.rvpi = $event"
+              [stringToNumber]="
+                valuation.fundPerformance.rvpi != null ? valuation.fundPerformance.rvpi.toString(10) : ''
+              "
+              number-format
+              pInputText
+              type="text"
+            />
+          </div>
+        </div>
+
+        <div class="form-group p-col-4">
+          <label class="control-label">{{ 'VALUATION.DISTRIBUTED' | translate }}</label>
+
+          <div>
+            <input
+              (number)="valuation.fundPerformance.distributed = $event"
+              [stringToNumber]="
+                valuation.fundPerformance.distributed != null ? valuation.fundPerformance.distributed.toString(10) : ''
+              "
+              number-format
+              pInputText
+              type="text"
+            />
+          </div>
+        </div>
+      </div>
+      <!--  -->
+      <div class="p-grid" *featureToggle="'VALUATION.INVESTED_IN_PC'">
+        <div class="form-group p-col-6">
+          <label class="control-label">{{ 'VALUATION.INVESTED_IN_PC' | translate }} </label>
+
+          <div>
+            <input
+              (number)="valuation.fundPerformance.investedInPortfolioCompanies = $event"
+              [disabled]="data?.readOnly"
+              [stringToNumber]="
+                valuation.fundPerformance.investedInPortfolioCompanies != null
+                  ? valuation.fundPerformance.investedInPortfolioCompanies.toString(10)
+                  : ''
+              "
+              number-format
+              pInputText
+              type="text"
+              pTooltip="Invested In Portfolio Companies"
+            />
+          </div>
+        </div>
+
+        <div class="form-group p-col-6">
+          <label class="control-label">{{ 'VALUATION.ADDITIONAL_COMMITMENT' | translate }}</label>
+
+          <div>
+            <input
+              (number)="valuation.fundPerformance.additionalCommitmentToPortfolioCompanies = $event"
+              [stringToNumber]="
+                valuation.fundPerformance.additionalCommitmentToPortfolioCompanies != null
+                  ? valuation.fundPerformance.additionalCommitmentToPortfolioCompanies.toString(10)
+                  : ''
+              "
+              number-format
+              pInputText
+              type="text"
+              [disabled]="data?.readOnly"
+              pTooltip="Additional Commitment To Portfolio Companies"
+            />
+          </div>
+        </div>
+      </div>
+      <div class="p-grid" *featureToggle="'VALUATION.ADDITIONAL_PLANNED'">
+        <div class="form-group p-col-6">
+          <label class="control-label">{{ 'VALUATION.ADDITIONAL_PLANNED' | translate }} </label>
+
+          <div>
+            <input
+              (number)="valuation.fundPerformance.additionalPlannedForFollowOnInvestments = $event"
+              [stringToNumber]="
+                valuation.fundPerformance.additionalPlannedForFollowOnInvestments != null
+                  ? valuation.fundPerformance.additionalPlannedForFollowOnInvestments.toString(10)
+                  : ''
+              "
+              number-format
+              [disabled]="data?.readOnly"
+              pInputText
+              type="text"
+              pTooltip="Additional Planned For Follow-On Investments"
+            />
+          </div>
+        </div>
+
+        <div class="form-group p-col-6">
+          <label class="control-label">{{ 'VALUATION.TOTAL_INVESTED' | translate }}</label>
+
+          <div>
+            <input
+              (number)="valuation.fundPerformance.totalInvestedInPortfolioCompanies = $event"
+              [stringToNumber]="
+                valuation.fundPerformance.totalInvestedInPortfolioCompanies != null
+                  ? valuation.fundPerformance.totalInvestedInPortfolioCompanies.toString(10)
+                  : ''
+              "
+              number-format
+              pInputText
+              type="text"
+              [disabled]="data?.readOnly"
+              pTooltip="Total Invested In Portfolio Companies"
+            />
+          </div>
+        </div>
+      </div>
+      <div class="p-grid" *featureToggle="'VALUATION.ADD_VALUATION'">
+        <div class="form-group p-col-6" *featureToggle="'VALUATION.CONTIGNEMENT_LIABILITIES'">
+          <label class="control-label">{{ 'VALUATION.CONTIGNEMENT_LIABILITIES' | translate }} </label>
+
+          <div>
+            <input
+              (number)="valuation.fundPerformance.contignementLiabilities = $event"
+              [stringToNumber]="
+                valuation.fundPerformance.contignementLiabilities != null
+                  ? valuation.fundPerformance.contignementLiabilities.toString(10)
+                  : ''
+              "
+              number-format
+              pInputText
+              type="text"
+              [disabled]="data?.readOnly"
+              pTooltip="Contignement Liabilities"
+            />
+          </div>
+        </div>
+
+        <div class="form-group p-col-6">
+          <label class="control-label">NAV(PTF) </label>
+
+          <div>
+            <input
+              (number)="valuation.fundPerformance.navPTF = $event"
+              [stringToNumber]="
+                valuation.fundPerformance.navPTF != null ? valuation.fundPerformance.navPTF.toString(10) : ''
+              "
+              number-format
+              pInputText
+              type="text"
+              [disabled]="data?.readOnly"
+              pTooltip="Total net asset value"
+            />
+          </div>
+        </div>
+      </div>
+      <!--  *********-->
+    </div>
+
+    <div id="valuationRightBlock" class="p-col-6 pull-left">
+      <div class="p-grid">
+        <div class="form-group p-col-6">
+          <label class="control-label">DPI </label>
+
+          <div>
+            <input
+              (number)="valuation.fundPerformance.dpi = $event"
+              [stringToNumber]="valuation.fundPerformance.dpi != null ? valuation.fundPerformance.dpi.toString(10) : ''"
+              number-format
+              pInputText
+              type="text"
+            />
+          </div>
+        </div>
+
+        <div class="form-group p-col-6">
+          <label class="control-label">{{ 'VALUATION.TOTAL_VALUE' | translate }} </label>
+
+          <div>
+            <input
+              (number)="valuation.fundPerformance.totalValue = $event"
+              [stringToNumber]="
+                valuation.fundPerformance.totalValue != null ? valuation.fundPerformance.totalValue.toString(10) : ''
+              "
+              number-format
+              pInputText
+              type="text"
+            />
+          </div>
+        </div>
+      </div>
+
+      <div class="p-grid">
+        <div class="form-group p-col-6">
+          <label class="control-label">TVPI </label>
+
+          <div>
+            <input
+              (number)="valuation.fundPerformance.tvpi = $event"
+              [stringToNumber]="
+                valuation.fundPerformance.tvpi != null ? valuation.fundPerformance.tvpi.toString(10) : ''
+              "
+              number-format
+              pInputText
+              type="text"
+            />
+          </div>
+        </div>
+
+        <div class="form-group p-col-6">
+          <label class="control-label">Net IRR </label>
+          <div>
+            <input
+              (number)="valuation.fundPerformance.netIrr = $event"
+              [stringToNumber]="
+                valuation.fundPerformance.netIrr != null ? valuation.fundPerformance.netIrr.toString(10) : ''
+              "
+              number-format
+              pInputText
+              type="text"
+            />
+          </div>
+        </div>
+      </div>
+
+      <div class="p-grid">
+        <div class="form-group p-col-6">
+          <label class="control-label">Gross IRR </label>
+          <div>
+            <input
+              (number)="valuation.fundPerformance.grossIrr = $event"
+              [stringToNumber]="
+                valuation.fundPerformance.grossIrr != null ? valuation.fundPerformance.grossIrr.toString(10) : ''
+              "
+              number-format
+              pInputText
+              type="text"
+            />
+          </div>
+        </div>
+        <div class="form-group p-col-6" *featureToggle="'VALUATION.AFTER_CARRIED'">
+          <label class="control-label">Net IRR {{ 'VALUATION.AFTER_CARRIED' | translate }} </label>
+
+          <div>
+            <input
+              (number)="valuationParameter.netIrrAfterCarried = $event; evaluationPerformed = false"
+              [stringToNumber]="
+                valuationParameter.netIrrAfterCarried != null ? valuationParameter.netIrrAfterCarried.toString(10) : ''
+              "
+              number-format
+              [disabled]="data?.readOnly"
+              (keydown)="onDelete($event)"
+              pInputText
+              type="text"
+            />
+          </div>
+        </div>
+      </div>
+      <!--  -->
+      <div class="p-grid" *featureToggle="'VALUATION.NET_OPERATING_EXPENSES'">
+        <div class="form-group p-col-6">
+          <label class="control-label">{{ 'VALUATION.NET_OPERATING_EXPENSES' | translate }} </label>
+
+          <div>
+            <input
+              (number)="valuation.fundPerformance.netOperatingExpenses = $event"
+              [stringToNumber]="
+                valuation.fundPerformance.netOperatingExpenses != null
+                  ? valuation.fundPerformance.netOperatingExpenses.toString(10)
+                  : ''
+              "
+              number-format
+              pInputText
+              [disabled]="data?.readOnly"
+              type="text"
+              pTooltip="Net Operating Expenses"
+            />
+          </div>
+        </div>
+        <div class="form-group p-col-6">
+          <label class="control-label">{{ 'VALUATION.NET_CAPITAL' | translate }} </label>
+          <div>
+            <input
+              (number)="valuation.fundPerformance.netCapitalContributed = $event"
+              [stringToNumber]="
+                valuation.fundPerformance.netCapitalContributed != null
+                  ? valuation.fundPerformance.netCapitalContributed.toString(10)
+                  : ''
+              "
+              number-format
+              pInputText
+              type="text"
+              [disabled]="data?.readOnly"
+              pTooltip="Net Capital Contributed"
+            />
+          </div>
+        </div>
+      </div>
+
+      <div class="p-grid" *featureToggle="'VALUATION.REALIZED_PORTFOLIO'">
+        <div class="form-group p-col-6">
+          <label class="control-label">{{ 'VALUATION.REALIZED_PORTFOLIO' | translate }} </label>
+
+          <div>
+            <input
+              (number)="valuation.fundPerformance.realizedPortfolioGainsLosses = $event"
+              [stringToNumber]="
+                valuation.fundPerformance.realizedPortfolioGainsLosses != null
+                  ? valuation.fundPerformance.realizedPortfolioGainsLosses.toString(10)
+                  : ''
+              "
+              number-format
+              pInputText
+              [disabled]="data?.readOnly"
+              type="text"
+              pTooltip="Realized Portfolio Gains/Losses"
+            />
+          </div>
+        </div>
+        <div class="form-group p-col-6">
+          <label class="control-label">{{ 'VALUATION.UNREALIZED_PORTFOLIO' | translate }} </label>
+
+          <div>
+            <input
+              (number)="valuation.fundPerformance.unrealizedPortfolioGainsLosses = $event"
+              [stringToNumber]="
+                valuation.fundPerformance.unrealizedPortfolioGainsLosses != null
+                  ? valuation.fundPerformance.unrealizedPortfolioGainsLosses.toString(10)
+                  : ''
+              "
+              number-format
+              pInputText
+              type="text"
+              [disabled]="data?.readOnly"
+              pTooltip="Unrealized Portfolio Gains/Losses"
+            />
+          </div>
+        </div>
+      </div>
+
+      <div class="p-grid" *featureToggle="'VALUATION.OTHER_ASSETS'">
+        <div class="form-group p-col-6">
+          <label class="control-label">NAV(A/L) </label>
+          <div>
+            <input
+              (number)="valuation.fundPerformance.navAL = $event"
+              [stringToNumber]="
+                valuation.fundPerformance.navAL != null ? valuation.fundPerformance.navAL.toString(10) : ''
+              "
+              number-format
+              pInputText
+              type="text"
+              [disabled]="data?.readOnly"
+              pTooltip="Total net asset value"
+            />
+          </div>
+        </div>
+
+        <div class="form-group p-col-6">
+          <label class="control-label">TRAFD </label>
+
+          <div>
+            <input
+              (number)="valuation.fundPerformance.remainingAvailbleForDrowdown = $event"
+              [stringToNumber]="
+                valuation.fundPerformance.remainingAvailbleForDrowdown != null
+                  ? valuation.fundPerformance.remainingAvailbleForDrowdown.toString(10)
+                  : ''
+              "
+              number-format
+              pInputText
+              type="text"
+              [disabled]="data?.readOnly"
+              pTooltip="Total remaining Availble For Drowdown"
+            />
+          </div>
+        </div>
+      </div>
+      <!--  -->
+    </div>
+  </div>
+  <p-footer id="valuationFooter">
+    <button
+      type="button"
+      pButton
+      (click)="cancel()"
+      label="{{ 'BUTTON.CANCEL' | translate }}"
+      class="gray-btn"
+    ></button>
+    <button
+      type="button"
+      pButton
+      (click)="saveValuation()"
+      label="{{ 'BUTTON.SAVE' | translate }}"
+      class="orange-btn"
+    ></button>
+  </p-footer>
+</form>

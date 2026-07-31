@@ -1,0 +1,381 @@
+<div id="contactDashboardWelcome" class="p-m-2 scroll-sm">
+    <div class=" container-1 p-grid">
+        <div id="profileAndSocialDash" class="p-col-2 md-12 sm-12">
+            <div class="profile">
+                <div class="image-logo">
+                    <img class="default-logo" *ngIf="this.profilePicture != undefined" alt=""
+                         [src]="this.profilePicture"/>
+                    <img class="default-logo" *ngIf="this.profilePicture ==undefined" alt=""
+                         src="assets/img/user1.png"/>
+                </div>
+                <div class=" icons-container p-mt-3 p-mb-3">
+                        <span class="s-media-icon">
+                          <a [href]="contact.instagramLink || '#'"
+                             pTooltip="{{contact.instagramLink ? contact.instagramLink : 'CONTACTS.DATA_NOT_FOUND' | translate}}"
+                             target="_blank"
+                             (click)="contact.instagramLink ? null : $event.preventDefault()"
+                             [ngClass]="{'disabled-link': !contact.instagramLink}"
+                             rel="noopener noreferrer">
+                            <i class="fab fa-instagram icon-btn insta"></i>
+                          </a>
+                        </span>
+                    <span class="s-media-icon">
+                          <a [href]="contact.whatsappNumber ? 'https://wa.me/' + contact.whatsappNumber : '#'"
+                             pTooltip="{{contact.whatsappNumber  ? contact.whatsappNumber : 'CONTACTS.DATA_NOT_FOUND' | translate}}"
+                             target="_blank"
+                             (click)="contact.whatsappNumber ? null : $event.preventDefault()"
+                             [ngClass]="{'disabled-link': !contact.whatsappNumber}"
+                             rel="noopener noreferrer">
+                            <i class="fab fa-whatsapp icon-btn whats p-ml-3"></i>
+                          </a>
+                        </span>
+                    <span class="s-media-icon">
+                              <a [href]="contact.linkedInLink || '#'"
+                                 pTooltip="{{contact.linkedInLink  ? contact.linkedInLink : 'CONTACTS.DATA_NOT_FOUND' | translate}}"
+                                 target="_blank"
+                                 (click)="contact.linkedInLink ? null : $event.preventDefault()"
+                                 [ngClass]="{'disabled-link': !contact.linkedInLink}"
+                                 rel="noopener noreferrer">
+                                <i class="fab fa-linkedin icon-btn p-ml-3"></i>
+                              </a>
+                        </span>
+                    <span class="s-media-icon">
+                              <a [href]="contact.mainMail ? 'mailto:' + contact.mainMail : '#'"
+                                 pTooltip="{{contact.mainMail ? contact.mainMail : 'CONTACTS.DATA_NOT_FOUND' | translate}}"
+                                 target="_blank"
+                                 (click)="contact.mainMail ? null : $event.preventDefault()"
+                                 [ngClass]="{'disabled-link': !contact.mainMail}"
+                                 rel="noopener noreferrer">
+                                <i class="fas fa-envelope icon-btn mail p-ml-3"></i>
+                              </a>
+                        </span>
+                </div>
+            </div>
+        </div>
+        <div class="sm-12 md-12 p-col-10 p-grid">
+            <div class="p-col-12">
+                <p-fieldset id="mainInformationDash" legend="{{'CONTACTS.MAIN_INFORMATION' | translate}}">
+                    <div class="p-grid main-information">
+                        <div class="main-info p-col-4  p-mt-3">
+                            <h1 class="p-col-10 name">
+                                    <span *ngIf="contact.firstName && contact.lastName"
+                                          pTooltip="{{ contact.firstName + ' ' + contact.lastName}}">
+                                        {{ contact.firstName + ' ' + contact.lastName }}
+                                    </span>
+                                <i *ngIf="contact.followed" class="fas fa-star star-icon-0 p-ml-2"></i>
+                            </h1>
+                            <h2>
+                                <span pTooltip="{{contact.jobTitle?.value}}"> {{ contact.jobTitle?.value  | limitTo : '13' }}</span>
+                                <ng-container
+                                        *ngIf="contact.employedBy?.name?.length + contact.employedBy?.name?.length > 21">
+                                    <br>
+                                </ng-container>
+
+                                <span *ngIf="contact.employedBy?.name?.length > 0"> {{ 'CONTACTS.AT' | translate }} </span>
+                                <a pTooltip="{{contact.employedBy?.name}}">{{ contact.employedBy?.name | limitTo: '30' }}</a>
+                            </h2>
+                        </div>
+                        <div class="main-info p-col-4  p-mt-3">
+                            <h3>
+                                <i class="far fa-envelope star-icon"></i>
+                                <span *ngIf="isLoaded && (contact.mainMail != null && (!contact.exclusiveMail || showEmail))"
+                                      pTooltip=" {{contact.mainMail }}" class="p-ml-3">
+                                            {{ contact.mainMail | limitTo : '33' }}
+                                        </span>
+                                <span *ngIf="isLoaded && contact.mainMail == null && (!contact.exclusiveMail || showEmail)"
+                                      class=" p-ml-3 contact-info-not-found">
+                                            <i class="fa-solid fa fa-ban ban-icon p-mr-2"></i>
+                                            <span class="not-found-msg">{{ 'CONTACTS.DATA_NOT_FOUND' | translate }}</span>
+                                        </span>
+                                <span *ngIf="isLoaded && contact.exclusiveMail && !showEmail"
+                                      class="p-ml-3 contact-info-private">
+                                            <i class="fa-solid fa fa-lock lock-icon p-mr-2"></i>
+                                            <span class="private-msg">{{ 'CONTACTS.DATA_PRIVATE' | translate }}</span>
+                                        </span>
+                            </h3>
+                            <h3>
+                                <i class="fas fa-phone star-icon"></i>
+                                <span *ngIf="isLoaded && (contact.mainPhone != null && (!contact.exclusivePhone || showPhones))"
+                                      class="p-ml-3">
+                                            {{ contact.mainPhone }}
+                                        </span>
+                                <span *ngIf="isLoaded && contact.mainPhone == null && (!contact.exclusivePhone || showPhones)"
+                                      class="contact-info-not-found p-ml-3">
+                                            <i class="fa-solid fa fa-ban ban-icon p-mr-2"></i>
+                                            <span class="not-found-msg">{{ 'CONTACTS.DATA_NOT_FOUND' | translate }}</span>
+                                        </span>
+                                <span *ngIf="isLoaded && contact.exclusivePhone && !showPhones"
+                                      class="p-ml-3 contact-info-private">
+                                            <i class="fa-solid fa fa-lock lock-icon p-mr-2"></i>
+                                            <span class="private-msg">{{ 'CONTACTS.DATA_PRIVATE' | translate }}</span>
+                                        </span>
+                            </h3>
+                        </div>
+                        <div class="main-info p-col-4 p-mt-3">
+                            <h3>
+                                <i class="fas fa-map-marker-alt map-icon"></i>
+                                <span pTooltip="{{ fullAddress }}" class="p-ml-3"> {{ fullAddress | limitTo: 40 }}
+                                    </span>
+                                <span *ngIf="isLoaded && (contact?.addresses == null || contact?.addresses.length == 0 )"
+                                      class="contact-info-not-found p-ml-3">
+                                        <i class="fa-solid fa fa-ban ban-icon p-mr-2"></i>
+                                        <span class="not-found-msg">{{ 'CONTACTS.DATA_NOT_FOUND' | translate }}</span>
+                                    </span>
+                            </h3>
+                            <h3>
+                                <i class="fas fa-globe-europe star-icon"></i>
+                                <span pTooltip="{{contact?.addresses.length > 0 && contact.addresses[0].country != null ? contact.addresses[0].country.name :'' }}"
+                                      class="p-ml-3"> {{ contact?.addresses.length > 0 && contact.addresses[0].country != null ? contact.addresses[0].country.name : '' }}
+                                    </span>
+                                <span *ngIf="isLoaded && (contact?.addresses.length == 0 || contact.addresses[0].country == null || contact.addresses[0].country.name == null || contact.addresses[0].country.name.length == 0)"
+                                      class="contact-info-not-found p-ml-3">
+                                        <i class="fa-solid fa fa-ban ban-icon p-mr-2"></i>
+                                        <span class="not-found-msg"> {{ 'CONTACTS.DATA_NOT_FOUND' | translate }}</span>
+                                    </span>
+                            </h3>
+                        </div>
+                    </div>
+                </p-fieldset>
+            </div>
+        </div>
+    </div>
+    <div class="p-grid">
+        <div class="p-col-8 sm-12 md-12">
+            <p-fieldset id="moreDetailsDash" styleClass="p-mt-4" legend="{{'CONTACTS.MORE_DETAILS' | translate}}">
+                <div class="p-grid more-details">
+                    <div class="p-col-7 p-mt-2">
+                        <div class="description-section">
+                            <h2> {{ "CONTACTS.ADD_CONTACT_HOW_WE_MEET" | translate }}</h2>
+                            <div class="section-not-found"
+                                 *ngIf="isLoaded && (contact.howDoWeMeet  == null || contact.howDoWeMeet == undefined || contact.howDoWeMeet.length == 0 )">
+                                {{ "CONTACTS.DATA_NOT_FOUND" | translate }}
+                            </div>
+                            <div *ngIf="isLoaded && contact.howDoWeMeet  != null &&  contact.howDoWeMeet != undefined && contact.howDoWeMeet.length > 0"
+                                 class="description" pTooltip="{{contact.howDoWeMeet }}">
+                                {{ contact.howDoWeMeet | limitTo : '120' }}
+                            </div>
+                        </div>
+                        <div>
+                            <div class="p-mt-1">
+                                <h2 class="title">{{ "CONTACTS.CATEGORY" | translate }}</h2>
+                            </div>
+                            <div class="description">
+                                <div class="section-not-found"
+                                     *ngIf="isLoaded && linksAndCategories?.length == 0">
+                                    {{ "CONTACTS.DATA_NOT_FOUND" | translate }}
+                                </div>
+                                <span *ngFor="let category of linksAndCategories.slice(0, 5) "
+                                      pTooltip="{{category.value | translate}}"
+                                      class=" p-m-1 badge badge-pill badge-info">
+                                    {{ category.value | translate | limitTo:'25' }}
+                                </span>
+                                <span class="p-m-1 badge badge-pill badge-info cursor-pointer"
+                                      *ngIf="linksAndCategories.length > 5"
+                                      (click)="showPanel($event,categories)">{{ '+ ' + (linksAndCategories.length - 5) }}</span>
+                            </div>
+                            <p-overlayPanel #categories=>
+                                <div *ngIf=" linksAndCategories.length > 0 " class="overlay-content">
+                                    <div>
+                                        <div *ngFor="let category of linksAndCategories.slice(5, linksAndCategories.length)"
+                                             class=" p-m-1 badge badge-pill badge-info">
+                                            {{ category.value }}
+                                        </div>
+                                    </div>
+                                </div>
+                            </p-overlayPanel>
+                        </div>
+                    </div>
+                    <div class="p-col-5 p-mt-2">
+                        <div class="description-section">
+                            <div>
+                                <h2 class="p-ml-2">{{ "CONTACTS.ADD_CONTACT_INTRODUCED_BY" | translate }}</h2>
+                            </div>
+                            <div class="section-not-found"
+                                 *ngIf="isLoaded && contact.introducers.length == 0">
+                                {{ "CONTACTS.DATA_NOT_FOUND" | translate }}
+                            </div>
+                            <div class="description" *ngIf="contact.introducers.length > 0">
+                            <span *ngFor="let introduced of contact.introducers.slice(0, 2)"
+                                  pTooltip="{{introduced.name}}" class=" p-m-1 badge badge-pill badge-info">
+                                {{ introduced.name | limitTo:'20' }}
+                            </span>
+                                <span class="p-m-1 badge badge-pill badge-info cursor-pointer"
+                                      *ngIf="contact.introducers.length > 2"
+                                      (click)="showPanel($event,introducers)">{{ '+ ' + (contact.introducers.length - 2) }}</span>
+                            </div>
+                        </div>
+                        <p-overlayPanel #introducers=>
+                            <div *ngIf=" contact.introducers.length > 0 " class="overlay-content">
+                                <div>
+                                    <div *ngFor="let introduced of contact.introducers.slice(2, contact.introducers.length)"
+                                         class=" p-m-1 badge badge-pill badge-info">
+                                        {{ introduced.name }}
+                                    </div>
+                                </div>
+                            </div>
+                        </p-overlayPanel>
+                        <div>
+                            <h2 class=" title p-ml-2">{{ "CONTACTS.ADD_CONTACT_CONTACT_OWNER" | translate }}</h2>
+                        </div>
+                        <div class="section-not-found"
+                             *ngIf="isLoaded && contact.contactOwner.length == 0">
+                            {{ "CONTACTS.DATA_NOT_FOUND" | translate }}
+                        </div>
+                        <div class="description" *ngIf="contact.contactOwner.length > 0">
+                            <span *ngFor="let owner of contact.contactOwner.slice(0, 4)" pTooltip="{{owner.name}}"
+                                  class=" p-m-1 badge badge-pill badge-info">
+                                {{ owner.name | limitTo:'18' }}
+                            </span>
+                            <span class="p-m-1 badge badge-pill badge-info cursor-pointer"
+                                  *ngIf="contact.contactOwner.length > 4"
+                                  (click)="showPanel($event,contactOwner)">{{ '+ ' + (contact.contactOwner.length - 4) }}</span>
+                        </div>
+                        <p-overlayPanel #contactOwner=>
+                            <div *ngIf=" contact.contactOwner.length > 0 " class="overlay-content">
+                                <div>
+                                    <div *ngFor="let owner of contact.contactOwner.slice(4,contact.contactOwner.length)"
+                                         class=" p-m-1 badge badge-pill badge-info">
+                                        {{ owner.name }}
+                                    </div>
+                                </div>
+                            </div>
+                        </p-overlayPanel>
+                    </div>
+                </div>
+            </p-fieldset>
+        </div>
+        <div class="p-col-4 sm-12 md-12">
+            <p-fieldset id="timelineDash" styleClass="p-mt-4" legend="{{'CONTACTS.TIMELINE' | translate}}">
+                <p-timeline [value]="events" styleClass="customized-timeline">
+                    <ng-template pTemplate="marker" let-event>
+                        <span class="custom-marker p-shadow-2" [style]="{'backgroundColor':event.color}">
+                            <i [ngClass]="event.icon"></i>
+                        </span>
+                    </ng-template>
+                    <ng-template pTemplate="content" let-event>
+                        <div *ngIf="event.hasAccess">
+                            <h4 *ngIf="event.date; else defaultDate">
+                                <i class="fas fa-calendar-alt blue-icon p-mr-2"></i>
+                                {{ event.date | date : 'dd/MM/yyyy' }}
+                            </h4>
+                            <ng-template #defaultDate>
+                                <h4 *ngIf="isLoaded">
+                                    <i class="fas fa-calendar-alt blue-icon p-mr-2"></i>
+                                    {{ 'CONTACTS.DATA_NOT_FOUND' | translate }}
+                                </h4>
+                            </ng-template>
+                        </div>
+                        <div *ngIf="!event.hasAccess">
+                            <h4 *ngIf="isLoaded">
+                                <i class="fa-solid fa fa-lock lock-icon p-mr-2"></i>
+                                {{ 'CONTACTS.DATA_PRIVATE' | translate }}
+                            </h4>
+                        </div>
+                    </ng-template>
+                    <ng-template pTemplate="opposite" let-event>
+                        <h3 class="event-name">{{ event.name }}</h3>
+                    </ng-template>
+                </p-timeline>
+            </p-fieldset>
+        </div>
+    </div>
+    <div class="p-grid ">
+        <div class="p-col-6 sm-12 md-12 ">
+            <p-fieldset id="relationDash" legend="{{'CONTACTS.RELATION' | translate}}">
+                <div class="section-not-found list-not-found" *ngIf="!hasRelationViewAccessRights()">
+                    <i class="fa-solid fa fa-lock lock-icon p-mr-2"></i>
+                    <span class="not-found-msg">{{ 'CONTACTS.DATA_PRIVATE' |translate }}</span>
+                </div>
+                <div class="contact-relation" *ngIf="hasRelationViewAccessRights()">
+                    <highcharts-chart [Highcharts]="Highcharts" [options]="chartOptions"></highcharts-chart>
+                </div>
+            </p-fieldset>
+        </div>
+        <div class="p-col-6 sm-12 md-12">
+            <p-fieldset id="lastActivitiesDash" legend="{{'CONTACTS.LAST_ACTIVITIES' | translate}}">
+                <div class="activities">
+                    <div class="section-not-found "
+                         *ngIf="isLoaded && contact.activities.length == 0 && hasActivitiesViewAccessRights()">
+                        <i class="fa-solid fa fa-ban ban-icon p-mr-2"></i>
+                        {{ "CONTACTS.DATA_NOT_FOUND" | translate }}
+                    </div>
+                    <div class="section-not-found list-not-found" *ngIf="!hasActivitiesViewAccessRights()">
+                        <i class="fa-solid fa fa-lock lock-icon p-mr-2"></i>
+                        <span class="not-found-msg">{{ 'CONTACTS.DATA_PRIVATE' |translate }}</span>
+                    </div>
+                    <div *ngIf="hasActivitiesViewAccessRights()">
+                        <p-card styleClass="p-m-3" *ngFor="let activity of contact.activities | slice:0:3">
+                            <div class="p-grid">
+                                <div class="p-col-3 activity-type">
+                                    <div>
+                                        <i class="fas activity-type-icon"
+                                           [ngClass]="{
+                                             'fa-calendar-alt': activity.type.value == 'Meeting',
+                                             'fa-utensils': activity.type.value == 'Dinner',
+                                             'fa-phone': activity.type.value == 'Call',
+                                             'fa-ellipsis-h': activity.type.value != 'Meeting' && activity.type.value != 'Dinner' && activity.type.value != 'Call'}">
+                                        </i>
+                                    </div>
+                                    <div class="p-mt-2">
+                                        <span class="activity-type-title">{{ activity.type.value }}</span>
+
+                                    </div>
+
+                                </div>
+                                <div class="p-col-9" [pTooltip]="generateTooltip(activity)">
+                                    <div class="date-container p-mt-2">
+                                        <i class="fas fa-calendar-alt blue-icon"></i>
+                                        <span class="p-ml-2 date bold"> {{ activity.introducedDate | date : 'dd/MM/yyyy' }}</span>
+                                    </div>
+                                    <div class="activity-subject">
+                                        {{ "CONTACTS.A" | translate }}
+                                        <span *ngIf="activity.type?.value" class="bold">{{ activity.type.value }}</span>
+                                        <ng-container *ngIf="activity.subject">
+                                            {{ "CONTACTS.FOR" | translate }}
+                                            <span class="bold">{{ activity.subject }}</span>
+                                        </ng-container>
+                                        <ng-container *ngIf="activity.relatedTo?.length > 0">
+                                            {{ "CONTACTS.RELATED_TO" | translate }}
+                                            <ng-container *ngFor="let relatedTo of activity.relatedTo; let i = index">
+                                                <span class="bold">{{ relatedTo.name }}</span>
+                                                <span *ngIf="i < activity.relatedTo.length - 1">, </span>
+                                                <span *ngIf="i + 2  ===  activity.relatedTo.length"> {{ "CONTACTS.AND" | translate }}  </span>
+                                            </ng-container>
+                                        </ng-container>
+                                        <ng-container
+                                                *ngIf="activity.internalParticipants?.length > 0 || activity.externalParticipants?.length > 0">
+                                            {{ "CONTACTS.SCHEDULED_WITH" | translate }}
+                                            <ng-container *ngIf="activity.internalParticipants?.length > 0">
+                                                {{ "CONTACTS.INTERNAL_PARTICIPANTS" | translate }}
+                                                <ng-container
+                                                        *ngFor="let internal of activity.internalParticipants; let i = index">
+                                                    <span class="bold">{{ internal.firstName + ' ' + internal.lastName }}</span>
+                                                    <span *ngIf="i < activity.internalParticipants.length - 1">, </span>
+                                                    <span *ngIf="i + 2  === activity.internalParticipants.length"> {{ "CONTACTS.AND" | translate }}   </span>
+                                                </ng-container>
+                                            </ng-container>
+                                            <ng-container *ngIf="activity.externalParticipants?.length > 0">
+                                                <span *ngIf="activity.internalParticipants?.length > 0  && activity.externalParticipants?.length > 0"> {{ "CONTACTS.AND" | translate }}</span>
+                                                <span>
+                                            {{ "CONTACTS.EXTERNAL_PARTICIPANTS" | translate }}
+                                            </span>
+                                                <ng-container
+                                                        *ngFor="let external of activity.externalParticipants; let i = index">
+                                                    <span class="bold">{{ external.firstName + ' ' + external.lastName }}</span>
+                                                    <span *ngIf="i < activity.externalParticipants.length - 1">, </span>
+                                                    <span *ngIf="i + 2  ===  activity.externalParticipants.length"> {{ "CONTACTS.AND" | translate }}   </span>
+                                                </ng-container>
+                                            </ng-container>
+                                        </ng-container>
+                                        .
+                                    </div>
+
+                                </div>
+                            </div>
+                        </p-card>
+                    </div>
+                </div>
+            </p-fieldset>
+        </div>
+    </div>
+</div>

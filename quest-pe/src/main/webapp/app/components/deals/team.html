@@ -1,0 +1,202 @@
+<page-loader show-loader="loaderPage"></page-loader>
+<scroll-top></scroll-top>
+<form name="teamForm" novalidate>
+	<div class="deal-management">
+		<div notifybar class="notif-comp"></div>
+		<accordion class="main-accordion" title="Deal team">
+			<div class="form-inline clearfx">
+				<div class="form-group col-md-6 no-padding-right no-caret cmbx-comp">
+			  		<label class="label-form label-width control-label">Executive manager<span class="required">*</span></label>
+					<ui-select ng-model="team.executiveManager" theme="selectize" title="Executive Manager" name="executiveManager" ui-select-open-on-focus required>
+						<ui-select-match placeholder="Executive manager">{{$select.selected.firstName + " " + $select.selected.lastName}}
+							                        <a title="Clear" id="cancel" class="fa fa-times clear-button" ng-click="$select.clear($event);"></a></ui-select-match>
+						</ui-select-match>
+						<ui-select-choices repeat="user in dealTeamParameters.aiUsers | filter: $select.search">
+						<i class="fa fa-user"></i>
+							<span ng-bind-html="user.firstName +  '  '+ user.lastName | highlight: $select.search"></span>
+						</ui-select-choices>
+					</ui-select>
+					<i class="fa fa-exclamation-triangle icon-red" ng-show="teamForm.executiveManager.$invalid && !teamForm.executiveManager.$pristine" aria-hidden="true"></i>
+					<span class="required msg-error"  ng-if="teamForm.executiveManager.$invalid && !teamForm.executiveManager.$pristine">Executive manager is required</span> 
+			 	</div>
+			 	<div class="form-group col-md-6 no-padding-right no-caret cmbx-comp">
+			  		<label class="label-form label-width control-label">Legal officer<span class="required">*</span></label>
+					<ui-select ng-model="team.legalOfficer" theme="selectize" title="Executive Manager" name="legalOfficer" ui-select-open-on-focus required>
+						<ui-select-match placeholder="Legal officer">{{$select.selected.firstName + " " + $select.selected.lastName}}
+							                        <a title="Clear" id="cancel" class="fa fa-times clear-button" ng-click="$select.clear($event);"></a></ui-select-match>
+						</ui-select-match>
+						<ui-select-choices repeat="user in dealTeamParameters.aiUsers | filter: $select.search">
+						<i class="fa fa-user"></i>
+							<span ng-bind-html="user.firstName +  '  '+ user.lastName | highlight: $select.search"></span>
+						</ui-select-choices>
+					</ui-select>
+					<i class="fa fa-exclamation-triangle icon-red" ng-show="teamForm.legalOfficer.$invalid && !teamForm.legalOfficer.$pristine" aria-hidden="true"></i>
+					<span class="required msg-error"  ng-if="teamForm.legalOfficer.$invalid && !teamForm.legalOfficer.$pristine">Legal officer is required</span> 
+			 	</div>
+			</div>
+			<div class="form-inline clearfx">
+				<div class="form-group col-md-6 no-padding-right no-caret cmbx-comp">
+			  		<label class="label-form label-width control-label">Team lead<span class="required">*</span></label>
+					<ui-select ng-model="team.teamLead" theme="selectize" title="Executive Manager" name="teamLeader" ui-select-open-on-focus required>
+						<ui-select-match placeholder="Team lead">{{$select.selected.firstName + " " + $select.selected.lastName}}
+							                        <a title="Clear" id="cancel" class="fa fa-times clear-button" ng-click="$select.clear($event);"></a></ui-select-match>
+						</ui-select-match>
+						<ui-select-choices repeat="user in dealTeamParameters.aiUsers | filter: $select.search">
+						<i class="fa fa-user"></i>
+							<span ng-bind-html="user.firstName +  '  '+ user.lastName | highlight: $select.search"></span>
+						</ui-select-choices>
+					</ui-select>
+					<i class="fa fa-exclamation-triangle icon-red" ng-show="teamForm.teamLeader.$invalid && !teamForm.teamLeader.$pristine" aria-hidden="true"></i>
+					<span class="required msg-error"  ng-if="teamForm.teamLeader.$invalid && !teamForm.teamLeader.$pristine">Team lead is required</span> 
+			 	</div>
+			 	<div class="form-group col-md-6 no-padding-right no-caret cmbx-comp">
+			  		<label class="label-form label-width control-label">ESG officer<span class="required">*</span></label>
+					<ui-select ng-model="team.esgOfficer" theme="selectize" title="Executive Manager" name="esgOfficer" ui-select-open-on-focus required>
+						<ui-select-match placeholder="ESG officer">{{$select.selected.firstName + " " + $select.selected.lastName}}
+							                        <a title="Clear" id="cancel" class="fa fa-times clear-button" ng-click="$select.clear($event);"></a></ui-select-match>
+						</ui-select-match>
+						<ui-select-choices repeat="user in dealTeamParameters.aiUsers | filter: $select.search">
+						<i class="fa fa-user"></i>
+							<span ng-bind-html="user.firstName +  '  '+ user.lastName| highlight: $select.search"></span>
+						</ui-select-choices>
+					</ui-select>
+					<i class="fa fa-exclamation-triangle icon-red" ng-show="teamForm.esgOfficer.$invalid && !teamForm.esgOfficer.$pristine" aria-hidden="true"></i>
+					<span class="required msg-error"  ng-if="teamForm.esgOfficer.$invalid && !teamForm.esgOfficer.$pristine">ESG officer is required</span> 
+			 	</div>
+			</div>
+			<div class="form-inline clearfx">
+			 	<div class="form-group col-md-6 no-padding-right no-caret comp-select">
+			  		<label class="label-form label-width control-label">Investment Officers</label>
+					<ui-select multiple ng-model="team.investmentOfficers" theme="bootstrap" sortable="true" close-on-select="false" ui-select-open-on-focus>
+						<ui-select-match placeholder="Investment Officers">{{$item.firstName + " " + $item.lastName}}</ui-select-match>
+						<ui-select-choices repeat="user in dealTeamParameters.aiUsers | filter: $select.search">
+						<i class="fa fa-user"></i>
+							<span ng-bind-html="user.firstName +  '  '+ user.lastName | highlight: $select.search"></span>
+						</ui-select-choices>
+					</ui-select>
+			 	</div>
+			 	<div class="form-group col-md-6 no-padding-right no-caret cmbx-comp">
+			  		<label class="label-form label-width control-label">Fund officer<span class="required">*</span></label>
+					<ui-select ng-model="team.fundOfficer" theme="selectize" title="Compliance officer" name="fundOfficer" ui-select-open-on-focus required>
+						<ui-select-match placeholder="Fund officer">{{$select.selected.firstName + " " + $select.selected.lastName}}
+							                        <a title="Clear" id="cancel" class="fa fa-times clear-button" ng-click="$select.clear($event);"></a></ui-select-match>
+						</ui-select-match>
+						<ui-select-choices repeat="user in dealTeamParameters.aiUsers | filter: $select.search">
+						<i class="fa fa-user"></i>
+							<span ng-bind-html="user.firstName +  '  '+ user.lastName | highlight: $select.search"></span>
+						</ui-select-choices>
+					</ui-select>
+					<i class="fa fa-exclamation-triangle icon-red" ng-show="teamForm.fundOfficer.$invalid && !teamForm.fundOfficer.$pristine" aria-hidden="true"></i>
+					<span class="required msg-error"  ng-if="teamForm.fundOfficer.$invalid && !teamForm.fundOfficer.$pristine">Fund officer is required</span> 
+			 	</div>
+			</div>
+			<div class="form-inline clearfx">
+				<div class="form-group col-md-6 no-padding-right no-caret comp-select">
+			  
+			 	</div>
+			 	<div class="form-group col-md-6 no-padding-right no-caret cmbx-comp">
+			  		<label class="label-form label-width control-label">Compliance officer<span class="required">*</span></label>
+					<ui-select ng-model="team.complianceOfficer" theme="selectize" title="Compliance officer" name="complienceOfficer" ui-select-open-on-focus required>
+						<ui-select-match placeholder="Compliance officer">{{$select.selected.firstName + " " +  $select.selected.lastName}}
+							                        <a title="Clear" id="cancel" class="fa fa-times clear-button" ng-click="$select.clear($event);"></a></ui-select-match>
+						</ui-select-match>
+						<ui-select-choices repeat="user in dealTeamParameters.aiUsers | filter: $select.search">
+						<i class="fa fa-user"></i>
+							<span ng-bind-html="user.firstName +  '  '+ user.lastName | highlight: $select.search"></span>
+						</ui-select-choices>
+					</ui-select>
+					<i class="fa fa-exclamation-triangle icon-red" ng-show="teamForm.complienceOfficer.$invalid && !teamForm.complienceOfficer.$pristine" aria-hidden="true"></i>
+					<span class="required msg-error"  ng-if="teamForm.complienceOfficer.$invalid && !teamForm.complienceOfficer.$pristine">Compliance officer is required</span> 
+			 	</div>
+		 	</div> 	
+		</accordion>
+		<accordion class="main-accordion" title="Other deal members">
+			<div class="form-inline clearfx">
+				<div class="form-group col-md-6 no-padding-right no-caret comp-select">
+			  		<label class="label-form label-width control-label">Sourcing</label>
+					<ui-select multiple ng-model="team.sourcing" theme="bootstrap" sortable="true" close-on-select="false" ui-select-open-on-focus>
+						<ui-select-match placeholder="Sourcing">{{$item.firstName + " " + $item.lastName}}</ui-select-match>
+						<ui-select-choices repeat="user in dealTeamParameters.aiUsers | filter: $select.search">
+						<i class="fa fa-user"></i>
+							<span ng-bind-html="user.firstName +  '  '+ user.lastName | highlight: $select.search"></span>
+						</ui-select-choices>
+					</ui-select>
+			 	</div>
+			 	<div class="form-group col-md-6 no-padding-right no-caret comp-select">
+			  		<label class="label-form label-width control-label">Monitoring</label>
+					<ui-select multiple ng-model="team.monitoring" theme="bootstrap" sortable="true" close-on-select="false" ui-select-open-on-focus>
+						<ui-select-match placeholder="Monitoring">{{$item.firstName + " " + $item.lastName}}</ui-select-match>
+						<ui-select-choices repeat="user in dealTeamParameters.aiUsers | filter: $select.search">
+						<i class="fa fa-user"></i>
+							<span ng-bind-html="user.firstName +  '  '+ user.lastName | highlight: $select.search"></span>
+						</ui-select-choices>
+					</ui-select>
+			 	</div>
+			</div>
+			<div class="form-inline clearfx">
+				<div class="form-group col-md-6 no-padding-right no-caret comp-select">
+			  		<label class="label-form label-width control-label">Due diligence</label>
+					<ui-select multiple ng-model="team.dueDiligence" theme="bootstrap" sortable="true" close-on-select="false" ui-select-open-on-focus>
+						<ui-select-match placeholder="Due diligence">{{$item.firstName + " " + $item.lastName}}</ui-select-match>
+						<ui-select-choices repeat="user in dealTeamParameters.aiUsers | filter: $select.search">
+						<i class="fa fa-user"></i>
+							<span ng-bind-html="user.firstName +  '  '+ user.lastName | highlight: $select.search"></span>
+						</ui-select-choices>
+					</ui-select>
+			 	</div>
+			 	<div class="form-group col-md-6 no-padding-right no-caret comp-select">
+			  		<label class="label-form label-width control-label">Board representatives</label>
+					<ui-select multiple ng-model="team.boardRepresentatives" theme="bootstrap" sortable="true" close-on-select="false" ui-select-open-on-focus>
+						<ui-select-match placeholder="Board representatives">{{$item.firstName + " " + $item.lastName}}</ui-select-match>
+						<ui-select-choices repeat="user in dealTeamParameters.aiUsers | filter: $select.search">
+						<i class="fa fa-user"></i>
+							<span ng-bind-html="user.firstName +  '  '+ user.lastName | highlight: $select.search"></span>
+						</ui-select-choices>
+					</ui-select>
+			 	</div>
+			</div>
+			<div class="form-inline clearfx">
+				<div class="form-group col-md-6 no-padding-right no-caret comp-select">
+			  		<label class="label-form label-width control-label">Execution</label>
+					<ui-select multiple ng-model="team.execution" theme="bootstrap" sortable="true" close-on-select="false" ui-select-open-on-focus>
+						<ui-select-match placeholder="Execution">{{$item.firstName + " " + $item.lastName}}</ui-select-match>
+						<ui-select-choices repeat="user in dealTeamParameters.aiUsers | filter: $select.search">
+						<i class="fa fa-user"></i>
+							<span ng-bind-html="user.firstName +  '  '+ user.lastName | highlight: $select.search"></span>
+						</ui-select-choices>
+					</ui-select>
+			 	</div>
+			 	<div class="form-group col-md-6 no-padding-right no-caret comp-select">
+			  		<label class="label-form label-width control-label">Board representatives (Backup)</label>
+					<ui-select multiple ng-model="team.boardRepresentativesBackup" theme="bootstrap" sortable="true" close-on-select="false" ui-select-open-on-focus>
+						<ui-select-match placeholder="Board representatives(Backup)">{{$item.firstName + " " + $item.lastName}}</ui-select-match>
+						<ui-select-choices repeat="user in dealTeamParameters.aiUsers | filter: $select.search">
+						<i class="fa fa-user"></i>
+							<span ng-bind-html="user.firstName +  '  '+ user.lastName | highlight: $select.search"></span>
+						</ui-select-choices>
+					</ui-select>
+			 	</div>
+			</div>
+			
+			<div class="form-inline clearfx">
+				<div class="form-group col-md-6 no-padding-right no-caret comp-select">
+			  		<label class="label-form label-width control-label">Exit</label>
+					<ui-select multiple ng-model="team.exit" theme="bootstrap" sortable="true" close-on-select="false" ui-select-open-on-focus>
+						<ui-select-match placeholder="Exit">{{$item.firstName + " " + $item.lastName}}</ui-select-match>
+						<ui-select-choices repeat="user in dealTeamParameters.aiUsers | filter: $select.search">
+						<i class="fa fa-user"></i>
+							<span ng-bind-html="user.firstName +  '  '+ user.lastName | highlight: $select.search"></span>
+						</ui-select-choices>
+					</ui-select>
+			 	</div>
+			</div>
+			
+		</accordion>
+		<div class="footer-add-contact" ng-class="{'full-footer':state}">
+			<div class="form-group pull-right">
+				<input type="button" class="btn btn-default btn-form btn-cancel" value="Cancel" ng-click="cancel()"/>
+	    		<input ng-disabled="teamForm.$invalid || !dealId" type="button" class="btn btn-default btn-form btn-save" ng-click="save()" value="Save" />
+	  		</div>
+		</div>
+	</div>
+</form>

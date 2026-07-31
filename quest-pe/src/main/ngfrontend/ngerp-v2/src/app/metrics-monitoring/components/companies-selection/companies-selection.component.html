@@ -1,0 +1,178 @@
+<p-toolbar id="companyFilterToolbar">
+  <div class="ui-toolbar-group-right">
+    <button
+      id="companyFilterButton"
+      pButton
+      label="Filter"
+      icon="pi pi-filter"
+      Class="blue-border-btn filter-btn"
+      iconPos="right"
+      (click)="onClickFilterHandler()"
+    ></button>
+  </div>
+</p-toolbar>
+<div *ngIf="isFilterDisplayed" class="filter-section" search-directive #searchDirective="searchDirective">
+  <form [formGroup]="filterForm">
+    <div class="p-grid">
+      <div class="p-col-3 form-group" *featureToggle="'FILTER.OFFICE_IN_CHARGE'">
+        <label class="control-label">Office In Charge</label>
+        <p-autoComplete
+          formControlName="officesInCharge"
+          field="officeName"
+          [forceSelection]="true"
+          [multiple]="true"
+          [dropdown]="true"
+          [suggestions]="searchDirective.searchResults"
+          (completeMethod)="searchDirective.syncSearch($event, filterParams.offices, 'officeName')"
+        >
+        </p-autoComplete>
+      </div>
+      <div class="p-col-3 form-group" *featureToggle="'FILTER.FUND'">
+        <label class="control-label">Fund</label>
+        <div class="p-inputgroup">
+          <span class="p-inputgroup-addon"><i class="fas fa-search"></i></span>
+          <p-autoComplete
+            formControlName="funds"
+            field="name"
+            [forceSelection]="true"
+            [multiple]="true"
+            [suggestions]="searchDirective.searchResults"
+            (completeMethod)="searchDirective.asyncSearch($event, searchService.searchFunds)"
+          >
+          </p-autoComplete>
+        </div>
+      </div>
+
+      <div class="p-col-3 form-group">
+        <label class="control-label">Sectors</label>
+        <sector-tree #sectorTreeComponent formControlName="sectors"></sector-tree>
+      </div>
+
+      <!--            <div class="p-col-3 form-group" *featureToggle="'pipelineFilter.fund'">-->
+      <!--                <label class="control-label">Fund</label>-->
+      <!--                <div class="p-inputgroup">-->
+      <!--                    <span class="p-inputgroup-addon"><i class="fas fa-search"></i></span>-->
+      <!--                    <p-autoComplete  field="name" [forceSelection]="true" [multiple]="true">-->
+      <!--&lt;!&ndash;                                    [suggestions]="searchDirective.searchResults"&ndash;&gt;-->
+      <!--&lt;!&ndash;                                    (completeMethod)="searchDirective.asyncSearch($event,searchService.searchFunds)"&ndash;&gt;-->
+
+      <!--                    </p-autoComplete>-->
+      <!--                </div>-->
+      <!--            </div>-->
+
+      <div class="p-col-3 form-group">
+        <label class="control-label">Region</label>
+        <country-tree #countryTreeComponent formControlName="regions"></country-tree>
+      </div>
+
+      <div class="p-col-3 form-group">
+        <label class="control-label">{{ 'COMPANY.SECTOR' | translate }}</label>
+        <p-autoComplete
+          formControlName="internalSectors"
+          field="value"
+          [forceSelection]="true"
+          [multiple]="true"
+          [dropdown]="true"
+          [suggestions]="searchDirective.searchResults"
+          (completeMethod)="searchDirective.syncSearch($event, filterParams.africinvestSector, 'value')"
+        >
+        </p-autoComplete>
+      </div>
+
+      <!--            <div class="p-col-3 form-group">-->
+      <!--                <label class="control-label">{{ 'COMPANY.SECTOR' | translate }}</label>-->
+      <!--                <p-autoComplete  field="value" [forceSelection]="true"-->
+      <!--                                [multiple]="true" [dropdown]="true">-->
+      <!--&lt;!&ndash;                                 [suggestions]="searchDirective.searchResults"&ndash;&gt;-->
+      <!--&lt;!&ndash;                                (completeMethod)="searchDirective.syncSearch($event,filterParams.africinvestSector,'value')">&ndash;&gt;-->
+      <!--                </p-autoComplete>-->
+      <!--            </div>-->
+
+      <div class="p-col-3 form-group">
+        <div class="form-group btn-inline-input">
+          <button
+            type="button"
+            pButton
+            label="Reset"
+            class="gray-btn"
+            (click)="resetFilter(); countryTreeComponent.resetTree(); sectorTreeComponent.resetTree()"
+          ></button>
+          <button pButton label="Filter" class="orange-btn" (click)="filter()"></button>
+        </div>
+      </div>
+    </div>
+  </form>
+</div>
+<p-table
+  id="companySelectionTable"
+  #dt
+  [columns]="pTableColumns"
+  [value]="companiesPage"
+  [scrollable]="true"
+  scrollHeight="500px"
+  [paginator]="true"
+  [rows]="pTablePaginator.pageSize"
+  [totalRecords]="pTablePaginator.totalRecords"
+  (onPage)="getPage($event)"
+>
+  <ng-template pTemplate="header" let-columns>
+    <tr>
+      <th>
+        <p-checkbox
+          name="invitation"
+          binary="true"
+          [ngModel]="isAllSelected"
+          (ngModelChange)="onIsAllSelectedChange($event)"
+          class="ui-checkbox checkbox"
+        ></p-checkbox>
+      </th>
+      <th *ngFor="let col of columns">
+        {{ col.header }}
+      </th>
+    </tr>
+  </ng-template>
+  <ng-template pTemplate="body" let-company>
+    <tr>
+      <td>
+        <p-checkbox
+          name="invitation"
+          binary="true"
+          [(ngModel)]="company.isSelected"
+          class="ui-checkbox checkbox"
+        ></p-checkbox>
+      </td>
+      <td>
+        {{ company.name }}
+      </td>
+      <td [pTooltip]="concatSectors(company.sectors)" tooltipPosition="bottom">
+        {{ concatSectors(company.sectors) | limitTo : '25' }}
+      </td>
+      <td>
+        <div *ngIf="company.country != '-'" class="country-flag">
+          <img src="assets/img/countryFlag/{{ company.country.name | firstLetterUppercase : '_' }}.png" />
+        </div>
+        <span class="ccy-name" *ngIf="company.country != '-'">{{ company.country.name }}</span>
+      </td>
+      <td>
+        <div
+          *ngIf="company.currency != '-'"
+          class="currency-flag currency-flag-{{ company.currency.name.toLowerCase() }}"
+        ></div>
+        <span *ngIf="company.currency != '-'" class="ccy-name">{{ company.currency.name }}</span>
+      </td>
+      <td>
+        {{ company.office?.officeName }}
+      </td>
+    </tr>
+  </ng-template>
+  <ng-template pTemplate="emptymessage" let-columns>
+    <tr class="no-record-found">
+      <td [attr.colspan]="columns.length">No records found</td>
+    </tr>
+  </ng-template>
+</p-table>
+<p-footer id="companySelectionActions">
+  <button type="button" pButton (click)="cancel()" label="Cancel" class="gray-btn"></button>
+  <button type="submit" pButton (click)="save()" label="Save" class="orange-btn"></button>
+</p-footer>
+<p-toast></p-toast>

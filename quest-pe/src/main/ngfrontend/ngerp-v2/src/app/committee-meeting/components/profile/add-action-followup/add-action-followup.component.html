@@ -1,0 +1,116 @@
+<form #PF="ngForm">
+  <div class="p-grid">
+    <div id="followUpAddDecision" class="form-group p-col-6">
+      <label class="control-label required">{{ 'TABLE.DECISION' | translate }}</label>
+      <div
+        #Action
+        class="p-grid"
+        froala-directive
+        (invalidPlainText)="Action.invalid = $event"
+        [(text)]="actionFollowUp.action"
+        name="action"
+      ></div>
+      <div *ngIf="submitted && actionFollowUp.action.length == 0" class="msg">
+        {{ 'REQUIRED.REQUIRED_DECISION' | translate }}
+      </div>
+    </div>
+    <div id="followUpOwners" class="form-group p-col-6">
+      <label class="control-label required">{{ 'TABLE.OWNERS' | translate }}</label>
+
+      <app-search-auto-complete
+        [searchableEntities]="searchEntitiesForFollowupOwner"
+        [(model)]="actionFollowUp.owners"
+        [isFieldRequired]="true"
+        [requireMessage]="'REQUIRED.REQUIRED_OWNERS' | translate"
+        isMultipleSelection="true"
+      >
+      </app-search-auto-complete>
+    </div>
+  </div>
+  <div class="p-grid">
+    <div id="followUpDeadlines" class="form-group p-col-6" *featureToggle="'TABLE.INITIAL_DEADLINE'">
+      <label class="control-label">{{ 'TABLE.INITIAL_DEADLINE' | translate }}</label>
+      <p-calendar
+        #InitialDate="ngModel"
+        name="InitDate"
+        [(ngModel)]="actionFollowUp.initialDate"
+        [showIcon]="true"
+        dateFormat="dd/mm/yy"
+      ></p-calendar>
+    </div>
+    <div class="form-group p-col-6" *featureToggle="'TABLE.UPDATED_DEADLINE'">
+      <label class="control-label">{{ 'TABLE.UPDATED_DEADLINE' | translate }}</label>
+      <p-calendar
+        #UpdatedDate="ngModel"
+        [required]="true"
+        name="UpdtDate"
+        [(ngModel)]="actionFollowUp.updatedDate"
+        [showIcon]="true"
+        dateFormat="dd/mm/yy"
+      ></p-calendar>
+    </div>
+  </div>
+  <div class="p-grid">
+    <div id="followUpStatus" class="form-group p-col-6" *featureToggle="'TABLE.STATUS'">
+      <label class="control-label">{{ 'TABLE.STATUS' | translate }}</label>
+      <p-autoComplete
+        search-directive
+        #status="ngModel"
+        [required]="true"
+        name="status"
+        #searchDirective="searchDirective"
+        [(ngModel)]="actionFollowUp.statusObj"
+        [suggestions]="searchDirective.searchResults"
+        field="value"
+        [forceSelection]="true"
+        (completeMethod)="searchDirective.syncSearch($event, statuses, 'value')"
+        [minLength]="1"
+        [dropdown]="true"
+        (onClear)="actionFollowUp.statusObj = null"
+      ></p-autoComplete>
+    </div>
+    <div id="followUpReminder" class="form-group p-col-6" *featureToggle="'COMMITTEE.REMINDER_BEFORE_N_DAY'">
+      <label class="control-label">{{ 'COMMITTEE.REMINDER_BEFORE_N_DAY' | translate }}</label>
+      <input
+        type="text"
+        number-format
+        pInputText
+        name="rmd"
+        (number)="actionFollowUp.reminderBefore = $event"
+        [stringToNumber]="actionFollowUp.reminderBefore != null ? actionFollowUp.reminderBefore.toString(10) : ''"
+      />
+    </div>
+  </div>
+  <div class="p-grid">
+    <div id="followUpComment" class="form-group p-col-12">
+      <label class="control-label">{{ 'TABLE.COMMENT' | translate }}</label>
+      <div
+        #Comment
+        class="p-grid"
+        froala-directive
+        (invalidPlainText)="Comment.invalid = $event"
+        [(text)]="actionFollowUp.comment"
+        name="comment"
+      ></div>
+    </div>
+  </div>
+</form>
+<p-footer>
+  <div>
+    <button
+      class="gray-btn"
+      type="button"
+      label="{{ 'BUTTON.CANCEL' | translate }}"
+      pButton
+      (click)="cancel()"
+    ></button>
+    <button
+      id="saveButton"
+      class="orange-btn"
+      type="button"
+      label="{{ 'BUTTON.SAVE' | translate }}"
+      pButton
+      (click)="save(Comment.invalid || Action.invalid)"
+    ></button>
+  </div>
+</p-footer>

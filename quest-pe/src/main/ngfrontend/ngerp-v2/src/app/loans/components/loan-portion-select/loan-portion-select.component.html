@@ -1,0 +1,45 @@
+<p-toast></p-toast>
+<p-table
+  #Simulationtable
+  [value]="data.loan.portions"
+  [scrollable]="true"
+  scrollHeight="300px"
+  [totalRecords]="data.loan.portions.length"
+>
+  <ng-template pTemplate="header">
+    <tr>
+      <th class="date-col">NB</th>
+      <th>Date of Repayment</th>
+      <th>Capital</th>
+      <th>Principal</th>
+      <th>Interest rate(%)</th>
+      <th>Interest Repayment</th>
+      <th>Interests Capitalization</th>
+      <th>Total Repayment</th>
+      <th></th>
+    </tr>
+  </ng-template>
+  <ng-template pTemplate="body" let-portion let-rowIndex="rowIndex">
+    <tr>
+      <td class="date-col">{{ rowIndex + 1 }}</td>
+      <td>{{ portion.repaymentDate | date : 'dd/MM/yyyy' }}</td>
+      <td>{{ portion.restCapital | numberFormat }}</td>
+      <td>{{ portion.principal | numberFormat }}</td>
+      <td>{{ portion.interestRate }}</td>
+      <td>{{ portion.interests | numberFormat }}</td>
+      <td>{{ portion.interestsCapitalization | numberFormat }}</td>
+      <td>{{ portion.totalRepayment | numberFormat }}</td>
+      <td>
+        <p-checkbox
+          [(ngModel)]="portion.selected"
+          binary="true"
+          (onChange)="onPortionSelect($event, rowIndex)"
+        ></p-checkbox>
+      </td>
+    </tr>
+  </ng-template>
+</p-table>
+<p-footer class="p-col-12 footer-dialog">
+  <button type="button" pButton (click)="cancel()" label="Cancel" class="gray-btn"></button>
+  <button type="button" pButton (click)="save()" label="Save" class="orange-btn"></button>
+</p-footer>

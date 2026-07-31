@@ -1,0 +1,169 @@
+<p-toast></p-toast>
+<form #DealForm="ngForm">
+  <div class="p-grid">
+    <div class="form-group p-col-6">
+      <label class="control-label required">Investment type </label>
+
+      <div>
+        <p-autoComplete
+          #searchDirective="searchDirective"
+          search-directive
+          #InvestmentType="ngModel"
+          [required]="true"
+          name="investmentType"
+          [(ngModel)]="investmentType"
+          [suggestions]="searchDirective.searchResults"
+          field="value"
+          [forceSelection]="true"
+          (completeMethod)="searchDirective.syncSearch($event, investmentTypes, 'value')"
+          [minLength]="1"
+          styleClass="autocomplete"
+          inputStyleClass="autocomplete-input"
+          [ngClass]="{ 'isInvalid-autocomplete': (dealSubmitted || InvestmentType.dirty) && InvestmentType.invalid }"
+          [dropdown]="true"
+          (onClear)="investmentType = null"
+          [disabled]="isFollowOn"
+        >
+        </p-autoComplete>
+        <div *ngIf="InvestmentType.invalid && (dealSubmitted || InvestmentType.dirty)" class="msg">
+          Investment type is required
+        </div>
+      </div>
+    </div>
+
+    <div class="form-group p-col-6">
+      <label class="control-label required">Investing entity </label>
+
+      <div>
+        <p-autoComplete
+          #InvestingEntity="ngModel"
+          [required]="true"
+          name="investingEntity"
+          [(ngModel)]="newDeal.investmentEntities.firstInvestment.investmentEntity"
+          [suggestions]="searchDirective.searchResults"
+          field="name"
+          [forceSelection]="true"
+          (completeMethod)="searchDirective.syncSearch($event, funds, 'name')"
+          [minLength]="1"
+          styleClass="autocomplete"
+          inputStyleClass="autocomplete-input"
+          [ngClass]="{ 'isInvalid-autocomplete': (dealSubmitted || InvestingEntity.dirty) && InvestingEntity.invalid }"
+          [dropdown]="true"
+          (onClear)="newDeal.investmentEntities.firstInvestment.investmentEntity = null"
+          [disabled]="isFollowOn"
+        >
+        </p-autoComplete>
+      </div>
+      <div *ngIf="InvestingEntity.invalid && (dealSubmitted || InvestingEntity.dirty)" class="msg">
+        Investment entity is required
+      </div>
+    </div>
+  </div>
+
+  <div class="p-grid">
+    <div class="form-group p-col-6">
+      <label class="control-label required">Deal size</label>
+
+      <div>
+        <input
+          (number)="newDeal.totalDealSize = $event"
+          [stringToNumber]="newDeal.totalDealSize != null ? newDeal.totalDealSize.toString(10) : ''"
+          number-format
+          (keydown)="onDelete($event)"
+          pInputText
+          type="text"
+          (emptyNumber)="emptyDealSize = $event"
+          [ngClass]="{ isInvalid: (dealSubmitted && emptyDealSize) || emptyDealSize }"
+        />
+      </div>
+      <div *ngIf="emptyDealSize || (dealSubmitted && emptyDealSize)" class="msg">Deal size is required</div>
+    </div>
+
+    <div class="form-group p-col-6" *ngIf="!isFollowOn">
+      <label class="control-label required">Source type</label>
+
+      <div>
+        <p-autoComplete
+          #SrcType="ngModel"
+          [required]="true"
+          name="srcType"
+          [(ngModel)]="newDeal.sourceType"
+          [suggestions]="searchDirective.searchResults"
+          field="value"
+          [forceSelection]="true"
+          (completeMethod)="searchDirective.syncSearch($event, sourceTypes, 'value')"
+          [minLength]="1"
+          styleClass="autocomplete"
+          inputStyleClass="autocomplete-input"
+          [ngClass]="{ 'isInvalid-autocomplete': (dealSubmitted || SrcType.dirty) && SrcType.invalid }"
+          [dropdown]="true"
+          (onClear)="newDeal.sourceType = null"
+        >
+        </p-autoComplete>
+        <div *ngIf="SrcType.invalid && (dealSubmitted || SrcType.dirty)" class="msg">Source type is required</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="p-grid" [ngClass]="{ hide: isFollowOn }">
+    <div class="form-group p-col-6">
+      <label class="control-label required">Source name</label>
+      <p-autoComplete
+        #SourceName
+        #sourceName="ngModel"
+        #SearchDirective="searchDirective"
+        search-directive
+        (completeMethod)="
+          SearchDirective.asyncSearch($event, searchService.foundFundsInvestorsOtherCompaniesContactsUsers)
+        "
+        (onClear)="newDeal.sourceName = null"
+        [(ngModel)]="newDeal.sourceName"
+        [dropdown]="true"
+        [required]="true"
+        [ngClass]="{ 'isInvalid-autocomplete': (dealSubmitted || sourceName.dirty) && sourceName.invalid }"
+        [forceSelection]="true"
+        [minLength]="1"
+        [size]="15"
+        [suggestions]="SearchDirective.searchResults"
+        field="name"
+        name="sourceName"
+      >
+      </p-autoComplete>
+      <div *ngIf="sourceName.invalid && (dealSubmitted || sourceName.dirty)" class="msg">Source name is required</div>
+    </div>
+    <div class="form-group p-col-6">
+      <label class="control-label required">Confidential</label>
+
+      <div class="p-grid">
+        <div class="form-group p-col-6">
+          <p-radioButton
+            name="confidentialCheckbox"
+            value="true"
+            label="Yes"
+            [(ngModel)]="isConfidential"
+          ></p-radioButton>
+        </div>
+        <div class="form-group p-col-6">
+          <p-radioButton
+            name="confidentialCheckbox"
+            value="false"
+            label="No"
+            [(ngModel)]="isConfidential"
+          ></p-radioButton>
+        </div>
+        <div class="msg" *ngIf="dealSubmitted && isConfidential == null">Confidentiality specification is required</div>
+      </div>
+    </div>
+  </div>
+
+  <p-footer class="p-col-12 footer-dialog">
+    <button type="button" pButton (click)="cancel()" label="Cancel" class="gray-btn"></button>
+    <button
+      type="button"
+      pButton
+      (click)="saveCompanyDeal(SourceName.invalid)"
+      label="Save"
+      class="orange-btn"
+    ></button>
+  </p-footer>
+</form>

@@ -1,0 +1,92 @@
+<form name="coInvestorForm" novalidate>
+	<div class="modal-header">
+		<h5 class="modal-title">{{title}}</h5>
+		<i class="fa fa-times-circle close-btn" aria-hidden="true" ng-click="cancel()"></i>
+	</div>
+	<div class="modal-body">
+		<div class="form-group form-inline form-elements company-col no-margin-bottom no-caret">	
+			<label class="label-width-modal control-label">Name<span class="required">*</span></label>
+			<div class="content-ui-select">			
+				<ui-select ng-model="coInvestor.name" theme="selectize" ng-disabled="disabled"  title="Name" name="Name" tab-hide-component=".ui-select-choices" custom-option='{"buttonText": "Add contact","buttonText2": "Add Other Company","control" : "addSummarizedContact()" , "control2" : "addOtherCompany()"}' ui-select-open-on-focus required>
+				    <ui-select-match placeholder="Name">{{$select.selected.name}}
+	                        <a title="Clear" id="cancel" class="fa fa-times clear-button" ng-click="$select.clear($event);"></a></ui-select-match>			    
+				    </ui-select-match>
+				    <ui-select-choices refresh="refreshNameListParameters($select.search)"  repeat="name in nameListParameters | filter: {name: $select.search}">
+				   		<i class="fa " aria-hidden="true" ng-class="{'fa-briefcase':name.type == 'INVESTOR', 'fa-user' : name.type =='CONTACT',
+				    	'fa-building-o' : name.type == 'COMPANY' ,'fa fa-building' : name.type == 'OTHER_COMPANY', 'fa-money' : name.type == 'FUND'}"></i>
+				   		<span ng-bind-html="name.name | highlight: $select.search"></span>
+				    </ui-select-choices>
+	  			</ui-select>
+	  			<span class="spinner-load-icon modal-spinner" ng-show="showInvestorSpinner">
+			  		<i class="fa fa-circle-o-notch fa-spin"></i>
+		  		</span>
+		  		<i class="fa fa-exclamation-triangle modal-spinner icon-red" ng-if="coInvestorForm.Name.$invalid && !coInvestorForm.Name.$pristine" aria-hidden="true" ></i>
+			</div>
+	  		<span class="required msg-error" ng-show="coInvestorForm.Name.$invalid && !coInvestorForm.Name.$pristine">Name is required</span>
+		</div>
+		
+		<div class="form-group form-inline form-elements clearfx">					 
+			<label class="label-width-modal control-label">&nbsp;</label>
+		<div class="form-group form-inline form-elements clearfx">
+			<label class="checkbox-label text_label">Invited</label>
+			<span class="checkbox-modal">
+				<input type="checkbox" id="check-1" class="checkbox" ng-model="coInvestor.invited"/>
+				<label class="checkbox-label" for="check-1"></label>   
+			</span>
+		</div>
+		<div class="form-group form-inline form-elements clearfx">
+			<label class="checkbox-label text_label">Made</label>
+			<span class="checkbox-modal">
+				<input type="checkbox" id="check-2" class="checkbox" ng-model="coInvestor.made"/>
+				<label class="checkbox-label" for="check-2"></label>   
+			</span>
+		</div>
+		<div class="form-group form-inline form-elements clearfx">
+			<label class="checkbox-label text_label">Declined</label>
+			<span class="checkbox-modal">
+				<input type="checkbox" id="check-3" class="checkbox" ng-model="coInvestor.declined"/>
+				<label class="checkbox-label" for="check-3"></label>   
+			</span>
+		</div>	 
+		</div> 
+		
+		<div class="form-group form-inline form-elements no-margin-bottom modal-autcomp">	
+			<label class="label-width-modal control-label">Currency</label>
+			<ui-select ng-model="coInvestor.currency" theme="selectize" ng-disabled="disabled"  title="Currency" name="Currency" ui-select-open-on-focus>
+			    <ui-select-match placeholder="Currency" ng-click="$select.clear($event)">{{$select.selected.name}}
+                       <a title="Clear" id="cancel" class="fa fa-times clear-button" ng-click="$select.clear($event);"></a></ui-select-match>
+			    </ui-select-match>
+			    <ui-select-choices repeat="currency in coInvestorParameters.currencies | filter: {name: $select.search}">
+			   		<span ng-bind-html="currency.name | highlight: $select.search"></span>
+			    </ui-select-choices>
+  			</ui-select>
+		</div>
+		
+		<div class="form-group form-inline form-elements">	
+			<label class="label-width-modal control-label">Amount</label>
+			<input  name="activitySubject" number-input class="form-control" type="text" placeholder="Amount" ng-model="coInvestor.amount"/>  
+		</div>
+		
+		<div class="form-group form-inline form-elements modal-autcomp no-caret">	
+			<label class="label-width-modal control-label">Instrument</label>
+			<input  name="activitySubject" class="form-control" type="text" placeholder="Instrument" ng-model="coInvestor.instrument"/>  
+		</div>
+		
+		<div class="form-group form-inline form-elements modal-autcomp no-caret">	
+			<label class="label-width-modal control-label">Sourced by</label>
+			<input  name="activitySubject" class="form-control" type="text" placeholder="Sourced by" ng-model="coInvestor.sourcedBy"/> 
+		</div>
+	
+				<div class="form-group form-inline form-elements froala-modal">	
+						<label class="label-width-modal control-label">Reason of rejection</label>
+<!-- 			<div style="overflow: auto;" ng-bind-html="activity.notes" ng-class="{'error-input': activity.notes.length > 1000}" class="form-control textarea-comp scroll-style" name="notes" placeholder="notes" rows="2"></div> -->
+ 			<textarea froala="froalaOptions" ng-model="coInvestor.reasonOfRejection"></textarea>
+ 			<a href ng-click="getTextEditor('reasonOfRejection')"><i class="fa fa-ellipsis-h text-editor " aria-hidden="true"   ></i></a>
+<!--  			<i class="fa fa-ellipsis-h text-editor" aria-hidden="true" ng-click="getTextEditor('notes')"></i> -->
+		</div>
+	</div>
+	<div class="modal-footer">
+	 	<button class="btn btn-default"  ng-click="cancel()" >Cancel</button>
+		<button ng-disabled="coInvestorForm.$invalid" class="btn btn-complete" ng-click="save()">Save</button>
+	</div>
+</form>

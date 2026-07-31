@@ -1,0 +1,92 @@
+<p-fieldset legend="{{ 'GRANT.PROMOTER_INFO' | translate }}">
+  <div class="p-grid input-information">
+    <div class="form-group p-col-12">
+      <label class="control-label required">{{ 'CONTACTS.FULL_NAME' | translate }}</label>
+      <input
+        #PromoterFullName
+        #promoterFullNameInput="ngModel"
+        (invalidInput)="PromoterFullName.invalid = $event"
+        [(ngModel)]="promoterFullName"
+        [ngClass]="{
+          isInvalid: (submitted || promoterFullNameInput.dirty) && promoterFullNameInput.invalid
+        }"
+        class="CDinput"
+        input-validation
+        name="promoterFullName"
+        pInputText
+        required
+        type="text"
+      />
+      <div *ngIf="promoterFullNameInput.invalid && (submitted || promoterFullNameInput.dirty)" class="msg">
+        {{ 'CONTACTS.LAST_NAME_REQUIRED' | translate }}
+      </div>
+    </div>
+  </div>
+
+  <div class="form-group p-col-12">
+    <label class="control-label required">{{ 'CONTACTS.NATIONALITY' | translate }}</label>
+    <p-autoComplete
+      #SearchDirective="searchDirective"
+      #nationality="ngModel"
+      (completeMethod)="SearchDirective.syncSearch($event, nationalities, 'value')"
+      [(ngModel)]="promoter.nationality"
+      [dropdown]="true"
+      [minLength]="1"
+      [suggestions]="SearchDirective.searchResults"
+      field="value"
+      name="nationality"
+      search-directive
+    >
+    </p-autoComplete>
+  </div>
+
+  <div class="p-grid input-information">
+    <div class="form-group p-col-12">
+      <label class="control-label">{{ 'CONTACTS.CIN' | translate }}</label>
+      <div>
+        <input
+          #Cin
+          #cinPassport="ngModel"
+          (invalidInput)="cinPassport.invalid = $event"
+          [(ngModel)]="promoter.cinPassport"
+          [ngClass]="{
+            isInvalid: (submitted || cinPassport.dirty) && cinPassport.invalid
+          }"
+          class="CDinput"
+          input-validation
+          name="cinPassport"
+          pInputText
+          type="text"
+        />
+      </div>
+    </div>
+  </div>
+
+  <div class="p-grid input-information">
+    <div class="form-group p-col-12">
+      <label class="control-label">{{ 'CONTACTS.ADDRESS' | translate }}</label>
+      <input
+        #Address
+        #address="ngModel"
+        (invalidInput)="promoter.addresses[0].address = $event"
+        [(ngModel)]="promoter.addresses[0].address"
+        [ngClass]="{
+          isInvalid: (submitted || address.dirty) && address.invalid
+        }"
+        class="CDinput"
+        input-validation
+        name="address"
+        pInputText
+        required
+        type="text"
+      />
+    </div>
+  </div>
+
+  <div class="p-grid input-information">
+    <div class="form-group p-col-12">
+      <label class="control-label">{{ 'CONTACTS.PHONE' | translate }} </label>
+      <input #phone [(ngModel)]="promoter.mainPhone" class="CDinput" name="phone" pInputText type="text" />
+    </div>
+  </div>
+</p-fieldset>

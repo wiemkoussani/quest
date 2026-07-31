@@ -1,0 +1,37 @@
+<form [formGroup]="fundRaisingFilterForm">
+  <div>
+    <div class="p-row-6 form-group">
+      <label class="control-label">Fund</label>
+      <div class="ui-inputgroup">
+        <span class="ui-inputgroup-addon"><i class="fas fa-search"></i></span>
+        <p-autoComplete
+          formControlName="funds"
+          #searchDirective="searchDirective"
+          search-directive
+          [forceSelection]="true"
+          [multiple]="true"
+          [suggestions]="searchDirective.searchResults"
+          (completeMethod)="searchDirective.asyncSearch($event, searchService.searchFunds)"
+          field="name"
+        >
+        </p-autoComplete>
+      </div>
+    </div>
+
+    <div class="p-row-6 form-group">
+      <label class="control-label">Investor</label>
+      <div class="ui-inputgroup">
+        <span class="ui-inputgroup-addon"><i class="fas fa-search"></i></span>
+        <p-autoComplete
+          formControlName="investors"
+          [forceSelection]="true"
+          [multiple]="true"
+          [suggestions]="searchDirective.searchResults"
+          (completeMethod)="searchDirective.asyncSearch($event, searchService.searchInvestors)"
+          field="name"
+        >
+        </p-autoComplete>
+      </div>
+    </div>
+  </div>
+</form>

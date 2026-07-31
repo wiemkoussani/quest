@@ -1,0 +1,43 @@
+<form #FormDefaultValueConfig="ngForm" novalidate>
+  <div class="p-grid form-group">
+    <label class="control-label">Default {{ defaultValueLabel }}</label>
+    <p-autoComplete
+      #defaultVal="ngModel"
+      name="defaultValue"
+      [(ngModel)]="defaultValue"
+      #SearchDirective="searchDirective"
+      search-directive
+      [suggestions]="SearchDirective.searchResults"
+      field="value"
+      [forceSelection]="true"
+      (completeMethod)="SearchDirective.syncSearch($event, defaultValueParameters, 'value')"
+      [size]="30"
+      [minLength]="1"
+      [dropdown]="true"
+      (onClear)="defaultValue = null"
+    >
+    </p-autoComplete>
+    <!--  <div *ngIf="!isModifiableParam && (submitted || defaultVal.dirty) && defaultVal.invalid" class="msg">
+            Default {{defaultValueLabel}}is required /** [ngClass]="{ 'isInvalid-autocomplete': !isModifiableParam && (submitted || defaultVal.dirty) && defaultVal.invalid }"
+          [required]="!isModifiableParam"
+          </div> -->
+  </div>
+  <!--   <div class="p-grid">
+        <div class="p-col-4">
+          <label class="control-label">Editable</label>
+        </div>
+        <div class="p-col-8">
+          <p-checkbox name="modifiableParam" [(ngModel)]="isModifiableParam" binary="true"></p-checkbox>
+        </div>
+      </div> -->
+</form>
+<p-footer>
+  <button type="button" pButton (click)="cancel()" label="Cancel" class="gray-btn"></button>
+  <button
+    type="button"
+    pButton
+    (click)="saveDefaultValueConfig(FormDefaultValueConfig)"
+    label="Save"
+    class="orange-btn"
+  ></button>
+</p-footer>

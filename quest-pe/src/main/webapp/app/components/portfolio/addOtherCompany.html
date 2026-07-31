@@ -1,0 +1,37 @@
+<form name="companyForm" novalidate>
+	<div class="modal-header">
+		<h5 class="modal-title">Add other company </h5>
+		<i class="fa fa-times-circle close-btn" aria-hidden="true" ng-click="cancel()"></i>
+	</div>
+	<div class="modal-body">
+	
+		<div class="form-group form-inline form-elements company-col ">	
+			<label class="label-width-modal control-label">Company name<span class="required">*</span></label>
+			<input name="companyName" ng-class="{'error-input':companyForm.companyName.$invalid && !companyForm.companyName.$pristine}" class="form-control" type="text" placeholder="Company name" ng-model="company.name" required/> 
+			<i class="fa fa-exclamation-triangle icon-red" ng-if="companyForm.companyName.$invalid && !companyForm.companyName.$pristine" aria-hidden="true"></i>
+			<span class="required msg-error"  ng-show="companyForm.companyName.$invalid && !companyForm.companyName.$pristine">Company name is required</span> 
+		</div>
+		
+		<div class="form-group form-inline form-elements comp-select">	
+			<label class="label-width-modal control-label">Country<span class="required">*</span></label>
+			<tree-country-component regions="otherCompanyParameters.countries" show-last-level-country="showLastLevelCountry" model="company.countries" is-required="true"></tree-country-component>
+  			<span class="required msg-error"  ng-show="companyForm.countryTree.$invalid && !companyForm.countryTree.$pristine">Company country is required</span> 
+		</div>
+		
+		<div class="form-group form-inline form-elements company-col">
+	     <label class="label-width-modal control-label">Type<span class="required">*</span></label>
+			<ui-select ng-model="company.type" theme="selectize" ng-disabled="disabled"  title="Choose company type" name="companyType" ui-select-open-on-focus required>
+			    <ui-select-match placeholder="Select or search a company type in the list...">{{$select.selected.value}}</ui-select-match>
+			    <ui-select-choices repeat="type in otherCompanyParameters.types | filter: $select.search">
+			      <span ng-bind-html="type.value | highlight: $select.search"></span>
+			    </ui-select-choices>
+  			</ui-select>
+			<span class="required msg-error"  ng-show="companyForm.companyType.$invalid && !companyForm.companyType.$pristine">Company type is required</span> 
+		</div>
+		
+	</div>
+	<div class="modal-footer">
+	 	<button class="btn btn-default"  ng-click="cancel()" >Cancel</button>
+		<button ng-disabled="companyForm.$invalid" class="btn btn-complete" ng-click="save()">Save</button>
+	</div>
+</form>

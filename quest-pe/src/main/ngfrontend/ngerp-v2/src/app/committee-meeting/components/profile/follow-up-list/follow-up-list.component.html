@@ -1,0 +1,95 @@
+<p-toast></p-toast>
+<div id="committeeFollowUpSection">
+  <div class="header-component p-grid">
+    <div class="p-col-4">
+      <label class="component-title">{{ 'COMMITTEE.FOLLOW_UP' | translate }}</label>
+    </div>
+    <div
+      class="p-col-8"
+      align="right"
+      *ngIf="
+        !dealOverviewMode && !fundMode && !companyMode && featureToggleService.isVisible('COMMITTEE.ADD_FOLLOW_UP')
+      "
+    >
+      <button
+        id="addFollowUpBtn"
+        pButton
+        type="button"
+        label="{{ 'COMPONENT_NAME.ADD_FOLLOW_UP' | translate }}"
+        class="orange-btn"
+        (click)="addFollowUp()"
+      ></button>
+    </div>
+  </div>
+
+  <q-table
+    id="committeeFollowUpsTable"
+    [value]="followUps"
+    [showSearchBar]="true"
+    [tableUtil]="tableUtil"
+    (td)="tableDirective = $event"
+  >
+    <ng-template qTemplate="topic" let-followUp>{{ followUp.committeeTopic?.topic }}</ng-template>
+    <ng-template qTemplate="deal" let-followUp>{{ followUp.committeeTopic?.deal?.dealName }}</ng-template>
+    <ng-template qTemplate="type" let-followUp>{{ followUp.committeeType?.value }}</ng-template>
+    <ng-template qTemplate="date" let-followUp>{{ followUp.date | date : 'dd/MM/yyyy' }}</ng-template>
+    <ng-template qTemplate="decision" let-followUp>
+      <button
+        pButton
+        [pTooltip]="followUp.committeeDecision?.value"
+        icon="{{ responseIconList[followUp.committeeDecision?.icon] }}"
+        class="icon-btn"
+        [ngClass]="responseClassMap[followUp.committeeDecision?.icon]"
+      ></button>
+    </ng-template>
+    <ng-template qTemplate="relatedTo" let-followUp>{{ followUp.committeeTopic?.relatedTo?.shortName }} </ng-template>
+    <ng-template qTemplate="attachement" let-followUp>
+      <button
+        pButton
+        [disabled]="followUp.attachement.length == 0"
+        icon="fa fa-eye"
+        class="icon-btn blue-border-btn"
+        (click)="showDocumentsList(followUp.attachement)"
+        pTooltip="show attachements "
+        tooltipPosition="top"
+      ></button>
+    </ng-template>
+
+    <ng-template qTemplate="discussion" let-followUp>
+      <div *ngIf="followUp.discussion != undefined" [froalaView]="followUp.discussion"></div>
+    </ng-template>
+
+    <ng-template qTemplate="controlButtons" let-followUp>
+      <td [ngClass]="featureToggleService.isVisible('AUDIT.VIEW_HISTORY') ? 'tab-col-3btn' : 'tab-col-2btn'">
+        <div id="followUpActions">
+          <button
+            *ngIf="!data?.readOnly"
+            class="icon-btn blue-border-btn"
+            icon="fa fa-pencil"
+            pButton
+            (click)="editFollowUp(followUp)"
+            [disabled]="!isFollowUpViewable(followUp)"
+          ></button>
+          <button
+            *ngIf="!data?.readOnly"
+            class="icon-btn gray-border-btn"
+            (click)="removeFollowUp(followUp)"
+            [disabled]="!isFollowUpDeletable(followUp)"
+            pButton
+            type="button"
+            icon="pi pi-trash"
+          ></button>
+          <button
+            *ngIf="featureToggleService.isVisible('AUDIT.VIEW_HISTORY') && !data?.isReadOnlyAccessRights"
+            pButton
+            type="button"
+            icon="pi pi-file"
+            class="ui-button-secondary"
+            (click)="viewHistory(followUp)"
+            class="gray-border-btn icon-btn"
+          ></button>
+        </div>
+      </td>
+    </ng-template>
+  </q-table>
+</div>

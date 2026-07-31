@@ -1,0 +1,1380 @@
+<p-toast></p-toast>
+<p-toast></p-toast>
+
+<div id="esgSnapshotSection" class="scroll-inside">
+  <div class="p-grid">
+    <div class="p-col-12 p-toolbar-group-right">
+      <button
+        pButton
+        label="View History"
+        class="blue-btn"
+        *ngIf="featureToggleService.isVisible('ESG.VIEW_HISTORY')"
+        (click)="viewHistory()"
+      ></button>
+      <button
+        pTooltip="{{ 'BUTTON.EXPORT' | translate }}"
+        tooltipPosition="top"
+        pButton
+        icon="fa fa-cloud-download"
+        type="button"
+        Class="icon-btn icon-30 blue-border-icon"
+        (click)="exportFicheESG()"
+      ></button>
+    </div>
+    <div class="p-col-6 sm-12">
+      <p-fieldset id="projectCompanyField" legend="{{ 'ESG.ESGFIRSTTAP' | translate }}">
+        <div class="p-grid">
+          <div class="form-group p-col-6">
+            <label class="control-label">{{ 'ESG.PROJECT_COMPANY' | translate }}</label>
+            <input
+              class="project-company"
+              type="text"
+              pInputText
+              [(ngModel)]="ficheParameter.companyName"
+              [disabled]="true"
+            />
+          </div>
+          <div class="form-group p-col-6">
+            <label
+              class="control-label sector"
+              *ngIf="featureToggleService.isApplicable('SECTORS_MODE.PRIMARY_SECONDARY_SECTOR')"
+              >{{ 'COMPANY.PRIMARY_SECTOR' | translate }}</label
+            >
+            <label class="control-label sector" *ngIf="featureToggleService.isApplicable('SECTORS_MODE.GICS_SECTOR')">{{
+              'COMPANY.SECTOR_GICS' | translate
+            }}</label>
+            <p-chips [(ngModel)]="ficheParameter.displayedSectors" [disabled]="true" styleClass="ships-width"></p-chips>
+          </div>
+        </div>
+        <div
+          class="p-grid"
+          *ngIf="
+            featureToggleService.isApplicable('SECTORS_MODE.PRIMARY_SECONDARY_SECTOR') &&
+            featureToggleService.isVisible('ESG.SUB_INDUSTRY')
+          "
+        >
+          <div class="form-group p-col-12">
+            <label class="control-label">{{ 'ESG.SUB_INDUSTRY' | translate }}</label>
+            <p-chips
+              [(ngModel)]="ficheParameter.displayedGroupIndustry"
+              [disabled]="true"
+              styleClass="ships-width"
+            ></p-chips>
+          </div>
+        </div>
+
+        <div class="p-grid" *ngIf="!featureToggleService.isVisible('ESG.OTHER_PRIMARY_MARKET')">
+          <div class="form-group p-col-6">
+            <label class="control-label">{{ 'ESG.COUNTRY' | translate }}</label>
+            <input
+              type="text"
+              pInputText
+              [ngModel]="ficheParameter.country == null ? '' : ficheParameter.country.name"
+              [disabled]="true"
+            />
+          </div>
+          <div class="p-col-6 no-padding" *ngIf="!featureToggleService.isVisible('ESG.OTHER_PRIMARY_MARKET')">
+            <div class="p-grid">
+              <div class="form-group p-col-6">
+                <label class="control-label">{{ 'ESG.TOWNS' | translate }}</label>
+                <input
+                  #Town
+                  input-validation
+                  (invalidInput)="Town.invalid = $event"
+                  type="text"
+                  pInputText
+                  [(ngModel)]="ficheESG.towns"
+                />
+              </div>
+              <div class="form-group p-col-6">
+                <label class="control-label">{{ 'ESG.KM_FROM_CAPITAL' | translate }}</label>
+                <input
+                  #TownKm
+                  input-validation
+                  (invalidInput)="TownKm.invalid = $event"
+                  type="text"
+                  pInputText
+                  [(ngModel)]="ficheESG.kmFromCapital"
+                />
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="p-grid">
+          <div class="form-group label-container">
+            <label class="control-label">{{ 'ESG.INVESTMENT_DATE' | translate }}</label>
+            <p-calendar [showIcon]="true" [(ngModel)]="ficheESG.investmentDate" dateFormat="dd/mm/yy" disabled>
+            </p-calendar>
+          </div>
+          <div class="form-group label-container" *ngIf="featureToggleService.isVisible('ESG.DATE_ACTION_PLAN')">
+            <label class="control-label">{{ 'ESG.DATE_ACTION_PLAN' | translate }}</label>
+            <p-calendar [showIcon]="true" [(ngModel)]="ficheESG.actionPlanDate" dateFormat="dd/mm/yy"></p-calendar>
+          </div>
+        </div>
+        <div class="p-grid">
+          <div class="form-group label-container">
+            <label class="control-label">{{ 'ESG.INVESTMENT_AMOUNT' | translate }}</label>
+            <input
+              type="text"
+              pInputText
+              [ngModel]="ficheParameter.investmentAmount | number : '1.0-0'"
+              [disabled]="true"
+            />
+          </div>
+          <div class="no-padding label-container" [hidden]="!featureToggleService.isVisible('ESG.SHAREHOLDING')">
+            <div class="p-grid">
+              <div class="form-group p-col-12">
+                <label class="control-label"> {{ 'ESG.POSITIONINFUND' | translate }}</label>
+                <input
+                  #FundPosition
+                  input-validation
+                  (invalidInput)="FundPosition.invalid = $event"
+                  type="text"
+                  pInputText
+                  [(ngModel)]="ficheESG.posInFund"
+                />
+              </div>
+              <!--<div class="form-group p-col-6">-->
+              <!--<label class="control-label">E&S Category</label>-->
+              <!--<input type="text" [(ngModel)]="ficheParameter.environmentalCategory.value" pInputText [disabled]="true">-->
+              <!--</div>-->
+            </div>
+          </div>
+        </div>
+        <div class="p-grid">
+          <div id="hseDirectorSelector" class="form-group p-col-6">
+            <label class="control-label">{{ 'ESG.HSE_DIRECTOR' | translate }}</label>
+            <div class="p-inputgroup">
+              <span class="p-inputgroup-addon"><i class="fas fa-search"></i></span>
+              <p-autoComplete
+                #SearchDirective="searchDirective"
+                search-directive
+                [(ngModel)]="ficheESG.contacts"
+                #contacts="ngModel"
+                field="fullName"
+                [forceSelection]="true"
+                (onClear)="ficheESG.contacts = null"
+                [suggestions]="SearchDirective.searchResults"
+                (completeMethod)="SearchDirective.asyncSearch($event, searchService.getContactsSearchResults)"
+                [multiple]="true"
+                (onSelect)="addFullName($event)"
+              >
+                <!-- <ng-template let-cont pTemplate="item" let-idx="index">
+                                                                                                                                                                                                                                                                                                                                                  <div class="ui-helper-clearfix">
+                                                                                                                                                                                                                                                                                                                                                    <div>{{ cont.firstName + ' ' + cont.lastName }}</div>
+                                                                                                                                                                                                                                                                                                                                                  </div>
+                                                                                                                                                                                                                                                                                                                                                </ng-template> -->
+                <ng-template let-selected pTemplate="selectedItem">
+                  <span *ngIf="selected" class="selected-container">
+                    <img [src]="imageEntry[selected.id] || 'assets/img/user-1.png'" class="image-container-selected" />
+
+                    <span class="selected">{{ selected.firstName + ' ' + selected.lastName }}</span>
+                  </span>
+                </ng-template>
+                <ng-template let-entry pTemplate="item">
+                  {{ processAutoCompleteEntry(entry) }}
+                  <div class="p-grid search-content">
+                    <div class="p-col-fixed" width="25px">
+                      <span class="dropdown-icon">
+                        <i class="container">
+                          <img
+                            [src]="imageEntry[entry.id] || 'assets/img/user-1.png'"
+                            [ngClass]="imageEntry[entry.id] ? 'image-static-container' : 'image-container'"
+                        /></i>
+                      </span>
+                    </div>
+                    <div class="p-col">
+                      <span class="name-container">
+                        <span class="name">
+                          {{ entry.firstName + ' ' + entry.lastName }}
+                        </span>
+                        <i class="first-level-description">{{ getDescriptionContact(entry.id) }}</i>
+                      </span>
+
+                      <div>
+                        <img *ngIf="countryEntry[entry.id]" [src]="countryEntry[entry.id]" class="country-container" />
+                      </div>
+                    </div>
+                  </div>
+                </ng-template>
+              </p-autoComplete>
+            </div>
+
+            <!-- <div class="msg" [hidden]="contacts.valid ||  contacts.pristine">
+                                                                                                                                                                                                                                                                                                Contact is required
+                                                                                                                                                                                                                                                                                            </div> -->
+          </div>
+          <div class="form-group p-col-6" *featureToggle="'ESG.CATEGORY'">
+            <label class="control-label">{{ 'ESG.CATEGORY' | translate }}</label>
+            <p-autoComplete
+              [(ngModel)]="ficheESG.eAndgCategory"
+              [suggestions]="SearchDirective.searchResults"
+              field="value"
+              [forceSelection]="true"
+              (completeMethod)="SearchDirective.syncSearch($event, ficheParameter.eandsCategories, 'value')"
+              [minLength]="1"
+              [dropdown]="true"
+              (onClear)="ficheESG.eAndgCategory = null"
+            >
+            </p-autoComplete>
+          </div>
+          <div class="form-group p-col-6" *featureToggle="'ESG.SCORING_AT_ENTRY'">
+            <label class="control-label">{{ 'ESG.SCORING_AT_ENTRY' | translate }} </label>
+            <input
+              *ngIf="!featureToggleService.isEnabledParameter('Scoring')"
+              input-validation
+              type="text"
+              pInputText
+              [(ngModel)]="ficheESG.scoringAtEntryCustom"
+            />
+            <p-autoComplete
+              *ngIf="featureToggleService.isEnabledParameter('Scoring')"
+              [(ngModel)]="ficheESG.scoringAtEntry"
+              [suggestions]="SearchDirective.searchResults"
+              field="value"
+              [forceSelection]="true"
+              (completeMethod)="SearchDirective.syncSearch($event, ficheParameter.scorings, 'value')"
+              [minLength]="1"
+              [dropdown]="true"
+              (onClear)="ficheESG.scoringAtEntry = null"
+            >
+            </p-autoComplete>
+          </div>
+          <div class="form-group p-col-6" *featureToggle="'ESG.SCORING_CURRENT'">
+            <label class="control-label">{{ 'ESG.SCORING_CURRENT' | translate }}</label>
+            <input
+              *ngIf="!featureToggleService.isEnabledParameter('Scoring')"
+              input-validation
+              type="text"
+              pInputText
+              [(ngModel)]="ficheESG.currentScoringCustom"
+            />
+            <p-autoComplete
+              *ngIf="featureToggleService.isEnabledParameter('Scoring')"
+              [(ngModel)]="ficheESG.currentScoring"
+              [suggestions]="SearchDirective.searchResults"
+              field="value"
+              [forceSelection]="true"
+              (completeMethod)="SearchDirective.syncSearch($event, ficheParameter.scorings, 'value')"
+              [minLength]="1"
+              [dropdown]="true"
+              (onClear)="ficheESG.currentScoring = null"
+            >
+            </p-autoComplete>
+          </div>
+          <div class="form-group p-col-6" *featureToggle="'ESG.GRADE_AT_ENTRY'">
+            <label class="control-label">{{ 'ESG.GRADE_AT_ENTRY' | translate }}</label>
+            <p-autoComplete
+              [(ngModel)]="ficheESG.gradeAtEntry"
+              [suggestions]="SearchDirective.searchResults"
+              field="value"
+              [forceSelection]="true"
+              (completeMethod)="SearchDirective.syncSearch($event, ficheParameter.grades, 'value')"
+              [minLength]="1"
+              [dropdown]="true"
+              (onClear)="ficheESG.gradeAtEntry = null"
+            >
+            </p-autoComplete>
+          </div>
+          <div class="form-group p-col-6" *featureToggle="'ESG.GRADE_CURRENT'">
+            <label class="control-label">{{ 'ESG.GRADE_CURRENT' | translate }} </label>
+            <p-autoComplete
+              [(ngModel)]="ficheESG.currentGrade"
+              [suggestions]="SearchDirective.searchResults"
+              field="value"
+              [forceSelection]="true"
+              (completeMethod)="SearchDirective.syncSearch($event, ficheParameter.grades, 'value')"
+              [minLength]="1"
+              [dropdown]="true"
+              (onClear)="ficheESG.currentGrade = null"
+            >
+            </p-autoComplete>
+          </div>
+          <div class="form-group p-col-6" *ngIf="featureToggleService.isVisible('ESG.STATUS_ACTION_PLAN')">
+            <label class="control-label">{{ 'ESG.STATUS_ACTION_PLAN' | translate }}</label>
+            <p-autoComplete
+              [(ngModel)]="ficheESG.actionPlanStatus"
+              [suggestions]="SearchDirective.searchResults"
+              field="value"
+              [forceSelection]="true"
+              (completeMethod)="SearchDirective.syncSearch($event, ficheParameter.actionPlanStatus, 'value')"
+              [minLength]="1"
+              [dropdown]="true"
+              (onClear)="ficheESG.actionPlanStatus = null"
+            >
+            </p-autoComplete>
+          </div>
+
+          <div #DrpBox class="form-group p-col-6" [hidden]="!featureToggleService.isVisible('ESG.DROPBOX_LINK')">
+            <label class="control-label">{{ 'ESG.DROPBOX_LINK' | translate }}</label>
+
+            <div *ngIf="ficheESG.dropboxLink != null && !addLink" class="p-grid">
+              <div class="p-col-10">
+                <span class="p-col-4 text-primary" (click)="showLinkSection()">{{ ficheESG.dropboxLink }}</span>
+              </div>
+              <div class="p-col-2">
+                <a *ngIf="!addLink && ficheESG.dropboxLink != null" [href]="ficheESG.dropboxLink" target="_blank">
+                  <button pButton type="button" class="icon-btn blue-border-btn" icon="pi pi-external-link"></button>
+                </a>
+              </div>
+            </div>
+            <div *ngIf="ficheESG.dropboxLink == null && !addLink" class="p-col-12">
+              <span class="editable-link text-primary" (click)="showLinkSection()">{{
+                'ESG.ADD_DROPBOX_LINK' | translate
+              }}</span>
+            </div>
+            <div *ngIf="addLink" class="p-grid">
+              <div class="p-col-8 pull-left no-padding">
+                <input
+                  input-validation
+                  (invalidInput)="DrpBox.invalid = $event"
+                  type="text"
+                  name="dropbox"
+                  pInputText
+                  [(ngModel)]="dropboxLink"
+                />
+              </div>
+              <div class="p-col-4 pull-left no-padding">
+                <button
+                  pButton
+                  type="button"
+                  icon="pi pi-check"
+                  (click)="saveLink()"
+                  class="icon-btn blue-border-btn"
+                ></button>
+                <button
+                  pButton
+                  type="button"
+                  icon="pi pi-times"
+                  (click)="addLink = false"
+                  class="icon-btn blue-border-btn"
+                ></button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="p-grid" *ngIf="featureToggleService.isVisible('ESG.DESCRIPTION_OF_PROJECT')">
+          <div class="form-group p-col-12">
+            <label class="control-label">{{ 'ESG.DESCRIPTION_OF_PROJECT' | translate }}</label>
+            <textarea cols="15" rows="3" [disabled]="true" [(ngModel)]="ficheParameter.description"></textarea>
+          </div>
+        </div>
+
+        <div class="p-grid" *ngIf="featureToggleService.isVisible('DEAL.IMPACT_THESIS')">
+          <div class="form-group p-col-12">
+            <label class="control-label">{{ 'DEAL.IMPACT_THESIS' | translate }}</label>
+            <textarea cols="15" rows="3" [disabled]="true" [(ngModel)]="ficheParameter.impactThesis"></textarea>
+          </div>
+        </div>
+
+        <!--Custom fields for the static Fieldset <<ESGSnapshot>> -->
+        <app-form-renderer
+          [customForm]="customForm"
+          [autoLoad]="false"
+          [entityId]="this.dealId"
+          (isValidOutput)="validCustomFields = $event"
+          (outputValue)="ficheESG.submittedForm = $event"
+          [data]="ficheESG.submittedForm"
+          [isStatic]="true"
+          [staticFieldsetHTML_ID]="'ESG: ESGSnapshot'"
+          [submitted]="submitted"
+          [customTabViewId]="customTabView.id"
+          [customFormModuleName]="'ESG'"
+          [customSectionName]="customSection.sectionName"
+          [relatedToEntity]="data?.relatedToEntity"
+          fieldsLayout="form-group p-col-6"
+          class="p-grid"
+        >
+        </app-form-renderer>
+        <div *ngIf="featureToggleService.isVisible('ESG.SITE_LOCATION')">
+          <p-accordion [multiple]="true">
+            <p-accordionTab header="Region/Site">
+              <div class="p-grid">
+                <div class="form-group p-col-6">
+                  <label class="control-label">{{ 'ESG.COUNTRY' | translate }}</label>
+                  <input
+                    type="text"
+                    pInputText
+                    [ngModel]="ficheParameter.country == null ? '' : ficheParameter.country.name"
+                    [disabled]="true"
+                  />
+                </div>
+                <!-- added for mcp-->
+                <div class="form-group p-col-6" *ngIf="featureToggleService.isVisible('ESG.OTHER_ACTIVE_MARKETS')">
+                  <label class="control-label">{{ 'ESG.OTHER_ACTIVE_MARKETS' | translate }}</label>
+                  <input type="text" pInputText [(ngModel)]="ficheESG.otherPrimaryMarket" />
+                </div>
+                <!-- end -->
+                <div class="p-col-6 no-padding" *ngIf="!featureToggleService.isVisible('ESG.OTHER_PRIMARY_MARKET')">
+                  <div class="p-grid">
+                    <div class="form-group p-col-6">
+                      <label class="control-label">{{ 'ESG.TOWNS' | translate }}</label>
+                      <input
+                        #Town
+                        input-validation
+                        (invalidInput)="Town.invalid = $event"
+                        type="text"
+                        pInputText
+                        [(ngModel)]="ficheESG.towns"
+                      />
+                    </div>
+                    <div class="form-group p-col-6">
+                      <label class="control-label">{{ 'ESG.KM_FROM_CAPITAL' | translate }}</label>
+                      <input
+                        #TownKm
+                        input-validation
+                        (invalidInput)="TownKm.invalid = $event"
+                        type="text"
+                        pInputText
+                        [(ngModel)]="ficheESG.kmFromCapital"
+                      />
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="p-grid" *ngIf="featureToggleService.isVisible('ESG.NUMBER_OF_SITES')">
+                <div class="form-group p-col-6">
+                  <label class="control-label">{{ 'ESG.HEADQUARTER_CITY' | translate }}</label>
+                  <input
+                    #Town
+                    input-validation
+                    (invalidInput)="Town.invalid = $event"
+                    type="text"
+                    pInputText
+                    [(ngModel)]="ficheESG.towns"
+                  />
+                </div>
+                <div class="form-group p-col-6">
+                  <label class="control-label">{{ 'ESG.NUMBER_OF_SITES' | translate }}</label>
+                  <div class="p-inputgroup">
+                    <input
+                      #SitesNumber
+                      input-validation
+                      (invalidInput)="SitesNumber.invalid = $event"
+                      pInputText
+                      type="number"
+                      [(ngModel)]="ficheESG.numberOfSites"
+                    />
+                    <!-- <button class="gray-btn" icon="pi pi-plus" type="button" pButton (click)="addSite()"
+                                                                                                                                                                                                                                                                                                                                                                                                                                                            [disabled]="ficheESG.numberOfSites < 1 || nbOfSiteSections ==ficheESG.numberOfSites || nbOfSiteSections>ficheESG.numberOfSites"></button> -->
+                  </div>
+                </div>
+              </div>
+
+              <div class="header-component p-grid">
+                <div class="p-col-12" align="right">
+                  <button
+                    pButton
+                    type="button"
+                    label="{{ 'ESG.ADD_SITE' | translate }}"
+                    class="orange-btn"
+                    (click)="addSite()"
+                    [disabled]="
+                      ficheESG.numberOfSites < 1 ||
+                      nbOfSiteSections == ficheESG.numberOfSites ||
+                      nbOfSiteSections > ficheESG.numberOfSites
+                    "
+                  ></button>
+                </div>
+              </div>
+              <div class="form-group p-grid" *featureToggle="'ESG.SITE_LOCATION'">
+                <p-table #it [value]="sitesLocation" [scrollable]="true" scrollHeight="110px">
+                  <ng-template pTemplate="header" let-columns>
+                    <tr>
+                      <th>
+                        {{ 'ESG.SITE_LOCATION' | translate }}
+                      </th>
+                      <th *ngIf="featureToggleService.isVisible('ESG.KM_FROM_CAPITAL')">
+                        {{ 'ESG.KM_FROM_CAPITAL' | translate }}
+                      </th>
+                      <th *ngIf="featureToggleService.isVisible('ESG.SITE_CATEGORY')">
+                        {{ 'ESG.SITE_CATEGORY' | translate }}
+                      </th>
+                      <th class="tab-col-2btn"></th>
+                    </tr>
+                  </ng-template>
+                  <ng-template pTemplate="body" let-site let-index="rowIndex">
+                    <tr>
+                      <td>
+                        {{ site.siteLocation }}
+                      </td>
+                      <td *ngIf="featureToggleService.isVisible('ESG.KM_FROM_CAPITAL')">
+                        {{ site.kmFromCapital | number }}
+                      </td>
+                      <td *ngIf="featureToggleService.isVisible('ESG.SITE_CATEGORY')">
+                        <span *ngIf="site.siteCategory">{{ site.siteCategory.value }}</span>
+                      </td>
+                      <td class="tab-col-3btn">
+                        <button
+                          pButton
+                          class="icon-btn blue-border-btn"
+                          icon="fa fa-pencil"
+                          (click)="editSite(site, index)"
+                          *ngIf="!data.readOnly"
+                        >
+                          <!--  *ngIf="task.fieldName=='Status'"> -->
+                        </button>
+                        <button
+                          pButton
+                          class="icon-btn blue-border-btn"
+                          icon="fa fa-trash"
+                          (click)="deleteSite(index)"
+                          *ngIf="!data.readOnly"
+                        >
+                          <!--  *ngIf="task.fieldName=='Status'"> -->
+                        </button>
+                      </td>
+                    </tr>
+                  </ng-template>
+                  <ng-template pTemplate="emptymessage" let-columns>
+                    <tr class="no-record-found">
+                      <td [attr.colspan]="2">
+                        {{ 'TABLE.NO_RECORDS_FOUND' | translate }}
+                      </td>
+                    </tr>
+                  </ng-template>
+                </p-table>
+              </div>
+            </p-accordionTab>
+          </p-accordion>
+        </div>
+      </p-fieldset>
+      <p-fieldset legend="{{ 'ESG.DEVELOPMENT_IMPACT' | translate }}">
+        <div class="p-grid">
+          <div class="form-group p-col-12">
+            <label class="control-label">{{ 'ESG.DEVELOPMENT_IMPACT_STORY' | translate }} </label>
+            <div
+              #FRStory
+              (invalidPlainText)="FRStory.invalid = $event"
+              class="p-grid"
+              froala-directive
+              [(text)]="ficheESG.developmentImpactStory"
+            ></div>
+          </div>
+        </div>
+        <!--Custom fields for the static Fieldset <<DEVELOPMENT_IMPACT>> -->
+        <app-form-renderer
+          [customForm]="customForm"
+          [autoLoad]="false"
+          [entityId]="this.dealId"
+          (isValidOutput)="validCustomFields = $event"
+          (outputValue)="ficheESG.submittedForm = $event"
+          [data]="ficheESG.submittedForm"
+          [isStatic]="true"
+          [staticFieldsetHTML_ID]="'ESG: devImpactFieldset'"
+          [submitted]="submitted"
+          [customTabViewId]="customTabView.id"
+          [customFormModuleName]="'ESG'"
+          [customSectionName]="customSection.sectionName"
+          [relatedToEntity]="data?.relatedToEntity"
+          fieldsLayout="form-group p-col-6"
+          class="p-grid"
+        >
+        </app-form-renderer>
+      </p-fieldset>
+      <div class="p-grid">
+        <div class="p-col-12">
+          <p-accordion styleClass="accordion-header-btn">
+            <p-accordionTab id="enhancementsSection">
+              <p-header>
+                <div class="p-grid">
+                  <div class="p-col-8 accordion-header-title">
+                    {{ 'ESG.ENHANCEMENTS_IMPROVEMENTS' | translate }}
+                  </div>
+                  <div class="p-col-4 no-padding" align="right">
+                    <button
+                      pButton
+                      class="orange-border-btn icon-btn"
+                      icon="pi pi-plus"
+                      (click)="showDialog('enhancement/improvements'); $event.stopPropagation()"
+                    ></button>
+                  </div>
+                </div>
+              </p-header>
+
+              <div *ngIf="ficheESG.enhancements.length == 0" class="section-not-found">
+                {{ 'ESG.NO_ENHANCEMENTS' | translate }}
+              </div>
+              <div *ngIf="ficheESG.enhancements.length > 0">
+                <s-table
+                  (onTableColumnVisibilityChange)="updateEnhancementTableColumnsVisibility($event)"
+                  (onEdit)="editEnhancement($event.entity)"
+                  [sTableConfig]="sTableConfig"
+                  [tableColumns]="enhancementTableColumns"
+                  [elements]="ficheESG.enhancements"
+                >
+                  <ng-template qTemplate="description" let-enhancement>
+                    <td [froalaView]="enhancement.description != undefined ? enhancement.description : null"></td>
+                  </ng-template>
+
+                  <ng-template appTableButtons [headerName]="'Options'" let-enhancement>
+                    <button
+                      pButton
+                      icon="fa fa-pencil"
+                      class="icon-btn blue-border-btn"
+                      *ngIf="!data.readOnly"
+                      (click)="editEnhancement(enhancement)"
+                    ></button>
+                    <button
+                      pButton
+                      icon="fa fa-trash"
+                      class="icon-btn gray-border-btn"
+                      *ngIf="!data.readOnly"
+                      (click)="deleteEnhancement(enhancement)"
+                    ></button>
+                    <button
+                      *ngIf="featureToggleService.isVisible('AUDIT.VIEW_HISTORY')"
+                      pButton
+                      type="button"
+                      icon="pi pi-file"
+                      class="ui-button-secondary"
+                      (click)="viewEnhancementHistory(enhancement)"
+                      class="gray-border-btn icon-btn"
+                    ></button>
+                  </ng-template>
+                </s-table>
+              </div>
+            </p-accordionTab>
+            <p-accordionTab id="visitHistorySection">
+              <p-header>
+                <div class="p-grid">
+                  <div class="p-col-8 accordion-header-title">
+                    {{ 'ESG.VISIT_HISTORY' | translate }}
+                  </div>
+                  <div class="p-col-4 no-padding" align="right">
+                    <button
+                      pButton
+                      class="orange-border-btn icon-btn"
+                      icon="pi pi-plus"
+                      (click)="showDialog('visits history'); $event.stopPropagation()"
+                    ></button>
+                  </div>
+                </div>
+              </p-header>
+              <div class="section-not-found" *ngIf="ficheESG.visitHistory.length == 0">
+                {{ 'ESG.NO_VISIT_HISTORY' | translate }}
+              </div>
+              <div *ngIf="ficheESG.visitHistory.length > 0">
+                <s-table
+                  (onTableColumnVisibilityChange)="updateVisitHistoryTableColumnsVisibility($event)"
+                  (onEdit)="editVisitHistory($event.entity)"
+                  [sTableConfig]="sTableConfig"
+                  [tableColumns]="visitHistoryTableColumns"
+                  [elements]="ficheESG.visitHistory"
+                >
+                  <ng-template qTemplate="date" let-visitHistory>
+                    <td>{{ visitHistory.date | date : 'dd/MM/yy' }}</td>
+                  </ng-template>
+
+                  <ng-template qTemplate="madeByName" let-visitHistory>
+                    <td>{{ visitHistory.madeBy[0]?.name }}</td>
+                  </ng-template>
+
+                  <ng-template appTableButtons [headerName]="'Options'" [buttonNumber]="3" let-visitHistory>
+                    <td
+                      [ngClass]="featureToggleService.isVisible('AUDIT.VIEW_HISTORY') ? 'tab-col-3btn' : 'tab-col-2btn'"
+                    >
+                      <button
+                        pButton
+                        icon="fa fa-pencil"
+                        class="icon-btn blue-border-btn"
+                        *ngIf="!data.readOnly"
+                        (click)="editVisitHistory(visitHistory)"
+                      ></button>
+                      <button
+                        pButton
+                        icon="fa fa-trash"
+                        class="icon-btn gray-border-btn"
+                        *ngIf="!data.readOnly"
+                        (click)="deleteVisitHistory(visitHistory)"
+                      ></button>
+                      <button
+                        *ngIf="featureToggleService.isVisible('AUDIT.VIEW_HISTORY')"
+                        pButton
+                        type="button"
+                        icon="pi pi-file"
+                        class="ui-button-secondary"
+                        (click)="viewVisitHistory(visitHistory)"
+                        class="gray-border-btn icon-btn"
+                      ></button>
+                    </td>
+                  </ng-template>
+                </s-table>
+              </div>
+            </p-accordionTab>
+            <p-accordionTab id="certificationsSection">
+              <p-header>
+                <div class="p-grid">
+                  <div class="p-col-8 accordion-header-title">Certifications</div>
+                  <div class="p-col-4 no-padding" align="right">
+                    <button
+                      pButton
+                      class="orange-border-btn icon-btn"
+                      icon="pi pi-plus"
+                      (click)="showDialog('certifications'); $event.stopPropagation()"
+                    ></button>
+                  </div>
+                </div>
+              </p-header>
+              <div class="section-not-found" *ngIf="ficheESG.certifications.length == 0">
+                {{ 'ESG.NO_CERTIFICATIONS' | translate }}
+                found
+              </div>
+              <div *ngIf="ficheESG.certifications.length > 0">
+                <s-table
+                  (onTableColumnVisibilityChange)="updateCertificationTableColumnsVisibility($event)"
+                  (onEdit)="editCertification($event.entity)"
+                  [sTableConfig]="sTableConfig"
+                  [tableColumns]="certificationsTableColumns"
+                  [elements]="ficheESG.certifications"
+                >
+                  <ng-template appTableButtons [headerName]="'Options'" [buttonNumber]="3" let-certification>
+                    <td
+                      [ngClass]="featureToggleService.isVisible('AUDIT.VIEW_HISTORY') ? 'tab-col-3btn' : 'tab-col-2btn'"
+                    >
+                      <button
+                        pButton
+                        icon="fa fa-pencil"
+                        class="icon-btn blue-border-btn"
+                        *ngIf="!data.readOnly"
+                        (click)="editCertification(certification)"
+                      ></button>
+                      <button
+                        pButton
+                        icon="fa fa-trash"
+                        class="icon-btn gray-border-btn"
+                        *ngIf="!data.readOnly"
+                        (click)="deleteCertification(certification)"
+                      ></button>
+                      <button
+                        *ngIf="featureToggleService.isVisible('AUDIT.VIEW_HISTORY')"
+                        pButton
+                        type="button"
+                        icon="pi pi-file"
+                        class="ui-button-secondary"
+                        (click)="viewCertificationHistory(certification)"
+                        class="gray-border-btn icon-btn"
+                      ></button>
+                    </td>
+                  </ng-template>
+                </s-table>
+              </div>
+            </p-accordionTab>
+            <p-accordionTab *ngIf="featureToggleService.isVisible('ESG.RISK_RATING')">
+              <p-header>
+                <div class="p-grid">
+                  <div class="p-col-8 accordion-header-title">
+                    {{ 'ESG.RISK_RATING' | translate }}
+                  </div>
+                  <div
+                    class="p-col-4 no-padding"
+                    align="right"
+                    *ngIf="!featureToggleService.isVisible('ESG.RISK_LEVELS')"
+                  >
+                    <button
+                      pButton
+                      class="orange-border-btn icon-btn"
+                      icon="pi pi-plus"
+                      (click)="showDialog('risk rating'); $event.stopPropagation()"
+                    ></button>
+                  </div>
+                </div>
+              </p-header>
+              <div *ngIf="!featureToggleService.isVisible('ESG.NO_RISK_RATING_FOUND')">
+                <div class="section-not-found" *ngIf="ficheESG.riskRatings.length == 0">
+                  {{ 'ESG.NO_RISK_RATING_FOUND' | translate }}
+                </div>
+                <div *ngIf="ficheESG.riskRatings.length > 0">
+                  <p-table
+                    #riskRatingTable
+                    [columns]="colsRiskrating"
+                    [value]="ficheESG.riskRatings"
+                    sortMode="multiple"
+                    [totalRecords]="ficheESG.riskRatings.length"
+                    [paginator]="true"
+                    [rows]="3"
+                    (onPage)="onPageChange($event, 'risk')"
+                  >
+                    <ng-template pTemplate="caption">
+                      <div class="table-search-container">
+                        <input
+                          type="text"
+                          pInputText
+                          size="50"
+                          [(ngModel)]="riskFilterWord"
+                          placeholder="Search"
+                          (keyup)="filterDataPage('risk')"
+                          class="table-search"
+                        />
+                      </div>
+                    </ng-template>
+                    <ng-template pTemplate="header" let-columns>
+                      <tr>
+                        <th *ngFor="let col of columns" [pSortableColumn]="col.field">
+                          {{ col.header }}
+                          <p-sortIcon *ngIf="col.header !== 'Options'" [field]="col.field"></p-sortIcon>
+                        </th>
+                      </tr>
+                    </ng-template>
+                    <ng-template pTemplate="body" let-riskRating let-columns="columns">
+                      <tr (dblclick)="editRiskRating(riskRating)">
+                        <td>{{ riskRating.name }}</td>
+                        <td>{{ riskRating.entryLevel.value }}</td>
+                        <td>{{ riskRating.currExitLevel.value }}</td>
+                        <td
+                          [ngClass]="
+                            featureToggleService.isVisible('AUDIT.VIEW_HISTORY') ? 'tab-col-3btn' : 'tab-col-2btn'
+                          "
+                        >
+                          <button
+                            pButton
+                            icon="fa fa-pencil"
+                            class="icon-btn blue-border-btn"
+                            *ngIf="!data.readOnly"
+                            (click)="editRiskRating(riskRating)"
+                          ></button>
+                          <button
+                            pButton
+                            icon="fa fa-trash"
+                            class="icon-btn gray-border-btn"
+                            *ngIf="!data.readOnly"
+                            (click)="deleteRiskRating(riskRating)"
+                          ></button>
+                          <button
+                            *ngIf="featureToggleService.isVisible('AUDIT.VIEW_HISTORY')"
+                            pButton
+                            type="button"
+                            icon="pi pi-file"
+                            class="ui-button-secondary"
+                            (click)="viewRiskRatingHistory(riskRating)"
+                            class="gray-border-btn icon-btn"
+                          ></button>
+                        </td>
+                      </tr>
+                    </ng-template>
+                  </p-table>
+                </div>
+              </div>
+              <div *ngIf="featureToggleService.isVisible('ESG.RISK_LEVELS')">
+                <div class="form-group p-grid">
+                  <div class="p-col-6">
+                    <label class="control-label"> {{ 'ESG.ENVIRONMENTAL_RISK' | translate }}</label>
+                  </div>
+                  <div class="p-col-6">
+                    <p-autoComplete
+                      #SearchDirective="searchDirective"
+                      search-directive
+                      [(ngModel)]="ficheESG.riskLevels.environmentalRisk"
+                      field="value"
+                      [dropdown]="true"
+                      [forceSelection]="true"
+                      (onClear)="ficheESG.riskLevels.environmentalRisk = null"
+                      [suggestions]="SearchDirective.searchResults"
+                      (completeMethod)="SearchDirective.syncSearch($event, conf.levels, 'value')"
+                    >
+                    </p-autoComplete>
+                  </div>
+                </div>
+                <div class="form-group p-grid">
+                  <div class="p-col-6">
+                    <label class="control-label"> {{ 'ESG.SOCIAL_RISK' | translate }} </label>
+                  </div>
+                  <div class="p-col-6">
+                    <p-autoComplete
+                      #SearchDirective="searchDirective"
+                      search-directive
+                      [(ngModel)]="ficheESG.riskLevels.socialRisk"
+                      field="value"
+                      [dropdown]="true"
+                      [forceSelection]="true"
+                      (onClear)="ficheESG.riskLevels.socialRisk = null"
+                      [suggestions]="SearchDirective.searchResults"
+                      (completeMethod)="SearchDirective.syncSearch($event, conf.levels, 'value')"
+                    >
+                    </p-autoComplete>
+                  </div>
+                </div>
+                <div class="form-group p-grid">
+                  <div class="p-col-6">
+                    <label class="control-label">{{ 'ESG.GOVERNANCE_RISK' | translate }} </label>
+                  </div>
+                  <div class="p-col-6">
+                    <p-autoComplete
+                      #SearchDirective="searchDirective"
+                      search-directive
+                      [(ngModel)]="ficheESG.riskLevels.governanceRisk"
+                      field="value"
+                      [dropdown]="true"
+                      [forceSelection]="true"
+                      (onClear)="ficheESG.riskLevels.governanceRisk = null"
+                      [suggestions]="SearchDirective.searchResults"
+                      (completeMethod)="SearchDirective.syncSearch($event, conf.levels, 'value')"
+                    >
+                    </p-autoComplete>
+                  </div>
+                </div>
+              </div>
+            </p-accordionTab>
+          </p-accordion>
+        </div>
+      </div>
+      <div id="riskRatingSection">
+        <app-form-renderer
+          [customForm]="customForm"
+          [autoLoad]="false"
+          [entityId]="this.dealId"
+          (isValidOutput)="validCustomFields = $event"
+          (outputValue)="ficheESG.submittedForm = $event"
+          [data]="ficheESG.submittedForm"
+          [submitted]="submitted"
+          [customTabViewId]="customTabView.id"
+          [customFormModuleName]="'ESG'"
+          [customSectionName]="customSection.sectionName"
+          [relatedToEntity]="data?.relatedToEntity"
+          fieldsetsLayout="p-col-12"
+          class="p-grid"
+        ></app-form-renderer>
+      </div>
+    </div>
+    <div class="p-col-6 sm-12">
+      <div class="p-grid">
+        <div class="p-col-12 esg-checklist">
+          <p-fieldset
+            id="performanceStandardsSection"
+            legend="{{ 'ESG.PERFORMANCE_STANDARD' | translate }}"
+            class="APS"
+          >
+            <div class="p-grid">
+              <div class="p-col-6 checkbox-container">
+                <p-checkbox
+                  name="group2"
+                  class="APS-1"
+                  binary="true"
+                  value="ficheESG.apsValuation.socialAndEnvirAssess.picked"
+                  [readonly]="data.readOnly"
+                  label="PS1 : Social and environmental assessment and management systems"
+                  [(ngModel)]="ficheESG.apsValuation.socialAndEnvirAssess.picked"
+                ></p-checkbox>
+              </div>
+              <div class="p-col-6 checkbox-container">
+                <p-checkbox
+                  name="group2"
+                  binary="true"
+                  class="APS-2"
+                  [readonly]="data.readOnly"
+                  value="ficheESG.apsValuation.labAndworkCond.picked"
+                  label="PS2 : Labor and working conditions"
+                  [(ngModel)]="ficheESG.apsValuation.labAndworkCond.picked"
+                ></p-checkbox>
+              </div>
+              <div class="p-col-6 checkbox-container">
+                <p-checkbox
+                  name="group2"
+                  binary="true"
+                  class="APS-3"
+                  value="ficheESG.apsValuation.pollPrevent.picked"
+                  [readonly]="data.readOnly"
+                  label="PS3 : Pollution prevention and abatement"
+                  [(ngModel)]="ficheESG.apsValuation.pollPrevent.picked"
+                  inputId="technology"
+                ></p-checkbox>
+              </div>
+              <div class="p-col-6 checkbox-container">
+                <p-checkbox
+                  name="group2"
+                  binary="true"
+                  class="APS-4"
+                  [readonly]="data.readOnly"
+                  value="ficheESG.apsValuation.commHealthSafeSec.picked"
+                  label="PS4 : Community health, safety and security"
+                  [(ngModel)]="ficheESG.apsValuation.commHealthSafeSec.picked"
+                  inputId="technology"
+                ></p-checkbox>
+              </div>
+              <div class="p-col-6 checkbox-container">
+                <p-checkbox
+                  name="group2"
+                  binary="true"
+                  class="APS-5"
+                  [readonly]="data.readOnly"
+                  value="ficheESG.apsValuation.landAquiAndInvolReset.picked"
+                  label="PS5 : Land acquisition and involuntary resettlement"
+                  [(ngModel)]="ficheESG.apsValuation.landAquiAndInvolReset.picked"
+                ></p-checkbox>
+              </div>
+              <div class="p-col-6 checkbox-container">
+                <p-checkbox
+                  name="group2"
+                  binary="true"
+                  class="APS-6"
+                  [readonly]="data.readOnly"
+                  value="ficheESG.apsValuation.bioConvAndSustNatResMan.picked"
+                  label="PS6 : Biodiversity conversations and sustainable natural resource "
+                  [(ngModel)]="ficheESG.apsValuation.bioConvAndSustNatResMan.picked"
+                ></p-checkbox>
+              </div>
+              <div class="p-col-6 checkbox-container">
+                <p-checkbox
+                  name="group2"
+                  binary="true"
+                  class="APS-7"
+                  [readonly]="data.readOnly"
+                  value="ficheESG.apsValuation.indigenousPeoples.picked"
+                  label="PS7 : Indigenous peoples"
+                  [(ngModel)]="ficheESG.apsValuation.indigenousPeoples.picked"
+                ></p-checkbox>
+              </div>
+              <div class="p-col-6 checkbox-container">
+                <p-checkbox
+                  name="group2"
+                  binary="true"
+                  class="APS-8"
+                  [readonly]="data.readOnly"
+                  value="ficheESG.apsValuation.culturalHeritage.picked"
+                  label="PS8 : Cultural heritage"
+                  [(ngModel)]="ficheESG.apsValuation.culturalHeritage.picked"
+                  inputId=""
+                ></p-checkbox>
+              </div>
+              <div class="p-col-12">
+                <p class="risk-and-opportunity-btn" (click)="manageRisksAndOpportunities()">
+                  {{ 'ESG.RISK_AND_OPPORTUNITIES' | translate }}
+                </p>
+              </div>
+            </div>
+          </p-fieldset>
+
+          <p-fieldset id="sdgSection" legend="{{ 'ESG.SDG' | translate }}" class="ASD">
+            <div class="p-grid">
+              <div class="p-col-6 checkbox-container">
+                <p-checkbox
+                  name="group2"
+                  binary="true"
+                  class="ASD-1"
+                  value="ficheESG.asdg.noPoverty"
+                  [readonly]="data.readOnly"
+                  label="No Poverty"
+                  [(ngModel)]="ficheESG.asdg.noPoverty"
+                ></p-checkbox>
+              </div>
+
+              <div class="p-col-6 checkbox-container">
+                <p-checkbox
+                  name="group2"
+                  binary="true"
+                  class="ASD-2"
+                  value="ficheESG.asdg.goodHealthandWellBeingforPeople"
+                  [readonly]="data.readOnly"
+                  label="Good Health and Well-Being for people"
+                  [(ngModel)]="ficheESG.asdg.goodHealthandWellBeingforPeople"
+                ></p-checkbox>
+              </div>
+
+              <div class="p-col-6 checkbox-container">
+                <p-checkbox
+                  name="group2"
+                  binary="true"
+                  class="ASD-3"
+                  [readonly]="data.readOnly"
+                  value="ficheESG.asdg.genderEquality"
+                  label="Gender Equality"
+                  [(ngModel)]="ficheESG.asdg.genderEquality"
+                  inputId="technology"
+                ></p-checkbox>
+              </div>
+
+              <div class="p-col-6 checkbox-container">
+                <p-checkbox
+                  name="group2"
+                  binary="true"
+                  class="ASD-4"
+                  [readonly]="data.readOnly"
+                  value="ficheESG.asdg.affordableAndCleanEnergy"
+                  label="Affordable and Clean Energy"
+                  [(ngModel)]="ficheESG.asdg.affordableAndCleanEnergy"
+                  inputId="technology"
+                >
+                </p-checkbox>
+              </div>
+
+              <div class="p-col-6 checkbox-container">
+                <p-checkbox
+                  name="group2"
+                  binary="true"
+                  class="ASD-5"
+                  [readonly]="data.readOnly"
+                  value="ficheESG.asdg.industryInnovationandInfrastructure"
+                  label="Industry, Innovation and Infrastructure"
+                  [(ngModel)]="ficheESG.asdg.industryInnovationandInfrastructure"
+                  inputId="technology"
+                ></p-checkbox>
+              </div>
+
+              <div class="p-col-6 checkbox-container">
+                <p-checkbox
+                  name="group2"
+                  binary="true"
+                  class="ASD-6"
+                  [readonly]="data.readOnly"
+                  value="ficheESG.asdg.sustainableCitiesandCommunities"
+                  label="Sustainable Cities and Communities"
+                  [(ngModel)]="ficheESG.asdg.sustainableCitiesandCommunities"
+                  inputId="technology"
+                >
+                </p-checkbox>
+              </div>
+
+              <div class="p-col-6 checkbox-container">
+                <p-checkbox
+                  name="group2"
+                  binary="true"
+                  class="ASD-7"
+                  [readonly]="data.readOnly"
+                  value="ficheESG.asdg.climateAction"
+                  label="Climate Action"
+                  [(ngModel)]="ficheESG.asdg.climateAction"
+                  inputId="technology"
+                ></p-checkbox>
+              </div>
+
+              <div class="p-col-6 checkbox-container">
+                <p-checkbox
+                  name="group2"
+                  binary="true"
+                  class="ASD-8"
+                  value="ficheESG.asdg.lifeOnLand"
+                  [readonly]="data.readOnly"
+                  label="Life on Land"
+                  [(ngModel)]="ficheESG.asdg.lifeOnLand"
+                  inputId="technology"
+                >
+                </p-checkbox>
+              </div>
+
+              <div class="p-col-6 checkbox-container">
+                <p-checkbox
+                  name="group2"
+                  binary="true"
+                  class="ASD-9"
+                  [readonly]="data.readOnly"
+                  value="ficheESG.asdg.partnershipsfortheGoals"
+                  label="Partnerships for the Goals"
+                  [(ngModel)]="ficheESG.asdg.partnershipsfortheGoals"
+                  inputId="technology"
+                >
+                </p-checkbox>
+              </div>
+
+              <div class="p-col-6 checkbox-container">
+                <p-checkbox
+                  name="group2"
+                  binary="true"
+                  class="ASD-10"
+                  value="ficheESG.asdg.zeroHunger"
+                  [readonly]="data.readOnly"
+                  label="Zero Hunger"
+                  [(ngModel)]="ficheESG.asdg.zeroHunger"
+                ></p-checkbox>
+              </div>
+
+              <div class="p-col-6 checkbox-container">
+                <p-checkbox
+                  name="group2"
+                  binary="true"
+                  class="ASD-11"
+                  [readonly]="data.readOnly"
+                  value="ficheESG.asdg.qualityEducation"
+                  label="Quality Education"
+                  [(ngModel)]="ficheESG.asdg.qualityEducation"
+                ></p-checkbox>
+              </div>
+
+              <div class="p-col-6 checkbox-container">
+                <p-checkbox
+                  name="group2"
+                  binary="true"
+                  class="ASD-12"
+                  [readonly]="data.readOnly"
+                  value="ficheESG.asdg.cleanWaterandSanitation"
+                  label="Clean Water and Sanitation"
+                  [(ngModel)]="ficheESG.asdg.cleanWaterandSanitation"
+                ></p-checkbox>
+              </div>
+
+              <div class="p-col-6 checkbox-container">
+                <p-checkbox
+                  name="group2"
+                  binary="true"
+                  class="ASD-13"
+                  [readonly]="data.readOnly"
+                  value="ficheESG.asdg.decentWorkandEconomicGrowth"
+                  label="Decent Work and Economic Growth"
+                  [(ngModel)]="ficheESG.asdg.decentWorkandEconomicGrowth"
+                  inputId="technology"
+                >
+                </p-checkbox>
+              </div>
+
+              <div class="p-col-6 checkbox-container">
+                <p-checkbox
+                  name="group2"
+                  binary="true"
+                  class="ASD-14"
+                  [readonly]="data.readOnly"
+                  value="ficheESG.asdg.reducedInequalities"
+                  label="Reduced Inequalities"
+                  [(ngModel)]="ficheESG.asdg.reducedInequalities"
+                  inputId="technology"
+                ></p-checkbox>
+              </div>
+
+              <div class="p-col-6 checkbox-container">
+                <p-checkbox
+                  name="group2"
+                  binary="true"
+                  class="ASD-15"
+                  [readonly]="data.readOnly"
+                  value="ficheESG.asdg.responsibleConsumptionandProduction"
+                  label="Responsible Consumption and Production"
+                  [(ngModel)]="ficheESG.asdg.responsibleConsumptionandProduction"
+                  inputId="technology"
+                ></p-checkbox>
+              </div>
+
+              <div class="p-col-6 checkbox-container">
+                <p-checkbox
+                  name="group2"
+                  binary="true"
+                  class="ASD-16"
+                  [readonly]="data.readOnly"
+                  value="ficheESG.asdg.lifeBelowWater"
+                  label="Life Below Water"
+                  [(ngModel)]="ficheESG.asdg.lifeBelowWater"
+                  inputId="technology"
+                ></p-checkbox>
+              </div>
+
+              <div class="p-col-6 checkbox-container">
+                <p-checkbox
+                  name="group2"
+                  binary="true"
+                  class="ASD-17"
+                  [readonly]="data.readOnly"
+                  value="ficheESG.asdg.peaceJusticeandStrongInstitutions"
+                  label="Peace,Justice and Strong Institutions"
+                  [(ngModel)]="ficheESG.asdg.peaceJusticeandStrongInstitutions"
+                  inputId="technology"
+                >
+                </p-checkbox>
+              </div>
+            </div>
+          </p-fieldset>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="p-grid">
+    <div class="p-col-12">
+      <p-fieldset id="incidentsAccidentsSection" legend="Incidents/Accidents">
+        <div class="p-col-12" align="right">
+          <button
+            type="button"
+            label="{{ 'COMPONENT_NAME.ADD_INCIDENT_ACCIDENT' | translate }}"
+            pButton
+            pRipple
+            class="orange-btn"
+            (click)="showDialog('incidents/accidents'); $event.stopPropagation()"
+          ></button>
+        </div>
+        <div class="section-not-found" *ngIf="ficheESG.incidents.length == 0">
+          {{ 'ESG.NO_INCIDENT_ACCIDENT' | translate }}
+        </div>
+        <div *ngIf="ficheESG.incidents.length > 0">
+          <s-table
+            (onTableColumnVisibilityChange)="updateIncidentTableColumnsVisibility($event)"
+            (onEdit)="editIncident($event.entity)"
+            [sTableConfig]="sTableConfig"
+            [tableColumns]="incidentTableColumns"
+            [elements]="ficheESG.incidents"
+          >
+            <ng-template qTemplate="date" let-incident>
+              <td>{{ incident.date | date : 'dd/MM/yy' }}</td>
+            </ng-template>
+
+            <ng-template qTemplate="type" let-incident>
+              <td>{{ incident.type.value | limitTo : 10 }}</td>
+            </ng-template>
+
+            <ng-template qTemplate="contextualInfos" let-incident>
+              <td [froalaView]="incident?.contextualInfos"></td>
+            </ng-template>
+
+            <ng-template qTemplate="workRelated" let-incident>
+              <td class="tab-col-2btn">
+                <i *ngIf="incident.workRelated" class="fa fa-check"></i>
+                <i *ngIf="!incident.workRelated" class="fa fa-times"></i>
+              </td>
+            </ng-template>
+
+            <ng-template qTemplate="cause" let-incident>
+              <td [froalaView]="incident?.cause"></td>
+            </ng-template>
+
+            <ng-template qTemplate="actionsTaken" let-incident>
+              <td [froalaView]="incident?.actionsTaken"></td>
+            </ng-template>
+
+            <ng-template appTableButtons [headerName]="'Options'" [buttonNumber]="3" let-incident>
+              <td [ngClass]="featureToggleService.isVisible('AUDIT.VIEW_HISTORY') ? 'tab-col-3btn' : 'tab-col-2btn'">
+                <button
+                  pButton
+                  icon="fa fa-pencil"
+                  class="icon-btn blue-border-btn"
+                  *ngIf="!data.readOnly"
+                  (click)="editIncident(incident)"
+                ></button>
+                <button
+                  pButton
+                  icon="fa fa-trash"
+                  class="icon-btn gray-border-btn"
+                  *ngIf="!data.readOnly"
+                  (click)="deleteIncident(incident)"
+                ></button>
+                <button
+                  *ngIf="featureToggleService.isVisible('AUDIT.VIEW_HISTORY')"
+                  pButton
+                  type="button"
+                  icon="pi pi-file"
+                  class="ui-button-secondary"
+                  (click)="viewIncidentHistory(incident)"
+                  class="gray-border-btn icon-btn"
+                ></button>
+              </td>
+            </ng-template>
+          </s-table>
+        </div>
+      </p-fieldset>
+    </div>
+  </div>
+</div>
+<div *ngIf="hasUpdateAccessOperation()" class="footer-div">
+  <p-footer id="esgFooter" class="sm-4">
+    <button class="gray-btn" pButton pRipple type="button" label="{{ 'BUTTON.CANCEL' | translate }}"></button>
+    <button
+      class="orange-btn"
+      pButton
+      pRipple
+      type="button"
+      (click)="save(ficheESG, FundPosition.invalid || DrpBox.invalid || FRStory.invalid)"
+      [disabled]="!true"
+      label="{{ 'BUTTON.SAVE' | translate }}"
+    ></button>
+  </p-footer>
+</div>
+<div #certification></div>
+<div #enhancement></div>
+<div #incident></div>
+<div #riskRating></div>
+<div #visitHistory></div>

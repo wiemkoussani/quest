@@ -1,0 +1,113 @@
+<page-loader show-loader="loaderPage"></page-loader>
+<div notifybar class="notif-comp"></div>
+<div class="actions-view">
+	<span class="actions-view-container clearfx">
+		<button class="btn btn-default actions-btn" ng-click="addCapitalCall(entity)">
+			<i class="fa fa-university" aria-hidden="true"></i>
+			Add Capital Call & Dist
+		</button>	
+	</span>
+	<div class="form-inline clearfx advanced-search-container">
+	    <div class="pull-right">
+	    	<button class="btn advanced-search" ng-click="showUpload = !showUpload" ng-class>
+	    		<span><i class="fa fa-cloud-upload" aria-hidden="true"></i></span>
+			</button>
+			<button class="btn advanced-search" ng-click="getCapitalCallAndDistParameters()">
+				<span><i class="fa fa-search-plus" aria-hidden="true"></i></span>
+	    	</button>
+	    </div>
+    </div>
+	<!---------------------------------------------------------------->
+	<div class="upload-container clearfx" uib-collapse="!showUpload">
+		<div class="clearfx">					
+			<div class="pull-right">
+				<input type="file" accept=".csv" name="activityDocuments" id="file" class="inputfile" multiple ng-model="filesToUpload[0].name"/>
+				<label for="file">
+					<i class="fa fa-plus-circle" aria-hidden="true"></i>
+				    CSV file
+				</label> 
+				<button class="btn btn-default btn-import" ng-disabled="filesToUpload.length==0" ng-click="uploadFiles()">
+					<i  class="fa fa-cloud-upload btn-import bg-color-upload" aria-hidden="true"> Import</i>
+				</button>		
+			</div>
+		</div>
+		
+		<div  class="selected-file-container">
+			<div class="uploaded-file" ng-show="filesToUpload.length>0">						
+				<span class="progress-label">{{filesToUpload[filesToUpload.length-1].name}}							
+	               	<i ng-click="removeFromUploader(filesToUpload[filesToUpload.length-1])" class="fa fa-times-circle remove-file" aria-hidden="true"></i>		                
+				</span>
+	               <div class="file-size">
+	               	<span>{{filesToUpload[filesToUpload.length-1].humanSize}}</span>
+	               </div>
+	               <progress style="width:95%;" value="{{filesToUpload[filesToUpload.length-1].loaded}}" max="{{filesToUpload[filesToUpload.length-1].size}}"></progress>
+			</div>
+			<div class="uploaded-file" ng-if="uploadedFile">
+	            	<span>{{uploadedFile.name}}</span>
+	            	<a ng-href="/africinvest-erp/rest/erp/files/download/{{uploadedFile.id}}">
+	          			<i class="fa fa-download download-file" aria-hidden="true"></i>
+	          		</a>						
+			</div>
+	    </div>			
+   </div>
+   <!---------------------------------------------------------------->	
+   <!-- ------------------research-------------- -->	
+   <div class="container-filter ">			
+		<div class="container-form" uib-collapse="!filterElement">
+			<div class="form-inline search-row clearfx">	
+				<div class="form-group no-padding-right comp-select">
+					<label class="label-form control-label label-width">Fund</label>
+					<input ng-model="title" class="form-control edt-text-width" type="text" placeholder="Fund" name="fund" ng-disabled="true" />  			 
+				</div>				 
+				<div class="form-group no-padding-right comp-select">
+					<label class="label-form control-label label-width">Investor</label>				 
+					<div class="content-ui-select">
+						<ui-select multiple ng-model="filter.investors" theme="bootstrap" sortable="true" close-on-select="false" ui-select-open-on-focus>
+		    	 			<ui-select-match placeholder="Investor">{{$item.name}}</ui-select-match>
+							<ui-select-choices refresh="refreshInvestorsParameters($select.search)" repeat="investor in investors | filter: {name: $select.search}">
+								<i class="fa fa-building"></i>
+								<span>{{investor.name}}</span>
+							</ui-select-choices>
+						</ui-select>
+						<div class="linear-activity" ng-show="showInvestorLoader">
+				  			<div class="indeterminate"></div>
+						</div>
+					</div>	
+				</div>
+				<div class="form-group no-padding-right comp-select">
+					<label class="label-form control-label label-width">Start Date</label>
+					<input type="text" class="form-control date-contact text-width-date" style="width : 185px !important;" uib-datepicker-popup="dd/MM/yyyy" ui-mask="99/99/9999" model-view-value="true" show-button-bar="false" datepicker-options="{showWeeks:false}" ng-model="filter.startDate" ng-change="changeModel(filter.startDate)" name="alertStartDate" popup-placement="bottom-left" is-open="firstOpened" />
+					<span class="input-group-btn">
+						<button type="button" class="btn btn-default btn-icon" ng-click="firstOpened = !firstOpened"><i class="glyphicon glyphicon-calendar"></i></button>
+					</span>
+				</div>
+				<div class="form-group no-padding-right comp-select">
+					<label class="label-form control-label label-width">End Date</label>
+					<input type="text" class="form-control date-contact text-width-date" style="width : 185px !important;" uib-datepicker-popup="dd/MM/yyyy" ui-mask="99/99/9999" model-view-value="true" show-button-bar="false" datepicker-options="{showWeeks:false}" ng-model="filter.endDate" ng-change="changeModel(filter.endDate)" name="alertEndDate" popup-placement="bottom-left" is-open="opened" />
+					<span class="input-group-btn">
+						<button type="button" class="btn btn-default btn-icon" ng-click="opened = !opened"><i class="glyphicon glyphicon-calendar"></i></button>
+					</span>
+				</div>
+				<div class="form-group no-padding-right comp-select ">
+					<label class="label-form control-label label-width">Type Cashflow</label>
+				    <ui-select multiple ng-model="filter.typeCashflow" theme="bootstrap" sortable="true" close-on-select="false" title="types" name="types" ui-select-open-on-focus >
+						<ui-select-match placeholder="Type">{{$item.value}}</ui-select-match>
+						<ui-select-choices repeat="type in capitalCallParam.typeCashflow| filter: {value: $select.search}">
+							<i class="fa fa-building-o"></i>
+						    <span>{{type.value}}</span>
+						</ui-select-choices>
+					</ui-select>				 
+				</div>
+			</div>
+			<div class="btn-filter-search clearfx">
+				<div class="pull-right">					
+			    	<input type="reset" class="btn btn-filter-tab" value="Reset" ng-click="resetFilter()">
+					<input type="submit" class="btn btn-filter-tab btn-proceed-filter" value="Filter" ng-click="filterResult(itemsPerPage)">
+				</div>
+			</div>
+		</div>
+	</div>	
+</div>
+<div class="actions-results">
+	<custom-grid theme="grid-theme" class="scrollable" ng-if="showGrid" show-footer="true" column-defs="columnDefs" data="data" options="options" pagination-options="paginationOptions" exporter-file-name="'Capital calls and dists'"></custom-grid>
+</div>

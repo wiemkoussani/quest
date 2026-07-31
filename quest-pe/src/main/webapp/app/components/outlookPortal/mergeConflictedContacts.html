@@ -1,0 +1,100 @@
+<form name="mergeForm" novalidate>
+	<div class="modal-header">
+		<h5 class="modal-title">Merge</h5>
+		<i class="fa fa-times-circle close-btn" aria-hidden="true" ng-click="cancel()"></i>
+	</div>
+	<div class="modal-body merge-modal">
+		<div class="form-inline clearfx">					 
+			<div class="form-group col-md-6 no-padding-right">
+				<label class="label-width-modal control-label">First Name</label>
+				<input class="form-control" type="text" placeholder="First Name" name="firstName" ng-model="conflictedContact.firstName" disabled/>
+				<i class="fa fa-check icon-mail" aria-hidden="true" ng-class="{'icon-main-mail':choice['firstName']}" ng-click="check(1,'firstName')"></i>
+			</div>
+			<div class="form-group col-md-6 no-padding-right">
+				<label class="label-width-modal  control-label">First Name</label>
+				<input class="form-control" type="text" placeholder="First Name" name="firstName" ng-model="identicalContact.firstName" disabled/>
+				<i class="fa fa-check icon-mail" aria-hidden="true" ng-class="{'icon-main-mail':!choice['firstName']}" ng-click="check(2,'firstName')"></i>
+			</div>
+		</div>
+		
+		<div class="form-inline clearfx">	
+			<div class="form-group col-md-6 no-padding-right">
+				<label class="label-width-modal control-label">Last Name</label>
+				<input class="form-control text-width-fund" type="text" placeholder="Last Name" name="lastName" ng-model="conflictedContact.lastName" disabled/>
+				<i class="fa fa-check icon-mail" aria-hidden="true" ng-class="{'icon-main-mail':choice['lastName']}" ng-click="check(1,'lastName')"></i>
+			</div>
+			<div class="form-group col-md-6 no-padding-right">
+				<label class="label-width-modal control-label">Last Name</label>
+				<input class="form-control" type="text" placeholder="Last Name" name="lastName" ng-model="identicalContact.lastName" disabled/>
+				<i class="fa fa-check icon-mail" aria-hidden="true" ng-class="{'icon-main-mail':!choice['lastName']}" ng-click="check(2,'lastName')"></i>
+			</div>
+		</div>
+		
+		<div class="form-inline clearfx">					 
+			<div class="form-group col-md-6 no-padding-right">
+				<label class="label-width-modal control-label">Employed by</label>
+				<input class="form-control" type="text" placeholder="Employed by" name="lastName" ng-model="conflictedContact.employee.name" disabled/>
+				<i class="fa fa-check icon-mail" aria-hidden="true" ng-class="{'icon-main-mail':choice['employee']}" ng-click="check(1,'employee')"></i>
+			</div>
+			<div class="form-group col-md-6 no-padding-right">
+				<label class="label-width-modal control-label">Employed by</label>
+				<input class="form-control" type="text" placeholder="Employed by" name="lastName" ng-model="identicalContact.employedBy.name" disabled/>
+				<i class="fa fa-check icon-mail" aria-hidden="true" ng-class="{'icon-main-mail':!choice['employee']}" ng-click="check(2,'employee')"></i>
+			</div>
+		</div>
+		<div class="form-inline clearfx">
+			<div class="form-group col-md-6 no-padding-right">
+				<label class="label-width-modal control-label">Job Title</label>
+				<input class="form-control" type="text" placeholder="Job Title" name="lastName" ng-model="conflictedContact.jobTitle" disabled/>
+				<i class="fa fa-check icon-mail" aria-hidden="true" ng-class="{'icon-main-mail':choice['jobTitle']}" ng-click="check(1,'jobTitle')"></i>
+			</div>
+			<div class="form-group col-md-6 no-padding-right">
+				<label class="label-width-modal control-label">Job Title</label>
+				<input class="form-control" type="text" placeholder="Job Title" name="lastName" ng-model="identicalContact.jobTitle" disabled/>
+				<i class="fa fa-check icon-mail" aria-hidden="true" ng-class="{'icon-main-mail':!choice['jobTitle']}" ng-click="check(2,'jobTitle')"></i>
+			</div>				 			
+		</div>
+		<div class="form-inline clearfx">
+			<div class="form-group col-md-6 no-padding-right">
+				<label class="label-width-modal control-label">Address</label>
+				<input class="form-control" type="text" placeholder="Address" name="lastName" ng-model="conflictedContact.address" disabled/>
+				<i class="fa fa-check icon-mail" aria-hidden="true" ng-class="{'icon-main-mail':choice['address']}" ng-click="check(1,'address')"></i>
+			</div>
+  			<div class="form-group col-md-6 no-padding-right">
+				<label class="label-width-modal control-label">Address</label>
+				<input class="form-control" type="text" placeholder="Address" name="lastName" ng-model="identicalContact.address" disabled/>
+				<i class="fa fa-check icon-mail" aria-hidden="true" ng-class="{'icon-main-mail':!choice['address']}" ng-click="check(2,'address')"></i>
+			</div>
+		</div>
+		
+		<div class="form-inline clearfx">					 
+			<div class="form-group col-md-6 no-padding-right">
+				<label class="label-width-modal control-label">Main mail</label>
+				<input class="form-control" type="text" placeholder="Main mail" name="lastName" ng-model="conflictedContact.email" disabled/>
+				<i class="fa fa-check icon-mail" aria-hidden="true" ng-class="{'icon-main-mail':choice['mainMail']}" ng-click="check(1,'mainMail')"></i>
+			</div>
+			<div class="form-group col-md-6 no-padding-right">
+				<label class="label-width-modal control-label">Main mail</label>
+				<input class="form-control" type="text" placeholder="Main mail" name="lastName" ng-model="identicalContact.mainMail" disabled/>
+				<i class="fa fa-check icon-mail" aria-hidden="true" ng-class="{'icon-main-mail':!choice['mainMail']}" ng-click="check(2,'mainMail')"></i>
+			</div>
+		</div>
+		
+		<div class="form-inline clearfx">
+			<div class="form-group col-md-6 no-padding-right">
+				<label class="label-width-modal control-label">Main phone</label>
+				<input class="form-control" type="text" placeholder="Main phone" name="lastName" ng-model="conflictedContact.phone" disabled/>
+				<i class="fa fa-check icon-mail" aria-hidden="true" ng-class="{'icon-main-mail':choice['phone']}" ng-click="check(1,'phone')"></i>
+			</div>
+  			<div class="form-group col-md-6 no-padding-right">
+				<label class="label-width-modal control-label">Main phone</label>
+				<input class="form-control" type="text" placeholder="Main phone" name="lastName" ng-model="identicalContact.mainPhone" disabled/>
+				<i class="fa fa-check icon-mail" aria-hidden="true" ng-class="{'icon-main-mail':!choice['phone']}" ng-click="check(2,'phone')"></i>
+			</div>
+		</div>
+	</div>
+	<div class="modal-footer">
+	 	<button type="button" class="btn btn-default" type="submit" ng-click="cancel()" >Cancel</button>
+		<button type="submit" class="btn btn-complete" type="submit"  ng-click="save()">Save</button>
+	</div>
+</form>

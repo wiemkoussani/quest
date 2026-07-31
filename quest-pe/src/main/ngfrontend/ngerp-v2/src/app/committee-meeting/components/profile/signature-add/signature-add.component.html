@@ -1,0 +1,126 @@
+<form #SignatureForm="ngForm">
+  <div class="p-grid">
+    <div id="signatureMember" class="form-group p-col-6">
+      <label class="required control-label">{{ 'TABLE.PERMANENT_MEMBER' | translate }}</label>
+      <p-autoComplete
+        #searchDirective="searchDirective"
+        search-directive
+        #member="ngModel"
+        [required]="true"
+        name="member"
+        [(ngModel)]="signature.permanentMember"
+        [suggestions]="searchDirective.searchResults"
+        field="username"
+        [forceSelection]="true"
+        [disabled]="data.mode === 'edit'"
+        (completeMethod)="searchDirective.syncSearch($event, permanentMembers, 'username')"
+        [minLength]="1"
+        [dropdown]="true"
+        (onClear)="signature.permanentMember = null"
+        (onSelect)="onPermanentMemberSelect($event)"
+        [ngClass]="{ 'isInvalid-autocomplete': (submitted || member.dirty) && member.invalid }"
+      ></p-autoComplete>
+      <div *ngIf="member.invalid && (submitted || member.dirty)" class="msg">
+        {{ 'REQUIRED.REQUIRED_MEMBER' | translate }}
+      </div>
+    </div>
+    <div id="signatureTitle" class="form-group p-col-6">
+      <label class="control-label">{{ 'TABLE.TITLE' | translate }}</label>
+      <input
+        #EquityTitle
+        input-validation
+        (invalidInput)="EquityTitle.invalid = $event"
+        id="input"
+        #equityTitle="ngModel"
+        name="equityTitle"
+        type="text"
+        size="30"
+        pInputText
+        [(ngModel)]="signature.privateEquityTitle"
+        [disabled]="true"
+      />
+    </div>
+  </div>
+  <div class="p-grid">
+    <div id="signatureGroupTitle" class="form-group p-col-6">
+      <label class="control-label">{{ meetingType }} {{ 'TABLE.COMMITTEE_TITLE' | translate }}</label>
+      <p-autoComplete
+        #searchDirective="searchDirective"
+        search-directive
+        #exCommittee="ngModel"
+        name="exCommittee"
+        [(ngModel)]="signature.exCommiteeTitle"
+        [suggestions]="searchDirective.searchResults"
+        field="value"
+        [forceSelection]="true"
+        [disabled]="true"
+        (completeMethod)="searchDirective.syncSearch($event, executiveCommittees, 'value')"
+        [minLength]="1"
+        [dropdown]="true"
+        (onClear)="signature.exCommiteeTitle = null"
+      ></p-autoComplete>
+    </div>
+    <div id="signatureComments" class="form-group p-col-6">
+      <label class="control-label">{{ 'TABLE.COMMENTS' | translate }}</label>
+      <div
+        #Comments
+        class="p-grid"
+        froala-directive
+        (invalidPlainText)="Comments.invalid = $event"
+        [(text)]="signature.comments"
+        name="comments"
+      ></div>
+    </div>
+  </div>
+
+  <p-fieldset id="signatureSubjects">
+    <p-header>{{ 'COMMITTEE.TOPICS' | translate }}</p-header>
+    <div class="form-group p-col-12">
+      <div class="section-not-found" *ngIf="signature.dealSignatureAndApprovals?.length == 0">
+        {{ 'COMMITTEE.NO_RECORDS_ADDED' | translate }}
+      </div>
+      <div [hidden]="signature.dealSignatureAndApprovals?.length == 0" class="p-col-12">
+        <p-table #ct [value]="signature.dealSignatureAndApprovals" [scrollable]="true" scrollHeight="200px">
+          <ng-template pTemplate="header">
+            <tr>
+              <th>{{ 'COMMITTEE.DEAL' | translate }}</th>
+              <th>Signature</th>
+              <th>{{ 'TABLE.APPROVAL' | translate }}</th>
+            </tr>
+          </ng-template>
+          <ng-template pTemplate="body" let-topic let-index="rowIndex">
+            <tr>
+              <td>{{ topic.deal?.dealName }}</td>
+              <td>
+                <p-inputSwitch
+                  id="signatureToggle"
+                  name="'signature_'+{{ index }}"
+                  [(ngModel)]="topic.signature"
+                  [readonly]="data?.readOnly"
+                ></p-inputSwitch>
+              </td>
+              <td>
+                <p-inputSwitch
+                  id="approvalToggle"
+                  name="'approved_'+{{ index }}"
+                  [(ngModel)]="topic.approval"
+                  [readonly]="data?.readOnly"
+                ></p-inputSwitch>
+              </td>
+            </tr>
+          </ng-template>
+        </p-table>
+      </div>
+    </div>
+  </p-fieldset>
+  <!-- <div class="form-group p-col-12">
+                          <label class="control-label">Signature</label>
+                          <div class="p-col-2 no-padding">
+                            <p-inputSwitch name="switch" [(ngModel)]="signature.voting"></p-inputSwitch>
+                        </div>
+                        </div> -->
+</form>
+<p-footer id="signatureFooter" class="p-col-12 footer-dialog">
+  <button type="button" pButton (click)="cancel()" label="{{ 'BUTTON.CANCEL' | translate }}" class="gray-btn"></button>
+  <button type="button" pButton (click)="save()" label="{{ 'BUTTON.SAVE' | translate }}" class="orange-btn"></button>
+</p-footer>

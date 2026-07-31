@@ -1,0 +1,100 @@
+<p-toast></p-toast>
+
+<div class="header-component p-grid">
+  <div class="p-col-4">
+    <label class="component-title">{{ 'SPV.SPV_LIST' | translate }}</label>
+  </div>
+  <div class="right-buttons p-col-8" align="right">
+    <button
+      pButton
+      pRipple
+      type="button"
+      label="{{ 'SPV.ADD_NEW_SPV' | translate }}"
+      class="orange-btn"
+      (click)="addSpv()"
+      id="addSPV"
+    ></button>
+  </div>
+  <p-toolbar>
+    <div class="p-toolbar-group-right">
+      <p-speedDial
+        class="speedDial-container"
+        [model]="items"
+        direction="left"
+        pTooltip="Other Options"
+        tooltipPosition="top"
+        showIcon="pi pi-ellipsis-v"
+        hideIcon="pi pi-times"
+      ></p-speedDial>
+    </div>
+  </p-toolbar>
+</div>
+
+<q-table [value]="spvList" [tableUtil]="tableUtil" (td)="tableDirective = $event" id="allSPV">
+  <ng-template qTemplate="shortName" let-spv>{{ spv.shortName }}</ng-template>
+  <ng-template qTemplate="dealName" let-spv>{{ spv.dealsName }}</ng-template>
+  <ng-template qTemplate="active" let-spv
+    ><div class="enabled-col">
+      <p-inputSwitch [disabled]="true" name="switch" [(ngModel)]="spv.active"></p-inputSwitch></div
+  ></ng-template>
+  <ng-template qTemplate="juridiction" let-spv>{{ spv.juridiction }}</ng-template>
+  <!-- <ng-template qTemplate="directors" let-spv>{{spv.directorsString}}</ng-template> -->
+  <ng-template qTemplate="directors" let-spv>
+    <div class="participant-col">
+      <div multiple-values-grid-column [valuesGridColumns]="spv.directors"></div>
+    </div>
+  </ng-template>
+  <ng-template qTemplate="signatories" let-spv>
+    <div class="participant-col">
+      <div multiple-values-grid-column [valuesGridColumns]="spv.authorizedSignatories"></div>
+    </div>
+  </ng-template>
+
+  <ng-template qTemplate="controlButtons" let-spv>
+    <td [ngClass]="featureToggleService.isVisible('AUDIT.VIEW_HISTORY') ? 'tab-col-3btn' : 'tab-col-2btn'">
+      <button
+        pButton
+        type="button"
+        icon="fa fa-pencil"
+        class="icon-btn blue-border-btn"
+        (click)="editSpv(spv)"
+        id="editSPV"
+      ></button>
+
+      <button
+        pButton
+        class="icon-btn blue-border-btn"
+        (click)="showPanel($event, op)"
+        icon="fas fa fa-ellipsis-h"
+        id="infoPortfolio"
+        pTooltip="More options"
+      ></button>
+
+      <p-overlayPanel #op class="panel-deal no-padding panel-snap" [ngStyle]="{ width: '400px' }">
+        <div
+          *ngIf="featureToggleService.isVisible('AUDIT.VIEW_HISTORY')"
+          (click)="viewHistory(spv)"
+          id="auditSPV"
+          class="more-buttons-container"
+        >
+          <button class="blue-border-btn icon-btn More-buttons" icon="pi pi-file" pButton type="button"></button>
+          <span class="More-buttons-text">Audit</span>
+        </div>
+        <div
+          #globalDeleteDirective="globalDeleteDirective"
+          global-delete
+          (click)="globalDeleteDirective.remove(spvService.verifieSpvDealExistence, spvService.removeSpv)"
+          entityId="{{ spv.id }}"
+          type="spv"
+          entityName="{{ spv.shortName }}"
+          id="removeSPV"
+          class="more-buttons-container"
+        >
+          <button class="icon-btn blue-border-btn More-buttons" icon="pi pi-trash" pButton type="button"></button>
+
+          <span class="More-buttons-text">{{ 'TABLE.DELETE' | translate }}</span>
+        </div>
+      </p-overlayPanel>
+    </td>
+  </ng-template>
+</q-table>

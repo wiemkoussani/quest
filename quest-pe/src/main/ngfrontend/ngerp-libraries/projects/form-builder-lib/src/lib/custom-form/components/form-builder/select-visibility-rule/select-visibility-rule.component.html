@@ -1,0 +1,84 @@
+<div class="container">
+  <p-fieldset legend="Rules List">
+    <input type="text" class="searchbar" pInputText [(ngModel)]="searchTerm" (ngModelChange)="search($event)" />
+    <div class="example-list scroll">
+      <ng-container *ngFor="let rule of ruleList">
+        <div class="example-box" (click)="selectRule(rule)">
+          <div class="form-group">
+            <label class="control-label">Label : </label>
+            <span class="control-label-span">{{ rule.label }}</span>
+          </div>
+          <div class="form-group">
+            <label class="control-label">Description : </label>
+            <span class="control-label-span">{{ rule.description?.substring(3, rule.description?.length - 4) }}</span>
+          </div>
+          <div class="form-group">
+            <label class="control-label">Related Fields : </label>
+            <span class="control-label-span">{{ getRelatedFields(rule) }}</span>
+          </div>
+        </div>
+      </ng-container>
+    </div>
+  </p-fieldset>
+  <p-fieldset legend="Selected Rule">
+    <div class="p-grid">
+      <ng-container *ngIf="this.visibilityConfig.visibilityRule != null">
+        <div class="p-col-10">
+          <div class="form-group">
+            <label class="control-label">Label : </label>
+            <span class="control-label-span">{{ this.visibilityConfig.visibilityRule.label }}</span>
+          </div>
+          <div class="form-group">
+            <label class="control-label">Description : </label>
+            <span class="control-label-span">{{
+              this.visibilityConfig.visibilityRule.description?.substring(
+                3,
+                this.visibilityConfig.visibilityRule.description?.length - 4
+              )
+            }}</span>
+          </div>
+          <div class="form-group">
+            <label class="control-label">Related Fields : </label>
+            <span class="control-label-span">{{ getRelatedFields(this.visibilityConfig.visibilityRule) }}</span>
+          </div>
+          <div class="form-group visibility-cont">
+            <label class="control-label visibility">Visibility : </label>
+            <div>
+              <p-inputSwitch
+                class="switch"
+                name="switch"
+                [(ngModel)]="this.visibilityConfig.visibility"
+              ></p-inputSwitch>
+            </div>
+          </div>
+
+          <div class="form-group visibility-cont">
+            <label class="control-label visibility">Dynamic field : </label>
+            <div>
+              <p-inputSwitch
+                class="switch"
+                name="switch"
+                [(ngModel)]="this.visibilityConfig.dynamicField"
+              ></p-inputSwitch>
+            </div>
+          </div>
+        </div>
+        <div class="p-col-2 selected-rule-buttons">
+          <button
+            pButton
+            type="button"
+            icon="pi pi-trash"
+            class="ui-button-rounded ui-button-secondary"
+            (click)="Remove()"
+          ></button>
+        </div>
+      </ng-container>
+    </div>
+  </p-fieldset>
+</div>
+
+<p-footer class="footer-dialog revision">
+  <button type="button" pButton label="Cancel" (click)="cancel()" class="gray-btn ui-button-secondary"></button>
+
+  <button type="button" pButton label="Save" (click)="save()" class="orange-btn"></button>
+</p-footer>

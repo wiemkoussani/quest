@@ -1,0 +1,177 @@
+<div class="p-col-12">
+  <button
+    pButton
+    type="button"
+    icon="fa fa-trash"
+    *ngIf="customTabView?.isDynamicTabView"
+    (click)="deleteCustomTabView()"
+    [pTooltip]="'Delete Tab View'"
+    class="icon-btn red-border-btn float-right"
+    id="editTabView"
+  ></button>
+  <button
+    pButton
+    type="button"
+    icon="fa fa-pencil"
+    *ngIf="customTabView?.isDynamicTabView"
+    (click)="editCustomTabView()"
+    [pTooltip]="'Edit Tab View'"
+    class="icon-btn blue-border-btn float-right"
+    id="deleteTabView"
+  ></button>
+  <button
+    pButton
+    type="button"
+    icon="fa fa-plus"
+    *ngIf="isVisibleAddFieldset()"
+    (click)="addFieldset()"
+    [pTooltip]="'Add New Fieldset'"
+    class="icon-btn blue-border-btn float-right"
+    id="addFieldset"
+  ></button>
+</div>
+<div *ngIf="formLoaded" class="p-col-12 p-grid scroll-2 fieldsets-container">
+  <p-fieldset
+    *ngFor="let fieldset of customForm.fieldSets; let fieldSetIndex = index"
+    class="p-col-6 sm-12 custom-field-set"
+    toggleable="true"
+    legend="{{ fieldset.fieldsetName }}"
+    cdkDropList
+    id="{{ fieldset.htmlId }}"
+    [cdkDropListData]="fieldset.fields"
+    [cdkDropListConnectedTo]="LIST_FIELDSET_HTML_IDS"
+    (cdkDropListDropped)="dropField(fieldset.htmlId, $event)"
+  >
+    <div class="update-field-icon cog" *ngIf="!fieldset.staticFieldset">
+      <button class="update-btn" pButton type="button" icon="pi pi-cog" (click)="updateFieldset(fieldset)"></button>
+    </div>
+    <div class="update-field-icon" *ngIf="!fieldset.staticFieldset">
+      <button
+        class="visibilty-icon"
+        pButton
+        type="button"
+        icon="pi pi-eye"
+        (click)="openRuleVisbilityWindow(fieldset)"
+      ></button>
+    </div>
+
+    <div *ngFor="let field of fieldset.fields; let fieldIndex = index">
+      <div class="field-details" cdkDrag id="field-details">
+        <div cdkDragHandle>
+          <div class="field-details-icon">
+            <span class="field-details-icon-span1" [ngClass]="field.fieldType | iconByFieldTypePipe"></span>
+            <span>
+              <span class="field-details-icon-span2">
+                {{ field.fieldType | iconByFieldTypePipe : true }}
+              </span>
+              <span class="msg" *ngIf="field.required">*</span>
+            </span>
+          </div>
+        </div>
+        <!--<div class="divider"></div>-->
+
+        <div>
+          <div class="field-details-section">
+            <div class="field-label-details">
+              <span class="language-icon"> EN</span>
+              <input
+                class="field-name-input"
+                type="text"
+                size="30"
+                #field_name_input="ngModel"
+                placeholder="Field Name"
+                pInputText
+                [(ngModel)]="field.fieldName"
+                required
+              />
+            </div>
+            <div *ngIf="field_name_input.invalid && submitted" class="msg">
+              <div *ngIf="field_name_input.errors?.['required']">*Field name is required.</div>
+            </div>
+            <div *ngIf="field.fieldName !== '' && field.fieldName.trim() === '' && submitted" class="msg">
+              *Whitespaces not allowed!
+            </div>
+          </div>
+          <div class="field-details-section p-mt-2">
+            <div class="field-label-details">
+              <span class="language-icon"> FR</span>
+              <input
+                class="field-name-input"
+                type="text"
+                size="30"
+                #fr_field_name_input="ngModel"
+                placeholder="Field Name"
+                pInputText
+                [(ngModel)]="field.frenchFieldName"
+                required
+              />
+            </div>
+
+            <div *ngIf="fr_field_name_input.invalid && submitted" class="msg">
+              <div *ngIf="fr_field_name_input.errors?.['required']">*Field name is required.</div>
+            </div>
+            <div *ngIf="field.frenchFieldName !== '' && field.frenchFieldName.trim() === '' && submitted" class="msg">
+              *Whitespaces not allowed!
+            </div>
+            <div
+              *ngIf="
+                field.fieldType === 'dropdown' || field.fieldType === 'multi_select' || field.fieldType === 'radio'
+              "
+            >
+              <div class="msg" *ngIf="(field.options === null || field.options.length === 0) && submitted">
+                *This field requires options!
+              </div>
+            </div>
+            <div *ngIf="field.fieldType === 'search'">
+              <div class="msg" *ngIf="!field.relatedTo && submitted">
+                *Search fields should be associated with a module!
+              </div>
+            </div>
+            <div *ngIf="field.fieldType === 'data_table'">
+              <div class="msg" *ngIf="field.subFields.length < 1 && submitted">
+                *Data Table should have at least 1 column!
+              </div>
+            </div>
+          </div>
+        </div>
+        <!--<div class="divider"></div>-->
+
+        <div class="buttons-container">
+          <button
+            pButton
+            type="button"
+            icon="fa fa-pencil"
+            class="icon-btn blue-border-btn"
+            (click)="openSettingWindow(field, fieldSetIndex, fieldIndex)"
+            id="openSettingWindow"
+          ></button>
+          <button
+            pButton
+            type="button"
+            icon="fa fa-trash"
+            class="icon-btn gray-border-btn"
+            (click)="deleteField(field)"
+            id="deleteField"
+          ></button>
+          <button
+            pButton
+            type="button"
+            icon="pi pi-eye"
+            class="icon-btn gray-border-btn"
+            (click)="openRuleVisbilityWindow(field)"
+            id="openRuleVisbilityWindow"
+          ></button>
+        </div>
+      </div>
+    </div>
+
+    <!--<div *ngIf="!fieldset.staticFieldset" style="float: right">
+            <button pButton type="button" icon="pi pi-cog" (click)="updateFieldset(fieldset)"></button>
+        </div>-->
+    <div *ngIf="fieldset.staticFieldset" class="p-button-secondary-container">
+      <button pButton type="button" disabled class="p-button-secondary" icon="pi pi-lock"></button>
+    </div>
+  </p-fieldset>
+</div>
+<p-toast position="center" key="emptyFieldError"></p-toast>
+<p-toast key="customFormSaved"></p-toast>

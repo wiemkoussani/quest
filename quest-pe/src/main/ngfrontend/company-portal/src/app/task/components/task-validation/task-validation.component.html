@@ -1,0 +1,22 @@
+<div class="scroll">
+  <div class="p-col-12 p-grid">
+    <label class="related-company p-mr-4">Company : </label>
+    <span class="related-company">{{ data.company.shortName }}</span>
+  </div>
+  <div class="p-col-12 p-grid">
+    <label class="related-company p-mr-4">Created on : </label>
+    <span class="related-company"> {{ data.creationDate | date : 'dd/MM/yyyy HH:mm:ss' }}</span>
+  </div>
+  <q-metric-excel-like [delivrableTaskInstanceId]="data.taskId" [data]="data"></q-metric-excel-like>
+</div>
+<p-footer class="p-col-12 footer-dialog">
+  <button type="button" pButton (click)="cancel()" label="Cancel" class="gray-btn"></button>
+  <button
+    type="button"
+    *ngIf="this.data.edit"
+    pButton
+    (click)="submitTask()"
+    label="Submit"
+    class="orange-btn"
+  ></button>
+</p-footer>

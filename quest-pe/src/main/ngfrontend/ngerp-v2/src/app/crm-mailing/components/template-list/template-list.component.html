@@ -1,0 +1,77 @@
+<div id="templateListContainer" class="container">
+  <div i class="btn-add-container" *ngIf="readOnly; else editMode">
+    <button
+      id="editTemplateListBtn"
+      pButton
+      type="button"
+      label="{{ 'Edit Template List' | translate }}"
+      class="btn-add"
+      (click)="openTemplateListEditMode()"
+    ></button>
+  </div>
+  <ng-template #editMode>
+    <div class="btn-add-container">
+      <button
+        id="addTemplateBtn"
+        pButton
+        type="button"
+        label="{{ '+ New Template' | translate }}"
+        class="btn-add"
+        (click)="addNewTemplate()"
+      ></button>
+    </div>
+  </ng-template>
+  <s-table
+    id="templateList"
+    (onTableColumnVisibilityChange)="updateVisibility($event)"
+    (onEdit)="updateTemplate($event.entity)"
+    [sTableConfig]="sTableConfig"
+    [tableColumns]="tableColumns"
+    [elements]="templates"
+  >
+    <ng-template qTemplate="creationDate" let-template>
+      <td>{{ template.creationDate | date : 'yyyy-MM-dd HH:mm:ss' }}</td>
+    </ng-template>
+
+    <ng-template qTemplate="select" let-template>
+      <button
+        pButton
+        type="button"
+        icon="fas fa-check"
+        class="icon-btn blue-border-btn"
+        [ngClass]="{ selected: template.id === selectedTemplateId }"
+        (click)="handleSelect2(template.id)"
+      ></button>
+    </ng-template>
+
+    <ng-template qTemplate="update" let-template>
+      <button
+        pButton
+        type="button"
+        icon="fas fa-edit"
+        class="icon-btn blue-border-btn"
+        (click)="updateTemplate(template)"
+      ></button>
+    </ng-template>
+
+    <ng-template qTemplate="delete" let-template>
+      <button
+        pButton
+        type="button"
+        icon="fas fa-trash"
+        class="icon-btn blue-border-btn"
+        (click)="OnDeleteTemplate(template.id, template.name)"
+      ></button>
+    </ng-template>
+
+    <ng-template qTemplate="preview" let-template>
+      <button
+        pButton
+        type="button"
+        icon="fas fa-eye"
+        class="icon-btn blue-border-btn"
+        (click)="preview(template.id)"
+      ></button>
+    </ng-template>
+  </s-table>
+</div>

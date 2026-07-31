@@ -1,0 +1,270 @@
+<div *ngIf="data.from != 'members' && data.from != 'removeMember'">
+  <div *ngIf="data.from == 'add' && !data.conversation.group" class="form-group p-col-12 margin">
+    <label class="control-label required">{{ 'CHAT.GROUP_NAME' | translate }}</label>
+    <input [(ngModel)]="group" class="CDinput" input-validation name="groupName" pInputText required type="text" />
+    <div *ngIf="invalidGroupName" class="msg">
+      {{ 'CHAT.GROUP_NAME_REQUIRED' | translate }}
+    </div>
+  </div>
+  <div *ngIf="data.from == 'transfer'">
+    <p-tabView styleClass="fieldset-tab " [(activeIndex)]="activeTabIndex" (onChange)="onTabChange($event)">
+      <p-tabPanel header="Direct">
+        <q-table [value]="members" [showSearchBar]="true" [tableUtil]="tableUtil" (td)="tableDirective = $event">
+          <ng-template qTemplate="image" let-member>
+            <img
+              width="32"
+              height="32"
+              class="user-img"
+              *ngIf="member.member.image == undefined || member.member.image.id == undefined"
+              src="assets/img/user.png"
+              alt="Image"
+            />
+            <img
+              width="32"
+              height="32"
+              class="user-img"
+              *ngIf="member.member.image != undefined && member.member.image.id != undefined"
+              [src]="getMemberProfilePicture(member.member.image)?.blobPath"
+              alt="Image"
+            />
+          </ng-template>
+          <ng-template *ngIf="data.from == 'add'" qTemplate="" let-i="rowIndex" let-member>
+            <td class="tab-col-btn follow">
+              <p-checkbox [(ngModel)]="selectedMembers" [name]="i" [value]="member" name="selectedMembers"></p-checkbox>
+            </td>
+          </ng-template>
+          <ng-template qTemplate="name" let-member>{{ member.name }}</ng-template>
+
+          <ng-template *ngIf="data.from == 'transfer'" qTemplate="transfer" class="template-style" let-member>
+            <button
+              pTooltip="Transfer"
+              *ngIf="!isTransferButtonClicked(member)"
+              (click)="transfer(member, false)"
+              class="transfer-button p-align-center"
+              pButton
+              type="button"
+            >
+              <i class="fa fa-share"></i>
+            </button>
+            <button
+              *ngIf="isTransferButtonClicked(member)"
+              [disabled]="true"
+              (click)="transfer(member, false)"
+              class="p-align-center gray-btn"
+              pButton
+              type="button"
+            >
+              <i class="fa fa-check"></i>
+            </button>
+          </ng-template>
+        </q-table>
+      </p-tabPanel>
+      <p-tabPanel header="Groups">
+        <q-table [value]="groupMembers" [showSearchBar]="true" [tableUtil]="tableUtil2" (td)="tableDirective = $event">
+          <ng-template qTemplate="image" let-member>
+            <img
+              width="32"
+              height="32"
+              class="user-img"
+              *ngIf="member.image == undefined || member.image.id == undefined"
+              src="assets/img/group-image.jpg"
+              alt="Image"
+            />
+            <img
+              width="32"
+              height="32"
+              class="user-img"
+              *ngIf="member.image != undefined && member.image.id != undefined"
+              [src]="getMemberProfilePicture(member.image)?.blobPath"
+              alt="Image"
+            />
+          </ng-template>
+          <ng-template *ngIf="data.from == 'add'" qTemplate="" let-i="rowIndex" let-member>
+            <td class="tab-col-btn follow">
+              <p-checkbox [(ngModel)]="selectedMembers" [name]="i" [value]="member" name="selectedMembers"></p-checkbox>
+            </td>
+          </ng-template>
+          <ng-template qTemplate="name" let-member>{{ member.name }}</ng-template>
+
+          <ng-template *ngIf="data.from == 'transfer'" qTemplate="transfer" class="template-style" let-member>
+            <button
+              pTooltip="Transfer"
+              *ngIf="!isTransferButtonClicked(member)"
+              (click)="transfer(member, true)"
+              class="transfer-button p-align-center"
+              pButton
+              type="button"
+            >
+              <i class="fa fa-share"></i>
+            </button>
+            <button
+              *ngIf="isTransferButtonClicked(member)"
+              [disabled]="true"
+              (click)="transfer(member, true)"
+              class="p-align-center gray-btn"
+              pButton
+              type="button"
+            >
+              <i class="fa fa-check"></i>
+            </button>
+          </ng-template>
+        </q-table>
+      </p-tabPanel>
+    </p-tabView>
+  </div>
+  <q-table
+    *ngIf="data.from != 'transfer'"
+    [value]="members"
+    [showSearchBar]="true"
+    [tableUtil]="tableUtil"
+    (td)="tableDirective = $event"
+  >
+    <ng-template qTemplate="image" let-member>
+      <img
+        width="32"
+        height="32"
+        class="user-img"
+        *ngIf="member.member.image == undefined || member.member.image.id == undefined"
+        src="assets/img/user.png"
+        alt="Image"
+      />
+      <img
+        width="32"
+        height="32"
+        class="user-img"
+        *ngIf="member.member.image != undefined && member.member.image.id != undefined"
+        [src]="getMemberProfilePicture(member.member.image)?.blobPath"
+        alt="Image"
+      />
+    </ng-template>
+    <ng-template *ngIf="data.from == 'add'" qTemplate="" let-i="rowIndex" let-member>
+      <td class="tab-col-btn follow">
+        <p-checkbox [(ngModel)]="selectedMembers" [name]="i" [value]="member" name="selectedMembers"></p-checkbox>
+      </td>
+    </ng-template>
+    <ng-template qTemplate="name" let-member>{{ member.name }}</ng-template>
+
+    <ng-template *ngIf="data.from == 'transfer'" qTemplate="transfer" class="template-style" let-member>
+      <button
+        *ngIf="!isTransferButtonClicked(member)"
+        (click)="transfer(member, false)"
+        class="transfer-button p-align-center"
+        pButton
+        type="button"
+      >
+        <i class="fa fa-share"></i>
+      </button>
+      <button
+        *ngIf="isTransferButtonClicked(member)"
+        [disabled]="true"
+        (click)="transfer(member, false)"
+        class="p-align-center gray-btn"
+        pButton
+        type="button"
+      >
+        <i class="fa fa-check"></i>
+      </button>
+    </ng-template>
+  </q-table>
+  <p-footer class="footer-dialog revision">
+    <button
+      (click)="addMembers()"
+      *ngIf="data.from == 'add' && data.conversation.members.length <= 2"
+      class="orange-btn"
+      label="{{ 'BUTTON.SAVE' | translate }}"
+      pButton
+      type="button"
+    ></button>
+    <button
+      (click)="addMembers()"
+      *ngIf="data.from == 'add' && data.conversation.members.length > 2"
+      class="orange-btn"
+      label="{{ 'BUTTON.SAVE' | translate }}"
+      pButton
+      type="submit"
+    ></button>
+    <button
+      (click)="close()"
+      *ngIf="data.from == 'transfer'"
+      class="p-align-end gray-btn"
+      label="{{ 'BUTTON.CANCEL' | translate }}"
+      pButton
+      type="button"
+    ></button>
+  </p-footer>
+</div>
+<div *ngIf="data.from == 'members' || data.from == 'removeMember'">
+  <p-table
+    #dt
+    [columns]="cols"
+    [paginator]="true"
+    [rows]="itemPerPage"
+    [totalRecords]="totalRecords"
+    [value]="otherMembers"
+    class="scrollable-table"
+  >
+    <ng-template pTemplate="header">
+      <tr>
+        <th *ngIf="data.from == 'removeMember'" id="removeMember"></th>
+        <th class="small-image-cell"></th>
+        <th id="members">{{ 'CHAT.MEMBERS' | translate }}</th>
+      </tr>
+    </ng-template>
+    <ng-template let-i="rowIndex" let-member pTemplate="body">
+      <tr *ngIf="data.from == 'removeMember' && member.id != currentMember.id">
+        <td class="td">
+          <p-checkbox [(ngModel)]="selectedMembers" [name]="i" [value]="member" name="selectedMember"></p-checkbox>
+        </td>
+        <td class="small-image-cell">
+          <img
+            width="32"
+            height="32"
+            class="user-img"
+            *ngIf="member.member.image == undefined || member.member.image.id == undefined"
+            src="assets/img/user.png"
+            alt="Image"
+          />
+          <img
+            width="32"
+            height="32"
+            class="user-img"
+            *ngIf="member.member.image != undefined && member.member.image.id != undefined"
+            [src]="getMemberProfilePicture(member.member.image)?.blobPath"
+            alt="Image"
+          />
+        </td>
+        <td>{{ member.name }}</td>
+      </tr>
+      <tr *ngIf="data.from != 'removeMember'">
+        <td class="small-image-cell">
+          <img
+            width="32"
+            height="32"
+            class="user-img"
+            *ngIf="member.member.image == undefined || member.member.image.id == undefined"
+            src="assets/img/user.png"
+            alt="Image"
+          />
+          <img
+            width="32"
+            height="32"
+            class="user-img"
+            *ngIf="member.member.image != undefined && member.member.image.id != undefined"
+            [src]="getMemberProfilePicture(member.member.image)?.blobPath"
+            alt="Image"
+          />
+        </td>
+        <td>{{ member.name }}</td>
+      </tr>
+    </ng-template>
+  </p-table>
+  <p-footer *ngIf="data.from == 'removeMember'" class="footer-dialog revision">
+    <button
+      (click)="removeMember()"
+      class="orange-btn"
+      label="{{ 'BUTTON.SAVE' | translate }}"
+      pButton
+      type="submit"
+    ></button>
+  </p-footer>
+</div>

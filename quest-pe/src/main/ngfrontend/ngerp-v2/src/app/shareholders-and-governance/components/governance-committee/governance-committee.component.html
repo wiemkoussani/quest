@@ -1,0 +1,135 @@
+<div class="p-grid" id="Governance">
+  <div class="p-col-12 p-toolbar-group-right" align="right">
+    <button
+      id="governanceHistoryButton"
+      pButton
+      label="Governance History"
+      class="p-button-rounded blue-btn"
+      *ngIf="featureToggleService.isVisible('GOVERNANCE.VIEW_HISTORY')"
+      (click)="viewGoverneranceHistory()"
+    ></button>
+  </div>
+
+  <!--  <div class="form-group p-col-12">-->
+  <!--    <label class="control-label">{{"COMPANY.AUDITORS" |translate}}</label>-->
+  <!--    <div class="p-grid">-->
+  <!--      <div class="p-col-10">-->
+  <!--        <div class="p-inputgroup">-->
+  <!--          <span class="p-inputgroup-addon"><i class="fas fa-search"></i></span>-->
+  <!--          <p-autoComplete-->
+  <!--                  name="type"-->
+  <!--                  [(ngModel)]="governanceView.auditorsList"-->
+  <!--                  #searchDirective='searchDirective'-->
+  <!--                  search-directive-->
+  <!--                  [suggestions]="searchDirective.searchResults"-->
+  <!--                  field="name"-->
+  <!--                  [forceSelection]="true"-->
+  <!--                  multiple="true"-->
+  <!--                  (completeMethod)="searchDirective.asyncSearch($event,searchService.getCompaniesOtherCompaniesContacts)"-->
+  <!--                  [minLength]="1"-->
+  <!--                  (onClear)="governanceView.auditorsList=null"-->
+  <!--          ></p-autoComplete>-->
+  <!--        </div>-->
+  <!--      </div>-->
+  <!--      <div class="p-col-2">-->
+  <!--        <button  pTooltip="{{ 'CONTACTS.ADD_OTHER_COMPANY' | translate }}" tooltipPosition="top" type="button"  pButton icon="far fa-building"-->
+  <!--          class="icon-btn blue-border-btn" contact-otherCompany-window-display-->
+  <!--          [dataInput]="windowDisplayConfig.OTHER_COMPANY_SINGULAR_CONFIG" [(entity)]="governanceView.auditorsList"></button>-->
+  <!--      </div>-->
+  <!--    </div>-->
+  <!--  </div>-->
+  <div class="p-col-6" *ngFor="let committee of committeeMembers" id="governanceCommitteeSection">
+    <p-accordion styleClass="accordion-header-btn">
+      <p-accordionTab>
+        <p-header>
+          <div class="p-grid">
+            <div class="p-col-8 accordion-header-title">
+              {{ committee.committeeMemberShipParam.value }}
+            </div>
+            <div class="p-col-4 no-padding" align="right" *ngIf="!data.readOnly">
+              <button
+                id="addCommitteeMemberButton"
+                *ngIf="!data.isReadOnlyAccessRights"
+                pButton
+                class="orange-border-btn icon-btn"
+                icon="pi pi-plus"
+                (click)="addGovernance(committee, null)"
+              ></button>
+            </div>
+          </div>
+        </p-header>
+        <div class="section-not-found" *ngIf="committee.committeMemberships.length == 0">No records found</div>
+        <s-table
+          (onTableColumnVisibilityChange)="updateVisibility($event)"
+          *ngIf="committee.committeMemberships.length != 0"
+          [sTableConfig]="sTableConfig"
+          [tableColumns]="tableColumns"
+          [elements]="committee.committeMemberships"
+        >
+          <ng-template let-committeeMember qTemplate="Name">
+            <td>{{ committeeMember.name.name }}</td>
+          </ng-template>
+          <ng-template let-committeeMember qTemplate="To">
+            <td>{{ committeeMember.endDate | date : 'dd/MM/yyyy' }}</td>
+          </ng-template>
+
+          <ng-template let-committeeMember qTemplate="Representing">
+            <td>
+              {{
+                committeeMember.representing != null
+                  ? committeeMember.representing.name
+                  : committeeMember.himself
+                  ? 'Himself'
+                  : ''
+              }}
+            </td>
+          </ng-template>
+
+          <ng-template let-committeeMember qTemplate="From">
+            <td>{{ committeeMember.startDate | date : 'dd/MM/yyyy' }}</td>
+          </ng-template>
+          <ng-template appTableButtons let-committeeMember>
+            <td [ngClass]="featureToggleService.isVisible('AUDIT.VIEW_HISTORY') ? 'tab-col-3btn' : 'tab-col-2btn'">
+              <button
+                pButton
+                type="button"
+                icon="pi pi-pencil"
+                class="icon-btn blue-border-btn"
+                *ngIf="!data.readOnly"
+                (click)="addGovernance(committee, committeeMember)"
+              ></button>
+              <button
+                pButton
+                type="button"
+                icon="pi pi-trash"
+                class="icon-btn gray-border-btn"
+                [disabled]="data.readOnly || data.isReadOnlyAccessRights"
+                (click)="removeGovernance(committee, committeeMember)"
+              ></button>
+              <button
+                pButton
+                icon="pi pi-file"
+                class="p-button-secondary"
+                *ngIf="featureToggleService.isVisible('AUDIT.VIEW_HISTORY')"
+                (click)="viewHistory(committeeMember)"
+                class="gray-border-btn icon-btn"
+              ></button>
+            </td>
+          </ng-template>
+        </s-table>
+      </p-accordionTab>
+    </p-accordion>
+  </div>
+
+  <div class="p-col-12 footer" align="right">
+    <button class="gray-btn" label="{{ 'BUTTON.CANCEL' | translate }}" pButton type="button"></button>
+    <button
+      id="governanceSaveButton"
+      class="orange-btn"
+      (click)="save()"
+      label="{{ 'BUTTON.SAVE' | translate }}"
+      pButton
+      type="submit"
+    ></button>
+  </div>
+</div>

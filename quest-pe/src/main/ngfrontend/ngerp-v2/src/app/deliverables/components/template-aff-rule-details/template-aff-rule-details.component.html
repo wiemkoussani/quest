@@ -1,0 +1,95 @@
+<div class="p-grid no-margin no-padding">
+  <div class="p-col-6 no-margin no-padding">
+    <p-fieldset id="ruleCompaniesSection" legend="Companies">
+      <div class="p-grid">
+        <div class="form-groupe p-col-12">
+          <label class="control-label">Company Profile</label>
+          <p-autoComplete
+            #searchDirective="searchDirective"
+            search-directive
+            [suggestions]="searchDirective.searchResults"
+            field="name"
+            (completeMethod)="searchDirective.syncSearch($event, parameters.companyProfiles, 'name')"
+            [forceSelection]="true"
+            [dropdown]="true"
+            [multiple]="true"
+            [(ngModel)]="rule.companyProfiles"
+            name="companyProfiles"
+            [minLength]="1"
+            styleClass="autocomplete"
+            required
+          >
+          </p-autoComplete>
+        </div>
+        <div class="form-groupe p-col-12">
+          <label class="control-label">Companies</label>
+          <p-autoComplete
+            #searchDirective="searchDirective"
+            search-directive
+            [suggestions]="searchDirective.searchResults"
+            (completeMethod)="searchDirective.simpleSyncSearch($event, parameters.companies)"
+            [forceSelection]="true"
+            [dropdown]="true"
+            [multiple]="true"
+            [(ngModel)]="rule.companiesShortName"
+            name="companies"
+            [minLength]="1"
+            styleClass="autocomplete"
+            required
+          >
+          </p-autoComplete>
+        </div>
+      </div>
+    </p-fieldset>
+  </div>
+  <div class="p-col-6 no-margin no-padding">
+    <p-fieldset id="ruleTemplatesSection" legend="Templates">
+      <div class="p-grid">
+        <div class="form-groupe p-col-12">
+          <label class="control-label">Template Group</label>
+          <p-autoComplete
+            #searchDirective="searchDirective"
+            search-directive
+            [suggestions]="searchDirective.searchResults"
+            field="name"
+            (completeMethod)="searchDirective.syncSearch($event, parameters.templateGroups, 'name')"
+            [forceSelection]="true"
+            [dropdown]="true"
+            [multiple]="true"
+            [(ngModel)]="rule.templateGroups"
+            name="templateProfiles"
+            [minLength]="1"
+            styleClass="autocomplete"
+            required
+          >
+          </p-autoComplete>
+        </div>
+        <div class="form-groupe p-col-12">
+          <label class="control-label">Templates</label>
+          <p-autoComplete
+            #searchDirective="searchDirective"
+            search-directive
+            [suggestions]="searchDirective.searchResults"
+            field="name"
+            (completeMethod)="searchDirective.syncSearch($event, parameters.templates, 'name')"
+            [forceSelection]="true"
+            [dropdown]="true"
+            [multiple]="true"
+            [(ngModel)]="rule.templates"
+            name="templates"
+            [minLength]="1"
+            styleClass="autocomplete"
+            required
+          >
+          </p-autoComplete>
+        </div>
+      </div>
+    </p-fieldset>
+  </div>
+</div>
+
+<p-footer id="ruleActions">
+  <button label="Close" class="gray-btn" type="button" pButton (click)="closeWindow()"></button>
+  <button label="Save" class="orange-btn" type="button" pButton (click)="save()"></button>
+</p-footer>
+<p-toast></p-toast>

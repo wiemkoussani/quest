@@ -1,0 +1,593 @@
+<div class="notice-pdf-scroll">
+  <div class="header">
+    <h4>{{ data.preData.type.label }} Notice</h4>
+    <br />
+    <br />
+    <h4>{{ data.fund.name }}</h4>
+    <h4>{{ data.preData.type.label }} - {{ data.notice.issueDate | date : 'dd/MM/yyyy' }}</h4>
+  </div>
+
+  <div
+    NoticePDFInputData
+    *ngIf="representationSet"
+    [placeholder]="'Notice opening'"
+    [isDisplayMode]="true"
+    [(model)]="pdfData.opening"
+    (valueChanged)="pdfData.opening = $event"
+  ></div>
+
+  <h4 class="title">1. Date of Notice:</h4>
+  <div
+    NoticePDFInputData
+    [(model)]="pdfData.dateOfNoticeDate"
+    [isDisplayMode]="true"
+    (valueChanged)="pdfData.dateOfNoticeDate = $event"
+  ></div>
+  <h4 class="title">2. Date of Call Deadline:</h4>
+  <div
+    NoticePDFInputData
+    [(model)]="pdfData.dateOfCallDeadlineDate"
+    [isDisplayMode]="true"
+    (valueChanged)="pdfData.dateOfCallDeadlineDate = $event"
+  ></div>
+  <h4 class="title">3. Total amount and purpose of the Capital Call:</h4>
+  <div
+    *ngIf="statsSet"
+    NoticePDFInputData
+    [(model)]="pdfData.purposeOpening"
+    [isDisplayMode]="true"
+    (valueChanged)="pdfData.purposeOpening = $event"
+  ></div>
+
+  <div class="container" *ngIf="capitallCallPurposeSet">
+    <div class="table-container" class="p-col-8">
+      <div
+        NoticePDFInputData
+        [(model)]="pdfData.purpose"
+        [placeholder]="'Purpose'"
+        [isDisplayMode]="false"
+        (valueChanged)="pdfData.purpose = $event"
+      ></div>
+    </div>
+    <table class="purpose">
+      <thead>
+        <th class="th-1" colspan="2"></th>
+        <th class="th">Total Capital Call in {{ data.fund.currency | uppercase }}</th>
+        <th class="th">Limited Partner's pro rata share in {{ data.fund.currency | uppercase }}</th>
+        <th class="th">Limited Partner's pro rata share in %</th>
+        <th class="th">Remarks</th>
+      </thead>
+      <tbody>
+        <tr>
+          <td class="td-1" colspan="2">{{ pdfData.investmentContributions.label }}</td>
+          <td class="center">
+            <div
+              NoticePDFInputData
+              [(model)]="pdfData.investmentContributions.totalAmount"
+              [isDisplayMode]="true"
+              [dataType]="'NUMBER'"
+              (valueChanged)="pdfData.investmentContributions.totalAmount = $event"
+            ></div>
+          </td>
+          <td class="center">
+            <div
+              NoticePDFInputData
+              [(model)]="pdfData.investmentContributions.shareInEuro"
+              [isDisplayMode]="true"
+              [dataType]="'NUMBER'"
+              (valueChanged)="pdfData.investmentContributions.shareInEuro = $event"
+            ></div>
+          </td>
+          <td class="center">
+            <div
+              NoticePDFInputData
+              [(model)]="pdfData.investmentContributions.sharePercentage"
+              [isDisplayMode]="true"
+              [dataType]="'NUMBER'"
+              [isPercentage]="true"
+              (valueChanged)="pdfData.investmentContributions.sharePercentage = $event"
+            ></div>
+          </td>
+          <td
+            class="center"
+            [attr.rowspan]="
+              pdfData.investmentContributions.subContributions.length == 0
+                ? 1
+                : pdfData.investmentContributions.subContributions.length + 1
+            "
+          >
+            <div
+              NoticePDFInputData
+              [(model)]="pdfData.investmentContributions.remark"
+              (valueChanged)="pdfData.investmentContributions.remark = $event"
+            ></div>
+          </td>
+        </tr>
+        <tr *ngFor="let subType of pdfData.investmentContributions.subContributions; let j = index">
+          <td class="center" colspan="2">{{ subType.label }}</td>
+          <td class="center">
+            <div
+              NoticePDFInputData
+              [(model)]="subType.totalAmount"
+              [isDisplayMode]="true"
+              [dataType]="'NUMBER'"
+              (valueChanged)="subType.totalAmount = $event"
+            ></div>
+          </td>
+          <td class="center">
+            <div
+              NoticePDFInputData
+              [(model)]="subType.shareInEuro"
+              [isDisplayMode]="true"
+              [dataType]="'NUMBER'"
+              (valueChanged)="subType.shareInEuro = $event"
+            ></div>
+          </td>
+          <td class="center">
+            <div
+              NoticePDFInputData
+              [(model)]="subType.sharePercentage"
+              [isDisplayMode]="true"
+              [dataType]="'NUMBER'"
+              [isPercentage]="true"
+              (valueChanged)="subType.sharePercentage = $event"
+            ></div>
+          </td>
+        </tr>
+        <tr>
+          <td colspan="2" class="td-1">{{ pdfData.expensesContributions.label }}</td>
+          <td class="center">
+            <div
+              NoticePDFInputData
+              [(model)]="pdfData.expensesContributions.totalAmount"
+              [isDisplayMode]="true"
+              [dataType]="'NUMBER'"
+              (valueChanged)="pdfData.expensesContributions.totalAmount = $event"
+            ></div>
+          </td>
+          <td class="center">
+            <div
+              NoticePDFInputData
+              [(model)]="pdfData.expensesContributions.shareInEuro"
+              [isDisplayMode]="true"
+              [dataType]="'NUMBER'"
+              (valueChanged)="pdfData.expensesContributions.shareInEuro = $event"
+            ></div>
+          </td>
+          <td class="center">
+            <div
+              NoticePDFInputData
+              [(model)]="pdfData.expensesContributions.sharePercentage"
+              [isDisplayMode]="true"
+              [isPercentage]="true"
+              [dataType]="'NUMBER'"
+              (valueChanged)="pdfData.expensesContributions.sharePercentage = $event"
+            ></div>
+          </td>
+          <td
+            class="center"
+            [attr.rowspan]="
+              pdfData.expensesContributions.subContributions.length == 0
+                ? 1
+                : pdfData.expensesContributions.subContributions.length + 1
+            "
+          >
+            <div
+              NoticePDFInputData
+              [(model)]="pdfData.expensesContributions.remark"
+              (valueChanged)="pdfData.expensesContributions.remark = $event"
+            ></div>
+          </td>
+        </tr>
+        <tr *ngFor="let subType of pdfData.expensesContributions.subContributions; let j = index">
+          <td class="center" colspan="2">{{ subType.label }}</td>
+          <td class="center">
+            <div
+              NoticePDFInputData
+              [(model)]="subType.totalAmount"
+              [isDisplayMode]="true"
+              [dataType]="'NUMBER'"
+              (valueChanged)="subType.totalAmount = $event"
+            ></div>
+          </td>
+          <td class="center">
+            <div
+              NoticePDFInputData
+              [(model)]="subType.shareInEuro"
+              [isDisplayMode]="true"
+              [dataType]="'NUMBER'"
+              (valueChanged)="subType.shareInEuro = $event"
+            ></div>
+          </td>
+          <td class="center">
+            <div
+              NoticePDFInputData
+              [(model)]="subType.sharePercentage"
+              [isDisplayMode]="true"
+              [isPercentage]="true"
+              [dataType]="'NUMBER'"
+              (valueChanged)="subType.sharePercentage = $event"
+            ></div>
+          </td>
+        </tr>
+        <tr>
+          <td colspan="2" class="td-1">{{ pdfData.managementFeesContributions.label }}</td>
+          <td class="center">
+            <div
+              NoticePDFInputData
+              [(model)]="pdfData.managementFeesContributions.totalAmount"
+              [isDisplayMode]="true"
+              [dataType]="'NUMBER'"
+              (valueChanged)="pdfData.managementFeesContributions.totalAmount = $event"
+            ></div>
+          </td>
+          <td class="center">
+            <div
+              NoticePDFInputData
+              [(model)]="pdfData.managementFeesContributions.shareInEuro"
+              [isDisplayMode]="true"
+              [dataType]="'NUMBER'"
+              (valueChanged)="pdfData.managementFeesContributions.shareInEuro = $event"
+            ></div>
+          </td>
+          <td class="center">
+            <div
+              NoticePDFInputData
+              [(model)]="pdfData.managementFeesContributions.sharePercentage"
+              [isDisplayMode]="true"
+              [isPercentage]="true"
+              [dataType]="'NUMBER'"
+              (valueChanged)="pdfData.managementFeesContributions.sharePercentage = $event"
+            ></div>
+          </td>
+          <td
+            class="center"
+            [attr.rowspan]="
+              pdfData.managementFeesContributions.subContributions.length == 0
+                ? 1
+                : pdfData.managementFeesContributions.subContributions.length + 1
+            "
+          >
+            <div
+              NoticePDFInputData
+              [(model)]="pdfData.managementFeesContributions.remark"
+              (valueChanged)="pdfData.managementFeesContributions.remark = $event"
+            ></div>
+          </td>
+        </tr>
+        <tr *ngFor="let subType of pdfData.managementFeesContributions.subContributions; let j = index">
+          <td class="center" colspan="2">{{ subType.label }}</td>
+          <td class="center">
+            <div
+              NoticePDFInputData
+              [(model)]="subType.totalAmount"
+              [isDisplayMode]="true"
+              [dataType]="'NUMBER'"
+              (valueChanged)="subType.totalAmount = $event"
+            ></div>
+          </td>
+          <td class="center">
+            <div
+              NoticePDFInputData
+              [(model)]="subType.shareInEuro"
+              [isDisplayMode]="true"
+              [dataType]="'NUMBER'"
+              (valueChanged)="subType.shareInEuro = $event"
+            ></div>
+          </td>
+          <td class="center">
+            <div
+              NoticePDFInputData
+              [(model)]="subType.sharePercentage"
+              [isDisplayMode]="true"
+              [dataType]="'NUMBER'"
+              [isPercentage]="true"
+              (valueChanged)="subType.sharePercentage = $event"
+            ></div>
+          </td>
+        </tr>
+        <tr>
+          <td colspan="2" class="td-1">{{ pdfData.distributions.label }}</td>
+          <td class="center">
+            <div
+              NoticePDFInputData
+              [(model)]="pdfData.distributions.totalAmount"
+              [isDisplayMode]="true"
+              [dataType]="'NUMBER'"
+              (valueChanged)="pdfData.distributions.totalAmount = $event"
+            ></div>
+          </td>
+          <td class="center">
+            <div
+              NoticePDFInputData
+              [(model)]="pdfData.distributions.shareInEuro"
+              [isDisplayMode]="true"
+              [dataType]="'NUMBER'"
+              (valueChanged)="pdfData.distributions.shareInEuro = $event"
+            ></div>
+          </td>
+          <td class="center">
+            <div
+              NoticePDFInputData
+              [(model)]="pdfData.distributions.sharePercentage"
+              [isDisplayMode]="true"
+              [isPercentage]="true"
+              [dataType]="'NUMBER'"
+              (valueChanged)="pdfData.distributions.sharePercentage = $event"
+            ></div>
+          </td>
+          <td
+            class="center"
+            [attr.rowspan]="
+              pdfData.distributions.subContributions.length == 0 ? 1 : pdfData.distributions.subContributions.length + 1
+            "
+          >
+            <div
+              NoticePDFInputData
+              [(model)]="pdfData.distributions.remark"
+              (valueChanged)="pdfData.distributions.remark = $event"
+            ></div>
+          </td>
+        </tr>
+        <tr *ngFor="let subType of pdfData.distributions.subContributions; let j = index">
+          <td class="center" colspan="2">{{ subType.label }}</td>
+          <td class="center">
+            <div
+              NoticePDFInputData
+              [(model)]="subType.totalAmount"
+              [isDisplayMode]="true"
+              [dataType]="'NUMBER'"
+              (valueChanged)="subType.totalAmount = $event"
+            ></div>
+          </td>
+          <td class="center">
+            <div
+              NoticePDFInputData
+              [(model)]="subType.shareInEuro"
+              [isDisplayMode]="true"
+              [dataType]="'NUMBER'"
+              (valueChanged)="subType.shareInEuro = $event"
+            ></div>
+          </td>
+          <td class="center">
+            <div
+              NoticePDFInputData
+              [(model)]="subType.sharePercentage"
+              [isDisplayMode]="true"
+              [dataType]="'NUMBER'"
+              [isPercentage]="true"
+              (valueChanged)="subType.sharePercentage = $event"
+            ></div>
+          </td>
+        </tr>
+        <tr>
+          <td colspan="2" class="td-1">{{ pdfData.capitalContribution.label }}</td>
+          <td class="center">
+            <div
+              NoticePDFInputData
+              [(model)]="pdfData.capitalContribution.totalAmount"
+              [isDisplayMode]="true"
+              [dataType]="'NUMBER'"
+              (valueChanged)="pdfData.capitalContribution.totalAmount = $event"
+            ></div>
+          </td>
+          <td class="center">
+            <div
+              NoticePDFInputData
+              [(model)]="pdfData.capitalContribution.shareInEuro"
+              [isDisplayMode]="true"
+              [dataType]="'NUMBER'"
+              (valueChanged)="pdfData.capitalContribution.shareInEuro = $event"
+            ></div>
+          </td>
+          <td class="center">
+            <div
+              NoticePDFInputData
+              [(model)]="pdfData.capitalContribution.sharePercentage"
+              [isDisplayMode]="true"
+              [dataType]="'NUMBER'"
+              [isPercentage]="true"
+              (valueChanged)="pdfData.capitalContribution.sharePercentage = $event"
+            ></div>
+          </td>
+          <td class="center">
+            <div
+              NoticePDFInputData
+              [(model)]="pdfData.capitalContribution.remark"
+              (valueChanged)="pdfData.capitalContribution.remark = $event"
+            ></div>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="pdf-container">
+    <div
+      NoticePDFInputData
+      [(model)]="pdfData.afterPurpose"
+      [isDisplayMode]="true"
+      (valueChanged)="pdfData.afterPurpose = $event"
+    ></div>
+  </div>
+  <div class="p-col-8 p-grid aggregate-stats">
+    <div class="p-col-8"><label class="bold-weight">Breakdown of Capital Account:</label></div>
+    <div class="p-col-4"></div>
+    <div class="p-col-8"><label>Name of Limited Partner</label></div>
+    <div class="p-col-4">{{ data.preData.investor.investorEntity.name }}</div>
+    <div class="p-col-8"><label>Aggregate Fund Commitments as of today:</label></div>
+    <div *ngIf="statsSet" class="p-col-4">
+      <div
+        NoticePDFInputData
+        [(model)]="pdfData.aggregateFundCommitmentsAsOfToday"
+        [isDisplayMode]="true"
+        [dataType]="'NUMBER'"
+        (valueChanged)="pdfData.aggregateFundCommitmentsAsOfToday = $event"
+      ></div>
+    </div>
+    <div class="p-col-8"><label>Aggregate Undrawn Commitments as of today:</label></div>
+    <div *ngIf="statsSet" class="p-col-4">
+      <div
+        NoticePDFInputData
+        [(model)]="pdfData.aggregateUndrawnCommitmentsAsOfToday"
+        [isDisplayMode]="true"
+        [dataType]="'NUMBER'"
+        (valueChanged)="pdfData.aggregateUndrawnCommitmentsAsOfToday = $event"
+      ></div>
+    </div>
+    <div class="p-col-8"><label>Aggregate Undrawn Commitments following this Drawdown Notice:</label></div>
+    <div *ngIf="statsSet" class="p-col-4">
+      <div
+        NoticePDFInputData
+        [(model)]="pdfData.aggregateUndrawnCommitmentsFollowingNotice"
+        [isDisplayMode]="true"
+        [dataType]="'NUMBER'"
+        (valueChanged)="pdfData.aggregateUndrawnCommitmentsFollowingNotice = $event"
+      ></div>
+    </div>
+    <div class="p-col-8">
+      <label>Limited Partner’s Commitment as a percentage of Aggregate Fund Commitments:</label>
+    </div>
+    <div *ngIf="statsSet" class="p-col-4">
+      <div
+        NoticePDFInputData
+        [(model)]="pdfData.investorsCommitmentAsPercentageOfAggregateFundCommitments"
+        [isDisplayMode]="true"
+        [isPercentage]="true"
+        [dataType]="'NUMBER'"
+        (valueChanged)="pdfData.investorsCommitmentAsPercentageOfAggregateFundCommitments = $event"
+      ></div>
+    </div>
+  </div>
+
+  <div class="p-col-12 p-grid">
+    <div class="p-col-8"></div>
+    <div class="p-col-4">
+      <label class="bold-weight">Amount ({{ data.fund.currency | uppercase }})</label>
+    </div>
+    <div class="p-col-8">
+      <label class="bold-weight">A. Undrawn Commitment of Limited Partner following the last Drawdown:</label>
+    </div>
+    <div *ngIf="statsSet" class="p-col-4">
+      <div
+        NoticePDFInputData
+        [(model)]="pdfData.undrawnCommitmentFollowingTheLastDrawdown"
+        [isDisplayMode]="true"
+        [dataType]="'NUMBER'"
+        (valueChanged)="pdfData.undrawnCommitmentFollowingTheLastDrawdown = $event"
+      ></div>
+    </div>
+    <div class="p-col-8">
+      <label class="bold-weight">B. Capital Contribution requested under this Drawdown Notice:</label>
+    </div>
+    <div *ngIf="statsSet" class="p-col-4">
+      <div
+        NoticePDFInputData
+        [(model)]="pdfData.capitalContributionRequestedUnderThisDrawdown"
+        [isDisplayMode]="true"
+        [dataType]="'NUMBER'"
+        (valueChanged)="pdfData.capitalContributionRequestedUnderThisDrawdown = $event"
+      ></div>
+    </div>
+    <div class="p-col-8">
+      <label class="bold-weight">C. Net disbursement requested under this Drawdown Notice:</label>
+    </div>
+    <div *ngIf="statsSet" class="p-col-4">
+      <div
+        NoticePDFInputData
+        [(model)]="pdfData.netDisbursementRequestedUnderThisDrawdown"
+        [isDisplayMode]="true"
+        [dataType]="'NUMBER'"
+        (valueChanged)="pdfData.netDisbursementRequestedUnderThisDrawdown = $event"
+      ></div>
+    </div>
+    <div class="p-col-8">
+      <label class="bold-weight"
+        >D. Aggregate Capital Contributions of Limited Partner following this Drawdown Notice:</label
+      >
+    </div>
+    <div *ngIf="statsSet" class="p-col-4">
+      <div
+        NoticePDFInputData
+        [(model)]="pdfData.aggregateCapitalContributionsFollowingThisDrawdown"
+        [isDisplayMode]="true"
+        [dataType]="'NUMBER'"
+        (valueChanged)="pdfData.aggregateCapitalContributionsFollowingThisDrawdown = $event"
+      ></div>
+    </div>
+    <div class="p-col-8">
+      <label class="bold-weight"
+        >E. Remaining Undrawn Commitment of Limited Partner following this Drawdown Notice:</label
+      >
+    </div>
+    <div *ngIf="statsSet" class="p-col-4">
+      <div
+        NoticePDFInputData
+        [(model)]="pdfData.remainingUndrawnComitmentFollowingThisDrawdown"
+        [isDisplayMode]="true"
+        [dataType]="'NUMBER'"
+        (valueChanged)="pdfData.remainingUndrawnComitmentFollowingThisDrawdown = $event"
+      ></div>
+    </div>
+  </div>
+  <div class="p-col-12 p-grid net-disbursement">
+    <div class="p-col-8">
+      <label class="bold-weight"
+        >NET DISBURSEMENT TO BE PAID BY {{ data.preData.investor.shortName | uppercase }} TO THE PARTNERSHIP :</label
+      >
+    </div>
+    <div class="p-col-4">
+      <label class="bold-weight">{{ pdfData.netDisbursementRequestedUnderThisDrawdown | number }}</label>
+    </div>
+  </div>
+
+  <h4 class="title n2">4. Account Details:</h4>
+  <div class="transfer">
+    Please transfer the requested amount (in whole) to the following account for receipt (in good funds) on or prior to
+    the Deadline Date:
+  </div>
+  <div class="p-col-12 p-grid">
+    <div class="p-col-8"><label>Account Name:</label></div>
+    <div class="p-col-4">{{ data.fund.name }}</div>
+    <div class="p-col-8"><label>Account Number:</label></div>
+    <div class="p-col-4">{{ pdfData.bankAccount?.ibanNumber }}</div>
+    <div class="p-col-8"><label>DBS Bank Swift Code:</label></div>
+    <div class="p-col-4">{{ pdfData.bankAccount?.codeSWIFT }}</div>
+    <div class="p-col-8"><label>Beneficiary Bank Name:</label></div>
+    <div class="p-col-4">{{ pdfData.bankAccount?.beneficiaryBank }}</div>
+    <div class="p-col-8"><label>Beneficiary Bank Address:</label></div>
+    <div class="p-col-4"><div [froalaView]="pdfData.bankAccount?.adress"></div></div>
+  </div>
+
+  <h4 class="title n2">5. Contact:</h4>
+  <div
+    *ngIf="representationSet"
+    NoticePDFInputData
+    [(model)]="pdfData.contacts"
+    [isDisplayMode]="true"
+    (valueChanged)="pdfData.contacts = $event"
+  ></div>
+  <h4 class="title n2">6. Representations:</h4>
+  <div
+    *ngIf="representationSet"
+    NoticePDFInputData
+    [(model)]="pdfData.representation"
+    [isDisplayMode]="true"
+    (valueChanged)="pdfData.representation = $event"
+  ></div>
+  <h4 class="title n2">7. Signature:</h4>
+  <h4 class="signature">{{ signaturesIssuedBy }}</h4>
+  <span *ngIf="representationSet"
+    ><div *ngFor="let sign of pdfData.signatures; let i = index">
+      <div
+        NoticePDFInputData
+        [(model)]="pdfData.signatures[i]"
+        [isDisplayMode]="true"
+        (valueChanged)="pdfData.signatures[i] = $event"
+      ></div></div
+  ></span>
+</div>
+
+<p-footer class="p-col-12 footer-dialog">
+  <button type="button" pButton (click)="cancel()" label="Cancel" class="gray-btn"></button>
+  <button type="button" pButton (click)="save()" label="Export" class="orange-btn"></button>
+</p-footer>

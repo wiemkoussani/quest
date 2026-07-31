@@ -1,0 +1,289 @@
+<p-toast></p-toast>
+<div id="fundraisingWelcomeSection">
+  <div class="header-component p-grid">
+    <div class="p-col-4">
+      <label class="component-title">{{ 'FUNDRAISING.FUNDRAISING_OPPORTUNITIES' | translate }}</label>
+    </div>
+    <div class="orange-btn-container p-col-8" align="right">
+      <button
+        id="addFundRaising"
+        *ngIf="
+          hasPermission('addFundRaising') &&
+          (data.fundRelated || data.investorRelated ? hasUpdateOperationAccess() : true)
+        "
+        pButton
+        pRipple
+        type="button"
+        label="{{ 'FUNDRAISING.ADD_FUNDRAISING' | translate }}"
+        class="orange-btn"
+        (click)="addFundRaising()"
+      ></button>
+    </div>
+  </div>
+  <app-table-menu
+    (filterButtonClick)="displayFilter = !displayFilter"
+    [filterCounter]="totalOfFilteredElements"
+    [items]="items"
+    [filterElements]="formControlProperties"
+    demoFilterId="filterFundRaising"
+    speedDialId="speedDialFundRaising"
+  >
+  </app-table-menu>
+
+  <p-sidebar [(visible)]="displayFilter" position="right" #sidebarRef>
+    <div class="p-col-12 filter-section">
+      <div class="filer-header">
+        <button
+          title="close"
+          class="close-sidebar-btn"
+          type="button"
+          (click)="closeFilterSideBar()"
+          pButton
+          icon="pi pi-times"
+        ></button>
+        <div class="filter-title">
+          <span>FundRaising Filter</span>
+          <i class="pi pi-filter filter-icon"> </i>
+        </div>
+      </div>
+      <div class="arrow-down"></div>
+      <app-saved-search-Info
+        (cancel)="onSavedSearchInfoCancel()"
+        [currentSavedSearchName]="currentSavedSearchName"
+        *ngIf="currentSavedSearchName !== ''"
+      >
+      </app-saved-search-Info>
+
+      <form [formGroup]="filterForm">
+        <p-fieldset legend="{{ 'FILTER.CRITERIA' | translate }}">
+          <div class="p-grid">
+            <div class="form-group p-col-12">
+              <label class="control-label">{{ 'FILTER.FUND' | translate }}</label>
+              <div class="p-inputgroup">
+                <span class="p-inputgroup-addon"><i class="fas fa-search"></i></span>
+                <p-autoComplete
+                  #searchDirective="searchDirective"
+                  search-directive
+                  formControlName="fund"
+                  [suggestions]="searchDirective.searchResults"
+                  field="name"
+                  (completeMethod)="searchDirective.asyncSearch($event, searchService.searchFunds)"
+                  [minLength]="1"
+                  [multiple]="true"
+                  [forceSelection]="true"
+                  [disabled]="isFundRelated"
+                  appendTo="body"
+                >
+                </p-autoComplete>
+              </div>
+            </div>
+            <div class="form-group p-col-12">
+              <label class="control-label">{{ 'FILTER.INVESTOR' | translate }}</label>
+              <div class="p-inputgroup">
+                <span class="p-inputgroup-addon"><i class="fas fa-search"></i></span>
+                <p-autoComplete
+                  formControlName="investor"
+                  [suggestions]="searchDirective.searchResults"
+                  field="name"
+                  (completeMethod)="searchDirective.asyncSearch($event, searchService.searchInvestors)"
+                  [minLength]="1"
+                  [multiple]="true"
+                  [forceSelection]="true"
+                  class="selected-item-with-icon"
+                  [disabled]="isInvestorRelated"
+                  appendTo="body"
+                >
+                  <ng-template let-entry pTemplate="selectedItem">
+                    <span>
+                      <i class="fa fa-briefcase"></i> <span>{{ entry.name }}</span></span
+                    >
+                  </ng-template>
+                  <ng-template let-entry pTemplate="item">
+                    <div class="p-grid">
+                      <div class="p-col-fixed" width="25px">
+                        <span class="dropdown-icon">
+                          <i class="fa fa-briefcase"></i>
+                        </span>
+                      </div>
+                      <div class="p-col">
+                        <span>{{ entry.name }}</span>
+                      </div>
+                    </div>
+                  </ng-template>
+                </p-autoComplete>
+              </div>
+            </div>
+          </div>
+          <div class="p-grid">
+            <div class="form-group p-col-12">
+              <label class="control-label">{{ 'FILTER.FUNDRAISING_STATUS' | translate }}</label>
+              <p-autoComplete
+                formControlName="fundRaisingStatus"
+                [suggestions]="searchDirective.searchResults"
+                field="value"
+                [forceSelection]="true"
+                (completeMethod)="searchDirective.syncSearch($event, parameters.fundRaisingStatus, 'value')"
+                [minLength]="1"
+                [multiple]="true"
+                [dropdown]="true"
+                appendTo="body"
+              >
+              </p-autoComplete>
+            </div>
+            <div class="form-group p-col-12">
+              <label class="control-label">{{ 'FILTER.TEMPERATURE' | translate }} FundRaising</label>
+              <p-autoComplete
+                formControlName="temperature"
+                [suggestions]="searchDirective.searchResults"
+                field="value"
+                [forceSelection]="true"
+                (completeMethod)="searchDirective.syncSearch($event, parameters.temperature, 'value')"
+                [minLength]="1"
+                [multiple]="true"
+                [dropdown]="true"
+                appendTo="body"
+              >
+              </p-autoComplete>
+            </div>
+            <div class="form-group p-col-12 btn-inline-input">
+              <button
+                pButton
+                label="{{ 'FILTER.RESET' | translate }}"
+                class="gray-btn mr-10"
+                (click)="onResetFilter()"
+              ></button>
+              <button
+                pButton
+                label="{{ 'FILTER.LABEL' | translate }}"
+                class="orange-btn"
+                (click)="onFilterClick()"
+              ></button>
+            </div>
+          </div>
+        </p-fieldset>
+      </form>
+      <app-saved-search
+        #savedSearchComponent
+        [formGroup]="filterForm"
+        [formToSaveAsString]="this.filterForm.value"
+        [savedSearchType]="'FUNDRAISING'"
+        (selectedSavedSearch)="setFormValue($event)"
+      >
+      </app-saved-search>
+    </div>
+  </p-sidebar>
+
+  <q-table
+    [value]="fundRaisingList"
+    [tableUtil]="tableUtil"
+    (td)="tableDirective = $event"
+    (onEdit)="
+      !data?.readOnly && !isFundRaisingViewable($event.entity) && hasPermission('editFundRaising')
+        ? editDblClickEventHandler($event.entity)
+        : null
+    "
+    id="allFundRaisings"
+  >
+    <ng-template qTemplate="fund" let-fr>
+      <app-clickable-column [entityName]="fr.fundName?.name" (iconClick)="onFundClick(fr.fundName.id)">
+      </app-clickable-column>
+    </ng-template>
+
+    <ng-template qTemplate="investor" let-fr>
+      <app-clickable-column
+        [entityName]="fr.investor?.investorEntity?.name"
+        (iconClick)="onInvestorClick(fr?.investor?.id)"
+      >
+      </app-clickable-column>
+    </ng-template>
+
+    <ng-template qTemplate="investorVehicle" let-fr>
+      <app-clickable-column [entityName]="fr.investorVehicle?.name" (iconClick)="onVehicleClick(fr.investorVehicle)">
+      </app-clickable-column>
+    </ng-template>
+
+    <ng-template qTemplate="temp" let-fr>
+      <app-filterable-column [name]="fr.temperature?.value" (iconClick)="onTemperatureClick(fr.temperature?.value)">
+        {{ fr.temperature?.value }}
+      </app-filterable-column>
+    </ng-template>
+
+    <ng-template qTemplate="status" let-fr>{{ fr.fundRaisingStatus?.value }}</ng-template>
+
+    <ng-template qTemplate="amount" let-fr>
+      {{ fr.amount | numberFormat }}
+    </ng-template>
+
+    <ng-template qTemplate="source" let-fr>
+      <div multiple-values-grid-column [valuesGridColumns]="fr.source"></div>
+    </ng-template>
+
+    <!--todo-->
+    <ng-template qTemplate="actionDate" let-fr></ng-template>
+
+    <ng-template qTemplate="controlButtons" let-fr>
+      <td
+        [ngClass]="featureToggleService.isVisible('AUDIT.VIEW_HISTORY') ? 'tab-col-3btn' : 'tab-col-2btn'"
+        id="CommandsbuttonsFR"
+      >
+        <button
+          *ngIf="
+            hasPermission('editFundRaising') &&
+            !data?.readOnly &&
+            (data.fundRelated || data.investorRelated ? hasUpdateOperationAccess() : true)
+          "
+          pButton
+          icon="fa fa-pencil"
+          class="icon-btn blue-border-btn"
+          (click)="editFundRaising(fr)"
+          [disabled]="!isFundRaisingViewable(fr)"
+        ></button>
+
+        <button
+          pButton
+          class="icon-btn blue-border-btn"
+          (click)="showPanel($event, op)"
+          icon="fas fa fa-ellipsis-h"
+          pTooltip="More options"
+        ></button>
+
+        <p-overlayPanel #op class="panel-deal no-padding panel-snap" [ngStyle]="{ width: '400px' }">
+          <div
+            *ngIf="featureToggleService.isVisible('AUDIT.VIEW_HISTORY')"
+            (click)="viewHistory(fr)"
+            class="more-buttons-container"
+          >
+            <button class="blue-border-btn icon-btn More-buttons" icon="pi pi-file" pButton type="button"></button>
+            <span class="More-buttons-text">Audit</span>
+          </div>
+          <div
+            *ngIf="
+              hasPermission('removeFundRaising') &&
+              !data?.readOnly &&
+              (data.fundRelated || data.investorRelated ? hasUpdateOperationAccess() : true)
+            "
+            (click)="isFundRaisingDeletable(fr) ? deleteFundRaising(fr) : nope()"
+            class="more-buttons-container"
+          >
+            <button
+              [disabled]="!isFundRaisingDeletable(fr)"
+              class="icon-btn blue-border-btn More-buttons"
+              icon="pi pi-trash"
+              pButton
+              type="button"
+            ></button>
+
+            <span class="More-buttons-text">{{ 'TABLE.DELETE' | translate }}</span>
+          </div>
+        </p-overlayPanel>
+      </td>
+    </ng-template>
+  </q-table>
+
+  <app-waiting-state
+    [disappearAfterWithMilliSecond]="5000"
+    [waiting]="waitingForExport"
+    [operation]="Operations.EXPORTING"
+    [Item]="'FundRaising.csv'"
+  ></app-waiting-state>
+</div>

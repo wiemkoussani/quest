@@ -1,0 +1,292 @@
+<form #addForm="ngForm" id="formAddUser" class="form-scroll">
+  <div class="p-grid">
+    <div class="form-group p-col-12">
+      <label class="control-label required">{{ 'USER_MANAGER.FIRST_NAME' | translate }}</label>
+      <input
+        #FirstName
+        input-validation
+        (invalidInput)="FirstName.invalid = $event"
+        pInputText
+        name="firstName"
+        #firstName="ngModel"
+        [(ngModel)]="user.firstName"
+        [ngClass]="{ isInvalid: (submitted || firstName.dirty) && firstName.invalid }"
+        required
+      />
+      <div *ngIf="(submitted || firstName.dirty) && firstName.invalid" class="msg">
+        {{ 'USER_MANAGER.FIRST_NAME_REQUIRED' | translate }}
+      </div>
+    </div>
+    <div class="form-group p-col-12">
+      <label class="control-label required">{{ 'USER_MANAGER.LAST_NAME' | translate }} </label>
+      <input
+        #LastName
+        input-validation
+        (invalidInput)="LastName.invalid = $event"
+        pInputText
+        name="lastName"
+        #lastName="ngModel"
+        [(ngModel)]="user.lastName"
+        [ngClass]="{ isInvalid: (submitted || lastName.dirty) && lastName.invalid }"
+        required
+      />
+      <div *ngIf="(submitted || lastName.dirty) && lastName.invalid" class="msg">
+        {{ 'USER_MANAGER.LAST_NAME_REQUIRED' | translate }}
+      </div>
+    </div>
+    <div class="form-group p-col-12">
+      <label class="control-label required"> {{ 'USER_MANAGER.USERNAME' | translate }} </label>
+      <input
+        pInputText
+        name="userName"
+        #userName="ngModel"
+        [(ngModel)]="user.login"
+        (keypress)="omitSpecialChar($event)"
+        (ngModelChange)="validateUserName()"
+        [ngClass]="{ isInvalid: (submitted || userName.dirty) && userName.invalid }"
+        required
+      />
+      <div *ngIf="(submitted || userName.dirty) && userName.invalid" class="msg">
+        {{ 'USER_MANAGER.USER_NAME_REQUIRED' | translate }}
+      </div>
+      <div *ngIf="alreadyExistsUserName" class="msg">
+        {{ 'USER_MANAGER.USER_NAME_ALREADY_EXIST' | translate }}
+      </div>
+    </div>
+    <div class="form-group p-col-12">
+      <label class="control-label required">Email </label>
+      <input
+        name="email"
+        pInputText
+        #email="ngModel"
+        [pattern]="emailRegex"
+        type="email"
+        [(ngModel)]="user.email"
+        (ngModelChange)="validateEmail()"
+        [ngClass]="{ isInvalid: email.invalid && (email.dirty || submitted) }"
+        required
+      />
+      <div *ngIf="email.invalid && (email.dirty || submitted)" class="msg">
+        {{ 'USER_MANAGER.EMAIL_REQUIRED' | translate }}
+      </div>
+      <div *ngIf="alreadyExists" class="msg">
+        {{ 'USER_MANAGER.EMAIL_EXIST' | translate }}
+      </div>
+    </div>
+
+    <div id="userRolesSection" class="form-group p-col-12">
+      <label class="control-label required"> {{ 'USER_MANAGER.ROLES' | translate }} </label>
+      <p-autoComplete
+        #Role="ngModel"
+        [(ngModel)]="user.roles"
+        name="role"
+        #searchDirective="searchDirective"
+        search-directive
+        [suggestions]="searchDirective.searchResults"
+        field="roleDto"
+        (completeMethod)="searchDirective.syncSearch($event, roleList, 'roleDto')"
+        [forceSelection]="true"
+        [readonly]="data?.readOnly"
+        [dropdown]="true"
+        [multiple]="true"
+        [minLength]="1"
+        [required]="true"
+        [ngClass]="{ 'isInvalid-autocomplete': (submitted || Role.dirty) && Role.invalid }"
+      >
+      </p-autoComplete>
+      <div *ngIf="Role.invalid && (submitted || Role.dirty)" class="msg">
+        {{ 'USER_MANAGER.ROLE_REQUIRED' | translate }}
+      </div>
+    </div>
+    <div class="form-group p-col-12">
+      <label class="control-label">Position</label>
+      <p-autoComplete
+        [(ngModel)]="user.position"
+        name="position"
+        #searchDirective="searchDirective"
+        search-directive
+        [suggestions]="searchDirective.searchResults"
+        field="value"
+        (completeMethod)="searchDirective.syncSearch($event, userPositions, 'value')"
+        [forceSelection]="true"
+        [readonly]="data?.readOnly"
+        [dropdown]="true"
+        [minLength]="1"
+      >
+      </p-autoComplete>
+    </div>
+    <div class="form-group p-col-12">
+      <label class="control-label p-col-4"> {{ 'USER_MANAGER.OFFICE_IN_CHARGE' | translate }}</label>
+      <p-autoComplete
+        #office="ngModel"
+        (completeMethod)="searchDirective.syncSearch($event, offices, 'officeName')"
+        [(ngModel)]="user.office"
+        [dropdown]="true"
+        [readonly]="data?.readOnly"
+        [forceSelection]="true"
+        [minLength]="1"
+        [size]="15"
+        [suggestions]="searchDirective.searchResults"
+        field="officeName"
+        name="office"
+      >
+      </p-autoComplete>
+    </div>
+    <div class="form-group p-col-12">
+      <label class="control-label p-col-3">{{ 'USER_MANAGER.LANGUAGE' | translate }}</label>
+      <p-autoComplete
+        [(ngModel)]="user.language"
+        [dropdown]="true"
+        [required]="true"
+        [suggestions]="output"
+        (completeMethod)="search($event)"
+        name="language"
+      >
+      </p-autoComplete>
+    </div>
+
+    <div class="form-group p-col-12">
+      <label class="control-label p-col-3">{{ 'USER_MANAGER.PREFERRED_WORKFLOW' | translate }}</label>
+      <p-autoComplete
+        appendTo="body"
+        #type="ngModel"
+        name="types"
+        [(ngModel)]="user.customWorkflow"
+        [required]="true"
+        #searchDirective="searchDirective"
+        search-directive
+        [suggestions]="searchDirective.searchResults"
+        field="name"
+        (completeMethod)="searchDirective.syncSearch($event, allCustomWorkflow, 'name')"
+        [forceSelection]="true"
+        [dropdown]="true"
+        [size]="30"
+        [minLength]="1"
+      >
+      </p-autoComplete>
+    </div>
+    <div class="form-group p-col-12" *ngIf="isMultipleSubSidiary">
+      <label class="control-label p-col-3">{{ 'USER_MANAGER.SUBSIDIARY' | translate }}</label>
+      <p-autoComplete
+        appendTo="body"
+        #type="ngModel"
+        name="subSidiaries"
+        [(ngModel)]="user.userSubSidiary"
+        [required]="true"
+        #searchDirective="searchDirective"
+        search-directive
+        [suggestions]="searchDirective.searchResults"
+        field="value"
+        (completeMethod)="searchDirective.syncSearch($event, userSubSidiaries, 'value')"
+        [forceSelection]="true"
+        [multiple]="true"
+        [dropdown]="true"
+        [size]="30"
+        [minLength]="1"
+      >
+      </p-autoComplete>
+    </div>
+
+    <div id="userAccessOptions" class="p-grid">
+      <div class="form-group p-col-6">
+        <div class="p-grid">
+          <label class="control-label p-col-5">{{ 'USER_MANAGER.TEMPORARY_ACCESS' | translate }}</label>
+          <div class="p-col-3 no-padding switch-container">
+            <p-inputSwitch name="temporaryAccess" [(ngModel)]="user.temporaryAccess"></p-inputSwitch>
+          </div>
+        </div>
+      </div>
+      <div class="form-group p-col-6">
+        <div class="p-grid">
+          <label class="control-label p-col-3">Back Office</label>
+          <div class="p-col-2 no-padding switch-container">
+            <p-inputSwitch name="switch" [(ngModel)]="user.backOffice"></p-inputSwitch>
+          </div>
+        </div>
+      </div>
+    </div>
+    <!-- <div class="form-group p-col-3">
+                                                        <div class="p-grid">
+                                                            <label class="control-label p-col-3">Super Admin</label>
+                                                            <div class="p-col-2 no-padding switch-container">
+                                                                <p-inputSwitch name="superAdminSwitch" [(ngModel)]="user.superAdmin"
+                                                                    (onChange)="handleSuperAdminChange($event)"></p-inputSwitch>
+                                                            </div>
+                                                        </div>
+                                                    </div> -->
+    <div *ngIf="user.temporaryAccess" id="temporaryAccessDates" class="form-group p-col-12">
+      <label class="control-label p-col-2">Start Date</label>
+      <div class="p-col-12">
+        <p-calendar
+          [(ngModel)]="user.temporaryAccessStartDate"
+          #temporaryAccessStartDate="ngModel"
+          [showIcon]="true"
+          dateFormat="dd/mm/yy"
+          name="temporaryAccessStartDate"
+        ></p-calendar>
+      </div>
+
+      <label class="control-label p-col-2">End Date</label>
+      <div class="p-col-12">
+        <p-calendar
+          [(ngModel)]="user.temporaryAccessEndDate"
+          #temporaryAccessEndDate="ngModel"
+          [showIcon]="true"
+          dateFormat="dd/mm/yy"
+          name="temporaryAccessEndDate"
+        ></p-calendar>
+      </div>
+    </div>
+    <div *ngIf="editUserMode === true" id="userCredentialsActions">
+      <button
+        pButton
+        type="button"
+        label="Send reset password URL"
+        (click)="resetPassword()"
+        class="p-button-rounded p-button-primary n1"
+      ></button>
+      <button
+        pButton
+        type="button"
+        label="Send new credentials"
+        class="p-button-rounded p-button-primary n2"
+        (click)="sendNewCredentials()"
+      ></button>
+      <button
+        pButton
+        type="button"
+        [label]="user.disabled ? 'Enable User' : 'Disable User'"
+        class="p-button-rounded n2 status-button"
+        [ngClass]="user.disabled ? 'enable-button' : 'disable-button'"
+        (click)="toggleUserStatus()"
+      ></button>
+      <!-- <button
+                                                                          [disabled]="user.oktaUserActive"
+                                                                          pButton
+                                                                          type="button"
+                                                                          [label]="user.oktaUserActive ? 'Okta OAuth activated' : 'Activate Okta OAuth'"
+                                                                          (click)="activateOauth()"
+                                                                          class="p-button-rounded p-button-primary n1"
+                                                                        ></button> -->
+    </div>
+  </div>
+</form>
+<p-footer>
+  <div>
+    <button
+      class="gray-btn"
+      type="button"
+      label="{{ 'BUTTON.CANCEL' | translate }}"
+      pButton
+      (click)="cancel()"
+    ></button>
+    <button
+      class="orange-btn"
+      type="button"
+      label="{{ 'BUTTON.SAVE' | translate }}"
+      pButton
+      (click)="save(FirstName.invalid || LastName.invalid)"
+      id="saveUser"
+    ></button>
+  </div>
+</p-footer>

@@ -1,0 +1,331 @@
+<scroll-top></scroll-top>
+<div class="deal-management">
+	<accordion id="assets" title="Assets" class="main-accordion">
+		<div class="form-inline clearfx">
+			<div class="form-group col-md-6 no-padding-right">
+				<label class="label-form control-label label-width">Fixed Assets</label>
+				 <input class="form-control text-width" number-input type="text" ng-model="financials.fixedAssets" placeholder="Fixed Assets" name="fixedAssets"/>
+			</div>
+			<div class="form-group col-md-6 no-padding-right">
+				<label class="label-form control-label label-width">Intangibles Assets</label>
+				 <input class="form-control text-width" number-input type="text" ng-model="financials.intangibleAssets" placeholder="Intangibles Assets" name="intangiblesAssets"/>
+			</div>
+			
+		</div>
+		
+		<div class="form-inline clearfx">
+			<div class="form-group col-md-6 no-padding-right">
+				<label class="label-form control-label label-width">Tangibles Assets</label>
+				 <input class="form-control text-width" number-input type="text" ng-model="financials.tangibleAssets" placeholder="Intangibles Assets" name="intangiblesAssets"/>
+			</div>
+			<div class="form-group col-md-6 no-padding-right">
+				<label class="label-form control-label label-width">Financial Asset</label>
+				 <input class="form-control text-width" number-input type="text" ng-model="financials.financialAssets" placeholder="Financial Asset" name="financialAsset"/>
+			</div>
+		</div>
+		
+		<div class="form-inline clearfx">
+			<div class="form-group col-md-6 no-padding-right">
+				<label class="label-form control-label label-width long-label">Other non current assets</label>
+				 <input class="form-control text-width" number-input type="text" ng-model="financials.otherNonCurrentAssets" placeholder="Other non current assets" name="otherNonCurrentAssets"/>
+			</div>
+			<div class="form-group col-md-12 no-padding-right">
+				<label class="label-form control-label label-width long-label">Total Non Current Assets</label>
+				 <input class="form-control text-width" ng-model="financials.totalNonCurrentAssets" my-model-value="{{financials.fixedAssets+financials.intangibleAssets+financials.tangibleAssets +financials.financialAssets+financials.otherNonCurrentAssets}}" number-input type="text"  placeholder="Other Current Assets" name="otherCurrentAssets"/>
+			</div>
+		</div>
+		
+		<div class="form-inline clearfx">
+			
+			<div class="form-group col-md-6 no-padding-right">
+				<label class="label-form control-label label-width">Stocks</label>
+				 <input class="form-control text-width" number-input type="text" ng-model="financials.stocks" placeholder="Stocks" name="stocks"/>
+			</div>
+			<div class="form-group col-md-6 no-padding-right">
+				<label class="label-form control-label label-width">Receivables</label>
+				 <input class="form-control text-width" number-input type="text" ng-model="financials.receivables" placeholder="Receivables" name="stocks"/>
+			</div>
+		</div>
+		
+		<div class="form-inline clearfx">
+			<div class="form-group col-md-6 no-padding-right">
+				<label class="label-form control-label label-width">Other current assets</label>
+				 <input class="form-control text-width" number-input type="text" ng-model="financials.otherCurrentAssets" placeholder="Other Current Assets" name="otherCurrentAssets"/>
+			</div>
+			<div class="form-group col-md-6 no-padding-right">
+				<label class="label-form control-label label-width">Cash & Cash equivalents</label>
+				 <input class="form-control text-width" number-input type="text" ng-model="financials.cashEquivalents" placeholder="Other Current Assets" name="otherCurrentAssets"/>
+			</div>
+		</div>
+		
+		<div class="form-inline clearfx">
+			<div class="form-group col-md-6 no-padding-right">
+				<label class="label-form control-label label-width">Total Assets</label>
+				 <input class="form-control text-width" number-input type="text" ng-model="financials.totalAssets" my-model-value="{{financials.totalNonCurrentAssets+financials.stocks+financials.otherCurrentAssets+financials.cashEquivalents+financials.receivables }}"placeholder="Total Assets" name="totalAssets"/>
+			</div>
+		</div>
+	</accordion>
+	
+	<accordion id="shareholders-funds" title="Shareholders funds" class="main-accordion">
+		<div class="form-inline clearfx">
+			<div class="form-group col-md-6 no-padding-right">
+				<label class="label-form control-label label-width">Share Capital</label>
+				 <input class="form-control text-width" number-input type="text" ng-model="financials.shareCapital" placeholder="Share Capital" name="shareCapital"/>
+			</div>
+			<div class="form-group col-md-6 no-padding-right">
+				<label class="label-form control-label label-width">Reserves</label>
+				 <input class="form-control text-width" number-input type="text" ng-model="financials.reserves" placeholder="Share Capital" name="shareCapital"/>
+			</div>
+		</div>
+		
+		<div class="form-inline clearfx">
+			<div class="form-group col-md-6 no-padding-right">
+				<label class="label-form control-label label-width">Income Surplus</label>
+				 <input class="form-control text-width" number-input type="text" ng-model="financials.incomeSurplus" placeholder="Share Capital" name="shareCapital"/>
+			</div>
+			<div class="form-group col-md-6 no-padding-right">
+				<label class="label-form control-label label-width long-label">Net income of period</label>
+				 <input class="form-control text-width" number-input type="text" ng-model="financials.netIncomeOfThePeriod" placeholder="Other Current Assets" name="otherCurrentAssets"/>
+			</div>
+		</div>
+		
+		<div class="form-inline clearfx">
+			<div class="form-group col-md-6 no-padding-right">
+				<label class="label-form control-label label-width long-label">Total Shareholders Funds</label>
+				 <input class="form-control text-width" number-input type="text" ng-model="financials.totalShareholdersFunds" my-model-value="{{financials.shareCapital+financials.netIncomeOfThePeriod+financials.reserves+financials.incomeSurplus}}"placeholder="Other Current Assets" name="otherCurrentAssets"/>
+			</div>
+			<div class="form-group col-md-6 no-padding-right">
+				<label class="label-form control-label label-width long-label">Non Controlling Interests</label>
+				 <input class="form-control text-width" number-input type="text" ng-model="financials.nonControllingInterests" placeholder="Other Current Assets" name="otherCurrentAssets"/>
+			</div>
+		</div>
+		
+	</accordion>
+	
+	<accordion id="liabilities" title="Liabilities" class="main-accordion">
+		<div class="form-inline clearfx">
+			<div class="form-group col-md-6 no-padding-right">
+				<label class="label-form control-label label-width">Long Term Loans</label>
+				 <input class="form-control text-width" number-input type="text" ng-model="financials.longTermLoans" placeholder="Long Term Loans" name="shareCapital"/>
+			</div>
+			<div class="form-group col-md-6 no-padding-right">
+				<label class="label-form control-label label-width">Provision</label>
+				 <input class="form-control text-width" number-input type="text" ng-model="financials.provisions" placeholder="Provision" name="shareCapital"/>
+			</div>
+		</div>
+		
+		<div class="form-inline clearfx">
+			<div class="form-group col-md-6 no-padding-right">
+				<label class="label-form control-label label-width">Suppliers</label>
+				 <input class="form-control text-width" number-input type="text" ng-model="financials.suppliers" placeholder="Suppliers" name="shareCapital"/>
+			</div>
+			<div class="form-group col-md-12 no-padding-right">
+				<label class="label-form control-label label-width">Other current liabilities</label>
+				 <input class="form-control text-width" number-input type="text" ng-model="financials.otherCurrentLiabilities" placeholder="Other current liabili" name="shareCapital"/>
+			</div>
+		</div>
+		
+		<div class="form-inline clearfx">
+			<div class="form-group col-md-6 no-padding-right">
+				<label class="label-form control-label label-width long-label">Overdraft and short terms loans </label>
+				 <input class="form-control text-width" number-input type="text" ng-model="financials.overdraftAndShortTermLoans" placeholder="Overdraft and short terms loans" name="otherCurrentAssets"/>
+			</div>
+			<div class="form-group col-md-6 no-padding-right">
+				<label class="label-form control-label label-width">Total Liabilities</label>
+				 <input class="form-control text-width" number-input type="text" my-model-value="{{financials.longTermLoans+financials.suppliers+financials.otherCurrentLiabilities+financials.overdraftAndShortTermLoans+financials.provisions}}" ng-model="financials.totalLiabilities" placeholder="Total Liabilities" name="otherCurrentAssets"/>
+			</div>
+		</div>
+		
+		<div class="form-inline clearfx">
+			<div class="form-group col-md-6 no-padding-right">
+				<label class="label-form control-label label-width long-label">Total shareholders funds & liabilities </label>
+				 <input class="form-control text-width" number-input type="text" my-model-value="{{financials.longTermLoans+financials.suppliers+financials.otherCurrentLiabilities+financials.overdraftAndShortTermLoans+financials.provisions + financials.shareCapital+financials.netIncomeOfThePeriod+financials.reserves+financials.incomeSurplus}}" ng-model="financials.totalShareholdersFundsLiabilities" placeholder="Total shareholders funds & liabilities" name="otherCurrentAssets"/>
+			</div>
+		</div>	
+	
+	</accordion>
+	<accordion id="profit-loss" title="Profit & Loss" class="main-accordion">
+		<div class="form-inline clearfx">
+			<div class="form-group col-md-6 no-padding-right">
+				<label class="label-form control-label label-width">Revenues</label>
+				 <input class="form-control text-width" number-input type="text" ng-model="financials.revenues" placeholder="Revenues" name="shareCapital"/>
+			</div>
+			<div class="form-group col-md-6 no-padding-right">
+				<label class="label-form control-label label-width">Cost of goods sold</label>
+				 <input class="form-control text-width" number-input type="text" ng-model="financials.costOfGoods" placeholder="Cost of goods sold" name="shareCapital"/>
+			</div>
+		</div>
+		
+		<div class="form-inline clearfx">
+			<div class="form-group col-md-6 no-padding-right">
+				<label class="label-form control-label label-width">Changes in inventories</label>
+				 <input class="form-control text-width" number-input type="text" ng-model="financials.changesInInventories" placeholder="Changes in inventories" name="shareCapital"/>
+			</div>
+			<div class="form-group col-md-6 no-padding-right">
+				<label class="label-form control-label label-width">Gross Margin</label>
+				 <input class="form-control text-width" number-input type="text" my-model-value="{{financials.revenues-financials.costOfGoods+financials.changesInInventories}}" ng-model="financials.grossMargin" placeholder="Gross Margin" name="shareCapital"/>
+			</div>
+			
+		</div>
+		
+		<div class="form-inline clearfx">
+			<div class="form-group col-md-6 no-padding-right">
+				<label class="label-form control-label label-width">Salaries</label>
+				 <input class="form-control text-width" number-input type="text" ng-model="financials.salaries" placeholder="Salaries" name="shareCapital"/>
+			</div>
+			<div class="form-group col-md-6 no-padding-right">
+				<label class="label-form control-label label-width long-label">Other operating expenses</label>
+				 <input class="form-control text-width" number-input type="text" ng-model="financials.otherOperationExpenses" placeholder="Other operating expenses" name="shareCapital"/>
+			</div>
+			
+		</div>
+		
+		<div class="form-inline clearfx">
+			<div class="form-group col-md-6 no-padding-right">
+				<label class="label-form control-label label-width">EBITDA</label>
+				 <input class="form-control text-width" number-input  type="text" my-model-value="{{financials.revenues+financials.costOfGoods+financials.changesInInventories-financials.salaries-financials.otherOperationExpenses}}" ng-model="financials.ebitda" placeholder="EBITDA" name="shareCapital"/>
+			</div>
+			<div class="form-group col-md-6 no-padding-right">
+				<label class="label-form control-label label-width long-label">Depreciation & Amortisation cost</label>
+				 <input class="form-control text-width" number-input type="text" ng-model="financials.depreciationAndAmortizationCost" placeholder="Depreciation & Amortisation cost" name="shareCapital"/>
+			</div>
+			
+		</div>
+		
+		<div class="form-inline clearfx">
+			<div class="form-group col-md-6 no-padding-right">
+				<label class="label-form control-label label-width">EBIT</label>
+				 <input class="form-control text-width" number-input  type="text" my-model-value="{{financials.revenues+financials.costOfGoods+financials.changesInInventories-financials.salaries-financials.otherOperationExpenses-financials.depreciationAndAmortizationCost}}" ng-model="financials.ebit" placeholder="EBIT" name="shareCapital"/>
+			</div>
+			<div class="form-group col-md-6 no-padding-right">
+				<label class="label-form control-label label-width">Finance Costs</label>
+				 <input class="form-control text-width" number-input type="text" ng-model="financials.financialCosts" placeholder="Finance Costs" name="otherCurrentAssets"/>
+			</div>
+		</div>
+		
+		<div class="form-inline clearfx">
+			<div class="form-group col-md-6 no-padding-right">
+				<label class="label-form control-label label-width">Finance Income</label>
+				 <input class="form-control text-width" number-input type="text" ng-model="financials.financialIncome" placeholder="Finance Income" name="otherCurrentAssets"/>
+			</div>
+			<div class="form-group col-md-6 no-padding-right">
+				<label class="label-form control-label label-width">Ordinary Losses</label>
+				 <input class="form-control text-width" number-input type="text" ng-model="financials.ordinaryLosses" placeholder="Ordinary Losses" name="otherCurrentAssets"/>
+			</div>
+		</div>
+		
+		<div class="form-inline clearfx">
+			<div class="form-group col-md-6 no-padding-right">
+				<label class="label-form control-label label-width">Ordinary Gains</label>
+				 <input class="form-control text-width" number-input type="text" ng-model="financials.ordinaryGains" placeholder="Ordinary Gains" name="otherCurrentAssets"/>
+			</div>
+			<div class="form-group col-md-6 no-padding-right">
+				<label class="label-form control-label label-width">Profit Before Taxes</label>
+				 <input class="form-control text-width" number-input  type="text" my-model-value="{{financials.revenues+financials.financialIncome+financials.ordinaryGains+financials.costOfGoods+financials.changesInInventories-financials.salaries-financials.otherOperationExpenses-financials.depreciationAndAmortizationCost-financials.financialCosts-financials.ordinaryLosses}}" ng-model="financials.profitBeforeTaxes" placeholder="Profit Before Taxes" name="otherCurrentAssets"/>
+			</div>
+		</div>
+		
+		<div class="form-inline clearfx">
+			<div class="form-group col-md-6 no-padding-right">
+				<label class="label-form control-label label-width">Taxes</label>
+				 <input class="form-control text-width" number-input type="text" ng-model="financials.taxes" placeholder="Taxes" name="otherCurrentAssets"/>
+			</div>
+			<div class="form-group col-md-6 no-padding-right">
+				<label class="label-form control-label label-width">Profit of the year</label>
+				 <input class="form-control text-width" number-input  type="text" my-model-value="{{financials.revenues+financials.financialIncome+financials.ordinaryGains+financials.costOfGoods+financials.changesInInventories-financials.salaries-financials.otherOperationExpenses-financials.depreciationAndAmortizationCost-financials.financialCosts-financials.ordinaryLosses-financials.taxes}}" ng-model="financials.profitOfTheYear" placeholder="Profit of the year" name="otherCurrentAssets"/>
+			</div>
+		</div>
+		
+		<div class="form-inline clearfx">
+			<div class="form-group col-md-6 no-padding-right">
+				<label class="label-form control-label label-width">Minority interests</label>
+				 <input class="form-control text-width" number-input type="text" ng-model="financials.minorityInterests" placeholder="Minority interests" name="otherCurrentAssets"/>
+			</div>
+			<div class="form-group col-md-6 no-padding-right">
+				<label class="label-form control-label label-width long-label">Profit of the year (after interests)</label>
+				 <input class="form-control text-width" number-input  type="text" my-model-value="{{financials.revenues+financials.financialIncome+financials.ordinaryGains+financials.costOfGoods+financials.changesInInventories-financials.salaries-financials.otherOperationExpenses-financials.depreciationAndAmortizationCost-financials.financialCosts-financials.ordinaryLosses-financials.taxes-financials.minorityInterests}}" ng-model="financials.profitOfTheYearAfterInterests" placeholder="Profit of the year" name="otherCurrentAssets"/>
+			</div>
+		</div>				
+	</accordion>
+	<accordion id="ratios" title="Ratios" class="main-accordion">
+		<div class="container-sub-group">			
+			<h6 class="sub-group-title">Profitability Indicator Ratios</h6>
+			<div class="form-inline clearfx">
+				<div class="form-group col-md-6 no-padding-right">
+					<label class="label-form control-label label-width">Gross Profit Margin</label>
+					 <input class="form-control text-width" number-input  type="text" my-model-value="{{financials.revenues / financials.grossMargin}}" ng-model="financials.grossProfitMargin" placeholder="Gross Profit Margin" name="shareCapital" disabled/>
+				</div>
+				<div class="form-group col-md-6 no-padding-right">
+					<label class="label-form control-label label-width">EBITDA Margin </label>
+					 <input class="form-control text-width" number-input  type="text" my-model-value="{{financials.ebitda / financials.revenues}}"  ng-model="financials.ebitdaMargin" placeholder="Gross Profit Margin" name="shareCapital" disabled/>
+				</div>
+			</div>
+			
+			<div class="form-inline clearfx">
+				<div class="form-group col-md-12 no-padding-right">
+					<label class="label-form control-label label-width">Profit Margin</label>
+					 <input class="form-control text-width" number-input  type="text" my-model-value="{{financials.profitOfTheYear / financials.revenues}}" ng-model="financials.profitMargin" placeholder="Gross Profit Margin" name="shareCapital" disabled/>
+				</div>
+				<div class="form-group col-md-6 no-padding-right">
+					<label class="label-form control-label label-width">Return equity (ROE)</label>
+					 <input class="form-control text-width" number-input  type="text" my-model-value="{{financials.profitOfTheYear / financials.totalShareholdersFunds}}" ng-model="financials.returnOnEquity" placeholder="Return equity" name="otherCurrentAssets" disabled/>
+				</div>
+			</div>
+			
+			<div class="form-inline clearfx">
+				<div class="form-group col-md-6 no-padding-right">
+					<label class="label-form control-label label-width">Return Assets (ROA)</label>
+					 <input class="form-control text-width" number-input  type="text" my-model-value="{{financials.profitOfTheYear / financials.totalAssets}}" ng-model="financials.returnOnAssets" placeholder="Return assets" name="otherCurrentAssets" disabled/>
+				</div>
+			</div>
+		</div>
+		<div class="container-sub-group">
+			<h6 class="sub-group-title">Financials structure </h6>
+			<div class="form-inline clearfx">
+				<div class="form-group col-md-6 no-padding-right">
+					<label class="label-form control-label label-width">Working Capital</label>
+					 <input class="form-control text-width" number-input  type="text" my-model-value="{{financials.longTermLoans+financials.provisions+financials.totalShareholdersFunds-financials.totalNonCurrentAssets}}" ng-model="financials.workingCapital" placeholder="Working Capital" name="shareCapital" disabled/>
+				</div>
+				<div class="form-group col-md-6 no-padding-right">
+					<label class="label-form control-label label-width long-label">Working Capital Needs</label>
+					 <input class="form-control text-width" number-input  type="text" my-model-value="{{financials.stocks+financials.receivables+financials.otherCurrentAssets-financials.suppliers-financials.otherCurrentLiabilities-financials.overdraftAndShortTermLoans}}" ng-model="financials.workingCapitalNeeds" placeholder="Working Capital Needs" name="shareCapital" disabled/>
+				</div>
+			</div>
+			
+			<div class="form-inline clearfx">
+				<div class="form-group col-md-6 no-padding-right">
+					<label class="label-form control-label label-width">Treasury (WC-WCN)</label>
+					 <input class="form-control text-width" number-input  type="text" my-model-value="{{financials.workingCapital-financials.workingCapitalNeeds}}" ng-model="financials.treasury" placeholder="Treasury (WC-WCN)" name="shareCapital" disabled/>
+				</div>
+				<div class="form-group col-md-6 no-padding-right">
+					<label class="label-form control-label label-width">Treasury (Cash & Cash equivalents - Overdraft & ST Loans)</label>
+					 <input class="form-control text-width" number-input  type="text" my-model-value="{{financials.cashEquivalents-financials.overdraftAndShortTermLoans}}" ng-model="financials.treasuryCashEq" placeholder="Treasury (Cash & Cash equivalents - Overdraft & ST Loans)" name="shareCapital" disabled/>
+				</div>
+			</div>
+			<div class="form-inline clearfx">
+				<div class="form-group col-md-6 no-padding-right">
+					<label class="label-form control-label label-width">Net equity funds</label>
+					 <input class="form-control text-width" number-input  type="text" my-model-value="{{financials.totalShareholdersFunds-financials.nonControllingInterests-financials.otherNonCurrentAssets}}" ng-model="financials.netEquityFunds" placeholder="Net equity funds" name="otherCurrentAssets" disabled/>
+				</div>
+				<div class="form-group col-md-6 no-padding-right">
+					<label class="label-form control-label label-width">Net debt</label>
+					 <input class="form-control text-width" number-input  type="text" my-model-value="{{financials.longTermLoans+financials.otherCurrentLiabilities+financials.cashEquivalents}}" ng-model="financials.netDebt" placeholder="Net debt" name="otherCurrentAssets" disabled/>
+				</div>
+			</div>
+			
+		</div>
+		<div class="container-sub-group">
+			<h6 class="sub-group-title">Debt Ratio</h6>	
+			<div class="form-inline clearfx">
+				<div class="form-group col-md-6 no-padding-right">
+					<label class="label-form control-label label-width long-label">Debt To ratio equity</label>
+					 <input class="form-control text-width" number-input  type="text" my-model-value="{{financials.netDebt/financials.netEquityFunds}}" ng-model="financials.debtToEquityRatio" placeholder="Debt To ratio equity" name="shareCapital" disabled/>
+				</div>
+				<div class="form-group col-md-6 no-padding-right">
+					<label class="label-form control-label label-width">Net debt/EBITDA</label>
+					 <input class="form-control text-width" number-input  type="text" my-model-value="{{financials.netDebt / financials.ebitda}}" ng-model="financials.netDebtEbitda" placeholder="Net debt/EBITDA" name="otherCurrentAssets" disabled/>
+				</div>
+			</div>
+		</div>
+	</accordion>
+</div>

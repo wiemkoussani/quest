@@ -1,0 +1,10 @@
+<legend ng-click='toggleContent(isVisible,fieldSetId,contentFieldSet)'>
+	<span>{{title}}</span>  
+	<i class='fa fa-angle-down icon-accordion' aria-hidden='true'  ng-hide='isVisible' ></i>
+	<i class='fa fa-angle-up icon-accordion' aria-hidden='true'    ng-show='isVisible' ></i>
+	<button class="content-add-icon" ng-if="showAddIcon" ng-click="$event.stopPropagation();control.addFunction()" ng-disabled="disabled" title="{{ 'Add New ' + title }}"> <i class="fa fa-plus icon-add"  ng-class="{'disable-add-icon':disabled}"  aria-hidden="true"></i></button>
+</legend>
+<fieldset id='{{fieldSetId}}' class='fieldset-open' >
+
+<div id='{{contentFieldSet}}' class='content-fieldset ' ng-show='isVisible' ng-transclude ></div>
+</fieldset>

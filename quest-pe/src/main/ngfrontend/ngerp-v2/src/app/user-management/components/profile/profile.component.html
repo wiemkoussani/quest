@@ -1,0 +1,428 @@
+<div class="p-grid">
+  <div class="p-col-3">
+    <div
+      (modifiedImage)="handleUserProfilePicture($event)"
+      [image]="profilePicture"
+      [imageType]="'Picture'"
+      image-crop-resize
+    ></div>
+  </div>
+  <div class="p-col-2"></div>
+  <div class="p-col-5 user-fullname-container">
+    <p class="user-fullname">{{ user.fullName }}</p>
+    <p>{{ user.login }}</p>
+    <p>{{ user.email }}</p>
+  </div>
+  <div class="p-col-2">
+    <div
+      class="pi pi-users active-sessions-icon"
+      pTooltip="Active Sessions"
+      (click)="viewCurrentUserActiveSessions()"
+    ></div>
+    <button pButton type="button" label="Save" (click)="update()" class="btn-add" id="saveProfile"></button>
+  </div>
+</div>
+<div class="p-grid">
+  <h3 class="orange-title">{{ 'USER_PROFILE.GENERAL_ACOUNT_SETTING' | translate }}</h3>
+</div>
+<div class="p-grid" id="listinfoProfile">
+  <table class="profile-setting-tab">
+    <tbody>
+      <tr id="field">
+        <td>{{ 'USER_PROFILE.NAME' | translate }}</td>
+        <td>
+          <span *ngIf="selectedField != userField.NAME || (!editMode && selectedField == userField.NAME)">{{
+            user.fullName
+          }}</span>
+          <form #addForm="ngForm" novalidate>
+            <div *ngIf="editMode && selectedField == userField.NAME" class="p-inputgroup">
+              <div class="full-width">
+                <input
+                  placeholder="First Name"
+                  pInputText
+                  name="firstName"
+                  #firstName="ngModel"
+                  [(ngModel)]="profileUser.firstName"
+                  required
+                />
+                <div [hidden]="firstName.valid || firstName.pristine">
+                  <span class="msg">{{ 'USER_PROFILE.REQUIRED_FIRST_NAME' | translate }}</span>
+                </div>
+              </div>
+              <div class="full-width">
+                <input
+                  placeholder="Last Name"
+                  pInputText
+                  name="LastName"
+                  #LastName="ngModel"
+                  [(ngModel)]="profileUser.lastName"
+                  required
+                />
+                <div [hidden]="LastName.valid || LastName.pristine">
+                  <span class="msg"> {{ 'USER_PROFILE.REQUIRED_LAST_NAME' | translate }}</span>
+                </div>
+              </div>
+              <button
+                pButton
+                type="button"
+                icon="pi pi-times"
+                class="icon-btn gray-border-btn"
+                (click)="edit(userField.NAME, true)"
+              ></button>
+              <button
+                pButton
+                type="button"
+                icon="pi pi-check"
+                class="icon-btn blue-border-btn"
+                [disabled]="invalidField()"
+                (click)="save(); addForm.resetForm()"
+              ></button>
+            </div>
+          </form>
+        </td>
+        <td *ngIf="selectedField != userField.NAME || (!editMode && selectedField == userField.NAME)">
+          <a (click)="edit(userField.NAME)" id="editProfile"> {{ 'USER_PROFILE.EDIT' | translate }}</a>
+        </td>
+      </tr>
+      <tr>
+        <td>{{ 'USER_PROFILE.USERNAME' | translate }}</td>
+        <td>
+          <span *ngIf="selectedField != userField.USERNAME || (!editMode && selectedField == userField.USERNAME)">{{
+            user.login
+          }}</span>
+          <form #addFormUserName="ngForm" novalidate>
+            <div *ngIf="editMode && selectedField == userField.USERNAME" class="p-inputgroup">
+              <div class="full-width">
+                <input
+                  name="userName"
+                  #userName="ngModel"
+                  pInputText
+                  (keypress)="omitSpecialChar($event)"
+                  [(ngModel)]="profileUser.userName"
+                  (ngModelChange)="validateUserName()"
+                  required
+                />
+                <div [hidden]="userName.valid || userName.pristine">
+                  <span class="msg">{{ 'USER_PROFILE.REQUIRED_USER_NAME' | translate }}</span>
+                </div>
+                <div *ngIf="alreadyExistsUserName" class="msg">
+                  {{ 'USER_MANAGER.USER_NAME_ALREADY_EXIST' | translate }}
+                </div>
+              </div>
+              <button
+                pButton
+                type="button"
+                icon="pi pi-times"
+                class="icon-btn gray-border-btn"
+                (click)="edit(userField.USERNAME, true)"
+              ></button>
+              <button
+                pButton
+                type="button"
+                icon="pi pi-check"
+                class="icon-btn blue-border-btn"
+                [disabled]="invalidField()"
+                (click)="save()"
+              ></button>
+            </div>
+          </form>
+        </td>
+        <td *ngIf="selectedField != userField.USERNAME || (!editMode && selectedField == userField.USERNAME)">
+          <a (click)="edit(userField.USERNAME)">{{ 'USER_PROFILE.EDIT' | translate }}</a>
+        </td>
+      </tr>
+      <tr>
+        <td>{{ 'USER_PROFILE.EMAIL' | translate }}</td>
+        <td>
+          <span *ngIf="selectedField != userField.EMAIL || (!editMode && selectedField == userField.EMAIL)">{{
+            user.email
+          }}</span>
+          <form #addFormUserName="ngForm" novalidate>
+            <div *ngIf="editMode && selectedField == userField.EMAIL" class="p-inputgroup">
+              <div class="full-width">
+                <input
+                  placeholder="E-mail"
+                  name="email"
+                  #email="ngModel"
+                  pInputText
+                  pattern="[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,4}$"
+                  [(ngModel)]="profileUser.email"
+                  required
+                />
+                <div [hidden]="email.valid || email.pristine">
+                  <span class="msg">{{ 'USER_PROFILE.REQUIRED_VALID_EMAIL' | translate }}</span>
+                </div>
+              </div>
+              <button
+                pButton
+                type="button"
+                icon="pi pi-times"
+                class="icon-btn gray-border-btn"
+                (click)="edit(userField.EMAIL, true)"
+              ></button>
+              <button
+                pButton
+                type="button"
+                icon="pi pi-check"
+                class="icon-btn blue-border-btn"
+                [disabled]="invalidField()"
+                (click)="save()"
+              ></button>
+            </div>
+          </form>
+        </td>
+        <td *ngIf="selectedField != userField.EMAIL || (!editMode && selectedField == userField.EMAIL)">
+          <a (click)="edit(userField.EMAIL)">{{ 'USER_PROFILE.EDIT' | translate }}</a>
+        </td>
+      </tr>
+      <tr>
+        <td>{{ 'USER_PROFILE.PASSWORD' | translate }}</td>
+        <td>
+          <div class="p-grid">
+            <span *ngIf="selectedField != userField.PASSWORD || (!editMode && selectedField == userField.PASSWORD)"
+              >********</span
+            >
+            <div *ngIf="editMode && selectedField == userField.PASSWORD">
+              <div class="p-col-12">
+                <label class="control-label required">{{ 'USER_PROFILE.CURRENT_PASSWORD' | translate }}</label>
+                <input
+                  type="password"
+                  pPassword
+                  [(ngModel)]="profileUser.currentPassword"
+                  (input)="onPWChange('CurrentPassword')"
+                />
+                <div *ngIf="passwordState.incorrectCurrentPassword">
+                  <span class="msg"> {{ 'USER_PROFILE.INCORRECT_PASSWORD' | translate }} </span>
+                </div>
+              </div>
+              <div class="p-col-12">
+                <label class="control-label required">{{ 'USER_PROFILE.NEW_PASSWORD' | translate }}</label>
+                <input
+                  type="password"
+                  pPassword
+                  [(ngModel)]="profileUser.newPassword"
+                  (input)="onPWChange('NewPassword')"
+                />
+
+                <div *ngIf="passwordState.unchangedPassword">
+                  <span class="msg"> {{ 'USER_PROFILE.UNCHANGED_PASSWORD' | translate }} </span>
+                </div>
+                <div *ngFor="let error of passwordErrors" class="msg">
+                  {{ error }}
+                </div>
+              </div>
+              <div class="p-col-12">
+                <label class="control-label required"> {{ 'USER_PROFILE.CONFIRM_PASSWORD' | translate }}</label>
+                <input type="password" pPassword [(ngModel)]="profileUser.confirmedPassword" />
+                <div *ngIf="!(profileUser.newPassword === profileUser.confirmedPassword)">
+                  <span class="msg"> {{ 'USER_PROFILE.PLEASE_CONFIRM_PASSWORD' | translate }} </span>
+                </div>
+              </div>
+              <div class="p-col-12" align="right">
+                <button
+                  pButton
+                  type="button"
+                  label="Cancel"
+                  class="gray-btn"
+                  (click)="edit(userField.PASSWORD, true)"
+                ></button>
+                <button
+                  pButton
+                  type="button"
+                  label="Save"
+                  class="orange-btn"
+                  [disabled]="invalidField()"
+                  (click)="save()"
+                ></button>
+              </div>
+            </div>
+          </div>
+        </td>
+        <td *ngIf="selectedField != userField.PASSWORD || (!editMode && selectedField == userField.PASSWORD)">
+          <a (click)="edit(userField.PASSWORD)">{{ 'USER_PROFILE.EDIT' | translate }}</a>
+        </td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<div class="p-grid">
+  <h3 class="orange-title">{{ 'USER_PROFILE.PERSONAL_PREFERENCES' | translate }}</h3>
+</div>
+
+<div class="p-grid" id="listinfoProfile">
+  <table class="profile-setting-tab">
+    <tbody>
+      <tr>
+        <td>{{ 'USER_PROFILE.LANGUAGE' | translate }}</td>
+        <td>
+          <span *ngIf="selectedField != userField.LANGUAGE || (!editMode && selectedField == userField.LANGUAGE)">{{
+            user.language
+          }}</span>
+          <form #addFormLanguage="ngForm" novalidate>
+            <div *ngIf="editMode && selectedField == userField.LANGUAGE" class="p-inputgroup">
+              <div class="full-width">
+                <p-autoComplete
+                  [(ngModel)]="profileUser.language"
+                  [dropdown]="true"
+                  [required]="true"
+                  [suggestions]="output"
+                  (completeMethod)="search($event)"
+                  name="language"
+                >
+                  <input
+                    name="language"
+                    #language="ngModel"
+                    pInputText
+                    (keypress)="omitSpecialChar($event)"
+                    [(ngModel)]="profileUser.language"
+                    required
+                  />
+                </p-autoComplete>
+                <div [hidden]="language.valid || language.pristine">
+                  <span class="msg">{{ 'USER_PROFILE.REQUIRED_LANGUAGE' | translate }}</span>
+                </div>
+              </div>
+              <button
+                pButton
+                type="button"
+                icon="pi pi-times"
+                class="icon-btn gray-border-btn"
+                (click)="edit(userField.LANGUAGE, true)"
+              ></button>
+              <button
+                pButton
+                type="button"
+                icon="pi pi-check"
+                class="icon-btn blue-border-btn"
+                [disabled]="invalidField()"
+                (click)="save()"
+              ></button>
+            </div>
+          </form>
+        </td>
+        <td *ngIf="selectedField != userField.LANGUAGE || (!editMode && selectedField == userField.LANGUAGE)">
+          <a (click)="edit(userField.LANGUAGE)">{{ 'USER_PROFILE.EDIT' | translate }}</a>
+        </td>
+      </tr>
+      <tr>
+        <td>{{ 'USER_PROFILE.DEFAULT_WORKFLOW' | translate }}</td>
+        <td>
+          <span *ngIf="selectedField != userField.WORKFLOW || (!editMode && selectedField == userField.WORKFLOW)">{{
+            user.customWorkflow?.name
+          }}</span>
+          <form #addFormLanguage="ngForm" novalidate>
+            <div *ngIf="editMode && selectedField == userField.WORKFLOW" class="p-inputgroup">
+              <div class="full-width">
+                <p-autoComplete
+                  appendTo="body"
+                  #type="ngModel"
+                  name="types"
+                  [(ngModel)]="profileUser.customWorkflow"
+                  [required]="true"
+                  #searchDirective="searchDirective"
+                  search-directive
+                  [suggestions]="searchDirective.searchResults"
+                  field="name"
+                  (completeMethod)="searchDirective.syncSearch($event, allCustomWorkflow, 'name')"
+                  [forceSelection]="true"
+                  [dropdown]="true"
+                  [size]="30"
+                  [minLength]="1"
+                >
+                </p-autoComplete>
+              </div>
+              <button
+                pButton
+                type="button"
+                icon="pi pi-times"
+                class="icon-btn gray-border-btn"
+                (click)="edit(userField.WORKFLOW, true)"
+              ></button>
+              <button
+                pButton
+                type="button"
+                icon="pi pi-check"
+                class="icon-btn blue-border-btn"
+                (click)="save()"
+              ></button>
+            </div>
+          </form>
+        </td>
+        <td *ngIf="selectedField != userField.WORKFLOW || (!editMode && selectedField == userField.WORKFLOW)">
+          <a (click)="edit(userField.WORKFLOW)">{{ 'USER_PROFILE.EDIT' | translate }}</a>
+        </td>
+      </tr>
+      <tr>
+        <td class="lock-screen-label">{{ 'USER_PROFILE.SCREEN_LOCK' | translate }}</td>
+        <td>
+          <div class="full-width">
+            <p-selectButton
+              [options]="lockedOptions"
+              [(ngModel)]="profileUser.lockScreenEnabled"
+              optionLabel="label"
+              optionValue="value"
+              aria-labelledby="basic"
+              (onChange)="updateUserLockScreen()"
+            ></p-selectButton>
+          </div>
+        </td>
+      </tr>
+      <tr *ngIf="profileUser.lockScreenEnabled">
+        <td>{{ 'USER_PROFILE.SCREEN_LOCK_INACTIVITY_DURATION' | translate }}</td>
+        <td>
+          <span
+            *ngIf="
+              selectedField != userField.INACTIVITY_SECONDS ||
+              (!editMode && selectedField == userField.INACTIVITY_SECONDS)
+            "
+            >{{ user.lockScreenInactivityDuration }}</span
+          >
+          <form #addFormInactivityDuration="ngForm" novalidate>
+            <div *ngIf="editMode && selectedField == userField.INACTIVITY_SECONDS" class="p-inputgroup">
+              <div class="full-width">
+                <input
+                  pInputText
+                  name="inactivityDuration"
+                  #inactivityDuration="ngModel"
+                  [(ngModel)]="profileUser.lockScreenInactivityDuration"
+                  required
+                />
+              </div>
+              <button
+                pButton
+                type="button"
+                icon="pi pi-times"
+                class="icon-btn gray-border-btn"
+                (click)="edit(userField.INACTIVITY_SECONDS, true)"
+              ></button>
+              <button
+                pButton
+                type="button"
+                icon="pi pi-check"
+                class="icon-btn blue-border-btn"
+                [disabled]="invalidField()"
+                (click)="save()"
+              ></button>
+              <div [hidden]="inactivityDuration.valid || inactivityDuration.pristine">
+                <span class="msg">{{ 'USER_PROFILE.REQUIRED_LOCK_SCREEN_INACTIVITY_DURATION' | translate }}</span>
+              </div>
+            </div>
+          </form>
+        </td>
+        <td
+          *ngIf="
+            selectedField != userField.INACTIVITY_SECONDS ||
+            (!editMode && selectedField == userField.INACTIVITY_SECONDS)
+          "
+        >
+          <a (click)="edit(userField.INACTIVITY_SECONDS)" id="editInactivityDuration">
+            {{ 'USER_PROFILE.EDIT' | translate }}</a
+          >
+        </td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<p-toast></p-toast>

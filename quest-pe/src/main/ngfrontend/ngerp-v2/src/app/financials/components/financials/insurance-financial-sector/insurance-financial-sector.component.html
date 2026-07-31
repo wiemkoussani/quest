@@ -1,0 +1,463 @@
+<p-toast></p-toast>
+<p-accordion *ngIf="financials">
+  <p-accordionTab header="P&L indicators">
+    <table class="static-table financial-table checklist-tab">
+      <tbody>
+        <tr>
+          <td>Gross premiums</td>
+          <td>
+            <input
+              (number)="financials.grossPremiums = $event"
+              [stringToNumber]="financials.grossPremiums != null ? financials.grossPremiums.toString(10) : '0'"
+              number-format
+              (keydown)="onDelete($event)"
+              pInputText
+              type="text"
+            />
+          </td>
+        </tr>
+
+        <tr>
+          <td>Claims</td>
+
+          <td>
+            <input
+              (number)="financials.claims = $event"
+              [stringToNumber]="financials.claims != null ? financials.claims.toString(10) : '0'"
+              number-format
+              (keydown)="onDelete($event)"
+              pInputText
+              type="text"
+            />
+          </td>
+        </tr>
+
+        <tr>
+          <td>Increase of provisions for claims</td>
+
+          <td>
+            <input
+              (number)="financials.increaseInProvisionsForClaims = $event"
+              [stringToNumber]="
+                financials.increaseInProvisionsForClaims != null
+                  ? financials.increaseInProvisionsForClaims.toString(10)
+                  : '0'
+              "
+              number-format
+              (keydown)="onDelete($event)"
+              pInputText
+              type="text"
+            />
+          </td>
+        </tr>
+
+        <tr>
+          <td>Reinsurance balance</td>
+
+          <td>
+            <input
+              (number)="financials.reinsuranceBalance = $event"
+              [stringToNumber]="
+                financials.reinsuranceBalance != null ? financials.reinsuranceBalance.toString(10) : '0'
+              "
+              number-format
+              (keydown)="onDelete($event)"
+              pInputText
+              type="text"
+            />
+          </td>
+        </tr>
+
+        <tr>
+          <td>Operating costs</td>
+
+          <td>
+            <input
+              (number)="financials.operatingCosts = $event"
+              [stringToNumber]="financials.operatingCosts != null ? financials.operatingCosts.toString(10) : '0'"
+              number-format
+              (keydown)="onDelete($event)"
+              pInputText
+              type="text"
+            />
+          </td>
+        </tr>
+
+        <tr>
+          <td>Operating income</td>
+
+          <td>
+            <input
+              (number)="financials.operatingIncome = $event"
+              [stringToNumber]="financials.operatingIncome != null ? financials.operatingIncome.toString(10) : '0'"
+              number-format
+              (keydown)="onDelete($event)"
+              pInputText
+              type="text"
+            />
+          </td>
+        </tr>
+
+        <tr>
+          <td>Net premiums</td>
+
+          <td>
+            <input
+              (number)="financials.netPremiums = $event"
+              [stringToNumber]="financials.netPremiums != null ? financials.netPremiums.toString(10) : '0'"
+              number-format
+              (keydown)="onDelete($event)"
+              pInputText
+              type="text"
+            />
+          </td>
+        </tr>
+
+        <tr>
+          <td>Paid claims</td>
+
+          <td>
+            <input
+              (number)="financials.paidClaims = $event"
+              [stringToNumber]="financials.paidClaims != null ? financials.paidClaims.toString(10) : '0'"
+              number-format
+              (keydown)="onDelete($event)"
+              pInputText
+              type="text"
+            />
+          </td>
+        </tr>
+
+        <tr>
+          <td>Distribution fees</td>
+
+          <td>
+            <input
+              (number)="financials.distributionFees = $event"
+              [stringToNumber]="financials.distributionFees != null ? financials.distributionFees.toString(10) : '0'"
+              number-format
+              (keydown)="onDelete($event)"
+              pInputText
+              type="text"
+            />
+          </td>
+        </tr>
+
+        <tr>
+          <td>Net technical margin</td>
+
+          <td>
+            <input
+              (number)="financials.netTechnicalMargin = $event"
+              [stringToNumber]="
+                financials.netTechnicalMargin != null ? financials.netTechnicalMargin.toString(10) : '0'
+              "
+              number-format
+              (keydown)="onDelete($event)"
+              pInputText
+              type="text"
+            />
+          </td>
+        </tr>
+
+        <tr>
+          <td>Net financial revenues</td>
+
+          <td>
+            <input
+              (number)="financials.netFinancialRevenues = $event"
+              [stringToNumber]="
+                financials.netFinancialRevenues != null ? financials.netFinancialRevenues.toString(10) : '0'
+              "
+              number-format
+              (keydown)="onDelete($event)"
+              pInputText
+              type="text"
+            />
+          </td>
+        </tr>
+
+        <tr>
+          <td>Net result</td>
+
+          <td>
+            <input
+              (number)="financials.netResult = $event"
+              [stringToNumber]="financials.netResult != null ? financials.netResult.toString(10) : '0'"
+              number-format
+              (keydown)="onDelete($event)"
+              pInputText
+              type="text"
+            />
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </p-accordionTab>
+  <p-accordionTab header="Balance sheet indicators">
+    <table class="static-table financial-table checklist-tab">
+      <tbody>
+        <tr>
+          <td>Equity</td>
+
+          <td>
+            <input
+              (number)="financials.equity = $event"
+              [stringToNumber]="financials.equity != null ? financials.equity.toString(10) : '0'"
+              number-format
+              (keydown)="onDelete($event)"
+              pInputText
+              type="text"
+            />
+          </td>
+        </tr>
+
+        <tr>
+          <td>Reserves</td>
+
+          <td>
+            <input
+              (number)="financials.reserves = $event"
+              [stringToNumber]="financials.reserves != null ? financials.reserves.toString(10) : '0'"
+              number-format
+              (keydown)="onDelete($event)"
+              pInputText
+              type="text"
+            />
+          </td>
+        </tr>
+
+        <tr>
+          <td>Underwriting liabilities</td>
+
+          <td>
+            <input
+              (number)="financials.underwritingLiabilities = $event"
+              [stringToNumber]="
+                financials.underwritingLiabilities != null ? financials.underwritingLiabilities.toString(10) : '0'
+              "
+              number-format
+              (keydown)="onDelete($event)"
+              pInputText
+              type="text"
+            />
+          </td>
+        </tr>
+
+        <tr>
+          <td>Share capital</td>
+
+          <td>
+            <input
+              (number)="financials.shareCapital = $event"
+              [stringToNumber]="financials.shareCapital != null ? financials.shareCapital.toString(10) : '0'"
+              number-format
+              (keydown)="onDelete($event)"
+              pInputText
+              type="text"
+            />
+          </td>
+        </tr>
+
+        <tr>
+          <td>Placements</td>
+
+          <td>
+            <input
+              (number)="financials.placements = $event"
+              [stringToNumber]="financials.placements != null ? financials.placements.toString(10) : '0'"
+              number-format
+              (keydown)="onDelete($event)"
+              pInputText
+              type="text"
+            />
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </p-accordionTab>
+  <p-accordionTab header="Ratios">
+    <table class="static-table financial-table checklist-tab">
+      <tbody>
+        <tr>
+          <td>RoE</td>
+
+          <td>
+            <input
+              (number)="financials.roe = $event"
+              [stringToNumber]="financials.roe != null ? financials.roe.toString(10) : '0'"
+              number-format
+              (keydown)="onDelete($event)"
+              pInputText
+              type="text"
+            />
+          </td>
+        </tr>
+
+        <tr>
+          <td>Claims to premiums(%net premiums)</td>
+
+          <td>
+            <input
+              (number)="financials.claimsToPremiums = $event"
+              [stringToNumber]="financials.claimsToPremiums != null ? financials.claimsToPremiums.toString(10) : '0'"
+              number-format
+              (keydown)="onDelete($event)"
+              pInputText
+              type="text"
+            />
+          </td>
+        </tr>
+
+        <tr>
+          <td>Operating costs(%gross premiums)</td>
+
+          <td>
+            <input
+              (number)="financials.ratioOperatingCosts = $event"
+              [stringToNumber]="
+                financials.ratioOperatingCosts != null ? financials.ratioOperatingCosts.toString(10) : '0'
+              "
+              number-format
+              (keydown)="onDelete($event)"
+              pInputText
+              type="text"
+            />
+          </td>
+        </tr>
+
+        <tr>
+          <td>Reinsurance ceded(%net premiums)</td>
+
+          <td>
+            <input
+              (number)="financials.reinsuranceCeded = $event"
+              [stringToNumber]="financials.reinsuranceCeded != null ? financials.reinsuranceCeded.toString(10) : '0'"
+              number-format
+              (keydown)="onDelete($event)"
+              pInputText
+              type="text"
+            />
+          </td>
+        </tr>
+
+        <tr>
+          <td>Return on placements</td>
+
+          <td>
+            <input
+              (number)="financials.returnOnPlacements = $event"
+              [stringToNumber]="
+                financials.returnOnPlacements != null ? financials.returnOnPlacements.toString(10) : '0'
+              "
+              number-format
+              (keydown)="onDelete($event)"
+              pInputText
+              type="text"
+            />
+          </td>
+        </tr>
+
+        <tr>
+          <td>Premiums growth</td>
+
+          <td>
+            <input
+              (number)="financials.premiumsGrowth = $event"
+              [stringToNumber]="financials.premiumsGrowth != null ? financials.premiumsGrowth.toString(10) : '0'"
+              number-format
+              (keydown)="onDelete($event)"
+              pInputText
+              type="text"
+            />
+          </td>
+        </tr>
+
+        <tr>
+          <td>Distribution fees(% gross premiums)</td>
+
+          <td>
+            <input
+              (number)="financials.ratiosDistributionFees = $event"
+              [stringToNumber]="
+                financials.ratiosDistributionFees != null ? financials.ratiosDistributionFees.toString(10) : '0'
+              "
+              number-format
+              (keydown)="onDelete($event)"
+              pInputText
+              type="text"
+            />
+          </td>
+        </tr>
+
+        <tr>
+          <td>Combined ratio</td>
+
+          <td>
+            <input
+              (number)="financials.combinedRatio = $event"
+              [stringToNumber]="financials.combinedRatio != null ? financials.combinedRatio.toString(10) : '0'"
+              number-format
+              (keydown)="onDelete($event)"
+              pInputText
+              type="text"
+            />
+          </td>
+        </tr>
+
+        <tr>
+          <td>Share of reinsurers(%claims)</td>
+
+          <td>
+            <input
+              (number)="financials.shareOfReinsurers = $event"
+              [stringToNumber]="financials.shareOfReinsurers != null ? financials.shareOfReinsurers.toString(10) : '0'"
+              number-format
+              (keydown)="onDelete($event)"
+              pInputText
+              type="text"
+            />
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </p-accordionTab>
+  <p-accordionTab header="Predential indicators">
+    <table class="static-table financial-table checklist-tab">
+      <tbody>
+        <tr>
+          <td>Underwriting liabilities coverage</td>
+          <td>
+            <input
+              (number)="financials.underWritingLiabilitiesCoverage = $event"
+              [stringToNumber]="
+                financials.underWritingLiabilitiesCoverage != null
+                  ? financials.underWritingLiabilitiesCoverage.toString(10)
+                  : '0'
+              "
+              number-format
+              (keydown)="onDelete($event)"
+              pInputText
+              type="text"
+            />
+          </td>
+        </tr>
+
+        <tr>
+          <td>Solvency margin</td>
+
+          <td>
+            <input
+              (number)="financials.solvencyMargin = $event"
+              [stringToNumber]="financials.solvencyMargin != null ? financials.solvencyMargin.toString(10) : '0'"
+              number-format
+              (keydown)="onDelete($event)"
+              pInputText
+              type="text"
+            />
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </p-accordionTab>
+</p-accordion>

@@ -1,0 +1,80 @@
+<div class="p-grid scroll">
+  <div class="p-col-7 lg-8 no-padding">
+    <p-table
+      #dt
+      [value]="shareholdingList"
+      styleClass="fund-shareholding-tab"
+      [columns]="cols"
+      [paginator]="true"
+      [rows]="nbOfRows"
+      (sortFunction)="customSort($event)"
+      [customSort]="true"
+      [totalRecords]="totalRecords"
+      (onPage)="onPageChange($event)"
+    >
+      <ng-template pTemplate="caption" class="no-padding">
+        <div class="p-grid no-padding">
+          <div class="p-col-6 p-offset-6 no-padding">
+            <div class="ui-inputgroup no-padding">
+              <input
+                type="text"
+                pInputText
+                placeholder="Global Filter"
+                (input)="dt.filterGlobal($event.target.value, 'contains'); getSearchTerm($event.target.value)"
+              />
+              <button
+                type="button"
+                style="width: 150px; margin-left: 0.5rem"
+                class="blue-btn Export"
+                pButton
+                icon="fas fa-file-download"
+                iconPos="left"
+                label="Export"
+                (click)="customExport()"
+              ></button>
+            </div>
+          </div>
+        </div>
+      </ng-template>
+      <ng-template pTemplate="header">
+        <tr>
+          <th *ngFor="let col of cols" [pSortableColumn]="col.field">
+            {{ col.header }}
+            <p-sortIcon
+              [field]="col.field"
+              ariaLabel="Activate to sort"
+              ariaLabelDesc="Activate to sort in descending order"
+              ariaLabelAsc="Activate to sort in ascending order"
+            ></p-sortIcon>
+          </th>
+        </tr>
+      </ng-template>
+      <ng-template pTemplate="body" let-rowData let-columns="cols">
+        <tr>
+          <td *ngFor="let col of cols" [class]="col.style">
+            {{ rowData[col.field] }}
+          </td>
+        </tr>
+      </ng-template>
+      <ng-template pTemplate="emptymessage" let-columns>
+        <tr>
+          <td [attr.colspan]="columns.length" style="text-align: center">No records found</td>
+        </tr>
+      </ng-template>
+      <ng-template pTemplate="footer" let-columns>
+        <div class="rows-count-section" align="right">
+          <p-dropdown class="rows-count" [options]="rowsOptions" (onChange)="onPageSizeChange($event)"></p-dropdown>
+        </div>
+      </ng-template>
+    </p-table>
+  </div>
+  <div class="p-col-5 lg-4">
+    <highcharts-chart
+      [Highcharts]="Highcharts"
+      [constructorType]="'chart'"
+      [options]="PieChart"
+      style="width: 400px; height: 400px; display: block"
+    >
+    </highcharts-chart>
+  </div>
+</div>

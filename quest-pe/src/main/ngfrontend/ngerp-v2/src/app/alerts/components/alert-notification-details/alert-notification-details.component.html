@@ -1,0 +1,89 @@
+<div class="p-grid task-detail-info">
+  <div class="p-col-12 p-grid">
+    <label class="p-col-3">Subject:</label>
+    <span class="deal-detail-name p-col-9">
+      {{ data.notification.subject }}
+    </span>
+  </div>
+  <div *ngIf="data.notificationType == 'RECEIVABLE'" class="p-col-12 p-grid">
+    <label class="p-col-3">Payer:</label>
+    <span class="steps-detail-title p-col-9">
+      {{ data.notification.sender?.name }}
+    </span>
+  </div>
+  <div *ngIf="data.notificationType == 'RECEIVABLE'" class="p-col-12 p-grid">
+    <label class="p-col-3">Receiver:</label>
+    <span class="steps-detail-title p-col-9">
+      {{ data.notification.receiver?.name }}
+    </span>
+  </div>
+  <div *ngIf="data.notificationType == 'ALERT'" class="p-col-12 p-grid">
+    <label class="p-col-3">Start Date:</label>
+    <span class="steps-detail-title p-col-9">
+      {{ data.notification.creationDate | date : 'dd/MM/yyyy' }}
+    </span>
+  </div>
+  <div *ngIf="data.notificationType == 'ALERT'" class="p-col-12 p-grid">
+    <label class="p-col-3">End Date:</label>
+    <span class="steps-detail-title p-col-9">
+      {{ data.notification.endDate | date : 'dd/MM/yyyy' }}
+    </span>
+  </div>
+  <div *ngIf="data.notificationType == 'RECEIVABLE'" class="p-col-12 p-grid">
+    <label class="p-col-3">Type:</label>
+    <span class="steps-detail-title p-col-9">
+      {{ data.notification.type?.value }}
+    </span>
+  </div>
+  <div *ngIf="data.notificationType == 'RECEIVABLE'" class="p-col-12 p-grid">
+    <label class="p-col-3">Payment Date:</label>
+    <span class="steps-detail-title p-col-9">
+      {{ data.notification.paymentDate | date : 'dd/MM/yyyy' }}
+    </span>
+  </div>
+  <div *ngIf="data.notificationType == 'RECEIVABLE'" class="p-col-12 p-grid">
+    <label class="p-col-3">Invoice Date:</label>
+    <span class="steps-detail-title p-col-9">
+      {{ data.notification.invoiceDate | date : 'dd/MM/yyyy' }}
+    </span>
+  </div>
+  <div *ngIf="data.notificationType == 'RECEIVABLE'" class="p-col-12 p-grid">
+    <label class="p-col-3">Amount: </label>
+    <span class="steps-detail-title p-col-9">
+      {{ data.notification.amount | numberFormat }}
+    </span>
+  </div>
+  <div *ngIf="data.notificationType == 'RECEIVABLE'" class="p-col-12 p-grid">
+    <label class="p-col-3">Currency: </label>
+    <span class="steps-detail-title p-col-9">
+      {{ data.notification.currency?.name }}
+    </span>
+  </div>
+  <div *ngIf="data.notificationType == 'AFRICINVEST_RULE_ALERT'" class="p-col-12 p-grid">
+    <label class="p-col-3">Related To: </label>
+    <div *ngIf="data.alertNotification.relatedTo != null && data.alertNotification.relatedTo.length > 0">
+      <span class="steps-detail-title p-col-9">
+        {{ data.alertNotification.relatedTo[0].type }} {{ data.alertNotification.relatedTo[0].name }}
+      </span>
+    </div>
+  </div>
+  <div class="p-col-12">
+    <div class="p-grid answer-block">
+      <p></p>
+      <input
+        type="text"
+        pInputText
+        name="question"
+        class="CDinput"
+        [ngModel]="getDescription()"
+        [disabled]="true"
+        placeholder="Description"
+      />
+    </div>
+  </div>
+</div>
+<p-footer class="footer-dialog">
+  <button pButton label="Close" class="gray-btn" (click)="cancel()"></button>
+  <button pButton label="Discard" class="red-border-btn" (click)="discard()"></button>
+  <button pButton [label]="getLabelAction()" class="green-border-btn" (click)="modifyState()"></button>
+</p-footer>

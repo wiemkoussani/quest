@@ -1,0 +1,181 @@
+<form id="instrumentFormSection" #InstrumentForm="ngForm">
+  <div id="instrumentProfileSection" class="p-grid">
+    <div class="form-group p-col-4">
+      <label class="required control-label">{{ 'INSTRUMENT.NAME' | translate }}</label>
+      <input
+        #Name
+        #name="ngModel"
+        (invalidInput)="Name.invalid = $event"
+        [(ngModel)]="instrumentBaseName"
+        [ngClass]="{ isInvalid: (submitted || name.dirty) && name.invalid }"
+        class="CDinput"
+        input-validation
+        name="name"
+        pInputText
+        required
+        type="text"
+      />
+      <div *ngIf="name.invalid && (submitted || name.dirty)" class="msg">
+        {{ 'INSTRUMENT.REQUIRED_NAME' | translate }}
+      </div>
+    </div>
+    <div class="form-group p-col-4">
+      <label class="required control-label">{{ 'INSTRUMENT.INSTRUMENT_TYPE' | translate }}</label>
+      <p-autoComplete
+        #searchDirective="searchDirective"
+        search-directive
+        #InstrumentType
+        (invalidInput)="InstrumentType.invalid = $event"
+        #instrumentType="ngModel"
+        field="label"
+        name="instrumentType"
+        (ngModel)="(selectedInstrumentLabel)"
+        [suggestions]="searchDirective.searchResults"
+        [forceSelection]="true"
+        (completeMethod)="searchDirective.syncSearch($event, instrumentTypes, 'label')"
+        [minLength]="1"
+        [dropdown]="true"
+        (onClear)="clearInstrumentType()"
+        (onSelect)="onInstrumentTypeSelect($event)"
+        required
+        [ngClass]="{ 'isInvalid-autocomplete': instrumentType.invalid && (submitted || instrumentType.dirty) }"
+        appendTo="body"
+      >
+      </p-autoComplete>
+
+      <div *ngIf="instrumentType.invalid && (submitted || instrumentType.dirty)" class="msg">
+        {{ 'INSTRUMENT.REQUIRED_TYPE' | translate }}
+      </div>
+    </div>
+    <div class="form-group p-col-4" *ngIf="featureToggleService.isVisible('INSTRUMENT.CURRENCY')">
+      <label class="control-label required">{{ 'INSTRUMENT.CURRENCY' | translate }}</label>
+
+      <div>
+        <p-autoComplete
+          #instrumentCurrency="ngModel"
+          name="ICurrency"
+          [(ngModel)]="instrument.currency"
+          #searchDirective="searchDirective"
+          search-directive
+          [suggestions]="searchDirective.searchResults"
+          field="name"
+          (completeMethod)="searchDirective.syncSearch($event, currencyParameters, 'name')"
+          [dropdown]="true"
+          [size]="30"
+          [minLength]="1"
+          appendTo="body"
+        >
+        </p-autoComplete>
+        <div *ngIf="!isValidInstrumentCurrency() && (instrumentCurrency.dirty || submitted)" class="msg">
+          {{ 'INSTRUMENT.REQUIRED.INSTRUMENT_CURRENCY' | translate }}
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="instrumentCompanySection" class="p-grid">
+    <div class="form-group p-col-4">
+      <div class="form-group ui-g-4">
+        <label class="control-label required">{{ 'FEES.COMPANY' | translate }}</label>
+        <div>
+          <div class="p-inputgroup">
+            <span class="p-inputgroup-addon"><i class="fas fa-search"></i></span>
+            <p-autoComplete
+              #company="ngModel"
+              [required]="true"
+              name="Company"
+              [(ngModel)]="instrument.company"
+              (onSelect)="setCompanyCurrency()"
+              [suggestions]="searchDirective.searchResults"
+              field="name"
+              [forceSelection]="true"
+              (completeMethod)="searchDirective.asyncSearch($event, searchService.searchCompanies)"
+              [size]="30"
+              [minLength]="1"
+              styleClass="autocomplete"
+              inputStyleClass="autocomplete-input"
+              [ngClass]="{ isInvalid: (company.dirty || submitted) && !isValidCompany() }"
+              (onClear)="instrument.company = null"
+              [disabled]="!isGlobalList"
+              appendTo="body"
+            >
+              <ng-template let-entry pTemplate="item">
+                <div class="p-grid">
+                  <div class="p-col-fixed" width="25px">
+                    <span class="dropdown-icon">
+                      <i class="fa fa-building-o"></i>
+                    </span>
+                  </div>
+                  <div class="p-col">
+                    <span>{{ entry.name }}</span>
+                  </div>
+                </div>
+              </ng-template>
+            </p-autoComplete>
+          </div>
+          <div *ngIf="!isValidCompany() && (company.dirty || submitted)" class="msg">
+            {{ 'REQUIRED.REQUIRED_COMPANY' | translate }}
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="form-group p-col-4">
+      <label class="control-label required">{{ 'INSTRUMENT.COMPANY_CURRENCY' | translate }}</label>
+      <div>
+        <p-autoComplete
+          #companyCurrency="ngModel"
+          [required]="true"
+          name="Currency"
+          [(ngModel)]="instrument.companyCurrency"
+          #searchDirective="searchDirective"
+          search-directive
+          [suggestions]="searchDirective.searchResults"
+          field="name"
+          (completeMethod)="searchDirective.syncSearch($event, currencyParameters, 'name')"
+          [dropdown]="true"
+          [size]="30"
+          [minLength]="1"
+          [disabled]="disableCompanyCurrencyField"
+          appendTo="body"
+        >
+        </p-autoComplete>
+        <div *ngIf="!isValidCompanyCurrency() && (companyCurrency.dirty || submitted)" class="msg">
+          {{ 'INSTRUMENT.REQUIRED.COMPANY_CURRENCY' | translate }}
+        </div>
+      </div>
+    </div>
+    <div class="form-group p-col-4" *ngIf="featureToggleService.isVisible('INSTRUMENT.SHORT_CODE')">
+      <label class="control-label">{{ 'INSTRUMENT.SHORT_CODE' | translate }}</label>
+      <input
+        #ShortCode
+        #shortCode="ngModel"
+        (invalidInput)="ShortCode.invalid = $event"
+        [(ngModel)]="instrument.shortCode"
+        class="CDinput"
+        input-validation
+        name="shortCode"
+        pInputText
+        type="text"
+      />
+    </div>
+  </div>
+</form>
+<p-footer id="instrumentFooterSection" class="p-col-12 footer-dialog">
+  <button
+    type="button"
+    pButton
+    pRipple
+    (click)="cancel()"
+    label="{{ 'BUTTON.CANCEL' | translate }}"
+    class="gray-btn"
+  ></button>
+  <button
+    type="button"
+    pButton
+    pRipple
+    (click)="saveInstrument()"
+    label="{{ 'BUTTON.SAVE' | translate }}"
+    class="orange-btn"
+  ></button>
+</p-footer>

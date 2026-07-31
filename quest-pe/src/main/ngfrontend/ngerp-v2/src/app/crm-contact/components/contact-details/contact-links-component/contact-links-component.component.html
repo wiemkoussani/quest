@@ -1,0 +1,50 @@
+<div class="container">
+  <p-table
+    #tt
+    id="excel-table"
+    [value]="links"
+    [globalFilterFields]="['entityName', 'entityType', 'linkType']"
+    [scrollable]="true"
+    scrollHeight="400px"
+    sortMode="single"
+  >
+    <ng-template pTemplate="header">
+      <tr>
+        <th *ngFor="let col of cols">
+          {{ col.header }}
+          <span class="custom-container">
+            <i class="fa fa-sort sort-icon" aria-hidden="true" (click)="customSort(col.field)"></i>
+            <i class="fas fa-layer-group groupeby-icon" (click)="customGroupBy(col.field)"></i>
+          </span>
+        </th>
+      </tr>
+    </ng-template>
+    <ng-template pTemplate="body" let-rowData let-rowIndex="rowIndex">
+      <tr>
+        <ng-container *ngFor="let col of cols">
+          <td
+            *ngIf="col.initialValue || dateRowGroupMetadata[rowData[col.field]].index === rowIndex"
+            [attr.rowspan]="col.initialValue == false ? dateRowGroupMetadata[rowData[col.field]].size : 1"
+            [ngClass]="{ border: col.initialValue == false }"
+          >
+            <i *ngIf="rowData[col.field] == 'Investor'" class="fa fa-user-o icon-td" aria-hidden="true"></i>
+            <i
+              *ngIf="rowData[col.field] == 'Company' || rowData[col.field] == 'OTHER_COMPANY'"
+              class="fa fa-building-o icon-td"
+              aria-hidden="true"
+            ></i>
+            <i *ngIf="rowData[col.field] == 'Contact'" class="fa fa-user icon-td" aria-hidden="true"></i>
+            <i *ngIf="rowData[col.field] == 'Deal'" class="fa fa-handshake-o icon-td" aria-hidden="true"></i>
+            <i
+              *ngIf="rowData[col.field] == 'Fund' || rowData[col.field] == 'SPV'"
+              class="fas fa fa-usd icon-td"
+              aria-hidden="true"
+            ></i>
+
+            {{ rowData[col.field] }}
+          </td>
+        </ng-container>
+      </tr>
+    </ng-template>
+  </p-table>
+</div>

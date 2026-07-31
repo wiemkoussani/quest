@@ -1,0 +1,306 @@
+<ng-template #taskTemplate>
+  <div *ngFor="let dateKey of datesList" class="task">
+    <p-fieldset *ngIf="(archived && hasArchivedTask.get(dateKey)) || (!archived && hasInboxTask.get(dateKey))">
+      <p-header class="header">{{ dateKey | date : 'dd/MM/yyyy' }}</p-header>
+      <div *ngFor="let request of taskMap.get(dateKey); let idx = index">
+        <div
+          class="p-grid task-grid"
+          *ngIf="
+            request._type !== 'MANUAL_TASK' &&
+            request._type !== 'CHECKLIST_TASK' &&
+            (archived ? request.archived : !request.archived)
+          "
+        >
+          <div class="p-col-12">
+            <div class="p-grid">
+              <div class="p-col task-info">
+                <div class="p-grid">
+                  <label> {{ 'CHATROOM.DEAL' | translate }} </label>
+                  <span class="deal-name">
+                    {{ request.requestedStatus ? request.dealName : request.dynamicValidationRequest.dealName }}
+                  </span>
+                </div>
+                <div class="p-grid">
+                  <label>{{ 'CHATROOM.FROM' | translate }}</label>
+                  <span class="steps-title">
+                    {{
+                      request._type === 'VALIDATION_REQUEST'
+                        ? request.workflowInstance.currentStatus.label
+                        : request.dynamicValidationRequest.workflowInstance.currentStatus.label
+                    }}
+                  </span>
+                  <label>{{ 'CHATROOM.TO' | translate }}</label>
+                  <span class="steps-title">
+                    {{
+                      request._type === 'VALIDATION_REQUEST'
+                        ? request.requestedStatus.label
+                        : request.dynamicValidationRequest.requestedStatus.label
+                    }}
+                  </span>
+                </div>
+              </div>
+              <div class="p-col" align="right">
+                <button
+                  pButton
+                  *ngIf="
+                    (request._type === 'VALIDATION_REQUEST' || request._type === 'ANSWERED_INFORMATION_REQUEST') &&
+                    (request.dynamicStatusModificationRequest?.checkListData != null ||
+                      request.dynamicValidationRequest?.dynamicStatusModificationRequest?.checkListData != null)
+                  "
+                  label="{{ 'CHATROOM.VIEW_CHECKLIST' | translate }}"
+                  class="gray-border-btn"
+                  (click)="viewCustomChecklist(request)"
+                ></button>
+                <button
+                  pButton
+                  *ngIf="request._type === 'VALIDATION_REQUEST' || request._type === 'ANSWERED_INFORMATION_REQUEST'"
+                  label="{{ 'CHATROOM.REJECT' | translate }}"
+                  class="red-border-btn"
+                  (click)="rejectTask(request)"
+                ></button>
+                <button
+                  pButton
+                  *ngIf="request._type === 'VALIDATION_REQUEST' || request._type === 'ANSWERED_INFORMATION_REQUEST'"
+                  label="{{ 'CHATROOM.VALIDATE' | translate }}"
+                  class="green-border-btn"
+                  (click)="validateTask(request)"
+                ></button>
+              </div>
+            </div>
+          </div>
+          <div class="p-col-12" *ngIf="request._type === 'INFORMATION_REQUEST'">
+            <div class="p-grid answer-block">
+              <p></p>
+              <input
+                type="text"
+                pInputText
+                name="question"
+                class="CDinput"
+                [(ngModel)]="request.requestText"
+                [disabled]="true"
+              />
+            </div>
+          </div>
+          <div class="p-col-12" *ngIf="request._type === 'ANSWERED_INFORMATION_REQUEST'">
+            <div class="p-grid answer-block">
+              <p></p>
+              <input
+                type="text"
+                pInputText
+                name="answer"
+                class="CDinput"
+                [(ngModel)]="request.answer"
+                [disabled]="true"
+              />
+            </div>
+          </div>
+          <div
+            class="p-col-12 p-inputgroup"
+            *ngIf="request._type === 'VALIDATION_REQUEST' || request._type === 'ANSWERED_INFORMATION_REQUEST'"
+          >
+            <input
+              type="text"
+              pInputText
+              [(ngModel)]="request.comment"
+              placeholder="{{ 'CHATROOM.MORE_INFORMATION_REQUEST' | translate }}"
+              class="CDinput"
+            />
+            <button
+              type="button"
+              pButton
+              icon="fa fa-paper-plane"
+              tooltip="{{ 'CHATROOM.SEND_INFORMATION_REQUEST' | translate }}"
+              class="icon-btn blue-border-btn"
+              (click)="moreInformationRequest(request)"
+            ></button>
+          </div>
+          <div class="p-col-12 p-inputgroup" *ngIf="request._type === 'INFORMATION_REQUEST'">
+            <input
+              [(ngModel)]="request.comment"
+              placeholder="{{ 'CHATROOM.ANSWER_TO_REQUEST_HERE' | translate }}"
+              class="CDinput"
+              type="text"
+              pInputText
+            />
+            <button
+              type="button"
+              pButton
+              (click)="answerToRequest(request.id, request.comment)"
+              icon="fa fa-paper-plane"
+              tooltip="{{ 'CHATROOM.SEND_ANSWER' | translate }}"
+              class="icon-btn blue-border-btn"
+            ></button>
+          </div>
+          <div class="p-col-12 footer-task" align="right">
+            <span
+              >{{ 'CHATROOM.REQUESTED_BY' | translate }}
+              {{ request.applicant.firstName + ' ' + request.applicant.lastName }} |
+            </span>
+            <span>{{ 'CHATROOM.ADDED' | translate }} {{ request.date | date : 'dd/MM/yyyy' }}</span>
+          </div>
+          <div *ngIf="!request.archived">
+            <button
+              type="button"
+              pButton
+              (click)="archiveRequest(request.id, request._type, true)"
+              icon="fas fa-archive"
+              pTooltip="archive"
+              class="icon-btn blue-border-btn"
+            ></button>
+          </div>
+          <div *ngIf="request.archived">
+            <button
+              type="button"
+              pButton
+              (click)="archiveRequest(request.id, request._type, false)"
+              icon="fas fa-box-open"
+              pTooltip="{{ 'CHATROOM.RETURN_TO_CURRENT_TASK' | translate }}"
+              class="icon-btn blue-border-btn"
+            ></button>
+          </div>
+          <div>
+            <button
+              type="button"
+              pButton
+              (click)="delegateTask(request)"
+              [disabled]="request.delegated"
+              icon="fas fa-share"
+              pTooltip="{{ 'CHATROOM.FORWARDING_TASK' | translate }}"
+              class="icon-btn blue-border-btn"
+            ></button>
+          </div>
+        </div>
+        <div class="p-grid task-grid" *ngIf="request._type === 'MANUAL_TASK' && !archived">
+          <div class="p-col-12">
+            <div class="p-grid">
+              <div class="p-col task-info">
+                <div class="p-grid">
+                  <label>{{ 'CHATROOM.DEADLINE' | translate }} </label>
+                  <span class="deal-name">
+                    {{ request.deadlineDate | date : 'dd/MM/yyyy' }}
+                  </span>
+                </div>
+                <div class="p-grid">
+                  <label>{{ 'CHATROOM.SUBJECT' | translate }} </label>
+                  <span class="steps-title">
+                    {{ request.subject }}
+                  </span>
+                </div>
+              </div>
+              <div class="p-col" align="right">
+                <button
+                  pButton
+                  label="view documents"
+                  class="gray-border-btn"
+                  (click)="viewDocuments(request)"
+                ></button>
+                <button pButton label="Reject" class="red-border-btn" (click)="rejectManualTask(request)"></button>
+                <button
+                  pButton
+                  label="Validate"
+                  class="green-border-btn"
+                  (click)="validateManualTask(request)"
+                ></button>
+              </div>
+              <div class="p-col-12">
+                <div class="p-grid answer-block">
+                  <p></p>
+                  <input
+                    type="text"
+                    pInputText
+                    name="question"
+                    class="CDinput"
+                    [(ngModel)]="request.description"
+                    [disabled]="true"
+                    placeholder="Description"
+                  />
+                </div>
+              </div>
+            </div>
+          </div>
+          <div>
+            <button
+              type="button"
+              pButton
+              (click)="delegateTask(request)"
+              [disabled]="request.delegated"
+              icon="fas fa-share"
+              pTooltip="{{ 'CHATROOM.FORWARDING_TASK' | translate }}"
+              class="icon-btn blue-border-btn"
+            ></button>
+          </div>
+          <div class="p-col-12 footer-task" align="right">
+            <span
+              >{{ 'CHATROOM.REQUESTED_BY' | translate }}
+              {{ request.createdBy.firstName + ' ' + request.createdBy.lastName }} |
+            </span>
+            <span>{{ 'CHATROOM.ADDED' | translate }} {{ request.creationDate | date : 'dd/MM/yyyy' }}</span>
+          </div>
+        </div>
+
+        <div class="p-grid task-grid" *ngIf="request._type === 'CHECKLIST_TASK' && !archived">
+          <div class="p-col-12">
+            <div class="p-grid">
+              <div class="p-col task-info">
+                <div class="p-grid">
+                  <label>{{ 'CHATROOM.DUEDATE' | translate }} </label>
+                  <span class="deal-name">
+                    {{ request.dueDate | date : 'dd/MM/yyyy' }}
+                  </span>
+                </div>
+                <div class="p-grid">
+                  <label>{{ 'CHATROOM.DEAL' | translate }} </label>
+                  <span class="steps-title">
+                    {{ request.dealName }}
+                  </span>
+                </div>
+                <div class="p-grid">
+                  <label>{{ 'CHATROOM.CHECKLIST' | translate }} </label>
+                  <span class="steps-title">
+                    {{ request.checklistName }}
+                  </span>
+                </div>
+              </div>
+              <div class="p-col" align="right">
+                <button
+                  pButton
+                  label="{{ 'CHATROOM.FILL_CHECKLIST' | translate }}"
+                  class="green-border-btn"
+                  (click)="fillChecklist(request)"
+                ></button>
+              </div>
+              <!--              <div class="p-col-12">-->
+              <!--                <div class="p-grid answer-block">-->
+              <!--                  <p></p>-->
+              <!--                  <input type="text" pInputText name="question" style="height:50px;width : 100%" class="CDinput"-->
+              <!--                         [(ngModel)]="request" [disabled]="true" placeholder="Description" />-->
+              <!--                </div>-->
+              <!--              </div>-->
+            </div>
+          </div>
+          <!--          <div >-->
+          <!--            <button type="button" pButton (click)="delegateTask(request)" [disabled]="request.delegated"-->
+          <!--                    icon="fas fa-share" pTooltip="Forwarding Task" class="icon-btn blue-border-btn"></button>-->
+          <!--          </div>-->
+          <!--          <div class="p-col-12 footer-task" align="right">-->
+          <!--            <span>Requested by : {{request.createdBy.firstName +" "+request.createdBy.lastName}} | </span>-->
+          <!--            <span>Added : {{request.creationDate | date :'dd/MM/yyyy'}}</span>-->
+          <!--          </div>-->
+        </div>
+      </div>
+    </p-fieldset>
+  </div>
+</ng-template>
+
+<p-tabView (onChange)="onTabChange($event)">
+  <p-tabPanel header="{{ 'CHATROOM.INBOX_MESSAGES' | translate }}">
+    <div class="scroll">
+      <div #InboxMsg></div>
+    </div>
+  </p-tabPanel>
+  <p-tabPanel header="{{ 'CHATROOM.SENT_MESSAGES' | translate }}">
+    <div>
+      <div #OutboxMsg></div>
+    </div>
+  </p-tabPanel>
+</p-tabView>

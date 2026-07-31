@@ -1,0 +1,207 @@
+<div id="relationsWelcome">
+  <p-toast></p-toast>
+  <div class="header-component p-grid">
+    <div class="p-col-6">
+      <label class="component-title">Relations</label>
+    </div>
+    <div class="p-col-6" align="right">
+      <button
+        id="addRelationBtn"
+        pButton
+        pRipple
+        type="button"
+        *ngIf="!data?.readOnly"
+        label="{{ 'METRICS.ADD' | translate }} Relation"
+        class="btn-add revision"
+        (click)="addRelation()"
+      ></button>
+    </div>
+  </div>
+
+  <p-sidebar [(visible)]="displaySearch" position="right" #sidebarRef>
+    <div class="p-col-12 filter-section">
+      <div class="filer-header">
+        <button
+          title="close"
+          class="close-sidebar-btn"
+          type="button"
+          (click)="closeSideBar()"
+          pButton
+          icon="pi pi-times"
+        ></button>
+        <div class="filter-title">
+          <span>Relation Filter</span>
+          <i class="pi pi-filter filter-icon"> </i>
+        </div>
+      </div>
+
+      <div class="p-col-12 no-padding">
+        <app-saved-search-Info
+          (cancel)="onSavedSearchInfoCancel()"
+          [currentSavedSearchName]="currentSavedSearchName"
+          *ngIf="currentSavedSearchName !== ''"
+        >
+        </app-saved-search-Info>
+        <p-fieldset legend="{{ 'FILTER.CRITERIA' | translate }}">
+          <div class="p-grid">
+            <div class="form-group p-col-12">
+              <label class="control-label">{{ 'Entity' | translate }}</label>
+              <!-- [(ngModel)]="filter.firstName" #firstName="ngModel" -->
+              <p-autoComplete
+                [suggestions]="dynamicLinkList"
+                [dropdown]="true"
+                field="entityName"
+                (completeMethod)="searchEntities($event)"
+                [(ngModel)]="selectedEntityName"
+                [size]="30"
+                [minLength]="1"
+                class="selected-item-with-icon"
+                [forceSelection]="true"
+                type="search"
+              >
+              </p-autoComplete>
+            </div>
+
+            <div class="form-group p-col-12">
+              <label class="control-label">{{ 'Entity Type' | translate }} </label>
+              <p-autoComplete
+                [(ngModel)]="selectedEntityType"
+                [suggestions]="entityTypes"
+                [dropdown]="true"
+                [multiple]="true"
+                (completeMethod)="searchMultipleEntities($event)"
+                [size]="30"
+                [minLength]="1"
+                class="selected-item-with-icon"
+              >
+              </p-autoComplete>
+            </div>
+
+            <div class="form-group p-col-12 big-container">
+              <label class="control-label">{{ 'Relation Type' | translate }} </label>
+
+              <p-autoComplete
+                [(ngModel)]="selectedRelationType"
+                [suggestions]="relationTypes"
+                [dropdown]="true"
+                [multiple]="true"
+                (completeMethod)="searchMultipleRelations($event)"
+                [size]="30"
+                [minLength]="1"
+                class="selected-item-with-icon"
+              >
+              </p-autoComplete>
+            </div>
+          </div>
+
+          <div class="content-right btn-inline-input">
+            <button
+              (click)="onResetClick()"
+              class="gray-btn"
+              label="{{ 'FILTER.RESET' | translate }}"
+              pButton
+              type="button"
+            ></button>
+            <button
+              #filterButton
+              class="orange-btn"
+              label="{{ 'FILTER.LABEL' | translate }}"
+              pButton
+              (click)="onFilterClick()"
+              type="button"
+            ></button>
+          </div>
+        </p-fieldset>
+        <app-saved-search
+          #savedSearchComponent
+          [formGroup]="filterForm"
+          [formToSaveAsString]="this.filterForm.value"
+          [savedSearchType]="'DynamicLink'"
+          (saveNewSearch)="synchronizeWithNgModel()"
+          (selectedSavedSearch)="setFormValue($event)"
+        >
+        </app-saved-search>
+      </div>
+    </div>
+  </p-sidebar>
+
+  <app-table-menu
+    demoFilterId="relationsFilter"
+    (filterButtonClick)="displaySearch = !displaySearch"
+    [filterCounter]="totalOfFilteredElements"
+    [filterElements]="formControlProperties"
+  >
+  </app-table-menu>
+  <div id="relationsTable" class="small-margin">
+    <q-table (td)="tableDirective = $event" [tableUtil]="tableUtil" [showSearchBar]="false">
+      <ng-template let-link qTemplate="entityName">
+        <app-clickable-column
+          [entityName]="link.entityName"
+          (iconClick)="getEntityRelated(link)"
+        ></app-clickable-column>
+      </ng-template>
+
+      <ng-template let-link qTemplate="entityType">
+        <app-filterable-column (iconClick)="onEntityTypeCellClick(link)" [name]="link.entityType">
+          {{ link.entityType }}
+        </app-filterable-column>
+      </ng-template>
+
+      <ng-template let-link qTemplate="linkType">
+        <app-filterable-column (iconClick)="onRelationEntityCellClick(link)" [name]="link.linkType">
+          <span>
+            {{ link.linkType | translate }}
+          </span>
+          <span *ngIf="link.linkSubType"> ({{ link.linkSubType | translate }}) </span>
+        </app-filterable-column>
+      </ng-template>
+
+      <ng-template let-link qTemplate="description">
+        <div [innerHTML]="link.description"></div>
+      </ng-template>
+
+      <ng-template let-relation let-rowIndex="index" qTemplate="controlButtons">
+        <ng-container>
+          <div id="relationsActions">
+            <button
+              id="editRelationBtn"
+              pButton
+              type="button"
+              icon="pi pi-pencil"
+              *ngIf="!data?.readOnly"
+              (click)="editRelation(rowIndex, relation)"
+              class="icon-btn blue-border-btn"
+            ></button>
+            <button
+              *ngIf="!data.isReadOnlyAccessRights"
+              pButton
+              class="icon-btn blue-border-btn"
+              (click)="showPanel($event, op)"
+              icon="fas fa fa-ellipsis-h"
+              pTooltip="More options"
+            ></button>
+            <p-overlayPanel #op class="panel-deal no-padding panel-snap width-400">
+              <div *ngIf="!data?.readOnly" (click)="removeRelation(rowIndex, relation)" class="more-buttons-container">
+                <button pButton icon="pi pi-trash" class="blue-border-btn icon-btn More-buttons" type="button"></button>
+
+                <span class="More-buttons-text">
+                  {{ 'GENERAL_BUTTONS.DELETE' | translate }}
+                </span>
+              </div>
+
+              <div
+                *ngIf="featureToggleService.isVisible('AUDIT.VIEW_HISTORY')"
+                (click)="viewHistory(relation)"
+                class="more-buttons-container"
+              >
+                <button class="blue-border-btn icon-btn More-buttons" icon="pi pi-file" pButton type="button"></button>
+
+                <span class="More-buttons-text">Audit</span>
+              </div>
+            </p-overlayPanel>
+          </div>
+        </ng-container>
+      </ng-template>
+    </q-table>
+  </div>
+</div>

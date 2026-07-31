@@ -1,0 +1,337 @@
+<div id="investorCashflowScheduleWelcome">
+  <p-sidebar [visible]="displaySearch" position="right">
+    <div class="filter-section">
+      <div class="filter-header">
+        <button
+          title="close"
+          class="close-sidebar-btn"
+          type="button"
+          (click)="closeFilterSideBar()"
+          pButton
+          icon="pi pi-times"
+        ></button>
+        <div class="filter-title">
+          <span>Filter</span>
+          <i class="pi p-m-3 pi-filter filter-icon"> </i>
+        </div>
+      </div>
+      <p-fieldset legend="{{ 'FILTER.CRITERIA' | translate }}">
+        <div class="form-group p-col-12">
+          <label class="control-label required">{{ 'FILTER.FUND' | translate }}</label>
+          <p-autoComplete
+            [required]="true"
+            name="fund"
+            #searchDirective="searchDirective"
+            search-directive
+            #selectedF="ngModel"
+            [(ngModel)]="filter.fund"
+            [suggestions]="searchDirective.searchResults"
+            field="shortName"
+            [forceSelection]="true"
+            (completeMethod)="searchDirective.syncSearch($event, funds, 'shortName')"
+            [size]="30"
+            [minLength]="1"
+            [ngClass]="{ 'isInvalid-autocomplete': submitted }"
+            [dropdown]="true"
+            (onClear)="selectedFund = null"
+          >
+          </p-autoComplete>
+        </div>
+        <div class="p-col-12 form-group">
+          <label class="control-label">{{ 'FILTER.FROM' | translate }}</label>
+          <p-calendar
+            #fromDate="ngModel"
+            [required]="true"
+            name="fromDate"
+            [(ngModel)]="filter.fromDate"
+            [showIcon]="true"
+            dateFormat="dd/mm/yy"
+          ></p-calendar>
+        </div>
+        <div class="p-col-12 form-group">
+          <div>
+            <label class="control-label">{{ 'FILTER.TO' | translate }}</label>
+          </div>
+          <p-calendar
+            #toDate="ngModel"
+            [required]="true"
+            name="toDate"
+            [(ngModel)]="filter.toDate"
+            [showIcon]="true"
+            dateFormat="dd/mm/yy"
+          ></p-calendar>
+        </div>
+        <div class="p-col-12 form-group btn-container">
+          <div class="form-group btn-inline-input">
+            <button
+              type="button"
+              pButton
+              label="{{ 'FILTER.RESET' | translate }}"
+              class="gray-btn"
+              (click)="resetFilter()"
+            ></button>
+            <button
+              pButton
+              label="{{ 'FILTER.LABEL' | translate }}"
+              class="orange-btn"
+              (click)="simulateInvestorCashflowSchedule()"
+            ></button>
+          </div>
+        </div>
+      </p-fieldset>
+    </div>
+  </p-sidebar>
+
+  <p-toolbar>
+    <div class="p-toolbar-group-right">
+      <button
+        id="investorCashflowScheduleExportButton"
+        pTooltip="{{ 'BUTTON.EXPORT' | translate }}"
+        tooltipPosition="top"
+        pButton
+        type="button"
+        icon="fa fa-cloud-download"
+        Class="icon-btn icon-30 blue-border-btn"
+        (click)="exportTable()"
+        *ngIf="true"
+      ></button>
+      <button
+        id="investorCashflowScheduleFilterButton"
+        pButton
+        label="Filter"
+        icon="pi pi-filter"
+        Class="blue-border-btn filter-btn"
+        iconPos="right"
+        (click)="displaySearch = !displaySearch"
+      ></button>
+    </div>
+  </p-toolbar>
+
+  <div class="section-not-found" *ngIf="investorCashflowScheduleItems.length == 0">
+    {{ 'TABLE.EMPTY_SCHEDULE' | translate }}
+  </div>
+  <div [ngClass]="{ hidden: investorCashflowScheduleItems.length == 0 }" class="p-grid">
+    <p-table
+      id="investorCashflowScheduleList"
+      #scheduleTable
+      [value]="investorCashflowScheduleItems"
+      class="scrollable-table scroll"
+      [ngClass]="{ totWidth: isContDist }"
+    >
+      <ng-template pTemplate="header">
+        <tr>
+          <th class="date-col"></th>
+          <th class="medium-col"></th>
+          <th class="medium-col"></th>
+          <th class="medium-col"></th>
+          <th class="medium-col"></th>
+          <th class="medium-col"></th>
+          <th class="medium-col"></th>
+          <th class="small-col"></th>
+          <th class="small-col"></th>
+          <th class="medium-col"></th>
+          <th class="small-col"></th>
+          <th class="medium-col"></th>
+          <th class="medium-col"></th>
+          <th class="medium-col"></th>
+          <th class="medium-col"></th>
+          <th class="medium-col"></th>
+          <th class="medium-col"></th>
+          <th class="small-col"></th>
+          <th class="date-col"></th>
+          <th
+            [attr.colspan]="colspan"
+            [ngClass]="{ 'tab-green-block': true, 'large-col': !isContDist, 'large-col3': isContDist }"
+          >
+            <button
+              pButton
+              class="icon-btn-show-hide"
+              (click)="showHide()"
+              *ngIf="isContDist"
+              icon="fa fa-minus-square-o"
+            ></button>
+            <button
+              pButton
+              class="icon-btn-show-hide"
+              (click)="showHide()"
+              *ngIf="!isContDist"
+              icon="fa fa-plus-square-o"
+            ></button>
+            <span>Cont/Dist</span>
+          </th>
+        </tr>
+        <tr>
+          <th title="Date" class="date-col" [pSortableColumn]="'date'">
+            Date
+            <p-sortIcon [field]="'date'"></p-sortIcon>
+          </th>
+          <th title="Contribution" class="medium-col" [pSortableColumn]="'contribution'">
+            Contribution
+            <p-sortIcon [field]="'contribution'"></p-sortIcon>
+          </th>
+          <th title="Recallable Distribution" class="medium-col" [pSortableColumn]="'recDistribution'">
+            Rec. Dist
+            <p-sortIcon [field]="'recDistribution'"></p-sortIcon>
+          </th>
+          <th title="Non Recallable Distribution" class="medium-col" [pSortableColumn]="'nonRecDistribution'">
+            Non Rec. Dist
+            <p-sortIcon [field]="'nonRecDistribution'"></p-sortIcon>
+          </th>
+          <th title="Equalization Cashflow" class="medium-col" [pSortableColumn]="'equalization'">
+            EQ. CF
+            <p-sortIcon [field]="'equalization'"></p-sortIcon>
+          </th>
+          <th title="Net Asset Value" class="medium-col" [pSortableColumn]="'nav'">
+            NAV
+            <p-sortIcon [field]="'nav'"></p-sortIcon>
+          </th>
+          <th title="Overall Cashflow" class="medium-col" [pSortableColumn]="'overallAmount'">
+            Overall CF
+            <p-sortIcon [field]="'overallAmount'"></p-sortIcon>
+          </th>
+          <th title="Effective IRR" class="small-col" [pSortableColumn]="'effectiveIRR'">
+            Eff. IRR
+            <p-sortIcon [field]="'effectiveIRR'"></p-sortIcon>
+          </th>
+          <th title="DPI" class="small-col" [pSortableColumn]="'DpiToDate'">
+            DPI
+            <p-sortIcon [field]="'DpiToDate'"></p-sortIcon>
+          </th>
+          <th title="Net Proceeds" class="medium-col" [pSortableColumn]="'netProceds'">
+            Net Proc.
+            <p-sortIcon [field]="'netProceds'"></p-sortIcon>
+          </th>
+          <th title="Carried Interest Eligible" class="small-col" [pSortableColumn]="'carriedInterestEligibility'">
+            CI Eligible
+            <p-sortIcon [field]="'carriedInterestEligibility'"></p-sortIcon>
+          </th>
+          <th title="Net Present Value" class="medium-col" [pSortableColumn]="'npv'">
+            NPV
+            <p-sortIcon [field]="'npv'"></p-sortIcon>
+          </th>
+          <th title="Fair Value" class="medium-col" [pSortableColumn]="'fv'">
+            FV
+            <p-sortIcon [field]="'fv'"></p-sortIcon>
+          </th>
+          <th title="Cashflow to overcome Hurdle Rate" class="medium-col" [pSortableColumn]="'cashflowToOvercomeHR'">
+            CF ov. HR
+            <p-sortIcon [field]="'cashflowToOvercomeHR'"></p-sortIcon>
+          </th>
+          <th class="medium-col" [pSortableColumn]="'cbm'" title="Carried Bearing Money">
+            CBM
+            <p-sortIcon [field]="'cbm'"></p-sortIcon>
+          </th>
+          <th class="medium-col" [pSortableColumn]="'CfToInvestor'" title="Cashflow To Investors">
+            CF Inv.
+            <p-sortIcon [field]="'CfToInvestor'"></p-sortIcon>
+          </th>
+          <th class="medium-col" [pSortableColumn]="'totalCarriedInterest'" title="Total Carried Interest">
+            Tot. CI
+            <p-sortIcon [field]="'totalCarriedInterest'"></p-sortIcon>
+          </th>
+          <th class="small-col" [pSortableColumn]="'drawdownName'" title="As % of Carried Bearing Money">
+            % CBM
+            <p-sortIcon [field]="'drawdownName'"></p-sortIcon>
+          </th>
+          <th class="date-col" [pSortableColumn]="'cicfDate'" title="CI CF Date">
+            CI CF Date
+            <p-sortIcon [field]="'cicfDate'"></p-sortIcon>
+          </th>
+          <th class="large-col" [pSortableColumn]="'drawdownName'" title="Cont/Dist Label">
+            {{ 'FUND.CONT_DIST_LABEL' | translate }}
+            <p-sortIcon [field]="'drawdownName'"></p-sortIcon>
+          </th>
+          <th *ngIf="isContDist" class="large-col" [pSortableColumn]="'drawdownSubTypeName'" title="Cont/Dist Label">
+            {{ 'FUND.CONT_DIST_LABEL' | translate }}
+            <p-sortIcon [field]="'drawdownSubTypeName'"></p-sortIcon>
+          </th>
+          <th
+            *ngIf="isContDist"
+            class="large-col"
+            [pSortableColumn]="'drawdownSubTypeCategory'"
+            title="Cont/Dist Category"
+          >
+            {{ 'FUND.CONT_DIST_CATEGORY' | translate }}
+            <p-sortIcon [field]="'drawdownSubTypeCategory'"></p-sortIcon>
+          </th>
+        </tr>
+      </ng-template>
+      <ng-template pTemplate="body" let-scheduleItem>
+        <tr>
+          <td class="date-col">{{ scheduleItem.date | date : 'dd/MM/yyyy' }}</td>
+          <td class="medium-col">{{ scheduleItem.contribution | numberFormat }}</td>
+          <td class="medium-col">{{ scheduleItem.recDistribution | numberFormat }}</td>
+          <td class="medium-col">{{ scheduleItem.nonRecDistribution | numberFormat }}</td>
+          <td class="medium-col">{{ scheduleItem.equalization | numberFormat }}</td>
+          <td class="medium-col">{{ scheduleItem.nav | numberFormat }}</td>
+          <td class="medium-col">{{ scheduleItem.overallAmount | numberFormat }}</td>
+          <td class="small-col">{{ scheduleItem.effectiveIRR | rateFormat }}</td>
+          <td class="small-col">{{ scheduleItem.dpi }}</td>
+          <td class="medium-col">{{ scheduleItem.netProceds | numberFormat }}</td>
+          <td class="small-col">{{ scheduleItem.carriedInterestEligibility }}</td>
+          <td class="small-col">{{ scheduleItem.npv | numberFormat }}</td>
+          <td class="medium-col">{{ scheduleItem.fv }}</td>
+          <td class="medium-col">{{ scheduleItem.cashflowToOvercomeHR | numberFormat }}</td>
+          <td class="medium-col">{{ scheduleItem.cbm | numberFormat }}</td>
+          <td class="medium-col">{{ scheduleItem.cfToInvestor | numberFormat }}</td>
+          <td class="medium-col">{{ scheduleItem.totalCarriedInterest | numberFormat }}</td>
+          <td class="small-col">{{ scheduleItem.cbmPercentage | rateFormat }}</td>
+          <td class="date-col">{{ scheduleItem.cicfDate | date : 'dd/MM/yyyy' }}</td>
+          <td class="large-col">{{ scheduleItem.drawdownName }}</td>
+          <td *ngIf="isContDist" class="large-col">{{ scheduleItem.drawdownSubTypeName }}</td>
+          <td *ngIf="isContDist" class="large-col">{{ scheduleItem.drawdownSubTypeCategory }}</td>
+        </tr>
+      </ng-template>
+      <ng-template pTemplate="footer">
+        <tr>
+          <th class="date-col"></th>
+          <th class="medium-col" [pTooltip]="scheduleTotal.contribution | numberFormat" tooltipPosition="bottom">
+            {{ scheduleTotal.contribution | numberFormat | limitTo : 5 }}
+          </th>
+          <th class="medium-col" [pTooltip]="scheduleTotal.recDistribution | numberFormat" tooltipPosition="bottom">
+            {{ scheduleTotal.recDistribution | numberFormat | limitTo : 5 }}
+          </th>
+          <th class="medium-col" [pTooltip]="scheduleTotal.nonRecDistribution | numberFormat" tooltipPosition="bottom">
+            {{ scheduleTotal.nonRecDistribution | numberFormat | limitTo : 5 }}
+          </th>
+          <th class="medium-col" [pTooltip]="scheduleTotal.equalization | numberFormat" tooltipPosition="bottom">
+            {{ scheduleTotal.equalization | numberFormat | limitTo : 5 }}
+          </th>
+          <th class="medium-col" [pTooltip]="scheduleTotal.nav | numberFormat" tooltipPosition="bottom">
+            {{ scheduleTotal.nav | numberFormat | limitTo : 5 }}
+          </th>
+          <th class="medium-col" [pTooltip]="scheduleTotal.overallAmount | numberFormat" tooltipPosition="bottom">
+            {{ scheduleTotal.overallAmount | numberFormat | limitTo : 5 }}
+          </th>
+          <th class="small-col">-</th>
+          <th class="small-col">-</th>
+          <th class="medium-col" [pTooltip]="scheduleTotal.netProceds | numberFormat" tooltipPosition="bottom">
+            {{ scheduleTotal.netProceds | numberFormat | limitTo : 5 }}
+          </th>
+          <th class="small-col"></th>
+          <th class="small-col"></th>
+          <th class="medium-col"></th>
+          <th class="medium-col"></th>
+          <th class="medium-col" [pTooltip]="scheduleTotal.cbm | numberFormat" tooltipPosition="bottom">
+            {{ scheduleTotal.cbm | numberFormat | limitTo : 5 }}
+          </th>
+          <th class="medium-col" [pTooltip]="scheduleTotal.cfToInvestor | numberFormat" tooltipPosition="bottom">
+            {{ scheduleTotal.cfToInvestor | numberFormat | limitTo : 5 }}
+          </th>
+          <th
+            class="medium-col"
+            [pTooltip]="scheduleTotal.totalCarriedInterest | numberFormat"
+            tooltipPosition="bottom"
+          >
+            {{ scheduleTotal.totalCarriedInterest | numberFormat | limitTo : 5 }}
+          </th>
+          <th class="small-col"></th>
+          <th class="date-col"></th>
+          <th class="large-col"></th>
+          <th *ngIf="isContDist" class="large-col"></th>
+          <th *ngIf="isContDist" class="large-col"></th>
+        </tr>
+      </ng-template>
+    </p-table>
+  </div>
+</div>

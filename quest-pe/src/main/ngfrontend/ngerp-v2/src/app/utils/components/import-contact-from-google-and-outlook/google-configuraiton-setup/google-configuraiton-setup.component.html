@@ -1,0 +1,307 @@
+<div class="stepper">
+  <!--<p-toast></p-toast>-->
+  <p-steps [model]="steps" [readonly]="true" [activeIndex]="activeIndex"></p-steps>
+</div>
+
+<div class="content">
+  <ng-container [ngSwitch]="activeIndex">
+    <!-- Create a project -->
+    <ng-container *ngSwitchCase="0">
+      <ol>
+        <li>
+          <p style="font-weight: 400">
+            Firstly, create a new project or you can use existing project. To create a new project, open
+            <strong><a href="https://console.developers.google.com">Google Cloud Console</a></strong>
+            and login with your Google account.
+          </p>
+        </li>
+        <li>
+          <p style="font-weight: 400">
+            After successful login click on new project. Enter project name and create the project.
+          </p>
+        </li>
+      </ol>
+      <img
+        alt="Server-to-Server OAuth app type"
+        loading="lazy"
+        width="700"
+        height="400"
+        decoding="async"
+        data-nimg="1"
+        src="assets/img/api_configuration_steps/google/google-contact-step-1.png"
+        class="documentation-figures"
+      />
+    </ng-container>
+
+    <!-- Enable Google Calendar API -->
+    <ng-container *ngSwitchCase="1">
+      <ol start="3">
+        <li>
+          After creating a project you have to enable Google Contact API. To enable click on
+          <strong>“Enable APIs and Services”</strong>.
+        </li>
+      </ol>
+      <img
+        alt="Server-to-Server OAuth credentials"
+        loading="lazy"
+        width="700"
+        height="400"
+        decoding="async"
+        data-nimg="1"
+        src="assets/img/api_configuration_steps/google/google-contact-step-2.png"
+        class="documentation-figures"
+      />
+
+      <ol start="4">
+        <li>Search for 'People API', Click on <strong>Google People API</strong> from search result.</li>
+      </ol>
+      <img
+        alt="Server-to-Server OAuth credentials"
+        loading="lazy"
+        width="700"
+        height="400"
+        decoding="async"
+        data-nimg="1"
+        src="assets/img/api_configuration_steps/google/google-contact-step-3.png"
+        class="documentation-figures"
+      />
+
+      <ol start="5">
+        <li>And finally, enable it.</li>
+      </ol>
+      <img
+        alt="Server-to-Server OAuth credentials"
+        loading="lazy"
+        width="700"
+        height="400"
+        decoding="async"
+        data-nimg="1"
+        src="assets/img/api_configuration_steps/google/google-contact-step-4.png"
+        class="documentation-figures"
+      />
+    </ng-container>
+
+    <!-- OAuth Consent Screen -->
+    <ng-container *ngSwitchCase="2">
+      <ol start="6">
+        <li>
+          Consent appears to the users when they try to login into any application using google. To make consent screen
+          for your application click on “OAuth Consent Screen”, select External and create the consent screen.
+        </li>
+      </ol>
+      <img
+        alt="Server-to-Server OAuth credentials"
+        loading="lazy"
+        width="700"
+        height="400"
+        decoding="async"
+        data-nimg="1"
+        src="assets/img/api_configuration_steps/google/google_step3_img1.png"
+        class="documentation-figures"
+      />
+
+      <ol start="7">
+        <li>
+          Fill all required details (*) in the next screen. These details will be visible to users when they will try to
+          login using google.
+        </li>
+      </ol>
+      <img
+        alt="Server-to-Server OAuth credentials"
+        loading="lazy"
+        width="700"
+        height="400"
+        decoding="async"
+        data-nimg="1"
+        src="assets/img/api_configuration_steps/google/google-contact-step-5.png"
+        class="documentation-figures"
+      />
+
+      <ol start="8">
+        <li>
+          When you navigate to <strong>Scopes section</strong>, click on "ADD OR REMOVE SCOPES", then filter by
+          <strong>API: Google people API</strong> and then add <strong>all Google people API scopes</strong> and click
+          on Save and Continue button.
+        </li>
+      </ol>
+      <img
+        alt="Server-to-Server OAuth credentials"
+        loading="lazy"
+        width="700"
+        height="400"
+        decoding="async"
+        data-nimg="1"
+        src="assets/img/api_configuration_steps/google/google-contact-step-6.png"
+        class="documentation-figures"
+      />
+    </ng-container>
+
+    <!-- Creating credentials -->
+    <ng-container *ngSwitchCase="3">
+      <ol start="9">
+        <li>
+          To create credentials, click on <strong>CREATE CREDENTIALS</strong> button and select
+          <strong>OAuth Client ID</strong> from the dropdown.
+        </li>
+      </ol>
+      <img
+        alt="Server-to-Server OAuth credentials"
+        loading="lazy"
+        width="700"
+        height="400"
+        decoding="async"
+        data-nimg="1"
+        src="assets/img/api_configuration_steps/google/google_step4_img1.png"
+        class="documentation-figures"
+      />
+
+      <ol start="10">
+        <li>
+          Select <strong>web application</strong> in application type dropdown because we are creating a web
+          application. Enter name of web application.
+        </li>
+      </ol>
+      <img
+        alt="Server-to-Server OAuth credentials"
+        loading="lazy"
+        width="700"
+        height="400"
+        decoding="async"
+        data-nimg="1"
+        src="assets/img/api_configuration_steps/google/google-contact-step-7.png"
+        class="documentation-figures"
+      />
+
+      <ol start="11">
+        <li>
+          Now we will add an <strong>Authorized redirect URI –</strong>, click on the "+ADD URI" button and simply type:
+
+          <div class="copy-container">
+            <div class="input-group">
+              <input
+                id="googleContactUrl"
+                type="text"
+                readonly
+                [value]="clientGoogleContact"
+                class="copyable-input"
+                (click)="copyToClipboard('googleContactUrl')"
+              />
+              <span *ngIf="copiedInput === 'googleContactUrl'" class="copied-message">Copied!</span>
+            </div>
+          </div>
+        </li>
+      </ol>
+      <img
+        alt="Server-to-Server OAuth credentials"
+        loading="lazy"
+        width="700"
+        height="400"
+        decoding="async"
+        data-nimg="1"
+        src="assets/img/api_configuration_steps/google/google_step4_img3.png"
+        class="documentation-figures"
+      />
+
+      <ol start="12">
+        <li>
+          After saving the credentials, a popup will show up that contains the metadata of our google application,
+          <strong>download</strong> the json file.
+        </li>
+      </ol>
+      <img
+        alt="Server-to-Server OAuth credentials"
+        loading="lazy"
+        width="700"
+        height="400"
+        decoding="async"
+        data-nimg="1"
+        src="assets/img/api_configuration_steps/google/google_step4_img4.png"
+        class="documentation-figures"
+      />
+
+      <ol start="13">
+        <li>
+          If by mistake, you left the popup without downloading the json file, you can check the table
+          <strong>OAuth 2.0 Client IDs</strong> and download it from there.
+        </li>
+      </ol>
+      <img
+        alt="Server-to-Server OAuth credentials"
+        loading="lazy"
+        width="700"
+        height="400"
+        decoding="async"
+        data-nimg="1"
+        src="assets/img/api_configuration_steps/google/google_step4_img5.png"
+        class="documentation-figures"
+      />
+    </ng-container>
+
+    <!-- Publishing -->
+    <ng-container *ngSwitchCase="4">
+      <ol start="14">
+        <li>
+          For the last step, we have to publish the app, go to <strong>Oauth Consent Screen</strong>, and click on
+          <strong>PUBLISH APP</strong> button.
+        </li>
+      </ol>
+      <img
+        alt="Server-to-Server OAuth credentials"
+        loading="lazy"
+        width="700"
+        height="400"
+        decoding="async"
+        data-nimg="1"
+        src="assets/img/api_configuration_steps/google/google_step5_img1.png"
+        class="documentation-figures"
+      />
+
+      <ol start="15">
+        <li>
+          Congratulation, now our google app is ready, upload the json file in the below field to finish the
+          configuration.
+          <input type="file" accept=".json" (change)="onFileSelected($event)" />
+        </li>
+        <li>Click on save so we can send an <strong>activation link</strong> to your email!</li>
+      </ol>
+    </ng-container>
+  </ng-container>
+</div>
+
+<p-footer class="p-col-12 footer-dialog">
+  <button type="button" pButton label="cancel" class="gray-btn" (click)="closeWindow()"></button>
+  <button
+    *ngIf="activeIndex > 0"
+    type="button"
+    pButton
+    label="previous"
+    class="gray-btn"
+    (click)="previousStep()"
+  ></button>
+  <button
+    *ngIf="activeIndex < steps.length - 1"
+    type="button"
+    pButton
+    label="next"
+    class="orange-btn"
+    (click)="nextStep()"
+  ></button>
+  <button
+    *ngIf="activeIndex === steps.length - 1"
+    [disabled]="!fileSelected"
+    type="button"
+    pButton
+    label="upload"
+    class="orange-btn"
+    (click)="upload()"
+  ></button>
+  <button
+    *ngIf="activeIndex === steps.length - 1"
+    [disabled]="!fileUploaded"
+    type="button"
+    pButton
+    label="Activate"
+    class="orange-btn"
+    (click)="activateApi()"
+  ></button>
+</p-footer>

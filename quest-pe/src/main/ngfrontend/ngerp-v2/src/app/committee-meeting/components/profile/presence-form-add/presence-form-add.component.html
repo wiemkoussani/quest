@@ -1,0 +1,117 @@
+<form id="presenceForm" #PresesenceForm="ngForm">
+  <div class="p-grid">
+    <div id="presenceMember" class="form-group p-col-6">
+      <label class="required control-label">{{ 'TABLE.NON_PERMANENT_MEMBER' | translate }}</label>
+      <p-autoComplete
+        #searchDirective="searchDirective"
+        search-directive
+        #member="ngModel"
+        [required]="true"
+        name="member"
+        [(ngModel)]="presForm.nonPermanentMember"
+        [suggestions]="searchDirective.searchResults"
+        field="username"
+        [forceSelection]="true"
+        [disabled]="data.mode === 'edit'"
+        (completeMethod)="searchDirective.syncSearch($event, nonPermanentMembers, 'username')"
+        [minLength]="1"
+        [dropdown]="true"
+        (onClear)="presForm.nonPermanentMember = null"
+        (onSelect)="onNonPermanentMemberSelect($event)"
+        [ngClass]="{ 'isInvalid-autocomplete': (submitted || member.dirty) && member.invalid }"
+      ></p-autoComplete>
+      <div *ngIf="member.invalid && (submitted || member.dirty)" class="msg">
+        {{ 'REQUIRED.REQUIRED_MEMBER' | translate }}
+      </div>
+    </div>
+    <div id="presenceTitle" class="form-group p-col-6">
+      <label class="control-label">{{ 'TABLE.TITLE' | translate }}</label>
+      <input
+        #EquityTitle
+        input-validation
+        (invalidInput)="EquityTitle.invalid = $event"
+        id="input"
+        #equityTitle="ngModel"
+        name="equityTitle"
+        type="text"
+        size="30"
+        pInputText
+        [(ngModel)]="presForm.privateEquityTitle"
+        [disabled]="true"
+      />
+    </div>
+    <!--   <div class="form-group p-col-6">
+                                      <label class="control-label">{{'PRESENCE_FORM_ADD.TITLE_EQUITY_CAPITALE'| translate}}</label>
+                                      <input #EquityTitle input-validation (invalidInput)="EquityTitle.invalid = $event" id="input"
+                                        #equityTitle="ngModel" required name="equityTitle" type="text" size="30" pInputText
+                                        [(ngModel)]="presForm.privateEquityTitle">
+                                    </div> -->
+  </div>
+  <div class="p-grid">
+    <div id="presenceGroupTitle" class="form-group p-col-6">
+      <label class="control-label">{{ meetingType }} {{ 'TABLE.COMMITTEE_TITLE' | translate }} </label>
+      <p-autoComplete
+        #searchDirective="searchDirective"
+        search-directive
+        #exCommittee="ngModel"
+        name="exCommittee"
+        [(ngModel)]="presForm.exCommiteeTitle"
+        [suggestions]="searchDirective.searchResults"
+        field="value"
+        [forceSelection]="true"
+        [disabled]="true"
+        (completeMethod)="searchDirective.syncSearch($event, executiveCommittees, 'value')"
+        [minLength]="1"
+        [dropdown]="true"
+        (onClear)="presForm.exCommiteeTitle = null"
+      ></p-autoComplete>
+    </div>
+  </div>
+
+  <p-fieldset id="presenceSubjects">
+    <p-header>{{ 'COMMITTEE.TOPICS' | translate }}</p-header>
+    <div class="form-group p-col-12">
+      <div class="section-not-found" *ngIf="presForm.topics?.length == 0">
+        {{ 'COMMITTEE.NO_RECORDS_ADDED' | translate }}
+      </div>
+      <div [hidden]="presForm.topics?.length == 0" class="p-col-12">
+        <p-table #ct [value]="presForm.topics" [scrollable]="true">
+          <ng-template pTemplate="header">
+            <tr>
+              <th *featureToggle="'TABLE.TOPIC'">{{ 'TABLE.TOPIC' | translate }}</th>
+              <th *featureToggle="'COMMITTEE.DEAL'">{{ 'COMMITTEE.DEAL' | translate }}</th>
+              <th>Signature</th>
+              <th>{{ 'TABLE.APPROVAL' | translate }}</th>
+            </tr>
+          </ng-template>
+          <ng-template pTemplate="body" let-topic let-index="rowIndex">
+            <tr *ngIf="!topic.deleted">
+              <td *featureToggle="'TABLE.TOPIC'">{{ topic.committeeTopic.topic }}</td>
+              <td *featureToggle="'COMMITTEE.DEAL'">{{ topic.committeeTopic?.deal?.dealName }}</td>
+              <td>
+                <p-inputSwitch
+                  id="presenceSignatureToggle"
+                  name="'signature_'+{{ index }}"
+                  [(ngModel)]="topic.signature"
+                  [readonly]="data?.readOnly"
+                ></p-inputSwitch>
+              </td>
+              <td>
+                <p-inputSwitch
+                  id="presenceApprovalToggle"
+                  name="'approved_'+{{ index }}"
+                  [(ngModel)]="topic.approved"
+                  [readonly]="data?.readOnly"
+                ></p-inputSwitch>
+              </td>
+            </tr>
+          </ng-template>
+        </p-table>
+      </div>
+    </div>
+  </p-fieldset>
+</form>
+<p-footer id="presenceFooter" class="p-col-12 footer-dialog">
+  <button type="button" pButton (click)="cancel()" label="{{ 'BUTTON.CANCEL' | translate }}" class="gray-btn"></button>
+  <button type="button" pButton (click)="save()" label="{{ 'BUTTON.SAVE' | translate }}" class="orange-btn"></button>
+</p-footer>

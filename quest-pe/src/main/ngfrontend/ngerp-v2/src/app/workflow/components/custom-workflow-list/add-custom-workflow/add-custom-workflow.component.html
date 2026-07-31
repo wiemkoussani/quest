@@ -1,0 +1,54 @@
+<form name="workflowForm" #workflowForm="ngForm" id="formaddworkflowConfig">
+  <div class="p-grid">
+    <div class="p-col-12">
+      <label class="control-label required">
+        {{ 'WORKFLOW.WORKFLOW_NAME' | translate }}
+      </label>
+      <div>
+        <input
+          [(ngModel)]="newWorkflowForm.name"
+          #workflowDefinitionName="ngModel"
+          name="workflowDefinitionName"
+          class="CDinput"
+          type="text"
+          pInputText
+          required
+          [ngClass]="{
+            isInvalid: (isSaveBtnClicked || workflowDefinitionName.dirty) && workflowDefinitionName.invalid
+          }"
+        />
+        <div *ngIf="isDuplicate" class="msg">
+          {{ 'WORKFLOW.DUPLICATE' | translate }}
+        </div>
+        <div *ngIf="workflowDefinitionName.invalid && (isSaveBtnClicked || workflowDefinitionName.dirty)" class="msg">
+          {{ 'WORKFLOW.REQUIRED_WORKFLOW_NAME' | translate }}
+        </div>
+      </div>
+    </div>
+    <div class="p-col-12">
+      <label class="control-label">
+        {{ 'WORKFLOW.WORKFLOW_DESCRIPTION' | translate }}
+      </label>
+      <div>
+        <div froala-directive [(text)]="newWorkflowForm.description"></div>
+      </div>
+    </div>
+    <p-footer>
+      <button
+        type="button"
+        pButton
+        (click)="cancel()"
+        label="{{ 'BUTTON.CANCEL' | translate }}"
+        class="gray-btn"
+      ></button>
+      <button
+        type="submit"
+        pButton
+        (click)="saveCustomWorkflow()"
+        class="orange-btn"
+        label="{{ 'BUTTON.SAVE' | translate }}"
+        id="saveaddworkflowConfig"
+      ></button>
+    </p-footer>
+  </div>
+</form>

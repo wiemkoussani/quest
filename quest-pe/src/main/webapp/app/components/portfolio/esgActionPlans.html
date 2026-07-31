@@ -1,0 +1,110 @@
+<page-loader show-loader="loaderPage"></page-loader>
+<scroll-top></scroll-top>
+<div class="container-fluid height-all">
+	<div notifybar class="notif-comp"></div>
+	<div class="row">
+		<div class="header-view">
+			<h4 class="header-view_title">ESG Action Plans</h4>
+			<div class="btn-group pull-right header-btns">
+    			<button class="btn" ng-click="addActionPlan()" ng-if="hasAddActionPlansPermission" >
+    				<svg class="header-btn-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20"><title>investor</title><g id="Calque_2" data-name="Calque 2"><g id="Layer_1" data-name="Layer 1"><g id="_Groupe_" data-name="&lt;Groupe&gt;"><g id="_Groupe_2" data-name="&lt;Groupe&gt;"><circle id="_Tracé_" data-name="&lt;Tracé&gt;" cx="9.17" cy="6.67" r="2.5"/></g><g id="_Groupe_3" data-name="&lt;Groupe&gt;"><path id="_Tracé_2" data-name="&lt;Tracé&gt;" d="M9.17,9.17a3.89,3.89,0,0,0-3.89,3.89h7.78A3.89,3.89,0,0,0,9.17,9.17Z"/></g><g id="_Groupe_4" data-name="&lt;Groupe&gt;"><path id="_Tracé_transparent_" data-name="&lt;Tracé transparent&gt;" d="M19.76,18.58,16.21,15A9.17,9.17,0,1,0,15,16.21l3.55,3.55a.83.83,0,0,0,1.18-1.18ZM1.67,9.17a7.5,7.5,0,1,1,7.5,7.5A7.51,7.51,0,0,1,1.67,9.17Z"/></g></g></g></g></svg>
+    				<span>Add Action plan</span>
+    			</button>
+  			</div>
+		</div>
+		<div class="content-view height-all">
+			<div class="container-filter ">
+				<div class="form-inline clearfx advanced-search-container">
+					<div class="pull-right">
+	   					<button class="btn advanced-search" ng-click="exportData()" ng-if="hasExportActionPlansPermission">
+	    			    	<span><i class="fa fa-cloud-download" aria-hidden="true"></i></span>
+	    				</button>
+						<button class="btn advanced-search" ng-click="getActionPlanParameters()">
+	    			    	<span><i class="fa fa-search-plus" aria-hidden="true"></i></span>
+	    				</button>	
+	    			</div>
+	    		</div>
+	    		<div class="form-inline serach-row clearfx">
+    				<div class="form-group form-elements no-margin-bottom sort-parameter" style="margin-right: -169px;">
+    					<ui-select ng-model="sortParam.value" ng-change="sort()" theme="selectize"  title="Sort Parameter" name="SortParameter" ui-select-open-on-focus>
+						    <ui-select-match placeholder="Sort Parameter">{{displayParam($select.selected)}}
+						    	                        <a title="Clear" id="cancel" class="fa fa-times clear-button" ng-click="$select.clear($event);"></a></ui-select-match>
+						    </ui-select-match>
+						    <ui-select-choices repeat="parameter in sortCategories| filter: $select.search">
+						   		<span ng-bind-html="displayParam(parameter) | highlight: $select.search"></span>
+						    </ui-select-choices>
+			  			</ui-select>
+			  		</div>
+    			</div>	
+    			<!-- -- -->
+				<div class="container-form" uib-collapse="!filterElement">
+					<div class="form-inline search-row clearfx">					 
+						<div class="form-inline serach-row clearfx">					 
+						  <div class="form-group no-padding-right comp-select">
+								 <label class="label-form label-width control-label">Company</label>
+								 <div class="content-ui-select">
+									 <ui-select multiple ng-model="filter.companies" theme="bootstrap" sortable="true" close-on-select="false" ui-select-open-on-focus>
+								    	 <ui-select-match placeholder="Company">{{$item.name}}</ui-select-match>
+								    	 <ui-select-choices refresh="refreshCompanyParameters($select.search)" repeat="company in companies | filter: {name: $select.search}">
+								     	 <i class="fa fa-building-o"></i>
+								     	   	 <span>{{company.name}}</span>
+								    	 </ui-select-choices>
+									 </ui-select>
+									 <div class="linear-activity" ng-show="showCompanySpinner">
+	    								 <div class="indeterminate"></div>
+									 </div>
+								 </div>				 
+							</div>
+							 <div class="form-group no-padding-right comp-select">
+								 <label class="label-form label-width control-label">Fund</label>
+								 <div class="content-ui-select">
+									 <ui-select multiple ng-model="filter.funds" theme="bootstrap" sortable="true" close-on-select="false" ui-select-open-on-focus>
+								    	 <ui-select-match placeholder="Fund">{{$item.name}}</ui-select-match>
+								    	 <ui-select-choices refresh="refreshFundParameters($select.search)" repeat="fund in funds | filter: {name: $select.search}">
+								     	 <i class="fa fa-money"></i>
+								     	   	 <span>{{fund.name}}</span>
+								    	 </ui-select-choices>
+									 </ui-select>
+									 <div class="linear-activity" ng-show="showSpinner">
+	    								 <div class="indeterminate"></div>
+									 </div>
+								 </div>				 
+							</div>
+							<div class="form-group no-padding-right comp-select" >
+								<label class="label-form label-width control-label">Country</label>		
+								<tree-country-component show-last-level-country="showLastLevelCountry" regions="filterParameters.countries" model="filter.countries"></tree-country-component>		 
+							</div>
+						</div>
+					    <div class="form-inline serach-row clearfx">					 
+							<div class="form-group no-padding-right comp-select">
+							    <label class="label-form label-ui-select control-label">Severity</label>
+							    <ui-select multiple ng-model="filter.severityList" theme="bootstrap" sortable="true" close-on-select="false" ui-select-open-on-focus>
+						    	    <ui-select-match placeholder="Severity">{{$item.value}}</ui-select-match>
+						    	    <ui-select-choices repeat="type in filterParameters.severityList |  filter: $select.search">
+						     		    <span>{{type.value}}</span>
+						    	    </ui-select-choices>
+							    </ui-select>
+						    </div>
+						    <div class="form-group no-padding-right comp-select">
+							    <label class="label-form label-ui-select control-label">Completion Indicator</label>
+							    <ui-select multiple ng-model="filter.completionIndicatorList" theme="bootstrap" sortable="true" close-on-select="false" ui-select-open-on-focus>
+						    	    <ui-select-match placeholder="Completion Indicator">{{$item.value}}</ui-select-match>
+						    	    <ui-select-choices repeat="type in filterParameters.completionIndicatorList |  filter: $select.search">
+						     		    <span>{{type.value}}</span>
+						    	    </ui-select-choices>
+							    </ui-select>
+						    </div>
+					    </div>
+					<div class="btn-filter-search clearfx">
+						<div class="pull-right">					
+			    			<input type="reset" class="btn btn-filter-tab" value="Reset" ng-click="resetFilter()">
+							<input type="submit" class="btn btn-filter-tab btn-proceed-filter" value="Filter" ng-click="filterResult(1,itemsPerPage)">
+						</div>
+					</div>
+				</div>
+				<!-- -- -->
+			</div>
+			<custom-grid theme="grid-theme" class="scrollable" ng-if="showGrid" class="scrollable" id="contactGrid" column-defs="columnDefs" data="data" pagination-options="paginationOptions" options="options" exporter-file-name="'ESG action plans'"></custom-grid>
+		</div>	
+	</div>
+</div>

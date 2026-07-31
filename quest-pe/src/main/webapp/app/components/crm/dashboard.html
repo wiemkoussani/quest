@@ -1,0 +1,578 @@
+<scroll-top></scroll-top>
+<div ui-view>
+	<div class="container-fluid height-all">
+		<div class="row">
+			<div class="header-view">
+				<h4 class="header-view_title">Dashboard</h4>
+				<spa class="header-view_desc">statistics, charts, events and reports</span>
+			</div>
+			<div class="content-view height-all">
+			<div class="dash-container">
+				<div class="row">
+				   <div class="col-md-12">
+					   	<div class="row">
+					   		<div class="col-md-3">
+								<div class="row row-sm text-center">
+									<div class="owl-carousel owl-theme">
+<!-- 										<div class="col-md-2 col-xs-2 no-padding-right"> -->
+<!-- 											<div class="panel panel-default"> -->
+<!-- 						    					<div class="panel-body panel-container text-center"> -->
+<!-- 						    						<h4 class="panel-title">Dry Powder</h4> -->
+<!-- 						    						<span>as of 30-06-2017</span> -->
+<!-- 						    						<h3 class="panel-title-bold">€240m</h3> -->
+<!-- 						    					</div> -->
+<!-- 						  					</div> -->
+<!-- 										</div> -->
+										<div class="col-md-2 col-xs-2 no-padding-right">
+											<div class="panel panel-default">
+						    					<div class="panel-body panel-container text-center">
+						    						<h4 class="panel-title">Paid-In</h4>
+						    						<span>as of {{date|date:'dd/MM/yyyy'}}</span>
+						    						<h3 class="panel-title-bold">{{dashboardParams.paidIn|currency :'€ '}}</h3>
+						    					</div>
+						  					</div>
+										</div>
+										<div class="col-md-2 col-xs-2 no-padding-right">
+											<div class="panel panel-default">
+						    					<div class="panel-body panel-container text-center">
+						    						<h4 class="panel-title">Distributed</h4>
+						    						<span>as of {{date|date:'dd/MM/yyyy'}}</span>
+						    						<h3 class="panel-title-bold">{{dashboardParams.distributed|currency :'€ '}}</h3>
+						    					</div>
+						  					</div>
+										</div>
+										<div class="col-md-2 col-xs-2 no-padding-right">
+											<div class="panel panel-default">
+						    					<div class="panel-body panel-container text-center">
+						    						<h4 class="panel-title">Residual Value</h4>
+						    						<span>as of {{date|date:'dd/MM/yyyy'}}</span>
+						    						<h3 class="panel-title-bold">{{dashboardParams.residualValue|currency :'€ '}}</h3>
+						    					</div>
+						  					</div>
+										</div>
+										<div class="col-md-2 col-xs-2 no-padding-right">
+											<div class="panel panel-default">
+						    					<div class="panel-body panel-container text-center">
+						    						<h4 class="panel-title">Dry Powder </h4>
+						    						<span>as of {{date|date:'dd/MM/yyyy'}}</span>
+						    						<h3 class="panel-title-bold">{{dashboardParams.dryPowder|currency :'€ '}}</h3>
+						    					</div>
+						  					</div>
+										</div>
+										<div class="col-md-2 col-xs-2 no-padding-right">
+											<div class="panel panel-default">
+						    					<div class="panel-body panel-container text-center">
+						    						<h4 class="panel-title">Total AUM</h4>
+						    						<span>as of {{date|date:'dd/MM/yyyy'}}</span>
+						    						<h3 class="panel-title-bold">{{dashboardParams.totalAum|currency :'€ '}}</h3>
+						    					</div>
+						  					</div>
+										</div>
+									</div>							
+								</div>
+							</div>							
+							<div class="col-md-3">
+								<div class="row row-sm text-center">
+									<div class="owl-carousel owl-theme">
+										<div class="col-md-2 col-xs-2 no-padding-right">
+											<div class="panel panel-default">
+						    					<div class="panel-body panel-container text-center">
+						    						<h4 class="panel-title">Total Invested Capital</h4>
+						    						<span>as of {{date|date:'dd/MM/yyyy'}}</span>
+						    						<h3 class="panel-title-bold">{{dashboardParams.totalInvestedCapital|currency :'€ '}}</h3>
+						    					</div>
+						  					</div>
+										</div>
+										<div class="col-md-2 col-xs-2 no-padding-right">
+											<div class="panel panel-default">
+						    					<div class="panel-body panel-container text-center">
+						    						<h4 class="panel-title">Cost of Exited</h4>
+						    						<span>as of {{date|date:'dd/MM/yyyy'}}</span>
+						    						<h3 class="panel-title-bold">{{dashboardParams.costExited|currency :'€ '}}</h3>
+						    					</div>
+						  					</div>
+										</div>
+										<div class="col-md-2 col-xs-2 no-padding-right">
+											<div class="panel panel-default">
+						    					<div class="panel-body panel-container text-center">
+						    						<h4 class="panel-title">Exit Proceeds </h4>
+						    						<span>as of {{date|date:'dd/MM/yyyy'}}</span>
+						    						<h3 class="panel-title-bold">{{dashboardParams.exitProceeds|currency :'€ '}}</h3>
+						    					</div>
+						  					</div>
+										</div>
+										<div class="col-md-2 col-xs-2 no-padding-right">
+											<div class="panel panel-default">
+						    					<div class="panel-body panel-container text-center">
+						    						<h4 class="panel-title">Cost of Unrealized</h4>
+						    						<span>as of {{date|date:'dd/MM/yyyy'}}</span>
+						    						<h3 class="panel-title-bold">{{dashboardParams.costUnrealized|currency :'€ '}}</h3>
+						    					</div>
+						  					</div>
+										</div>
+										<div class="col-md-2 col-xs-2 no-padding-right">
+											<div class="panel panel-default">
+						    					<div class="panel-body panel-container text-center">
+						    						<h4 class="panel-title">FMV Unrealized</h4>
+						    						<span>as of {{date|date:'dd/MM/yyyy'}}</span>
+						    						<h3 class="panel-title-bold">{{dashboardParams.fmvUnrealized|currency :'€ '}}</h3>
+						    					</div>
+						  					</div>
+										</div>
+<!-- 										<div class="col-md-2 col-xs-2 no-padding-right"> -->
+<!-- 											<div class="panel panel-default"> -->
+<!-- 						    					<div class="panel-body panel-container text-center"> -->
+<!-- 						    						<h4 class="panel-title">Realized Value</h4> -->
+<!-- 						    						<span>as of {{date|date:'dd/MM/yyyy'}}</span> -->
+<!-- 						    						<h3 class="panel-title-bold">{{dashboardParams.realizedValue|currency :'€ '}}</h3> -->
+<!-- 						    					</div> -->
+<!-- 						  					</div> -->
+<!-- 										</div> -->
+										<div class="col-md-2 col-xs-2 no-padding-right">
+											<div class="panel panel-default">
+						    					<div class="panel-body panel-container text-center">
+						    						<h4 class="panel-title">Total Value</h4>
+						    						<span>as of {{date|date:'dd/MM/yyyy'}}</span>
+						    						<h3 class="panel-title-bold">{{dashboardParams.totalValue|currency :'€ '}}</h3>
+						    					</div>
+						  					</div>
+										</div>
+									</div>							
+								</div>	
+							</div>
+							<div class="col-md-3">
+								 <div class="row row-sm text-center">
+									<div class="owl-carousel owl-theme">
+										<div class="col-md-2 col-xs-2 no-padding-right">
+											<div class="panel panel-default">
+						    					<div class="panel-body panel-container text-center">
+						    						<h4 class="panel-title">Number of Investments</h4>
+						    						<span>as of {{date|date:'dd/MM/yyyy'}}</span>
+						    						<h3 class="panel-title-bold">{{dashboardParams.numberOfInvestments}}</h3>
+						    					</div>
+						  					</div>
+										</div>
+										<div class="col-md-2 col-xs-2 no-padding-right">
+											<div class="panel panel-default">
+						    					<div class="panel-body panel-container text-center">
+						    						<h4 class="panel-title">Number of Exits</h4>
+						    						<span>as of {{date|date:'dd/MM/yyyy'}}</span>
+						    						<h3 class="panel-title-bold">{{dashboardParams.numberOfExits}}</h3>
+						    					</div>
+						  					</div>
+										</div>
+										<div class="col-md-2 col-xs-2 no-padding-right">
+											<div class="panel panel-default">
+						    					<div class="panel-body panel-container text-center">
+						    						<h4 class="panel-title">Remainig investments</h4>
+						    						<span>as of {{date|date:'dd/MM/yyyy'}}</span>
+						    						<h3 class="panel-title-bold">{{dashboardParams.remainingInvestments}}</h3>
+						    					</div>
+						  					</div>
+										</div>
+									</div>							
+								</div>
+							</div>
+							<div class="col-md-3">
+								<div class="row row-sm text-center">
+									<div class="owl-carousel owl-theme">
+										<div class="col-md-2 col-xs-2">
+											<div class="panel panel-default">
+						    					<div class="panel-body panel-container text-center">
+						    						<h4 class="panel-title">Gross Multiple</h4>
+						    						<span>as of {{date|date:'dd/MM/yyyy'}}</span>
+						    						<h3 class="panel-title-bold">{{dashboardParams.grossMultiple |number: 2}}</h3>
+						    					</div>
+						  					</div>
+										</div>
+										<div class="col-md-2 col-xs-2">
+											<div class="panel panel-default">
+						    					<div class="panel-body panel-container text-center">
+						    						<h4 class="panel-title">Gross Multiple on Exits</h4>
+						    						<span>as of {{date|date:'dd/MM/yyyy'}}</span>
+						    						<h3 class="panel-title-bold">{{dashboardParams.grossMultipleOnExits |number: 2}}</h3>
+						    					</div>
+						  					</div>
+										</div>
+										<div class="col-md-2 col-xs-2">
+											<div class="panel panel-default">
+						    					<div class="panel-body panel-container text-center">
+						    						<h4 class="panel-title">Gross IRR</h4>
+						    						<span>as of {{date|date:'dd/MM/yyyy'}}</span>
+						    						<h3 class="panel-title-bold">{{dashboardParams.grossIrr}}%</h3>
+						    					</div>
+						  					</div>
+										</div>
+										<div class="col-md-2 col-xs-2">
+											<div class="panel panel-default">
+						    					<div class="panel-body panel-container text-center">
+						    						<h4 class="panel-title">Gross IRR on Exits</h4>
+						    						<span>as of {{date|date:'dd/MM/yyyy'}}</span>
+						    						<h3 class="panel-title-bold">{{dashboardParams.grossIrrOnExits}}</h3>
+						    					</div>
+						  					</div>
+										</div>
+										<div class="col-md-2 col-xs-2">
+											<div class="panel panel-default">
+						    					<div class="panel-body panel-container text-center">
+						    						<h4 class="panel-title">Net IRR</h4>
+						    						<span>as of {{date|date:'dd/MM/yyyy'}}</span>
+						    						<h3 class="panel-title-bold">{{dashboardParams.netIrr}}</h3>
+						    					</div>
+						  					</div>
+										</div>
+										<div class="col-md-2 col-xs-2">
+											<div class="panel panel-default">
+						    					<div class="panel-body panel-container text-center">
+						    						<h4 class="panel-title">DPI</h4>
+						    						<span>as of {{date|date:'dd/MM/yyyy'}}</span>
+						    						<h3 class="panel-title-bold">{{dashboardParams.dpi |number: 2}}</h3>
+						    					</div>
+						  					</div>
+										</div>
+										<div class="col-md-2 col-xs-2">
+											<div class="panel panel-default">
+						    					<div class="panel-body panel-container text-center">
+						    						<h4 class="panel-title">RVPI</h4>
+						    						<span>as of {{date|date:'dd/MM/yyyy'}}</span>
+						    						<h3 class="panel-title-bold">{{dashboardParams.rvpi |number: 2}}</h3>
+						    					</div>
+						  					</div>
+										</div>
+										<div class="col-md-2 col-xs-2">
+											<div class="panel panel-default">
+						    					<div class="panel-body panel-container text-center">
+						    						<h4 class="panel-title">TVPI</h4>
+						    						<span>as of {{date|date:'dd/MM/yyyy'}}</span>
+						    						<h3 class="panel-title-bold">{{dashboardParams.tvpi | number: 2}}</h3>
+						    					</div>
+						  					</div>
+										</div>
+									</div>							
+								</div>
+							</div>
+					   	</div>
+				   </div>
+				</div>	
+				<div class="row">
+					<div class="col-md-8">
+						<div class="panel panel-default">
+							<div class="panel-heading bg-panel">
+								<div>
+									<h3 class="panel-header-title">Ptf. Companies in <a ref="#">Watch List</a></h3>
+									<span class="panel-header-subtitle">Portfolios companies </span>
+                                </div>                                     
+                            </div>
+                            <div class="panel-body">
+                            	<div class="row stacked" >
+                            		<div class="col-md-4" >
+                            			<div  ng-repeat="cp in dashboardParams.listPtfCompanies">
+                            				<div class="progress-list">
+                            					<div class="pull-left">
+                            						<strong>{{ cp.creationDate| date:"MMMM yyyy"}}</strong>
+                            					</div>
+                                                <div class="pull-right">{{cp.watchNumber}}/{{cp.ptfNumber}}</div>                                                
+                                                <div class="progress progress-small progress-striped active">
+                                                	<div ng-class="{'progress-bar progress-bar-primary':$index==0||$index==1,'progress-bar progress-bar-danger':$index==3,'progress-bar progress-bar-warning':$index==2}" role="progressbar" aria-valuenow="50" aria-valuemin="0" aria-valuemax="100" style="width: 25%;">25%</div>
+                                               	</div>
+                                            </div>
+                                        </div>
+<!--                                             <div class="progress-list">                                                -->
+<!--                                                 <div class="pull-left"><strong>December 2016</strong></div> -->
+<!--                                                 <div class="pull-right">15/72</div>                                                 -->
+<!--                                                 <div class="progress progress-small progress-striped active"> -->
+<!--                                                     <div class="progress-bar progress-bar-primary" role="progressbar" aria-valuenow="50" aria-valuemin="0" aria-valuemax="100" style="width: 19%;">19%</div> -->
+<!--                                                 </div> -->
+<!--                                             </div> -->
+<!--                                             <div class="progress-list">                                                -->
+<!--                                                 <div class="pull-left"><strong class="text-danger">June 2016</strong></div> -->
+<!--                                                 <div class="pull-right">14/70</div>                                                 -->
+<!--                                                 <div class="progress progress-small progress-striped active"> -->
+<!--                                                     <div class="progress-bar progress-bar-danger" role="progressbar" aria-valuenow="50" aria-valuemin="0" aria-valuemax="100" style="width: 20%;">20%</div> -->
+<!--                                                 </div> -->
+<!--                                             </div> -->
+<!--                                             <div class="progress-list">                                                -->
+<!--                                                 <div class="pull-left"><strong class="text-warning">December 2015</strong></div> -->
+<!--                                                 <div class="pull-right">16/70</div>                                                 -->
+<!--                                                 <div class="progress progress-small progress-striped active"> -->
+<!--                                                     <div class="progress-bar progress-bar-warning" role="progressbar" aria-valuenow="50" aria-valuemin="0" aria-valuemax="100" style="width: 23%;">23%</div> -->
+<!--                                                 </div> -->
+<!--                                             </div> -->
+									</div>
+                                    <div class="col-md-8">
+                                    	<div id="dashboard-map-seles" style="width: 100%; height: 258px"></div>
+                                    </div>
+								</div>                                    
+							</div>
+						</div>	
+					</div>
+					<div class="col-md-4 no-padding-left">
+						<div class="panel panel-default">
+                            <div class="panel-heading bg-panel">
+                                <div class="panel-title-box">
+                                    <h3 class="panel-header-title">Last Pipeline Changes</h3>
+                                    <span class="panel-header-subtitle">Hot Pipeline activity</span>
+                                </div>                                    
+                            </div>
+                            <div class="panel-body panel-body-table">
+                                <div class="table-responsive">
+                                    <table class="table table-condensed table-bordered table-striped">
+                                        <thead>
+                                            <tr>
+                                                <th width="30%">Company</th>
+                                                <th width="50%">Country</th>
+                                                <th width="30%">Status</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <tr ng-repeat="hp in dashboardParams.lastPipelineChangesDto">
+                                              <td><strong>{{hp.company}}</strong></td>
+											  <td><strong>{{hp.country}}</strong></td>
+                                              <td><span ng-class=" {'label label-info':hp.status== 'IDENTIFIED'||hp.status=='TERM_SHEET', 'label label-primary':hp.status== 'SCREENING_COMMITTEE', 'label label-default':hp.status== 'DEAD'||hp.status== 'ON HOLD'||hp.status== 'EXITED','label label-warning':hp.status== 'DUE_DILIGENCE','label label-success':hp.status== 'IN_PORTFOLIO'}">{{hp.status}}</span></td>
+                                            </tr>
+<!--                                             <tr> -->
+<!--                                             	<td><strong>Carthage Cement</strong></td> -->
+<!-- 												<td><strong>Morocco </strong></td> -->
+<!--                                                 <td><span class="label label-success">Signing</span></td> -->
+<!--                                             </tr>                                                 -->
+<!--                                             <tr> -->
+<!--                                             	<td><strong>BIAT</strong></td> -->
+<!-- 												<td><strong>Algeria</strong></td> -->
+<!--                                              	<td><span class="label label-success">Signing</span></td> -->
+<!--                                             </tr> -->
+<!--                                             <tr> -->
+<!--                                             	<td><strong>BT</strong></td> -->
+<!-- 												<td><strong>East Africa</strong></td> -->
+<!--                                                <td><span class="label label-success">Signing</span></td> -->
+<!--                                             </tr> -->
+<!--                                             <tr> -->
+<!--                                                 <td><strong>ATL</strong></td> -->
+<!-- 												<td><strong>Kenya </strong></td> -->
+<!--                                                 <td><span class="label label-warning">Term sheet</span></td> -->
+<!--                                             </tr> -->
+<!--                                             <tr> -->
+<!--                                                 <td><strong>Poulina</strong></td> -->
+<!-- 												<td><strong>Tunisia</strong></td> -->
+<!--                                                 <td><span class="label label-success">Signing</span></td> -->
+<!--                                             </tr> -->
+<!--                                             <tr> -->
+<!--                                                 <td><strong>OTH</strong></td> -->
+<!-- 												<td><strong>Tunisia</strong></td> -->
+<!--                                                 <td><span class="label label-danger">Due Diligence</span></td> -->
+<!--                                             </tr>                                                 -->
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                       </div>
+					</div>
+				</div>
+				<!-- 
+				 <div class="row">
+					<div class="col-md-4">Container 1</div>
+					<div class="col-md-4">Container 2</div>
+					<div class="col-md-4">Container 3</div>
+				</div>		
+				<div class="row">
+					<div class="col-md-6">
+						<div class="row row-sm text-center">							
+							<div class="col-md-6 col-xs-6">
+								<div class="panel panel-default bg-color-deg10">
+    								<div class="panel-body">
+	    								<h4 class="panel-title">€600m</h4>
+	    								<span>Paid-In</span>
+    								</div>
+  								</div>
+							</div>
+							<div class="col-md-6 col-xs-6">
+								<div class="panel panel-default bg-color-deg20">
+    								<div class="panel-body">
+    									<h4 class="panel-title">€250m</h4>
+    									<span>Dry Powder</span>
+    								</div>
+  								</div>
+							</div>
+							<div class="col-md-6 col-xs-6">
+								<div class="panel panel-default bg-color-deg11">
+    								<div class="panel-body">
+    									<h4 class="panel-title" >1.2x</h4>
+    									<span>DPI</span>
+    								</div>
+  								</div>
+							</div>
+							<div class="col-md-6 col-xs-6">
+								<div class="panel panel-default bg-color-deg21">
+    								<div class="panel-body">
+    									<h4 class="panel-title">15%</h4>
+    									<span>Overall Gross IRR</span>
+    								</div>
+  								</div>
+							</div>
+							<div class="col-md-6 col-xs-6">
+								<div class="panel panel-default bg-color-deg12">
+    								<div class="panel-body">
+    									<h4 class="panel-title">140</h4>
+    									<span>Investments</span>
+    								</div>
+  								</div>
+							</div>
+							<div class="col-md-6 col-xs-6">
+								<div class="panel panel-default bg-color-deg22">
+    								<div class="panel-body">
+    									<h4 class="panel-title">79</h4>
+    									<span>Exits (15 Partial)</span>
+    								</div>
+  								</div>
+							</div>
+							<div class="col-md-6 col-xs-6">
+								<div class="panel panel-default bg-color-deg13">
+    								<div class="panel-body">
+    									<h4 class="panel-title">76</h4>
+    									<span># Current Portfolio Comp.</span>
+    								</div>
+  								</div>
+							</div>
+							<div class="col-md-6 col-xs-6">
+								<div class="panel panel-default bg-color-deg23">
+    								<div class="panel-body">
+    									<h4 class="panel-title">2.7x</h4>
+    									<span>Gorss Multiple on Exits</span>
+    								</div>
+  								</div>
+							</div>
+						</div>
+					</div> -->
+					<!-- CSSMap - Africa -->
+					<!-- 
+					<div class="col-md-6">
+						<h3 class="title-container"><span class="text-primary">87</span>Active Deals in Pipeline</h3>
+						<div id="map-africa">
+						 <ul class="africa">
+						  <li class="afr1"><a href="#algeria">Algeria 6</a></li>
+						  <li class="afr2"><a href="#angola">Angola 7</a></li>
+						  <li class="afr3"><a href="#benin">Benin</a></li>
+						  <li class="afr4"><a href="#botswana">Botswana 12</a></li>
+						  <li class="afr5"><a href="#burkina-faso">Burkina Faso</a></li>
+						  <li class="afr6"><a href="#burundi">Burundi</a></li>
+						  <li class="afr7"><a href="#cameroon">Cameroon</a></li>
+						  <li class="afr8"><a href="#cape-verde" class="tooltip-middle">Cape Verde <small>(Portugal)</small></a></li>
+						  <li class="afr9"><a href="#canary-islands" class="tooltip-middle">Canary Islands <small>(Spain)</small></a></li>
+						  <li class="afr10"><a href="#central-african-republic">Central African Republic 16</a></li>
+						  <li class="afr11"><a href="#chad">Chad</a></li>
+						  <li class="afr12"><a href="#comoros" class="tooltip-middle">Comoros</a></li>
+						  <li class="afr13"><a href="#congo">Congo</a></li>
+						  <li class="afr14"><a href="#cote-d-ivoire">CÃ´te d'Ivoire</a></li>
+						  <li class="afr15"><a href="#democratic-republic-of-the-congo">Democratic Republic of the Congo 16</a></li>
+						  <li class="afr16"><a href="#djibouti">Djibouti</a></li>
+						  <li class="afr17"><a href="#egypt">Egypt</a></li>
+						  <li class="afr18"><a href="#equatorial-guinea">Equatorial Guinea</a></li>
+						  <li class="afr19"><a href="#eritrea">Eritrea</a></li>
+						  <li class="afr20"><a href="#ethiopia">Ethiopia</a></li>
+						  <li class="afr21"><a href="#gabon">Gabon</a></li>
+						  <li class="afr22"><a href="#gambia">Gambia</a></li>
+						  <li class="afr23"><a href="#ghana">Ghana</a></li>
+						  <li class="afr24"><a href="#guinea">Guinea</a></li>
+						  <li class="afr25"><a href="#guinea-bisaau">Guinea-Bisaau</a></li>
+						  <li class="afr26"><a href="#kenya">Kenya</a></li>
+						  <li class="afr27"><a href="#lesotho">Lesotho</a></li>
+						  <li class="afr28"><a href="#liberia">Liberia</a></li>
+						  <li class="afr29"><a href="#libya">Libya</a></li>
+						  <li class="afr30"><a href="#madagascar">Madagascar</a></li>
+						  <li class="afr31"><a href="#madeira" class="tooltip-middle">Madeira <small>(Portugal)</small></a></li>
+						  <li class="afr32"><a href="#malawi">Malawi</a></li>
+						  <li class="afr33"><a href="#mali">Mali</a></li>
+						  <li class="afr34"><a href="#mauritania">Mauritania</a></li>
+						  <li class="afr35"><a href="#mauritius">Mauritius</a></li>
+						  <li class="afr36"><a href="#mayotte">Mayotte <small>(France)</small></a></li>
+						  <li class="afr37"><a href="#morocco">Morocco</a></li>
+						  <li class="afr38"><a href="#mozambique">Mozambique</a></li>
+						  <li class="afr39"><a href="#namibia">Namibia</a></li>
+						  <li class="afr40"><a href="#niger">Niger</a></li>
+						  <li class="afr41"><a href="#nigeria">Nigeria</a></li>
+						  <li class="afr42"><a href="#reunion">RÃ©union <small>(France)</small></a></li>
+						  <li class="afr43"><a href="#rwanda">Rwanda</a></li>
+						  <li class="afr44"><a href="#sahrawi-arab-democratic-republic">Sahrawi Arab Democratic Republic</a></li>
+						  <li class="afr45"><a href="#sao-tome-and-principe" class="tooltip-middle">SÃ£o TomÃ© and PrÃ­ncipe</a></li>
+						  <li class="afr46"><a href="#senegal">Senegal</a></li>
+						  <li class="afr47"><a href="#seychelles" class="tooltip-middle">Seychelles</a></li>
+						  <li class="afr48"><a href="#sierra-leone">Sierra Leone</a></li>
+						  <li class="afr49"><a href="#somalia">Somalia</a></li>
+						  <li class="afr50"><a href="#somaliland">Somaliland</a></li>
+						  <li class="afr51"><a href="#south-africa">South Africa 20</a></li>
+						  <li class="afr52"><a href="#south-sudan">South Sudan</a></li>
+						  <li class="afr53"><a href="#sudan">Sudan</a></li>
+						  <li class="afr54"><a href="#swaziland">Swaziland</a></li>
+						  <li class="afr55"><a href="#togo">Togo</a></li>
+						  <li class="afr56"><a href="#tunisia">Tunisia</a></li>
+						  <li class="afr57"><a href="#uganda">Uganda</a></li>
+						  <li class="afr58"><a href="#united-republic-of-tanzania">United Republic of Tanzania</a></li>
+						  <li class="afr59"><a href="#zambia">Zambia 10</a></li>
+						  <li class="afr60"><a href="#zimbabwe">Zimbabwe</a></li>
+						 </ul>
+						</div>
+					</div>
+				</div>
+				 -->
+				<!-- END OF THE CSSMap - Africa -->
+				
+				<div class="row">
+					<div class="col-md-4">
+						<div class="panel panel-default">
+                           <div class="panel-heading bg-panel">
+                               <div class="panel-title-box">
+                                   <h3 class="panel-header-title">Gross and Net IRR</h3>
+                                   <span class="panel-header-subtitle">Net IRR to investors</span>
+                               </div>                                    
+                           </div>
+                           <div class="panel-body panel-body-table chart-container">
+                           			<div id='highchartGrossAndNetIrr' ></div>
+<!--                            	<div id='highcharts-evopila'><script src='//cloud.highcharts.com/inject/evopila' defer='defer'></script></div> -->
+<!-- 								<div id='highcharts-urehyki'><script src='//cloud.highcharts.com/inject/urehyki' defer='defer'></script></div> -->
+<!-- 								<div id='highcharts-yqisume'><script src='//cloud.highcharts.com/inject/yqisume' defer='defer'></script></div> -->
+<!-- 								<div id='highcharts-yvidyzo'><script src='//cloud.highcharts.com/inject/yvidyzo' defer='defer'></script></div> -->
+                           </div>
+                       </div>
+					</div>
+					<div class="col-md-4 no-padding-left">
+						<div class="panel panel-default">
+                           <div class="panel-heading bg-panel">
+                               <div class="panel-title-box">
+                                   <h3 class="panel-header-title">Gross Multiple Chart</h3>
+                                   <span class="panel-header-subtitle">Gross Multiple Progression Chart</span>
+                               </div>                                    
+                           </div>
+                           <div class="panel-body panel-body-table chart-container">
+                           <div id='highchartGrossMultiple'></div>
+<!--                            	<div id='highcharts-utyzopa'><script src='//cloud.highcharts.com/inject/utyzopa' defer='defer'></script></div> -->
+<!--                            	<div id='highcharts-acokedy'><script src='//cloud.highcharts.com/inject/acokedy' defer='defer'></script></div> -->
+<!-- 								<div id='highcharts-utaryji'><script src='//cloud.highcharts.com/inject/utaryji' defer='defer'></script></div> -->
+<!-- 								<div id='highcharts-atabytu'><script src='//cloud.highcharts.com/inject/atabytu' defer='defer'></script></div> -->
+<!-- 								<div id='highcharts-edusuwe'><script src='//cloud.highcharts.com/inject/edusuwe' defer='defer'></script></div> -->
+<!-- 								<div id='highcharts-ezypawu'><script src='//cloud.highcharts.com/inject/ezypawu' defer='defer'></script></div> -->
+                           </div>
+                       </div>
+					</div>
+					<div class="col-md-4 no-padding-left" >
+						<div class="panel panel-default">
+                            <div class="panel-heading bg-panel">
+                                <div class="panel-title-box">
+                                    <h3 class="panel-header-title">Ptf Comp YTD</h3>
+                                    <span class="panel-header-subtitle">Portfolio Companies Year to date</span>
+                                </div>                                    
+                            </div>
+                            <div class="panel-body panel-body-table chart-container">
+                            <div id='netMultipleChart'></div>
+<!--                             	<div id='highcharts-ojivavo'><script src='//cloud.highcharts.com/inject/ojivavo' defer='defer'></script></div> -->
+<!--                             	<div id='highcharts-ulyqivy'><script src='//cloud.highcharts.com/inject/ulyqivy' defer='defer'></script></div> -->
+<!-- 								<div id='highcharts-ysolemi'><script src='//cloud.highcharts.com/inject/ysolemi' defer='defer'></script></div> -->
+<!-- 								<div id='highcharts-arorebu'><script src='//cloud.highcharts.com/inject/arorebu' defer='defer'></script></div> -->
+<!-- 								<div id='highcharts-ifoqyku'><script src='//cloud.highcharts.com/inject/ifoqyku' defer='defer'></script></div> -->
+                            </div>
+                       </div>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+</div>
+</div>

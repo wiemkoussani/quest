@@ -1,0 +1,71 @@
+<div id="contactCategorySection" class="p-grid">
+  <div class="form-group p-col-12 p-mt-2">
+    <label class="control-label required">{{ 'CONTACTS.CATEGORY' | translate }}</label>
+    <p-autoComplete
+      #relationRole="ngModel"
+      #SearchDirective="searchDirective"
+      search-directive
+      (completeMethod)="SearchDirective.syncSearch($event, categoryOptions, 'label')"
+      (onClear)="category = null"
+      [(ngModel)]="category"
+      (ngModelChange)="getSubCategories($event)"
+      [dropdown]="true"
+      [forceSelection]="true"
+      [minLength]="1"
+      [ngClass]="{ 'isInvalid-autocomplete': false }"
+      [required]="true"
+      [size]="15"
+      [suggestions]="SearchDirective.searchResults"
+      field="label"
+      name="role"
+      appendTo="body"
+    >
+    </p-autoComplete>
+    <div *ngIf="!category && submitted" class="msg">
+      {{ 'INVESTORS.TYPE_REQUIRED' | translate }}
+    </div>
+  </div>
+
+  <div class="form-group p-col-12 p-mt-2" *ngIf="subCategoryOptions.length > 0">
+    <label class="control-label required">{{ 'CONTACTS.SUB_CATEGORY' | translate }}</label>
+    <p-autoComplete
+      #relationRole="ngModel"
+      #SearchDirective="searchDirective"
+      search-directive
+      (completeMethod)="SearchDirective.syncSearch($event, subCategoryOptions, 'label')"
+      (onClear)="subCategory = null"
+      [(ngModel)]="subCategory"
+      [dropdown]="true"
+      [forceSelection]="true"
+      [minLength]="1"
+      [ngClass]="{ 'isInvalid-autocomplete': false }"
+      [required]="true"
+      [size]="15"
+      [suggestions]="SearchDirective.searchResults"
+      field="label"
+      name="role"
+      appendTo="body"
+    ></p-autoComplete>
+    <div *ngIf="!subCategory && submitted" class="msg">
+      {{ 'INVESTORS.TYPE_REQUIRED' | translate }}
+    </div>
+  </div>
+</div>
+
+<p-footer id="contactCategoryActions">
+  <button
+    (click)="closeEvent.emit()"
+    class="gray-btn"
+    label="{{ 'BUTTON.CANCEL' | translate }}"
+    pButton
+    type="button"
+  ></button>
+  <button
+    (click)="saveCategory()"
+    class="orange-btn"
+    label="{{ 'BUTTON.SAVE' | translate }}"
+    pButton
+    type="submit"
+    id="saverelation"
+  ></button>
+</p-footer>

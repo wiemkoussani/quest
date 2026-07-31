@@ -1,0 +1,113 @@
+<!--<div class="p-col-12" style="text-align: right">
+    <button pButton label="View History" class="blue-btn" *ngIf='featureToggleService.isVisible("AUDIT.VIEW_HISTORY")'  (click)="viewHistory()"></button>
+</div>-->
+<div class="container">
+  <div class="p-grid">
+    <div class="p-col-12">
+      <button
+        (click)="addCompanyStatusConfig()"
+        class="btn-add"
+        label="Add Configuration"
+        pButton
+        pRipple
+        type="button"
+      ></button>
+    </div>
+    <div class="p-col-12">
+      <div class="p-grid header">
+        <div></div>
+        <div class="p-col-4">
+          {{ 'WORKFLOW.DEAL_CARDINALITY' | translate }}
+        </div>
+        <div class="p-col-4">
+          {{ 'WORKFLOW.DEAL_STATUS' | translate }}
+        </div>
+        <div class="p-col-4">
+          {{ 'WORKFLOW.COMPANY_STATUS' | translate }}
+        </div>
+
+        <div></div>
+      </div>
+    </div>
+    <div
+      class="p-col-12 container-3"
+      cdkDropList
+      #config="cdkDropList"
+      [cdkDropListConnectedTo]="config"
+      (cdkDropListDropped)="dropConfig($event)"
+      [cdkDropListData]="companyStatusDefinition.companyStatusConfigList"
+    >
+      <div
+        cdkDrag
+        *ngFor="let statusConfig of companyStatusDefinition.companyStatusConfigList; let i = index"
+        class="p-grid row"
+        [ngClass]="{ 'odd-row': i % 2 > 0, 'even-row': i % 2 == 0 }"
+      >
+        <div cdkDragHandle class="col-1">
+          <span class="pi pi-th-large grip"></span>
+        </div>
+        <div class="p-col-3 p-grid" [ngClass]="{ 'odd-row': i % 2 > 0, 'even-row': i % 2 == 0 }">
+          <span>Having</span>
+          <p-dropdown
+            placeholder="{{ 'STATUS.CHOOSE' | translate }}"
+            [options]="dealCardinalityList"
+            [(ngModel)]="statusConfig.dealCardinality"
+            [readonly]="data?.readOnly"
+          ></p-dropdown>
+        </div>
+        <div class="p-col-4 p-grid" [ngClass]="{ 'odd-row': i % 2 > 0, 'even-row': i % 2 == 0 }">
+          <p-multiSelect
+            maxSelectedLabels="10"
+            [options]="concreteStatusList"
+            [(ngModel)]="statusConfig.statusTypes"
+            [readonly]="data?.readOnly"
+          >
+            <ng-template let-value pTemplate="selectedItems">
+              <div *ngFor="let val of value" class="ui-multiselected-item-token ui-corner-all">
+                <span>{{ val }}</span>
+              </div>
+              <span *ngIf="!value || value.length === 0" class="ui-multiselected-empty-token ui-corner-all">{{
+                'WORKFLOW.CHOOSE' | translate
+              }}</span>
+            </ng-template>
+          </p-multiSelect>
+          <span class="then">Then</span>
+        </div>
+        <div class="p-col-4" [ngClass]="{ 'odd-row': i % 2 > 0, 'even-row': i % 2 == 0 }">
+          <p-dropdown
+            placeholder="{{ 'STATUS.CHOOSE' | translate }}"
+            [options]="companyStatusList"
+            [(ngModel)]="statusConfig.companyStatus"
+            [readonly]="data?.readOnly"
+          ></p-dropdown>
+        </div>
+
+        <div>
+          <i (click)="removeCompanyStatusConfig(i)" class="pi pi-times pointer" pTooltip="Delete Configuration"></i>
+        </div>
+      </div>
+
+      <div class="p-grid row">
+        <div class="col-1 default">Default</div>
+        <div class="p-col-4">
+          <p-dropdown
+            [options]="companyStatusList"
+            [(ngModel)]="companyStatusDefinition.defaultStatus"
+            [readonly]="data?.readOnly"
+          ></p-dropdown>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<p-footer class="p-col-12 footer-dialog" align="right">
+  <button
+    type="button"
+    pButton
+    label="{{ 'BUTTON.CANCEL' | translate }}"
+    class="gray-btn ui-button-secondary"
+    (click)="cancel()"
+  ></button>
+  <button type="button" pButton label="{{ 'BUTTON.SAVE' | translate }}" (click)="save()" class="orange-btn"></button>
+</p-footer>
+<p-toast></p-toast>

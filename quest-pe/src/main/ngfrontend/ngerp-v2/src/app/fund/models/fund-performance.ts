@@ -1,0 +1,82 @@
+export class FundPerformance {
+  distributed: number;
+  dpi: number;
+  fairValue: number;
+  grossIrr: number;
+  netIrr: number;
+  paidIn: number;
+  residualValue: number;
+  rvpi: number;
+  totalCommitted: number;
+  totalValue: number;
+  tvpi: number;
+  navAL: number;
+  remainingAvailbleForDrowdown: number;
+  investedInPortfolioCompanies: number;
+  additionalCommitmentToPortfolioCompanies: number;
+  additionalPlannedForFollowOnInvestments: number;
+  totalInvestedInPortfolioCompanies: number;
+  netCapitalContributed: number;
+  netOperatingExpenses: number;
+  realizedPortfolioGainsLosses: number;
+  unrealizedPortfolioGainsLosses: number;
+  otherAssets: number;
+  liabilities: number;
+  navPTF: number;
+  contignementLiabilities: number;
+  constructor() {
+    this.distributed = 0;
+    this.dpi = 0;
+    this.fairValue = 0;
+    this.grossIrr = 0;
+    this.netIrr = 0;
+    this.paidIn = 0;
+    this.residualValue = 0;
+    this.rvpi = 0;
+    this.totalCommitted = 0;
+    this.totalValue = 0;
+    this.tvpi = 0;
+    this.navAL = 0;
+    this.remainingAvailbleForDrowdown = 0;
+    this.investedInPortfolioCompanies = 0;
+    this.additionalCommitmentToPortfolioCompanies = 0;
+    this.additionalPlannedForFollowOnInvestments = 0;
+    this.totalInvestedInPortfolioCompanies = 0;
+    this.netCapitalContributed = 0;
+    this.netOperatingExpenses = 0;
+    this.realizedPortfolioGainsLosses = 0;
+    this.unrealizedPortfolioGainsLosses = 0;
+    this.navPTF = 0;
+    this.contignementLiabilities = 0;
+    this.otherAssets = 0;
+    this.liabilities = 0;
+  }
+
+  public convertToFundPerformance(data: any) {
+    this.distributed = data.distributed;
+    this.dpi = data.dpi;
+    this.fairValue = data.fairValue;
+    this.grossIrr = data.grossIrr;
+    this.netIrr = data.netIrr;
+    this.paidIn = data.paidIn;
+    this.residualValue = data.residualValue;
+    this.rvpi = data.rvpi;
+    this.totalCommitted = data.totalCommitted;
+    this.totalValue = data.totalValue;
+    this.tvpi = data.tvpi;
+    this.navAL = data.navAL;
+    this.remainingAvailbleForDrowdown = data.remainingAvailbleForDrowdown;
+    this.investedInPortfolioCompanies = data.investedInPortfolioCompanies;
+    this.additionalCommitmentToPortfolioCompanies = data.additionalCommitmentToPortfolioCompanies;
+    this.additionalPlannedForFollowOnInvestments = data.additionalPlannedForFollowOnInvestments;
+    this.totalInvestedInPortfolioCompanies = data.totalInvestedInPortfolioCompanies;
+    this.netCapitalContributed = data.netCapitalContributed;
+    this.netOperatingExpenses = data.netOperatingExpenses;
+    this.realizedPortfolioGainsLosses = data.realizedPortfolioGainsLosses;
+    this.unrealizedPortfolioGainsLosses = data.unrealizedPortfolioGainsLosses;
+    this.navPTF = data.navPTF;
+    this.contignementLiabilities = data.contignementLiabilities;
+    this.otherAssets = data.otherAssets;
+    this.liabilities = data.liabilities || data.otherLiabilities;
+  }
+}

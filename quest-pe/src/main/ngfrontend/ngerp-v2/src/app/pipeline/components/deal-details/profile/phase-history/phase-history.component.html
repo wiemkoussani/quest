@@ -1,0 +1,36 @@
+<div id="phaseHistorySection" class="p-grid">
+  <div class="p-col-12">
+    <p-fieldset legend="{{ 'DEAL.PHASE_HISTORY' | translate }}">
+      <div class="steps history-steps p-grid">
+        <span *ngFor="let item of items" class="p-col step-item no-padding">
+          <i class="fa fa-check step-icon"></i>
+          <div class="title">{{ item.label }}</div>
+          <p class="date">{{ item.date == null ? '-' : (item.date | date : 'dd/MM/yyyy') }}</p>
+        </span>
+      </div>
+    </p-fieldset>
+  </div>
+</div>
+<div class="ongoing-rqust p-grid">
+  <div class="p-col-12">
+    <p-fieldset id="ongoingRequestsSection" legend="{{ 'DEAL.ONGOING_REQUEST' | translate }}">
+      <div #ongoingWkDetails></div>
+    </p-fieldset>
+  </div>
+  <div class="p-col-12">
+    <p-fieldset id="validatedRequestsSection" legend="{{ 'DEAL.VALIDATED_REQUEST' | translate }}">
+      <div #validatedWkDetails></div>
+    </p-fieldset>
+  </div>
+</div>
+
+<!-- <div class="steps history-steps p-grid">
+  <span   *ngFor="let item of items " class="p-col step-item no-padding">
+    <i class="fa fa-check step-icon" ></i>
+    <div  class="title" >{{item.label}}</div>
+    <p class="date" >{{item.date ==null? '-':item.date |date: 'dd/MM/yyyy'}}</p>   
+  </span> 
+</div>
+
+<div #wkDetails>
+</div> -->

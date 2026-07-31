@@ -1,0 +1,72 @@
+<page-loader show-loader="loaderPage"></page-loader>
+<scroll-top></scroll-top>
+<div notifybar class="notif-comp"></div>
+<accordion id="shareholders" title="Shareholders"   tooltip-placement="top-left" uib-tooltip=" Please enter the shareholders owning more than 10% of the capital and our investing funds!" class="main-accordion-small-shareholders inner-grid tooltip-info" control="shareholdersControl">
+	<div class="modal-tabel-container" style="width:100%;">			
+				<table class="modal-table">
+				    <thead>
+				    	<tr>				    	
+					      <th> Share Capital</th>
+					      <th> Total Number of Shares</th>
+					      <th> Nominal Value</th>
+					      <th title="to be allocated">  Remaining nb of shares</th>
+					      <th>  Option </th>
+				    	</tr>
+				    </thead>
+				    <tbody>				    
+					    <tr>
+					      <td>{{dataShareholdingStats.shareCapital | number}}</td>
+					      <td>{{dataShareholdingStats.totalNbOfShares | number}}</td>
+					      <td>{{dataShareholdingStats.nominalValue | number}}</td>
+					      <td>{{dataShareholdingStats.remainingNumberOfshares | number}}</td>
+					      <td><i class="fa fa-pencil" ng-click="editShareholdingStats()"></i></td>
+					    </tr>
+				    </tbody>
+				</table>
+			</div>
+	<div class="slick-component" ng-show="dataShareholders.length > 0">
+			<!-- arrows  -->
+			<div class="slick-arrow" ng-class="{'disabled-arrow': newScrollLeft == 0 }" ng-if="filteredData.length >8">
+				<i class="fa fa-angle-left" aria-hidden="true" ng-disabled="true" ng-click="scrollToLeft('pred')"></i>
+			</div>
+			
+			<!-- content  -->
+			<div class="slick-container">
+				<span class="slick-content" ng-repeat="dateShareholder in filteredData=(shareholdersDates | orderBy: 'date' | unique:'date')">
+					<span class="slick-item" ng-click="filterShareholdersByDate(dateShareholder.date)">{{dateShareholder.date|date:'dd/MM/yyyy'}}</span>
+				</span>
+			</div>
+			
+			<!-- arrows  -->
+			<div class="slick-arrow" ng-class="{'disabled-arrow': newScrollLeft === endOfScroll}" ng-if="filteredData.length >8">
+				<i class="fa fa-angle-right" aria-hidden="true" ng-disabled="true" ng-click="scrollToLeft('next')"></i>
+			</div>
+	</div>
+	
+	<custom-grid theme="grid-theme"  show-footer="true" class="scrollableSmall-shareholding" ng-if="testLoading.shareholdersGridLoaded" id="shareholdersGrid" column-defs="columnDefsShareholders"
+	 options=" shareholdersOptions" pagination-options="sharePaginationOptions" data="dataShareholders" exporter-file-name="'Shareholders'"></custom-grid>
+	 
+	 
+</accordion>
+<accordion id="governance" title="Governance" class="main-accordion inner-grid" >
+	<div class="form-inline sub-row-1 clearfx">					
+		<accordion id="board-directors" title="Board of directors" class="col-md-6 sub-main-accordion main-accordion-small  inner-grid" control="boardDirectorControl">
+			<custom-grid theme="grid-theme" class="scrollableSmall" ng-if="testLoading.governancesGridLoaded" id="board-directors-grid" column-defs="columnDefsGovernance" data="dataDirectorBoardMembers" options="boardOfDirectorsOptions" exporter-file-name="'Board of directors'"></custom-grid>
+		</accordion>
+		<accordion id="audit-committee" title="Audit committee" class="col-md-6 sub-main-accordion main-accordion-small inner-grid" control="auditCommitteeControl">
+			<custom-grid theme="grid-theme" class="scrollableSmall" ng-if="testLoading.governancesGridLoaded" id="audit-committee-grid" column-defs="columnDefsGovernance" data="dataAuditMembers" options="auditCommitteeOptions" exporter-file-name="'Audit committee'"></custom-grid>
+		</accordion>
+	</div>
+	<div class="form-inline sub-row-2 clearfx">					
+		<accordion id="remuneration-commitee" title="Remuneration committee" class="col-md-6 sub-main-accordion main-accordion-small inner-grid" control="remunerationCommitteeControl">
+			<custom-grid theme="grid-theme" class="scrollableSmall" ng-if="testLoading.governancesGridLoaded" id="remuneration-commitee-grid" column-defs="columnDefsGovernance" data="dataRemunerationMembers" options="remunerationCommitteeOptions" exporter-file-name="'Remuneration committee'"></custom-grid>
+		</accordion>
+		<accordion id="strategic-commitee" title="Strategic commitee" class="col-md-6 sub-main-accordion main-accordion-small inner-grid" control="strategicCommitteeControl">
+			<custom-grid theme="grid-theme" class="scrollableSmall" ng-if="testLoading.governancesGridLoaded" id="strategic-commitee-grid" column-defs="columnDefsGovernance" data="dataStrategicMembers" options="strategicCommitteeOptions" exporter-file-name="'Strategic commitee'"></custom-grid>
+		</accordion>
+	</div>
+</accordion>
+
+<accordion id="affiliates" title="Affiliates" class="main-accordion-small inner-grid" control="affiliateControl">
+	<custom-grid theme="grid-theme" class="scrollableSmall" ng-if="testLoading.affiliatesGridLoader" id="affiliates-grid" column-defs="columnDefsAffiliate" data="dataAffiliates" options="affiliateOptions" exporter-file-name="'Affiliates'"></custom-grid>
+</accordion>				

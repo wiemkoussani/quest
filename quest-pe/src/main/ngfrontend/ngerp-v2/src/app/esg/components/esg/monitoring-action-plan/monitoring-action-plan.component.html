@@ -1,0 +1,58 @@
+<div class="p-grid">
+  <div class="p-col-12" align="right">
+    <button class="p-col-4" pButton type="button" class="orange-btn" (click)="add()" label="Add"></button>
+  </div>
+  <div *ngIf="actionPlanHistorys">
+    <p-table [columns]="colsMonitoring" [value]="actionPlanHistorys">
+      <ng-template pTemplate="header" let-columns>
+        <tr>
+          <th *ngFor="let col of columns">
+            {{ col.header }}
+            <p-sortIcon [field]="col.field"></p-sortIcon>
+          </th>
+          <th class="tab-col-2btn"></th>
+        </tr>
+      </ng-template>
+      <ng-template pTemplate="body" let-history>
+        <tr>
+          <td>{{ history.date | date : 'dd/MM/yyyy' }}</td>
+          <td>{{ history.progress }}</td>
+          <td *ngIf="history.description" [froalaView]="history.description"></td>
+          <td *ngIf="!history.description"></td>
+          <td class="tab-col-2btn">
+            <button
+              pButton
+              icon="fa fa-pencil"
+              class="icon-btn blue-border-btn"
+              (click)="editHistoryActionPlan(history)"
+            ></button>
+            <button
+              pButton
+              icon="fa fa-trash"
+              class="icon-btn gray-border-btn"
+              (click)="deleteHistoryActionPlan(history)"
+            ></button>
+          </td>
+        </tr>
+      </ng-template>
+      <ng-template pTemplate="emptymessage" let-columns>
+        <tr class="no-record-found">
+          <td [attr.colspan]="columns.length">No records found</td>
+
+          <td class="tab-col-2btn"></td>
+        </tr>
+      </ng-template>
+    </p-table>
+  </div>
+</div>
+<p-footer>
+  <button pButton type="button" class="gray-btn" (click)="cancel()" label="Cancel"></button>
+  <button
+    pButton
+    type="button"
+    class="orange-btn"
+    (click)="save(); display = false"
+    [disabled]="!true"
+    label="Save"
+  ></button>
+</p-footer>

@@ -1,0 +1,484 @@
+<p-toast></p-toast>
+<div *ngIf="data.FrRelated" class="p-col-12">
+  <div class="p-grid">
+    <div class="p-col-6 no-padding">
+      <div class="p-grid">
+        <div class="p-col-12 no-padding select-button-block">
+          <div class="form-group p-grid" id="FundbasedFilter">
+            <div class="p-col-12 no-padding">
+              <label class="control-label">{{ 'SNAPSHOTS.FUNDS' | translate }}</label>
+            </div>
+            <div class="p-col-12 no-padding">
+              <p-multiSelect
+                [options]="fundsList"
+                [(ngModel)]="filter.fund"
+                (onChange)="filterSnapshots()"
+                optionLabel="label"
+                optionValue="value"
+                placeholder="{{ 'SNAPSHOTS.ALL_FUNDS' | translate }}"
+                display="chip"
+                [showClear]="true"
+              ></p-multiSelect>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="p-col-6 no-padding">
+      <div class="p-grid">
+        <div class="p-col-12 form-group">
+          <label class="control-label">INVESTOR</label>
+          <div class="p-inputgroup">
+            <span class="p-inputgroup-addon">
+              <i class="fas fa-search"></i>
+            </span>
+            <p-autoComplete
+              #searchDirective="searchDirective"
+              search-directive
+              [showClear]="true"
+              placeholder="{{ 'SNAPSHOTS.ALL_INVESTORS' | translate }}"
+              [(ngModel)]="filter.investor"
+              [suggestions]="searchDirective.searchResults"
+              field="name"
+              (completeMethod)="searchDirective.asyncSearch($event, searchService.searchInvestors)"
+              [minLength]="1"
+              [multiple]="true"
+              [forceSelection]="true"
+              (onSelect)="filterSnapshots()"
+              (onUnselect)="filterSnapshots()"
+              class="selected-item-with-icon"
+            >
+              <ng-template let-entry pTemplate="selectedItem">
+                <span>
+                  <i class="fa fa-briefcase"></i><span>{{ entry.name }}</span></span
+                >
+              </ng-template>
+              <ng-template let-entry pTemplate="item">
+                <div class="p-grid">
+                  <div class="p-col-fixed" width="25px">
+                    <span class="dropdown-icon">
+                      <i class="fa fa-briefcase"></i>
+                    </span>
+                  </div>
+                  <div class="p-col">
+                    <span>{{ entry.name }}</span>
+                  </div>
+                </div>
+              </ng-template>
+            </p-autoComplete>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<app-table-menu
+  [tableMenuClass]="'filter-button'"
+  [isButtonHidden]="!data.dealRelated"
+  (filterButtonClick)="displaySearch = !displaySearch"
+  [filterCounter]="totalOfFilteredElements"
+  [filterElements]="formControlProperties"
+  demoFilterId="snapShotFilter"
+>
+</app-table-menu>
+<p-sidebar [(visible)]="displaySearch" position="right" #sidebarRef>
+  <!--Filter-section-->
+  <div class="p-col-12 filter-section">
+    <div class="filter-header">
+      <button
+        title="close"
+        class="close-sidebar-btn"
+        type="button"
+        (click)="closeFilterSideBar()"
+        pButton
+        icon="pi pi-times"
+      ></button>
+      <div class="filter-title">
+        <span>Deal Filter</span>
+        <i class="pi pi-filter filter-icon"> </i>
+      </div>
+    </div>
+    <div class="p-col-12 no-padding">
+      <p-fieldset legend="{{ 'FILTER.CRITERIA' | translate }}">
+        <app-saved-search-Info
+          (cancel)="onSavedSearchInfoCancel()"
+          [currentSavedSearchName]="currentSavedSearchName"
+          *ngIf="currentSavedSearchName !== ''"
+        >
+        </app-saved-search-Info>
+        <div class="p-grid">
+          <div class="form-group p-col-12">
+            <label class="control-label">{{ 'SNAPSHOTS.FUNDS' | translate }}</label>
+            <p-multiSelect
+              [options]="fundItems"
+              [(ngModel)]="filter.funds"
+              optionLabel="label"
+              optionValue="value"
+              placeholder="{{ 'SNAPSHOTS.ALL_FUNDS' | translate }}"
+              display="chip"
+              [showClear]="true"
+            ></p-multiSelect>
+          </div>
+          <div class="form-group p-col-12" *featureToggle="'SNAPSHOTS.OFFICE_IN_CHARGE'">
+            <label class="control-label">{{ 'SNAPSHOTS.OFFICE_IN_CHARGE' | translate }}</label>
+            <p-multiSelect
+              [options]="offices"
+              [(ngModel)]="selectedOffices"
+              optionLabel="officeName"
+              placeholder="{{ 'SNAPSHOTS.ALL_OFFICE' | translate }}"
+              display="chip"
+              [showClear]="true"
+            ></p-multiSelect>
+          </div>
+          <div class="form-group p-col-12" *featureToggle="'SNAPSHOTS.TEMPERATURE'">
+            <label class="control-label">{{ 'SNAPSHOTS.TEMPERATURE' | translate }}</label>
+            <div class="p-col-12 no-padding">
+              <p-selectButton
+                [options]="dealTemperatureItems"
+                [(ngModel)]="dealTemperatures"
+                multiple="multiple"
+                (onOptionClick)="onOptionClickSelected($event)"
+              >
+              </p-selectButton>
+            </div>
+          </div>
+          <div class="p-grid p-col-12">
+            <div class="p-col-12 no-padding">
+              <span class="include-deal"> {{ 'SNAPSHOTS.INCLUDE_DEALS' | translate }} </span>
+            </div>
+            <div class="p-col-12 no-padding checkbox">
+              <p-checkbox
+                name="group2"
+                binary="true"
+                label="{{ 'SNAPSHOTS.SAME_STATUS_NAME' | translate }}"
+                [(ngModel)]="isCombineMode"
+                (click)="handleSameStatusNameCheckboxClick()"
+              ></p-checkbox>
+            </div>
+            <div class="p-col-12 no-padding checkbox">
+              <p-checkbox
+                name="group3"
+                binary="true"
+                label="{{ 'SNAPSHOTS.RELATED_WORKFLOW_VERSION' | translate }}"
+                [(ngModel)]="isSynonymMode"
+                (click)="handleRelatedWorkflowVersionCheckboxClick()"
+              ></p-checkbox>
+            </div>
+          </div>
+          <div class="form-group p-col-12">
+            <label class="control-label">Workflow</label>
+            <p-autoComplete
+              class="workflowAutoCompleteInput"
+              #type="ngModel"
+              name="types"
+              [(ngModel)]="selectedCustomWorkflow"
+              (onSelect)="isSelectedWorkflow = true"
+              (onClear)="isSelectedWorkflow = false"
+              [required]="true"
+              #searchDirective="searchDirective"
+              search-directive
+              [suggestions]="searchDirective.searchResults"
+              field="name"
+              (completeMethod)="searchDirective.syncSearch($event, allCustomWorkflow, 'name')"
+              [forceSelection]="true"
+              [dropdown]="true"
+              [size]="30"
+              [minLength]="1"
+              appendTo="body"
+            >
+            </p-autoComplete>
+            <div class="msg" *ngIf="!isSelectedWorkflow">
+              {{ 'FILTER.REQUIRED_WORKFLOW' | translate }}
+            </div>
+          </div>
+        </div>
+        <div class="content-right btn-inline-input">
+          <button
+            (click)="resetFilter()"
+            class="gray-btn"
+            label="{{ 'FILTER.RESET' | translate }}"
+            pButton
+            type="button"
+          ></button>
+          <button
+            class="orange-btn"
+            label="{{ 'FILTER.LABEL' | translate }}"
+            pButton
+            type="button"
+            (click)="filterSnapshots()"
+          ></button>
+        </div>
+      </p-fieldset>
+    </div>
+  </div>
+  <app-saved-search
+    [savedSearchClass]="'saved-search-fieldset'"
+    [formGroup]="filterForm"
+    (saveNewSearch)="onSaveNewSearch()"
+    [formToSaveAsString]="this.filterForm.value"
+    [savedSearchType]="'DEAL_SNAPSHOT'"
+    (selectedSavedSearch)="onSavedSearchFilterClick($event)"
+  >
+  </app-saved-search>
+</p-sidebar>
+
+<section id="dashboards" class="board">
+  <div id="stageWorkflow" *ngFor="let statusSnapshot of statusSnapshots; let i = index" class="column">
+    <div class="column__header">
+      <h3 *ngIf="data.dealRelated">{{ statusSnapshot.status }}</h3>
+      <h3 *ngIf="data.FrRelated">{{ statusSnapshot.statusName }}</h3>
+    </div>
+    <div class="column__body">
+      <!-- <cdk-drop> -->
+      <div
+        id="snapshotsCardsContainer"
+        (dblclick)="showMoreDetails(snapshot)"
+        title="Double Click To open"
+        class="card"
+        *ngFor="let snapshot of statusSnapshot.snapshots; let j = index"
+      >
+        <!-- DealSnapshot Info -->
+        <div class="card-header">
+          <div *ngIf="data.dealRelated" class="title-item">
+            <img
+              width="32"
+              height="32"
+              class="company-img"
+              [src]="(getCompanyProfilePicture(snapshot.companyLogoId) | async) || 'assets/img/image.png'"
+              alt="Image"
+            />
+            {{ snapshot.dealName }}
+          </div>
+          <i
+            title="More information"
+            class="info"
+            [ngClass]="{ 'snapshot-info': data.dealRelated }"
+            id="image{{ ID }}-{{ i }}-{{ j }}"
+            (click)="snapshotClone = snapshot; showPanel($event, op, i, j)"
+          >
+            <lord-icon src="assets/icons/yxczfiyc.json" trigger="hover" colors="primary:#4d99c5" class="more-info-icon">
+            </lord-icon>
+          </i>
+          <div align="right" *ngIf="data.dealRelated && snapshot.confidential">
+            <span class="Private">Private</span>
+          </div>
+        </div>
+
+        <div class="card-body">
+          <!-- <div class="p-grid container-status">
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        <div class="p-col-12 no-padding">
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          <div class="status-container"  *ngIf="snapshot.currentStatus != statusSnapshot.status && isSynonymMode"> <i class="fas fa-check-circle"></i> {{snapshot.currentStatus}}</div>
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        </div>
+
+
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      </div> -->
+          <div class="form-groupe-container">
+            <div *ngIf="data.dealRelated" class="form-group size-item-box">
+              <i title=" Investment Type " class="card-icons n1"></i>
+              <span
+                *ngIf="snapshot.investmentType.value != null"
+                class="information-text sm-4"
+                [pTooltip]="snapshot.investmentType.value"
+                appendTo="body"
+                >{{ snapshot.investmentType.value }}
+              </span>
+              <span
+                *ngIf="snapshot.investmentType.value == null || snapshot.investmentType.value == ''"
+                class="information-text sm-4"
+              >
+                <i class="fa-solid fa fa-ban ban-icon"></i>
+              </span>
+            </div>
+            <div *ngIf="data.dealRelated" class="form-group size-item-box">
+              <i title=" Status	" class="card-icons n2"></i>
+              <span
+                *ngIf="snapshot.currentStatus != null"
+                class="information-text sm-4"
+                [pTooltip]="snapshot.currentStatus"
+                appendTo="body"
+              >
+                {{ snapshot.currentStatus }}</span
+              >
+              <span
+                *ngIf="snapshot.currentStatus == null || snapshot.currentStatus == ''"
+                class="information-text sm-4"
+              >
+                <i class="fa-solid fa fa-ban ban-icon"></i>
+              </span>
+            </div>
+          </div>
+
+          <div class="form-groupe-container Nr1">
+            <div *ngIf="data.dealRelated" class="form-group size-item-box">
+              <i title=" Fund Name " class="card-icons n3"></i>
+              <span
+                *ngIf="snapshot.fundName != null"
+                class="information-text sm-4"
+                [pTooltip]="snapshot.fundName"
+                appendTo="body"
+                >{{ snapshot.fundName }}
+              </span>
+              <span *ngIf="snapshot.fundName == null || snapshot.fundName == ''" class="information-text">
+                <i class="fa-solid fa fa-ban ban-icon"></i>
+              </span>
+            </div>
+            <div *ngIf="data.dealRelated" class="form-group size-item-box">
+              <i title=" Ticket Size (IN FCY)	" class="card-icons n4"></i>
+              <span
+                *ngIf="snapshot.fundInvestmentSize > 0"
+                class="information-text sm-4"
+                [pTooltip]="snapshot.fundInvestmentSize | numberFormat"
+                appendTo="body"
+                >{{ snapshot.fundInvestmentSize | numberFormat }}</span
+              >
+              <span *ngIf="!snapshot.fundInvestmentSize > 0" class="information-text sm-4">
+                <i class="fa-solid fa fa-ban ban-icon"></i>
+              </span>
+            </div>
+          </div>
+
+          <div class="form-groupe-container">
+            <div *ngIf="data.dealRelated" class="form-group size-item-box">
+              <i title="Sector" class="card-icons n5"></i>
+              <span
+                class="information-text sm-4"
+                *ngIf="snapshot.sector != null && featureToggleService.isVisible('DEAL.INTERNAL_SECTOR')"
+              >
+                {{ snapshot.sector }}
+              </span>
+
+              <span
+                class="information-text sm-4"
+                *ngIf="featureToggleService.isVisible('DEAL.SECTORS') && snapshot.sectors?.length > 0"
+              >
+                <span *ngFor="let item of snapshot.sectors; let k = index">
+                  <span *ngIf="k != 0"> , </span>
+                  {{ item.name }}</span
+                >
+              </span>
+            </div>
+            <div *ngIf="data.dealRelated" class="form-group size-item-box">
+              <i title="Country" class="card-icons n6"></i>
+              <span
+                *ngIf="snapshot.countryHQ != null && snapshot.countryHQ != ''"
+                class="information-text sm-4"
+                [pTooltip]="snapshot.countryHQ"
+                appendTo="body"
+                >{{ snapshot.countryHQ }}
+              </span>
+              <span *ngIf="snapshot.countryHQ == null || snapshot.countryHQ == ''" class="information-text sm-4">
+                <i class="fa-solid fa fa-ban ban-icon"></i>
+              </span>
+            </div>
+          </div>
+
+          <!-- FundRaisingSnapshot Info -->
+          <div *ngIf="data.FrRelated" class="title-item-2">{{ snapshot.fundName }}</div>
+          <div *ngIf="data.FrRelated" class="form-group size-item-box-fundRaising">
+            <div class="investor-name">
+              <i title=" Investor-Name" class="card-icons n7"></i
+              ><span [pTooltip]="snapshot.investor" appendTo="body" class="information-text-2 invs">{{
+                snapshot.investor
+              }}</span>
+            </div>
+            <div class="fundRaising-info">
+              <i title=" Amount " class="card-icons n4"></i>
+              <span [pTooltip]="snapshot.amount | numberFormat" appendTo="body" class="information-text-2">{{
+                snapshot.amount | numberFormat
+              }}</span>
+            </div>
+            <div class="fundRaising-info">
+              <i title=" Vehicles	" class="card-icons n8"></i>
+              <span
+                *ngIf="snapshot.investorVehicle != null"
+                [pTooltip]="snapshot.investorVehicle"
+                appendTo="body"
+                class="information-text-2"
+                >{{ snapshot.investorVehicle }}</span
+              >
+              <span
+                *ngIf="snapshot.investorVehicle == null || snapshot.investorVehicle == ''"
+                class="information-text-2"
+              >
+                <i class="fa-solid fa fa-ban ban-icon"></i>
+              </span>
+            </div>
+          </div>
+
+          <p-overlayPanel [dismissable]="true" [baseZIndex]="9999" ngClass="overlayPanel" #op [showCloseIcon]="true">
+            <!-- DealSnapshot Info -->
+            <div *ngIf="data.dealRelated" class="form-group size-item">
+              <label class="bold">Currency : </label> {{ snapshotClone.currency }}
+            </div>
+
+            <div *ngIf="data.dealRelated" class="form-group size-item desc-group">
+              <label class="bold">Company Description : </label>
+              <div [froalaView]="snapshotClone.companyDescription" class="textSection Desc"></div>
+            </div>
+            <div
+              *ngIf="
+                data.dealRelated && featureToggleService.isVisible('EDIT_DEAL_COMPANY_OVERVIEW.SOUGHT_TRANSACTION')
+              "
+              class="form-group size-item desc-group"
+            >
+              <label class="bold">Sought Transaction here: </label>
+              <div [froalaView]="snapshotClone.soughtTransaction" class="textSection Desc"></div>
+            </div>
+            <!-- FundRaisingSnapshot Info -->
+            <div *ngIf="data.FrRelated" class="form-group size-item">
+              <label class="bold">High : </label> {{ snapshotClone.high | numberFormat }}
+            </div>
+            <div *ngIf="data.FrRelated" class="form-group size-item">
+              <label class="bold">Low : </label> {{ snapshotClone.low | numberFormat }}
+            </div>
+          </p-overlayPanel>
+        </div>
+
+        <!-- </cdk-drop> -->
+      </div>
+      <span class="view-more" *ngIf="canViewMore(statusSnapshot)">
+        <a (click)="loadDealSnapshots(statusSnapshot)">{{ 'SNAPSHOTS.VIEW_MORE' | translate }}</a>
+      </span>
+    </div>
+  </div>
+  <p-overlayPanel [dismissable]="true" [baseZIndex]="9999" styleClass="overlayPanel">
+    <!-- DealSnapshot Info -->
+    <div *ngIf="data.dealRelated" class="form-group size-item">
+      <label class="bold">{{ 'DEAL.FUND_INVESTMENT_SIZE_LCY' | translate }} : </label>
+      {{ snapshotClone.fundInvestmentSize | numberFormat }}
+    </div>
+    <div *ngIf="data.dealRelated" class="form-group size-item">
+      <label class="bold">Currency : </label> {{ snapshotClone.currency }}
+    </div>
+
+    <div *ngIf="data.dealRelated" class="form-group size-item">
+      <label class="bold">Country (HQ) : </label> {{ snapshotClone.countryHQ }}
+    </div>
+
+    <div *ngIf="data.dealRelated" class="form-group size-item">
+      <label class="bold">Sector : </label> {{ snapshotClone.sector }}
+    </div>
+
+    <div *ngIf="data.dealRelated" class="form-group size-item desc-group">
+      <label class="bold">Business Description : </label>
+      <div [froalaView]="snapshotClone.businessDescription" class="textSection Desc"></div>
+    </div>
+    <div
+      *ngIf="data.dealRelated && featureToggleService.isVisible('EDIT_DEAL_COMPANY_OVERVIEW.SOUGHT_TRANSACTION')"
+      class="form-group size-item desc-group"
+    >
+      <label class="bold">Sought Transaction : </label>
+      <div [froalaView]="snapshotClone.soughtTransaction" class="textSection Desc"></div>
+    </div>
+    <!-- FundRaisingSnapshot Info -->
+    <div *ngIf="data.FrRelated" class="form-group size-item">
+      <label class="bold">Fund : </label> {{ snapshotClone.fundName }}
+    </div>
+    <div *ngIf="data.FrRelated" class="form-group size-item">
+      <label class="bold">Investor : </label> {{ snapshotClone.investor }}
+    </div>
+    <div *ngIf="data.FrRelated" class="form-group size-item">
+      <label class="bold">Amount : </label> {{ snapshotClone.amount | numberFormat }}
+    </div>
+  </p-overlayPanel>
+</section>

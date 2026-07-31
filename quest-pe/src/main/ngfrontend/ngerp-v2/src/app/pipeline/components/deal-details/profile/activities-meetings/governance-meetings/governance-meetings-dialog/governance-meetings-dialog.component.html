@@ -1,0 +1,117 @@
+<form #MeetingForm="ngForm" id="formMeeting">
+  <div class="p-grid">
+    <div class="form-group p-col-6">
+      <label class="control-label required">Date </label>
+      <p-calendar
+        #Date="ngModel"
+        [required]="true"
+        name="Date"
+        [(ngModel)]="meeting.meetingDate"
+        [showIcon]="true"
+        dateFormat="dd/mm/yy"
+        [ngClass]="{ 'isInvalid-autocomplete': Date.invalid && (Date.dirty || submitted) }"
+      ></p-calendar>
+      <div *ngIf="Date.invalid && (Date.dirty || submitted)" class="msg">
+        {{ 'REQUIRED.REQUIRED_DATE' | translate }}
+      </div>
+    </div>
+    <div class="form-group p-col-6">
+      <label class="control-label required">Type</label>
+      <p-autoComplete
+        #searchDirective="searchDirective"
+        search-directive
+        #type="ngModel"
+        [required]="true"
+        name="type"
+        [(ngModel)]="meeting.type"
+        [suggestions]="searchDirective.searchResults"
+        field="value"
+        [forceSelection]="true"
+        (completeMethod)="searchDirective.syncSearch($event, parameters.meetingTypes, 'value')"
+        [size]="30"
+        [minLength]="1"
+        [dropdown]="true"
+        (onClear)="meeting.type = null"
+        [ngClass]="{ 'isInvalid-autocomplete': type.invalid && (type.dirty || submitted) }"
+      >
+      </p-autoComplete>
+      <div *ngIf="type.invalid && (type.dirty || submitted)" class="msg">
+        {{ 'REQUIRED.REQUIRED_TYPE' | translate }}
+      </div>
+    </div>
+    <div class="form-group p-col-9">
+      <label class="control-label">Participants</label>
+      <app-search-auto-complete
+        [(model)]="meeting.participants"
+        [searchableEntities]="searchContactUser"
+        [isMultipleSelection]="true"
+      >
+      </app-search-auto-complete>
+      <!-- <div class="p-inputgroup">
+                                                        <span class="p-inputgroup-addon"><i class="fas fa-search"></i></span>
+                                                        <p-autoComplete name="legalReps" [(ngModel)]="meeting.participants" class="multiselect-custom"
+                                                          #searchDirective='searchDirective' search-directive [suggestions]="searchDirective.searchResults"
+                                                          field="name" (completeMethod)="searchDirective.asyncSearch($event,searchService.searchContactUsers)"
+                                                          [forceSelection]="true" [multiple]="true" [size]="15" [minLength]="1"  class="selected-item-with-icon">
+                                                          <ng-template let-entry pTemplate="selectedItem">
+                                                            <span> <i class="fa fa-user"></i> <span>{{entry.name}}</span></span>
+                                                          </ng-template>
+                                                          <ng-template let-entry pTemplate="item">
+                                                            <div class="p-grid">
+                                                              <div class="p-col-fixed" width="25px">
+                                                                <span class="dropdown-icon">
+                                                                  <i class="fa fa-user"></i>
+                                                                </span>
+                                                              </div>
+                                                              <div class="p-col">
+                                                                <span>{{entry.name}}</span>
+                                                              </div>
+                                                            </div>
+                                                          </ng-template>
+                                                        </p-autoComplete>
+                                                        <button pTooltip="{{ 'CONTACTS.ADD_CONTACT' | translate }}" tooltipPosition="top" type="button" pButton icon="fas fa-user-plus" class="icon-btn blue-border-btn"
+                                                          contact-otherCompany-window-display
+                                                          [dataInput]="windowDisplayConfig.CONTACT_MULTIPLE_CONFIG"
+                                                          [(entity)]="meeting.participants" id="addcontactMeeting"></button>
+                                                      </div> -->
+    </div>
+    <div class="form-group p-col-3">
+      <div class="checkbox-container custom-checkbox-space">
+        <p-checkbox name="invitation" binary="true" [(ngModel)]="meeting.sendInvitation"></p-checkbox>
+        <label class="control-label">{{ 'FUND.SEND_INVITATION' | translate }}</label>
+      </div>
+    </div>
+    <div class="form-group p-col-12">
+      <label class="control-label">{{ 'TABLE.SUBJECT' | translate }} </label>
+      <div
+        #FRSubject
+        (invalidPlainText)="FRSubject.invalid = $event"
+        class="p-grid"
+        froala-directive
+        [(text)]="meeting.subject"
+      ></div>
+    </div>
+  </div>
+  <div class="p-grid" id="adddocumentMeeting">
+    <label class="control-label">Document </label>
+    <div
+      document-upload
+      [documents]="documents"
+      [isReadOnly]="data?.readOnly"
+      (onUploadFinished)="uploadFinishedEvent($event)"
+      (onDocumentsChange)="uploadFinishedEvent($event)"
+    ></div>
+  </div>
+</form>
+<p-footer class="p-col-12 footer-dialog">
+  <button type="button" pButton (click)="cancel()" label="{{ 'BUTTON.CANCEL' | translate }}" class="gray-btn"></button>
+  <button
+    type="button"
+    pButton
+    (click)="saveMeeting(FRSubject.invalid)"
+    label="{{ 'BUTTON.SAVE' | translate }}"
+    class="orange-btn"
+    id="saveMeeting"
+  ></button>
+</p-footer>
+<p-toast></p-toast>

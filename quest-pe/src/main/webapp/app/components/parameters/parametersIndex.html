@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<link rel="shortcut icon" href="../../../rest/resources/assets/img/favicon.ico" />
+<link rel="stylesheet" type="text/css" href="../../../rest/resources/assets/bower_components/normalize-css/normalize.css">
+<link rel="stylesheet" type="text/css" href="../../../rest/resources/assets/bower_components/bootstrap/dist/css/bootstrap.min.css" />
+<link rel="stylesheet" type="text/css" href="../../../rest/resources/assets/bower_components/components-font-awesome/css/font-awesome.min.css" />
+<link rel="stylesheet" type="text/css" href="../../../rest/resources/assets/bower_components/angular/angular-csp.css">
+
+<!-- CSS LIBRARIES JS -->
+<link rel="stylesheet" type="text/css" href="../../../rest/resources/assets/bower_components/angular-ui-select/dist/select.css" />
+<link rel="stylesheet" type="text/css" href="https://cdnjs.cloudflare.com/ajax/libs/select2/3.5.4/select2.css" />    
+<link rel="stylesheet" type="text/css" href="https://cdnjs.cloudflare.com/ajax/libs/selectize.js/0.8.5/css/selectize.default.css">
+
+<!-- CSS PLUGINS -->
+<link rel="stylesheet" type="text/css" href="../../../rest/resources/assets/libs/angular-notify/angular-notify-flat.min.css" />
+<link rel="stylesheet" type="text/css" href="https://fonts.googleapis.com/icon?family=Material+Icons" />
+
+<!-- CSS GENERALS -->    
+<link rel="stylesheet" type="text/css" href="../../../rest/resources/assets/css/fonts.css" />
+<link rel="stylesheet" type="text/css" href="../../../rest/resources/assets/css/homeLayout.css" />
+<link rel="stylesheet" type="text/css" href="../../../rest/resources/assets/css/components.css">
+<link rel="stylesheet" type="text/css" href="../../../rest/resources/assets/css/forms.css">
+
+<!-- CSS VIEWS -->
+<link rel="stylesheet" type="text/css" href="../../../rest/resources/assets/css/parameters/treeNodes.css">
+
+<title>AfricInvest Intranet</title>
+</head>
+<body ng-app="africinvestParametersApp" ng-cloak ng-controller="appParamatersController" class="background-app">
+	<scroll-top></scroll-top>
+    <div class="main-content-layout">
+    <!------------------------------------------------- LEFT MENU ------------------------------------------------->
+	      <div class="sidebar-col"  sidebar-directive="state" id="sidebar">
+	      	<div class="logo-container clearfx" ng-class="{'collapse-logo-container':state}">
+		        <a href="../crm/crmIndex.html#/dashboard" ng-class="{'collapse-brand':state}">
+		          <img alt="Brand" class="logo-img" src="../../../rest/resources/assets/img/logo_img.png">
+<!-- 		          <img alt="Brand" class="logo-text" src="../../assets/img/logo_text_blanc.png" ng-show="!state"> -->
+		        </a>
+	    	</div>
+	      	<div ng-include="'../../../rest/resources/app/shared/sidebar/sidebar.html'"></div>
+	      </div>
+    		<!-- Parameter interface menu -->
+    	  <div class="content-layout" ng-class="{'fluid-content':state}">
+			<header collapse-sidebar="toggleSideBar()"></header>
+    	  	<div class="container-fluid height-all">
+    	  		<page-loader show-loader="loaderPage" ></page-loader>
+		  		<div class="row">
+					<div class="header-view">
+				  		<h4 class="header-view_title">Parameter</h4>
+		  			</div>
+		  			
+		  			<!-- CONTENT -->
+		  			<div class="content-view height-all">
+ 						<div class="container-fluid">
+ 							<div notifybar class="notif-comp"></div>
+ 						    <div class="row">
+						      <div class="col-sm-6 tree-container">
+						      	<div class="tree-container-actions">
+						      		<h5 class="expand-title">Menu list</h5>
+						      		<div class="form-group form-inline adjust-content-btn">
+							      		<button class="btn btn-expand-tree" ng-click="expandAll();">
+							        		<i class="fa fa-expand" aria-hidden="true"></i>
+							        	</button>
+							      		<button class="btn btn-expand-tree" ng-click="collapseAll();">
+							      			<i class="fa fa-compress" aria-hidden="true"></i>
+							      		</button>
+						      		</div>
+						      	</div>
+						        <div ui-tree id="tree-root">
+						          <ol ui-tree-nodes data-nodrag ng-model="data">
+						            <li ng-repeat="node in data" ui-tree-node data-drag-enabled="false" ng-include="'treeNodes/parentNode.html'"></li>
+						          </ol>
+						        </div>
+						      </div>
+						    </div>
+						 </div>
+  						</div>
+				    </div>	    		
+		  		</div>
+		  		 <div class="footer-add-contact" ng-class="{'full-footer':state}">
+					<div class="form-group pull-right">
+			    		<input type="button" class="btn btn-default btn-form btn-cancel" value="Cancel" ng-click="userAlert()"/>
+			    		<input type="button" class="btn btn-default btn-form btn-save" value="Save" ng-click="saveConfigurationTree()"/>
+			  		</div>
+				</div>	
+    	  
+    	  </div>
+    		
+    	
+    </div>
+	 
+	 
+	<!-- 	This is the parameters index -->
+	<script type="text/javascript" src="../../../rest/resources/assets/bower_components/jquery/dist/jquery.min.js"></script>
+	<script type="text/javascript" src="../../../rest/resources/assets/bower_components/angular/angular.min.js"></script>
+	<script type="text/javascript" src="../../../rest/resources/assets/bower_components/bootstrap/dist/js/bootstrap.min.js"></script>
+	<script type="text/javascript" src="../../../rest/resources/assets/bower_components/angular-cookies/angular-cookies.js"></script>
+	<script type="text/javascript" src="../../../rest/resources/assets/bower_components/angular-animate/angular-animate.min.js"></script>
+	<script type="text/javascript" src="../../../rest/resources/assets/bower_components/angular-resource/angular-resource.min.js"></script>
+	<script type="text/javascript" src="../../../rest/resources/assets/bower_components/angular-route/angular-route.min.js"></script>
+	<script type="text/javascript" src="../../../rest/resources/assets/bower_components/angular-sanitize/angular-sanitize.js"></script>
+	<script type="text/javascript" src="../../../rest/resources/assets/bower_components/angular-ui-router/release/angular-ui-router.min.js"></script>
+	<script type="text/javascript" src="../../../rest/resources/assets/bower_components/jquery-ui/jquery-ui.min.js"></script>
+	<script type="text/javascript" src="../../../rest/resources/assets/bower_components/angular-bootstrap/ui-bootstrap-tpls.min.js"></script>
+	<script type="text/javascript" src="../../../rest/resources/assets/bower_components/angular-ui-mask/dist/mask.min.js"></script>
+	<script type="text/javascript" src="../../../rest/resources/assets/bower_components/angular-ui-tree/dist/angular-ui-tree.min.js"></script>
+	
+	<!-- notification -->
+	<script type="text/javascript" src="../../../rest/resources/assets/libs/angular-notify/angular-notify.min.js"></script>
+	
+	<!-- ui-select -->
+	<script type="text/javascript" src="../../../rest/resources/assets/bower_components/angular-ui-select/dist/select.js"></script>
+	
+	<!-- parametersApp.js  -->
+	<script type="text/javascript" src="parametersApp.js"></script>
+	<script type="text/javascript" src="addValueController.js"></script> 
+	<script type="text/javascript" src="addCurrencyRateController.js"></script>
+	<script type="text/javascript" src="editRateController.js"></script> 
+	<script type="text/javascript" src="addInvestementCashflowTypeController.js"></script>
+	<script type="text/javascript" src="alertController.js"></script> 
+	<script type="text/javascript" src="addFinancialTypeController.js"></script> 
+	<script type="text/javascript" src="addOrderedParameterController.js"></script> 
+	<script type="text/javascript" src="deleteParameterController.js"></script> 
+	
+	<!-- Factories -->
+	<script type="text/javascript" src="ConfigurationTree.js"></script>
+	<script type="text/javascript" src="ParameterResources.js"></script>
+	<script type="text/javascript" src="../search/SearchResources.js"></script>
+	<script type="text/javascript" src="../search/GlobalSearch.js"></script>
+	<script type="text/javascript" src="../notification/NotificationResources.js"></script>
+	<script type="text/javascript" src="../notification/Notification.js"></script>
+	
+	<!-- Services -->
+	<script type="text/javascript" src="treeNodes/Tree.js"></script>	
+	<script type="text/javascript" src="editRateController.js"></script> 
+	<script type="text/javascript" src="../userManagement/UserManagementResources.js"></script>
+	<script type="text/javascript" src="../userManagement/User.js"></script>
+	<script type="text/javascript" src="../../../rest/resources/app/shared/notification/notificationService.js"></script> 
+	<script type="text/javascript" src="../../../rest/resources/app/shared/redirection/RedirectionFactory.js"></script>
+	
+	<!-- Directives  -->
+	<script type="text/javascript" src="../../../rest/resources/app/shared/sidebar/sidebar.js"></script>
+	<script type="text/javascript" src="../../../rest/resources/app/shared/header/searchResultDirective.js"></script>
+	<script type="text/javascript" src="../../../rest/resources/app/shared/header/headerDirective.js"></script>
+	<script type="text/javascript" src="../../../rest/resources/app/shared/pageLoader/pageLoader.js"></script>
+	<script type="text/javascript" src="../../../rest/resources/app/shared/scrollTopComponent/scrollTop.js"></script>
+	
+</body>
+</html>

@@ -1,0 +1,87 @@
+<div id="exitTermsSection">
+  <form id="exitTermForm" #TeamForm="ngForm" novalidate>
+    <div class="p-grid">
+      <div class="form-group p-col-6 sm-12">
+        <p-fieldset id="exitTermSection" legend="Exit Term">
+          <div class="p-grid">
+            <div class="form-group p-col-6">
+              <label class="control-label">Exit Type</label>
+              <p-autoComplete
+                #searchDirective="searchDirective"
+                search-directive
+                [required]="true"
+                name="existType"
+                [(ngModel)]="exitTerm.exitType"
+                field="value"
+                [suggestions]="searchDirective.searchResults"
+                field="value"
+                [forceSelection]="true"
+                (completeMethod)="searchDirective.syncSearch($event, exitTypes, 'value')"
+                [size]="30"
+                [minLength]="1"
+                [dropdown]="true"
+                (onClear)="exitTerm.exitType = null"
+              >
+              </p-autoComplete>
+            </div>
+            <div class="form-group p-col-6">
+              <label class="control-label">Withholding Taxes</label>
+              <input
+                type="text"
+                number-format
+                pInputText
+                name="tax"
+                (number)="exitTerm.withholdingTax = $event"
+                [stringToNumber]="exitTerm.withholdingTax != null ? exitTerm.withholdingTax.toString(10) : ''"
+              />
+            </div>
+          </div>
+          <div class="p-grid">
+            <div class="form-group p-col-12">
+              <label class="control-label">Exit Characteristics</label>
+              <div
+                #FRCharats
+                (invalidPlainText)="FRCharats.invalid = $event"
+                class="p-grid"
+                froala-directive
+                [(text)]="exitTerm.exitCharacteristics"
+              ></div>
+            </div>
+          </div>
+        </p-fieldset>
+        <p-fieldset id="exitMultiplesSection" legend="Multiples at exit">
+          <div class="p-grid">
+            <app-overview-fields
+              [keys]="fieldSetsWithRelatedFields['DEAL_MULTIPLES_AT_ENTRY']['ALL_FIELDS']"
+              [overviewFieldsState]="overviewFieldsState"
+              [multiples]="multiples"
+              (multiplesUpdated)="updateMultiples($event)"
+              (invalidMultiplesSave)="invalidMultiplesSave = $event"
+            ></app-overview-fields>
+          </div>
+        </p-fieldset>
+      </div>
+      <div class="form-group p-col-6 sm-12">
+        <ng-container #MetricsAtEntry></ng-container>
+      </div>
+    </div>
+  </form>
+
+  <div id="exitRevisionSection" class="revision" *ngIf="featureToggleService.isVisible('AUDIT.VIEW_HISTORY')">
+    <p-accordion styleClass="accordion-header-btn">
+      <p-accordionTab>
+        <p-header>
+          <div class="p-grid">
+            <div class="p-col-8 accordion-header-title">Revisions Exit Term</div>
+          </div>
+        </p-header>
+        <div #revision></div>
+      </p-accordionTab>
+    </p-accordion>
+  </div>
+  <p-footer id="exitTermFooter">
+    <button pButton type="button" label="Cancel" class="gray-btn"></button>
+    <button pButton type="button" label="Save" (click)="saveTeam(FRCharats.invalid)" class="orange-btn"></button>
+  </p-footer>
+</div>
+<p-toast></p-toast>

@@ -1,0 +1,160 @@
+<p-toast></p-toast>
+<div id="investorActivitiesSection">
+  <div class="header-component p-grid">
+    <div class="p-col-6">
+      <label class="component-title">Investor activities list</label>
+    </div>
+    <div class="p-col-6" align="right">
+      <button
+        *ngIf="hasUpdateAccessOperation()"
+        pButton
+        pRipple
+        type="button"
+        label="Add new activity"
+        class="orange-btn"
+        (click)="addActivity()"
+        id="addactivityInvestor"
+      ></button>
+    </div>
+  </div>
+  <p-toolbar>
+    <div id="investorActivitiesFilterGroup" class="ui-toolbar-group-right">
+      <button
+        pButton
+        type="button"
+        label="All Activities"
+        (click)="getActivitiesByInvestorId('all')"
+        [ngClass]="{ 'blue-border-btn': true, 'clicked-active': currentCriteria === 'all' }"
+      ></button>
+      <button
+        pButton
+        type="button"
+        label="FR Activities"
+        (click)="getActivitiesByInvestorId('fr')"
+        [ngClass]="{ 'blue-border-btn': true, 'clicked-active': currentCriteria === 'fr' }"
+      ></button>
+    </div>
+  </p-toolbar>
+  <div class="section-not-found p-col-12" *ngIf="activitiesList.length == 0">No activities found</div>
+  <p-table
+    #dt
+    [columns]="cols"
+    [value]="activitiesList"
+    [totalRecords]="totalRecords"
+    (onPage)="getPage($event)"
+    [paginator]="true"
+    [rows]="itemPerPage"
+    class="scrollable-table"
+    *ngIf="activitiesList.length != 0"
+    id="allActivitiesInvestor"
+  >
+    <ng-template pTemplate="caption">
+      <div class="table-search-container">
+        <input
+          type="text"
+          pInputText
+          size="50"
+          [(ngModel)]="filterWord"
+          placeholder="Search"
+          (keyup)="filterDataPage()"
+          class="table-search"
+        />
+      </div>
+    </ng-template>
+    <ng-template pTemplate="colgroup" let-columns>
+      <colgroup>
+        <col *ngFor="let col of columns" />
+      </colgroup>
+    </ng-template>
+    <ng-template pTemplate="header">
+      <tr>
+        <th *ngFor="let col of cols" [pSortableColumn]="col.field">
+          {{ col.header }}
+          <p-sortIcon
+            [field]="col.field"
+            ariaLabel="Activate to sort"
+            ariaLabelDesc="Activate to sort in descending order"
+            ariaLabelAsc="Activate to sort in ascending order"
+          ></p-sortIcon>
+        </th>
+        <th *ngIf="hasUpdateAccessOperation()" class="tab-col-2btn"></th>
+      </tr>
+    </ng-template>
+    <ng-template pTemplate="body" let-activity>
+      <tr
+        (dblclick)="
+          !data?.readOnly && !data?.isReadOnlyAccessRights && isActivityViewable(activity)
+            ? editDblClickEventHandler(activity)
+            : null
+        "
+      >
+        <td>
+          {{ activity.introducedDate | date : 'dd/MM/yy' }}
+        </td>
+        <td>
+          <div multiple-values-grid-column [valuesGridColumns]="activity.externalParticipants"></div>
+        </td>
+        <td>
+          <div multiple-values-grid-column [valuesGridColumns]="activity.internalParticipants"></div>
+        </td>
+        <td>
+          <div
+            multiple-values-grid-column
+            [secondNameToBeExtracted]="data.isInvestorRelated || data.isInvestorVehicle"
+            [valuesGridColumns]="activity.relatedTo"
+          ></div>
+        </td>
+        <td>
+          {{ activity?.introducer?.name }}
+        </td>
+        <td *ngIf="activity.type == null"></td>
+        <td *ngIf="activity.type != null">{{ activity.type.value }}</td>
+        <td>
+          {{ activity.subject }}
+        </td>
+        <td>
+          <div
+            [froalaView]="activity.notes | limitTo : limit"
+            [pTooltip]="activity.notes"
+            tooltipPosition="bottom"
+          ></div>
+        </td>
+
+        <td
+          *ngIf="hasUpdateAccessOperation()"
+          [ngClass]="featureToggleService.isVisible('AUDIT.VIEW_HISTORY') ? 'tab-col-3btn' : 'tab-col-2btn'"
+        >
+          <div id="investorActivitiesActions">
+            <button
+              pButton
+              class="icon-btn blue-border-btn"
+              icon="pi pi-pencil"
+              (click)="editActivity(activity)"
+              *ngIf="hasPermission('editActivity') && !data?.readOnly"
+              id="editactivityInvestor"
+            ></button>
+            <button
+              pButton
+              class="icon-btn gray-border-btn"
+              icon="pi pi-trash"
+              (click)="removeActivity(activity.id)"
+              *ngIf="hasPermission('removeActivity') && !data?.readOnly"
+              id="deleteactivityInvestor"
+            ></button>
+            <button
+              pButton
+              *ngIf="featureToggleService.isVisible('AUDIT.VIEW_HISTORY')"
+              type="button"
+              icon="pi pi-file"
+              class="ui-button-secondary"
+              (click)="viewActivityHistory(activity)"
+              class="gray-border-btn icon-btn"
+              id="auditactivityInvestor"
+            ></button>
+          </div>
+        </td>
+      </tr>
+    </ng-template>
+  </p-table>
+  <div #RemoveActivity></div>
+</div>

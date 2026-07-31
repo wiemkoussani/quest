@@ -1,0 +1,211 @@
+<p-tabView id="followUpTasksTabs" [(activeIndex)]="activeIndex">
+  <p-tabPanel header="Follow Up">
+    <ng-container *ngIf="activeIndex === 0">
+      <form #FollowUpForm="ngForm" id="followUpFormWelcome">
+        <div class="p-grid">
+          <div id="followUpName" class="form-group p-col-12">
+            <label class="control-label required">Name</label>
+            <input
+              #Name
+              #name="ngModel"
+              [(ngModel)]="followUp.name"
+              class="CDinput"
+              name="name"
+              pInputText
+              type="text"
+              [ngClass]="{
+                isInvalid: !followUp.name && submitted
+              }"
+              (input)="onNameInput()"
+            />
+            <div *ngIf="!followUp.name && submitted" class="msg">
+              {{ 'FOLLOW_UP.NAME_REQUIRED' | translate }}
+            </div>
+          </div>
+          <div id="followUpStatus" class="form-group p-col-6">
+            <label class="control-label">Status</label>
+            <p-autoComplete
+              name="status"
+              [(ngModel)]="followUp.status"
+              #searchDirective="searchDirective"
+              search-directive
+              field="value"
+              [dropdown]="true"
+              #status="ngModel"
+              [forceSelection]="true"
+              (onClear)="followUp.status = null"
+              [suggestions]="searchDirective.searchResults"
+              (completeMethod)="searchDirective.syncSearch($event, statusList, 'value')"
+            >
+            </p-autoComplete>
+          </div>
+
+          <div id="followUpDueDate" class="form-group p-col-6">
+            <label class="control-label">Due Date</label>
+            <p-calendar
+              #dueDate="ngModel"
+              name="date"
+              dateFormat="dd/mm/yy"
+              [(ngModel)]="followUp.dueDate"
+              [showIcon]="true"
+            >
+            </p-calendar>
+          </div>
+
+          <div id="followUpRelatedTo" class="form-group p-col-6">
+            <label class="control-label">related To</label>
+            <div class="p-inputgroup">
+              <!-- <span class="p-inputgroup-addon"><i class="fas fa-search"></i></span>
+                                                                                                                                                                                                                                                                   <p-autoComplete
+                                                                                                                                                                                                                                                                     name="relatedTo"
+                                                                                                                                                                                                                                                                     [(ngModel)]="followUp.relatedTo"
+                                                                                                                                                                                                                                                                     #autoComplete
+                                                                                                                                                                                                                                                                     [suggestions]="relatedToParam.filteredRelatedTo"
+                                                                                                                                                                                                                                                                     field="name"
+                                                                                                                                                                                                                                                                     (completeMethod)="search($event)"
+                                                                                                                                                                                                                                                                     (keydown.enter)="transformTagTorelatedToObject($event)"
+                                                                                                                                                                                                                                                                     [forceSelection]="true"
+                                                                                                                                                                                                                                                                     [multiple]="true"
+                                                                                                                                                                                                                                                                     (onUnselect)="unselectRelatedTo($event)"
+                                                                                                                                                                                                                                                                     [size]="30"
+                                                                                                                                                                                                                                                                     [minLength]="1"
+                                                                                                                                                                                                                                                                     class="selected-item-with-icon"
+                                                                                                                                                                                                                                                                   >
+                                                                                                                                                                                                                                                                     <ng-template let-entry pTemplate="selectedItem">
+                                                                                                                                                                                                                                                                       <span>
+                                                                                                                                                                                                                                                                         <i *ngIf="entry.type === 'FUND'" class="fa fa-money"></i>
+                                                                                                                                                                                                                                                                         <i *ngIf="entry.type === 'INVESTOR'" class="fa fa-briefcase"></i>
+                                                                                                                                                                                                                                                                         <i *ngIf="entry.type === 'OTHER_COMPANY' || entry.type === 'COMPANY'" class="fa fa-building"></i>
+                                                                                                                                                                                                                                                                         <i *ngIf="entry.type === 'CONTACT' || entry.type === 'USER'" class="fa fa-user"></i>
+                                                                                                                                                                                                                                                                         <span>{{ entry.name }}</span></span
+                                                                                                                                                                                                                                                                       >
+                                                                                                                                                                                                                                                                     </ng-template>
+                                                                                                                                                                                                                                                                     <ng-template let-entry pTemplate="item">
+                                                                                                                                                                                                                                                                       <div class="p-grid">
+                                                                                                                                                                                                                                                                         <div class="p-col-fixed" width="25px">
+                                                                                                                                                                                                                                                                           <span class="dropdown-icon">
+                                                                                                                                                                                                                                                                             <i *ngIf="entry.type === 'FUND'" class="fa fa-money"></i>
+                                                                                                                                                                                                                                                                             <i *ngIf="entry.type === 'INVESTOR'" class="fa fa-briefcase"></i>
+                                                                                                                                                                                                                                                                             <i *ngIf="entry.type === 'OTHER_COMPANY' || entry.type === 'COMPANY'" class="fa fa-building"></i>
+                                                                                                                                                                                                                                                                             <i *ngIf="entry.type === 'CONTACT' || entry.type === 'USER'" class="fa fa-user"></i>
+                                                                                                                                                                                                                                                                           </span>
+                                                                                                                                                                                                                                                                         </div>
+                                                                                                                                                                                                                                                                         <div class="p-col">
+                                                                                                                                                                                                                                                                           <span>{{ entry.name }}</span>
+                                                                                                                                                                                                                                                                         </div>
+                                                                                                                                                                                                                                                                       </div>
+                                                                                                                                                                                                                                                                     </ng-template>
+                                                                                                                                                                                                                                                                   </p-autoComplete> -->
+              <app-search-auto-complete
+                [isMultipleSelection]="true"
+                [searchableEntities]="searchEntitiesForRelatedTo"
+                [(model)]="followUp.relatedTo"
+                [isAddEntityActive]="false"
+                [protectedItems]="protectedRelatedToItems"
+                [protectedItemKey]="'id'"
+                (keydownEnter)="transformTagTorelatedToObject($event)"
+              >
+              </app-search-auto-complete>
+            </div>
+          </div>
+          <div id="followUpResponsibles" class="form-group p-col-6">
+            <label class="control-label">Responsibles</label>
+            <!-- <div class="p-inputgroup">
+                                                                                                                                                                                                                                                                                                                                                    <span class="p-inputgroup-addon"><i class="fas fa-search"></i></span>
+                                                                                                                                                                                                                                                                                                                                                    <p-autoComplete
+                                                                                                                                                                                                                                                                                                                                                      name="responsibles"
+                                                                                                                                                                                                                                                                                                                                                      [(ngModel)]="followUp.responsibles"
+                                                                                                                                                                                                                                                                                                                                                      #searchDirective="searchDirective"
+                                                                                                                                                                                                                                                                                                                                                      search-directive
+                                                                                                                                                                                                                                                                                                                                                      [suggestions]="searchDirective.searchResults"
+                                                                                                                                                                                                                                                                                                                                                      field="name"
+                                                                                                                                                                                                                                                                                                                                                      (completeMethod)="searchDirective.asyncSearch($event, searchService.searchUsers)"
+                                                                                                                                                                                                                                                                                                                                                      [forceSelection]="true"
+                                                                                                                                                                                                                                                                                                                                                      [size]="30"
+                                                                                                                                                                                                                                                                                                                                                      [minLength]="1"
+                                                                                                                                                                                                                                                                                                                                                      (onClear)="followUp.responsibles = null"
+                                                                                                                                                                                                                                                                                                                                                      multiple="true"
+                                                                                                                                                                                                                                                                                                                                                    >
+                                                                                                                                                                                                                                                                                                                                                      <ng-template let-entry pTemplate="item">
+                                                                                                                                                                                                                                                                                                                                                        <div class="p-grid">
+                                                                                                                                                                                                                                                                                                                                                          <div class="p-col-fixed" width="25px">
+                                                                                                                                                                                                                                                                                                                                                            <span class="dropdown-icon">
+                                                                                                                                                                                                                                                                                                                                                              <i class="fa fa-user"></i>
+                                                                                                                                                                                                                                                                                                                                                            </span>
+                                                                                                                                                                                                                                                                                                                                                          </div>
+                                                                                                                                                                                                                                                                                                                                                          <div class="p-col">
+                                                                                                                                                                                                                                                                                                                                                            <span>{{ entry.name }}</span>
+                                                                                                                                                                                                                                                                                                                                                          </div>
+                                                                                                                                                                                                                                                                                                                                                        </div>
+                                                                                                                                                                                                                                                                                                                                                      </ng-template>
+                                                                                                                                                                                                                                                                                                                                                    </p-autoComplete>
+                                                                                                                                                                                                                                                                                                                                                  </div> -->
+            <custom-search-auto-complete
+              [searchMethod]="searchService.searchUsers"
+              [coverter]="searchService.groupUsers"
+              [(model)]="followUp.responsibles"
+              [submitted]="submitted"
+              [isMultipleSelection]="true"
+              (clearEvent)="followUp.responsibles = null"
+            >
+            </custom-search-auto-complete>
+          </div>
+          <div id="followUpDescription" class="form-group p-col-12">
+            <label class="control-label">Description</label>
+            <div
+              #Description
+              class="p-grid"
+              froala-directive
+              (invalidPlainText)="Description.invalid = $event"
+              [(text)]="followUp.description"
+              name="description"
+            ></div>
+          </div>
+          <div id="followUpDocuments" class="form-group p-col-12">
+            <label class="control-label">Documents</label>
+            <div
+              document-upload
+              [documents]="followUp.documents"
+              (onUploadFinished)="uploadFinishedEvent($event)"
+              (onDocumentsChange)="uploadFinishedEvent($event)"
+            ></div>
+          </div>
+          <div id="followUpGenerateTask" class="form-group p-col-6" *ngIf="followUp?.id == null">
+            <div class="p-inputgroup checkbox-sm">
+              <p-checkbox
+                name="generateTask"
+                binary="true"
+                label="Generate Task"
+                [(ngModel)]="followUp.generateTask"
+              ></p-checkbox>
+            </div>
+          </div>
+        </div>
+      </form>
+      <p-footer class="p-col-12 footer-dialog">
+        <button
+          type="button"
+          pButton
+          pRipple
+          (click)="cancel()"
+          label="{{ 'BUTTON.CANCEL' | translate }}"
+          class="gray-btn"
+        ></button>
+        <button
+          id="saveFollowUpBtn"
+          type="button"
+          pButton
+          pRipple
+          (click)="save()"
+          label="{{ 'BUTTON.SAVE' | translate }}"
+          class="orange-btn"
+        ></button>
+      </p-footer>
+    </ng-container>
+  </p-tabPanel>
+  <p-tabPanel header="Tasks" id="followUpTasksTab" [disabled]="followUp?.id == null">
+    <ng-container *ngIf="activeIndex === 1">
+      <app-manual-task [followUp]="followUp" [data]="data"></app-manual-task>
+    </ng-container>
+  </p-tabPanel>
+</p-tabView>

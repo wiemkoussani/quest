@@ -1,0 +1,18 @@
+<div class="fieldset-details-section">
+  <span>Field-set Name :</span>
+  <input class="fieldset-name-input" type="text" size="30" pInputText [(ngModel)]="newFieldset.fieldsetName" />
+  <small id="fieldsetname" class="invalid-fieldset-name">{{ errorMsg }}</small>
+</div>
+
+<div class="form-group">
+  <label class="control-label visibility">Invisible Fieldset : </label>
+  <div>
+    <p-inputSwitch class="switch" name="switch" [(ngModel)]="newFieldset.invisible"></p-inputSwitch>
+  </div>
+</div>
+
+<p-footer class="footer-dialog revision">
+  <button type="button" pButton label="Cancel" (click)="cancel()" class="gray-btn ui-button-secondary"></button>
+
+  <button type="button" pButton label="Save" (click)="save()" class="orange-btn"></button>
+</p-footer>

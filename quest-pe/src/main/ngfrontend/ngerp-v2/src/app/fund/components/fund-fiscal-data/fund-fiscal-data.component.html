@@ -1,0 +1,164 @@
+<div class="scroll-fund">
+  <p-fieldset [legend]="'FUND.FISCAL_DATA_TAB' | translate" id="fiscalData">
+    <div class="p-grid">
+      <div *ngIf="featureToggleService.isVisible('FUND.EMPLOYMENT_RATIO')" class="form-group p-col-6">
+        <label class="control-label"> {{ 'FUND.EMPLOYMENT_RATIO' | translate }}</label>
+        <p-autoComplete
+          name="empRatio"
+          #searchDirective="searchDirective"
+          search-directive
+          [(ngModel)]="fund.employmentRatio"
+          [suggestions]="searchDirective.searchResults"
+          field="value"
+          (completeMethod)="searchDirective.syncSearch($event, employmentRatioList, 'value')"
+          [forceSelection]="true"
+          [dropdown]="true"
+          [size]="30"
+          [minLength]="1"
+          (onClear)="fund.employmentRatio = null"
+        ></p-autoComplete>
+      </div>
+      <div *ngIf="featureToggleService.isVisible('FUND.TAX_RATIO')" class="form-group p-col-6">
+        <label class="control-label"> {{ 'FUND.TAX_RATIO' | translate }}</label>
+        <p-autoComplete
+          name="taxRatio"
+          #searchDirective="searchDirective"
+          search-directive
+          [(ngModel)]="fund.taxRatio"
+          [suggestions]="searchDirective.searchResults"
+          field="value"
+          (completeMethod)="searchDirective.syncSearch($event, taxRatioList, 'value')"
+          [forceSelection]="true"
+          [dropdown]="true"
+          [size]="30"
+          [minLength]="1"
+          (onClear)="fund.taxRatio = null"
+        ></p-autoComplete>
+      </div>
+      <div *ngIf="featureToggleService.isVisible('FUND.OFF_CATALOG_MAX_EMPLOYMENT_RATIO')" class="form-group p-col-6">
+        <label class="control-label"> {{ 'FUND.OFF_CATALOG_MAX_EMPLOYMENT_RATIO' | translate }}</label>
+        <p-autoComplete
+          name="offCatalogMaxEmploymentRatioParam"
+          #searchDirective="searchDirective"
+          search-directive
+          [(ngModel)]="fund.offCatalogMaxEmploymentRatioParam"
+          [suggestions]="searchDirective.searchResults"
+          field="value"
+          (completeMethod)="searchDirective.syncSearch($event, offCatalogMaxEmploymentRatioList, 'value')"
+          [forceSelection]="true"
+          [dropdown]="true"
+          [size]="30"
+          [minLength]="1"
+          (onClear)="fund.offCatalogMaxEmploymentRatioParam = null"
+        ></p-autoComplete>
+      </div>
+
+      <div *ngIf="featureToggleService.isVisible('FUND.FREE_MAX_EMPLOYMENT_RATIO')" class="form-group p-col-6">
+        <label class="control-label"> {{ 'FUND.FREE_MAX_EMPLOYMENT_RATIO' | translate }}</label>
+        <p-autoComplete
+          name="freeMaxEmploymentRatioParam"
+          #searchDirective="searchDirective"
+          search-directive
+          [(ngModel)]="fund.freeMaxEmploymentRatioParam"
+          [suggestions]="searchDirective.searchResults"
+          field="value"
+          (completeMethod)="searchDirective.syncSearch($event, freeMaxEmploymentRatioList, 'value')"
+          [forceSelection]="true"
+          [dropdown]="true"
+          [size]="30"
+          [minLength]="1"
+          (onClear)="fund.freeMaxEmploymentRatioParam = null"
+        ></p-autoComplete>
+      </div>
+      <div *ngIf="featureToggleService.isVisible('FUND.OCA_MAX_EMPLOYMENT_RATIO')" class="form-group p-col-6">
+        <label class="control-label"> {{ 'FUND.OCA_MAX_EMPLOYMENT_RATIO' | translate }}</label>
+        <p-autoComplete
+          name="ocaMaxEmploymentRatioParam"
+          #searchDirective="searchDirective"
+          search-directive
+          [(ngModel)]="fund.ocaMaxEmploymentRatioParam"
+          [suggestions]="searchDirective.searchResults"
+          field="value"
+          (completeMethod)="searchDirective.syncSearch($event, ocaMaxEmploymentRatioList, 'value')"
+          [forceSelection]="true"
+          [dropdown]="true"
+          [size]="30"
+          [minLength]="1"
+          (onClear)="fund.ocaMaxEmploymentRatioParam = null"
+        ></p-autoComplete>
+      </div>
+      <div *ngIf="featureToggleService.isVisible('FUND.OCA_CATALOG_MAX_EMPLOYMENT_RATIO')" class="form-group p-col-6">
+        <label class="control-label"> {{ 'FUND.OCA_CATALOG_MAX_EMPLOYMENT_RATIO' | translate }}</label>
+        <p-autoComplete
+          name="ocaCatalogMaxEmploymentRatioParam"
+          #searchDirective="searchDirective"
+          search-directive
+          [(ngModel)]="fund.ocaCatalogMaxEmploymentRatioParam"
+          [suggestions]="searchDirective.searchResults"
+          field="value"
+          (completeMethod)="searchDirective.syncSearch($event,ocaCatalogMaxEmploymentRatioList, 'value')"
+          [forceSelection]="true"
+          [dropdown]="true"
+          [size]="30"
+          [minLength]="1"
+          (onClear)="fund.ocaCatalogMaxEmploymentRatioParam = null"
+        ></p-autoComplete>
+      </div>
+    </div>
+
+    <app-form-renderer
+      [customForm]="customForm"
+      [autoLoad]="false"
+      [isStatic]="true"
+      [entityId]="getFundId()"
+      [staticFieldsetHTML_ID]="'Fund: Fiscal Data'"
+      [data]="fund.submittedForm"
+      [submitted]="fundState.submitted"
+      (outputValue)="fund.submittedForm = $event"
+      (isValidOutput)="validCustomFields = $event"
+      [customTabViewId]="customTabView.id"
+      [customFormModuleName]="'FUND'"
+      [customSectionName]="data?.customSectionName"
+      [relatedToEntity]="data?.relatedToEntity"
+      fieldsLayout="form-group p-col-6"
+      class="custom-fields-wrapper"
+    ></app-form-renderer>
+  </p-fieldset>
+  <app-form-renderer
+    [customForm]="customForm"
+    [autoLoad]="false"
+    [entityId]="getFundId()"
+    [data]="fund.submittedForm"
+    [submitted]="fundState.submitted"
+    (outputValue)="fund.submittedForm = $event"
+    (isValidOutput)="validCustomFields = $event"
+    [customTabViewId]="customTabView.id"
+    [customFormModuleName]="'FUND'"
+    [customSectionName]="data?.customSectionName"
+    [relatedToEntity]="data?.relatedToEntity"
+    class="custom-fieldsets-wrapper"
+    fieldsetsLayout="p-col-6"
+  ></app-form-renderer>
+</div>
+
+<p-footer>
+  <button
+    *ngIf="hasUpdateAccess()"
+    pButton
+    pRipple
+    type="button"
+    label="{{ 'BUTTON.CANCEL' | translate }}"
+    (click)="cancel()"
+    class="gray-btn"
+  ></button>
+  <button
+    *ngIf="hasUpdateAccess()"
+    pButton
+    pRipple
+    type="button"
+    label="{{ 'BUTTON.SAVE' | translate }}"
+    (click)="saveFundDates()"
+    class="orange-btn"
+    id="save"
+  ></button>
+</p-footer>

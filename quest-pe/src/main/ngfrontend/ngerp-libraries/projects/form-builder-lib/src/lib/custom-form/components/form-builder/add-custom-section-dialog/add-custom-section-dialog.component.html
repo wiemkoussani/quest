@@ -1,0 +1,66 @@
+<div class="custom-section-details">
+  <div class="p-grid">
+    <div class="p-col-3">
+      <label class="required">Section Name : </label>
+    </div>
+
+    <div class="p-col-6">
+      <input
+        class="custom-section-name-input"
+        type="text"
+        size="30"
+        pInputText
+        [(ngModel)]="customSection.sectionName"
+        *ngIf="customSection.isDynamicSection"
+      />
+      <span class="custom-section-name-input" *ngIf="!customSection.isDynamicSection">
+        {{ customSection.sectionName | translate }}
+      </span>
+      <small id="tabViewName" class="invalid-custom-section-name">{{ errorMsg }}</small>
+    </div>
+  </div>
+  <div class="p-grid p-mt-3">
+    <div class="p-col-3">
+      <label>Icon : </label>
+    </div>
+    <div class="p-col-2">
+      <button
+        pButton
+        icon="{{ customSection.icon ?? 'fa fa-question response-item' }}"
+        (click)="selectIcon(customSection.icon)"
+        [disabled]="!customSection.isDynamicSection"
+        class="icon-btn"
+      ></button>
+    </div>
+  </div>
+  <div class="section-details">
+    <span>Sections Order :</span>
+    <small class="invalid-custom-section-name">{{ orderErrorMsg }}</small>
+
+    <div (cdkDropListDropped)="drop($event)" cdkDropList class="sections-list scroll-order-list">
+      <div *ngFor="let section of data.customSections; let i = index">
+        <div
+          *ngIf="
+            section.sectionName &&
+            section.sectionName.length > 0 &&
+            ((featureToggleService.isVisible(section.sectionName) &&
+              !section.isDynamicSection &&
+              !isExcludedKey(section.sectionName)) ||
+              section.isDynamicSection)
+          "
+          cdkDrag
+          class="draggable-section"
+          [attr.data-index]="i"
+        >
+          <span>{{ section.sectionName | translate }}</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <p-footer class="footer-dialog revision">
+    <button type="button" pButton label="Cancel" (click)="cancel()" class="gray-btn ui-button-secondary"></button>
+
+    <button type="button" pButton label="Save" (click)="save()" class="orange-btn"></button>
+  </p-footer>
+</div>

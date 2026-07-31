@@ -1,0 +1,17 @@
+<form name="actionForm" novalidate>
+	<div class="modal-header">
+		<h5 class="modal-title">Validate task</h5>
+		<i class="fa fa-times-circle close-btn" aria-hidden="true" ng-click="cancel()"></i>
+	</div>
+	<div class="modal-body">
+		<label class="msg-confirmation">Would you really to refuse this task ?</label>
+		<div class="form-group form-inline form-elements">	
+			<label class="label-width-modal control-label">Comment</label>
+			<textarea name="actionComment" class="form-control area-width scroll-style" placeholder="Comment" ng-model="comment" ></textarea>  
+		</div>
+	</div>
+	<div class="modal-footer">
+	 	<button class="btn btn-default"  ng-click="cancel()" >Cancel</button>
+		<button ng-disabled="!comment" class="btn btn-complete" ng-click="refuseTask()">Reject</button>
+	</div>	
+</form>

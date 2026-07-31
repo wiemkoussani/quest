@@ -1,0 +1,63 @@
+<div class="scroll">
+  <p-table #it id="sectorDistributionTable" [value]="clonedElements" styleClass="table-style">
+    <ng-template pTemplate="header" let-columns>
+      <tr>
+        <th>Sector Name</th>
+        <th>Percentage</th>
+      </tr>
+    </ng-template>
+    <ng-template pTemplate="body" let-element>
+      <tr class="tr">
+        <td class="td">
+          <div
+            [ngClass]="{
+              margin0: element.level == 0,
+              margin1: element.level == 1,
+              margin2: element.level == 2,
+              margin3: element.level == 3
+            }"
+          >
+            <i *ngIf="element.expanded" [ngClass]="'fas-down'" class="fas fa-chevron-down"></i>
+            {{ element.label }}
+          </div>
+        </td>
+        <td class="td">
+          <input
+            *ngIf="element?.children != null && element.children.length > 0"
+            class="inp n1"
+            type="number"
+            [ngModel]="element.data | number : '1.0-2'"
+            (ngModelChange)="updatePercentage(element, $event)"
+            readonly
+          />
+          <input
+            *ngIf="element?.children == null || element.children.length == 0"
+            class="inp"
+            type="number"
+            [ngModel]="element.data | number : '1.0-2'"
+            (ngModelChange)="updatePercentage(element, $event)"
+          />
+        </td>
+      </tr>
+    </ng-template>
+    <ng-template pTemplate="emptymessage" let-columns>
+      <tr class="no-record-found">
+        <td [attr.colspan]="2">No records found</td>
+      </tr>
+    </ng-template>
+  </p-table>
+</div>
+<div *ngIf="!validateTotalPercentage()" class="msg">
+  Total Percentage of Chosen Sector(s) is Either Under or Over 100%
+</div>
+<p-checkbox
+  id="equalDistribution"
+  [(ngModel)]="isEqualDistribution"
+  binary="true"
+  label="Equal distribution"
+  (onChange)="equalizePercentage($event)"
+></p-checkbox>
+<p-footer id="sectorDistributionFooter">
+  <button type="button" pButton label="Cancel" (click)="closeWindow()" class="gray-btn"></button>
+  <button type="submit" pButton label="Save" (click)="saveDistribution()" class="orange-btn"></button>
+</p-footer>

@@ -1,0 +1,127 @@
+<p-toast></p-toast>
+<form id="taskForm" name="form" #manualTaskForm="ngForm">
+  <div class="p-grid">
+    <div id="taskSubjectField" class="form-group p-col-6">
+      <label class="control-label required"> {{ 'TABLE.SUBJECT' | translate }}</label>
+      <input
+        #subject="ngModel"
+        input-validation
+        (invalidInput)="subject.invalid = $event"
+        name="subject"
+        type="text"
+        size="30"
+        pInputText
+        [(ngModel)]="manualTask.subject"
+        [ngClass]="{ isInvalid: (submitted || subject.dirty) && subject.invalid }"
+        required
+      />
+      <div *ngIf="(submitted || subject.dirty) && subject.invalid" class="msg">
+        {{ 'REQUIRED.REQUIRED_SUBJECT' | translate }}
+      </div>
+    </div>
+    <div id="taskDeadlineField" class="form-group p-col-6">
+      <label class="control-label required"> {{ 'TABLE.DEADLINE' | translate }}</label>
+      <p-calendar
+        #deadlineDate="ngModel"
+        [(ngModel)]="manualTask.deadlineDate"
+        name="date"
+        dateFormat="dd/mm/yy"
+        [required]="true"
+        [minDate]="calendarMinDate"
+        [ngClass]="{ 'isInvalid-autocomplete': (submitted || deadlineDate.dirty) && deadlineDate.invalid }"
+        [showIcon]="true"
+      >
+      </p-calendar>
+      <div *ngIf="deadlineDate.invalid && (submitted || deadlineDate.dirty)" class="msg">
+        {{ 'REQUIRED.REQUIRED_DEADLINE' | translate }}
+      </div>
+    </div>
+  </div>
+  <div class="p-grid">
+    <div id="taskDescriptionField" class="form-group p-col-12">
+      <label class="control-label">Description</label>
+      <div
+        #FRDescription
+        class="p-grid"
+        froala-directive
+        (invalidPlainText)="FRDescription.invalid = $event"
+        [(text)]="manualTask.description"
+      ></div>
+    </div>
+  </div>
+  <div class="p-grid">
+    <div id="taskAssigneeField" class="form-group p-col-12">
+      <label class="control-label required">{{ 'TABLE.ASSIGNEE' | translate }}</label>
+      <!-- <div
+                                                                                                class="p-inputgroup"
+                                                                                                [ngClass]="{ 'isInvalid-autocomplete': (submitted || assignees.dirty) && assignees.invalid }"
+                                                                                              >
+                                                                                                <span class="p-inputgroup-addon"><i class="fas fa-search"></i></span>
+                                                                                                <p-autoComplete
+                                                                                                  name="assignees"
+                                                                                                  #assignees="ngModel"
+                                                                                                  [(ngModel)]="manualTask.assignees"
+                                                                                                  #searchDirective="searchDirective"
+                                                                                                  search-directive
+                                                                                                  [suggestions]="searchDirective.searchResults"
+                                                                                                  field="name"
+                                                                                                  (completeMethod)="searchDirective.asyncSearch($event, searchService.foundUsers, convertToName)"
+                                                                                                  [forceSelection]="true"
+                                                                                                  [multiple]="true"
+                                                                                                  [size]="30"
+                                                                                                  [minLength]="1"
+                                                                                                  class="selected-item-with-icon"
+                                                                                                  [required]="true"
+                                                                                                >
+                                                                                                  <ng-template let-entry pTemplate="selectedItem">
+                                                                                                    <span>
+                                                                                                      <i class="fa fa-user"></i> <span>{{ entry.name }}</span></span
+                                                                                                    >
+                                                                                                  </ng-template>
+                                                                                                  <ng-template let-entry pTemplate="item">
+                                                                                                    <div class="p-grid">
+                                                                                                      <div class="p-col-fixed" width="25px">
+                                                                                                        <span class="dropdown-icon">
+                                                                                                          <i class="fa fa-user"></i>
+                                                                                                        </span>
+                                                                                                      </div>
+                                                                                                      <div class="p-col">
+                                                                                                        <span>{{ entry.name }}</span>
+                                                                                                      </div>
+                                                                                                    </div>
+                                                                                                  </ng-template>
+                                                                                                </p-autoComplete>
+                                                                                              </div> -->
+
+      <!-- <div *ngIf="assignees.invalid && (submitted || assignees.dirty)" class="msg">
+                                                                                                {{ 'REQUIRED.REQUIRED_ASSIGNEE' | translate }}
+                                                                                              </div> -->
+      <custom-search-auto-complete
+        [searchMethod]="searchService.searchUsers"
+        [coverter]="searchService.groupUsers"
+        [(model)]="manualTask.assignees"
+        [submitted]="submitted"
+        [isMultipleSelection]="true"
+      >
+      </custom-search-auto-complete>
+    </div>
+    <div *ngIf="manualTask.assignees.length <= 0 && submitted" class="msg">
+      {{ 'REQUIRED.REQUIRED_ASSIGNEE' | translate }}
+    </div>
+  </div>
+  <div id="taskDocumentsField" class="form-group">
+    <label class="control-label">Documents</label>
+    <div document-upload [documents]="manualTask.documents"></div>
+  </div>
+</form>
+<p-footer>
+  <button type="button" pButton (click)="cancel()" label="{{ 'BUTTON.CANCEL' | translate }}" class="gray-btn"></button>
+  <button
+    id="saveTaskBtn"
+    type="button"
+    pButton
+    (click)="save(subject.invalid || FRDescription.invalid)"
+    label="{{ 'BUTTON.SAVE' | translate }}"
+    class="orange-btn"
+  ></button>
+</p-footer>

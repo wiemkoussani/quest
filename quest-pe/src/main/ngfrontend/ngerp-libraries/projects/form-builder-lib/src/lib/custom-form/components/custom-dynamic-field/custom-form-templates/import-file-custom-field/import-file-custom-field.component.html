@@ -1,0 +1,14 @@
+<div
+  #docUpload="DocumentUpload"
+  [documents]="documentsInput"
+  (onDocumentDelete)="documentsHandler()"
+  (onUploadFinished)="onUploadFinished($event, docUpload); documentsHandler()"
+  (onDocumentsChange)="documentsHandler()"
+  [isMultiple]="true"
+  [isFromCustomFields]="true"
+  [isReadOnly]="isDisabled"
+  document-upload
+></div>
+<div *ngIf="(fieldInfo.required || isMandatoryOverview) && documentsInput.length === 0 && submitted" class="msg">
+  This field is required.
+</div>

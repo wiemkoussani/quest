@@ -1,0 +1,153 @@
+<div class="add-criteria-btn-container" *ngIf="ruleEntityFields.length != 0">
+  <button
+    type="button"
+    pButton
+    label="Add Criteria"
+    (click)="openCriteriaWindow()"
+    class="add-criteria-btn"
+    icon="pi pi-plus"
+    iconPos="left"
+  ></button>
+</div>
+<div>
+  <p-table
+    *ngIf="ruleOperandsList?.length > 0"
+    [alwaysShowPaginator]="false"
+    [paginator]="true"
+    [rows]="10"
+    [value]="ruleOperandsList"
+    cdkDropList
+    #ruleOperands="cdkDropList"
+    [cdkDropListConnectedTo]="ruleOperands"
+    (cdkDropListDropped)="dropOperand($event)"
+    [cdkDropListData]="ruleOperandsList"
+  >
+    <ng-template *ngIf="!rule.subRule" pTemplate="header">
+      <tr>
+        <th class="col-1"></th>
+        <th class="col-2">Fields</th>
+        <th class="col-3">Operations</th>
+        <th class="col-4">Values</th>
+        <th class="col-5"></th>
+      </tr>
+    </ng-template>
+    <ng-template let-index="rowIndex" let-ruleOperand pTemplate="body">
+      <tr class="tr-border" cdkDrag>
+        <td cdkDragHandle class="col-1"><span class="pi pi-th-large grip"></span></td>
+
+        <td class="td-field col-2">
+          <span class="field-container">
+            {{
+              ruleOperand.field.customField == null
+                ? ruleOperand.field.fieldName
+                : lang === 'en'
+                ? ruleOperand.field.customField.fieldName
+                : ruleOperand.field.customField.frenchFieldName
+            }}
+          </span>
+        </td>
+        <td class="td-visible col-3">
+          <p-dropdown
+            *ngIf="ruleOperand.field.collection && !specialField(ruleOperand.field)"
+            [(ngModel)]="ruleOperand.collectionOperator"
+            [options]="collectionOperators"
+            [showClear]="false"
+            class="collection-operator"
+            placeholder=""
+            appendTo="body"
+          ></p-dropdown>
+
+          <p-dropdown
+            [(ngModel)]="ruleOperand.operator"
+            [options]="ruleOperand.field.fieldOperators"
+            [showClear]="false"
+            class="operator"
+            optionLabel="name"
+            placeholder="Select Operation"
+            appendTo="body"
+          ></p-dropdown>
+        </td>
+        <td class="td-visible col-4">
+          <app-rule-operand-values
+            #value
+            [operator]="ruleOperand.operator"
+            [ruleOperand]="ruleOperand"
+          ></app-rule-operand-values>
+        </td>
+        <td class="col-5">
+          <i (click)="removeRuleOperand(ruleOperand)" class="pi pi-times" pTooltip="Delete Criteria"></i>
+          <i
+            (click)="addSubRule(ruleOperand)"
+            *ngIf="
+              ruleOperand.operator != null &&
+              ((ruleOperand.operator.typeIsOperator &&
+                ruleOperand.values != null &&
+                ruleOperand.values.length == 1 &&
+                ruleOperand.subRule == null) ||
+                (ruleOperand.subRule == null && ruleOperand.operator.followsRuleOperator))
+            "
+            class="pi pi-plus td-icon"
+            pTooltip="Add SubRule"
+          ></i>
+          <i
+            (click)="deleteSubRule(ruleOperand)"
+            *ngIf="ruleOperand.subRule != null"
+            class="pi pi-minus td-icon"
+            pTooltip="Delete Subrule"
+          ></i>
+        </td>
+      </tr>
+      <tr *ngIf="ruleOperand.subRule != null">
+        <td colspan="100%" class="td-visible">
+          <!---<p-accordion>
+            <p-accordionTab header="subRule">
+              <app-rule-operand-list [ruleEntity]="ruleOperand.subRule.scope"
+                                     [rule]="ruleOperand.subRule"></app-rule-operand-list>
+            </p-accordionTab>
+          </p-accordion>
+        -->
+          <div class="p-grid">
+            <div class="line"></div>
+            <div class="subrul-field">
+              <p-fieldset legend="subRule" [toggleable]="true" styleClass="subrule">
+                <app-rule-operand-list
+                  #subrule
+                  [rule]="ruleOperand.subRule"
+                  [ruleEntity]="ruleOperand.subRule.scope"
+                ></app-rule-operand-list>
+              </p-fieldset>
+            </div>
+          </div>
+        </td>
+      </tr>
+      <tr *ngIf="index != ruleOperandsList.length - 1">
+        <td colspan="100%">
+          <div *ngIf="ruleOperandsList.length > 0" class="buttons-container">
+            <button
+              (click)="ruleOperand.nextOperandOperation = 'AND'"
+              [ngClass]="{ noSelectedButton: ruleOperand.nextOperandOperation != 'AND' }"
+              label="AND"
+              pButton
+              class="btn"
+              type="button"
+            ></button>
+            <button
+              (click)="ruleOperand.nextOperandOperation = 'OR'"
+              [ngClass]="{ noSelectedButton: ruleOperand.nextOperandOperation != 'OR' }"
+              label="OR"
+              pButton
+              class="btn"
+              type="button"
+            ></button>
+          </div>
+        </td>
+      </tr>
+    </ng-template>
+  </p-table>
+</div>
+
+<!-- <p-footer>
+  <button type="button" pButton (click)="cancel()" label="Cancel" class=" gray-btn ui-button-secondary"></button>
+  <button type="button" pButton (click)="saveRuleOperand()" label="Save" class="orange-btn"></button>
+
+</p-footer>-->

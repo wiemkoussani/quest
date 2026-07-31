@@ -1,0 +1,305 @@
+<p-toast></p-toast>
+<div id="esgActionWelcome">
+  <div class="header-component p-grid">
+    <div class="p-col-6">
+      <label class="component-title">{{ 'ESG.ACTION_PLAN' | translate }}</label>
+    </div>
+    <div class="p-col-6" align="right">
+      <button
+        *ngIf="hasUpdateAccessOperation() && hasPermission('addActionPlan')"
+        pButton
+        pRipple
+        type="button"
+        label="{{ 'COMPONENT_NAME.ADD_ACTION_PLAN' | translate }}"
+        class="orange-btn"
+        (click)="showDialog(null)"
+        id="addESGActionPlan"
+      ></button>
+    </div>
+  </div>
+
+  <app-table-menu
+    (filterButtonClick)="displayFilter = !displayFilter"
+    [filterCounter]="totalOfFilteredElements"
+    [items]="items"
+    [filterElements]="formControlProperties"
+  >
+  </app-table-menu>
+  <p-sidebar [(visible)]="displayFilter" position="right" #sidebarRef>
+    <div class="filter-section">
+      <div class="filer-header">
+        <button
+          title="close"
+          class="close-sidebar-btn"
+          type="button"
+          (click)="closeFilterSideBar()"
+          pButton
+          icon="pi pi-times"
+        ></button>
+        <div class="filter-title">
+          <span>Action plan Filter</span>
+          <i class="pi pi-filter filter-icon"> </i>
+        </div>
+      </div>
+      <app-saved-search-Info
+        (cancel)="onSavedSearchInfoCancel()"
+        [currentSavedSearchName]="currentSavedSearchName"
+        *ngIf="currentSavedSearchName !== ''"
+      >
+      </app-saved-search-Info>
+      <form [formGroup]="filterForm">
+        <p-fieldset legend="{{ 'FILTER.CRITERIA' | translate }}">
+          <div class="p-grid">
+            <div class="form-group p-col-12" *featureToggle="'TABLE.COMPANY'">
+              <label class="control-label">{{ 'TABLE.COMPANY' | translate }}</label>
+              <div class="p-inputgroup">
+                <span class="p-inputgroup-addon"><i class="fas fa-search"></i></span>
+                <p-autoComplete
+                  #searchDirective="searchDirective"
+                  search-directive
+                  formControlName="companies"
+                  [suggestions]="searchDirective.searchResults"
+                  [multiple]="true"
+                  field="name"
+                  (completeMethod)="searchDirective.asyncSearch($event, searchService.searchCompanies)"
+                  [size]="30"
+                  [minLength]="1"
+                >
+                </p-autoComplete>
+              </div>
+            </div>
+            <div class="form-group p-col-12" *featureToggle="'TABLE.FUND'">
+              <label class="control-label">{{ 'TABLE.FUND' | translate }}</label>
+              <div class="p-inputgroup">
+                <span class="p-inputgroup-addon"><i class="fas fa-search"></i></span>
+                <p-autoComplete
+                  #searchDirective="searchDirective"
+                  search-directive
+                  [suggestions]="searchDirective.searchResults"
+                  formControlName="funds"
+                  [multiple]="true"
+                  field="name"
+                  (completeMethod)="searchDirective.asyncSearch($event, searchService.searchFunds)"
+                  [size]="30"
+                  [minLength]="1"
+                >
+                </p-autoComplete>
+              </div>
+            </div>
+            <div class="form-group p-col-12" [hidden]="!featureToggleService.isVisible('TABLE.COUNTRY')">
+              <label class="control-label">{{ 'TABLE.COUNTRY' | translate }}</label>
+              <country-tree #countryTreeComponent formControlName="countries"></country-tree>
+            </div>
+
+            <!-- filter by: ACTION PLAN CATEGORY-->
+            <ng-container *ngIf="!data.isEsgActionPlan">
+              <div class="form-group p-col-12" *featureToggle="'TABLE.ACTION_PLAN_CATEGORY'">
+                <label class="control-label">{{ 'TABLE.ACTION_PLAN_CATEGORY' | translate }}</label>
+                <p-autoComplete
+                  #searchDirective="searchDirective"
+                  search-directive
+                  [suggestions]="searchDirective.searchResults"
+                  formControlName="actionPlanCategories"
+                  [forceSelection]="true"
+                  field="value"
+                  (completeMethod)="searchDirective.syncSearch($event, filterParams.actionPlanCategories, 'value')"
+                  [size]="30"
+                  [minLength]="1"
+                  [dropdown]="true"
+                >
+                </p-autoComplete>
+              </div>
+            </ng-container>
+          </div>
+          <div class="p-grid">
+            <div class="form-group p-col-12" *featureToggle="'TABLE.SEVERITY'">
+              <label class="control-label">{{ 'TABLE.SEVERITY' | translate }}</label>
+              <p-autoComplete
+                #searchDirective="searchDirective"
+                search-directive
+                [suggestions]="searchDirective.searchResults"
+                formControlName="severity"
+                [forceSelection]="true"
+                field="value"
+                (completeMethod)="searchDirective.syncSearch($event, filterParams.severityList, 'value')"
+                [size]="30"
+                [minLength]="1"
+                [dropdown]="true"
+              >
+              </p-autoComplete>
+            </div>
+            <div class="form-group p-col-12" *featureToggle="'TABLE.COMPLETION_INDICATOR'">
+              <label class="control-label">{{ 'TABLE.COMPLETION_INDICATOR' | translate }}</label>
+              <p-autoComplete
+                #searchDirective="searchDirective"
+                search-directive
+                [suggestions]="searchDirective.searchResults"
+                formControlName="completionIndicator"
+                [forceSelection]="true"
+                [size]="30"
+                field="value"
+                (completeMethod)="searchDirective.syncSearch($event, filterParams.completionIndicatorList, 'value')"
+                [minLength]="1"
+                [dropdown]="true"
+              >
+              </p-autoComplete>
+            </div>
+            <div class="form-group p-col-12" *featureToggle="'TABLE.COMPANY'" align="right">
+              <div class="form-group btn-inline-input">
+                <button pButton label="Reset" class="gray-btn" (click)="resetFilter()"></button>
+                <button pButton label="Filter" class="orange-btn" (click)="onFilterClick()"></button>
+              </div>
+            </div>
+          </div>
+        </p-fieldset>
+        <app-saved-search
+          #savedSearchComponent
+          [formGroup]="filterForm"
+          [formToSaveAsString]="this.filterForm.value"
+          [savedSearchType]="'ESG_ACTION_PLANS'"
+          (selectedSavedSearch)="setFormValue($event)"
+        >
+        </app-saved-search>
+      </form>
+    </div>
+  </p-sidebar>
+  <q-table
+    [value]="actionPlanList"
+    [tableUtil]="tableUtil"
+    (onEdit)="!data?.readOnly && hasPermission('editActionPlan') ? editDblClickEventHandler($event.entity) : null"
+    (td)="tableDirective = $event"
+    [tableHeight]="'300px'"
+    id="allESGActionPlan"
+  >
+    <ng-template qTemplate="companyShortName" let-actionPlan>{{ actionPlan?.company.shortName }}</ng-template>
+
+    <ng-template qTemplate="actionPlanCategory" let-actionPlan>
+      <span *ngIf="actionPlan?.actionPlanCategory != null">
+        {{ actionPlan?.actionPlanCategory.value }}
+      </span>
+    </ng-template>
+
+    <ng-template qTemplate="finding" let-actionPlan>{{ actionPlan?.finding }}</ng-template>
+
+    <ng-template qTemplate="concernedCountry" let-actionPlan
+      ><span *ngIf="actionPlan?.concernedCountry != null">{{ actionPlan?.concernedCountry.name }}</span></ng-template
+    >
+
+    <ng-template qTemplate="issue" let-actionPlan>
+      <ng-container *ngIf="actionPlan?.issue != null">
+        <div [pTooltip]="actionPlan?.issue | stripHTML" [froalaView]="actionPlan?.issue | limitTo : '30'"></div>
+      </ng-container>
+    </ng-template>
+
+    <ng-template qTemplate="resourcesOpEx" let-actionPlan>{{ actionPlan?.resourcesOpEx | numberFormat }} </ng-template>
+
+    <ng-template qTemplate="resourcesCapEx" let-actionPlan
+      >{{ actionPlan?.resourcesCapEx | numberFormat }}
+    </ng-template>
+
+    <ng-template qTemplate="deliverable" let-actionPlan>{{ actionPlan?.deliverable }}</ng-template>
+
+    <ng-template qTemplate="standardPerformance" let-actionPlan>
+      <ng-container *ngIf="actionPlan?.standardPerformance != null; else displayNA">
+        <span [pTooltip]="actionPlan?.standardPerformance.value">
+          {{ actionPlan?.standardPerformance.value | limitTo : '30' }}
+        </span>
+      </ng-container>
+    </ng-template>
+
+    <ng-template qTemplate="correctiveAction" let-actionPlan>
+      <ng-container *ngIf="actionPlan?.correctiveAction != null">
+        <div
+          [pTooltip]="actionPlan?.correctiveAction | stripHTML"
+          [froalaView]="actionPlan?.correctiveAction | limitTo : '30'"
+        ></div>
+      </ng-container>
+    </ng-template>
+
+    <ng-template qTemplate="severity" let-actionPlan>
+      <span *ngIf="actionPlan?.severity != null">{{ actionPlan?.severity.value }}</span>
+    </ng-template>
+
+    <ng-template qTemplate="progress" let-actionPlan>{{ actionPlan?.progress }}</ng-template>
+
+    <ng-template qTemplate="responsiblesNames" let-actionPlan>
+      <ng-container *ngIf="actionPlan?.responsiblesNames != null">
+        <span [pTooltip]="actionPlan?.responsiblesNames">{{ actionPlan?.responsiblesNames | limitTo : '30' }}</span>
+      </ng-container>
+    </ng-template>
+
+    <ng-template qTemplate="completionIndicator" let-actionPlan>
+      <span *ngIf="actionPlan?.completionIndicator != null">{{ actionPlan?.completionIndicator.value }}</span>
+    </ng-template>
+
+    <ng-template qTemplate="startDate" let-actionPlan
+      >{{ actionPlan?.plannedStartDate | date : 'dd/MM/yyyy' }}
+    </ng-template>
+
+    <ng-template qTemplate="completionDate" let-actionPlan
+      >{{ actionPlan?.plannedCompletionDate | date : 'dd/MM/yyyy' }}
+    </ng-template>
+    <ng-template qTemplate="state" let-actionPlan>{{ actionPlan?.reviewDate | date : 'dd/MM/yyyy' }}</ng-template>
+
+    <ng-template qTemplate="comment" let-actionPlan>
+      <ng-container *ngIf="actionPlan?.comment != null">
+        <div [pTooltip]="actionPlan?.comment | stripHTML" [froalaView]="actionPlan?.comment | limitTo : '30'"></div>
+      </ng-container>
+    </ng-template>
+
+    <ng-template qTemplate="controlButtons" let-actionPlan>
+      <td [ngClass]="featureToggleService.isVisible('AUDIT.VIEW_HISTORY') ? 'tab-col-3btn' : 'tab-col-2btn'">
+        <div id="esgActionPlan">
+          <button
+            *ngIf="hasUpdateAccessOperation() && !data.readOnly && hasPermission('editActionPlan')"
+            pButton
+            icon="fa fa-pencil"
+            class="icon-btn blue-border-btn"
+            [disabled]="!isActionPlanViewable(actionPlan)"
+            (click)="showDialog(actionPlan)"
+          ></button>
+
+          <button
+            pButton
+            class="icon-btn blue-border-btn"
+            (click)="showPanel($event, op)"
+            icon="fas fa fa-ellipsis-h"
+            pTooltip="More options"
+          ></button>
+
+          <p-overlayPanel #op class="panel-deal no-padding panel-snap" [ngStyle]="{ width: '400px' }">
+            <div
+              *ngIf="featureToggleService.isVisible('AUDIT.VIEW_HISTORY')"
+              (click)="viewHistory(actionPlan)"
+              class="more-buttons-container"
+            >
+              <button class="blue-border-btn icon-btn More-buttons" icon="pi pi-file" pButton type="button"></button>
+              <span class="More-buttons-text">Audit</span>
+            </div>
+            <div
+              *ngIf="hasUpdateAccessOperation() && !data.readOnly"
+              (click)="isActionPlanDeletable(actionPlan) ? deleteActionPlan(actionPlan) : null"
+              class="more-buttons-container"
+            >
+              <button
+                class="icon-btn blue-border-btn More-buttons"
+                icon="pi pi-trash"
+                pButton
+                type="button"
+                [disabled]="!isActionPlanDeletable(actionPlan)"
+              ></button>
+
+              <span class="More-buttons-text">{{ 'TABLE.DELETE' | translate }}</span>
+            </div>
+          </p-overlayPanel>
+        </div>
+      </td>
+    </ng-template>
+  </q-table>
+  <app-waiting-state
+    [disappearAfterWithMilliSecond]="5000"
+    [waiting]="waitingForExport"
+    [operation]="Operations.EXPORTING"
+    [Item]="'ESGActionPlan.csv'"
+  ></app-waiting-state>
+</div>

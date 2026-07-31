@@ -1,0 +1,127 @@
+<div class="scroll">
+  <form name="FormApp" #configForm="ngForm">
+    <p-fieldset legend="Template config">
+      <div class="p-grid">
+        <!--    <div *ngIf="data.isGlobal" class="p-col-6">-->
+        <!--      <label class="control-label required">Number of columns</label>-->
+        <!--      <div class="p-inputgroup">-->
+        <!--        <input name="nbOfColumns" type="number" [(ngModel)]="configuration.nbOfColumns" [min]="0" pInputText>-->
+        <!--      </div>-->
+        <!--    </div>-->
+        <!--    <div *ngIf="data.isGlobal" class="p-col-6">-->
+        <!--      <label class="control-label required">Sort columns</label>-->
+        <!--      <div class="p-inputgroup YN">-->
+        <!--        <p-radioButton [(ngModel)]="configuration.sort" label="Yes" name="yesno" value="true"></p-radioButton>-->
+        <!--        <p-radioButton [(ngModel)]="configuration.sort" label="No" name="yesno" value="false">-->
+        <!--        </p-radioButton>-->
+        <!--      </div>-->
+        <!--    </div>-->
+        <div class="p-col-12">
+          <ng-container>
+            <label class="control-label required">Templates</label>
+            <div class="p-inputgroup">
+              <div class="form-group p-col-12">
+                <p-autoComplete
+                  #searchDirective="searchDirective"
+                  search-directive
+                  [suggestions]="searchDirective.searchResults"
+                  field="name"
+                  (completeMethod)="searchDirective.syncSearch($event, parameters.templates, 'name')"
+                  [forceSelection]="true"
+                  [disabled]="data.category == null"
+                  [dropdown]="true"
+                  [multiple]="true"
+                  [(ngModel)]="configuration.templates"
+                  name="template"
+                  [minLength]="1"
+                  styleClass="search-name"
+                  inputStyleClass="search-name-input"
+                >
+                </p-autoComplete>
+              </div>
+            </div>
+          </ng-container>
+        </div>
+        <!--    <div class="p-col-6">-->
+        <!--      <label class="control-label required">Metric Adaptation</label>-->
+        <!--      <div class="p-inputgroup YN">-->
+        <!--        <p-radioButton [(ngModel)]="configuration.adaptable" label="Yes" name="adapt" value="true"></p-radioButton>-->
+        <!--        <p-radioButton [(ngModel)]="configuration.adaptable" label="No" name="adapt" value="false">-->
+        <!--        </p-radioButton>-->
+        <!--      </div>-->
+        <!--    </div>-->
+      </div>
+    </p-fieldset>
+    <p-fieldset legend="Period config" *ngIf="data.isGlobal">
+      <div class="p-grid">
+        <div class="p-col-12">
+          <label class="control-label required">Choose From existing Period Identifiers</label>
+          <div class="p-col-12">
+            <p-multiSelect
+              [options]="existedPeriods"
+              (onChange)="addToList()"
+              class="multiselect"
+              [(ngModel)]="selectedPeriods"
+              name="periods"
+            ></p-multiSelect>
+          </div>
+        </div>
+        <!--       <div class="p-col-12">
+      <label class="control-label">Chosen List of Period Identifiers</label>
+      <div class="auto-complete-header">
+          <p-autoComplete name="company" #search="searchDirective" search-directive
+                          [(ngModel)]="chosenScenarioPeriods"
+                          [forceSelection]="true" field="identifier"
+                          [suggestions]="search.searchResults"
+                          (completeMethod)="search.syncSearch($event, multipleScenarioPeriodList,'identifier')"
+                          [size]="15"
+                          [minLength]="1"
+                          [multiple]="true">
+    
+          </p-autoComplete>
+      </div>
+    </div> -->
+      </div>
+    </p-fieldset>
+
+    <p-fieldset legend="Period config for company portal" *ngIf="data.isGlobal">
+      <div class="p-grid">
+        <div class="p-col-12">
+          <label class="control-label required">Choose From existing Period Identifiers</label>
+          <div class="p-col-12">
+            <p-multiSelect
+              [options]="hiddenPeriodsForCompanyPortal"
+              (onChange)="addToList()"
+              class="multiselect"
+              [(ngModel)]="selectedPeriodsForCompanyPortal"
+              name="periodsForCompanyPortal"
+            ></p-multiSelect>
+          </div>
+        </div>
+      </div>
+    </p-fieldset>
+    <p-fieldset legend="Period config for investor portal" class="dropUp" *ngIf="data.isGlobal" id="test">
+      <div class="p-grid">
+        <div class="p-col-12">
+          <label class="control-label required">Choose From existing Period Identifiers</label>
+          <div class="p-col-12">
+            <p-multiSelect
+              #p
+              [ngClass]="{ focus: p.overlayVisible }"
+              [options]="hiddenPeriodsForInvestor"
+              (onChange)="addToList()"
+              class="multiselect"
+              [(ngModel)]="selectedPeriodsForInvestor"
+              name="periodsForInvestor"
+            ></p-multiSelect>
+          </div>
+        </div>
+      </div>
+      <div></div>
+    </p-fieldset>
+  </form>
+</div>
+<p-footer class="p-col-12 footer-dialog">
+  <button type="button" pButton label="Cancel" class="gray-btn" (click)="cancel()"></button>
+  <button type="button" pButton label="Save" class="orange-btn" (click)="save()"></button>
+</p-footer>

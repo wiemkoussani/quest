@@ -1,0 +1,1 @@
+ALTER TABLE process_instance_reached_step_AUD MODIFY COLUMN comment TEXT;

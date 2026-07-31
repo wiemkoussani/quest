@@ -1,0 +1,127 @@
+<div id="crossFormulaForm" class="scroll">
+  <p-fieldset legend="Cross Formula Identifier" id="crossFormulaIdentifier">
+    <div class="p-grid p-justify-center">
+      <div class="form-group p-col-4">
+        <label class="control-label required">Cross Formula Identifier</label>
+        <input
+          [(ngModel)]="crossFormula.identifier"
+          name="firstName"
+          #firstName="ngModel"
+          (change)="isIdentifierValid()"
+          [ngClass]="{ isInvalid: (submitted || firstName.dirty) && !isAlphanumeric }"
+          required
+        />
+        <div *ngIf="(submitted || firstName.dirty) && !isAlphanumeric" class="msg">
+          * Should be alphanumeric <br />
+          * May contain hyphens (-) or underscores (_) <br />
+          * Must not start or end with a space
+        </div>
+      </div>
+    </div>
+  </p-fieldset>
+  <p-fieldset legend="Operation" id="crossFormulaOperation">
+    <div class="p-grid">
+      <div class="-p-col-2">
+        <label class="control-label required">Operation</label>
+      </div>
+      <div class="p-col-9 p-offset-1 select-button-block">
+        <p-selectButton
+          [options]="parameters.operations"
+          [(ngModel)]="crossFormula.operation"
+          (onOptionClick)="setStyle($event.index)"
+        ></p-selectButton>
+      </div>
+    </div>
+  </p-fieldset>
+  <p-fieldset legend="Metric" id="crossFormulaMetric">
+    <div class="p-grid">
+      <div class="form-group p-col-6">
+        <label class="control-label required">Template</label>
+        <p-autoComplete
+          #search="searchDirective"
+          search-directive
+          [forceSelection]="true"
+          field="name"
+          [(ngModel)]="crossFormula.template"
+          [suggestions]="search.searchResults"
+          (completeMethod)="search.syncSearch($event, parameters.templates, 'name')"
+          [size]="15"
+          (onClear)="crossFormula.template = null"
+          [minLength]="1"
+          [dropdown]="true"
+          (onSelect)="loadMetricParameters(crossFormula.template)"
+          [required]="true"
+        >
+        </p-autoComplete>
+      </div>
+      <div class="form-group p-col-6">
+        <label class="control-label required">Metric</label>
+        <p-autoComplete
+          #search="searchDirective"
+          search-directive
+          [forceSelection]="true"
+          field="label"
+          [(ngModel)]="crossFormula.metric"
+          [suggestions]="search.searchResults"
+          (completeMethod)="search.syncSearch($event, parameters.metrics, 'label')"
+          [size]="15"
+          (onClear)="crossFormula.metric = null"
+          [minLength]="1"
+          [dropdown]="true"
+        >
+        </p-autoComplete>
+      </div>
+    </div>
+  </p-fieldset>
+  <p-fieldset legend="Associated Period" id="crossFormulaPeriod">
+    <div class="p-grid">
+      <div class="form-group p-col-6">
+        <label class="control-label">Scenarios</label>
+        <p-autoComplete
+          #search="searchDirective"
+          search-directive
+          [forceSelection]="true"
+          field="value"
+          name="scenarios"
+          [(ngModel)]="crossFormula.scenario"
+          [suggestions]="search.searchResults"
+          (completeMethod)="search.syncSearch($event, parameters.scenarios, 'value')"
+          [size]="15"
+          (onClear)="crossFormula.scenario = null"
+          [minLength]="1"
+          [dropdown]="true"
+        >
+        </p-autoComplete>
+      </div>
+      <div class="form-group p-col-6">
+        <label class="control-label">Periodicity</label>
+        <p-autoComplete
+          #search="searchDirective"
+          search-directive
+          [forceSelection]="true"
+          name="periodicity"
+          [(ngModel)]="crossFormula.periodicity"
+          [suggestions]="search.searchResults"
+          (completeMethod)="search.simpleSyncSearch($event, parameters.periodicityList)"
+          [size]="15"
+          (onClear)="crossFormula.periodicity = null"
+          [minLength]="1"
+          [dropdown]="true"
+        >
+        </p-autoComplete>
+      </div>
+      <div class="form-group p-col-6">
+        <label class="control-label required">From current {{ getPeriodUnit(crossFormula.periodicity) }} - X</label>
+        <input type="number" name="fromYear" [(ngModel)]="crossFormula.yearStart" />
+      </div>
+      <div class="form-group p-col-6">
+        <label class="control-label required">To current {{ getPeriodUnit(crossFormula.periodicity) }} + Y</label>
+        <input type="number" name="toYear" [(ngModel)]="crossFormula.yearEnd" />
+      </div>
+    </div>
+  </p-fieldset>
+</div>
+<p-footer id="manageCrossFormulaActions">
+  <button type="button" pButton (click)="cancel()" label="Cancel" class="gray-btn"></button>
+  <button type="submit" pButton (click)="save()" label="Save" class="orange-btn" id="savecrossformula"></button>
+</p-footer>

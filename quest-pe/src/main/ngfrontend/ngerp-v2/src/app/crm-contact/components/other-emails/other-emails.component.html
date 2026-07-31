@@ -1,0 +1,92 @@
+<div class="header-component p-grid">
+  <div class="p-grid p-col-12" align="left"></div>
+  <div class="p-grid p-col-12">
+    <div class="p-col-4">
+      <label class="component-title">{{ 'OTHER_EMAILS.LIST_LABEL' | translate }}</label>
+    </div>
+    <div align="right" class="p-col-8">
+      <button (click)="add()" class="btn-add" pButton pRipple type="button" id="addEmail">
+        {{ 'OTHER_EMAILS.ADD' | translate }}
+      </button>
+    </div>
+  </div>
+</div>
+<div class="p-grid">
+  <p-table #EmailsTable id="emailsTable" [value]="emails" class="scrollable-table emails-list">
+    <ng-template pTemplate="header">
+      <tr>
+        <th>Email</th>
+        <th>Type</th>
+        <th class="tab-col-2btn"></th>
+      </tr>
+    </ng-template>
+    <ng-template pTemplate="body" let-email let-i="rowIndex">
+      <tr>
+        <td>
+          <input
+            [(ngModel)]="emails[i].value"
+            name="emails"
+            placeholder="youremail@example.com"
+            (ngModelChange)="validateEmail(emails[i], i)"
+            pInputText
+            type="email"
+            [pattern]="emailRegex"
+            [ngClass]="{ isInvalid: (emails[i].invalid && (emails[i].dirty || submitted)) || emails[i].alreadyExists }"
+            style="color: #6c757d; border-color: #f1f1f1; background-color: #f2f3f4"
+            [disabled]="data?.isReadOnlyAccessRights || data?.readOnly"
+          />
+          <div *ngIf="emails[i].alreadyExists" class="msg">
+            {{ 'USER_MANAGER.EMAIL_EXIST' | translate }}
+          </div>
+        </td>
+        <td>
+          <p-dropdown
+            class="custom-dd"
+            [options]="emailTypes"
+            [(ngModel)]="emails[i].type"
+            placeholder="Type"
+            optionLabel="value"
+            appendTo="body"
+            [disabled]="data?.isReadOnlyAccessRights || data?.readOnly"
+          ></p-dropdown>
+        </td>
+        <td
+          [ngClass]="featureToggleService.isVisible('CONTACTS.VIEW_HISTORY') ? 'tab-col-3btn' : 'tab-col-2btn'"
+          align="right"
+        >
+          <div id="emailsActions">
+            <button
+              pButton
+              type="button"
+              icon="pi pi-trash"
+              class="icon-btn gray-border-btn"
+              #globalDeleteDirective="globalDeleteDirective"
+              global-delete
+              operation="removeContact"
+              (click)="remove(emails[i])"
+              entityName="{{ emails[i].value }}"
+              type="address"
+            ></button>
+            <button
+              pButton
+              icon="fa fa-file"
+              class="gray-border-btn icon-btn"
+              *ngIf="featureToggleService.isVisible('CONTACTS.VIEW_HISTORY')"
+              (click)="viewHistory(emails[i])"
+            ></button>
+          </div>
+        </td>
+      </tr>
+    </ng-template>
+  </p-table>
+</div>
+<p-footer id="emailsFooter" class="footer-dialog">
+  <button type="button" pButton pRipple (click)="cancel()" class="gray-btn ui-button-secondary">
+    {{ 'OTHER_EMAILS.CANCEL_BUTTON' | translate }}
+  </button>
+  <button type="button" pButton pRipple (click)="save()" class="orange-btn" id="saveemail">
+    {{ 'OTHER_EMAILS.SAVE_BUTTON' | translate }}
+  </button>
+</p-footer>
+
+<p-toast></p-toast>

@@ -1,0 +1,71 @@
+<div id="votingRightsSection" class="p-grid">
+  <div
+    id="votingRightsFromDate"
+    class="form-group p-col-6"
+    *ngIf="featureToggleService.isVisible('INSTRUMENT.STANDARD_CHARACTERISTICS.VOTING_RIGHTS.FROM')"
+  >
+    <label class="control-label">{{ 'INSTRUMENT.STANDARD_CHARACTERISTICS.VOTING_RIGHTS.FROM' | translate }}</label>
+    <p-calendar
+      #from="ngModel"
+      name="date"
+      dateFormat="dd/mm/yy"
+      [(ngModel)]="votingRight.fromDate"
+      [ngClass]="{
+        'isInvalid-autocomplete': (submitted || from.dirty) && from.invalid
+      }"
+      [showIcon]="true"
+    >
+    </p-calendar>
+  </div>
+
+  <div
+    id="votingRightsToDate"
+    class="form-group p-col-6"
+    *ngIf="featureToggleService.isVisible('INSTRUMENT.STANDARD_CHARACTERISTICS.VOTING_RIGHTS.TO')"
+  >
+    <label class="control-label">{{ 'INSTRUMENT.STANDARD_CHARACTERISTICS.VOTING_RIGHTS.TO' | translate }}</label>
+    <p-calendar
+      #to="ngModel"
+      name="date"
+      dateFormat="dd/mm/yy"
+      [(ngModel)]="votingRight.toDate"
+      [ngClass]="{
+        'isInvalid-autocomplete': (submitted || to.dirty) && to.invalid
+      }"
+      [showIcon]="true"
+    >
+    </p-calendar>
+  </div>
+  <div
+    id="votingRightsPerShare"
+    class="form-group p-col-6"
+    *ngIf="featureToggleService.isVisible('INSTRUMENT.STANDARD_CHARACTERISTICS.VOTING_RIGHTS.PER_SHARE')"
+  >
+    <label class="control-label">
+      {{ 'INSTRUMENT.STANDARD_CHARACTERISTICS.VOTING_RIGHTS.PER_SHARE' | translate }}
+    </label>
+    <div>
+      <input pInputText [(ngModel)]="votingRight.votingRightPerShare" name="label" class="CDinput" type="text" />
+    </div>
+  </div>
+
+  <p-footer class="p-col-12 footer-dialog">
+    <button
+      type="button"
+      pButton
+      pRipple
+      (click)="cancel()"
+      label="{{ 'BUTTON.CANCEL' | translate }}"
+      class="gray-btn"
+    ></button>
+    <button
+      id="saveVotingRights"
+      type="button"
+      pButton
+      pRipple
+      (click)="save()"
+      label="{{ 'BUTTON.SAVE' | translate }}"
+      class="orange-btn"
+    ></button>
+  </p-footer>
+</div>

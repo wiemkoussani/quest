@@ -1,0 +1,47 @@
+<page-loader show-loader="loaderPage"></page-loader>
+<scroll-top></scroll-top>
+<div notifybar class="notif-comp"></div>
+<accordion id="shareholders" title="Shareholders"   tooltip-placement="top-left" uib-tooltip=" Please enter the shareholders owning more than 10% of the capital and our investing funds!" class="main-accordion inner-grid tooltip-info" control="shareholdersControl">
+	<div class="modal-tabel-container" style="width:100%;">			
+				<table class="modal-table">
+				    <thead>
+				    	<tr>				    	
+					      <th> Share Capital</th>
+					      <th> Total Number of Shares</th>
+					      <th> Nominal Value</th>
+					      <th>  Remaining nb of shares</th>
+					      <th>  Option </th>
+				    	</tr>
+				    </thead>
+				    <tbody>				    
+					    <tr>
+					      <td>{{dataShareholdingStats.shareCapital}}</td>
+					      <td>{{dataShareholdingStats.totalNbOfShares}}</td>
+					      <td>{{dataShareholdingStats.nominalValue}}</td>
+					      <td>{{dataShareholdingStats.remainingNumberOfshares}}</td>
+					      <td><i class="fa fa-pencil" ng-click="editShareholdingStats()"></i></td>
+					    </tr>
+				    </tbody>
+				</table>
+			</div>
+	<div class="slick-component" ng-show="dataShareholders.length > 0">
+			<!-- arrows  -->
+			<div class="slick-arrow" ng-class="{'disabled-arrow': newScrollLeft == 0 }" ng-if="filteredData.length >8">
+				<i class="fa fa-angle-left" aria-hidden="true" ng-disabled="true" ng-click="scrollToLeft('pred')"></i>
+			</div>
+			
+			<!-- content  -->
+			<div class="slick-container">
+				<span class="slick-content" ng-repeat="dateShareholder in filteredData=(shareholdersDates | orderBy: 'date' | unique:'date')">
+					<span class="slick-item" ng-click="filterShareholdersByDate(dateShareholder.date)">{{dateShareholder.date|date:'dd/MM/yyyy'}}</span>
+				</span>
+			</div>
+			
+			<!-- arrows  -->
+			<div class="slick-arrow" ng-class="{'disabled-arrow': newScrollLeft === endOfScroll}" ng-if="filteredData.length >8">
+				<i class="fa fa-angle-right" aria-hidden="true" ng-disabled="true" ng-click="scrollToLeft('next')"></i>
+			</div>
+	</div>
+	<custom-grid theme="grid-theme"  show-footer="true" class="scrollable" ng-if="testLoading.shareholdersGridLoaded" id="shareholdersGrid" column-defs="columnDefsShareholders"
+	 options=" shareholdersOptions" pagination-options="sharePaginationOptions" data="dataShareholders" exporter-file-name="'Shareholders'"></custom-grid>
+</accordion>

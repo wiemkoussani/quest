@@ -1,0 +1,28 @@
+<div class="ui-g-12 no-padding fund-tab-content">
+  <p-tabView
+    id="companyKeyContactsTabs"
+    [(activeIndex)]="activeIndex"
+    [lazy]="true"
+    [cache]="false"
+    (onChange)="onTabChange($event)"
+    styleClass="tab-view"
+  >
+    <p-tabPanel header="{{ 'All' | translate }}">
+      <ng-template pTemplate="content">
+        <ng-container #tabHost></ng-container>
+      </ng-template>
+    </p-tabPanel>
+
+    <p-tabPanel header="{{ 'CONTACTS.MAIN_CONTACTS' | translate }}">
+      <ng-template pTemplate="content">
+        <ng-container #tabHost></ng-container>
+      </ng-template>
+    </p-tabPanel>
+
+    <p-tabPanel header="{{ 'CONTACTS.OPERATIONAL_CONTACTS' | translate }}">
+      <ng-template pTemplate="content">
+        <ng-container #tabHost></ng-container>
+      </ng-template>
+    </p-tabPanel>
+  </p-tabView>
+</div>

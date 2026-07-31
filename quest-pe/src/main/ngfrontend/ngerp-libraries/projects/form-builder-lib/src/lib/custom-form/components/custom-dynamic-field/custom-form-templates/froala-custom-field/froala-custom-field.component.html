@@ -1,0 +1,17 @@
+<div
+  [(text)]="froalaValue"
+  (textChange)="handleFroalaOutput($event)"
+  [disableFroala]="isDisabled"
+  froala-directive
+></div>
+
+<input
+  #textarea_hidden_input="ngModel"
+  [(ngModel)]="froalaValue"
+  [required]="fieldInfo.required || isMandatoryOverview"
+  hidden
+  type="text"
+/>
+<div *ngIf="textarea_hidden_input.invalid && (textarea_hidden_input.dirty || submitted)" class="msg">
+  <div *ngIf="textarea_hidden_input.errors?.['required']">*This field is required.</div>
+</div>

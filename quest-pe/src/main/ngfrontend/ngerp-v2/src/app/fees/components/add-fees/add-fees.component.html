@@ -1,0 +1,372 @@
+<form name="form" #activityForm="ngForm" class="form-scroll">
+  <div id="feesFundNameCompanyInput" class="p-grid">
+    <div class="form-group p-col-6">
+      <label class="control-label required">{{ 'FEES.FUND_NAME' | translate }}</label>
+
+      <div class="p-col-12 no-padding">
+        <div class="p-inputgroup">
+          <span class="p-inputgroup-addon"><i class="fas fa-search"></i></span>
+          <p-autoComplete
+            #searchDirective="searchDirective"
+            search-directive
+            #Fund="ngModel"
+            [required]="true"
+            name="Fund"
+            [(ngModel)]="fees.fund"
+            [suggestions]="data.isGlobal ? searchDirective.searchResults : fundSuggestions"
+            field="name"
+            (completeMethod)="
+              data.isGlobal ? searchDirective.asyncSearch($event, searchService.searchFunds) : searchDealFunds($event)
+            "
+            (onSelect)="checkCFExistence()"
+            [size]="30"
+            [minLength]="1"
+            [forceSelection]="true"
+            [disabled]="data?.readOnly || (!data.isGlobal && data?.deal?.cofund?.length > 0)"
+            [ngClass]="{ isInvalid: (feesState.submitted || Fund.dirty) && Fund.invalid }"
+          >
+          </p-autoComplete>
+        </div>
+        <div *ngIf="Fund.invalid && (feesState.submitted || Fund.dirty)" class="msg">
+          {{ 'FEES.REQUIRED_FUND' | translate }}
+        </div>
+      </div>
+    </div>
+    <div class="form-group p-col-6">
+      <label class="control-label required">{{ 'FEES.COMPANY' | translate }}</label>
+
+      <div>
+        <div class="p-inputgroup">
+          <span class="p-inputgroup-addon"><i class="fas fa-search"></i></span>
+          <p-autoComplete
+            #Company="ngModel"
+            [required]="true"
+            name="Company"
+            [(ngModel)]="fees.company"
+            [suggestions]="searchDirective.searchResults"
+            field="name"
+            [forceSelection]="true"
+            (completeMethod)="searchDirective.asyncSearch($event, searchService.searchDealCompanies)"
+            (onSelect)="checkCFExistence()"
+            [size]="30"
+            [minLength]="1"
+            styleClass="autocomplete"
+            inputStyleClass="autocomplete-input"
+            [disabled]="data?.readOnly || !data.isGlobal"
+            [ngClass]="{ isInvalid: (feesState.submitted || Company.dirty) && Company.invalid }"
+          >
+          </p-autoComplete>
+        </div>
+        <div *ngIf="Company.invalid && (feesState.submitted || Company.dirty)" class="msg">
+          {{ 'FEES.REQUIRED_COMPANY' | translate }}
+        </div>
+        <div *ngIf="!feesState.CFExist" class="msg">{{ 'FEES.MESSAGE_COMBINATION' | translate }}</div>
+      </div>
+    </div>
+  </div>
+  <div id="feesFinancialSection" class="p-grid">
+    <div class="form-group p-col-6">
+      <label class="control-label">{{ 'FEES.ESTIMATED_BUDGET' | translate }}</label>
+      <input
+        (number)="fees.estimatedBudget = $event"
+        (keydown)="onDelete($event)"
+        [stringToNumber]="fees.estimatedBudget != null ? fees.estimatedBudget.toString(10) : ''"
+        [disabled]="data?.readOnly"
+        number-format
+        pInputText
+        type="text"
+      />
+    </div>
+
+    <div class="form-group p-col-6">
+      <label class="control-label">{{ 'FEES.APPROVED_BUDGET' | translate }}</label>
+      <input
+        (number)="fees.approvedBudgetInLcy = $event"
+        (keydown)="onDelete($event)"
+        [stringToNumber]="fees.approvedBudgetInLcy != null ? fees.approvedBudgetInLcy.toString(10) : ''"
+        [disabled]="data?.readOnly"
+        number-format
+        pInputText
+        type="text"
+        (emptyNumber)="feesState.emptyApprovedBudget = $event"
+      />
+    </div>
+
+    <div class="form-group p-col-6" *featureToggle="'FEES.CURRENCY'">
+      <label class="control-label required">{{ 'FEES.CURRENCY' | translate }}</label>
+      <p-autoComplete
+        #currency="ngModel"
+        name="currency"
+        [(ngModel)]="fees.currency"
+        #searchDirective="searchDirective"
+        search-directive
+        [suggestions]="searchDirective.searchResults"
+        field="name"
+        (completeMethod)="searchDirective.syncSearch($event, feesParameter.currencies, 'name')"
+        [disabled]="data?.readOnly"
+        [forceSelection]="true"
+        [dropdown]="true"
+        (onClear)="fees.currency = null"
+        [ngClass]="{ 'isInvalid-autocomplete': (feesState.submitted || currency.dirty) && currency.invalid }"
+        [size]="30"
+        [minLength]="1"
+        [required]="true"
+      >
+      </p-autoComplete>
+      <div *ngIf="currency.invalid && (feesState.submitted || currency.dirty)" class="msg">
+        {{ 'FEES.CURRENCY_REQUIRED' | translate }}
+      </div>
+    </div>
+
+    <div class="form-group p-col-6" *featureToggle="'FEES.EQUIVALENT_EN_EUR'">
+      <label class="control-label">{{ 'FEES.EQUIVALENT_EN_EUR' | translate }}</label>
+      <input
+        (number)="fees.equivalentInEuro = $event"
+        (keydown)="onDelete($event)"
+        [stringToNumber]="fees.equivalentInEuro != null ? fees.equivalentInEuro.toString(10) : ''"
+        number-format
+        pInputText
+        type="text"
+        [disabled]="true"
+      />
+    </div>
+  </div>
+
+  <div id="feesServiceSection" class="p-grid">
+    <div class="form-group p-col-6">
+      <label class="control-label">{{ 'FEES.ADVISOR' | translate }}</label>
+      <div>
+        <app-search-auto-complete
+          [(model)]="fees.advisor"
+          [searchableEntities]="searchableEntities"
+          [isRequired]="false"
+          [requireMessage]="'FEES.REQUIRED_ADVISOR' | translate"
+        >
+        </app-search-auto-complete>
+      </div>
+    </div>
+
+    <div class="form-group p-col-6">
+      <label class="control-label">{{ 'FEES.SCOPE_OF_SERVICES' | translate }}</label>
+      <div
+        class="p-grid"
+        #FRScope
+        (invalidPlainText)="FRScope.invalid = $event"
+        froala-directive
+        [(text)]="fees.scopeOfServices"
+      ></div>
+    </div>
+
+    <div class="form-group p-col-6">
+      <label class="control-label required">Classification</label>
+      <p-autoComplete
+        #classification="ngModel"
+        name="Classifications"
+        [(ngModel)]="fees.classification"
+        #searchDirective="searchDirective"
+        search-directive
+        [suggestions]="searchDirective.searchResults"
+        field="value"
+        (completeMethod)="searchDirective.syncSearch($event, feesParameter.classifications, 'value')"
+        [disabled]="data?.readOnly"
+        [forceSelection]="true"
+        [dropdown]="true"
+        (onClear)="fees.classification = null"
+        [ngClass]="{
+          'isInvalid-autocomplete': (feesState.submitted || classification.dirty) && classification.invalid
+        }"
+        [size]="30"
+        [minLength]="1"
+        [required]="true"
+      >
+      </p-autoComplete>
+      <div *ngIf="classification.invalid && (feesState.submitted || classification.dirty)" class="msg">
+        {{ 'FEES.REQUIRED_CLASSIFICATION' | translate }}
+      </div>
+    </div>
+
+    <div class="form-group p-col-6">
+      <label class="control-label">{{ 'FEES.FEES_SUB_TYPE' | translate }}</label>
+      <p-autoComplete
+        #subType="ngModel"
+        name="feesSubType"
+        [(ngModel)]="fees.subType"
+        #searchDirective="searchDirective"
+        search-directive
+        [suggestions]="searchDirective.searchResults"
+        field="value"
+        (completeMethod)="searchDirective.syncSearch($event, feesParameter.subTypes, 'value')"
+        [disabled]="data?.readOnly"
+        [forceSelection]="true"
+        [dropdown]="true"
+        (onClear)="fees.subType = null"
+        [size]="30"
+        [minLength]="1"
+      ></p-autoComplete>
+    </div>
+  </div>
+  <!--  <div class="p-grid">
+                                                    <div class="form-group p-col-12">
+                                                        <label class="control-label">Scope of services</label>
+                                                        <input id="input" name="scopeOfServices" type="text" size="30" pInputText [(ngModel)]="fees.scopeOfServices">
+                                                      </div>
+                                                </div> -->
+  <div id="feesContractSection" class="form-group p-col-6">
+    <label class="control-label">{{ 'FEES.CONTRACT_SIGN_DATE' | translate }}</label>
+    <p-calendar
+      [showIcon]="true"
+      name="contractSigningDate"
+      dateFormat="dd/mm/yy"
+      [(ngModel)]="fees.contractSigningDate"
+    ></p-calendar>
+  </div>
+  <div class="form-group p-col-12">
+    <label class="control-label">Description</label>
+    <div
+      class="p-grid"
+      #FRDescription
+      (invalidPlainText)="FRDescription.invalid = $event"
+      froala-directive
+      [(text)]="fees.description"
+    ></div>
+  </div>
+  <div id="feesDocumentsSection" class="form-group">
+    <label class="control-label">Documents</label>
+    <div
+      document-upload
+      [documents]="fees.documents"
+      [isReadOnly]="data?.readOnly"
+      (onUploadFinished)="uploadFinishedEvent($event)"
+      (onDocumentsChange)="uploadFinishedEvent($event)"
+    ></div>
+  </div>
+  <div id="feesReinvoiceSection" class="p-grid">
+    <div class="form-group p-col-6 form-group-radio">
+      <div class="p-col-12">
+        <label class="control-label">{{ 'FEES.AMOUNT_TO_BE_RE_INVOICED' | translate }}</label>
+      </div>
+      <div class="p-col-12 pull-left form-group-radio no-padding">
+        <p-radioButton
+          value="YES"
+          label="{{ 'INVESTORS.YES' | translate }}"
+          [(ngModel)]="fees.amountToBeReInvoiced"
+          name="amountToBeReInvoiced1"
+          class="p-col-3 pull-left no-padding"
+        ></p-radioButton>
+
+        <p-radioButton
+          value="NO"
+          label="{{ 'INVESTORS.NO' | translate }}"
+          [(ngModel)]="fees.amountToBeReInvoiced"
+          name="amountToBeReInvoiced2"
+          class="p-col-3 pull-left no-padding"
+        ></p-radioButton>
+
+        <p-radioButton
+          value="PARTIALLY"
+          label="{{ 'FEES.PARTIALLY' | translate }}"
+          [(ngModel)]="fees.amountToBeReInvoiced"
+          name="amountToBeReInvoiced3"
+          class="p-col-6 pull-left no-padding"
+        ></p-radioButton>
+      </div>
+    </div>
+    <div *ngIf="isVisbleFeesProvider()" class="form-group p-col-6">
+      <button
+        id="feesAddPaymentDetailBtn"
+        pButton
+        class="orange-border-btn icon-btn"
+        icon="pi pi-plus"
+        (click)="addPaymentDetail()"
+      ></button>
+      <p-table id="feesPaymentDetailsTable" [value]="fees.paymentDetails" class="scrollable-table">
+        <ng-template pTemplate="header">
+          <tr>
+            <th>TO</th>
+            <th>Amount</th>
+          </tr>
+        </ng-template>
+        <ng-template pTemplate="body" let-paymentDetail let-rowIndex="rowIndex">
+          <tr>
+            <td pEditableColumn>
+              <p-cellEditor class="mutation">
+                <ng-template pTemplate="input">
+                  <div class="p-inputgroup">
+                    <span class="p-inputgroup-addon"><i class="fas fa-search"></i></span>
+                    <p-autoComplete
+                      name="provider"
+                      [(ngModel)]="paymentDetail.provider"
+                      #searchDirective="searchDirective"
+                      search-directive
+                      [suggestions]="searchDirective.searchResults"
+                      field="name"
+                      (completeMethod)="searchDirective.asyncSearch($event, searchService.searchGlobalEntity)"
+                      [forceSelection]="true"
+                      [disabled]="data?.readOnly"
+                      [size]="30"
+                      [minLength]="1"
+                      [multiple]="false"
+                      appendTo="body"
+                    >
+                    </p-autoComplete>
+                  </div>
+                </ng-template>
+                <ng-template pTemplate="output">
+                  {{ paymentDetail.provider.name }}
+                </ng-template>
+              </p-cellEditor>
+            </td>
+            <td id="td-{{ ID }}-date-{{ rowIndex }}" pEditableColumn>
+              <p-cellEditor class="mutation">
+                <ng-template pTemplate="input">
+                  <input
+                    (number)="paymentDetail.amount = $event; calculatePaymentDetailsAmounts()"
+                    (keydown)="onDelete($event)"
+                    [stringToNumber]="paymentDetail.amount != null ? paymentDetail.amount.toString(10) : ''"
+                    [disabled]="data?.readOnly"
+                    number-format
+                    pInputText
+                    type="text"
+                  />
+                </ng-template>
+                <ng-template pTemplate="output">
+                  {{ paymentDetail.amount }}
+                </ng-template>
+              </p-cellEditor>
+            </td>
+          </tr>
+        </ng-template>
+        <ng-template pTemplate="summary">
+          <div class="flex align-items-center justify-content-between">Total : {{ fees.paymentDetails ? sum : 0 }}</div>
+        </ng-template>
+      </p-table>
+    </div>
+  </div>
+</form>
+<p-footer id="feesFooterSection">
+  <button
+    type="button"
+    pButton
+    pRipple
+    (click)="cancel()"
+    label="{{ 'BUTTON.CANCEL' | translate }}"
+    class="gray-btn"
+  ></button>
+  <button
+    type="button"
+    pButton
+    pRipple
+    (click)="register()"
+    class="blue-btn"
+    label="{{ 'BUTTON.REGISTER' | translate }}"
+  ></button>
+  <button
+    type="button"
+    pButton
+    pRipple
+    (click)="save(FRScope.invalid || FRDescription.invalid)"
+    label="{{ 'BUTTON.SAVE' | translate }}"
+    class="orange-btn"
+  ></button>
+</p-footer>
+<p-toast></p-toast>

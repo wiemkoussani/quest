@@ -1,0 +1,330 @@
+<div id="postContentSection" class="container">
+  <div class="p-grid">
+    <div class="p-col-8 title-container">
+      <h3>{{ post.title }}</h3>
+    </div>
+    <div id="followPostButton" class="p-col-4">
+      <p-menubar
+        *ngIf="data.isOwner"
+        [model]="postOptions"
+        class="p-col pull-right no-padding"
+        styleClass="usermanagment-menu"
+      ></p-menubar>
+      <div (click)="updateFollowStatus()">
+        <i *ngIf="!isCurrentUserFollowing" class="p-col pull-right pi pi-star star-unfollow-icon"></i>
+        <i *ngIf="isCurrentUserFollowing" class="p-col pull-right pi pi-star-fill star-follow-icon"></i>
+      </div>
+    </div>
+    <div>
+      <span>{{ 'FORUM.POSTED' | translate }}</span>
+      <a> {{ post.dateTimeCreation | date : 'dd/MM/yyyy T HH:mm' }}</a>
+    </div>
+  </div>
+  <div class="scroll">
+    <form class="form">
+      <div>
+        <div class="question">
+          <div *ngIf="post.content != null" [froalaView]="post.content">{{ post.content }}</div>
+          <div *ngIf="post.document != null">
+            <div *ngIf="post.document.blobPath != undefined && post.fileType == 'OTHER'">
+              <a (click)="downloadFile(post.document.id, post.document.name)"
+                ><i class="pi pi-paperclip document">{{ post.document.name }}</i>
+              </a>
+            </div>
+            <div *ngIf="post.document.blobPath != undefined && post.fileType == 'IMAGE'" class="msg rcvd">
+              <img
+                (click)="viewFile(post.document.id, post.document.name)"
+                alt="image"
+                height="100rem"
+                src="{{ post.document.blobPath }}"
+                width="100rem"
+              />
+            </div>
+            <div *ngIf="post.document.blobPath != undefined && post.fileType == 'VIDEO'" class="msg rcvd">
+              <video controls height="150rem" width="150rem">
+                <source src="{{ post.document.blobPath }}" />
+              </video>
+            </div>
+          </div>
+        </div>
+        <div class="tag-container">
+          <span *ngFor="let tag of post.tags" class="tag">
+            {{ tag.name }}
+          </span>
+        </div>
+      </div>
+      <div class="p-grid">
+        <div class="p-col-9"></div>
+        <div class="p-col-3 background">
+          <p class="forum-post">{{ 'FORUM.POSTED' | translate }} {{ displayTimeDifference(post.dateTimeCreation) }}</p>
+          <span class="img-container">
+            <img *ngIf="post.author.image != null" class="user-img" src="{{ post.author.image.blobPath }}" />
+            <img *ngIf="post.author.image == null" class="user-img" src="assets/img/user1.png" />
+            {{ post.author.firstName }} {{ post.author.lastName }}
+          </span>
+        </div>
+      </div>
+      <h4 *ngIf="comments != undefined && comments.length == 1">
+        {{ comments.length }} {{ 'FORUM.COMMENT' | translate }}
+      </h4>
+      <h4 *ngIf="comments != undefined && comments.length != 1">
+        {{ comments.length }} {{ 'FORUM.COMMENTS' | translate }}
+      </h4>
+      <div *ngFor="let comment of comments; let i = index">
+        <div *ngIf="i == 0" class="comment-container-none"></div>
+        <div *ngIf="i != 0" class="comment-container"></div>
+        <div class="p-grid">
+          <div class="comment-box p-col-11">
+            <div *ngIf="comment.documents.length != 0" class="comm-dc">
+              <div *ngIf="comment.content != null" [froalaView]="comment.content">{{ comment.content }}</div>
+              <div *ngFor="let messageDocument of comment.documents">
+                <div *ngIf="messageDocument.document.blobPath != undefined && messageDocument.fileType == 'OTHER'">
+                  <a (click)="downloadFile(messageDocument.document.id, messageDocument.document.name)"
+                    ><i class="pi pi-paperclip document">{{ messageDocument.document.name }}</i>
+                  </a>
+                </div>
+                <div
+                  *ngIf="messageDocument.document.blobPath != undefined && messageDocument.fileType == 'IMAGE'"
+                  class="image-container"
+                >
+                  <img
+                    (click)="viewFile(messageDocument.document.id, messageDocument.document.name)"
+                    alt="image"
+                    height="100rem"
+                    src="{{ messageDocument.document.blobPath }}"
+                    width="100rem"
+                  />
+                </div>
+                <div
+                  *ngIf="messageDocument.document.blobPath != undefined && messageDocument.fileType == 'VIDEO'"
+                  class="video-container"
+                >
+                  <video controls height="150rem" width="150rem">
+                    <source src="{{ messageDocument.document.blobPath }}" />
+                  </video>
+                </div>
+              </div>
+            </div>
+            <div *ngIf="comment.documents.length == 0" [froalaView]="comment.content">{{ comment.content }}</div>
+          </div>
+          <div class="p-col-1 react-container">
+            <span pTooltip="{{ 'CHAT.REACT_MESSAGE' | translate }}" tooltipPosition="left">
+              <i (click)="getSelectedComment(comment); op2.toggle($event)">
+                <lord-icon src="assets/icons/stjagiwe.json" trigger="hover" class="reaction-icon"> </lord-icon>
+              </i>
+              <p-overlayPanel #op2>
+                <p-menubar #menu [model]="emojis" styleClass="menu-items"></p-menubar>
+              </p-overlayPanel>
+            </span>
+            <span pTooltip="{{ 'CHAT.OTHER_OPTIONS' | translate }}">
+              <i (click)="getOtherOptions(comment); op.toggle($event)" class="pi pi-ellipsis-v options-icon"></i>
+              <p-overlayPanel #op>
+                <p-menu #menu [model]="commentOptions" styleClass="menu-items"></p-menu>
+              </p-overlayPanel>
+            </span>
+          </div>
+        </div>
+        <div *ngIf="comment.reactions != undefined">
+          <div *ngIf="comment.reactions.length > 0" class="react-container">
+            <div *ngFor="let react of getReactionsByComment(comment)" class="react-label">
+              <i
+                *ngIf="react.count > 1"
+                [class]="getReactionClass(react.reaction)"
+                pTooltip="{{ react.users }}"
+                tooltipPosition="bottom"
+                >{{ react.count }}</i
+              >
+              <i
+                *ngIf="react.count === 1"
+                [class]="getReactionClass(react.reaction)"
+                pTooltip="{{ react.users }}"
+                tooltipPosition="bottom"
+              ></i>
+            </div>
+          </div>
+        </div>
+        <div class="p-grid comment-user-box-container">
+          <div class="p-col-9"></div>
+          <div class="p-col-3 comment-user-box">
+            <p class="comment-user-text">
+              {{ 'FORUM.REPLIED' | translate }} {{ displayTimeDifference(comment.dateTimeCreation) }}
+            </p>
+            <span class="img-container">
+              <img *ngIf="comment.author.image != null" class="user-img" src="{{ comment.author.image.blobPath }}" />
+              <img *ngIf="comment.author.image == null" class="user-img" src="assets/img/user1.png" />
+              {{ comment.author.firstName }} {{ comment.author.lastName }}
+            </span>
+          </div>
+        </div>
+        <div *ngIf="comment.replies != undefined && comment.replies.length > 0">
+          <div *ngFor="let reply of comment.replies" class="replies">
+            <div class="p-grid">
+              <div class="p-col-1 reply-container"><i class="fa fa-reply"></i></div>
+              <div class="reply-box p-col-10">
+                <div *ngIf="reply.documents.length != 0" class="reply-dc">
+                  <div *ngIf="reply.content != null" [froalaView]="reply.content">{{ reply.content }}</div>
+                  <div *ngFor="let messageDocument of reply.documents">
+                    <div *ngIf="messageDocument.document.blobPath != undefined && messageDocument.fileType == 'OTHER'">
+                      <a (click)="downloadFile(messageDocument.document.id, messageDocument.document.name)"
+                        ><i class="pi pi-paperclip document">{{ messageDocument.document.name }}</i>
+                      </a>
+                    </div>
+                    <div
+                      *ngIf="messageDocument.document.blobPath != undefined && messageDocument.fileType == 'IMAGE'"
+                      class="msg rcvd"
+                    >
+                      <img
+                        (click)="viewFile(messageDocument.document.id, messageDocument.document.name)"
+                        alt="image"
+                        height="100em"
+                        src="{{ messageDocument.document.blobPath }}"
+                        width="100rem"
+                      />
+                    </div>
+                    <div
+                      *ngIf="messageDocument.document.blobPath != undefined && messageDocument.fileType == 'VIDEO'"
+                      class="msg rcvd"
+                    >
+                      <video controls height="150rem" width="150rem">
+                        <source src="{{ messageDocument.document.blobPath }}" />
+                      </video>
+                    </div>
+                  </div>
+                </div>
+                <div *ngIf="reply.documents.length == 0" [froalaView]="reply.content">{{ reply.content }}</div>
+              </div>
+              <div class="p-col-1">
+                <span pTooltip="{{ 'CHAT.REACT_MESSAGE' | translate }}" tooltipPosition="left">
+                  <i (click)="getSelectedComment(reply); op2.toggle($event)">
+                    <lord-icon src="assets/icons/stjagiwe.json" trigger="hover" class="reaction-icon"> </lord-icon>
+                  </i>
+
+                  <p-overlayPanel #op2>
+                    <p-menubar #menu [model]="emojis" styleClass="menu-items"></p-menubar>
+                  </p-overlayPanel>
+                </span>
+                <span *ngIf="currentUser.id == reply.author.id" pTooltip="{{ 'CHAT.OTHER_OPTIONS' | translate }}">
+                  <i (click)="getReplyOptions(reply); op.toggle($event)" class="pi pi-ellipsis-v options-icon"></i>
+                  <p-overlayPanel #op>
+                    <p-menu #menu [model]="replyOptions" styleClass="menu-items"></p-menu>
+                  </p-overlayPanel>
+                </span>
+              </div>
+            </div>
+            <br />
+            <div *ngIf="reply.reactions.length > 0" class="react-container">
+              <div *ngFor="let react of getReactionsByComment(reply)" class="react-label">
+                <i
+                  *ngIf="react.count > 1"
+                  [class]="getReactionReplyClass(react.reaction)"
+                  pTooltip="{{ react.users }}"
+                  tooltipPosition="bottom"
+                  >{{ react.count }}</i
+                >
+                <i
+                  *ngIf="react.count === 1"
+                  [class]="getReactionReplyClass(react.reaction)"
+                  pTooltip="{{ react.users }}"
+                  tooltipPosition="bottom"
+                ></i>
+              </div>
+            </div>
+            <div class="p-grid comment-user-box-container.n2">
+              <div class="p-col-9"></div>
+              <div class="p-col-3 comment-user-box">
+                <p class="comment-user-text">
+                  {{ 'FORUM.REPLIED' | translate }} {{ displayTimeDifference(reply.dateTimeCreation) }}
+                </p>
+                <span class="img-container">
+                  <img *ngIf="reply.author.image != null" class="user-img" src="{{ reply.author.image.blobPath }}" />
+                  <img *ngIf="reply.author.image == null" class="user-img" src="assets/img/user1.png" />
+                  {{ reply.author.firstName }} {{ reply.author.lastName }}
+                </span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <br />
+    </form>
+  </div>
+  <hr class="separator-line" />
+  <div class="header-component">
+    <label class="component-title">{{ 'FORUM.LABELS.YOUR_COMMENT' | translate }}</label>
+  </div>
+  <p-footer class="footer-dialog revision">
+    <ng-container>
+      <div id="commentFooter" class="p-grid comment-container">
+        <div class="p-col-12 footer-comments">
+          <form [formGroup]="form">
+            <div class="txt p-col-11">
+              <textarea [(froalaModel)]="comment.content" [froalaEditor]="froalaOptions" id="froala-editor"></textarea>
+            </div>
+            <div id="commentDocumentUpload" class="dc-container p-col-1">
+              <div [documents]="documents" [isFromChat]="true" [isMultiple]="true" document-upload class="dc"></div>
+            </div>
+          </form>
+        </div>
+      </div>
+    </ng-container>
+    <div class="post-comment">
+      <button
+        id="postCommentButton"
+        *ngIf="documents == null || documents.length == 0"
+        (click)="saveComment()"
+        class="btn-add orange-btn"
+        label="{{ 'FORUM.POST_YOUR_COMMENT' | translate }}"
+        pButton
+        type="reset"
+      ></button>
+    </div>
+    <ng-container>
+      <div *ngIf="documents != null && documents.length > 0" class="p-col-12">
+        <p-table class="scrollable-table" [value]="documents" styleClass="table-border">
+          <ng-template let-columns pTemplate="header">
+            <tr>
+              <th>{{ 'DOCUMENT.FILE_NAME' | translate }}</th>
+              <th class="tab-col-3btn"></th>
+            </tr>
+          </ng-template>
+          <ng-template let-item pTemplate="body">
+            <tr>
+              <td>
+                <div [pTooltip]="item.name" tooltipPosition="top" tooltipStyleClass="style">
+                  {{ item?.name | limitTo : 18 }}
+                </div>
+              </td>
+              <td class="tab-col-3btn right">
+                <button
+                  (click)="viewFile(item.id, item.name)"
+                  class="icon-btn blue-border-btn"
+                  icon="fa fa-eye"
+                  pButton
+                  pTooltip="{{ 'CHAT.VIEW_FILE' | translate }}"
+                  tooltipPosition="top"
+                  type="button"
+                ></button>
+                <button
+                  (click)="deleteFile(item.id)"
+                  class="icon-btn gray-border-btn"
+                  icon="fa fa-trash"
+                  pButton
+                  pTooltip="{{ 'CHAT.DELETE_FILE' | translate }}"
+                  tooltipPosition="top"
+                  type="button"
+                ></button>
+              </td>
+            </tr>
+          </ng-template>
+        </p-table>
+        <button
+          (click)="saveComment()"
+          class="btn-add orange-btn n2"
+          label="{{ 'FORUM.POST_YOUR_COMMENT' | translate }}"
+          pButton
+          type="reset"
+        ></button>
+      </div>
+    </ng-container>
+  </p-footer>
+</div>

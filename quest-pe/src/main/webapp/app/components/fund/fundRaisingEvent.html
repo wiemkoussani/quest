@@ -1,0 +1,23 @@
+<page-loader show-loader="loaderPage"></page-loader>
+<scroll-top></scroll-top>
+<div class="actions-view">
+	<div class="actions-view-container clearfx">
+		 <div class="form-inline clearfx advanced-search-container">
+			<div class="pull-right">
+				<button class="btn advanced-search" ng-click="showGridOrCalender('calender')">
+			    	<span><i class="fa fa-calendar-o" aria-hidden="true"></i></span>
+				</button>
+				<button class="btn advanced-search" ng-click="showGridOrCalender('grid')">
+			    	<span><i class="fa fa-th" aria-hidden="true"></i></span>
+				</button>
+				<button class="btn advanced-search"  ng-click="addFundRaisingEvent()">
+			    	<span><i class="fa fa-plus" aria-hidden="true"></i></span>
+				</button>
+			</div>
+		</div>		
+	</div>
+</div>
+<div class="actions-results">
+	<custom-grid ng-if="showFndRsngEventsGrid" id="fndRsngEventGrid" column-defs="fundRaisingEventscolumnDefs" data="data" options="options" pagination-options="paginationOptions"></custom-grid>
+	<div ng-if="uiTypeShown" ui-calendar="uiConfig.calendar" ng-model="eventSources" class="calender-comp"></div>
+</div>

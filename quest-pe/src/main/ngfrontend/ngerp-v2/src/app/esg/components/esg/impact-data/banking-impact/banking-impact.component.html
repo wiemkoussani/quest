@@ -1,0 +1,970 @@
+<div class="scroll">
+  <p-toolbar>
+    <div class="ui-toolbar-group-left">
+      <button
+        pButton
+        *ngIf="displayNavigation"
+        [disabled]="previousNext?.previousImpactId == previousNext?.id"
+        (click)="showImpact(previousNext.previousImpactId)"
+        type="button"
+        class="icon-btn gray-border-btn"
+        icon="fas fa-arrow-left"
+      ></button>
+      <button
+        pButton
+        *ngIf="displayNavigation"
+        [disabled]="previousNext?.nextImpactId == previousNext?.id"
+        (click)="showImpact(previousNext.nextImpactId)"
+        type="button"
+        class="icon-btn gray-border-btn"
+        icon="fas fa-arrow-right"
+      ></button>
+    </div>
+    <div class="ui-toolbar-group-right">
+      <button
+        pButton
+        *ngIf="operation !== 'duplicate'"
+        type="button"
+        class="blue-border-btn"
+        (click)="duplicateImpact()"
+        label="Duplicate"
+      ></button>
+    </div>
+  </p-toolbar>
+
+  <div class="p-grid">
+    <div class="p-col-6 sm-12">
+      <p-fieldset legend="{{ 'IMPACT_DATA.GENERAL' | translate }}">
+        <div class="p-grid">
+          <div class="form-group p-col-6">
+            <label class="control-label required">Type</label>
+            <input pInputText disabled [(ngModel)]="financialSector" type="text" />
+          </div>
+          <div class="form-group p-col-6">
+            <label class="control-label required">{{ 'IMPACT_DATA.LOCAL_CURRENCY' | translate }}</label>
+            <p-autoComplete
+              #SearchDirective="searchDirective"
+              search-directive
+              [(ngModel)]="bankingImpact.currency"
+              #currency="ngModel"
+              [suggestions]="SearchDirective.searchResults"
+              field="name"
+              (completeMethod)="SearchDirective.syncSearch($event, companyParams.currencies, 'name')"
+              [forceSelection]="true"
+              [dropdown]="true"
+              (onClear)="bankingImpact.currency = null"
+              [ngClass]="{ 'isInvalid-autocomplete': currency.invalid && (currency.dirty || submitted) }"
+              [required]="true"
+            >
+            </p-autoComplete>
+            <div *ngIf="currency.invalid && (currency.dirty || submitted)" class="msg">
+              {{ 'REQUIRED.CURRENCY_REQUIRED' | translate }}
+            </div>
+          </div>
+        </div>
+        <div class="p-grid">
+          <div class="form-group p-col-6">
+            <label class="control-label required">{{ 'IMPACT_DATA.YEAR' | translate }}</label>
+            <p-autoComplete
+              #SearchDirective="searchDirective"
+              search-directive
+              [(ngModel)]="selectedYear"
+              #year="ngModel"
+              [suggestions]="SearchDirective.searchResults"
+              field="displayName"
+              (completeMethod)="SearchDirective.syncSearch($event, years, 'displayName')"
+              [forceSelection]="true"
+              [dropdown]="true"
+              (onClear)="selectedYear = null"
+              [ngClass]="{ 'isInvalid-autocomplete': year.invalid && (year.dirty || submitted) }"
+              [required]="true"
+            >
+            </p-autoComplete>
+            <div *ngIf="year.invalid && (year.dirty || submitted)" class="msg">
+              {{ 'REQUIRED.REQUIRED_YEAR' | translate }}
+            </div>
+          </div>
+          <div class="form-group p-col-6 btn-inline-input">
+            <div class="p-inputgroup">
+              <p-radioButton
+                [name]="operation + 'Entry'"
+                value="ENTRY"
+                label="{{ 'IMPACT_DATA.ENTRY' | translate }}"
+                [(ngModel)]="bankingImpact.entryOrExit"
+                (click)="selectEntryOrExit('ENTRY')"
+              ></p-radioButton>
+              <p-radioButton
+                [name]="operation + 'Exit'"
+                value="EXIT"
+                label="{{ 'IMPACT_DATA.EXIT' | translate }}"
+                [(ngModel)]="bankingImpact.entryOrExit"
+                (click)="selectEntryOrExit('EXIT')"
+              ></p-radioButton>
+            </div>
+          </div>
+        </div>
+      </p-fieldset>
+      <p-fieldset legend="{{ 'IMPACT_DATA.LOAN_PORTFOLIO' | translate }}">
+        <div class="p-grid">
+          <div class="p-col-5 no-padding">
+            <h4>by client gender</h4>
+            <div class="form-group p-grid">
+              <label class="control-label p-col-9">{{ 'IMPACT_DATA.MEN' | translate }}</label>
+              <div class="p-col-3 no-padding">
+                <input
+                  (number)="bankingImpact.loanPortfolioMen = $event"
+                  [stringToNumber]="
+                    bankingImpact.loanPortfolioMen != null ? bankingImpact.loanPortfolioMen.toString(10) : '0'
+                  "
+                  number-format
+                  (keydown)="onDelete($event)"
+                  pInputText
+                  type="text"
+                  name="loanPortfolioMen"
+                />
+              </div>
+            </div>
+            <div class="form-group p-grid">
+              <label class="control-label p-col-9">{{ 'IMPACT_DATA.WOMEN' | translate }}</label>
+              <div class="p-col-3 no-padding">
+                <input
+                  (number)="bankingImpact.loanPortfolioWomen = $event"
+                  [stringToNumber]="
+                    bankingImpact.loanPortfolioWomen != null ? bankingImpact.loanPortfolioWomen.toString(10) : '0'
+                  "
+                  number-format
+                  (keydown)="onDelete($event)"
+                  pInputText
+                  type="text"
+                  name="loanPortfolioWomen"
+                />
+              </div>
+            </div>
+            <h4>{{ 'IMPACT_DATA.BY_CLIENT_PLACE' | translate }}</h4>
+            <div class="form-group p-grid">
+              <label class="control-label p-col-9">{{ 'IMPACT_DATA.RURAL' | translate }} </label>
+              <div class="p-col-3 no-padding">
+                <input
+                  (number)="bankingImpact.rural = $event"
+                  [stringToNumber]="bankingImpact.rural != null ? bankingImpact.rural.toString(10) : '0'"
+                  number-format
+                  (keydown)="onDelete($event)"
+                  pInputText
+                  type="text"
+                  name="rural"
+                />
+              </div>
+            </div>
+            <div class="form-group p-grid">
+              <label class="control-label p-col-9">{{ 'IMPACT_DATA.URBAN' | translate }}</label>
+              <div class="p-col-3 no-padding">
+                <input
+                  (number)="bankingImpact.urban = $event"
+                  [stringToNumber]="bankingImpact.urban != null ? bankingImpact.urban.toString(10) : '0'"
+                  number-format
+                  (keydown)="onDelete($event)"
+                  pInputText
+                  type="text"
+                  name="urban"
+                />
+              </div>
+            </div>
+          </div>
+          <div class="p-col-7 no-padding">
+            <h4>{{ 'IMPACT_DATA.PER_SECTOR_ACTIVITIES' | translate }}</h4>
+            <div class="form-group p-grid">
+              <label class="control-label p-col-9">{{ 'IMPACT_DATA.AGRICULTURAL_ACTIVITIES' | translate }}</label>
+              <div class="p-col-3 no-padding">
+                <input
+                  (number)="bankingImpact.agriculturalActivities = $event"
+                  [stringToNumber]="
+                    bankingImpact.agriculturalActivities != null
+                      ? bankingImpact.agriculturalActivities.toString(10)
+                      : '0'
+                  "
+                  number-format
+                  (keydown)="onDelete($event)"
+                  pInputText
+                  type="text"
+                  name="agriculturalActivities"
+                />
+              </div>
+            </div>
+            <div class="form-group p-grid">
+              <label class="control-label p-col-9">{{ 'IMPACT_DATA.INDUSTRY_MANUFACTURING' | translate }}</label>
+              <div class="p-col-3 no-padding">
+                <input
+                  (number)="bankingImpact.industryAndManufacturing = $event"
+                  [stringToNumber]="
+                    bankingImpact.industryAndManufacturing != null
+                      ? bankingImpact.industryAndManufacturing.toString(10)
+                      : '0'
+                  "
+                  number-format
+                  (keydown)="onDelete($event)"
+                  pInputText
+                  type="text"
+                  name="industryAndManufacturing"
+                />
+              </div>
+            </div>
+            <div class="form-group p-grid">
+              <label class="control-label p-col-9">Services</label>
+              <div class="p-col-3 no-padding">
+                <input
+                  (number)="bankingImpact.services = $event"
+                  [stringToNumber]="bankingImpact.services != null ? bankingImpact.services.toString(10) : '0'"
+                  number-format
+                  (keydown)="onDelete($event)"
+                  pInputText
+                  type="text"
+                  name="services"
+                />
+              </div>
+            </div>
+            <div class="form-group p-grid">
+              <label class="control-label p-col-9">Infrastructure</label>
+              <div class="p-col-3 no-padding">
+                <input
+                  (number)="bankingImpact.infrastructure = $event"
+                  [stringToNumber]="
+                    bankingImpact.infrastructure != null ? bankingImpact.infrastructure.toString(10) : '0'
+                  "
+                  number-format
+                  (keydown)="onDelete($event)"
+                  pInputText
+                  type="text"
+                  name="infrastructure"
+                />
+              </div>
+            </div>
+            <div class="form-group p-grid">
+              <label class="control-label p-col-9">{{ 'IMPACT_DATA.CONSUMPTION_OTHERS' | translate }}</label>
+              <div class="p-col-3 no-padding">
+                <input
+                  (number)="bankingImpact.consumption = $event"
+                  [stringToNumber]="bankingImpact.consumption != null ? bankingImpact.consumption.toString(10) : '0'"
+                  number-format
+                  (keydown)="onDelete($event)"
+                  pInputText
+                  type="text"
+                  name="consumption"
+                />
+              </div>
+            </div>
+          </div>
+        </div>
+      </p-fieldset>
+      <p-fieldset legend="{{ 'IMPACT_DATA.GEOGRAPHICAL_COVERAGE' | translate }}">
+        <div class="form-group p-grid">
+          <label class="control-label p-col-9">{{ 'IMPACT_DATA.NUMBER_BRANCHES' | translate }}</label>
+          <div class="p-col-3 no-padding">
+            <input
+              (number)="bankingImpact.numberOfBranches = $event"
+              [stringToNumber]="
+                bankingImpact.numberOfBranches != null ? bankingImpact.numberOfBranches.toString(10) : '0'
+              "
+              number-format
+              (keydown)="onDelete($event)"
+              pInputText
+              type="text"
+              name="numberOfBranches"
+            />
+          </div>
+        </div>
+        <div class="form-group p-grid">
+          <label class="control-label p-col-9">{{ 'IMPACT_DATA.NUMBER_BRANCHES_OUTSIDE' | translate }}</label>
+          <div class="p-col-3 no-padding">
+            <input
+              (number)="bankingImpact.numberOfBranchesOutsideCapitalCity = $event"
+              [stringToNumber]="
+                bankingImpact.numberOfBranchesOutsideCapitalCity != null
+                  ? bankingImpact.numberOfBranchesOutsideCapitalCity.toString(10)
+                  : '0'
+              "
+              number-format
+              (keydown)="onDelete($event)"
+              pInputText
+              type="text"
+              name="industryAndManufacturing"
+            />
+          </div>
+        </div>
+      </p-fieldset>
+      <p-fieldset legend="{{ 'IMPACT_DATA.INTERNAL_DOCUMENTATION' | translate }}">
+        <div class="form-group p-grid">
+          <label class="control-label p-col-9">{{ 'IMPACT_DATA.SIGNED_AUDITED_ACCOUNTS' | translate }}</label>
+          <div class="p-col-3 no-padding">
+            <p-radioButton
+              [name]="operation + 'SignedAuditedAccountsTrue'"
+              [value]="true"
+              label="Yes"
+              [(ngModel)]="bankingImpact.signedAuditedAccounts"
+            ></p-radioButton>
+            <p-radioButton
+              [name]="operation + 'SignedAuditedAccountsFalse'"
+              [value]="false"
+              label="No"
+              [(ngModel)]="bankingImpact.signedAuditedAccounts"
+            ></p-radioButton>
+          </div>
+        </div>
+        <div class="form-group p-grid">
+          <label class="control-label p-col-9">{{ 'IMPACT_DATA.CONFIRMATION_LETTER' | translate }}</label>
+          <div class="p-col-3 no-padding">
+            <p-radioButton
+              [name]="operation + 'confirmationLetterFromAuditorsTrue'"
+              [value]="true"
+              label="Yes"
+              [(ngModel)]="bankingImpact.confirmationLetterFromAuditors"
+            ></p-radioButton>
+            <p-radioButton
+              [name]="operation + 'confirmationLetterFromAuditorsFalse'"
+              [value]="false"
+              label="No"
+              [(ngModel)]="bankingImpact.confirmationLetterFromAuditors"
+            ></p-radioButton>
+          </div>
+        </div>
+      </p-fieldset>
+    </div>
+    <div class="p-col-6 sm-12">
+      <div class="p-grid">
+        <p-tabView styleClass="fieldset-tab">
+          <p-tabPanel header="Net Loan Portfolio per type of client">
+            <div class="form-group p-grid">
+              <label class="control-label p-col-9">{{ 'IMPACT_DATA.TOTAL_LOAN_PORTFOLIO' | translate }}</label>
+              <div class="p-col-3 no-padding">
+                <input
+                  (number)="bankingImpact.totalLoanPortfolio = $event"
+                  [stringToNumber]="
+                    bankingImpact.totalLoanPortfolio != null ? bankingImpact.totalLoanPortfolio.toString(10) : '0'
+                  "
+                  number-format
+                  (keydown)="onDelete($event)"
+                  pInputText
+                  type="text"
+                  name="tlp"
+                />
+              </div>
+            </div>
+            <div class="form-group p-grid">
+              <label class="control-label p-col-9">% {{ 'IMPACT_DATA.OF_BORROWERS_THAT_NEVER_HAD' | translate }}</label>
+              <div class="p-col-3 no-padding">
+                <input
+                  (number)="bankingImpact.percentage = $event"
+                  [stringToNumber]="bankingImpact.percentage != null ? bankingImpact.percentage.toString(10) : '0'"
+                  number-format
+                  (keydown)="onDelete($event)"
+                  pInputText
+                  type="text"
+                  name="percentage"
+                />
+              </div>
+            </div>
+            <div class="form-group p-grid">
+              <label class="control-label p-col-9">{{ 'IMPACT_DATA.TOTAL_CONSUMER_LOAN_PORTFOLIO' | translate }}</label>
+              <div class="p-col-3 no-padding">
+                <input
+                  (number)="bankingImpact.totalConsumerLoanPortfolio = $event"
+                  [stringToNumber]="
+                    bankingImpact.totalConsumerLoanPortfolio != null
+                      ? bankingImpact.totalConsumerLoanPortfolio.toString(10)
+                      : '0'
+                  "
+                  number-format
+                  (keydown)="onDelete($event)"
+                  pInputText
+                  type="text"
+                  name="totalConsumerLoanPortfolio"
+                />
+              </div>
+            </div>
+            <div class="form-group p-grid">
+              <label class="control-label p-col-9">{{ 'IMPACT_DATA.TOTAL_SMALL_ENTERPRISES' | translate }}</label>
+              <div class="p-col-3 no-padding">
+                <input
+                  (number)="bankingImpact.totalSmallEntreprisesLoanPortfolio = $event"
+                  [stringToNumber]="
+                    bankingImpact.totalSmallEntreprisesLoanPortfolio != null
+                      ? bankingImpact.totalSmallEntreprisesLoanPortfolio.toString(10)
+                      : '0'
+                  "
+                  number-format
+                  (keydown)="onDelete($event)"
+                  pInputText
+                  type="text"
+                  name="totalSmallEntreprisesLoanPortfolio"
+                />
+              </div>
+            </div>
+            <div class="form-group p-grid">
+              <label class="control-label p-col-9">{{ 'IMPACT_DATA.TOTAL_CORPORATE_LOAN' | translate }}</label>
+              <div class="p-col-3 no-padding">
+                <input
+                  (number)="bankingImpact.totalCorporateLoanPortfolio = $event"
+                  [stringToNumber]="
+                    bankingImpact.totalCorporateLoanPortfolio != null
+                      ? bankingImpact.totalCorporateLoanPortfolio.toString(10)
+                      : '0'
+                  "
+                  number-format
+                  (keydown)="onDelete($event)"
+                  pInputText
+                  type="text"
+                  name="totalCorporateLoanPortfolio"
+                />
+              </div>
+            </div>
+            <div class="form-group p-grid">
+              <label class="control-label p-col-9">{{ 'IMPACT_DATA.TOTAL_LOAN_FINANCIAL' | translate }}</label>
+              <div class="p-col-3 no-padding">
+                <input
+                  (number)="bankingImpact.totalLoanPortfolioFinancialInsitutions = $event"
+                  [stringToNumber]="
+                    bankingImpact.totalLoanPortfolioFinancialInsitutions != null
+                      ? bankingImpact.totalLoanPortfolioFinancialInsitutions.toString(10)
+                      : '0'
+                  "
+                  number-format
+                  (keydown)="onDelete($event)"
+                  pInputText
+                  type="text"
+                  name="totalLoanPortfolioFinancialInsitutions"
+                />
+              </div>
+            </div>
+            <div class="form-group p-grid">
+              <label class="control-label p-col-9">Loans disbursed during the year</label>
+              <div class="p-col-3 no-padding">
+                <input pInputText type="text" name="Loansdisbursedduringtheyear" />
+              </div>
+            </div>
+            <div class="form-group p-grid">
+              <label class="control-label p-col-9">Total housing loan portfolio</label>
+              <div class="p-col-3 no-padding">
+                <input
+                  (number)="bankingImpact.totalHousingLoanPortfolio = $event"
+                  [stringToNumber]="
+                    bankingImpact.totalHousingLoanPortfolio != null
+                      ? bankingImpact.totalHousingLoanPortfolio.toString(10)
+                      : '0'
+                  "
+                  number-format
+                  (keydown)="onDelete($event)"
+                  pInputText
+                  type="text"
+                  name="totalHousingLoanPortfolio"
+                />
+              </div>
+            </div>
+            <div class="form-group p-grid">
+              <label class="control-label p-col-9">Net loan portfolio</label>
+              <div class="p-col-3 no-padding">
+                <input
+                  (number)="bankingImpact.netLoanportfolio = $event"
+                  [stringToNumber]="
+                    bankingImpact.netLoanportfolio != null ? bankingImpact.netLoanportfolio.toString(10) : '0'
+                  "
+                  number-format
+                  (keydown)="onDelete($event)"
+                  pInputText
+                  type="text"
+                  name="netLoanportfolio"
+                />
+              </div>
+            </div>
+            <div class="form-group p-grid">
+              <label class="control-label p-col-9"
+                >Total Medium Entreprises loan portfolio (>100 000 € and < 2 000 000 €)</label
+              >
+              <div class="p-col-3 no-padding">
+                <input
+                  (number)="bankingImpact.totalMediumEntreprisesLoanPortfolio = $event"
+                  [stringToNumber]="
+                    bankingImpact.totalMediumEntreprisesLoanPortfolio != null
+                      ? bankingImpact.totalMediumEntreprisesLoanPortfolio.toString(10)
+                      : '0'
+                  "
+                  number-format
+                  (keydown)="onDelete($event)"
+                  pInputText
+                  type="text"
+                  name="totalMediumEntreprisesLoanPortfolio"
+                />
+              </div>
+            </div>
+            <div class="form-group p-grid">
+              <label class="control-label p-col-9">Total loan portfolio to governments/public bodies</label>
+              <div class="p-col-3 no-padding">
+                <input
+                  (number)="bankingImpact.totalLoanPortfolioGovernments = $event"
+                  [stringToNumber]="
+                    bankingImpact.totalLoanPortfolioGovernments != null
+                      ? bankingImpact.totalLoanPortfolioGovernments.toString(10)
+                      : '0'
+                  "
+                  number-format
+                  (keydown)="onDelete($event)"
+                  pInputText
+                  type="text"
+                  name="totalLoanPortfolioGovernments"
+                />
+              </div>
+            </div>
+          </p-tabPanel>
+          <p-tabPanel header="Other operational indicators">
+            <div class="form-group p-grid">
+              <label class="control-label p-col-9"
+                >% of loans disbursed within 12 days of submission of complete request</label
+              >
+              <div class="p-col-3 no-padding">
+                <input
+                  (number)="bankingImpact.percentageOfLoansDisbursedWithinTwelveDays = $event"
+                  [stringToNumber]="
+                    bankingImpact.percentageOfLoansDisbursedWithinTwelveDays != null
+                      ? bankingImpact.percentageOfLoansDisbursedWithinTwelveDays.toString(10)
+                      : '0'
+                  "
+                  number-format
+                  (keydown)="onDelete($event)"
+                  pInputText
+                  type="text"
+                  name="percentageOfLoansDisbursedWithinTwelveDays"
+                />
+              </div>
+            </div>
+            <div class="form-group p-grid">
+              <label class="control-label p-col-9">Number of Temporary employees</label>
+              <div class="p-col-3 no-padding">
+                <input
+                  (number)="bankingImpact.numberOfTemporaryEmployees = $event"
+                  [stringToNumber]="
+                    bankingImpact.numberOfTemporaryEmployees != null
+                      ? bankingImpact.numberOfTemporaryEmployees.toString(10)
+                      : '0'
+                  "
+                  number-format
+                  (keydown)="onDelete($event)"
+                  pInputText
+                  type="text"
+                  name="numberOfTemporaryEmployees"
+                />
+              </div>
+            </div>
+            <div class="form-group p-grid">
+              <label class="control-label p-col-9">Number of Temporary Female employees</label>
+              <div class="p-col-3 no-padding">
+                <input
+                  (number)="bankingImpact.numberOfTemporaryFemaleEmployees = $event"
+                  [stringToNumber]="
+                    bankingImpact.numberOfTemporaryFemaleEmployees != null
+                      ? bankingImpact.numberOfTemporaryFemaleEmployees.toString(10)
+                      : '0'
+                  "
+                  number-format
+                  (keydown)="onDelete($event)"
+                  pInputText
+                  type="text"
+                  name="numberOfTemporaryFemaleEmployees"
+                />
+              </div>
+            </div>
+            <div class="form-group p-grid">
+              <label class="control-label p-col-9">Number of departures</label>
+              <div class="p-col-3 no-padding">
+                <input
+                  (number)="bankingImpact.numberOfDepartures = $event"
+                  [stringToNumber]="
+                    bankingImpact.numberOfDepartures != null ? bankingImpact.numberOfDepartures.toString(10) : '0'
+                  "
+                  number-format
+                  (keydown)="onDelete($event)"
+                  pInputText
+                  type="text"
+                  name="numberOfDepartures"
+                />
+              </div>
+            </div>
+            <div class="form-group p-grid">
+              <label class="control-label p-col-9"
+                >Total salaries paid (including social security, benefits…) : Full Time wages for female</label
+              >
+              <div class="p-col-3 no-padding">
+                <input
+                  (number)="bankingImpact.fullTimeWagesFemale = $event"
+                  [stringToNumber]="
+                    bankingImpact.fullTimeWagesFemale != null ? bankingImpact.fullTimeWagesFemale.toString(10) : '0'
+                  "
+                  number-format
+                  (keydown)="onDelete($event)"
+                  pInputText
+                  type="text"
+                  name="fullTimeWagesFemale"
+                />
+              </div>
+            </div>
+            <div class="form-group p-grid">
+              <label class="control-label p-col-9">Number of employees trained</label>
+              <div class="p-col-3 no-padding">
+                <input
+                  (number)="bankingImpact.numberOfEmployeesTrained = $event"
+                  [stringToNumber]="
+                    bankingImpact.numberOfEmployeesTrained != null
+                      ? bankingImpact.numberOfEmployeesTrained.toString(10)
+                      : '0'
+                  "
+                  number-format
+                  (keydown)="onDelete($event)"
+                  pInputText
+                  type="text"
+                  name="numberOfEmployeesTrained"
+                />
+              </div>
+            </div>
+            <div class="form-group p-grid">
+              <label class="control-label p-col-9"
+                >Other taxes paid locally (VAT, withholding…) (as in cash flow statement)</label
+              >
+              <div class="p-col-3 no-padding">
+                <input
+                  (number)="bankingImpact.otherTaxesPaidLocally = $event"
+                  [stringToNumber]="
+                    bankingImpact.otherTaxesPaidLocally != null ? bankingImpact.otherTaxesPaidLocally.toString(10) : '0'
+                  "
+                  number-format
+                  (keydown)="onDelete($event)"
+                  pInputText
+                  type="text"
+                  name="otherTaxesPaidLocally"
+                />
+              </div>
+            </div>
+            <div class="form-group p-grid">
+              <label class="control-label p-col-9"
+                >List of memberships and partnerships (Smart Campaign, CGAP, Foundations…)</label
+              >
+              <div class="p-col-3 no-padding">
+                <input
+                  (number)="bankingImpact.listOfMembershipsAndPartnerships = $event"
+                  [stringToNumber]="
+                    bankingImpact.listOfMembershipsAndPartnerships != null
+                      ? bankingImpact.listOfMembershipsAndPartnerships.toString(10)
+                      : '0'
+                  "
+                  number-format
+                  (keydown)="onDelete($event)"
+                  pInputText
+                  type="text"
+                  name="listOfMembershipsAndPartnerships"
+                />
+              </div>
+            </div>
+            <div class="form-group p-grid">
+              <label class="control-label p-col-9">Number of Full Time employees</label>
+              <div class="p-col-3 no-padding">
+                <input
+                  (number)="bankingImpact.numberOfFullTimeEmployees = $event"
+                  [stringToNumber]="
+                    bankingImpact.numberOfFullTimeEmployees != null
+                      ? bankingImpact.numberOfFullTimeEmployees.toString(10)
+                      : '0'
+                  "
+                  number-format
+                  (keydown)="onDelete($event)"
+                  pInputText
+                  type="text"
+                  name="numberOfFullTimeEmployees"
+                />
+              </div>
+            </div>
+            <div class="form-group p-grid">
+              <label class="control-label p-col-9">Number of Full Time Female employees</label>
+              <div class="p-col-3 no-padding">
+                <input
+                  (number)="bankingImpact.numberOfFullTimeFemaleEmployees = $event"
+                  [stringToNumber]="
+                    bankingImpact.numberOfFullTimeFemaleEmployees != null
+                      ? bankingImpact.numberOfFullTimeFemaleEmployees.toString(10)
+                      : '0'
+                  "
+                  number-format
+                  (keydown)="onDelete($event)"
+                  pInputText
+                  type="text"
+                  name="numberOfFullTimeFemaleEmployees"
+                />
+              </div>
+            </div>
+            <div class="form-group p-grid">
+              <label class="control-label p-col-9">Number of jobs ceated during the year</label>
+              <div class="p-col-3 no-padding">
+                <input
+                  (number)="bankingImpact.numberOfJobsCeatedDuringYear = $event"
+                  [stringToNumber]="
+                    bankingImpact.numberOfJobsCeatedDuringYear != null
+                      ? bankingImpact.numberOfJobsCeatedDuringYear.toString(10)
+                      : '0'
+                  "
+                  number-format
+                  (keydown)="onDelete($event)"
+                  pInputText
+                  type="text"
+                  name="numberOfJobsCeatedDuringYear"
+                />
+              </div>
+            </div>
+
+            <div class="form-group p-grid">
+              <label class="control-label p-col-9"
+                >Total salaries paid (including social security, benefits…) : Full Time wages</label
+              >
+              <div class="p-col-3 no-padding">
+                <input
+                  (number)="bankingImpact.fullTimeWages = $event"
+                  [stringToNumber]="
+                    bankingImpact.fullTimeWages != null ? bankingImpact.fullTimeWages.toString(10) : '0'
+                  "
+                  number-format
+                  (keydown)="onDelete($event)"
+                  pInputText
+                  type="text"
+                  name="fullTimeWages"
+                />
+              </div>
+            </div>
+
+            <div class="form-group p-grid">
+              <label class="control-label p-col-9">Training expense</label>
+              <div class="p-col-3 no-padding">
+                <input
+                  (number)="bankingImpact.trainingExpense = $event"
+                  [stringToNumber]="
+                    bankingImpact.trainingExpense != null ? bankingImpact.trainingExpense.toString(10) : '0'
+                  "
+                  number-format
+                  (keydown)="onDelete($event)"
+                  pInputText
+                  type="text"
+                  name="trainingExpense"
+                />
+              </div>
+            </div>
+
+            <div class="form-group p-grid">
+              <label class="control-label p-col-9">Income taxes (as in cash flow statement)</label>
+              <div class="p-col-3 no-padding">
+                <input
+                  (number)="bankingImpact.incomeTaxes = $event"
+                  [stringToNumber]="bankingImpact.incomeTaxes != null ? bankingImpact.incomeTaxes.toString(10) : '0'"
+                  number-format
+                  (keydown)="onDelete($event)"
+                  pInputText
+                  type="text"
+                  name="incomeTaxes"
+                />
+              </div>
+            </div>
+
+            <div class="form-group p-grid">
+              <label class="control-label p-col-9"
+                >List of certifications and endorsements (ISO, HACCP, Labour standards…)</label
+              >
+              <div class="p-col-3 no-padding">
+                <input
+                  (number)="bankingImpact.listOfCertificationsAndEndorsements = $event"
+                  [stringToNumber]="
+                    bankingImpact.listOfCertificationsAndEndorsements != null
+                      ? bankingImpact.listOfCertificationsAndEndorsements.toString(10)
+                      : '0'
+                  "
+                  number-format
+                  (keydown)="onDelete($event)"
+                  pInputText
+                  type="text"
+                  name="listOfCertificationsAndEndorsements"
+                />
+              </div>
+            </div>
+          </p-tabPanel>
+        </p-tabView>
+      </div>
+      <div class="p-grid">
+        <p-accordion styleClass="accordion-header-btn">
+          <p-accordionTab>
+            <p-header>
+              <div class="p-grid">
+                <div class="p-col-8 accordion-header-title">Other Indicators</div>
+                <div class="p-col-4 no-padding" align="right">
+                  <!-- <button pButton class="orange-border-btn icon-btn" icon="pi pi-plus" (click)="AddImpactIndicator=true;indicatorOperation='add'"></button> -->
+                  <button
+                    pButton
+                    class="orange-border-btn icon-btn"
+                    icon="pi pi-plus"
+                    (click)="addImpactIndicator()"
+                  ></button>
+                </div>
+              </div>
+            </p-header>
+            <div *ngIf="otherIndicators.length == 0" class="section-not-found">No Other indicator found</div>
+            <p-table
+              #indicatorTable
+              *ngIf="otherIndicators.length != 0"
+              [columns]="colsOtherIndicator"
+              [value]="otherIndicators"
+              [scrollable]="true"
+              scrollHeight="6.25rem"
+              [totalRecords]="otherIndicators.length"
+              [paginator]="true"
+              [rows]="3"
+              (onPage)="onPageChange($event, 'indicator')"
+            >
+              <ng-template pTemplate="caption">
+                <div class="table-search-container">
+                  <input
+                    type="text"
+                    pInputText
+                    size="50"
+                    [(ngModel)]="indicatorFilterWord"
+                    placeholder="Search"
+                    (keyup)="filterDataPage('indicator')"
+                    class="table-search"
+                  />
+                </div>
+              </ng-template>
+              <ng-template pTemplate="header" let-columns>
+                <tr>
+                  <th *ngFor="let col of colsOtherIndicator" [pSortableColumn]="col.field">
+                    {{ col.header }}
+                    <p-sortIcon
+                      [field]="col.field"
+                      ariaLabel="Activate to sort"
+                      ariaLabelDesc="Activate to sort in descending order"
+                      ariaLabelAsc="Activate to sort in ascending order"
+                    ></p-sortIcon>
+                  </th>
+                  <th class="tab-col-btn"></th>
+                </tr>
+              </ng-template>
+              <ng-template pTemplate="body" let-oi let-rowIndex="rowIndex">
+                <tr (dblclick)="editImpactIndicator(oi, rowIndex)">
+                  <td>
+                    {{ oi.indicator ? oi.indicator.name : '-' }}
+                  </td>
+                  <td>
+                    {{ oi.value ? oi.value : ('-' | numberFormat) }}
+                  </td>
+
+                  <td class="tab-col-btn">
+                    <button
+                      pButton
+                      icon="fa fa-pencil"
+                      class="icon-btn blue-border-btn"
+                      (click)="editImpactIndicator(oi, rowIndex)"
+                    ></button>
+                  </td>
+                </tr>
+              </ng-template>
+              <ng-template pTemplate="emptymessage" let-columns>
+                <tr class="no-record-found">
+                  <td [attr.colspan]="2">No records found</td>
+                </tr>
+              </ng-template>
+            </p-table>
+          </p-accordionTab>
+          <p-accordionTab>
+            <p-header>
+              <div class="p-grid">
+                <div class="p-col-8 accordion-header-title">Accident</div>
+                <div class="p-col-4 no-padding" align="right">
+                  <!-- <button pButton class="orange-border-btn icon-btn" icon="pi pi-plus" (click)="displayAddImpactAccident=true;accidentOperation='add'"></button> -->
+                  <button
+                    pButton
+                    class="orange-border-btn icon-btn"
+                    icon="pi pi-plus"
+                    (click)="addImpactAccident()"
+                  ></button>
+                </div>
+              </div>
+            </p-header>
+            <div *ngIf="impactAccidents.length == 0" class="section-not-found">No Accidents found</div>
+            <p-table
+              #accidentTable
+              *ngIf="impactAccidents.length != 0"
+              [columns]="colsImpactAccidents"
+              [value]="impactAccidents"
+              [scrollable]="true"
+              scrollHeight="6.25rem"
+              [totalRecords]="impactAccidents.length"
+              [paginator]="true"
+              [rows]="3"
+              (onPage)="onPageChange($event, 'accident')"
+            >
+              <ng-template pTemplate="caption">
+                <div class="table-search-container">
+                  <input
+                    type="text"
+                    pInputText
+                    size="50"
+                    [(ngModel)]="accidentFilterWord"
+                    placeholder="Search"
+                    (keyup)="filterDataPage('accident')"
+                    class="table-search"
+                  />
+                </div>
+              </ng-template>
+              <ng-template pTemplate="header" let-columns>
+                <tr>
+                  <th *ngFor="let col of colsImpactAccidents" [pSortableColumn]="col.field">
+                    {{ col.header }}
+                    <p-sortIcon
+                      [field]="col.field"
+                      ariaLabel="Activate to sort"
+                      ariaLabelDesc="Activate to sort in descending order"
+                      ariaLabelAsc="Activate to sort in ascending order"
+                    ></p-sortIcon>
+                  </th>
+                  <th class="tab-col-btn"></th>
+                </tr>
+              </ng-template>
+              <ng-template pTemplate="body" let-ia let-rowIndex="rowIndex">
+                <!-- <tr (dblclick)="editAccident(ia,rowIndex);displayAddImpactAccident=true"> -->
+                <tr (dblclick)="editImpactAccident(ia, rowIndex)">
+                  <td>
+                    {{ ia.indicator ? ia.indicator.accidentType : '-' }}
+                  </td>
+                  <td>
+                    {{ ia.numberOfAccident ? ia.numberOfAccident : ('-' | numberFormat) }}
+                  </td>
+                  <td>
+                    <div [froalaView]="ia.comment ? ia.comment : '-'"></div>
+                  </td>
+
+                  <td class="tab-col-btn">
+                    <button
+                      pButton
+                      icon="fa fa-pencil"
+                      class="icon-btn blue-border-btn"
+                      (click)="editImpactAccident(ia, rowIndex)"
+                    ></button>
+                  </td>
+                </tr>
+              </ng-template>
+              <ng-template pTemplate="emptymessage" let-columns>
+                <tr class="no-record-found">
+                  <td [attr.colspan]="2">No records found</td>
+                </tr>
+              </ng-template>
+            </p-table>
+          </p-accordionTab>
+        </p-accordion>
+      </div>
+    </div>
+  </div>
+</div>
+<p-footer>
+  <button type="button" pButton label="Cancel" (click)="cancel()" class="gray-btn"></button>
+  <button type="submit" pButton (click)="saveBankingImpact()" label="Save" class="orange-btn"></button>
+</p-footer>
+
+<p-toast></p-toast>

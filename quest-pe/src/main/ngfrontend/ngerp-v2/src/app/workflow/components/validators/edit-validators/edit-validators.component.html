@@ -1,0 +1,59 @@
+<div class="header-component p-grid">
+  <div class="p-col-12">
+    <label class="component-title"> {{ componentTitle }}</label>
+  </div>
+</div>
+<div class="p-grid">
+  <div class="p-col-12">
+    <p-fieldset legend="{{ 'WORKFLOW.ALL_TEAMS' | translate }}">
+      <p-tree
+        [value]="lastTeamGroupListTreeNodeFormat"
+        selectionMode="checkbox"
+        [(selection)]="selectedValidatorsTreeNodeFormat"
+        (selectionChange)="onSelectionChangePTree()"
+        [metaKeySelection]="false"
+        [styleClass]="'my-tree'"
+      ></p-tree>
+    </p-fieldset>
+  </div>
+  <div *ngIf="showValidationContext" class="p-col-12">
+    <p-fieldset legend="{{ 'WORKFLOW.VALIDATORS' | translate }}">
+      <div class="p-grid container">
+        <div class="p-col-1">
+          <div class="p-grid">
+            <div class="p-col-12" align="center"><i class="fas fa-check-circle font-size"></i></div>
+            <div class="p-col-12" align="center">{{ this.data.transitionItem.source.label }}</div>
+          </div>
+        </div>
+        <div class="p-col-1">
+          <div class="p-grid">
+            <div class="p-col-12">
+              <i class="fas fa-long-arrow-alt-right font-size"></i>
+            </div>
+          </div>
+        </div>
+        <div class="p-col-1">
+          <div class="p-grid">
+            <div class="p-col-12" align="center"><i class="fas fa-check-circle font-size"></i></div>
+            <div class="p-col-12" align="center">{{ this.data.transitionItem.destination.label }}</div>
+          </div>
+        </div>
+      </div>
+      <p-chips [disabled]="true" [(ngModel)]="chips">
+        <ng-template let-item pTemplate="item" class="template-style">
+          <i [class]="item.icon"></i> {{ item.label }}
+        </ng-template>
+      </p-chips>
+    </p-fieldset>
+  </div>
+</div>
+<p-footer class="p-col-12 footer-dialog" align="right">
+  <button
+    type="button"
+    pButton
+    (click)="cancel()"
+    label="{{ 'BUTTON.CANCEL' | translate }}"
+    class="gray-btn ui-button-secondary"
+  ></button>
+  <button type="button" pButton (click)="save()" label="{{ 'BUTTON.SAVE' | translate }}" class="orange-btn"></button>
+</p-footer>

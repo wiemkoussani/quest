@@ -1,0 +1,72 @@
+<div
+  [ngClass]="{
+    'checklist-taskId-and-validation-height': data.checklistTaskId != null || data.validationChecklistTaskId != null,
+    'other-height': !(data.checklistTaskId != null || data.validationChecklistTaskId != null)
+  }"
+>
+  <p-fieldset class="p-col-12" legend="Process Step Information">
+    <div class="p-grid">
+      <div class="p-col-12">
+        <label class="control-label">Deal Name</label>
+        <span> {{ taskDetails?.dealName }}</span>
+      </div>
+      <div class="p-col-5">
+        <label class="control-label">Process Name</label>
+        <span> {{ taskDetails?.processName }}</span>
+      </div>
+      <div class="p-col-7">
+        <label class="control-label">Process Description</label>
+        <span> {{ taskDetails?.processDescription }}</span>
+      </div>
+      <div class="p-col-5">
+        <label class="control-label">Step Name</label>
+        <span>
+          {{ taskDetails?.stepName }} ( {{ taskDetails?.currentStepRank }} / {{ taskDetails?.totalProcessStep }} )</span
+        >
+      </div>
+
+      <div *ngIf="data.validationChecklistTaskId" class="p-col-5">
+        <label class="control-label">Submitted by </label>
+        <span> {{ taskDetails?.asigneeName }}</span>
+      </div>
+      <div class="p-col-5">
+        <label class="control-label">Step Description</label>
+        <span> {{ taskDetails?.stepDescription }}</span>
+      </div>
+      <div *ngIf="data.validationChecklistTaskId" class="p-col-5">
+        <label class="control-label">Submission Date </label>
+        <span> {{ taskDetails?.submissionDate | date : 'dd/MM/yyyy' }}</span>
+      </div>
+      <div *ngIf="taskDetails.reasonOfRejection != null && validation" class="p-grid shareholder-val">
+        <div class="p-col-12">
+          <p>Reason of Rejection</p>
+          <label [froalaView]="taskDetails?.reasonOfRejection"></label>
+        </div>
+      </div>
+    </div>
+    <!--  {{taskDetails | json}}-->
+  </p-fieldset>
+  <div class="p-grid">
+    <div class="p-col-5">
+      <p-fieldset legend="Process Steps">
+        <q-ordered-items
+          [lastReachedRank]="lastReachedRank"
+          [items]="reachedSteps"
+          [isEditMode]="false"
+          [readonly]="false"
+        >
+        </q-ordered-items>
+      </p-fieldset>
+    </div>
+    <div
+      [ngClass]="{
+        'checklist-taskId-and-validation-height-2':
+          data.checklistTaskId != null || data.validationChecklistTaskId != null,
+        'other-height': !(data.checklistTaskId != null || data.validationChecklistTaskId != null)
+      }"
+      class="p-col-7 scroll"
+    >
+      <div #ChecklistContainer></div>
+    </div>
+  </div>
+</div>

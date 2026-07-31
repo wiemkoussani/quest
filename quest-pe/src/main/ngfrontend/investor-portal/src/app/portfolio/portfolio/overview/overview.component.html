@@ -1,0 +1,428 @@
+<div class="p-col-12 portfolio-overview-content">
+  <!--PROFIL-->
+  <div class="p-col-6 lg-6 sm-12">
+    <p-fieldset legend="Profil">
+      <div class="p-col-12 no-padding">
+        <div class="p-col-12 no-padding">
+          <div class="block-border widget">
+            <h4>About the company</h4>
+            <div class="form-group">
+              <label class="control-label p-col-5">Name</label>
+              <div>
+                <label class="value-label">{{ overview.name }}</label>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label class="control-label p-col-5">Shortname</label>
+              <div>
+                <label class="value-label">{{ overview.shortName }}</label>
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="control-label p-col-5">Parent group</label>
+              <div>
+                <label class="value-label">{{ overview.parentGroup }}</label>
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="control-label p-col-5">Country (HQ)</label>
+              <div>
+                <label class="value-label">{{ overview.country }}</label>
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="control-label p-col-5">Countries of operations</label>
+              <div>
+                <label class="value-label">{{ overview.countriesOfOperation }}</label>
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="control-label p-col-5">Sector (GICS)</label>
+              <div>
+                <label class="value-label">{{ overview.sector }}</label>
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="control-label p-col-5">Company status</label>
+              <div>
+                <label class="value-label">{{ overview.status }}</label>
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="control-label p-col-5">Website</label>
+              <div>
+                <label class="value-label">{{ overview.website }}</label>
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="control-label p-col-5">Auditor</label>
+              <div>
+                <label class="value-label">{{ overview.auditor }}</label>
+              </div>
+            </div>
+            <div>
+              <p-accordion>
+                <p-accordionTab header="Business description">
+                  <div [froalaView]="overview.businessDescription" class="long-text"></div>
+                </p-accordionTab>
+              </p-accordion>
+            </div>
+          </div>
+        </div>
+
+        <!--About the deal-->
+
+        <div class="p-col-12">
+          <div class="block-border widget">
+            <h4>About the deal</h4>
+            <button
+              pButton
+              type="button"
+              style="float: right"
+              label="Co-investors"
+              class="blue-btn co-investors-btn"
+              (click)="showCoInvestorDialog()"
+            ></button>
+            <div class="form-group">
+              <label class="control-label p-col-5">Investment date</label>
+              <div>
+                <label class="value-label">{{ overview.investmentDate | date : 'dd/MM/yy' }}</label>
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="control-label p-col-5">Operation type</label>
+              <div>
+                <label class="value-label">{{ overview.operationType }}</label>
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="control-label p-col-5">Source type</label>
+              <div>
+                <label class="value-label">{{ overview.sourceType }}</label>
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="control-label p-col-5">Cash-in</label>
+              <div>
+                <label class="value-label">{{ overview.cashIn | numberFormat }}</label>
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="control-label p-col-5">Cash-out</label>
+              <div>
+                <label class="value-label">{{ overview.cashOut | numberFormat }}</label>
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="control-label p-col-5">inv.Equity</label>
+              <div>
+                <label class="value-label">{{ overview.equity | numberFormat }}</label>
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="control-label p-col-5">inv.Debt</label>
+              <div>
+                <label class="value-label">{{ overview.debt | numberFormat }}</label>
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="control-label p-col-5">Total invested</label>
+              <div>
+                <label class="value-label">{{ overview.totalInvested | numberFormat }}</label>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="p-col-12">
+        <div class="block-border widget">
+          <h4>Board of directors</h4>
+          <div class="form-group">
+            <label class="control-label p-col-5">Nb of board seats</label>
+            <div class="p-col-7">
+              <label class="value-label">{{ representatives.nbOfBoardSeats | numberFormat }}</label>
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="control-label p-col-5">Total nb of seats</label>
+            <div class="p-col-7">
+              <label class="value-label">{{ representatives.totalNbOfSeats | numberFormat }}</label>
+            </div>
+          </div>
+
+          <div *ngFor="let role of representatives.boardRepDealTeamRoles" class="form-group members">
+            <label class="control-label p-col-4">{{ role }}</label>
+            <div class="p-col-8">
+              <label *ngFor="let member of representatives.boardRepDealTeams[role]" class="value-label">{{
+                member
+              }}</label>
+            </div>
+          </div>
+          <!--           <div class="form-group">
+          <label class="control-label p-col-5">Board Reps (leads)</label>
+          <div class="p-col-7">
+            <label class="value-label">{{representatives.boardRepsLeads}}</label>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="control-label p-col-5">Board Reps (back-ups)</label>
+          <div class="p-col-7">
+            <label class="value-label">{{representatives.boardRepsBackups}}</label>
+          </div>
+
+        </div> -->
+        </div>
+      </div>
+      <!--Shareholders-->
+      <div class="p-col-12">
+        <div class="block-border widget">
+          <h4>Shareholders</h4>
+          <div class="p-col-12">
+            <highcharts-chart
+              *ngIf="updateFromInput && pieOptions.series.length > 0"
+              [Highcharts]="Highcharts"
+              [options]="pieOptions"
+              style="margin-right: 10px; width: 400px; height: 280px; display: block"
+            >
+            </highcharts-chart>
+            <div class="section-not-found" *ngIf="pieOptions.series.length == 0">
+              <i class="fas fa-chart-pie"></i> No shareholders' shares found for this company
+            </div>
+          </div>
+        </div>
+      </div>
+    </p-fieldset>
+    <div class="p-col-12 ESG-container">
+      <p-fieldset legend="ESG">
+        <div class="p-col-6 no-padding">
+          <div class="form-group">
+            <label class="control-label p-col-4">E&S category</label>
+            <div class="p-col-8">
+              <label class="value-label">{{ es }}</label>
+            </div>
+          </div>
+        </div>
+        <div class="p-col-12">
+          <h4>Applicable performance standards</h4>
+          <div class="p-col-12 APS">
+            <div *ngIf="socialAndEnvirAssess" class="ps">
+              <div class="APS-1 icon"></div>
+
+              <span>PS1 : Social and environmental assessment and management systems</span>
+            </div>
+            <div *ngIf="labAndworkCond" class="ps">
+              <div class="APS-2 icon"></div>
+              <span>PS2 : Labor and working conditions</span>
+            </div>
+            <div *ngIf="pollPrevent" class="ps">
+              <div class="APS-3 icon"></div>
+              <span> PS3 : Pollution prevention and abatement</span>
+            </div>
+            <div *ngIf="commHealthSafeSec" class="ps">
+              <div class="APS-4 icon"></div>
+              <span> PS4 : Community health, safety and security</span>
+            </div>
+
+            <div *ngIf="landAquiAndInvolReset" class="ps">
+              <div class="APS-5 icon"></div>
+
+              <span>PS5 : land acquisition and involuntary resettlement</span>
+            </div>
+
+            <div *ngIf="bioConvAndSustNatResMan" class="ps">
+              <div class="APS-6 icon"></div>
+              <span> PS6 : Biodiversity conversations and sustainable natural resource management</span>
+            </div>
+
+            <div *ngIf="indigenousPeoples" class="ps">
+              <div class="APS-7 icon"></div>
+              <span> PS7 : Indegenous peoples</span>
+            </div>
+
+            <div *ngIf="culturalHeritage" class="ps">
+              <div class="APS-8 icon"></div>
+              <span> PS8 : Cultural heritage</span>
+            </div>
+          </div>
+        </div>
+        <div class="p-col-12 no-padding" *featureToggle="'INVESTOR_PORTAL.OVERVIEW.RISK_RATINGS'">
+          <!--    -->
+          <h4>Risk rating</h4>
+          <p-table [value]="risks">
+            <ng-template pTemplate="header">
+              <tr>
+                <th>PS</th>
+                <th>Level at entry</th>
+                <th>Current/Exit level</th>
+              </tr>
+            </ng-template>
+            <ng-template pTemplate="body" let-risk>
+              <tr>
+                <td>{{ risk.name }}</td>
+                <td>{{ risk.levelatEntry }}</td>
+                <td>{{ risk.exitLevel }}</td>
+              </tr>
+            </ng-template>
+            <ng-template pTemplate="emptymessage">
+              <tr>
+                <td [attr.colspan]="3" style="text-align: center">No records found</td>
+              </tr>
+            </ng-template>
+          </p-table>
+        </div>
+        <div class="p-col-12 no-padding" *featureToggle="'INVESTOR_PORTAL.OVERVIEW.RISK_LEVELS'">
+          <!--       -->
+          <h4>Risk rating</h4>
+          <div class="form-group p-grid">
+            <div class="p-col-6">
+              <label class="control-label">Environmental Risk</label>
+            </div>
+            <div class="p-col-6">
+              {{ riskLevels.environmentalRisk }}
+            </div>
+          </div>
+          <div class="form-group p-grid">
+            <div class="p-col-6">
+              <label class="control-label">Social Risk</label>
+            </div>
+            <div class="p-col-6">
+              {{ riskLevels.socialRisk }}
+            </div>
+          </div>
+          <div class="form-group p-grid">
+            <div class="p-col-6">
+              <label class="control-label">Governance Risk</label>
+            </div>
+            <div class="p-col-6">
+              {{ riskLevels.governanceRisk }}
+            </div>
+          </div>
+        </div>
+      </p-fieldset>
+    </div>
+  </div>
+
+  <!--end-of-PROFIL-->
+  <!---Financials-->
+  <div class="p-col-6 lg-4 sm-12 no-padding" *featureToggle="'INVESTOR_PORTAL.OVERVIEW.FINANCIALS'">
+    <p-fieldset legend="Financials (Lcy)">
+      <ng-container #financialViewContainerRef> </ng-container>
+      <div class="p-col-12 no-padding">
+        <div class="widget">
+          <h4>Multiples at entry</h4>
+          <table class="static-table Multiples-at-entry">
+            <thead>
+              <tr>
+                <th></th>
+                <th>At entry</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th>EBITDA</th>
+                <td>{{ financial.multipleEbitda | numberFormat }}</td>
+              </tr>
+              <tr>
+                <th>P/E</th>
+                <td>{{ financial.pe | numberFormat }}</td>
+              </tr>
+              <tr>
+                <th>P/B</th>
+                <td>{{ financial.pb | numberFormat }}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </p-fieldset>
+  </div>
+  <!--end-Financials--->
+  <!---Investment & Cashflows-->
+  <div class="p-col-6 sm-12 no-padding">
+    <p-fieldset legend="Investment & Cashflows">
+      <div class="p-col-12 lg-12 sm-12 no-padding">
+        <p-table [value]="fundCashflows" [paginator]="true" [rows]="8">
+          <ng-template pTemplate="header">
+            <tr>
+              <th>Date</th>
+              <th>Transaction nature</th>
+              <th>Amount in Fcy</th>
+              <th>Amount in Lcy</th>
+              <th>Exchange rate</th>
+            </tr>
+          </ng-template>
+          <ng-template pTemplate="body" let-entry>
+            <tr>
+              <td>{{ entry.date | date : 'dd/MM/yy' }}</td>
+              <td>{{ entry.transactionNature }}</td>
+              <td>{{ entry.amountFcy | numberFormat }}</td>
+              <td>{{ entry.amountLcy | numberFormat }}</td>
+              <td>{{ entry.rate | numberFormat }}</td>
+            </tr>
+          </ng-template>
+          <ng-template pTemplate="emptymessage">
+            <tr>
+              <td [attr.colspan]="5" style="text-align: center">No records found</td>
+            </tr>
+          </ng-template>
+        </p-table>
+      </div>
+      <div class="p-col-6 lg-12 sm-12 no-padding">
+        <highcharts-chart
+          [Highcharts]="Highcharts"
+          [constructorType]="chartConstructor"
+          [options]="CashflowchartOptions"
+          style="width: 300px; height: 260px; display: block"
+        >
+        </highcharts-chart>
+      </div>
+    </p-fieldset>
+  </div>
+</div>
+<!---Investment & Cashflows-->
+
+<!--    Co-Investors Dialog     -->
+<p-dialog appendTo="body" [(visible)]="CoInvDialog" width="950" [resizable]="true">
+  <p-header> Co-Investors </p-header>
+  <ng-container>
+    <div class="p-col-12 no-padding">
+      <div class="p-col-12 no-padding">
+        <p-table [value]="coInvestors">
+          <ng-template pTemplate="header">
+            <tr>
+              <th>Name</th>
+              <th>Currency</th>
+              <th>Amount</th>
+              <th>Instrument</th>
+              <th>Sourced by</th>
+            </tr>
+          </ng-template>
+          <ng-template pTemplate="body" let-coinv>
+            <tr>
+              <td>{{ coinv.name }}</td>
+              <td>{{ coinv.currency }}</td>
+              <td>{{ coinv.amount | numberFormat }}</td>
+              <td>{{ coinv.instrument }}</td>
+              <td>{{ coinv.sourcedBy }}</td>
+            </tr>
+          </ng-template>
+          <ng-template pTemplate="emptymessage">
+            <tr>
+              <td [attr.colspan]="5" style="text-align: center">No records found</td>
+            </tr>
+          </ng-template>
+        </p-table>
+      </div>
+      <div class="p-col-12">
+        <highcharts-chart
+          [Highcharts]="Highcharts"
+          [constructorType]="chartConstructor"
+          [options]="CoInvPieOptions"
+          style="width: 200px; height: 300px; display: block"
+        >
+        </highcharts-chart>
+      </div>
+    </div>
+  </ng-container>
+</p-dialog>

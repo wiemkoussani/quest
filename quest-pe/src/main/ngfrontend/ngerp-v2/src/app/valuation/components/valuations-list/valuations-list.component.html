@@ -1,0 +1,182 @@
+<p-toast></p-toast>
+<div id="valuationSection">
+  <div class="header-component p-grid">
+    <div class="p-col-4">
+      <label class="component-title">{{ 'FUND.VALUATION_LIST' | translate }}</label>
+    </div>
+    <div class="p-col-8" align="right">
+      <button
+        id="addValuationBtn"
+        pButton
+        type="button"
+        label="{{ 'COMPONENT_NAME.ADD_NEW_VALUATION' | translate }}"
+        class="btn-add"
+        (click)="addValuation()"
+        *ngIf="!isGlobal && hasUpdateOperationAccess()"
+      ></button>
+    </div>
+    <!--  <p-toolbar >
+                                  <div class="ui-toolbar-group-right">
+                                    <button pButton icon="fa fa-cloud-download" type="button" Class="icon-btn icon-30 blue-border-icon"
+                                    (click)="exportValuations()" ></button>
+                                  </div>
+                                </p-toolbar> -->
+  </div>
+  <p-overlayPanel
+    [dismissable]="true"
+    [baseZIndex]="9999"
+    #op
+    styleClass="overlayPanel"
+    [showCloseIcon]="true"
+    (onShow)="onPanelShow()"
+  >
+    <div class="content-container">
+      <ng-container *ngIf="isGptLoading; else contentTemplate">
+        <div class="bot-thinking-container">
+          <div class="bot-thinking">
+            <img class="bot-thinking-img" src="assets/img/bot-thinking.webp" alt="Bot Thinking" />
+          </div>
+        </div>
+      </ng-container>
+      <ng-template #contentTemplate>
+        <ng-container *ngIf="valuationsAiAnalysis; else noDataTemplate">
+          <div class="preformatted-text" [innerHTML]="valuationsAiAnalysis"></div>
+        </ng-container>
+        <ng-template #noDataTemplate>
+          <p>No data available.</p>
+        </ng-template>
+      </ng-template>
+    </div>
+  </p-overlayPanel>
+  <p-toolbar>
+    <div class="p-toolbar-group-right">
+      <p-speedDial
+        id="valuationOptions"
+        class="speedDial-container"
+        [ngClass]="showValuationByDate ? 'select-list' : 'select-table'"
+        [model]="items"
+        direction="left"
+        pTooltip="Other Options"
+        tooltipPosition="top"
+        showIcon="pi pi-ellipsis-v"
+        hideIcon="pi pi-times"
+      ></p-speedDial>
+    </div>
+    <div class="sm-btns p-toolbar-group-right" *ngIf="!isGlobal">
+      <button
+        id="valuationAiInsight"
+        pTooltip="AI Insight"
+        tooltipPosition="top"
+        pButton
+        icon="fas fa-robot"
+        type="button"
+        class="icon-btn icon-30 blue-border-icon"
+        (click)="onToggle($event, op)"
+      ></button>
+    </div>
+  </p-toolbar>
+
+  <div>
+    <q-table id="valuationTable" (td)="tableDirective = $event" *ngIf="!showValuationByDate" [tableUtil]="tableUtil">
+      <ng-template let-valuation qTemplate="calculationDate">
+        <td>{{ valuation.calculationDate | date : 'dd/MM/yyyy' }}</td>
+      </ng-template>
+
+      <ng-template let-valuation qTemplate="fundName">
+        <td *ngIf="isGlobal">{{ valuation.fund.name }}</td>
+      </ng-template>
+
+      <ng-template let-valuation qTemplate="totalCommitted">
+        <td>{{ valuation.totalCommitted | numberFormat }}</td>
+      </ng-template>
+
+      <ng-template let-valuation qTemplate="paidIn">
+        <td>{{ valuation.paidIn | numberFormat }}</td>
+      </ng-template>
+
+      <ng-template let-valuation qTemplate="fairValue">
+        <td>{{ valuation.fairValue | numberFormat }}</td>
+      </ng-template>
+
+      <ng-template let-valuation qTemplate="otherAssets">
+        <td>{{ valuation.otherAssets | numberFormat }}</td>
+      </ng-template>
+
+      <ng-template let-valuation qTemplate="otherLiabilities">
+        <td>{{ valuation.otherLiabilities | numberFormat }}</td>
+      </ng-template>
+
+      <ng-template let-valuation qTemplate="residualValue">
+        <td>{{ valuation.residualValue | numberFormat }}</td>
+      </ng-template>
+
+      <ng-template let-valuation qTemplate="distributed">
+        <td>{{ valuation.distributed | numberFormat }}</td>
+      </ng-template>
+
+      <ng-template let-valuation qTemplate="totalValue">
+        <td>{{ valuation.totalValue | numberFormat }}</td>
+      </ng-template>
+
+      <ng-template let-valuation qTemplate="grossIrr">
+        <td>{{ valuation.grossIrr | numberFormat }}</td>
+      </ng-template>
+      <ng-template let-valuation qTemplate="rvpi">
+        <td>{{ valuation.rvpi | numberFormat }}</td>
+      </ng-template>
+
+      <ng-template let-valuation qTemplate="dpi">
+        <td>{{ valuation.dpi | numberFormat }}</td>
+      </ng-template>
+
+      <ng-template let-valuation qTemplate="tvpi">
+        <td>{{ valuation.tvpi | numberFormat }}</td>
+      </ng-template>
+      <ng-template let-valuation qTemplate="netIrr">
+        <td>{{ valuation.netIrr | numberFormat }}</td>
+      </ng-template>
+      <ng-template let-valuation qTemplate="netIrrAfterCarried">
+        <td>{{ valuation.netIrrAfterCarried | numberFormat }}</td>
+      </ng-template>
+      <ng-template let-valuation qTemplate="controlButtons">
+        <td
+          *ngIf="isGlobal || (!isGlobal && hasUpdateOperationAccess())"
+          [ngClass]="featureToggleService.isVisible('AUDIT.VIEW_HISTORY') ? 'tab-col-2btn' : 'tab-col-btn'"
+        >
+          <div id="valuationActions">
+            <button
+              pButton
+              icon="fa fa-pencil"
+              class="icon-btn blue-border-btn"
+              (click)="editValuation(valuation)"
+              [disabled]="!isValuationViewable(valuation)"
+            ></button>
+            <button
+              pButton
+              type="button"
+              icon="pi pi-file"
+              class="ui-button-secondary"
+              *ngIf="featureToggleService.isVisible('AUDIT.VIEW_HISTORY')"
+              (click)="viewValuationHistory(valuation)"
+              class="gray-border-btn icon-btn"
+            ></button>
+          </div>
+        </td>
+      </ng-template>
+    </q-table>
+  </div>
+
+  <div class="margin-bottom" *ngIf="showValuationByDate">
+    <div>
+      <app-valuations-list-by-date [tableColumns]="horizontalTableColumns" [fund]="fund"></app-valuations-list-by-date>
+    </div>
+  </div>
+
+  <div #ValuationDialog></div>
+  <app-waiting-state
+    [disappearAfterWithMilliSecond]="5000"
+    [waiting]="waitingForExport"
+    [operation]="Operations.EXPORTING"
+    [Item]="'Valuations.csv'"
+  ></app-waiting-state>
+</div>

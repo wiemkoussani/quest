@@ -1,0 +1,94 @@
+<form #ruleForm>
+  <div class="p-grid">
+    <div class="p-col-6">
+      <p-fieldset legend="Rules">
+        <div class="form-groupe p-col-12">
+          <label class="control-label required">Name</label>
+          <div class="ui-inputgroup">
+            <input
+              name="ruleName"
+              #name="ngModel"
+              [(ngModel)]="rule.name"
+              input-validation
+              (invalidInput)="Name.invalid = $event"
+              #Name
+              [ngClass]="{ isInvalid: submitted && name.invalid }"
+              required
+            />
+          </div>
+          <div *ngIf="submitted && name.invalid" class="msg">The name field is required</div>
+          <div *ngIf="submitted && Name.invalid" class="msg">please enter a valid name</div>
+        </div>
+
+        <div class="form-groupe p-col-12">
+          <label class="control-label required">Priority</label>
+          <p-autoComplete
+            #type="ngModel"
+            name="priority"
+            [(ngModel)]="rule.rank"
+            [required]="true"
+            #searchDirective="searchDirective"
+            search-directive
+            [suggestions]="searchDirective.searchResults"
+            (completeMethod)="searchDirective.simpleSyncSearch($event, ranks)"
+            [forceSelection]="true"
+            [dropdown]="true"
+            [size]="30"
+            [minLength]="1"
+          >
+          </p-autoComplete>
+        </div>
+      </p-fieldset>
+    </div>
+    <div class="p-col-6">
+      <p-fieldset legend="Workflow">
+        <div class="form-groupe p-col-12">
+          <label class="control-label required">Workflow</label>
+          <p-autoComplete
+            #type="ngModel"
+            name="workflow"
+            [(ngModel)]="rule.workflow"
+            [required]="true"
+            #searchDirective="searchDirective"
+            search-directive
+            [suggestions]="searchDirective.searchResults"
+            field="name"
+            (completeMethod)="searchDirective.syncSearch($event, allCustomWorkflow, 'name')"
+            [forceSelection]="true"
+            [dropdown]="true"
+            [size]="30"
+            [minLength]="1"
+          >
+          </p-autoComplete>
+        </div>
+      </p-fieldset>
+    </div>
+  </div>
+  <p-fieldset legend="Companies">
+    <div class="form-groupe p-col-12">
+      <label class="control-label">Company Profile</label>
+      <p-autoComplete
+        #searchDirective="searchDirective"
+        search-directive
+        [suggestions]="searchDirective.searchResults"
+        field="name"
+        (completeMethod)="searchDirective.syncSearch($event, parameters.companyProfiles, 'name')"
+        [forceSelection]="true"
+        [dropdown]="true"
+        [multiple]="true"
+        [(ngModel)]="rule.companyProfiles"
+        name="CompanyProfile"
+        [minLength]="1"
+        styleClass="autocomplete"
+        required
+      >
+      </p-autoComplete>
+    </div>
+  </p-fieldset>
+</form>
+<br />
+<p-footer>
+  <button label="Reset" class="gray-btn" type="button" pButton (click)="reset()"></button>
+  <button label="Save" class="orange-btn" type="button" pButton (click)="save(Name.invalid)"></button>
+</p-footer>
+<p-toast></p-toast>

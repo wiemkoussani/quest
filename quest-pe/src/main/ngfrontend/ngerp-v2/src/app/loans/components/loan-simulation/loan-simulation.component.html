@@ -1,0 +1,203 @@
+<p-selectButton
+  [options]="currencyTypes"
+  [(ngModel)]="selectedCurrency"
+  (onChange)="changeCurrencies($event)"
+  id="Currencyexchange"
+></p-selectButton>
+<p-fieldset>
+  <p-header>
+    {{ 'LOANS.LOAN_SCHEDULE' | translate }}
+    <i
+      *ngIf="!data.isPlaceholder || loanPortions.length != 0"
+      class="refresh fa fa-refresh"
+      title="Refresh Schedule"
+      (click)="refreshSchedule()"
+    ></i>
+  </p-header>
+  <p-table #Simulationtable [value]="loanPortions" class="scrollable-table" [totalRecords]="loanPortions.length">
+    <ng-template pTemplate="header">
+      <tr>
+        <th class="date-col">NB</th>
+        <th>{{ 'LOANS.DATE_OF_REPAYEMENT' | translate }}</th>
+        <th>{{ 'LOANS.CAPITAL' | translate }}</th>
+        <th>Principal</th>
+        <th>{{ 'LOANS.INTEREST_RATE_PERCENTAGE' | translate }}</th>
+        <th>{{ 'LOANS.INTEREST_REPAYMENT' | translate }}</th>
+        <th>{{ 'LOANS.INESTERESR_CAPITALIZATION' | translate }}</th>
+        <th>{{ 'LOANS.TOTAL_REPAYEMENT' | translate }}</th>
+        <th *ngIf="!data.isPlaceholder" class="tab-col-2btn">
+          <button
+            pButton
+            icon="fa fa-plus"
+            class="loan-add icon-btn blue-border-btn"
+            (click)="addLoanPortion()"
+            title="Add portion"
+          ></button>
+          <button
+            pButton
+            icon="fas fa-calculator"
+            class="icon-btn blue-border-btn"
+            (click)="getValuation()"
+            title="Valuation"
+          ></button>
+        </th>
+      </tr>
+    </ng-template>
+    <ng-template pTemplate="body" let-portion let-rowIndex="rowIndex">
+      <tr>
+        <td class="date-col">{{ rowIndex + 1 }}</td>
+        <!-- <td>{{portion.repaymentDate| date:'dd/MM/yyyy'}}</td> -->
+        <td id="td-{{ ID }}-repaymentDate-{{ rowIndex }}" pEditableColumn class="mutation">
+          <p-cellEditor class="mutation">
+            <ng-template pTemplate="input">
+              <p-calendar
+                #RepaymentDate="ngModel"
+                [required]="true"
+                name="RepaymentDate"
+                [(ngModel)]="portion.repaymentDate"
+                [showIcon]="true"
+                dateFormat="dd/mm/yy"
+                onfocus="this.select();this.setSelectionRange(10, 10)"
+                (onFocus)="originalRepaymentDate = portion.repaymentDate"
+                (onSelect)="onDateInput(portion, 'repaymentDate', $event, rowIndex)"
+                (onInput)="onDateInput(portion, 'repaymentDate', $event, rowIndex)"
+                (onBlur)="blur(portion, 'repaymentDate')"
+                appendTo="body"
+              ></p-calendar>
+            </ng-template>
+            <ng-template pTemplate="output">
+              {{ portion.repaymentDate | date : 'dd/MM/yyyy' }}
+            </ng-template>
+          </p-cellEditor>
+        </td>
+        <td pTooltip="{{ portion.restCapital | number : '1.3-3' }}" tooltipPosition="top">
+          {{ portion.restCapital | numberFormat }}
+        </td>
+        <td id="td-{{ ID }}-principal-{{ rowIndex }}" pEditableColumn class="mutation">
+          <p-cellEditor class="mutation">
+            <ng-template pTemplate="input">
+              <input
+                (number)="onValueChange(portion, 'principal', $event, rowIndex)"
+                class="mutation"
+                pInputText
+                (keydown)="onDelete($event)"
+                [stringToNumber]="portion.principal != null ? portion.principal.toString(10) : '0'"
+                onfocus="this.select();this.setSelectionRange(10, 10)"
+                number-format
+                pInputText
+                type="text"
+                name="principal"
+              />
+            </ng-template>
+            <ng-template pTemplate="output">
+              {{ portion.principal | numberFormat }}
+            </ng-template>
+          </p-cellEditor>
+        </td>
+        <td id="td-{{ ID }}-interestRate-{{ rowIndex }}" pEditableColumn class="mutation">
+          <p-cellEditor class="mutation">
+            <ng-template pTemplate="input">
+              <input
+                (number)="onValueChange(portion, 'interestRate', $event, rowIndex)"
+                class="mutation"
+                pInputText
+                (keydown)="onDelete($event)"
+                [stringToNumber]="portion.interestRate != null ? portion.interestRate.toString(10) : '0'"
+                onfocus="this.select();this.setSelectionRange(10, 10)"
+                number-format
+                pInputText
+                type="text"
+                name="rate"
+              />
+            </ng-template>
+            <ng-template pTemplate="output">
+              {{ portion.interestRate }}
+            </ng-template>
+          </p-cellEditor>
+        </td>
+        <td id="td-{{ ID }}-interests-{{ rowIndex }}" pEditableColumn class="mutation">
+          <p-cellEditor class="mutation">
+            <ng-template pTemplate="input">
+              <input
+                (number)="onInterestValueChange(portion, 'interests', $event, rowIndex)"
+                class="mutation"
+                pInputText
+                (keydown)="onDelete($event)"
+                [stringToNumber]="portion.interests != null ? portion.interests.toString(10) : '0'"
+                onfocus="this.select();this.setSelectionRange(10, 10)"
+                number-format
+                pInputText
+                type="text"
+                name="interest"
+              />
+            </ng-template>
+            <ng-template pTemplate="output">
+              {{ portion.interests | numberFormat }}
+            </ng-template>
+          </p-cellEditor>
+        </td>
+        <td id="td-{{ ID }}-interestsCapitalization-{{ rowIndex }}" pEditableColumn class="mutation">
+          <p-cellEditor class="mutation">
+            <ng-template pTemplate="input">
+              <input
+                (number)="onInterestValueChange(portion, 'interestsCapitalization', $event, rowIndex)"
+                class="mutation"
+                pInputText
+                (keydown)="onDelete($event)"
+                [stringToNumber]="
+                  portion.interestsCapitalization != null ? portion.interestsCapitalization.toString(10) : '0'
+                "
+                onfocus="this.select();this.setSelectionRange(10, 10)"
+                number-format
+                pInputText
+                type="text"
+                name="interestsCapitalization"
+              />
+            </ng-template>
+            <ng-template pTemplate="output">
+              {{ portion.interestsCapitalization | numberFormat }}
+            </ng-template>
+          </p-cellEditor>
+        </td>
+        <td pTooltip="{{ portion.totalRepayment | number : '1.3-3' }}" tooltipPosition="top">
+          {{ portion.totalRepayment | numberFormat }}
+        </td>
+        <td *ngIf="!data.isPlaceholder" class="tab-col-2btn">
+          <button
+            pButton
+            class="gray-btn"
+            *ngIf="!data?.readOnly"
+            [ngClass]="{ 'centered-delete': portion.receivableDto.id == null }"
+            icon="fa fa-trash"
+            class="icon-btn gray-border-btn"
+            (click)="deleteLoanPortion(rowIndex)"
+            title="Delete portion"
+          ></button>
+          <button
+            *ngIf="portion.receivableDto.id != null && !data?.readOnly && hasPermission('editReceivable')"
+            pButton
+            class="gray-btn"
+            icon="fas fa-file-invoice"
+            class="icon-btn gray-border-btn"
+            (click)="viewLinkedReceivable(portion)"
+            title="View linked receivable"
+            [disabled]="!isReceivableViewable(portion)"
+          ></button>
+        </td>
+      </tr>
+    </ng-template>
+    <ng-template pTemplate="footer">
+      <tr>
+        <td class="date-col"></td>
+        <td></td>
+        <td></td>
+        <td>{{ sums.principle | numberFormat }}</td>
+        <td></td>
+        <td>{{ sums.interests | numberFormat }}</td>
+        <td>{{ sums.interestsCapitalization | numberFormat }}</td>
+        <td>{{ sums.totalRepayment | numberFormat }}</td>
+        <td *ngIf="!data.isPlaceholder" class="tab-col-2btn"></td>
+      </tr>
+    </ng-template>
+  </p-table>
+</p-fieldset>

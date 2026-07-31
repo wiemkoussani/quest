@@ -1,0 +1,6 @@
+export enum InvestmentTypeEnum {
+  COINV = 'COINV',
+  INITIALINV = 'INITIALINV',
+  CROSSINV = 'CROSSINV',
+  FOLLOWONINV = 'FOLLOWONINV',
+}

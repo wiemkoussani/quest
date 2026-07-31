@@ -1,0 +1,113 @@
+{
+  "root": true,
+  "overrides": [
+    {
+      "files": ["*.ts"],
+      "parserOptions": {
+        "project": [
+          "tsconfig.eslint.json"
+        ],
+        "createDefaultProgram": false
+      },
+      "extends": [
+        "plugin:@angular-eslint/recommended",
+        "plugin:import/recommended",
+        "airbnb-typescript/base",
+        "plugin:prettier/recommended"
+      ],
+      "rules": {
+        // Desactivated Rules
+        "require-jsdoc": "off",
+        "import/no-unresolved": "off",
+        "import/prefer-default-export": "off",
+        "@typescript-eslint/lines-between-class-members": "off",
+        "@typescript-eslint/no-empty-function": "off",
+        "@typescript-eslint/dot-notation": "off",
+        // Problem causing Airbnb Rules
+        "@angular-eslint/template/eqeqeq": "off",
+        "dot-notation": "off",
+        "one-var": "off",
+        "prefer-const": "off",
+        "arrow-body-style": "off",
+        // Deprecated Airbnb Rules
+        "keyword-spacing": "off",
+        "arrow-parens": "off",
+        "space-infix-ops": "off",
+        "space-before-blocks": "off",
+        "spaced-comment": "off",
+        "eol-last": "off",
+        "template-curly-spacing" : "off",
+        "no-confusing-arrow": "off",
+        "implicit-arrow-linebreak": "off",
+        "no-mixed-operators": "off",
+        "brace-style": "off",
+        "no-whitespace-before-property": "off",
+        "nonblock-statement-body-position": "off",
+        // Airbnb Rules
+        "object-shorthand": ["error", "always"],
+        "array-callback-return" : "error",
+        "prefer-template" : "error",
+        "no-eval" : "error",
+        "func-style" : "error",
+        "func-names" : "error",
+        "no-loop-func" : "error",
+        "prefer-rest-params" : "error",
+        "no-new-func" : "error",
+        "no-param-reassign" : "error",
+        "prefer-spread": "error",
+        "prefer-arrow-callback": "error",
+        "no-iterator": "error",
+        "no-use-before-define": "error",
+        "no-case-declarations": "error",
+        "no-nested-ternary": "error",
+        "no-unneeded-ternary": "error",
+        "no-else-return": "error",
+        "no-new-wrappers": "error",
+        "id-length": "error",
+        "camelcase": "error",
+        //
+        "@typescript-eslint/unbound-method": [
+          "error",
+          {
+            "ignoreStatic": true
+          }
+        ]
+      }
+    },
+    {
+      "files": ["*.component.html"],
+      "extends": ["plugin:@angular-eslint/template/recommended"],
+      "rules": {
+        "max-len": ["error", { "code": 140 }],
+        "arrow-body-style": "off",
+        "prefer-arrow-callback": "off",
+        "@angular-eslint/template/attributes-order": "off",
+        "@angular-eslint/template/eqeqeq": "off"
+      }
+    },
+    {
+      "files": ["*.html"],
+      "excludedFiles": ["*inline-template-*.component.html"],
+      "extends": ["plugin:prettier/recommended"],
+      "rules": {
+        "prettier/prettier": ["error", { "parser": "angular" }]
+      }
+    },
+    {
+      "files": ["*.component.ts"],
+      "extends": ["plugin:@angular-eslint/template/process-inline-templates"]
+    },
+    {
+      "files": ["src/**/*.spec.ts", "src/**/*.d.ts"],
+      "parserOptions": {
+        "project": "./src/tsconfig.spec.json"
+      },
+      "extends": ["plugin:jasmine/recommended"],
+      "plugins": ["jasmine"],
+      "env": { "jasmine": true },
+      "rules": {
+        "@typescript-eslint/no-unused-vars": "off"
+      }
+    }
+  ]
+}

@@ -1,0 +1,50 @@
+<div class="p-col-12 no-padding">
+  <div class="p-inputgroup">
+    <input
+      #multi_text_input="ngModel"
+      [(ngModel)]="newText"
+      [disabled]="isDisabled"
+      [ngClass]="{ isInvalid: submitted && inputList.length === 0 && (fieldInfo.required || isMandatoryOverview) }"
+      pInputText
+      placeholder="Add an Option"
+      type="text"
+    />
+    <button
+      (click)="addText(newText)"
+      [disabled]="isDisabled"
+      class="icon-btn orange-border-btn"
+      icon="fa fa-check"
+      pButton
+    ></button>
+  </div>
+  <div *ngIf="inputList.length === 0 && submitted && (fieldInfo.required || isMandatoryOverview)" class="msg">
+    This field requires at least 1 input!
+  </div>
+</div>
+
+<table class="static-table checklist-tab">
+  <tbody>
+    <tr *ngFor="let item of inputList; let i = index">
+      <td>
+        <input
+          [ngModel]="item.value"
+          (blur)="updateValue(i)"
+          (focus)="cache = item.value"
+          (ngModelChange)="updateCache($event, i)"
+          [readonly]="isDisabled"
+          pInputText
+          type="text"
+        />
+      </td>
+      <td class="comment-col">
+        <button
+          (click)="delete(i)"
+          [disabled]="isDisabled"
+          class="icon-btn gray-border-btn"
+          icon="fa fa-trash"
+          pButton
+        ></button>
+      </td>
+    </tr>
+  </tbody>
+</table>

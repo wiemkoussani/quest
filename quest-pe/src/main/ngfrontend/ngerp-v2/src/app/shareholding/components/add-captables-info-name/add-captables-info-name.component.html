@@ -1,0 +1,33 @@
+<form id="formcaptable">
+  <div class="form-group p-col-6">
+    <label class="control-label required">{{ 'COMPANY.NAME' | translate }}</label>
+    <div>
+      <input
+        input-validation
+        (invalidInput)="Name.invalid = $event"
+        [(ngModel)]="CapTable.name"
+        #Name="ngModel"
+        name="Name"
+        class="CDinput"
+        type="text"
+        pInputText
+        [required]="true"
+        [ngClass]="{ isInvalid: (submitted || Name.dirty) && Name.invalid }"
+      />
+      <div *ngIf="Name.invalid && (submitted || Name.dirty)" class="msg">
+        {{ 'COMPANY.NAME_REQUIRED' | translate }}
+      </div>
+    </div>
+  </div>
+</form>
+<p-footer>
+  <button type="button" pButton (click)="cancel()" label="{{ 'BUTTON.CANCEL' | translate }}" class="gray-btn"></button>
+  <button
+    type="button"
+    pButton
+    (click)="save(Name.invalid)"
+    label="{{ 'BUTTON.SAVE' | translate }}"
+    class="orange-btn"
+    id="savecaptable"
+  ></button>
+</p-footer>

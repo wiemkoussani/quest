@@ -1,0 +1,259 @@
+<p-toast></p-toast>
+<form #AlertForm="ngForm" id="formalert">
+  <div class="p-grid">
+    <div id="alertType" class="form-group p-col-6">
+      <label class="control-label required">Type</label>
+      <p-autoComplete
+        #searchDirective="searchDirective"
+        search-directive
+        [required]="true"
+        #selectedtype="ngModel"
+        name="type"
+        [(ngModel)]="alert.type"
+        [suggestions]="searchDirective.searchResults"
+        field="value"
+        [forceSelection]="true"
+        (completeMethod)="searchDirective.syncSearch($event, alertParameters.types, 'value')"
+        [size]="30"
+        [minLength]="1"
+        [dropdown]="true"
+        [ngClass]="{ isInvalid: (alertState.submitted || selectedtype.dirty) && selectedtype.invalid }"
+        (onClear)="onClear('Type')"
+      >
+      </p-autoComplete>
+      <div *ngIf="(alertState.submitted || selectedtype.dirty) && selectedtype.invalid" class="msg">
+        {{ 'REQUIRED.REQUIRED_TYPE' | translate }}
+      </div>
+    </div>
+    <div id="alertRelatedTo" class="form-group p-col-6">
+      <label class="control-label required">{{ 'TABLE.RELATED_TO' | translate }}</label>
+      <!-- <p-autoComplete
+                                #selectedRelatedTo="ngModel"
+                                name="relatedTo"
+                                [(ngModel)]="alert.relatedTo"
+                                [required]="true"
+                                [(ngModel)]="alert.relatedTo"
+                                [suggestions]="searchDirective.searchResults"
+                                field="name"
+                                [forceSelection]="true"
+                                (completeMethod)="
+                                  searchDirective.asyncSearch(
+                                    $event,
+                                    searchService.searchAlertRelatedToEntities,
+                                    data.isInvestorRelated || data.isInvestorVehicle ? extractSecondName : null
+                                  )
+                                "
+                                [ngClass]="{ isInvalid: (alertState.submitted || selectedRelatedTo.dirty) && selectedRelatedTo.invalid }"
+                                [size]="30"
+                                [minLength]="1"
+                                [multiple]="true"
+                              >
+                              </p-autoComplete> -->
+      <custom-search-auto-complete
+        [searchMethod]="searchService.searchAlertRelatedToEntities"
+        [coverter]="searchService.groupResults"
+        [(model)]="alert.relatedTo"
+        [isMultipleSelection]="true"
+        class="attached-search"
+        [submitted]="alertState.submitted"
+        [isValid]="alert.relatedTo != null && alert.relatedTo.length > 0"
+      >
+      </custom-search-auto-complete>
+      <div *ngIf="alertState.submitted && alert.relatedTo.length < 1" class="msg">
+        {{ 'REQUIRED.REQUIRED_RELATED_TO' | translate }}
+      </div>
+    </div>
+  </div>
+  <div class="p-grid">
+    <div id="alertRecepient" class="form-group p-col-12">
+      <label
+        class="required control-label"
+        pTooltip="Users, including members of the Fund Team and Deal Team, who will receive the alert."
+      >
+        {{ 'TABLE.ASSIGNEE' | translate }} <i class="fas fa-info-circle"></i
+      ></label>
+      <p-autoComplete
+        name="assignee"
+        #assignee="ngModel"
+        [(ngModel)]="alert.assignees"
+        #searchDirective="searchDirective"
+        search-directive
+        [required]="true"
+        [suggestions]="searchDirective.searchResults"
+        field="name"
+        [forceSelection]="true"
+        (completeMethod)="
+          searchDirective.asyncSearch(
+            $event,
+            searchService.getUsersFundsTeamDealsTeam,
+            null,
+            [],
+            searchService.groupResults
+          )
+        "
+        [multiple]="true"
+        [size]="30"
+        [minLength]="1"
+        class="selected-item-with-icon"
+        [ngClass]="{ 'isInvalid-autocomplete': (alertState.submitted || assignee.dirty) && assignee.invalid }"
+        group="true"
+      >
+        <!-- <ng-template let-entry pTemplate="selectedItem">
+                                          <span>
+                                            <i class="fa fa-user"></i> <span>{{ entry.name }}</span></span
+                                          >
+                                        </ng-template> -->
+        <ng-template let-selected pTemplate="selectedItem">
+          <span *ngIf="selected" class="selected-container">
+            <img [src]="imageEntry[selected.id] || 'assets/img/user-1.png'" class="image-container-selected" />
+
+            <span class="selected">{{ selected.name }}</span>
+          </span>
+        </ng-template>
+
+        <!-- <ng-template let-entry pTemplate="item">
+                                          <div class="p-grid">
+                                            <div class="p-col-fixed" width="25px">
+                                              <span class="dropdown-icon">
+                                                <i *ngIf="entry.type === 'FUND_TEAM'" class="fa fa-money"></i>
+                                                <i *ngIf="entry.type === 'DEAL_TEAM'" class="fa fa-building"></i>
+                                                <i *ngIf="entry.type === 'USER'" class="fa fa-user"></i>
+                                              </span>
+                                            </div>
+                                            <div class="p-col">
+                                              <span>{{ entry.name }}</span>
+                                            </div>
+                                          </div>
+                                        </ng-template> -->
+        <ng-template let-entry pTemplate="item">
+          <div class="p-grid search-content">
+            <div class="p-col-fixed" width="25px">
+              <span class="dropdown-icon">
+                <i *ngIf="entry.type === 'USER'" class="container">
+                  {{ processAutoCompleteEntry(entry.assignee) }}
+                  <img
+                    [src]="imageEntry[entry.assignee.id] || 'assets/img/user-1.png'"
+                    [ngClass]="imageEntry[entry.assignee.id] ? 'image-static-container' : 'image-container'"
+                /></i>
+                <i *ngIf="entry.type === 'DEAL_TEAM'" class="container">
+                  <img [src]="'assets/img/user-1.png'" [ngClass]="'image-container'"
+                /></i>
+                <i *ngIf="entry.type === 'FUND_TEAM'" class="container">
+                  <img [src]="'assets/img/user-1.png'" [ngClass]="'image-container'"
+                /></i>
+              </span>
+            </div>
+            <div class="p-col">
+              <span class="name-container" *ngIf="entry.type === 'USER'">
+                <span class="name">
+                  {{ entry.name }}
+                </span>
+                <i class="first-level-description">{{ getDescriptionUser(entry.assignee.id) }}</i>
+              </span>
+              <span class="name-container" *ngIf="entry.type === 'DEAL_TEAM'">
+                <span class="name">
+                  {{ entry.name }}
+                </span>
+              </span>
+              <span class="name-container" *ngIf="entry.type === 'FUND_TEAM'">
+                <span class="name">
+                  {{ entry.name }}
+                </span>
+              </span>
+            </div>
+          </div>
+        </ng-template>
+      </p-autoComplete>
+      <div *ngIf="assignee.invalid && (alertState.submitted || assignee.dirty)" class="msg">
+        {{ 'REQUIRED.REQUIRED_ASSIGNEE' | translate }}
+      </div>
+    </div>
+  </div>
+  <div id="alertPeriod" class="p-grid">
+    <div class="form-group p-col-4">
+      <label class="control-label required"> {{ 'TABLE.START_DATE' | translate }}</label>
+      <div [ngClass]="{ isInvalid: (alertState.submitted || startDate.dirty) && startDate.invalid }">
+        <p-calendar
+          #startDate="ngModel"
+          name="startate"
+          [(ngModel)]="alert.startDate"
+          [showIcon]="true"
+          [required]="true"
+          dateFormat="dd/mm/yy"
+          (onSelect)="onStartDateSelect($event)"
+        >
+        </p-calendar>
+      </div>
+      <div *ngIf="!isStartDateBeforeEndDate" class="msg">
+        {{ 'REQUIRED.START_DATE_BEFORE_END_DATE' | translate }}
+      </div>
+      <div *ngIf="startDate.invalid && alertState.submitted && alertState.isGlobal" class="msg">
+        {{ 'REQUIRED.REQUIRED_START_DATE' | translate }}
+      </div>
+    </div>
+    <div class="form-group p-col-4">
+      <label class="control-label required">{{ 'TABLE.END_DATE' | translate }} </label>
+      <div [ngClass]="{ isInvalid: (alertState.submitted || endDate.dirty) && endDate.invalid }">
+        <p-calendar
+          #endDate="ngModel"
+          [required]="true"
+          name="enddate"
+          [(ngModel)]="alert.endDate"
+          [showIcon]="true"
+          dateFormat="dd/mm/yy"
+          (onSelect)="onEndDateSelect($event)"
+        ></p-calendar>
+      </div>
+      <div *ngIf="!isEndDateAfterStartDate" class="msg">
+        {{ 'REQUIRED.END_DATE_AFTER_START_DATE' | translate }}
+      </div>
+      <div *ngIf="endDate.invalid && alertState.submitted && alertState.isGlobal" class="msg">
+        {{ 'REQUIRED.REQUIRED_END_DATE' | translate }}
+      </div>
+    </div>
+    <div class="form-group p-col-4">
+      <label class="control-label">{{ 'RECEIVABLE.RECEIVABLES.REMINDER_BEFORE_DAYS' | translate }}</label>
+      <input
+        type="text"
+        number-format
+        pInputText
+        name="rmd"
+        (number)="alert.reminderBefore = $event"
+        [stringToNumber]="alert.reminderBefore != null ? alert.reminderBefore.toString(10) : ''"
+      />
+    </div>
+  </div>
+  <div class="p-grid">
+    <div id="alertDecription" class="form-group p-col-12">
+      <label class="control-label">Description</label>
+      <div
+        class="p-grid froala-max-width"
+        #FRDescription
+        (invalidPlainText)="FRDescription.invalid = $event"
+        froala-directive
+        [(text)]="alert.description"
+      ></div>
+    </div>
+  </div>
+</form>
+<p-footer>
+  <button
+    *ngIf="!data.readOnly && !data?.isReadOnlyAccessRights"
+    type="button"
+    pButton
+    pRipple
+    (click)="cancel()"
+    label="{{ 'BUTTON.CANCEL' | translate }}"
+    class="gray-btn"
+  ></button>
+  <button
+    id="saveAlert"
+    *ngIf="!data.readOnly && !data?.isReadOnlyAccessRights"
+    type="button"
+    pButton
+    pRipple
+    (click)="saveAlert(FRDescription.invalid)"
+    label="{{ 'BUTTON.SAVE' | translate }}"
+    class="orange-btn"
+  ></button>
+</p-footer>

@@ -1,0 +1,149 @@
+<div id="crossDealForm">
+  <app-about-deal
+    #deal
+    [aboutDealData]="data"
+    [injectedFields]="injectedFields"
+    (updatedCompanyData)="updateCompanyData($event)"
+  >
+    <div *ngIf="data?.fromTaskOpportunity" company class="form-group p-col-6">
+      <label class="required control-label required">{{ 'TABLE.COMPANY' | translate }} </label>
+      <app-search-auto-complete
+        [(model)]="data.company"
+        [searchMethod]="searchService.searchCompaniesOtherCategoriesDealCategories"
+        [isDisabled]="true"
+        [requireMessage]="'REQUIRED.REQUIRED_COMPANY' | translate"
+      >
+      </app-search-auto-complete>
+    </div>
+
+    <div workflow *ngIf="data?.fromTaskOpportunity" style="color: #848484" class="p-mt-2">
+      <div>
+        <span *ngIf="!isWorkflowSelectionVisible" style="font-size: x-small"
+          ><i class="fas fa-project-diagram" id="ChangeWorkflowdeal"></i
+        ></span>
+        <span
+          *ngIf="!isWorkflowSelectionVisible"
+          (click)="isWorkflowSelectionVisible = !isWorkflowSelectionVisible"
+          style="cursor: pointer"
+        >
+          {{ selectedCustomWorkflow?.name }}</span
+        >
+        <div class="p-col-5" *ngIf="isWorkflowSelectionVisible">
+          <div class="p-grid">
+            <span class="p-col-1" style="font-size: x-small"><i class="fas fa-project-diagram"></i></span>
+            <p-autoComplete
+              class="p-col-11 workflowAutoCompleteInput"
+              #type="ngModel"
+              name="types"
+              [(ngModel)]="selectedCustomWorkflow"
+              [required]="true"
+              #searchDirective="searchDirective"
+              search-directive
+              [suggestions]="searchDirective.searchResults"
+              field="name"
+              (completeMethod)="searchDirective.syncSearch($event, allCustomWorkflow, 'name')"
+              [forceSelection]="true"
+              [dropdown]="true"
+              [size]="30"
+              [minLength]="1"
+              (onSelect)="isWorkflowSelectionVisible = !isWorkflowSelectionVisible"
+            >
+            </p-autoComplete>
+          </div>
+        </div>
+        <br />
+      </div>
+    </div>
+
+    <div *ngIf="data?.fromTaskOpportunity" confidential>
+      <div class="form-group p-col-6">
+        <div class="p-grid">
+          <label class="control-label p-col-5">{{ 'DEAL.CONFIDENTIAL' | translate }}</label>
+        </div>
+        <div class="p-grid">
+          <div class="p-col-7 p-inputgroup">
+            <p-radioButton
+              (onClick)="dealState.confidentialValid = true"
+              [(ngModel)]="confidential"
+              [value]="true"
+              inputId="preopt1"
+              label="{{ 'DEAL.YES' | translate }}"
+              name="Yes"
+            ></p-radioButton>
+            <p-radioButton
+              (onClick)="dealState.confidentialValid = true"
+              [(ngModel)]="confidential"
+              [value]="false"
+              inputId="preopt2"
+              label="{{ 'DEAL.NO' | translate }}"
+              name="No"
+            ></p-radioButton>
+          </div>
+        </div>
+      </div>
+      <div
+        [ngClass]="{
+          Hidden:
+            (!aboutDealComponent?.dealDetails?.confidential && !dealState.existDealTeam) ||
+            featureToggleService.isEnabledFields('AddDeal.CTKDStructure')
+        }"
+        class="section-not-found"
+        *ngIf="dealParameters.teamGroupList.length == 0"
+      >
+        {{ 'DEAL.NO_TEAMS_GROUP' | translate }}
+      </div>
+      <div
+        [ngClass]="{
+          Hidden:
+            (!aboutDealComponent?.dealDetails?.confidential && !dealState.existDealTeam) ||
+            featureToggleService.isEnabledFields('AddDeal.CTKDStructure')
+        }"
+        *ngIf="dealParameters.teamGroupList.length > 0"
+        class="p-grid"
+      >
+        <div *ngFor="let teamGroup of dealParameters.teamGroupList" class="p-col-6 sm-12">
+          <p-fieldset [legend]="teamGroup.label">
+            <div class="p-grid">
+              <div *ngFor="let teamMember of teamGroup.teamMemberList" class="form-group p-col-6">
+                <label class="control-label">
+                  <i [class]="teamMember.type === 'Simple' ? 'fas fa-user' : 'fas fa-users'"></i>
+                  {{ teamMember.label }}</label
+                >
+                <p-autoComplete
+                  [ngModel]="teamMemberToAiUser.get(teamMember)"
+                  (ngModelChange)="teamMemberToAiUser.set(teamMember, $event)"
+                  [name]="teamMember.label"
+                  #searchDirective="searchDirective"
+                  search-directive
+                  [suggestions]="searchDirective.searchResults"
+                  field="fullName"
+                  (completeMethod)="searchDirective.syncSearch($event, users, 'fullName')"
+                  [forceSelection]="true"
+                  [dropdown]="true"
+                  [minLength]="1"
+                  [multiple]="teamMember.type !== 'Simple'"
+                >
+                </p-autoComplete>
+              </div>
+            </div>
+          </p-fieldset>
+        </div>
+      </div>
+    </div>
+
+    <div footer>
+      <p-footer *ngIf="!data?.isFillMandatoryMode && !data?.readOnly && !data?.fromTaskOpportunity">
+        <div class="p-col-12" align="right">
+          <button pButton type="button" label="{{ 'CONTACTS.CANCEL' | translate }}" class="gray-btn"></button>
+          <button
+            id="saveCrossDeal"
+            pButton
+            type="button"
+            label="{{ 'CONTACTS.SAVE' | translate }}"
+            class="orange-btn"
+          ></button>
+        </div>
+      </p-footer>
+    </div>
+  </app-about-deal>
+</div>

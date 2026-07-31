@@ -1,0 +1,169 @@
+<div>
+  <p-fieldset legend="Monitoring Target">
+    <div class="p-col-12 p-inputgroup">
+      <p-radioButton
+        [(ngModel)]="alert.monitoringTargetingType"
+        name="targetingType"
+        value="EXCLUDE"
+        label="Exclude"
+        [disabled]="data?.isReadOnlyAccessRights || data?.isReadOnly"
+      ></p-radioButton>
+      <p-radioButton
+        [(ngModel)]="alert.monitoringTargetingType"
+        name="targetingType"
+        value="INCLUDE"
+        label="Restrict to"
+        [disabled]="data?.isReadOnlyAccessRights || data?.isReadOnly"
+      ></p-radioButton>
+    </div>
+    <div class="p-col-12">
+      <div class="p-inputgroup">
+        <span class="p-inputgroup-addon"><i class="fas fa-search"></i></span>
+        <p-autoComplete
+          name="entities"
+          #entities="ngModel"
+          [dropdown]="true"
+          (onSelect)="removeDuplicate($event)"
+          [(ngModel)]="alert.monitoringTargets"
+          [multiple]="true"
+          [suggestions]="suggestions"
+          (completeMethod)="search($event.query)"
+          [field]="'name'"
+          [disabled]="data?.isReadOnlyAccessRights || data?.isReadOnly"
+          [group]="true"
+          placeholder="Search"
+        >
+          <ng-template let-selected pTemplate="selectedItem">
+            <span *ngIf="selected" class="selected-container">
+              <img
+                *ngIf="selected.type === 'COMPANY'"
+                [src]="imageEntry[selected.id] || 'assets/img/building.png'"
+                class="image-container-selected"
+              />
+
+              <img
+                *ngIf="selected.type === 'USER'"
+                [src]="imageEntry[selected.id] || 'assets/img/user-1.png'"
+                class="image-container-selected"
+              />
+
+              <img
+                *ngIf="selected.type === 'CONTACT'"
+                [src]="imageEntry[selected.id] || 'assets/img/user-1.png'"
+                class="image-container-selected"
+              />
+
+              <img
+                *ngIf="selected.type === 'TAG'"
+                [src]="imageEntry[selected.id] || 'assets/img/tag.png'"
+                class="image-container-selected"
+              />
+
+              <img
+                *ngIf="selected.type === 'FUND'"
+                [src]="imageEntry[selected.id] || 'assets/img/fund-icon.png'"
+                class="image-container-selected"
+              />
+
+              <img
+                *ngIf="selected.type === 'INVESTOR'"
+                [src]="imageEntry[selected.id] || 'assets/img/user-1.png'"
+                class="image-container-selected"
+              />
+
+              <span class="selected">{{ selected.name || selected.companyName }}</span>
+            </span>
+          </ng-template>
+          <ng-template let-entry pTemplate="item">
+            {{ processAutoCompleteEntry(entry) }}
+            <div class="p-grid search-content">
+              <div class="p-col-fixed" width="25px">
+                <span class="dropdown-icon">
+                  <i *ngIf="entry.type === 'COMPANY'" class="container">
+                    <img
+                      [src]="imageEntry[entry.id] || 'assets/img/building.png'"
+                      [ngClass]="imageEntry[entry.id] ? 'image-static-container' : 'image-container'"
+                  /></i>
+
+                  <i *ngIf="entry.type === 'CONTACT'" class="container">
+                    <img
+                      [src]="imageEntry[entry.id] || 'assets/img/user-1.png'"
+                      [ngClass]="imageEntry[entry.id] ? 'image-static-container' : 'image-container'"
+                  /></i>
+
+                  <i *ngIf="entry.type === 'USER'" class="container">
+                    <img
+                      [src]="imageEntry[entry.id] || 'assets/img/user-1.png'"
+                      [ngClass]="imageEntry[entry.id] ? 'image-static-container' : 'image-container'"
+                  /></i>
+
+                  <i *ngIf="entry.type === 'TAG'" class="container">
+                    <img
+                      src="assets/img/tag.png"
+                      [ngClass]="imageEntry[entry.id] ? 'image-static-container' : 'image-container'"
+                  /></i>
+
+                  <i *ngIf="entry.type === 'FUND'" class="container">
+                    <img
+                      src="assets/img/Total-value-white.png"
+                      [ngClass]="imageEntry[entry.id] ? 'image-static-container' : 'image-container'"
+                  /></i>
+
+                  <i *ngIf="entry.type === 'INVESTOR'" class="container">
+                    <img
+                      src="assets/img/investor-icon.png"
+                      [ngClass]="imageEntry[entry.id] ? 'image-static-container' : 'image-container'"
+                  /></i>
+                </span>
+              </div>
+              <div class="p-col">
+                <span class="name-container" *ngIf="entry.type === 'COMPANY'">
+                  <span class="name">
+                    {{ entry.name }}
+                  </span>
+
+                  <i class="first-level-description">{{ getDescriptionCompany(entry.id) }} </i>
+                </span>
+
+                <span class="name-container" *ngIf="entry.type === 'CONTACT'">
+                  <span class="name">
+                    {{ entry.name }}
+                  </span>
+                  <i class="first-level-description">{{ getDescriptionContact(entry.id) }}</i>
+                </span>
+
+                <span class="name-container" *ngIf="entry.type === 'USER'">
+                  <span class="name">
+                    {{ entry.name }}
+                  </span>
+                  <i class="first-level-description">{{ getDescriptionUser(entry.id) }}</i>
+                </span>
+
+                <span class="name-container" *ngIf="entry.type === 'FUND'">
+                  <span class="name">
+                    {{ entry.name }}
+                  </span>
+
+                  <i class="first-level-description">{{ getDescriptionFund(entry.id) }}</i>
+                </span>
+
+                <span class="name-container" *ngIf="entry.type === 'TAG'">
+                  <span class="name">
+                    {{ entry.name }}
+                  </span>
+                </span>
+
+                <span class="name-container" *ngIf="entry.type === 'INVESTOR'">
+                  <span class="name">
+                    {{ entry.name }}
+                  </span>
+                  <i class="first-level-description">{{ getDescriptionInvestor(entry.id) }}</i>
+                </span>
+              </div>
+            </div>
+          </ng-template>
+        </p-autoComplete>
+      </div>
+    </div>
+  </p-fieldset>
+</div>

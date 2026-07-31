@@ -1,0 +1,116 @@
+<p-toast></p-toast>
+<div class="p-grid">
+  <div
+    *ngIf="data.dealId == undefined && data.companyId == undefined && hasUpdateAccessOperation()"
+    class="p-col-12"
+    align="right"
+  >
+    <button
+      pButton
+      label="{{ 'COMPONENT_NAME.ADD_ACTION' | translate }}"
+      class="orange-btn"
+      (click)="addAction()"
+      id="addFundRaisingActionBtn"
+    ></button>
+  </div>
+</div>
+<div class="section-not-found" *ngIf="actions.length == 0">
+  {{ 'TABLE.NO_ACTIONS' | translate }}
+</div>
+<div class="p-grid actionSteps-table" *ngIf="actions.length != 0">
+  <p-table
+    id="fundRaisingActionsTable"
+    #ActionTable
+    [value]="actions"
+    [paginator]="!data.byFundRaising"
+    class="scrollable-table steps-list"
+    [rows]="5"
+    [totalRecords]="actions.length"
+    (onPage)="onPageChange($event)"
+  >
+    <ng-template pTemplate="caption">
+      <div class="table-search-container">
+        <input
+          class="table-search"
+          type="text"
+          pInputText
+          size="50"
+          [(ngModel)]="filterWord"
+          placeholder="{{ 'TABLE.SEARCH' | translate }}"
+          (keyup)="filterDataPage()"
+        />
+      </div>
+    </ng-template>
+    <ng-template pTemplate="header">
+      <tr>
+        <th class="date-col" [pSortableColumn]="'actionDate'">
+          Date
+          <p-sortIcon [field]="'actionDate'"></p-sortIcon>
+        </th>
+        <th [pSortableColumn]="'note'">
+          Note
+          <p-sortIcon [field]="'note'"></p-sortIcon>
+        </th>
+        <th class="participant-col">{{ 'TABLE.OWNERS' | translate }}</th>
+        <th [pSortableColumn]="'comment'">
+          {{ 'TABLE.COMMENT' | translate }}
+          <p-sortIcon [field]="'comment'"></p-sortIcon>
+        </th>
+        <th class="temp-col" [pSortableColumn]="'progress'">
+          {{ 'TABLE.PROGRESS' | translate }}
+          <p-sortIcon [field]="'progress'"></p-sortIcon>
+        </th>
+        <th
+          *ngIf="hasUpdateAccessOperation()"
+          [ngClass]="{ 'tab-col-4btn': data.id == undefined, 'tab-col-3btn': data.id != undefined }"
+        ></th>
+      </tr>
+    </ng-template>
+    <ng-template pTemplate="body" let-action let-index="rowIndex">
+      <tr (dblclick)="editDblClickEventHandler(action)">
+        <td class="date-col">{{ action.actionDate | date : 'dd/MM/yyyy' }}</td>
+        <td>
+          <div [froalaView]="action.note"></div>
+        </td>
+        <td class="participant-col">
+          <div multiple-values-grid-column [valuesGridColumns]="action.owners"></div>
+        </td>
+        <td>
+          <div [froalaView]="action.comment"></div>
+        </td>
+        <td class="temp-col">{{ action.progress }}%</td>
+        <td
+          *ngIf="hasUpdateAccessOperation()"
+          [ngClass]="{ 'tab-col3btn': data.id == undefined, 'tab-col-2btn': data.id != undefined }"
+        >
+          <div id="fundRaisingActionButtons">
+            <button
+              *ngIf="!data?.readOnly"
+              pButton
+              class="icon-btn blue-border-btn"
+              icon="fa fa-pencil"
+              (click)="editAction(action)"
+            ></button>
+            <button
+              *ngIf="data.id != undefined && !data.readOnly"
+              [disabled]="data?.isReadOnlyAccessRights"
+              pButton
+              icon="fa fa-trash"
+              class="icon-btn gray-border-btn"
+              (click)="deleteAction(action, index)"
+            ></button>
+            <button
+              *ngIf="featureToggleService.isVisible('AUDIT.VIEW_HISTORY')"
+              pButton
+              type="button"
+              icon="pi pi-file"
+              class="ui-button-secondary"
+              (click)="viewHistory(action)"
+              class="gray-border-btn icon-btn"
+            ></button>
+          </div>
+        </td>
+      </tr>
+    </ng-template>
+  </p-table>
+</div>

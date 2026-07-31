@@ -1,0 +1,328 @@
+<div class="header-component p-grid">
+  <div class="p-col-12" align="right">
+    <button
+      pButton
+      icon="fas fa-angle-double-down"
+      class="icon-btn"
+      (click)="expandAllGroups()"
+      pTooltip="Expand All Groups"
+      tooltipPosition="bottom"
+    ></button>
+    <button
+      pButton
+      icon="fas fa-angle-double-right"
+      class="icon-btn"
+      (click)="compressAllGroups()"
+      pTooltip="Compress All Groups"
+      tooltipPosition="bottom"
+    ></button>
+    <button pButton type="button" class="btn-add" (click)="openAddNewReviewWindow()" label="Add Review"></button>
+  </div>
+</div>
+<div class="section-not-found" *ngIf="metrics.length == 0">No reviews found</div>
+<div class="scroll" *ngIf="metrics.length > 0">
+  <p-table
+    [value]="metrics"
+    #MetricsTable
+    class="mutation"
+    resizableColumns="true"
+    dataKey="group"
+    [expandedRowKeys]="expandedRows"
+  >
+    <ng-template pTemplate="header">
+      <tr class="mutation">
+        <th pResizableColumn class="mutation"></th>
+        <th *ngFor="let header of headers; let ind = index" class="mutation" pResizableColumn>
+          <div class="p-grid no-padding no-margin">
+            <span class="p-col-auto mt-span">{{ header }}</span>
+            <span class="p-col-auto clickable mt-span"
+              ><i class="period-remove far fa-list-alt" title="Template View" (click)="openTemplateWindow(header)"></i
+            ></span>
+            <span class="p-col-auto clickable"
+              ><i class="period-remove fas fa-times" title="Delete" (click)="delete(header)"></i
+            ></span>
+          </div>
+        </th>
+      </tr>
+    </ng-template>
+    <ng-template pTemplate="body" let-rowData let-rowIndex="rowIndex" let-expanded="expanded" let-columns="columns">
+      <tr
+        [pRowToggler]="rowData"
+        class="group-row ui-widget-header"
+        *ngIf="rowGroupMetadata[rowData.group].index === rowIndex"
+      >
+        <td class="group-indicator" [attr.colspan]="getRowGroupLength() - 1">
+          <span class="group-indicator-span">{{ rowData.group }}</span>
+        </td>
+      </tr>
+    </ng-template>
+    <ng-template pTemplate="rowexpansion" let-rowData let-index="rowIndex">
+      <tr *ngIf="rowData.groupIndicator == undefined" class="mutation-container">
+        <td class="mutation">
+          {{ rowData.metric }} {{ rowData.required ? '*' : '' }}
+          <span class="definition-btn"
+            ><i
+              class="fas fa-question-circle"
+              *ngIf="!rowData.hasFormula && hasDefinition(rowData)"
+              (click)="toggle($event, rowData)"
+            ></i
+          ></span>
+          <i
+            *ngIf="hasHistory(rowData) != null"
+            [pTooltip]="getHistory(rowData)"
+            class="metric-history fas fa-info-circle"
+          ></i>
+          <img class="formula-metric" *ngIf="rowData.hasFormula" src="assets/img/formula.png" />
+        </td>
+        <ng-container *ngFor="let header of headers; let i = index">
+          <td *ngIf="!hasMetricsByPeriod(header)" class="mutation"></td>
+          <td
+            (focusout)="updateValue(rowData, header)"
+            [ngClass]="{
+              'invalid-cells': allInvalidCells.includes(rowData.key + header),
+              'valid-cells': !allInvalidCells.includes(rowData.key + header)
+            }"
+            id="td-{{ ID }}-{{ i }}-{{ index }}"
+            *ngIf="hasMetricsByPeriod(header)"
+            pEditableColumn
+            class="mutation"
+          >
+            <p-cellEditor class="mutation" (keydown.Tab)="onKeyTab(i, index, $event)">
+              <ng-template
+                *ngIf="
+                  (metricsMap | metricMapReadAt : rowData : header)?.format === 'DECIMAL' &&
+                  (metricsMap | metricMapReadAt : rowData : header)?.withUnit == false
+                "
+                pTemplate="input"
+              >
+                <ng-container
+                  *ngIf="
+                    (metricsMap | metricMapReadAt : rowData : header)?.hasFormula == false ||
+                    ((metricsMap | metricMapReadAt : rowData : header)?.hasFormula == true &&
+                      (metricsMap | metricMapReadAt : rowData : header)?.mutable == true)
+                  "
+                >
+                  <input
+                    number-format
+                    (number)="setNgModel(rowData, header, $event)"
+                    [stringToNumber]="
+                      (metricsMap | metricMapReadAt : rowData : header).value != null
+                        ? (metricsMap | metricMapReadAt : rowData : header).value.toString(10)
+                        : '0'
+                    "
+                    class="mutation"
+                    [attr.id]="'num-' + headers.indexOf(header) + '-' + index"
+                    pInputText
+                    onfocus="this.select();"
+                    type="text"
+                    name="indicatorValue"
+                    (paste)="$event.preventDefault(); onPaste($event, header, index)"
+                    (keydown.control.ArrowRight)="navigate(i, index, NAVIGATION_DIRECTION.RIGHT)"
+                    (keydown.control.ArrowLeft)="navigate(i, index, NAVIGATION_DIRECTION.LEFT)"
+                    (keydown.control.ArrowUp)="navigate(i, index, NAVIGATION_DIRECTION.UP)"
+                    (keydown.control.ArrowDown)="navigate(i, index, NAVIGATION_DIRECTION.DOWN)"
+                  />
+                  <!-- (keydown.Tab)="onKeyTab(i,index)" -->
+                </ng-container>
+                <ng-container
+                  *ngIf="
+                    (metricsMap | metricMapReadAt : rowData : header)?.hasFormula == true &&
+                    (metricsMap | metricMapReadAt : rowData : header)?.mutable == false
+                  "
+                >
+                  <span class="pd-left">
+                    {{
+                      (metricsMap | metricMapReadAt : rowData : header).percentage
+                        ? ((metricsMap | metricMapReadAt : rowData : header).value | percent)
+                        : ((metricsMap | metricMapReadAt : rowData : header).value | numberFormat)
+                    }}
+                  </span>
+                </ng-container>
+              </ng-template>
+
+              <ng-template
+                *ngIf="(metricsMap | metricMapReadAt : rowData : header)?.withUnit == true"
+                pTemplate="input"
+              >
+                <div class="p-grid">
+                  <div class="p-col-8">
+                    <input
+                      (number)="setNgModel(rowData, header, $event)"
+                      class="mutation"
+                      [attr.id]="'num-' + headers.indexOf(header) + '-' + index"
+                      pInputText
+                      [stringToNumber]="
+                        (metricsMap | metricMapReadAt : rowData : header).value != null
+                          ? (metricsMap | metricMapReadAt : rowData : header).value.toString(10)
+                          : '0'
+                      "
+                      onfocus="this.select();"
+                      number-format
+                      type="text"
+                      name="indicatorValue"
+                      (paste)="$event.preventDefault(); onPaste($event, header, index)"
+                      (keydown.control.ArrowRight)="navigate(i, index, NAVIGATION_DIRECTION.RIGHT, $event)"
+                      (keydown.control.ArrowLeft)="navigate(i, index, NAVIGATION_DIRECTION.LEFT, $event)"
+                      (keydown.control.ArrowUp)="navigate(i, index, NAVIGATION_DIRECTION.UP, $event)"
+                      (keydown.control.ArrowDown)="navigate(i, index, NAVIGATION_DIRECTION.DOWN, $event)"
+                    />
+                  </div>
+                  <div class="p-col-4">
+                    <p-autoComplete
+                      (completeMethod)="searchUnit(rowData, header, index)"
+                      class="mutation"
+                      [ngModel]="(metricsMap | metricMapReadAt : rowData : header).unit"
+                      [suggestions]="suggestions"
+                      [dropdown]="true"
+                      field="value"
+                      (onSelect)="setNgModelUnit(rowData, header, $event)"
+                      [disabled]="!(metricsMap | metricMapReadAt : rowData : header).mutable"
+                      tabindex="-1"
+                      (keydown.control.ArrowRight)="navigate(i, index, NAVIGATION_DIRECTION.RIGHT, $event)"
+                      (keydown.control.ArrowLeft)="navigate(i, index, NAVIGATION_DIRECTION.LEFT, $event)"
+                      (keydown.control.ArrowUp)="navigate(i, index, NAVIGATION_DIRECTION.UP, $event)"
+                      (keydown.control.ArrowDown)="navigate(i, index, NAVIGATION_DIRECTION.DOWN, $event)"
+                      [forceSelection]="true"
+                    >
+                    </p-autoComplete>
+                  </div>
+                </div>
+              </ng-template>
+              <ng-template
+                *ngIf="(metricsMap | metricMapReadAt : rowData : header)?.format === 'YES_NO'"
+                pTemplate="input"
+              >
+                <div class="YN">
+                  <p-radioButton
+                    class="mutation"
+                    [ngModel]="(metricsMap | metricMapReadAt : rowData : header).value"
+                    label="Yes"
+                    name="yesno"
+                    value="yes"
+                    (ngModelChange)="setNgModel(rowData, header, $event)"
+                    (paste)="$event.preventDefault(); onPaste($event, header, index)"
+                    (keydown.control.ArrowRight)="navigate(i, index, NAVIGATION_DIRECTION.RIGHT)"
+                    (keydown.control.ArrowLeft)="navigate(i, index, NAVIGATION_DIRECTION.LEFT)"
+                    (keydown.control.ArrowUp)="navigate(i, index, NAVIGATION_DIRECTION.UP)"
+                    (keydown.control.ArrowDown)="navigate(i, index, NAVIGATION_DIRECTION.DOWN)"
+                  >
+                  </p-radioButton>
+                  <p-radioButton
+                    class="mutation"
+                    [ngModel]="(metricsMap | metricMapReadAt : rowData : header).value"
+                    label="No"
+                    name="yesno"
+                    value="no"
+                    (ngModelChange)="setNgModel(rowData, header, $event)"
+                    (paste)="$event.preventDefault(); onPaste($event, header, index)"
+                    (keydown.control.ArrowRight)="navigate(i, index, NAVIGATION_DIRECTION.RIGHT)"
+                    (keydown.control.ArrowLeft)="navigate(i, index, NAVIGATION_DIRECTION.LEFT)"
+                    (keydown.control.ArrowUp)="navigate(i, index, NAVIGATION_DIRECTION.UP)"
+                    (keydown.control.ArrowDown)="navigate(i, index, NAVIGATION_DIRECTION.DOWN)"
+                  >
+                  </p-radioButton>
+                </div>
+              </ng-template>
+              <ng-template
+                *ngIf="(metricsMap | metricMapReadAt : rowData : header)?.format === 'SELECTION'"
+                pTemplate="input"
+              >
+                <p-autoComplete
+                  class="mutation"
+                  [ngModel]="(metricsMap | metricMapReadAt : rowData : header).value"
+                  [suggestions]="suggestions"
+                  (completeMethod)="search($event, rowData, header, index)"
+                  [dropdown]="true"
+                  (onSelect)="setNgModel(rowData, header, $event)"
+                  (onClear)="clear(rowData, header, index)"
+                  (paste)="$event.preventDefault(); onPaste($event, header, index)"
+                  (keydown.control.ArrowRight)="navigate(i, index, NAVIGATION_DIRECTION.RIGHT)"
+                  (keydown.control.ArrowLeft)="navigate(i, index, NAVIGATION_DIRECTION.LEFT)"
+                  (keydown.control.ArrowUp)="navigate(i, index, NAVIGATION_DIRECTION.UP)"
+                  (keydown.control.ArrowDown)="navigate(i, index, NAVIGATION_DIRECTION.DOWN)"
+                >
+                </p-autoComplete>
+              </ng-template>
+              <ng-template
+                *ngIf="(metricsMap | metricMapReadAt : rowData : header)?.format === 'DATE'"
+                pTemplate="input"
+              >
+                <p-calendar
+                  class="mutation"
+                  [ngModel]="(metricsMap | metricMapReadAt : rowData : header).value"
+                  [showIcon]="true"
+                  dateFormat="dd/mm/yy"
+                  (onSelect)="setNgModel(rowData, header, $event)"
+                  (paste)="$event.preventDefault(); onPaste($event, header, index)"
+                  (keydown.control.ArrowRight)="navigate(i, index, NAVIGATION_DIRECTION.RIGHT)"
+                  (keydown.control.ArrowLeft)="navigate(i, index, NAVIGATION_DIRECTION.LEFT)"
+                  (keydown.control.ArrowUp)="navigate(i, index, NAVIGATION_DIRECTION.UP)"
+                  (keydown.control.ArrowDown)="navigate(i, index, NAVIGATION_DIRECTION.DOWN)"
+                >
+                </p-calendar>
+              </ng-template>
+              <ng-template
+                *ngIf="(metricsMap | metricMapReadAt : rowData : header)?.format === 'TEXT'"
+                pTemplate="input"
+              >
+                <div
+                  class="p-grid"
+                  froala-directive
+                  [(text)]="getNgModel(rowData, header).value"
+                  (textChange)="setNgModel(rowData, header, $event)"
+                  (paste)="$event.preventDefault(); onPaste($event, header, index)"
+                  (keydown.Tab)="onKeyTab(i, index)"
+                ></div>
+              </ng-template>
+
+              <ng-template
+                *ngIf="!['DATE', 'TEXT'].includes((metricsMap | metricMapReadAt : rowData : header)?.format)"
+                pTemplate="output"
+              >
+                <span>
+                  {{ (metricsMap | metricMapReadAt : rowData : header).value }}
+                </span>
+              </ng-template>
+              <ng-template
+                *ngIf="(metricsMap | metricMapReadAt : rowData : header)?.format === 'DATE'"
+                pTemplate="output"
+              >
+                <span>
+                  {{
+                    (metricsMap | metricMapReadAt : rowData : header).value == null
+                      ? '-'
+                      : ((metricsMap | metricMapReadAt : rowData : header).value | date : 'dd/MM/yyyy')
+                  }}
+                </span>
+              </ng-template>
+              <ng-template
+                *ngIf="(metricsMap | metricMapReadAt : rowData : header)?.format === 'TEXT'"
+                pTemplate="output"
+              >
+                <div [froalaView]="(metricsMap | metricMapReadAt : rowData : header).value"></div>
+              </ng-template>
+              <ng-template
+                *ngIf="(metricsMap | metricMapReadAt : rowData : header)?.format === 'DECIMAL'"
+                pTemplate="output"
+              >
+                <span>
+                  {{
+                    (metricsMap | metricMapReadAt : rowData : header).percentage
+                      ? ((metricsMap | metricMapReadAt : rowData : header).value | percent)
+                      : ((metricsMap | metricMapReadAt : rowData : header).value | numberFormat)
+                  }}
+                  <span
+                    *ngIf="(metricsMap | metricMapReadAt : rowData : header).mutated == true"
+                    class="definition-btn"
+                    (click)="recalculateFormula($event, rowData, header)"
+                    ><i class="fas fa-calculator"></i
+                  ></span>
+                </span>
+              </ng-template>
+            </p-cellEditor>
+          </td>
+        </ng-container>
+      </tr>
+    </ng-template>
+  </p-table>
+</div>

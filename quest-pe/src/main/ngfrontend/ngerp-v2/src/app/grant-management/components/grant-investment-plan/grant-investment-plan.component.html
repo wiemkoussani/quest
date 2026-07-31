@@ -1,0 +1,35 @@
+<div class="overview">
+  <p-treeTable
+    #investmentPlanTable
+    [columns]="investmentPlanColumns"
+    [rows]="6"
+    [scrollable]="true"
+    styleClass="tree-table-style"
+    [value]="investmentPlanTree"
+    scrollHeight="18.125rem"
+  >
+    <ng-template pTemplate="header">
+      <tr>
+        <th *ngFor="let col of investmentPlanColumns">
+          {{ col.header }}
+        </th>
+      </tr>
+    </ng-template>
+    <ng-template let-rowData="rowData" let-rowNode pTemplate="body">
+      <tr>
+        <td>
+          {{ rowNode.node.label }}
+        </td>
+        <td>{{ rowNode.node.awardDecision }}</td>
+        <td>{{ rowNode.node.completed }}</td>
+      </tr>
+    </ng-template>
+    <ng-template let-columns pTemplate="footer">
+      <tr>
+        <th class="footer">{{ 'TABLE.TOTAL' | translate }}</th>
+        <th class="footer">{{ calculateTotal('awardDecision', investmentPlanTree) }}</th>
+        <th class="footer">{{ calculateTotal('completed', investmentPlanTree) }}</th>
+      </tr>
+    </ng-template>
+  </p-treeTable>
+</div>

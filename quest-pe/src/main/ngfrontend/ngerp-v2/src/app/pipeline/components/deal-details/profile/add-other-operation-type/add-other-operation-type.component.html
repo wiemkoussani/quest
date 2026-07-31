@@ -1,0 +1,36 @@
+<form #FormNewValue="ngForm" novalidate>
+  <div id="newCommitteeLocationValue" class="p-grid form-group">
+    <label class="control-label required" [hidden]="data.type == 'OTHER_COMMITTEE_LOCATION'">{{
+      'COMMITTEE.OPERATION_TYPE' | translate
+    }}</label>
+    <label class="control-label required" [hidden]="data.type == 'OTHER_OPERATION_TYPE'">{{
+      'COMMITTEE.LOCATION' | translate
+    }}</label>
+
+    <input
+      #NewValue
+      input-validation
+      (invalidInput)="NewValue.invalid = $event"
+      type="text"
+      name="val"
+      pInputText
+      #val="ngModel"
+      required
+      [(ngModel)]="label"
+      [ngClass]="{ isInvalid: (submitted || val.dirty) && val.invalid }"
+    />
+    <div *ngIf="val.invalid && (submitted || val.dirty)" class="msg">
+      {{ 'REQUIRED.REQUIRED_VALUE' | translate }}
+    </div>
+  </div>
+</form>
+<p-footer id="newCommitteeLocationFooter">
+  <button type="button" pButton (click)="cancel()" label="{{ 'BUTTON.CANCEL' | translate }}" class="gray-btn"></button>
+  <button
+    type="button"
+    pButton
+    (click)="save(NewValue.invalid)"
+    label="{{ 'BUTTON.SAVE' | translate }}"
+    class="orange-btn"
+  ></button>
+</p-footer>

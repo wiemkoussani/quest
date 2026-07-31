@@ -1,0 +1,146 @@
+<p-toast></p-toast>
+<form name="form" #sendMsgForm="ngForm">
+  <div class="p-grid">
+    <label class="required control-label">{{ 'MESSAGE.RECIEVERS' | translate }}</label>
+    <p-autoComplete
+      name="receivers"
+      #receiver="ngModel"
+      [(ngModel)]="message.receivers"
+      #searchDirective="searchDirective"
+      search-directive
+      [required]="true"
+      [suggestions]="searchDirective.searchResults"
+      field="name"
+      [forceSelection]="true"
+      (completeMethod)="searchDirective.asyncSearch($event, searchService.foundMessageReceivers)"
+      [multiple]="true"
+      [size]="30"
+      [minLength]="1"
+      class="selected-item-with-icon"
+      [ngClass]="{ 'isInvalid-autocomplete': (submitted || receiver.dirty) && receiver.invalid }"
+    >
+      <ng-template let-entry pTemplate="selectedItem">
+        <span>
+          <i class="fa fa-user"></i> <span>{{ entry.name }}</span></span
+        >
+      </ng-template>
+      <ng-template let-entry pTemplate="item">
+        <div class="p-grid">
+          <div class="p-col-fixed" width="25px">
+            <span class="dropdown-icon">
+              <i *ngIf="entry.type === 'FUND_OWNER' || entry.type === 'FUND_TEAM'" class="fa fa-money"></i>
+              <i *ngIf="entry.type === 'OFFICE'" class="fa fa-building"></i>
+              <i *ngIf="entry.type === 'USER'" class="fa fa-user"></i>
+            </span>
+          </div>
+          <div class="p-col">
+            <span>{{ entry.name }}</span>
+          </div>
+        </div>
+      </ng-template>
+    </p-autoComplete>
+    <div *ngIf="receiver.invalid && (submitted || receiver.dirty)" class="msg">
+      {{ 'MESSAGE.REQUIRED_RECIEVERS' | translate }}
+    </div>
+  </div>
+  <div class="p-grid">
+    <label class="control-label required">{{ 'MESSAGE.SUBJECT' | translate }}</label>
+    <input
+      #Subject
+      input-validation
+      (invalidInput)="Subject.invalid = $event"
+      name="subject"
+      #subject="ngModel"
+      type="text"
+      size="30"
+      pInputText
+      [(ngModel)]="message.subject"
+      [ngClass]="{ isInvalid: (submitted || subject.dirty) && subject.invalid }"
+      required
+    />
+    <div *ngIf="subject.invalid && (submitted || subject.dirty)" class="msg">
+      {{ 'MESSAGE.REQUIRED_SUBJECT' | translate }}
+    </div>
+  </div>
+
+  <div class="p-grid">
+    <div class="form-group p-col-12">
+      <label class="control-label" pTooltip="{{ 'MESSAGE.MESSAGE' | translate }}">
+        {{ 'MESSAGE.TO' | translate }}
+        <i pTooltip="{{ 'MESSAGE.MESSAGE' | translate }}" class="fas fa-info-circle"></i
+      ></label>
+      <div class="p-inputgroup">
+        <span class="p-inputgroup-addon"><i class="fas fa-search"></i></span>
+        <p-autoComplete
+          name="relatedTo"
+          [(ngModel)]="message.relatedTo"
+          #autoComplete
+          [suggestions]="relatedToParam.filteredRelatedTo"
+          field="name"
+          (completeMethod)="search($event)"
+          (keydown.enter)="transformTagTorelatedToObject($event)"
+          [forceSelection]="true"
+          [multiple]="true"
+          (onUnselect)="unselectRelatedTo($event)"
+          [size]="30"
+          [minLength]="1"
+          class="selected-item-with-icon"
+        >
+          <ng-template let-entry pTemplate="selectedItem">
+            <span>
+              <i *ngIf="entry.type === 'FUND'" class="fa fa-money"></i>
+              <i *ngIf="entry.type === 'INVESTOR'" class="fa fa-briefcase"></i>
+              <i *ngIf="entry.type === 'OTHER_COMPANY' || entry.type === 'COMPANY'" class="fa fa-building"></i>
+              <i *ngIf="entry.type === 'CONTACT' || entry.type === 'USER'" class="fa fa-user"></i>
+              <span>{{ entry.name }}</span></span
+            >
+          </ng-template>
+          <ng-template let-entry pTemplate="item">
+            <div class="p-grid">
+              <div class="p-col-fixed" width="25px">
+                <span class="dropdown-icon">
+                  <i *ngIf="entry.type === 'FUND'" class="fa fa-money"></i>
+                  <i *ngIf="entry.type === 'INVESTOR'" class="fa fa-briefcase"></i>
+                  <i *ngIf="entry.type === 'OTHER_COMPANY' || entry.type === 'COMPANY'" class="fa fa-building"></i>
+                  <i *ngIf="entry.type === 'CONTACT' || entry.type === 'USER'" class="fa fa-user"></i>
+                </span>
+              </div>
+              <div class="p-col">
+                <span>{{ entry.name }}</span>
+              </div>
+            </div>
+          </ng-template>
+        </p-autoComplete>
+      </div>
+    </div>
+  </div>
+
+  <div class="form-group p-col-12">
+    <label class="control-label required">{{ 'MESSAGE.BODY' | translate }}</label>
+    <div
+      #FRNotes
+      class="p-grid"
+      froala-directive
+      (invalidPlainText)="FRNotes.invalid = $event"
+      [(text)]="message.body"
+    ></div>
+    <div *ngIf="submitted && (message.body === '' || message.body == null)" class="msg">
+      {{ 'MESSAGE.REQUIRED_BODY' | translate }}
+    </div>
+  </div>
+
+  <div class="form-group">
+    <label class="control-label">{{ 'MESSAGE.ATTACHEMENTS' | translate }}</label>
+    <div document-upload [documents]="message.attachment"></div>
+  </div>
+</form>
+<p-footer>
+  <button type="button" pButton (click)="cancel()" label="{{ 'BUTTON.CANCEL' | translate }}" class="gray-btn"></button>
+  <button
+    type="button"
+    pButton
+    (click)="save(Subject.invalid || FRNotes.invalid)"
+    label="{{ 'BUTTON.SEND' | translate }}"
+    class="orange-btn"
+  ></button>
+</p-footer>

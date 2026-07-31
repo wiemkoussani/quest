@@ -1,0 +1,86 @@
+<div class="container-fluid height-all">
+	<div class="row">
+		<form name="financialForm" novalidate>
+			<page-loader show-loader="loaderPage"></page-loader>
+			<scroll-top></scroll-top>
+			<div class="deal-management">
+			<div notifybar class="notif-comp"></div>
+				<div ng-include="header"></div>
+				<accordion id="general-information" title="General information" class="main-accordion">
+					<div class="form-inline clearfx">
+						<div class="form-group col-md-6 no-padding-right cmbx-comp">
+							<label class="label-form control-label label-width">Financial Sector<span class="required">*</span></label>
+						    <ui-select ng-model="financials.financialSector"  ng-change="changeTemplate(financials.financialSector.value,false)" theme="selectize" title="Type" name="sector" ui-select-open-on-focus required>
+								<ui-select-match placeholder="Financial Sector">{{$select.selected.value}}</ui-select-match>
+								<ui-select-choices repeat="type in financialParameters.financialSector| filter: $select.search">
+									<span ng-bind-html="type.value | highlight: $select.search"></span>
+								</ui-select-choices>
+							</ui-select>  
+							<span class="required msg-error" ng-show="financialForm.sector.$invalid && !financialForm.sector.$pristine">Financial sector is required</span>
+						</div>
+						<div class="form-group col-md-6 no-padding-right cmbx-comp">
+							<label class="label-form control-label label-width">year<span class="required">*</span></label>
+						    <ui-select ng-model="financials.year"  theme="selectize" title="year" name="year" ui-select-open-on-focus required>
+								<ui-select-match placeholder="year">{{$select.selected}}</ui-select-match>
+								<ui-select-choices repeat="year in years |orderBy:year:true | filter: $select.search">
+									<span ng-bind-html="year | highlight: $select.search"></span>
+								</ui-select-choices>
+							</ui-select>  
+							<span class="required msg-error" ng-if="financialForm.year.$invalid && !financialForm.year.$pristine">Year is required</span>
+						</div>
+					</div>
+					
+					<div class="form-inline clearfx no-margin-bottom">
+						<div class="form-group col-md-6 no-padding-right cmbx-comp">
+							<label class="label-form control-label label-width">Status<span class="required">*</span></label>
+						    <ui-select ng-model="financials.financialStatus"  theme="selectize" title="Status" name="status" ui-select-open-on-focus required>
+								<ui-select-match placeholder="Status">{{$select.selected.value}}</ui-select-match>
+								<ui-select-choices repeat="status in financialParameters.financialStatus| filter: $select.search">
+									<span ng-bind-html="status.value | highlight: $select.search"></span>
+								</ui-select-choices>
+							</ui-select>  
+							<span class="required msg-error" ng-if="financialForm.status.$invalid && !financialForm.status.$pristine">Status is required</span>
+						</div>
+						<div class="form-group col-md-6 no-padding-right no-caret cmbx-comp">
+							<label class="label-form control-label label-width">Currency<span class="required">*</span></label>
+						    <ui-select ng-model="financials.currency"  theme="selectize" title="currency" name="currency" ui-select-open-on-focus required>
+								<ui-select-match placeholder="Currency">{{$select.selected.name}}</ui-select-match>
+								<ui-select-choices repeat="currency in financialParameters.currencies| filter: $select.search">
+									<span ng-bind-html="currency.name | highlight: $select.search"></span>
+								</ui-select-choices>
+							</ui-select>  
+							<span class="required msg-error" ng-if="financialForm.currency.$invalid && !financialForm.currency.$pristine">Currency is required</span>
+						</div>
+					</div>
+			
+					<div class="form-inline clearfx">
+						<div class="form-group col-md-6 no-padding-right cmbx-comp">
+							<label class="label-form control-label label-width">Financial Type<span class="required">*</span></label>
+						    <ui-select ng-model="financials.financialType"  ng-change="changeTemplate(financials.financialSector.value,financials.financialType.reduced)" theme="selectize" title="Type" name="type" ui-select-open-on-focus required>
+								<ui-select-match placeholder="Financial Type">{{$select.selected.value}}</ui-select-match>
+								<ui-select-choices repeat="type in financialParameters.financialType| filter: $select.search">
+									<span ng-bind-html="type.value | highlight: $select.search"></span>
+								</ui-select-choices>
+							</ui-select>  
+							<span class="required msg-error" ng-show="financialForm.type.$invalid && !financialForm.type.$pristine">Financial type is required</span>
+						</div>
+						<div class="form-group col-md-6 no-padding-right cmbx-comp">
+							<label class="label-form control-label label-width">Consolidated<span class="required">*</span></label>
+							<span class="inputs-checkbox">				
+							    <input type="checkbox" id="check-1" class="checkbox" name="consolidated" ng-model="financials.consolidated"/>
+								<label class="checkbox-label text_label" for="check-1"></label>
+							</span>
+						</div>
+					</div>	
+				</accordion>
+				<div ng-include="template"></div>
+				<div class="footer-add-contact" ng-class="{'full-footer':state}">
+					<div class="form-group pull-right">
+							<input type="button" class="btn btn-default btn-form btn-cancel" value="Cancel" ng-click="cancel()"/>
+							<input type="button" ng-disabled="financialForm.$invalid" class="btn btn-default btn-form btn-save" ng-click="save()" value="Save" />
+					</div>
+				</div>
+			</div>
+		</form>
+	</div>
+</div>

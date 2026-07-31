@@ -1,0 +1,241 @@
+<div class="" id="alertsRemindersWelcome">
+  <p-tabView id="alertsRemindersTabs" [(activeIndex)]="activeIndex">
+    <p-tabPanel header="{{ 'ALERT.ALERTS.REMINDERS' | translate }}">
+      <ng-container *ngIf="activeIndex === 0">
+        <div class="header-component p-grid">
+          <div class="p-col-6">
+            <label class="component-title">{{ 'ALERT.ALERTS.REMINDERS' | translate }}</label>
+          </div>
+          <div class="p-col-6" align="right">
+            <button
+              *ngIf="
+                hasUpdateAccessOperation() &&
+                !data?.readOnly &&
+                !data?.isReadOnlyAccessRights &&
+                hasPermission('addAlert')
+              "
+              pButton
+              pRipple
+              type="button"
+              label="{{ 'ALERT.ALERTS.ADD_REMINDER' | translate }}"
+              (click)="addAlert()"
+              class="orange-btn"
+              id="addAlert"
+            ></button>
+          </div>
+        </div>
+        <div>
+          <div class="p-toolbar-group-right" *ngIf="!data?.readOnly">
+            <p-selectButton
+              *ngIf="displayType == 'table'"
+              [options]="chronologicalTypes"
+              (onChange)="getAlerts($event)"
+              id="TimeFilterButtons"
+            ></p-selectButton>
+            <app-table-menu
+              id="alertsSpeedDial"
+              class="big-margin"
+              [isButtonHidden]="!data.isGlobal"
+              (filterButtonClick)="displayFilter = !displayFilter"
+              [filterCounter]="totalOfFilteredElements"
+              [items]="items"
+              [filterElements]="formControlProperties"
+            >
+            </app-table-menu>
+          </div>
+
+          <p-sidebar [(visible)]="displayFilter" position="right" #sidebarRef>
+            <div class="p-col-12 filter-section">
+              <div class="filer-header">
+                <button
+                  title="close"
+                  class="close-sidebar-btn"
+                  type="button"
+                  (click)="closeFilterSideBar()"
+                  pButton
+                  icon="pi pi-times"
+                ></button>
+                <div class="filter-title">
+                  <span>Alerts Filter</span>
+                  <i class="pi pi-filter filter-icon"> </i>
+                </div>
+              </div>
+              <app-saved-search-Info
+                (cancel)="onSavedSearchInfoCancel()"
+                [currentSavedSearchName]="currentSavedSearchName"
+                *ngIf="currentSavedSearchName !== ''"
+              >
+              </app-saved-search-Info>
+
+              <form [formGroup]="filterForm">
+                <p-fieldset legend="{{ 'FILTER.CRITERIA' | translate }}">
+                  <div class="p-grid">
+                    <div class="form-group p-col-12">
+                      <label class="control-label">Type</label>
+                      <p-autoComplete
+                        [suggestions]="searchDirective.searchResults"
+                        formControlName="types"
+                        #searchDirective="searchDirective"
+                        search-directive
+                        [forceSelection]="true"
+                        field="value"
+                        (completeMethod)="searchDirective.syncSearch($event, alertParameters.types, 'value')"
+                        [size]="30"
+                        [minLength]="1"
+                        [dropdown]="true"
+                        [multiple]="true"
+                      >
+                      </p-autoComplete>
+                    </div>
+
+                    <div class="p-col-12 no-padding">
+                      <div class="p-grid">
+                        <div class="form-group p-col-12">
+                          <label class="control-label">Start Date</label>
+                          <p-calendar
+                            appendTo="body"
+                            [showIcon]="true"
+                            dateFormat="dd/mm/yy"
+                            formControlName="startDate"
+                          ></p-calendar>
+                        </div>
+                        <div class="form-group p-col-12">
+                          <label class="control-label">End Date</label>
+                          <p-calendar
+                            appendTo="body"
+                            [showIcon]="true"
+                            dateFormat="dd/mm/yy"
+                            formControlName="endDate"
+                          ></p-calendar>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="p-grid">
+                    <div class="p-col-12 form-group btn-inline-input">
+                      <button
+                        type="button"
+                        pButton
+                        class="gray-btn"
+                        (click)="onResetClick()"
+                        label="{{ 'FILTER.RESET' | translate }}"
+                      ></button>
+                      <button
+                        type="button"
+                        pButton
+                        class="orange-btn"
+                        (click)="onFilterCLick()"
+                        label="{{ 'FILTER.LABEL' | translate }}"
+                      ></button>
+                    </div>
+                  </div>
+                </p-fieldset>
+              </form>
+
+              <app-saved-search
+                #savedSearchComponent
+                [formGroup]="filterForm"
+                [formToSaveAsString]="this.filterForm.value"
+                [savedSearchType]="'ALERTS_AND_REMINDER'"
+                (selectedSavedSearch)="setFormValue($event)"
+              >
+              </app-saved-search>
+            </div>
+          </p-sidebar>
+
+          <q-table
+            id="remindersTable"
+            *ngIf="displayType == 'table'"
+            [value]="alerts"
+            [tableUtil]="tableUtil"
+            (onEdit)="
+              !data?.readOnly && hasPermission('editAlert')
+                ? editDblClickEventHandler($event.entity, $event.index)
+                : null
+            "
+            (td)="tableDirective = $event"
+          >
+            <ng-template qTemplate="type" let-alert>{{ alert.type?.value }}</ng-template>
+            <ng-template qTemplate="startDate" let-alert>{{ alert.startDate | date : 'dd/MM/yyyy' }} </ng-template>
+            <ng-template qTemplate="endDate" let-alert>{{ alert.endDate | date : 'dd/MM/yyyy' }} </ng-template>
+            <ng-template qTemplate="reminder" let-alert>{{ alert.reminderBefore }}</ng-template>
+            <ng-template qTemplate="description" let-alert>
+              <div [froalaView]="alert.description | limitTo : '70'"></div>
+            </ng-template>
+            <ng-template qTemplate="controlButtons" let-alert let-index="index">
+              <td
+                width="50px"
+                [ngClass]="featureToggleService.isVisible('AUDIT.VIEW_HISTORY') ? 'tab-col-3btn' : 'tab-col-2btn'"
+              >
+                <div id="reminderActions">
+                  <button
+                    *ngIf="hasUpdateAccessOperation() && !data.readOnly && hasPermission('editAlert')"
+                    pButton
+                    icon="fa fa-pencil"
+                    class="icon-btn blue-border-btn"
+                    (click)="editAlert(alert, index)"
+                    id="editAlert"
+                  ></button>
+
+                  <button
+                    pButton
+                    class="icon-btn blue-border-btn"
+                    (click)="showPanel($event, op, alert)"
+                    icon="fas fa fa-ellipsis-h"
+                    pTooltip="More options"
+                  ></button>
+
+                  <p-overlayPanel #op class="panel-deal no-padding panel-snap" [ngStyle]="{ width: '400px' }">
+                    <div
+                      *ngIf="featureToggleService.isVisible('AUDIT.VIEW_HISTORY')"
+                      (click)="viewHistory(alert)"
+                      id="auditAlert"
+                      class="more-buttons-container"
+                    >
+                      <button
+                        class="blue-border-btn icon-btn More-buttons"
+                        icon="pi pi-file"
+                        pButton
+                        type="button"
+                      ></button>
+                      <span class="More-buttons-text">Audit</span>
+                    </div>
+                    <div
+                      *ngIf="hasUpdateAccessOperation() && !data.readOnly"
+                      (click)="isAlertDeletable(alert) ? deleteAlert(alert) : nope()"
+                      id="deleteAlert"
+                      class="more-buttons-container"
+                    >
+                      <button
+                        class="icon-btn blue-border-btn More-buttons"
+                        icon="pi pi-trash"
+                        pButton
+                        type="button"
+                        [disabled]="!isAlertDeletable(alert)"
+                      ></button>
+
+                      <span class="More-buttons-text">{{ 'TABLE.DELETE' | translate }}</span>
+                    </div>
+                  </p-overlayPanel>
+                </div>
+              </td>
+            </ng-template>
+          </q-table>
+          <div [ngClass]="{ hide: displayType != 'calendar' }">
+            <div #EventsCalendar></div>
+          </div>
+        </div>
+      </ng-container>
+    </p-tabPanel>
+    <p-tabPanel header="{{ 'ALERT.ALERTS.ALERTS_TABLE' | translate }}">
+      <ng-container *ngIf="activeIndex === 1">
+        <app-compliance-alert-list
+          [relatedTo]="data.alertRelatedTo ? data.alertRelatedTo : data.relatedTo"
+          [data]="data"
+        ></app-compliance-alert-list>
+      </ng-container>
+    </p-tabPanel>
+  </p-tabView>
+
+  <p-toast></p-toast>
+</div>

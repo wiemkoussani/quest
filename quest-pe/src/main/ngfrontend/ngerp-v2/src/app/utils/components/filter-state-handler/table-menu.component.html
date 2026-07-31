@@ -1,0 +1,52 @@
+<p-toolbar>
+  <div [ngClass]="tableMenuClass" class="p-toolbar-group-right">
+    <div [id]="speedDialId">
+      <p-speedDial
+        *ngIf="items?.length > 0"
+        class="speedDial-container"
+        [model]="items"
+        direction="left"
+        pTooltip="Other Options"
+        showIcon="pi pi-ellipsis-v"
+        hideIcon="pi pi-times"
+        tooltipPosition="top"
+        id="speedDial"
+      >
+      </p-speedDial>
+    </div>
+
+    <button
+      *ngIf="!_isButtonHidden"
+      (click)="this.filterButtonClick.emit()"
+      Class="blue-border-btn filter-btn"
+      icon="pi pi-filter"
+      [id]="demoFilterId"
+      label="{{ 'CONTACTS.FILTER' | translate }}"
+      pButton
+      type="button"
+    ></button>
+
+    <span *ngIf="_totalFilterStatusAppear" class="filter-state">
+      <ul>
+        <li *ngFor="let filterElement of _filterElements" class="p-mb-1 flex p-justify-center p-align-center">
+          <span *ngIf="filterElement.isPresent" class="p-mr-1 p-badge p-badge-quest-blue">
+            {{ filterElement.value }}:
+            <ng-container *ngFor="let cont of filterElement.content">
+              <span *ngIf="filterElement.isPresent" class="p-mr-1">
+                {{ cont }}
+              </span>
+            </ng-container>
+          </span>
+        </li>
+      </ul>
+    </span>
+    <span
+      *ngIf="_counter > 0"
+      (mouseenter)="showFilterStatus()"
+      (mouseleave)="hideFilterStatus()"
+      class="filter-counter pointer-cursor"
+    >
+      <strong>{{ _counter }}</strong>
+    </span>
+  </div>
+</p-toolbar>

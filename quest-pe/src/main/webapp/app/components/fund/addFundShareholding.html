@@ -1,0 +1,63 @@
+<form name="FundShareholdingForm" novalidate>
+	<div class="modal-header">
+		<h5 class="modal-title">{{title}} </h5>
+		<i class="fa fa-times-circle close-btn" aria-hidden="true" ng-click="cancel()"></i>
+	</div>
+	<div class="modal-body fund-shareholding">
+		<div class="form-group form-inline form-elements modal-autcomp no-margin-bottom">					 
+			<label class="label-form label-width control-label">Investor Name<span class="required">*</span></label>
+			<ui-select ng-model="shareholdingToSave.investor" theme="selectize"  title="Investor" name="investor" ui-select-open-on-focus required>
+				<ui-select-match placeholder="Investor name">{{$select.selected.investor.shortName}}
+	                        <a title="Clear" id="cancel" class="fa fa-times clear-button" ng-click="$select.clear($event);"></a></ui-select-match>
+				</ui-select-match>
+				<ui-select-choices autofocus="true" repeat="investor in shareholdingParameters.investors | filter: $select.search">
+				<i class="fa fa-briefcase"></i>
+					<span ng-bind-html="investor.investor.shortName | highlight: $select.search"></span>
+				</ui-select-choices>
+		  	</ui-select>
+		  	<span class="required msg-error" ng-show="FundShareholdingForm.investor.$invalid && !FundShareholdingForm.investor.$pristine">Investor is required</span> 
+		</div>
+		<div class="form-group form-elements fund-date modal-input-date">					  
+			<label class="label-width-modal control-label">Closing<span class="required">*</span></label>
+			<input type="text" class="form-control" ng-class="{'error-input':FundShareholdingForm.closingDate.$invalid && !FundShareholdingForm.closingDate.$pristine}" uib-datepicker-popup="dd/MM/yyyy" ui-mask="99/99/9999" model-view-value="true" show-button-bar="false" datepicker-options="{showWeeks:false}" ng-model="shareholdingToSave.closingDate" popup-placement="bottom-left" name="closingDate" is-open="closingOpened" required/>
+			<span class="input-group-btn">
+				<button type="button" class="btn btn-default btn-icon" ng-click="closingOpened = !closingOpened"><i class="glyphicon glyphicon-calendar"></i></button>
+			</span>
+			<i class="fa fa-exclamation-triangle icon-red" ng-show="FundShareholdingForm.closingDate.$invalid && !FundShareholdingForm.closingDate.$pristine" aria-hidden="true"></i> 
+			<span class="required msg-error" ng-if="FundShareholdingForm.closingDate.$invalid && !FundShareholdingForm.closingDate.$pristine">Closing date is required</span> 
+		</div>
+		<div class="form-group form-inline form-elements modal-autcomp no-margin-bottom">					 
+			<label class="label-form label-width control-label">Closing Type<span class="required">*</span></label>
+			<ui-select ng-model="shareholdingToSave.closingType" theme="selectize"  title="closingType" name="closingType" ui-select-open-on-focus required>
+				<ui-select-match placeholder="Closing type">{{$select.selected.value}}
+	                        <a title="Clear" id="cancel" class="fa fa-times clear-button" ng-click="$select.clear($event);"></a></ui-select-match>
+				</ui-select-match>
+				<ui-select-choices autofocus="true" repeat="investor in shareholdingParameters.closingType | filter: $select.search">
+					<span ng-bind-html="investor.value | highlight: $select.search"></span>
+				</ui-select-choices>
+		  	</ui-select>
+		  	<span class="required msg-error" ng-show="FundShareholdingForm.closingType.$invalid && !FundShareholdingForm.closingType.$pristine">Closing type is required</span> 
+		</div>
+		<div class="form-group form-inline form-elements modal-autcomp user-col no-margin-bottom">					 
+			<label class="label-form label-width control-label">Investor vehicle</label>
+			<ui-select ng-model="shareholdingToSave.investorVehicle" theme="selectize"  title="Investor vehicle" name="investorVehicle" ui-select-open-on-focus >
+				<ui-select-match placeholder="Investor vehicle" ng-click="$select.clear($event)">{{$select.selected.name}}
+	                        <a title="Clear" id="cancel" class="fa fa-times clear-button" ng-click="$select.clear($event);"></a></ui-select-match>
+				</ui-select-match>
+				<ui-select-choices autofocus="true" repeat="investorVehic in shareholdingToSave.investor.vehicles | filter: $select.search">
+					<span ng-bind-html="investorVehic.name | highlight: $select.search"></span>
+				</ui-select-choices>
+		  	</ui-select>
+		</div>
+		<div class="form-group form-inline form-elements user-col">	
+			<label class="label-width-modal control-label">Commitment FCY<span class="required">*</span></label>
+			<input  name="commitment" number-input ng-class="{'error-input':FundShareholdingForm.commitment.$error.required && !FundShareholdingForm.commitment.$pristine}"  ng-model="shareholdingToSave.commitment" class="form-control" type="text" placeholder="Commitment FCY (In Mln)" required/> 
+			<i class="fa fa-exclamation-triangle icon-red" ng-show="FundShareholdingForm.commitment.$invalid && !FundShareholdingForm.commitment.$pristine" aria-hidden="true"></i> 
+			<span class="required msg-error" ng-show="FundShareholdingForm.commitment.$invalid && !FundShareholdingForm.commitment.$pristine">Commitment is required</span> 
+		</div>
+	</div>
+	<div class="modal-footer">
+	 	<button type="button" class="btn btn-default"  ng-click="cancel()" >Cancel</button>
+		<button type="submit"  class="btn btn-complete" ng-click="ok()" ng-disabled="FundShareholdingForm.$invalid">Save</button>
+	</div>
+</form>

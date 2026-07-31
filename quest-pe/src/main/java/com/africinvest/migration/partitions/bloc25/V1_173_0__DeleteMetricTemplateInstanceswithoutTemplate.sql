@@ -1,0 +1,1 @@
+DELETE FROM MetricTemplateInstance WHERE template_id NOT IN (SELECT id FROM Template);

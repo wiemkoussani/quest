@@ -1,0 +1,66 @@
+<div class="p-grid">
+  <form name="FormApp" #addIdentifierForm="ngForm">
+    <app-scenario-period
+      #scenarioPeriodComponent
+      [submitted]="submitted"
+      [scenarioPeriod]="scenarioPeriod"
+      [associatedPeriod]="associatedPeriod"
+      [associatedScenario]="associatedScenario"
+      [atEntryMetrics]="atEntryMetrics"
+    ></app-scenario-period>
+  </form>
+  <p-footer id="footerIdentifier" class="p-col-12 footer-dialog">
+    <button
+      type="button"
+      pButton
+      label="{{ 'BUTTON.CANCEL' | translate }}"
+      class="gray-btn"
+      (click)="cancel()"
+    ></button>
+    <button type="button" pButton label="{{ 'BUTTON.SAVE' | translate }}" class="orange-btn" (click)="save()"></button>
+  </p-footer>
+</div>
+
+<!-- <div *ngIf="data.isGlobal">
+  <p-fieldset legend="Period Identifiers">
+  <div class="p-grid">
+    <label class="control-label required">Choose From existing Period Identifiers</label>
+    <div class="p-col-10">
+      <p-multiSelect [options]="existedPeriods" (onChange)="addToList()" [(ngModel)]="selectedPeriods"></p-multiSelect>
+    </div>
+  </div>
+    <div class="p-grid" >
+      <a class="control-label separator" (click)="addIdentifier()">Add new Period Identifiers</a>
+    </div>
+   
+  <label class="control-label">Chosen List of Period Identifiers</label>
+  <div class="auto-complete-header">
+      <p-autoComplete name="company" #search="searchDirective" search-directive
+                      [(ngModel)]="chosenScenarioPeriods"
+                      [forceSelection]="true" field="identifier"
+                      [suggestions]="search.searchResults"
+                      (completeMethod)="search.syncSearch($event, multipleScenarioPeriodList,'identifier')"
+                      [size]="15"
+                      [minLength]="1"
+                      [multiple]="true">
+
+      </p-autoComplete>
+  </div>
+</p-fieldset>
+<p-footer class="p-col-12 footer-dialog">
+  <button type="button" pButton label="Cancel" class="gray-btn" (click)="cancel()"></button>
+  <button type="button" pButton label="Save" class="orange-btn" (click)="emit()"></button>
+</p-footer>
+</div>
+
+<div  *ngIf="!this.data.isGlobal">
+
+<form name="FormApp" #addIdentifierForm="ngForm">
+  <app-scenario-period #scenarioPeriodComponent [submitted]="submitted" [scenarioPeriod]="scenarioPeriod"  [associatedPeriod]="associatedPeriod" [associatedScenario] ="associatedScenario" [atEntryMetrics]='atEntryMetrics'></app-scenario-period>
+</form>
+<p-footer class="p-col-12 footer-dialog">
+  <button type="button" pButton label="Cancel" class="gray-btn" (click)="cancel()"></button>
+  <button type="button" pButton label="Save" class="orange-btn" (click)="save()"></button>
+</p-footer>
+
+</div> -->

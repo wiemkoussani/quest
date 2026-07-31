@@ -1,0 +1,17 @@
+export enum CustomFieldTypeEnum {
+  text = 'text',
+  email = 'email',
+  phone = 'phone',
+  number = 'number',
+  textarea = 'textarea',
+  date = 'date',
+  dropdown = 'dropdown',
+  search = 'search',
+  multi_select = 'multi_select',
+  multi_text = 'multi_text',
+  radio = 'radio',
+  checkbox = 'checkbox',
+  file = 'file',
+  data_table = 'data_table',
+  retrieved_field = 'retrieved_field',
+}

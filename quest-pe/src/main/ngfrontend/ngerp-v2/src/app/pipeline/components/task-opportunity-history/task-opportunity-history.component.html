@@ -1,0 +1,82 @@
+<div class="p-grid">
+  <q-table [showSearchBar]="false" [tableUtil]="tableUtil" [tableWithDefaultHeader]="false">
+    <ng-template let-history qTemplate="receptionDate"
+      ><span>{{ history.receptionDate | date : 'yyyy-MM-dd HH:mm' }}</span></ng-template
+    >
+    <ng-template let-history qTemplate="sicarShortName"
+      ><span>{{ history.sicarShortName }}</span></ng-template
+    >
+    <ng-template let-history qTemplate="companyOpportunityShortName">{{
+      history.companyOpportunityShortName
+    }}</ng-template>
+    <ng-template let-history qTemplate="rne"
+      ><span>{{ history.uniqueIdentifier ? history.uniqueIdentifier : '-' }}</span></ng-template
+    >
+    <ng-template let-history qTemplate="fundName"
+      ><span>{{ history.fundName }}</span></ng-template
+    >
+
+    <ng-template let-history qTemplate="status">
+      <span class="badge badge-pill badge-warning" *ngIf="history.status === 'REVALIDATION'">{{
+        'PIPELINE.INVESTMENT_OPPORTUNITIES_HISTORY.STATUS_REVALIDATION' | translate
+      }}</span>
+      <span class="badge badge-pill in-progress" *ngIf="history.status === 'NOT_ANSWERED'">{{
+        'PIPELINE.INVESTMENT_OPPORTUNITIES_HISTORY.STATUS_NOT_ANSWERED' | translate
+      }}</span>
+      <span class="badge badge-pill badge-danger" *ngIf="history.status === 'REJECTED'">{{
+        'PIPELINE.INVESTMENT_OPPORTUNITIES_HISTORY.STATUS_REJECTED' | translate
+      }}</span>
+      <span class="badge badge-pill badge-success" *ngIf="history.status === 'VALIDATED'">{{
+        'PIPELINE.INVESTMENT_OPPORTUNITIES_HISTORY.STATUS_VALIDATED' | translate
+      }}</span>
+    </ng-template>
+
+    <ng-template let-history qTemplate="userEvaluation">
+      <tr *ngFor="let eval of history.evaluations">
+        {{
+          eval.concernedUser.name | limitTo : 20
+        }}
+      </tr>
+    </ng-template>
+    <ng-template let-history qTemplate="evaluation">
+      <tr *ngFor="let eval of history.evaluations">
+        <span class="badge badge-pill badge-warning" *ngIf="eval.statusEvaluation === 'REVALIDATION'">{{
+          'PIPELINE.INVESTMENT_OPPORTUNITIES_HISTORY.STATUS_REVALIDATION' | translate
+        }}</span>
+        <span class="badge badge-pill in-progress" *ngIf="eval.statusEvaluation === 'NOT_ANSWERED'">{{
+          'PIPELINE.INVESTMENT_OPPORTUNITIES_HISTORY.STATUS_NOT_ANSWERED' | translate
+        }}</span>
+        <span class="badge badge-pill badge-danger" *ngIf="eval.statusEvaluation === 'REJECTED'">{{
+          'PIPELINE.INVESTMENT_OPPORTUNITIES_HISTORY.STATUS_REJECTED' | translate
+        }}</span>
+        <span class="badge badge-pill badge-success" *ngIf="eval.statusEvaluation === 'VALIDATED'">{{
+          'PIPELINE.INVESTMENT_OPPORTUNITIES_HISTORY.STATUS_VALIDATED' | translate
+        }}</span>
+      </tr>
+    </ng-template>
+
+    <ng-template let-history qTemplate="comment">
+      <tr *ngFor="let eval of history.evaluations">
+        <span
+          [innerHTML]="truncateComment(eval.comment)"
+          pTooltip="{{ eval.comment }}"
+          tooltipPosition="top"
+          style="display: inline-block"
+        >
+        </span>
+      </tr>
+    </ng-template>
+
+    <ng-template let-history qTemplate="userValidator">
+      <span> {{ history.userValidatorName ? (history.userValidatorName | limitTo : 20) : '-' }}</span>
+    </ng-template>
+    <ng-template let-history qTemplate="validationDate">
+      <span>{{ history.validateDate ? (history.validateDate | date : 'yyyy-MM-dd HH:mm') : '-' }}</span>
+    </ng-template>
+    <ng-template let-history qTemplate="reasonOfRejection">
+      <span [innerHTML]="history.reasonOfRejection" style="display: inline-block">{{
+        history.reasonOfRejection ? '' : '-'
+      }}</span>
+    </ng-template>
+  </q-table>
+</div>

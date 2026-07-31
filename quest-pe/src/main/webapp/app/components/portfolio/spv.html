@@ -1,0 +1,24 @@
+<div class="container-fluid height-all">
+	<div class="row">
+		<div class="header-view">
+			<h4 class="header-view_title"> {{title}}</h4>
+		</div>
+		<div class="content-view height-all deal-container">
+			<div class="breadcrumbs-container">
+				<div class="breadcrumbs-menu-container-spv" >
+					<ul class="breadcrumbs-menu"  ng-if="principalMenu"  >
+						<li class="item-style "  ui-sref="profile({id: spvId})" ng-click="openView('Profile')" ng-click="openView('Profile')" ng-class="{'selected-view active-submenu':isActive('Profile')}" >
+						 	<span><i class="fa fa-user" aria-hidden="true"></i>Profile</span>
+						</li>
+						<li class="item-style" ui-sref="shareholding({id: spvId})" ng-click="openView('shareholding')" ng-class="{'selected-view active-submenu':isActive('shareholding')}"  >
+							<span><i class="fa fa-building" aria-hidden="true"></i>Shareholding</span>
+						</li>
+						<li  class="item-style" ui-sref="spvListFinancial({id: spvId})" ng-click="openView('spvListFinancial')" ng-class="{'selected-view active-submenu':isActive('spvListFinancial')}">
+							<span><i class="fa fa-money" aria-hidden="true"></i>Financials</span>					
+  					</ul>
+    			</div>
+		 	</div>
+			<div ui-view></div>
+		</div>
+	</div>
+</div>

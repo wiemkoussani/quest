@@ -1,0 +1,46 @@
+<p-table [value]="unlockRequestHistory" [responsive]="true" class="scrollable-table">
+  <ng-template pTemplate="header">
+    <tr>
+      <th>{{ 'GRANT_PROCESS.TYPE_OF_TREATED_FOLDER' | translate }}</th>
+      <th>{{ 'GRANT_PROCESS.RECEPTION_DATE' | translate }}</th>
+      <th>{{ 'GRANT_PROCESS.VALIDATION_REJECTION_DATE' | translate }}</th>
+      <th>{{ 'GRANT_PROCESS.STATUS' | translate }}</th>
+      <th class="tab-col-btn"></th>
+    </tr>
+  </ng-template>
+  <ng-template pTemplate="body" let-request>
+    <tr>
+      <td>{{ getRequestedStatusValue(request.requestedStatus) }}</td>
+      <td class="td">
+        <div class="td-div">
+          {{ request.launchDate | date : 'dd/MM/yyyy' }}
+        </div>
+      </td>
+      <td>
+        <div>
+          {{ request.validationOrRejectionDate | date : 'dd/MM/yyyy' }}
+        </div>
+      </td>
+      <td>
+        <span
+          [ngClass]="{
+            finished: request.status === 'FINISHED',
+            pending: request.status === 'PENDING',
+            rejected: request.status === 'REJECTED'
+          }"
+          >{{ 'GRANT_PROCESS.' + request.status | translate }}</span
+        >
+      </td>
+      <td>
+        <button
+          *ngIf="request?.requestedStatus !== 'DECISION'"
+          pButton
+          type="button"
+          icon="fas fa-eye"
+          class="icon-btn blue-border-btn"
+          (click)="openProcessSteps(request.id)"
+        ></button>
+      </td>
+    </tr>
+  </ng-template>
+</p-table>

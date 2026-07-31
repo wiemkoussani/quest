@@ -1,0 +1,39 @@
+<form name="editFieldsetForm" #editFieldsetForm="ngForm" id="formeditcatalog">
+  <div class="p-grid">
+    <div class="p-col-12">
+      <label class="control-label required"> Indicator Group Label </label>
+      <div>
+        <input
+          [(ngModel)]="data.schema.label"
+          #label="ngModel"
+          name="label"
+          class="CDinput"
+          type="text"
+          pInputText
+          required
+          [ngClass]="{ isInvalid: (isSaveBtnClicked || label.dirty) && label.invalid }"
+        />
+        <div *ngIf="label.invalid && (isSaveBtnClicked || label.dirty)" class="msg">
+          Indicator group label is required
+        </div>
+      </div>
+    </div>
+    <p-footer>
+      <button
+        type="button"
+        pButton
+        (click)="cancel()"
+        label="{{ 'BUTTON.CANCEL' | translate }}"
+        class="gray-btn"
+      ></button>
+      <button
+        type="button"
+        pButton
+        (click)="save()"
+        class="orange-btn"
+        label="{{ 'BUTTON.SAVE' | translate }}"
+        id="saveeditcatalog"
+      ></button>
+    </p-footer>
+  </div>
+</form>

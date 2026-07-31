@@ -1,0 +1,43 @@
+<form name="attachementForm" novalidate>
+	<div class="modal-header">
+		<h5 class="modal-title">Disbursement Sheet Attachement </h5>
+		<i class="fa fa-times-circle close-btn" aria-hidden="true" ng-click="cancel()"></i>
+	</div>
+	<div class="modal-body">
+		<div class="form-group form-inline form-elements company-col no-margin-bottom ">					 
+		 	<label class="label-width-modal control-label">Currency<span class="required">*</span></label>
+		 	<ui-select ng-model="attachement.currency" theme="selectize"    title="Currency" name="currency" ui-select-open-on-focus required>
+			    <ui-select-match placeholder="Currency">{{$select.selected.name}}
+		                        <a title="Clear" id="cancel" class="fa fa-times clear-button" ng-click="$select.clear($event);"></a></ui-select-match>
+			    </ui-select-match>
+			    <ui-select-choices repeat="typ in currencies  | filter: $select.search">
+			   		<span ng-bind-html="typ.name | highlight: $select.search"></span>
+			    </ui-select-choices>
+			</ui-select>
+			<span class="required msg-error"  ng-show="attachementForm.currency.$error.required && !attachementForm.currency.$pristine">Currency is required</span>
+		</div>
+		
+		<div class="form-group form-inline form-elements">
+		    <label class="label-width-modal control-label">Amount<span class="required">*</span></label>
+			<input class="form-control text-width-fund" ng-class="{'error-input':attachementForm.amount.$error.required && !attachementForm.amount.$pristine}" number-input  type="text" placeholder="Amount" name="amount" ng-model="attachement.amount" required/>
+			<i class="fa fa-exclamation-triangle icon-red" ng-show="attachementForm.amount.$invalid && !attachementForm.amount.$pristine" aria-hidden="true"></i> 
+			<span class="required msg-error" ng-if="attachementForm.amount.$invalid && !attachementForm.amount.$pristine">Amount is required</span> 
+		</div>
+		
+		<div class="form-group form-inline form-elements froala-modal">	
+			<label class="label-width-modal control-label">Use Of Funds</label>
+<!-- 			<div style="overflow: auto;" ng-bind-html="enhance.description" ng-class="{'error-input': enhance.description.length > 1000}" class="form-control textarea-comp scroll-style" name="description" placeholder="Description" rows="2"></div> -->
+			<textarea froala="froalaOptions" ng-model="attachement.useOfFund"></textarea>
+			<a href ng-click="getTextEditor('useOfFund')"><i class="fa fa-ellipsis-h text-editor " aria-hidden="true"   ></i></a>
+<!-- 			<i class="fa fa-ellipsis-h text-editor" aria-hidden="true" ng-click="getTextEditor('description')"></i> -->
+<!-- 			<textarea name="description" class="form-control area-width scroll-style" ng-class="{'error-input': enhance.description.length > 1000}" placeholder="Description" ng-model="enhance.description"></textarea>  -->
+			<span class="required msg-error"  ng-if="attachementForm.useOfFUnd.length > 7000">Text too long</span> 
+		</div>
+		
+		
+	</div>
+	<div class="modal-footer">
+	 	<button class="btn btn-default"  ng-click="cancel()" >Cancel</button>
+		<button ng-disabled="Form.$invalid" class="btn btn-complete" ng-click="save()">Save</button>
+	</div>
+</form>

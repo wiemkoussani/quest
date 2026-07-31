@@ -1,0 +1,62 @@
+<label class="control-label required">Contact(s)</label>
+<div id="contactSelector">
+  <app-search-auto-complete
+    [searchableEntities]="searchContactEntity"
+    [(model)]="mainContacts"
+    [isFieldRequired]="true"
+    [isMultipleSelection]="true"
+  >
+  </app-search-auto-complete>
+</div>
+<!-- <div class="p-inputgroup" style="margin-bottom: 15px">
+          <span class="p-inputgroup-addon"><i class="fas fa-search"></i></span>
+          <p-autoComplete #searchDirective="searchDirective" search-directive name="contact" field="name"
+                          [(ngModel)]="mainContacts"
+                          [multiple]="true"
+                          [forceSelection]="true"
+                          [size]="15"
+                          [minLength]="1"
+                          [ngClass]="{ 'isInvalid-autocomplete': submitted && mainContacts.length == 0 }"
+                          [suggestions]="searchDirective.searchResults"
+                          (completeMethod)="searchDirective.asyncSearch($event,searchService.getContacts)"
+                          (onClear)="mainContacts = []"
+          ></p-autoComplete>
+          <button
+                  pTooltip="{{ 'CONTACTS.ADD_CONTACT' | translate }}"
+                  tooltipPosition="top"
+                  type="button"
+                  pButton
+                  icon="fas fa-user-plus"
+                  contact-otherCompany-window-display
+                  [dataInput]="windowDisplayConfig.CONTACT_MULTIPLE_CONFIG"
+                  [(entity)]="mainContacts"
+                  [relatedEntity]="mainContacts"
+                  class="icon-btn blue-border-btn"
+          ></button>
+      </div> -->
+<div id="contactCategory">
+  <label class="control-label">
+    {{ 'CONTACTS.SELECT_KEY_CONTACT_CATEGORY_LABEL' | translate }}
+    <i [pTooltip]="tooltipMessage" class="pi pi-info-circle"></i>
+  </label>
+  <p-dropdown [options]="keyContactOptions" [(ngModel)]="keyContactType"></p-dropdown>
+</div>
+<p-footer>
+  <button
+    type="button"
+    pButton
+    pRipple
+    label="{{ 'BUTTON.CANCEL' | translate }}"
+    (click)="closeEvent.emit('close')"
+    class="gray-btn"
+  ></button>
+  <button
+    type="submit"
+    pButton
+    pRipple
+    (click)="onSubmit()"
+    label="{{ 'BUTTON.SAVE' | translate }}"
+    class="orange-btn"
+    id="savecontact"
+  ></button>
+</p-footer>

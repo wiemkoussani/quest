@@ -1,0 +1,67 @@
+<div id="forumPostSection" *ngIf="isContainerEmpty">
+  <div class="header-component p-grid">
+    <div class="p-col-6">
+      <label class="component-title">{{ 'FORUM.ALL_POSTS' | translate }}</label>
+    </div>
+    <div class="p-col-6" align="right">
+      <button
+        id="addForumPostBtn"
+        pButton
+        type="button"
+        label="{{ 'FORUM.ADD_POST' | translate }}"
+        class="btn-add"
+        (click)="addPost()"
+      ></button>
+    </div>
+  </div>
+  <div class="p-col-12 scroll">
+    <ng-template #postsList>
+      <div>
+        <label class="posts-number" *ngIf="posts.length === 1"
+          >{{ posts.length }} {{ 'FORUM.POST' | translate }}
+        </label>
+        <label class="posts-number" *ngIf="posts.length > 1">{{ posts.length }} {{ 'FORUM.POSTS' | translate }} </label>
+        <div id="forumPostsList" class="post-conatiner" *ngFor="let post of posts">
+          <h4 id="openPostDiscussion" class="post-title" (click)="getSelectedPost(post); onTabChange()">
+            <a class="post-title-a"> {{ post.title }}</a>
+          </h4>
+          <p class="truncate-text" [froalaView]="post.content">{{ post.content }}</p>
+          <div class="p-grid post-date-container">
+            <div class="p-col-9 sm-4">
+              <span *ngFor="let tag of post.tags.slice(0, 3)" class="tag">
+                {{ tag.name }}
+              </span>
+            </div>
+            <div class="p-col-3 post-date" align="right">
+              <img
+                class="user-img"
+                *ngIf="post.author.id != currentUser.id && post.author.image != null"
+                src="{{ post.author.image.blobPath }}"
+              />
+              <img class="user-img" *ngIf="post.author.image == null" src="/assets/img/user.png" />
+              <img
+                class="user-img"
+                *ngIf="post.author.id == currentUser.id && currentUser.imageDto != null"
+                src="{{ currentUser.imageDto.blobPath }}"
+              />
+              {{ post.author.firstName }} {{ 'FORUM.POSTED' | translate }}
+              {{ post.dateTimeCreation | date : 'dd/MM/yyyy hh:mm' }}
+            </div>
+          </div>
+        </div>
+      </div>
+    </ng-template>
+    <ng-template #noPosts>
+      <p>{{ 'FORUM.NO_POST_YET' | translate }}</p>
+    </ng-template>
+    <ng-container *ngIf="posts.length > 0">
+      <ng-container *ngTemplateOutlet="postsList"></ng-container>
+    </ng-container>
+    <ng-container *ngIf="posts.length == 0">
+      <ng-container *ngTemplateOutlet="noPosts"></ng-container>
+    </ng-container>
+  </div>
+</div>
+<div class="p-col-12 no-border no-padding">
+  <div #Container></div>
+</div>

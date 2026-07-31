@@ -1,0 +1,586 @@
+<form id="crossDealForm" #addForm="ngForm" class="form-scroll">
+  <div id="dealInfoSection" class="p-col-12 no-margin">
+    <p-fieldset legend="Deal info">
+      <div class="p-grid">
+        <div id="dealCompanyField" class="form-group p-col-6">
+          <label class="required control-label required">{{ 'TABLE.COMPANY' | translate }} </label>
+          <app-search-auto-complete
+            [(model)]="companySummary"
+            [searchableEntities]="searchableEntities"
+            [searchMethod]="searchService.searchCompaniesOtherCategoriesDealCategories"
+            (modelChange)="companyChanges()"
+            [isFieldRequired]="true"
+            [isSubmitted]="dealState.submitted"
+            [isDisabled]="disabledCompany || !isEditable"
+            [requireMessage]="'REQUIRED.REQUIRED_COMPANY' | translate"
+            [companyCategory]="'deal'"
+            (onAddNewEntity)="setCompanySummary($event)"
+          >
+          </app-search-auto-complete>
+
+          <div *ngIf="dealState.isDuplicatedDeal" class="msg">
+            {{ 'DEAL.DEAL_NAME_ALREADY_EXIST' | translate }}
+          </div>
+          <div *ngIf="dealState.isInvalidCrossInv" class="msg">
+            {{ 'DEAL.COMPANY_IN_PORTFOLIO' | translate }}
+          </div>
+        </div>
+        <div id="dealTypeField" *featureToggle="'DEAL.DEFAULT_STRUCTURE'" class="form-group p-col-6">
+          <label class="control-label required">{{ 'DEAL.INVESTMENT_TYPE' | translate }}</label>
+          <p-autoComplete
+            #investmentType="ngModel"
+            #SearchDirective="searchDirective"
+            search-directive
+            (completeMethod)="SearchDirective.syncSearch($event, dealParameters.convertedInvestmentTypes, 'value')"
+            (onClear)="deal.investmentType = null; dealState.isFollowOn = false"
+            (onSelect)="changeInvestmentType()"
+            [(ngModel)]="deal.investmentType"
+            [dropdown]="true"
+            [ngClass]="{
+              'isInvalid-autocomplete': (dealState.submitted || investmentType.dirty) && investmentType.invalid
+            }"
+            [forceSelection]="true"
+            [minLength]="1"
+            [required]="true"
+            [size]="15"
+            [disabled]="!isEditable"
+            [suggestions]="SearchDirective.searchResults"
+            field="label"
+            name="investmentType"
+          >
+          </p-autoComplete>
+          <div *ngIf="investmentType.invalid && (dealState.submitted || investmentType.dirty)" class="msg">
+            {{ 'DEAL.REQUIRED_INVEST_TYPE' | translate }}
+          </div>
+          <div *ngIf="dealState.isInvalidFollowOnInv" class="msg">
+            {{ 'DEAL.WARNING_FOLLOW_ON' | translate }}
+          </div>
+        </div>
+      </div>
+      <div class="p-grid">
+        <div *featureToggle="'DEAL.DEFAULT_STRUCTURE'" class="form-group p-col-6">
+          <label [ngClass]="{ 'control-label': true, required: invEntityHasRequiredAttribute() }">{{
+            'DEAL.INVEST_ENTITY' | translate
+          }}</label>
+          <div [ngClass]="{ Hidden: dealState.isCoInvestment }">
+            <p-autoComplete
+              #investmentEntity="ngModel"
+              #SearchDirective="searchDirective"
+              search-directive
+              (completeMethod)="SearchDirective.syncSearch($event, dealParameters.investmentEntities, 'name')"
+              (onClear)="dealParameters.selectedInvestmentEntity = null; validateDealExistence()"
+              [(ngModel)]="dealParameters.selectedInvestmentEntity"
+              [dropdown]="true"
+              [ngClass]="{
+                'isInvalid-autocomplete':
+                  invEntityHasRequiredAttribute() &&
+                  investmentEntity.invalid &&
+                  (dealState.submitted || investmentEntity.dirty)
+              }"
+              [forceSelection]="true"
+              [minLength]="1"
+              [size]="15"
+              [required]="true"
+              [suggestions]="SearchDirective.searchResults"
+              field="name"
+              name="investmentEntity"
+              [disabled]="!isEditable"
+              (onSelect)="validateDealExistence()"
+            >
+            </p-autoComplete>
+            <div
+              *ngIf="
+                invEntityHasRequiredAttribute() &&
+                invEntityHasRequiredAttribute() &&
+                investmentEntity.invalid &&
+                (dealState.submitted || investmentEntity.dirty)
+              "
+              class="msg"
+            >
+              {{ 'DEAL.REQUIRED_INVEST_ENTITY' | translate }}
+            </div>
+          </div>
+
+          <div [ngClass]="{ Hidden: !dealState.isCoInvestment }" class="p-grid">
+            <div class="p-col-12 no-padding only-pr">
+              <p-autoComplete
+                #investmentEntity="ngModel"
+                (completeMethod)="SearchDirective.syncSearch($event, dealParameters.investmentEntities, 'name')"
+                [(ngModel)]="dealParameters.selectedCoInvestmentEntity"
+                (ngModelChange)="validateDealExistence(); updateCoInvestments()"
+                [dropdown]="true"
+                [multiple]="true"
+                [ngClass]="{
+                  'isInvalid-autocomplete': (dealState.submitted || investmentEntity.dirty) && investmentEntity.invalid
+                }"
+                [forceSelection]="true"
+                [minLength]="1"
+                [size]="15"
+                [required]="true"
+                [suggestions]="SearchDirective.searchResults"
+                field="name"
+                name="investmentEntity"
+                [disabled]="!isEditable"
+                appendTo="body"
+              >
+              </p-autoComplete>
+              <div *ngIf="investmentEntity.invalid && (dealState.submitted || investmentEntity.dirty)" class="msg">
+                First Inv. Entity is required
+              </div>
+            </div>
+          </div>
+        </div>
+        <div id="dealOwnerField" class="form-group p-col-6">
+          <label class="control-label required">{{ 'DEAL.ADDDEAL.DEALOWNER' | translate }}</label>
+          <p-autoComplete
+            #dealOwner="ngModel"
+            #searchDirective="searchDirective"
+            search-directive
+            name="dealOwner"
+            [(ngModel)]="deal.dealOwners"
+            (completeMethod)="searchDirective.syncSearch($event, users, 'fullName', createFullName)"
+            [dropdown]="true"
+            [suggestions]="searchDirective.searchResults"
+            field="fullName"
+            [forceSelection]="true"
+            [required]="true"
+            [multiple]="true"
+            [ngClass]="{ 'isInvalid-autocomplete': (dealState.submitted || dealOwner.dirty) && dealOwner.invalid }"
+            [minLength]="1"
+            [size]="15"
+          >
+          </p-autoComplete>
+          <div *ngIf="dealOwner.invalid && (dealState.submitted || dealOwner.dirty)" class="msg">
+            {{ 'DEAL.ADDDEAL.DEALOWNER' | translate }} {{ 'REQUIRED.IS_REQUIRED' | translate }}
+          </div>
+        </div>
+        <div class="form-group p-col-6" *featureToggle="'DEAL.OFFICERS_DIRECTORS'">
+          <label class="control-label">{{ 'DEAL.OFFICERS_DIRECTORS' | translate }}</label>
+          <!--             <p-autoComplete name="officersAndDirectors" #officersAndDirectors="ngModel" [(ngModel)]="deal.officersAndDirectors" #searchDirective='searchDirective' search-directive
+                    [suggestions]="searchDirective.searchResults" field="name" (completeMethod)="searchDirective.asyncSearch($event,searchService.searchUsers)"
+                    [ngClass]="{ 'isInvalid-autocomplete': officersAndDirectors.invalid && (submitted || officersAndDirectors.dirty)}" [required]="true"
+                    [forceSelection]="true" [size]="15" [minLength]="1" (onClear)="deal.officersAndDirectors = null" multiple="true">
+                  </p-autoComplete> -->
+          <div
+            #OfficersAndDirectors
+            (invalidPlainText)="OfficersAndDirectors.invalid = $event"
+            class="p-grid"
+            froala-directive
+            [(text)]="deal.officersAndDirectors"
+            disableFroala="!isEditable"
+          ></div>
+          <div *ngIf="OfficersAndDirectors.invalid && (submitted || OfficersAndDirectors.dirty)" class="msg">
+            {{ 'REQUIRED.REQUIRED_OFFICERS' | translate }}
+          </div>
+        </div>
+        <div *featureToggle="'DEAL.CURRENCY'" class="form-group p-col-6">
+          <label class="control-label">{{ 'DEAL.CURRENCY' | translate }}</label>
+          <p-autoComplete
+            #Currency="ngModel"
+            #SearchDirective="searchDirective"
+            search-directive
+            (completeMethod)="SearchDirective.syncSearch($event, dealParameters.currencies, 'name')"
+            (onClear)="deal.currency = null"
+            [(ngModel)]="deal.currency"
+            [dropdown]="true"
+            [forceSelection]="true"
+            [minLength]="1"
+            [size]="15"
+            [suggestions]="SearchDirective.searchResults"
+            field="name"
+            name="Currency"
+            [disabled]="disabledCurrency || !isEditable"
+            appendTo="body"
+          >
+          </p-autoComplete>
+        </div>
+        <div class="form-group p-col-6">
+          <label class="control-label"
+            >{{ 'DEAL.EXCHANGE_RATE' | translate }}
+            <i
+              [pTooltip]="deal.exchangeRate ? '1 FCY = ' + deal.exchangeRate + ' LCY' : '1 FCY = Exchange Rate LCY'"
+              class="pi pi-info-circle"
+            ></i>
+          </label>
+          <div>
+            <input
+              (keydown)="onDelete($event)"
+              (number)="deal.exchangeRate = $event"
+              [disabled]="!isEditable"
+              [stringToNumber]="deal.exchangeRate ? deal.exchangeRate.toString() : ''"
+              name="rate"
+              number-format
+              pInputText
+              type="text"
+            />
+          </div>
+        </div>
+        <div id="investmentAmountsSection" [ngClass]="{ Hidden: dealState.isCoInvestment }" class="p-grid">
+          <div class="form-group p-col-6">
+            <label class="control-label">{{ 'DEAL.FUND_INVESTMENT_SIZE_FCY' | translate }}</label>
+            <div>
+              <input
+                (keydown)="onDelete($event)"
+                (userInput)="updateInvestmentInvestmentSizeFCY($event, deal.investments.firstInvestment)"
+                [disabled]="!isEditable"
+                [stringToNumber]="
+                  deal.investments.firstInvestment.investmentSize
+                    ? deal.investments.firstInvestment.investmentSize.toString()
+                    : ''
+                "
+                name="initialTicket"
+                number-format
+                pInputText
+                type="text"
+              />
+            </div>
+          </div>
+          <div class="form-group p-col-6">
+            <label class="control-label">{{ 'DEAL.FUND_INVESTMENT_SIZE_LCY' | translate }}</label>
+            <div>
+              <input
+                (keydown)="onDelete($event)"
+                (userInput)="updateInvestmentInvestmentSizeLCY($event, deal.investments.firstInvestment)"
+                [disabled]="!isEditable"
+                [stringToNumber]="
+                  deal.investments.firstInvestment.investmentSizeLcy
+                    ? deal.investments.firstInvestment.investmentSizeLcy.toString()
+                    : ''
+                "
+                name="investmentSizeLcy"
+                number-format
+                pInputText
+                type="text"
+              />
+            </div>
+          </div>
+
+          <div class="form-group p-col-6">
+            <label class="control-label">{{ 'DEAL_AND_COMPANY.TOTAL_TRANSACTION_SIZE' | translate }}</label>
+            <div>
+              <input
+                (keydown)="onDelete($event)"
+                (userInput)="updateInvestmentTicketFCY($event, deal.investments.firstInvestment)"
+                [disabled]="!isEditable"
+                [stringToNumber]="
+                  deal.investments.firstInvestment.initialTicket
+                    ? deal.investments.firstInvestment.initialTicket.toString()
+                    : ''
+                "
+                name="initialTicket"
+                number-format
+                pInputText
+                type="text"
+                appendTo="body"
+              />
+            </div>
+          </div>
+          <div class="form-group p-col-6">
+            <label class="control-label">{{ 'DEAL_AND_COMPANY.TOTAL_TRANSACTION_SIZE_LCY' | translate }}</label>
+            <div>
+              <input
+                (keydown)="onDelete($event)"
+                (userInput)="updateInvestmentTicketLCY($event, deal.investments.firstInvestment)"
+                [disabled]="!isEditable"
+                [stringToNumber]="
+                  deal.investments.firstInvestment.initialTicketLcy
+                    ? deal.investments.firstInvestment.initialTicketLcy.toString()
+                    : ''
+                "
+                name="initialTicket"
+                number-format
+                pInputText
+                type="text"
+                appendTo="body"
+              />
+            </div>
+          </div>
+
+          <div *featureToggle="'DEAL.POTENTIAL_FOLLOW_ON'" class="form-group p-col-6">
+            <label class="control-label">Potential Follow-on Investment (In FCY)</label>
+            <div>
+              <input
+                (keydown)="onDelete($event)"
+                (number)="deal.investments.firstInvestment.potentialFollowOnInvestment = $event"
+                [disabled]="!isEditable"
+                [stringToNumber]="
+                  deal.investments.firstInvestment.potentialFollowOnInvestment
+                    ? deal.investments.firstInvestment.potentialFollowOnInvestment.toString()
+                    : ''
+                "
+                name="initialTicketLcy"
+                number-format
+                pInputText
+                type="text"
+                appendTo="body"
+              />
+            </div>
+          </div>
+        </div>
+
+        <div
+          [ngClass]="{ Hidden: !dealState.isCoInvestment }"
+          *ngFor="let investment of deal.investments.coInvestments"
+          class="p-grid"
+        >
+          <p-fieldset [legend]="investment.investmentEntity.name">
+            <div class="p-grid">
+              <div class="form-group p-col-6">
+                <label class="control-label">{{ 'DEAL.FUND_INVESTMENT_SIZE_FCY' | translate }}</label>
+                <div>
+                  <input
+                    (keydown)="onDelete($event)"
+                    (userInput)="updateInvestmentInvestmentSizeFCY($event, investment)"
+                    [disabled]="!isEditable"
+                    [stringToNumber]="investment.investmentSize ? investment.investmentSize.toString() : ''"
+                    name="initialTicket"
+                    number-format
+                    pInputText
+                    type="text"
+                  />
+                </div>
+              </div>
+              <div class="form-group p-col-6">
+                <label class="control-label">{{ 'DEAL.FUND_INVESTMENT_SIZE_LCY' | translate }}</label>
+                <div>
+                  <input
+                    (keydown)="onDelete($event)"
+                    (userInput)="updateInvestmentInvestmentSizeLCY($event, investment)"
+                    [disabled]="!isEditable"
+                    [stringToNumber]="investment.investmentSizeLcy ? investment.investmentSizeLcy.toString() : ''"
+                    name="investmentSizeLcy"
+                    number-format
+                    pInputText
+                    type="text"
+                  />
+                </div>
+              </div>
+
+              <div class="form-group p-col-6">
+                <label class="control-label">{{ 'DEAL_AND_COMPANY.TOTAL_TRANSACTION_SIZE' | translate }}</label>
+                <div>
+                  <input
+                    (keydown)="onDelete($event)"
+                    (userInput)="updateInvestmentTicketFCY($event, investment)"
+                    [disabled]="!isEditable"
+                    [stringToNumber]="investment.initialTicket ? investment.initialTicket.toString() : ''"
+                    name="initialTicket"
+                    number-format
+                    pInputText
+                    type="text"
+                    appendTo="body"
+                  />
+                </div>
+              </div>
+              <div class="form-group p-col-6">
+                <label class="control-label">{{ 'DEAL_AND_COMPANY.TOTAL_TRANSACTION_SIZE_LCY' | translate }}</label>
+                <div>
+                  <input
+                    (keydown)="onDelete($event)"
+                    (userInput)="updateInvestmentTicketLCY($event, investment)"
+                    [disabled]="!isEditable"
+                    [stringToNumber]="investment.initialTicketLcy ? investment.initialTicketLcy.toString() : ''"
+                    name="initialTicket"
+                    number-format
+                    pInputText
+                    type="text"
+                    appendTo="body"
+                  />
+                </div>
+              </div>
+
+              <div *featureToggle="'DEAL.POTENTIAL_FOLLOW_ON'" class="form-group p-col-6">
+                <label class="control-label">Potential Follow-on Investment (In FCY)</label>
+                <div>
+                  <input
+                    (keydown)="onDelete($event)"
+                    (number)="investment.potentialFollowOnInvestment = $event"
+                    [disabled]="!isEditable"
+                    [stringToNumber]="
+                      investment.potentialFollowOnInvestment ? investment.potentialFollowOnInvestment.toString() : ''
+                    "
+                    name="initialTicketLcy"
+                    number-format
+                    pInputText
+                    type="text"
+                    appendTo="body"
+                  />
+                </div>
+              </div>
+            </div>
+          </p-fieldset>
+        </div>
+
+        <div id="dealSourcesSection" class="form-group p-mt-2 p-col-6">
+          <lib-deal-sources-table [required]="false" [dealSources]="deal.dealSources"></lib-deal-sources-table>
+        </div>
+        <div *featureToggle="'DEAL.INVESTMENT_PROFILE'" class="form-group p-col-6">
+          <label class="control-label required">{{ 'DEAL.INVESTMENT_PROFILE' | translate }}</label>
+          <p-autoComplete
+            #InvestmentProfile="ngModel"
+            name="investmentProfile"
+            #searchDirective="searchDirective"
+            search-directive
+            [(ngModel)]="deal.investmentProfile"
+            [disabled]="!isEditable"
+            (completeMethod)="searchDirective.simpleSyncSearch($event, investmentProfiles)"
+            [dropdown]="true"
+            [required]="true"
+            [ngClass]="{
+              'isInvalid-autocomplete':
+                (dealState.submitted || InvestmentProfile.dirty) &&
+                InvestmentProfile.invalid &&
+                this.featureToggleService.isVisible('DEAL.INVESTMENT_PROFILE')
+            }"
+            [suggestions]="searchDirective.searchResults"
+            [forceSelection]="true"
+            (onClear)="deal.investmentProfile = null"
+            [minLength]="1"
+            [size]="15"
+            appendTo="body"
+          >
+          </p-autoComplete>
+          <div *ngIf="InvestmentProfile.invalid && (dealState.submitted || InvestmentProfile.dirty)" class="msg">
+            {{ 'REQUIRED.REQUIRED_INVESTMENT_PROFILE' | translate }}
+          </div>
+        </div>
+      </div>
+
+      <div class="p-mt-1">
+        <div
+          [ngClass]="{
+            Hidden:
+              !deal.confidential &&
+              !dealState.existDealTeam &&
+              featureToggleService.isApplicable('DEAL_TEAM_GROUP_ACTIVE.NO')
+          }"
+          class="section-not-found"
+          *ngIf="dealParameters.teamGroupList.length == 0"
+        >
+          {{ 'DEAL.NO_TEAMS_GROUP' | translate }}
+        </div>
+        <div
+          [ngClass]="{
+            Hidden:
+              !deal.confidential &&
+              !dealState.existDealTeam &&
+              featureToggleService.isApplicable('DEAL_TEAM_GROUP_ACTIVE.NO')
+          }"
+          *ngIf="dealParameters.teamGroupList.length > 0"
+          class="p-grid"
+        ></div>
+      </div>
+    </p-fieldset>
+  </div>
+
+  <div
+    id="dealTeamSection"
+    [ngClass]="{ Hidden: featureToggleService.isApplicable('DEAL_TEAM_GROUP_ACTIVE.NO') }"
+    *ngFor="let teamGroup of dealParameters.teamGroupList"
+    class="p-col-12 sm-12"
+  >
+    <p-fieldset [legend]="teamGroup.label">
+      <div class="p-grid">
+        <div *ngFor="let teamMember of teamGroup.teamMemberList" class="form-group p-col-6">
+          <label class="control-label">
+            <i [class]="teamMember.type === 'Simple' ? 'fas fa-user' : 'fas fa-users'"></i>
+            {{ teamMember.label }}</label
+          >
+          <p-autoComplete
+            [ngModel]="teamMemberToAiUser.get(teamMember)"
+            (ngModelChange)="updateTeamMember(teamMember, $event)"
+            [name]="teamMember.label"
+            #searchDirective="searchDirective"
+            search-directive
+            [disabled]="!isEditable"
+            [suggestions]="searchDirective.searchResults"
+            field="fullName"
+            (completeMethod)="searchDirective.syncSearch($event, users, 'fullName')"
+            [forceSelection]="true"
+            [dropdown]="true"
+            [minLength]="1"
+            [multiple]="teamMember.type !== 'Simple'"
+            appendTo="body"
+          >
+          </p-autoComplete>
+        </div>
+      </div>
+    </p-fieldset>
+  </div>
+</form>
+<div class="p-grid" *ngIf="isEditable">
+  <div class="footer-div p-col-12">
+    <p-footer>
+      <div class="p-col-12 footer-container">
+        <div>
+          <div>
+            <div style="color: #848484">
+              <div class="container">
+                <span *ngIf="!isWorkflowSelectionVisible" style="font-size: x-small">
+                  <img class="workflow-icon" src="assets/img/select-workflow-icon.png" alt="Image" />
+                </span>
+                <button
+                  id="ChangeWorkflowdeal"
+                  pButton
+                  type="button"
+                  *ngIf="!isWorkflowSelectionVisible"
+                  (click)="isWorkflowSelectionVisible = !isWorkflowSelectionVisible"
+                  class="workflow-title"
+                  pTooltip="Select-Workflow"
+                  icon="fa fa-hand-pointer-o"
+                >
+                  {{ selectedCustomWorkflow?.name }}
+                </button>
+
+                <div *ngIf="isWorkflowSelectionVisible">
+                  <div class="p-grid">
+                    <span class="p-col-1" style="font-size: x-small">
+                      <img class="workflow-icon" src="assets/img/select-workflow-icon.png" alt="Image"
+                    /></span>
+                    <p-autoComplete
+                      class="p-col-8 workflowAutoCompleteInput"
+                      #type="ngModel"
+                      name="types"
+                      [(ngModel)]="selectedCustomWorkflow"
+                      [required]="true"
+                      #searchDirective="searchDirective"
+                      search-directive
+                      [suggestions]="searchDirective.searchResults"
+                      field="name"
+                      (completeMethod)="searchDirective.syncSearch($event, allCustomWorkflow, 'name')"
+                      [forceSelection]="true"
+                      [dropdown]="true"
+                      [size]="30"
+                      [minLength]="1"
+                      (onSelect)="onWorkflowSelect($event.value)"
+                      appendTo="body"
+                    >
+                    </p-autoComplete>
+                  </div>
+                </div>
+                <br />
+              </div>
+            </div>
+          </div>
+        </div>
+        <div>
+          <button
+            class="gray-btn"
+            label="{{ 'BUTTON.CANCEL' | translate }}"
+            pButton
+            type="button"
+            (click)="cancel()"
+          ></button>
+          <button
+            id="submit"
+            (click)="OnSubmit()"
+            class="orange-btn"
+            label="{{ 'BUTTON.SAVE' | translate }}"
+            pButton
+            type="submit"
+          ></button>
+        </div>
+      </div>
+    </p-footer>
+  </div>
+</div>

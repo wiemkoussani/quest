@@ -1,0 +1,581 @@
+<div id="mainInformationWelcome">
+  <form #contactForm="ngForm" class="form-scroll" name="form">
+    <div class="p-col-12 p-grid form-container">
+      <div class="img-container p-col-2">
+        <p-fieldset class="profile-pic contact-fieldset" id="profilePicture">
+          <p-header id="profilePictureSwitch"
+            ><a (click)="handleProfileView()" [ngClass]="{ selected: pictureMode }">{{
+              'CONTACTS.PICTURE' | translate
+            }}</a>
+            |
+            <a (click)="handleProfileView()" [ngClass]="{ selected: !pictureMode }">{{
+              'CONTACTS.CARD' | translate
+            }}</a>
+          </p-header>
+          <div *ngIf="pictureMode" class="p-grid">
+            <div class="p-col-12">
+              <div
+                (modifiedImage)="handleContactProfilePicture($event)"
+                [image]="profilePicture"
+                [imageType]="'Picture'"
+                [isReadOnly]="data?.readOnly"
+                image-crop-resize
+              ></div>
+            </div>
+          </div>
+          <div *ngIf="!pictureMode" class="p-grid">
+            <div class="p-col-12">
+              <div
+                (modifiedImage)="handleContactBusinessCard($event)"
+                [image]="businessCardPicture"
+                [imageType]="'Business Card'"
+                [isReadOnly]="data?.readOnly"
+                image-crop-resize
+              ></div>
+            </div>
+          </div>
+        </p-fieldset>
+      </div>
+      <div class="contc-information-container p-col-10 sm-12">
+        <p-fieldset class="contact-fieldset" legend="Contact Information" id="contactInformation">
+          <div class="p-grid input-information">
+            <div class="form-group p-col-6">
+              <label class="control-label required">{{ 'CONTACTS.FIRST_NAME' | translate }}</label>
+              <div>
+                <input
+                  #FirstName
+                  #firstName="ngModel"
+                  (invalidInput)="FirstName.invalid = $event"
+                  [(ngModel)]="contact.firstName"
+                  (ngModelChange)="firstNameChanged($event)"
+                  [ngClass]="{ isInvalid: (submitted || firstName.dirty) && firstName.invalid }"
+                  [disabled]="isPromoter()"
+                  class="CDinput"
+                  input-validation
+                  name="firstName"
+                  pInputText
+                  required
+                  type="text"
+                />
+                <div *ngIf="firstName.invalid && (submitted || firstName.dirty)" class="msg">
+                  {{ 'CONTACTS.FIRST_NAME_REQUIRED' | translate }}
+                </div>
+              </div>
+            </div>
+            <div class="form-group p-grid p-col-6">
+              <label class="control-label required">{{ 'CONTACTS.LAST_NAME' | translate }}</label>
+              <input
+                #LastName
+                #lastName="ngModel"
+                (invalidInput)="LastName.invalid = $event"
+                [(ngModel)]="contact.lastName"
+                (ngModelChange)="lastNameChanged($event)"
+                [ngClass]="{ isInvalid: (submitted || lastName.dirty) && lastName.invalid }"
+                [disabled]="isPromoter()"
+                class="CDinput"
+                input-validation
+                name="lastName"
+                pInputText
+                required
+                type="text"
+              />
+              <div *ngIf="lastName.invalid && (submitted || lastName.dirty)" class="msg">
+                {{ 'CONTACTS.LAST_NAME_REQUIRED' | translate }}
+              </div>
+            </div>
+          </div>
+          <div class="p-grid">
+            <div id="contactType" class="input-information form-group p-col-6">
+              <label
+                class="control-label"
+                pTooltip="Filled automatically.
+           If the company type is Investor or Other, it uses the company type.
+           If it is Deal, it uses the company status."
+              >
+                Type <i class="fas fa-info-circle"></i>
+              </label>
+
+              <div>
+                <input
+                  #contactType="ngModel"
+                  [(ngModel)]="contact.type"
+                  class="CDinput"
+                  disabled
+                  input-validation
+                  name="ContactType"
+                  pInputText
+                  required
+                  type="text"
+                />
+              </div>
+            </div>
+            <!-- LINKED TO ENTITIES-->
+            <div id="linkedToFund" *featureToggle="'CONTACTS.ADD_CONTACT_LINKED_TO'" class="form-group p-col-6">
+              <div class="p-col-12 no-padding">
+                <label
+                  class="control-label"
+                  pTooltip="This field is filled automatically.
+  The contact is linked to the fund where the contact owner belongs."
+                >
+                  {{ 'CONTACTS.ADD_CONTACT_LINKED_TO' | translate }}
+                  <i class="fas fa-info-circle"></i>
+                </label>
+              </div>
+
+              <p-autoComplete
+                #type="ngModel"
+                [(ngModel)]="contact.linkedTo"
+                [minLength]="1"
+                [multiple]="true"
+                [required]="true"
+                class="selected-item-with-icon"
+                disabled="true"
+                field="value"
+                name="type"
+              >
+                <ng-template let-entry pTemplate="selectedItem">
+                  <span>
+                    <i class="fa fa-user"></i> <span>{{ entry.name }}</span></span
+                  >
+                </ng-template>
+                <ng-template let-entry pTemplate="item">
+                  <div class="p-grid">
+                    <div class="p-col-fixed" width="25px">
+                      <span class="dropdown-icon">
+                        <i class="fa fa-user"></i>
+                      </span>
+                    </div>
+                    <div class="p-col">
+                      <span>{{ entry.name }}</span>
+                    </div>
+                  </div>
+                </ng-template>
+              </p-autoComplete>
+            </div>
+            <!-- LINKED TO PARAMETERS-->
+            <div *featureToggle="'CONTACTS.LINKED_TO_PARAMETERS'" class="form-group p-col-6">
+              <div class="p-col-12 no-padding">
+                <label class="control-label">{{ 'CONTACTS.LINKED_TO_PARAMETERS' | translate }}</label>
+              </div>
+
+              <p-autoComplete
+                #searchDirective="searchDirective"
+                search-directive
+                #linkedToParameters="ngModel"
+                [(ngModel)]="contact.linkedToParameters"
+                [suggestions]="searchDirective.searchResults"
+                [multiple]="true"
+                [forceSelection]="true"
+                [minLength]="1"
+                [dropdown]="true"
+                [required]="true"
+                (completeMethod)="searchDirective.syncSearch($event, linkedTo, 'value')"
+                field="value"
+                name="linkedToParameters"
+              ></p-autoComplete>
+            </div>
+
+            <div id="introducedBy" *featureToggle="'CONTACTS.ADD_CONTACT_INTRODUCED_BY'" class="form-group p-col-6">
+              <div>
+                <label class="control-label">{{ 'CONTACTS.ADD_CONTACT_INTRODUCED_BY' | translate }}</label>
+              </div>
+              <app-search-auto-complete
+                [isMultipleSelection]="true"
+                [searchableEntities]="searchEntitiesForContactUser"
+                [(model)]="contact.introducers"
+              >
+              </app-search-auto-complete>
+            </div>
+
+            <div id="contactCategoryLabel" class="input-information form-group p-col-6">
+              <label class="control-label">
+                <div>
+                  {{ 'CONTACTS.CATEGORY' | translate }}
+                  <i
+                    pTooltip="Categories help organize contacts. They are automatically filled based on the contact’s links (funds, deals, companies). You can also add categories or sub-categories manually using the + button."
+                    class="fas fa-info-circle"
+                  ></i>
+                </div>
+              </label>
+              <div class="category-container">
+                <button
+                  pButton
+                  class="orange-border-btn icon-btn"
+                  icon="pi pi-plus"
+                  type="button"
+                  (click)="openContactCategoryWindow()"
+                  pTooltip="Add Category"
+                ></button>
+                <p-autoComplete
+                  [(ngModel)]="linksAndCategories"
+                  [readonly]="true"
+                  [forceSelection]="true"
+                  [minLength]="1"
+                  [multiple]="true"
+                  [size]="15"
+                  name="contactCategory"
+                  class="links-and-categories"
+                  search-directive
+                >
+                  <ng-template let-category pTemplate="selectedItem">
+                    <div>
+                      <span>{{ category.value | translate }}</span>
+                      <span
+                        *ngIf="!category.dynamic && category.subCategories.length == 0"
+                        (click)="deleteCategory(category)"
+                        class="p-autocomplete-token-icon pi pi-times-circle ng-tns-c168-76 ng-star-inserted"
+                      ></span>
+                      <ng-container *ngFor="let subCategory of category.subCategories; let index = index">
+                        <div class="subCategorie-container">
+                          <div *ngIf="subCategory.value">
+                            (
+                            <span>{{ subCategory.value | translate }}</span>
+                            <span
+                              *ngIf="!subCategory.dynamic"
+                              (click)="deleteSubCategory(category, index)"
+                              class="p-autocomplete-token-icon pi pi-times-circle ng-tns-c168-76 ng-star-inserted"
+                            ></span>
+                            )
+                          </div>
+                        </div>
+                      </ng-container>
+                    </div>
+                  </ng-template>
+                </p-autoComplete>
+              </div>
+            </div>
+
+            <div id="contactOwner" class="input-information form-group p-col-6">
+              <label
+                class="control-label"
+                pTooltip="The contact owner is the user responsible for this contact in the system.
+  By default, it is the user who created the contact.
+  Multiple owners can be assigned.
+  "
+              >
+                {{ 'CONTACTS.ADD_CONTACT_CONTACT_OWNER' | translate }}
+                <i class="fas fa-info-circle"></i>
+              </label>
+
+              <app-search-auto-complete
+                (onSelect)="onSelectContactOwner($event)"
+                (onUnselect)="onUnselectContactOwner($event)"
+                [isMultipleSelection]="true"
+                [searchableEntities]="searchEntitiesForContactOwner"
+                [(model)]="contact.contactOwner"
+                [isDisabled]="!contact.ownerUpdatable"
+              >
+              </app-search-auto-complete>
+            </div>
+            <div class="input-information p-col-6 form-group">
+              <label class="control-label">{{ 'CONTACTS.OFFICE_IN_CHARGE' | translate }}</label>
+              <p-autoComplete
+                #searchDirective="searchDirective"
+                search-directive
+                #Office="ngModel"
+                name="office"
+                [(ngModel)]="contact.office"
+                [suggestions]="searchDirective.searchResults"
+                field="officeName"
+                (completeMethod)="searchDirective.syncSearch($event, officesInCharge, 'officeName')"
+                [minLength]="1"
+                [dropdown]="true"
+                (onClear)="contact.office = null"
+              >
+              </p-autoComplete>
+            </div>
+            <div class="input-information p-col-6 form-group">
+              <label class="control-label">{{ 'CONTACTS.ADD_CONTACT_INTRODUCTION_DATE' | translate }}</label>
+              <p-calendar [(ngModel)]="contact.introducedDate" [showIcon]="true" dateFormat="dd/mm/yy" name="date">
+              </p-calendar>
+            </div>
+            <div class="input-information p-col-6 form-group">
+              <label class="control-label">{{ 'CONTACTS.ADD_CONTACT_HOW_WE_MEET' | translate }}</label>
+              <input
+                #HowMeet
+                (invalidInput)="HowMeet.invalid = $event"
+                [(ngModel)]="contact.howDoWeMeet"
+                class="CDinput"
+                input-validation
+                name="howDoWeMeet"
+                pInputText
+                type="text"
+              />
+            </div>
+            <div class="input-information form-group p-col-6">
+              <label
+                class="control-label"
+                pTooltip="Keywords used for categorizing contacts and simplify search.
+                                    Write # followed by the tag, then press Enter."
+                >Tags <i class="fas fa-info-circle"></i
+              ></label>
+              <div class="p-inputgroup">
+                <span class="p-inputgroup-addon"><i class="fas fa-search"></i></span>
+                <p-autoComplete
+                  #autoComplete
+                  (completeMethod)="search($event)"
+                  (keydown.enter)="transformTagToTagObject($event)"
+                  (onUnselect)="unSelectTag($event)"
+                  [(ngModel)]="contact.tags"
+                  [forceSelection]="true"
+                  [minLength]="1"
+                  [multiple]="true"
+                  [size]="30"
+                  [suggestions]="tagParam.filteredTag"
+                  class="selected-item-with-icon contact-tags"
+                  field="name"
+                  name="Tag"
+                  [group]="true"
+                >
+                  <ng-template let-selected pTemplate="selectedItem">
+                    <span *ngIf="selected" class="selected-container">
+                      <img
+                        *ngIf="selected.type === 'TAG'"
+                        [src]="imageEntry[selected.id] || 'assets/img/tag.png'"
+                        class="image-container-selected"
+                      />
+
+                      <span class="selected">{{ selected.name }}</span>
+                    </span>
+                  </ng-template>
+                  <ng-template let-entry pTemplate="item">
+                    <div class="p-grid search-content">
+                      <div class="p-col-fixed" width="25px">
+                        <span class="dropdown-icon">
+                          <i *ngIf="entry.type === 'TAG'" class="container">
+                            <img
+                              src="assets/img/tag.png"
+                              [ngClass]="imageEntry[entry.id] ? 'image-static-container' : 'image-container'"
+                          /></i>
+                        </span>
+                      </div>
+                      <div class="p-col">
+                        <span class="name-container" *ngIf="entry.type === 'TAG'">
+                          <span class="name">
+                            {{ entry.name }}
+                          </span>
+                        </span>
+                      </div>
+                    </div>
+                  </ng-template>
+                  <ng-template pTemplate="footer">
+                    <span style="display: flex; justify-content: center">
+                      <span *ngIf="tagParam.filteredTag.length < 1" class="no-result"> No result was found</span>
+                    </span>
+                  </ng-template>
+                </p-autoComplete>
+              </div>
+            </div>
+            <div *featureToggle="'CONTACTS.CIN'" class="p-grid input-information">
+              <div class="form-group p-col-6">
+                <label class="control-label">{{ 'CONTACTS.CIN' | translate }}</label>
+                <div>
+                  <input
+                    #Cin
+                    #cinPassport="ngModel"
+                    (invalidInput)="cinPassport.invalid = $event"
+                    [disabled]="isPromoter()"
+                    [(ngModel)]="contact.cinPassport"
+                    [ngClass]="{ isInvalid: (submitted || cinPassport.dirty) && cinPassport.invalid }"
+                    class="CDinput"
+                    input-validation
+                    name="cinPassport"
+                    pInputText
+                    type="text"
+                  />
+                </div>
+              </div>
+              <div *featureToggle="'CONTACTS.NATIONALITY'" class="form-group p-grid p-col-6">
+                <label class="control-label">{{ 'CONTACTS.NATIONALITY' | translate }}</label>
+                <p-autoComplete
+                  #SearchDirective="searchDirective"
+                  #nationality="ngModel"
+                  (completeMethod)="SearchDirective.syncSearch($event, nationalities, 'value')"
+                  [(ngModel)]="contact.nationality"
+                  [dropdown]="true"
+                  [disabled]="isPromoter()"
+                  [minLength]="1"
+                  [suggestions]="SearchDirective.searchResults"
+                  field="value"
+                  name="nationality"
+                  search-directive
+                >
+                </p-autoComplete>
+              </div>
+            </div>
+          </div>
+          <!--Custom fields for the static Fieldset <<CONTACT_INFORMATION>> -->
+          <app-form-renderer
+            [customForm]="customForm"
+            [autoLoad]="false"
+            [entityId]="getContactId()"
+            [data]="contact.submittedForm"
+            [isStatic]="true"
+            [staticFieldsetHTML_ID]="'Contact: Information'"
+            [submitted]="submitted"
+            (isValidOutput)="validCustomFields = $event"
+            (outputValue)="contact.submittedForm = $event"
+            fieldsLayout="form-group p-col-6"
+            class="p-grid"
+            [customFormVisibilityMap]="customFormVisibilityMap"
+            (visiblityDataChange)="updateVisibilityMap()"
+            [relatedToEntity]="data?.relatedToEntity"
+          ></app-form-renderer>
+        </p-fieldset>
+      </div>
+    </div>
+
+    <div id="affiliation" class="p-col-12 sm-12">
+      <p-fieldset class="p-col-12 affiliation" legend="Affiliation">
+        <div class="p-grid">
+          <div class="form-group p-col-6">
+            <div id="employedBy">
+              <label class="control-label">{{ 'CONTACTS.EMPLOYED_BY' | translate }} </label>
+              <app-search-auto-complete
+                (onSelect)="onSelectEmployedBy($event)"
+                (onUnselect)="onUnSelectEmployedBy()"
+                [searchableEntities]="searchEntitiesForCompany"
+                [(model)]="contact.employedBy"
+                appendTo="body"
+              >
+              </app-search-auto-complete>
+            </div>
+          </div>
+          <div id="groupParent" class="form-group p-col-6">
+            <label
+              class="control-label"
+              pTooltip="This field is automatically deduced when the contact’s company has a parent group."
+            >
+              {{ 'CONTACTS.ADD_OTHER_COMPANY_PARENT_GROUP' | translate }}
+              <i class="fas fa-info-circle"></i>
+            </label>
+
+            <div class="p-inputgroup">
+              <span class="p-inputgroup-addon"><i class="fas fa-search"></i></span>
+              <p-autoComplete
+                #searchDirective="searchDirective"
+                (completeMethod)="
+                  searchDirective.asyncSearch($event, searchService.searchInvestorsCompaniesOtherCompanies)
+                "
+                [(ngModel)]="contact.parentGroup"
+                [disabled]="true"
+                [minLength]="1"
+                [size]="15"
+                styleClass="type-input"
+                [suggestions]="searchDirective.searchResults"
+                field="name"
+                name="parentGroup"
+                search-directive
+              >
+              </p-autoComplete>
+            </div>
+          </div>
+        </div>
+        <div class="p-grid">
+          <div class="form-group p-col-6">
+            <label class="control-label">{{ 'CONTACTS.JOB_TITLE' | translate }}</label>
+            <p-autoComplete
+              #SearchDirective="searchDirective"
+              #jobTitles="ngModel"
+              (completeMethod)="SearchDirective.syncSearch($event, jobTitlesValue, 'value')"
+              (onSelect)="selectContactJob($event)"
+              [(ngModel)]="contact.jobTitle"
+              [dropdown]="true"
+              [disabled]="isPromoter()"
+              [minLength]="1"
+              [suggestions]="SearchDirective.searchResults"
+              field="value"
+              name="jobTitle"
+              search-directive
+              appendTo="body"
+            >
+            </p-autoComplete>
+          </div>
+          <div *featureToggle="'CONTACTS.BACKGROUND_LINKEDIN'" class="form-group p-col-6">
+            <div class="p-col-12 no-padding">
+              <label class="control-label">{{ 'CONTACTS.BACKGROUND_LINKEDIN' | translate }}</label>
+            </div>
+            <input
+              #Background
+              (invalidInput)="Background.invalid = $event"
+              [(ngModel)]="contact.background"
+              class="CDinput"
+              input-validation
+              name="background"
+              pInputText
+              type="text"
+            />
+          </div>
+        </div>
+
+        <div class="p-grid">
+          <div class="form-group p-col-6">
+            <div *ngIf="isOtherJob">
+              <input
+                #OtherJobTitle
+                (invalidInput)="OtherJobTitle.invalid = $event"
+                [(ngModel)]="contact.otherJobTitle"
+                class="CDinput"
+                input-validation
+                name="otherJobTitle"
+                pInputText
+                type="text"
+              />
+            </div>
+          </div>
+        </div>
+        <!--Custom fields for the static Fieldset <<AFFILIATION>> -->
+        <app-form-renderer
+          [customForm]="customForm"
+          [autoLoad]="false"
+          [entityId]="getContactId()"
+          [data]="contact.submittedForm"
+          [isStatic]="true"
+          [staticFieldsetHTML_ID]="'Contact: Affiliation'"
+          [submitted]="submitted"
+          (isValidOutput)="validCustomFields = $event"
+          (outputValue)="contact.submittedForm = $event"
+          fieldsLayout="form-group p-col-6"
+          class="p-grid"
+          [customFormVisibilityMap]="customFormVisibilityMap"
+          (visiblityDataChange)="updateVisibilityMap()"
+          [relatedToEntity]="data?.relatedToEntity"
+        ></app-form-renderer>
+      </p-fieldset>
+    </div>
+    <app-form-renderer
+      [customForm]="customForm"
+      [autoLoad]="false"
+      [entityId]="getContactId()"
+      [data]="contact.submittedForm"
+      [submitted]="submitted"
+      (isValidOutput)="validCustomFields = $event"
+      (outputValue)="data.submittedForm = $event"
+      [customFormVisibilityMap]="customFormVisibilityMap"
+      (visiblityDataChange)="updateVisibilityMap()"
+      [relatedToEntity]="data?.relatedToEntity"
+      class="p-grid p-col-12"
+    ></app-form-renderer>
+  </form>
+</div>
+<p-footer class="footer-dialog revision">
+  <div class="actionButtons" id="contactSave">
+    <button
+      (click)="cancel()"
+      class="gray-btn ui-button-secondary"
+      label="{{ 'BUTTON.CANCEL' | translate }}"
+      pButton
+      pRipple
+      type="button"
+    ></button>
+
+    <button
+      (click)="saveContact(FirstName.invalid || LastName.invalid)"
+      class="orange-btn"
+      label="{{ 'BUTTON.SAVE' | translate }}"
+      pButton
+      pRipple
+      type="button"
+    ></button>
+  </div>
+</p-footer>

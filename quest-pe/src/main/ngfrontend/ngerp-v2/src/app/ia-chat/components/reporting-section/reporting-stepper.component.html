@@ -1,0 +1,13 @@
+<div class="stepper">
+  <ng-container *ngFor="let step of steps; let last = last">
+    <div
+      class="step"
+      [class.step--active]="step.n === activePhase"
+      [class.step--done]="step.n < activePhase"
+    >
+      <span class="step__circle">{{ step.n }}</span>
+      <span class="step__label">{{ step.label }}</span>
+    </div>
+    <span class="step__connector" *ngIf="!last"></span>
+  </ng-container>
+</div>

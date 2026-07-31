@@ -1,0 +1,35 @@
+package com.africinvest.erp.enumerations;
+
+public enum SavedSearchTypeEnum {
+  CONTACT("CONTACT"),
+  INVESTOR("INVESTOR"),
+  COMMITTEE("COMMITTEE"),
+  FUNDRAISING("FUNDRAISING"),
+  DOCUMENTS("DOCUMENTS"),
+  PORTFOLIO("PORTFOLIO"),
+  IMPACTDATA("IMPACTDATA"),
+  VEHICLES("VEHICLES"),
+  RECEIVABLE("RECEIVABLE"),
+  ESG_ACTION_PLANS("ESG_ACTION_PLANS"),
+  FEES("FEES"),
+  VALUATION("VALUATION"),
+  DEALS("DEALS"),
+  ALERTS_AND_REMINDER("ALERTS_AND_REMINDER"),
+  CAPITALS("CAPITALS"),
+  FUNDDOCUMENTS("FUNDDOCUMENTS"),
+  FUNDRAISING_ACTIVITIES("FUNDRAISING_ACTIVITIES"),
+  DynamicLink("DynamicLink"),
+  CONTACT_ACTIVITIES("CONTACT_ACTIVITIES"),
+  DEAL_SNAPSHOT("DEAL_SNAPSHOT"),
+  COMPANY("COMPANY"),
+  ;
+  private String value;
+
+  SavedSearchTypeEnum(String value) {
+    this.value = value;
+  }
+
+  public String getValue() {
+    return value;
+  }
+}

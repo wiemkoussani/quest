@@ -1,0 +1,95 @@
+<div class="p-grid">
+  <div class="form-group p-col-12">
+    <p-fieldset legend="Periods">
+      <q-period-identifier-input [identifiers]="identifiers" (identifiersChange)="getIdentifiers($event)">
+      </q-period-identifier-input>
+    </p-fieldset>
+  </div>
+  <div class="form-group p-col-12" *ngIf="templateSelectionStrategy === 'Manually'">
+    <form>
+      <label class="required control-label">Templates</label>
+      <p-autoComplete
+        #searchDirective="searchDirective"
+        search-directive
+        #template="ngModel"
+        name="template"
+        [(ngModel)]="templates"
+        [suggestions]="searchDirective.searchResults"
+        field="name"
+        [forceSelection]="true"
+        (completeMethod)="searchDirective.syncSearch($event, templateList, 'name')"
+        [minLength]="1"
+        (onClear)="templates = []"
+        [dropdown]="true"
+        multiple="multiple"
+        [ngClass]="{ 'isInvalid-autocomplete': !template.valid && (submitted || template.dirty) }"
+        required
+      ></p-autoComplete>
+      <div *ngIf="!template.valid && (submitted || template.dirty)" class="msg">Template is required</div>
+    </form>
+  </div>
+  <div class="form-group p-col-12" *ngIf="templateSelectionStrategy === 'AutoSelect'">
+    <label class="required control-label">Template's Categories</label>
+    <p-autoComplete
+      #searchDirective="searchDirective"
+      search-directive
+      #category="ngModel"
+      [required]="true"
+      name="category"
+      [(ngModel)]="categoryList"
+      [suggestions]="searchDirective.searchResults"
+      field="value"
+      [forceSelection]="true"
+      (completeMethod)="searchDirective.syncSearch($event, parameters.categories, 'value')"
+      (onClear)="categoryList = [null]"
+      [minLength]="1"
+      [dropdown]="true"
+      multiple="multiple"
+      [ngClass]="{ 'isInvalid-autocomplete': (submitted || category.dirty) && category.invalid }"
+      required
+    >
+    </p-autoComplete>
+    <div *ngIf="!category.valid && (submitted || category.dirty)" class="msg">Category is required</div>
+  </div>
+</div>
+<p-fieldset legend="Validators">
+  <p-accordion styleClass="accordion-header-btn" [multiple]="true">
+    <p-accordionTab [selected]="true">
+      <p-header>
+        <div class="p-col-8 accordion-header-title">User Validators</div>
+      </p-header>
+      <s-table
+        (onTableColumnVisibilityChange)="updateUserPreValidationVisibility($event)"
+        [sTableConfig]="sTableConfig"
+        [tableColumns]="userTableColumns"
+        [elements]="users"
+      >
+        <ng-template qTemplate="validatorButton" let-user>
+          <p-checkbox [(ngModel)]="user.validated" binary="true"></p-checkbox>
+        </ng-template>
+        <ng-template qTemplate="type" let-enhancement>
+          <td>{{ enhancement.type.value }}</td>
+        </ng-template>
+      </s-table>
+    </p-accordionTab>
+    <p-accordionTab [selected]="true">
+      <p-header>
+        <div class="p-col-8 accordion-header-title">Company Validators</div>
+      </p-header>
+      <s-table
+        (onTableColumnVisibilityChange)="updateCompanyPreValidationVisibility($event)"
+        [sTableConfig]="sTableConfig"
+        [tableColumns]="companyTableColumns"
+        [elements]="companies"
+      >
+        <ng-template qTemplate="validatorButton" let-company>
+          <p-checkbox [(ngModel)]="company.validated" binary="true"></p-checkbox>
+        </ng-template>
+      </s-table>
+    </p-accordionTab>
+  </p-accordion>
+</p-fieldset>
+<!-- <p-footer class="p-col-12 footer-dialog">
+  <button type="button" pButton (click)="cancel()" label="Cancel" class="gray-btn"></button>
+  <button type="button" pButton (click)="sendTask()" label="Validate" class="orange-btn"></button>
+</p-footer> -->

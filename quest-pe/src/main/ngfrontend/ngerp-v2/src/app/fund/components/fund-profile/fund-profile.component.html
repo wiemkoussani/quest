@@ -1,0 +1,1080 @@
+<p-toast></p-toast>
+<div class="p-col-12 p-grid no-padding scroll">
+  <div class="p-col-6 sm-12 no-padding">
+    <p-fieldset
+      class="p-col-12 pull-left"
+      *ngIf="featureToggleService.isVisible('FUND.PROFILE')"
+      legend="{{ 'FUND.PROFILE' | translate }}"
+      id="profile"
+    >
+      <form #ProfileForm="ngForm" class="form">
+        <div class="p-grid">
+          <div class="form-group p-col-6" *ngIf="featureToggleService.isVisible('FUND.FUND_FULL_NAME')">
+            <label class="control-label required">{{ 'FUND.FUND_FULL_NAME' | translate }}</label>
+
+            <div>
+              <input
+                #FullName
+                input-validation
+                (invalidInput)="FullName.invalid = $event"
+                #fullName="ngModel"
+                name="FullName"
+                required
+                type="text"
+                pInputText
+                [(ngModel)]="fund.name"
+                (ngModelChange)="nameChanged($event)"
+                [ngClass]="{ 'isInvalid-autocomplete': fullName.invalid && (fullName.dirty || fundState.submitted) }"
+              />
+            </div>
+            <div *ngIf="fullName.invalid && (fullName.dirty || fundState.submitted)" class="msg">
+              {{ 'REQUIRED.REQUIRED_FULL_NAME' | translate }}
+            </div>
+            <div *ngIf="isDuplicatedName" class="msg">
+              {{ 'FUND.FUND_FULL_NAME' | translate }} {{ 'DUPLICATED.ALREADY_EXIST' | translate }}
+            </div>
+          </div>
+
+          <div class="form-group p-col-6" *ngIf="featureToggleService.isVisible('FUND.SHORT_NAME')">
+            <label class="control-label required">{{ 'FUND.SHORT_NAME' | translate }}</label>
+
+            <input
+              #ShortName
+              input-validation
+              (invalidInput)="ShortName.invalid = $event"
+              type="text"
+              #shortName="ngModel"
+              required
+              name="shortName"
+              pInputText
+              [(ngModel)]="fund.shortName"
+              (ngModelChange)="validateExistence(false)"
+              [ngClass]="{ 'isInvalid-autocomplete': shortName.invalid && (shortName.dirty || fundState.submitted) }"
+            />
+            <div *ngIf="shortName.invalid && (shortName.dirty || fundState.submitted)" class="msg">
+              {{ 'REQUIRED.REQUIRED_SHORTNAME' | translate }}
+            </div>
+            <div *ngIf="isDuplicatedShortName" class="msg">
+              {{ 'FUND.SHORT_NAME' | translate }} {{ 'DUPLICATED.ALREADY_EXIST' | translate }}
+            </div>
+          </div>
+        </div>
+
+        <div class="p-grid">
+          <div class="form-group p-col-6" *ngIf="featureToggleService.isVisible('FUND.TOTAL_COMMITMENTS')">
+            <label class="control-label">{{ 'FUND.TOTAL_COMMITMENTS' | translate }}</label>
+
+            <input
+              (number)="fund.totalCommitment = $event"
+              [stringToNumber]="fund.totalCommitment != null ? fund.totalCommitment.toString(10) : ''"
+              number-format
+              [disabled]="true"
+              pInputText
+              type="text"
+            />
+          </div>
+
+          <div class="form-group p-col-6" *ngIf="featureToggleService.isVisible('FUND.REGION')">
+            <label class="control-label required">{{ 'FUND.REGION' | translate }}</label>
+
+            <div
+              #countriesTree="CountriesTree"
+              countries-tree
+              [onlyLowestLevel]="true"
+              [editMode]="fundState.editMode"
+              [(selectedElements)]="fund.fundRegion"
+            ></div>
+            <span *ngIf="fund.fundRegion.length == 0 && fundState.submitted" class="msg">
+              {{ 'FUND.REGION' | translate }} {{ 'REQUIRED.IS_REQUIRED' | translate }}</span
+            >
+          </div>
+        </div>
+
+        <div class="p-grid">
+          <div class="form-group p-col-6" *ngIf="featureToggleService.isVisible('FUND.FUND_JURIDICTION')">
+            <label class="control-label required">{{ 'FUND.FUND_JURIDICTION' | translate }}</label>
+
+            <input
+              #FundJuridiction
+              input-validation
+              (invalidInput)="FundJuridiction.invalid = $event"
+              type="text"
+              #juridiction="ngModel"
+              required
+              name="juridiction"
+              pInputText
+              [(ngModel)]="fund.juridiction"
+              [ngClass]="{
+                'isInvalid-autocomplete': juridiction.invalid && (juridiction.dirty || fundState.submitted)
+              }"
+            />
+            <div *ngIf="juridiction.invalid && (juridiction.dirty || fundState.submitted)" class="msg">
+              {{ 'REQUIRED.REQUIRED_JURIDICTION' | translate }}
+            </div>
+          </div>
+
+          <div class="form-group p-col-6" *ngIf="featureToggleService.isVisible('FUND.LEGAL_FORM')">
+            <label class="control-label">{{ 'FUND.LEGAL_FORM' | translate }}</label>
+            <p-autoComplete
+              name="legalForms"
+              [(ngModel)]="fund.legalForm"
+              #searchDirective="searchDirective"
+              search-directive
+              [suggestions]="searchDirective.searchResults"
+              field="value"
+              (completeMethod)="searchDirective.syncSearch($event, fundParameters.legalForm, 'value')"
+              [forceSelection]="true"
+              [dropdown]="true"
+              (onClear)="onClear('LegalForm')"
+              styleClass="autocomplete"
+              [size]="30"
+              [minLength]="1"
+            >
+            </p-autoComplete>
+          </div>
+        </div>
+
+        <div class="p-grid">
+          <div class="form-group p-col-6" *ngIf="featureToggleService.isVisible('FUND.INCORPORATION_NUMBER')">
+            <label class="control-label">{{ 'FUND.INCORPORATION_NUMBER' | translate }}</label>
+
+            <input type="text" name="incNumber" pInputText [(ngModel)]="fund.incorporationNumber" />
+          </div>
+
+          <div class="form-group p-col-6" *ngIf="featureToggleService.isVisible('FUND.LEGAL_REPRESENTATIVE')">
+            <label class="control-label">{{ 'FUND.LEGAL_REPRESENTATIVE' | translate }} </label>
+
+            <app-search-auto-complete
+              [(model)]="fund.legalRepresentative"
+              [searchableEntities]="contactUserSearchEntities"
+              isMultipleSelection="true"
+            >
+            </app-search-auto-complete>
+          </div>
+        </div>
+
+        <div class="p-grid">
+          <div class="form-group p-col-6" *ngIf="featureToggleService.isVisible('FUND.MANAGEMENT_COMPANY')">
+            <label class="control-label">{{ 'FUND.MANAGEMENT_COMPANY' | translate }}</label>
+            <app-search-auto-complete
+              [(model)]="fund.managementCompany"
+              isMultipleSelection="true"
+              [searchableEntities]="investorCompaniesSearchEntities"
+            >
+            </app-search-auto-complete>
+          </div>
+          <div class="form-group p-col-6" *ngIf="featureToggleService.isVisible('FUND.FUND_OWNER')">
+            <label class="control-label required">{{ 'FUND.FUND_OWNER' | translate }}</label>
+            <app-search-auto-complete
+              [(model)]="fund.fundOwners"
+              [searchableEntities]="userSearchEntities"
+              [isRequired]="true"
+              [isMultipleSelection]="true"
+              [isDisabled]="isOwnerUpdatable()"
+            >
+            </app-search-auto-complete>
+          </div>
+          <div #DrpBox class="form-group p-col-6" *ngIf="featureToggleService.isVisible('FUND.DROPBOX_LINK')">
+            <label class="control-label">{{ 'FUND.DROPBOX_LINK' | translate }}</label>
+            <div *ngIf="fund.linkToDocument != null && !fundState.addLink" class="p-grid">
+              <div class="p-col-10">
+                <span class="p-col-4 text-primary" (click)="showLinkSection()">{{ fund.linkToDocument }}</span>
+              </div>
+              <div class="p-col-2">
+                <a
+                  *ngIf="!fundState.addLink && fund.linkToDocument != null"
+                  [href]="fund.linkToDocument"
+                  target="_blank"
+                >
+                  <button pButton type="button" class="icon-btn blue-border-btn" icon="pi pi-external-link"></button>
+                </a>
+              </div>
+            </div>
+            <div *ngIf="fund.linkToDocument == null && !fundState.addLink" class="p-col-12">
+              <span class="editable-link text-primary" (click)="showLinkSection()"
+                >{{ 'FUND.ADD_DROPBOX_LINK' | translate }}
+              </span>
+            </div>
+            <div *ngIf="fundState.addLink" class="p-grid">
+              <div class="p-col-8 pull-left no-padding">
+                <input
+                  input-validation
+                  (invalidInput)="DrpBox.invalid = $event"
+                  type="text"
+                  name="dropbox"
+                  pInputText
+                  [(ngModel)]="fund.linkToDocument"
+                />
+              </div>
+              <div class="p-col-4 pull-left no-padding">
+                <button
+                  pButton
+                  type="button"
+                  icon="pi pi-check"
+                  (click)="saveLink()"
+                  class="icon-btn blue-border-btn"
+                ></button>
+                <button
+                  pButton
+                  type="button"
+                  icon="pi pi-times"
+                  (click)="fundState.addLink = false"
+                  class="icon-btn blue-border-btn"
+                ></button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="p-grid">
+          <div class="form-group p-col-4" *ngIf="featureToggleService.isVisible('FUND.FUND_TYPE')">
+            <label class="control-label required"> {{ 'FUND.FUND_TYPE' | translate }}</label>
+
+            <p-autoComplete
+              #type="ngModel"
+              name="FundType"
+              [(ngModel)]="fund.fundType"
+              [required]="true"
+              #searchDirective="searchDirective"
+              search-directive
+              [suggestions]="searchDirective.searchResults"
+              field="value"
+              (completeMethod)="searchDirective.syncSearch($event, fundParameters.fundType, 'value')"
+              [forceSelection]="true"
+              [dropdown]="true"
+              (onClear)="onClear('FundType')"
+              [ngClass]="{ 'isInvalid-autocomplete': type.invalid && (type.dirty || fundState.submitted) }"
+              [minLength]="1"
+              [size]="30"
+            >
+            </p-autoComplete>
+
+            <div *ngIf="type.invalid && (type.dirty || fundState.submitted)" class="msg">
+              {{ 'REQUIRED.REQUIRED_FUND_TYPE' | translate }}
+            </div>
+          </div>
+
+          <div class="form-group p-col-4" *ngIf="featureToggleService.isVisible('FUND.FUND_STATUS')">
+            <label class="control-label required">{{ 'FUND.FUND_STATUS' | translate }}</label>
+
+            <p-autoComplete
+              #status="ngModel"
+              name="FundStatus"
+              [(ngModel)]="fund.fundStatusParameter"
+              [required]="true"
+              #searchDirective="searchDirective"
+              search-directive
+              [suggestions]="searchDirective.searchResults"
+              field="value"
+              (completeMethod)="searchDirective.syncSearch($event, fundParameters.fundStatusParameters, 'value')"
+              [forceSelection]="true"
+              [dropdown]="true"
+              (onClear)="onClear('FundStatus')"
+              [ngClass]="{ 'isInvalid-autocomplete': status.invalid && (status.dirty || fundState.submitted) }"
+              [size]="30"
+              [minLength]="1"
+            ></p-autoComplete>
+
+            <div *ngIf="status.invalid && (status.dirty || fundState.submitted)" class="msg">
+              {{ 'REQUIRED.REQUIRED_FUND_STATUS' | translate }}
+            </div>
+          </div>
+
+          <div class="form-group p-col-4" *ngIf="featureToggleService.isVisible('FUND.CURRENCY')">
+            <label class="control-label required">{{ 'FUND.CURRENCY' | translate }}</label>
+
+            <div>
+              <p-autoComplete
+                #currncy="ngModel"
+                [required]="true"
+                name="Currency"
+                [(ngModel)]="fund.currency"
+                #searchDirective="searchDirective"
+                search-directive
+                [suggestions]="searchDirective.searchResults"
+                field="name"
+                (completeMethod)="searchDirective.syncSearch($event, fundParameters.currency, 'name')"
+                [forceSelection]="true"
+                [dropdown]="true"
+                (onClear)="onClear('Currency')"
+                [ngClass]="{ 'isInvalid-autocomplete': currncy.invalid && (currncy.dirty || fundState.submitted) }"
+                [size]="30"
+                [minLength]="1"
+              >
+              </p-autoComplete>
+              <div *ngIf="currncy.invalid && (currncy.dirty || fundState.submitted)" class="msg">
+                {{ 'REQUIRED.REQUIRED_CURRENCY' | translate }}
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="p-grid">
+          <div class="form-group p-col-12" *ngIf="featureToggleService.isVisible('FUND.REGION_DESCRIPTION')">
+            <label class="control-label">{{ 'FUND.REGION_DESCRIPTION' | translate }}</label>
+            <div class="p-col-12">
+              <div
+                #FRRegionDesc
+                (invalidPlainText)="FRRegionDesc.invalid = $event"
+                class="p-grid"
+                froala-directive
+                [(text)]="fund.regionDescription"
+              ></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="p-grid">
+          <div class="form-group p-col-6" *ngIf="featureToggleService.isVisible('FUND.FULL_ADDRESS')">
+            <label class="control-label">{{ 'FUND.FULL_ADDRESS' | translate }}</label>
+
+            <input
+              #FullAddress
+              input-validation
+              (invalidInput)="FullAddress.invalid = $event"
+              type="text"
+              name="address"
+              pInputText
+              [(ngModel)]="fund.address"
+            />
+          </div>
+
+          <div class="form-group p-col-6" *ngIf="featureToggleService.isVisible('FUND.DESCRIPTION_LEGAL_FORM')">
+            <label class="control-label">{{ 'FUND.DESCRIPTION_LEGAL_FORM' | translate }}</label>
+            <div class="p-col-12">
+              <div
+                #FRDescLF
+                (invalidPlainText)="FRDescLF.invalid = $event"
+                class="p-grid"
+                froala-directive
+                [(text)]="fund.legalFormDescription"
+              ></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="p-grid">
+          <div class="form-group p-col-6 pull-left" *ngIf="featureToggleService.isVisible('FUND.AUDITOR')">
+            <label class="control-label">{{ 'FUND.AUDITOR' | translate }}</label>
+
+            <input
+              #Auditor
+              input-validation
+              (invalidInput)="Auditor.invalid = $event"
+              type="text"
+              name="auditor"
+              pInputText
+              [(ngModel)]="fund.auditor"
+            />
+          </div>
+
+          <div class="form-group p-col-6 pull-left" *ngIf="featureToggleService.isVisible('FUND.ADMINISTRATOR')">
+            <label class="control-label"> {{ 'FUND.ADMINISTRATOR' | translate }}</label>
+
+            <input
+              #Administrator
+              input-validation
+              (invalidInput)="Administrator.invalid = $event"
+              type="text"
+              name="administrator"
+              pInputText
+              [(ngModel)]="fund.administrator"
+            />
+          </div>
+        </div>
+
+        <div class="p-grid">
+          <div class="form-group p-col-6 pull-left" *ngIf="featureToggleService.isVisible('FUND.LEGAL_COUNSEL')">
+            <label class="control-label">{{ 'FUND.LEGAL_COUNSEL' | translate }}</label>
+            <input
+              #LegalCounsel
+              input-validation
+              (invalidInput)="LegalCounsel.invalid = $event"
+              type="text"
+              name="legalCounsel"
+              pInputText
+              [(ngModel)]="fund.legalCounsel"
+            />
+          </div>
+          <div class="form-group p-col-6" *ngIf="featureToggleService.isVisible('FUND.PLACEMENT_AGENT')">
+            <label class="control-label"> {{ 'FUND.PLACEMENT_AGENT' | translate }}</label>
+            <app-search-auto-complete
+              [(model)]="fund.placementAgent"
+              [searchableEntities]="contactCompanySearchEntities"
+              isMultipleSelection="true"
+            >
+            </app-search-auto-complete>
+          </div>
+        </div>
+
+        <div class="p-grid">
+          <div class="form-group p-col-6 pull-left" *ngIf="featureToggleService.isVisible('FUND.TEAMS_EMAIL')">
+            <label class="control-label">{{ 'FUND.TEAMS_EMAIL' | translate }}</label>
+            <p-autoComplete
+              name="emails"
+              [(ngModel)]="fund.team"
+              #searchDirective="searchDirective"
+              search-directive
+              [suggestions]="searchDirective.searchResults"
+              field="name"
+              (completeMethod)="searchDirective.syncSearch($event, teams, 'email')"
+              [forceSelection]="true"
+              [dropdown]="true"
+              (onClear)="fund.team = null"
+              styleClass="autocomplete"
+              [size]="30"
+              [minLength]="1"
+            ></p-autoComplete>
+          </div>
+          <div *ngIf="featureToggleService.isVisible('FUND.BANK_ACCOUNT')" class="form-group p-col-6 pull-left">
+            <label class="control-label">{{ 'FUND.BANK_ACCOUNT' | translate }}</label>
+            <p-autoComplete
+              name="bankAccount"
+              [(ngModel)]="fund.bankAccount"
+              #searchDirective="searchDirective"
+              search-directive
+              [suggestions]="searchDirective.searchResults"
+              field="beneficiaryName"
+              (completeMethod)="searchDirective.syncSearch($event, bankAccounts, 'beneficiaryName')"
+              [forceSelection]="true"
+              [dropdown]="true"
+              (onClear)="fund.bankAccount = null"
+              styleClass="autocomplete"
+              [size]="30"
+              [minLength]="1"
+            ></p-autoComplete>
+          </div>
+        </div>
+
+        <app-form-renderer
+          [customForm]="customForm"
+          [autoLoad]="false"
+          [isStatic]="true"
+          [entityId]="getFundId()"
+          [staticFieldsetHTML_ID]="'Fund: Profile'"
+          [formScope]="'FUND_PROFILE'"
+          [data]="fund.submittedForm"
+          [submitted]="fundState.submitted"
+          (outputValue)="fund.submittedForm = $event"
+          (isValidOutput)="validCustomFields = $event"
+          fieldsLayout="form-group p-col-6"
+          class="custom-fields-wrapper"
+        ></app-form-renderer>
+      </form>
+    </p-fieldset>
+  </div>
+
+  <div class="p-col-6 sm-12 no-padding" *ngIf="featureToggleService.isVisible('FUND.TIME_COMMITMENT')">
+    <p-fieldset class="p-col-12 pull-left" legend="{{ 'FUND.TIME_COMMITMENT' | translate }}" id="mainterms">
+      <div class="p-grid">
+        <div class="form-group p-col-6 pull-left" *ngIf="featureToggleService.isVisible('FUND.KEY_PERSONS')">
+          <label class="control-label"> {{ 'FUND.KEY_PERSONS' | translate }} </label>
+          <app-search-auto-complete
+            [(model)]="fund.keyPerson"
+            [searchableEntities]="contactUserSearchEntities"
+            isMultipleSelection="true"
+          >
+          </app-search-auto-complete>
+        </div>
+
+        <div class="form-group p-col-6" *ngIf="featureToggleService.isVisible('FUND.TIME_COMMITMENT_KEY')">
+          <label class="control-label">{{ 'FUND.TIME_COMMITMENT_KEY' | translate }} </label>
+          <div class="froala-max-width">
+            <div
+              #FRKeyPersons
+              (invalidPlainText)="FRKeyPersons.invalid = $event"
+              class="p-grid"
+              froala-directive
+              [(text)]="fund.timeCommitmentKeyPerson"
+            ></div>
+          </div>
+        </div>
+      </div>
+      <div class="p-grid">
+        <div class="form-group p-col-6 pull-left" *featureToggle="'FUND.FUND_PROFILE.ACCOMPOSITION_AS_USER_CONTACT'">
+          <label class="control-label">{{ 'FUND.FUND_PROFILE.ACCOMPOSITION_AS_USER_CONTACT' | translate }}</label>
+
+          <app-search-auto-complete
+            [(model)]="fund.acComposition"
+            [searchableEntities]="contactUserSearchEntities"
+            isMultipleSelection="true"
+          >
+          </app-search-auto-complete>
+        </div>
+        <div
+          *featureToggle="'FUND.FUND_PROFILE.ACCOMPOSITION_AS_INVESTOR_CONTACT'"
+          class="form-group p-col-6 pull-left"
+        >
+          <label class="control-label">{{ 'FUND.FUND_PROFILE.ACCOMPOSITION_AS_INVESTOR_CONTACT' | translate }}</label>
+
+          <app-search-auto-complete
+            [(model)]="fund.acComposition"
+            [searchableEntities]="investorContactSearchEntities"
+            isMultipleSelection="true"
+          >
+          </app-search-auto-complete>
+        </div>
+
+        <div
+          class="form-group p-col-6 pull-left"
+          *ngIf="featureToggleService.isVisible('FUND.FUND_PROFILE.IC_COMPOSITION')"
+        >
+          <label class="control-label">{{ 'FUND.FUND_PROFILE.IC_COMPOSITION' | translate }}</label>
+
+          <app-search-auto-complete
+            [(model)]="fund.icComposition"
+            [searchableEntities]="contactUserSearchEntities"
+            isMultipleSelection="true"
+          >
+          </app-search-auto-complete>
+        </div>
+      </div>
+      <div class="p-grid">
+        <div class="form-group p-col-6" *ngIf="featureToggleService.isVisible('FUND.TARGET_COMPANIES')">
+          <div class="p-col-12 no-padding">
+            <label class="control-label">{{ 'FUND.TARGET_COMPANIES' | translate }}</label>
+          </div>
+          <div class="p-col-12">
+            <div
+              #FRTargetCompProfile
+              (invalidPlainText)="FRTargetCompProfile.invalid = $event"
+              class="p-grid froala-max-width"
+              froala-directive
+              [(text)]="fund.targetCompanyProfile"
+            ></div>
+          </div>
+        </div>
+
+        <div class="form-group p-col-6" *ngIf="featureToggleService.isVisible('FUND.INVESTMENT_RANGE')">
+          <label class="control-label">{{ 'FUND.INVESTMENT_RANGE' | translate }}</label>
+          <div class="froala-max-width">
+            <div
+              #FRInvRange
+              (invalidPlainText)="FRInvRange.invalid = $event"
+              class="p-grid"
+              froala-directive
+              [(text)]="fund.investmentRange"
+            ></div>
+          </div>
+        </div>
+      </div>
+      <div class="p-grid">
+        <div class="form-group p-col-6 pull-left" *ngIf="featureToggleService.isVisible('FUND.RISK_MANAGEMENT')">
+          <label class="control-label">{{ 'FUND.RISK_MANAGEMENT' | translate }}</label>
+
+          <div class="froala-max-width">
+            <div
+              #FRRiskMgmt
+              (invalidPlainText)="FRRiskMgmt.invalid = $event"
+              class="p-grid"
+              froala-directive
+              [(text)]="fund.riskManagement"
+            ></div>
+          </div>
+        </div>
+
+        <div class="form-group p-col-6 pull-left" *ngIf="featureToggleService.isVisible('FUND.CO_INVESTMENT_POLICY')">
+          <label class="control-label">{{ 'FUND.CO_INVESTMENT_POLICY' | translate }}</label>
+
+          <div class="froala-max-width">
+            <div
+              #FRCoInvPolicy
+              (invalidPlainText)="FRCoInvPolicy.invalid = $event"
+              class="p-grid"
+              froala-directive
+              [(text)]="fund.coInvestmentPolicy"
+            ></div>
+          </div>
+        </div>
+      </div>
+      <div class="p-grid">
+        <div class="form-group p-col-6" *ngIf="featureToggleService.isVisible('FUND.CROSS_INVESTMENT_POLICY')">
+          <label class="control-label">{{ 'FUND.CROSS_INVESTMENT_POLICY' | translate }}</label>
+
+          <div class="froala-max-width">
+            <div
+              #FRCrossInvPolicy
+              (invalidPlainText)="FRCrossInvPolicy.invalid = $event"
+              class="p-grid"
+              froala-directive
+              [(text)]="fund.crossInvestmentPolicy"
+            ></div>
+          </div>
+        </div>
+
+        <div class="form-group p-col-6" *ngIf="featureToggleService.isVisible('FUND.OTHER_ACTIVITIES')">
+          <label class="control-label"> {{ 'FUND.OTHER_ACTIVITIES' | translate }}</label>
+          <div class="froala-max-width">
+            <div
+              #FROtherAct
+              (invalidPlainText)="FROtherAct.invalid = $event"
+              class="p-grid"
+              froala-directive
+              [(text)]="fund.otherActivitiesManager"
+            ></div>
+          </div>
+        </div>
+      </div>
+      <div class="p-grid">
+        <div class="form-group p-col-6 pull-left" *ngIf="featureToggleService.isVisible('FUND.FOLLOW_ON_FUNDS')">
+          <label class="control-label"> {{ 'FUND.FOLLOW_ON_FUNDS' | translate }}</label>
+
+          <div class="froala-max-width">
+            <div
+              #FRFollowOnFunds
+              (invalidPlainText)="FRFollowOnFunds.invalid = $event"
+              class="p-grid"
+              froala-directive
+              [(text)]="fund.followOnFunds"
+            ></div>
+          </div>
+        </div>
+
+        <div class="form-group p-col-6 pull-left" *ngIf="featureToggleService.isVisible('FUND.FUND_EXPENSES')">
+          <label class="control-label"> {{ 'FUND.FUND_EXPENSES' | translate }}</label>
+
+          <div class="froala-max-width">
+            <div
+              #FRFundExpenses
+              (invalidPlainText)="FRFundExpenses.invalid = $event"
+              class="p-grid"
+              froala-directive
+              [(text)]="fund.fundExpenses"
+            ></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="p-grid">
+        <div class="form-group p-col-6" *ngIf="featureToggleService.isVisible('FUND.OBSERVATION')">
+          <label class="control-label"> {{ 'FUND.OBSERVATION' | translate }}</label>
+          <div class="froala-max-width">
+            <div
+              #FRObservation
+              (invalidPlainText)="FRObservation.invalid = $event"
+              class="p-grid"
+              froala-directive
+              [(text)]="fund.observations"
+            ></div>
+          </div>
+        </div>
+      </div>
+
+      <app-form-renderer
+        [customForm]="customForm"
+        [autoLoad]="false"
+        [isStatic]="true"
+        [entityId]="getFundId()"
+        [staticFieldsetHTML_ID]="'Fund: Main Terms'"
+        [formScope]="'FUND_PROFILE'"
+        [data]="fund.submittedForm"
+        [submitted]="fundState.submitted"
+        (outputValue)="fund.submittedForm = $event"
+        (isValidOutput)="validCustomFields = $event"
+        fieldsLayout="form-group p-col-6"
+        class="custom-fields-wrapper"
+      ></app-form-renderer>
+    </p-fieldset>
+    <p-fieldset
+      class="p-col-12 pull-left"
+      *ngIf="featureToggleService.isVisible('FUND.OVERLAP_OTHER_FUNDS')"
+      legend="{{ 'FUND.OVERLAP_OTHER_FUNDS' | translate }}"
+      id="overlapotherfunds"
+    >
+      <div class="p-grid" align="right">
+        <button
+          *ngIf="featureToggleService.isVisible('COMPONENT_NAME.ADD_FUND')"
+          type="button"
+          pButton
+          label="{{ 'COMPONENT_NAME.ADD_FUND' | translate }}"
+          (click)="addFund()"
+          class="btn-add"
+          id="addFund"
+        ></button>
+      </div>
+
+      <div class="p-grid" *ngFor="let fund of funds; let i = index">
+        <div class="form-group p-col-5 pull-left" *ngIf="featureToggleService.isVisible('FUND.OVERLAP_FUND')">
+          <label class="control-label">{{ 'FUND.OVERLAP_FUND' | translate }} </label>
+          <app-search-auto-complete [(model)]="fund.fund" field="name" [searchableEntities]="fundSearchEntities">
+          </app-search-auto-complete>
+        </div>
+
+        <div class="form-group p-col-5" *ngIf="featureToggleService.isVisible('FUND.DESCRIPTION_OVERLEAP')">
+          <label class="control-label">{{ 'FUND.DESCRIPTION_OVERLEAP' | translate }}</label>
+          <div class="froala-max-width">
+            <div
+              (invalidPlainText)="fund.invalid = $event"
+              class="p-grid"
+              froala-directive
+              [(text)]="fund.description"
+            ></div>
+          </div>
+        </div>
+
+        <div class="form-group p-col-2">
+          <label class="control-label"></label>
+          <div class="froala-max-width">
+            <button
+              pButton
+              icon="fa fa-trash"
+              class="icon-btn gray-border-btn"
+              (click)="deleteOverleapFund(fund, i)"
+              class="gray-btn"
+            ></button>
+          </div>
+        </div>
+      </div>
+    </p-fieldset>
+  </div>
+
+  <p-fieldset
+    class="p-col-6 sm-12 pull-left"
+    *ngIf="featureToggleService.isVisible('FUND.FEES')"
+    legend="{{ 'FUND.FEES' | translate }}"
+    id="fees"
+  >
+    <div class="p-grid">
+      <div
+        class="form-group p-col-6"
+        *ngIf="featureToggleService.isVisible('FUND.FUND_PROFILE.MANEGEMENT_FEES_COMMITMENT_PERIOD')"
+      >
+        <label class="control-label"> {{ 'FUND.FUND_PROFILE.MANEGEMENT_FEES_COMMITMENT_PERIOD' | translate }}</label>
+
+        <input
+          #FeesCommPeriod
+          input-validation
+          (invalidInput)="FeesCommPeriod.invalid = $event"
+          type="text"
+          pInputText
+          [(ngModel)]="fund.mgtFeesCommitmentPeriod"
+        />
+      </div>
+
+      <div class="form-group p-col-6" *ngIf="featureToggleService.isVisible('FUND.CAP_FUND_EXPENSES')">
+        <label class="control-label"> {{ 'FUND.CAP_FUND_EXPENSES' | translate }}</label>
+
+        <input
+          #CapFundExpense
+          input-validation
+          (invalidInput)="CapFundExpense.invalid = $event"
+          type="text"
+          pInputText
+          [(ngModel)]="fund.capOnFundExpenses"
+        />
+      </div>
+    </div>
+
+    <div class="p-grid">
+      <div class="form-group p-col-6" *ngIf="featureToggleService.isVisible('FUND.ORGANISATIONAL_EXPENSES')">
+        <label class="control-label"> {{ 'FUND.ORGANISATIONAL_EXPENSES' | translate }} </label>
+        <input
+          #CapOrgExpense
+          input-validation
+          (invalidInput)="CapOrgExpense.invalid = $event"
+          type="text"
+          pInputText
+          [(ngModel)]="fund.capOnOrganisationalExpenses"
+        />
+      </div>
+
+      <div
+        class="form-group p-col-6"
+        *ngIf="featureToggleService.isVisible('FUND.FUND_PROFILE.MANEGEMENT_FEES_POST_COMMITMENT_PERIOD')"
+      >
+        <label class="control-label">
+          {{ 'FUND.FUND_PROFILE.MANEGEMENT_FEES_POST_COMMITMENT_PERIOD' | translate }}
+        </label>
+        <input
+          #FeesPostComPeriod
+          input-validation
+          (invalidInput)="FeesPostComPeriod.invalid = $event"
+          type="text"
+          pInputText
+          [(ngModel)]="fund.mgtFeesPostCommitmentPeriod"
+        />
+      </div>
+    </div>
+
+    <div class="p-grid">
+      <div class="form-group p-col-6 pull-left" *ngIf="featureToggleService.isVisible('FUND.BROKEN_DEAL_FEES')">
+        <label class="control-label"> {{ 'FUND.BROKEN_DEAL_FEES' | translate }} </label>
+        <input
+          #CapBrokenFees
+          input-validation
+          (invalidInput)="CapBrokenFees.invalid = $event"
+          type="text"
+          pInputText
+          [(ngModel)]="fund.capOnBrokenDealFees"
+        />
+      </div>
+
+      <div class="form-group p-col-3 pull-left" *ngIf="featureToggleService.isVisible('FUND.HURDLE_RATE')">
+        <label class="control-label"> {{ 'FUND.HURDLE_RATE' | translate }}</label>
+
+        <input
+          #HurdleRate
+          input-validation
+          (invalidInput)="HurdleRate.invalid = $event"
+          type="text"
+          pInputText
+          [(ngModel)]="fund.hurdleRate"
+        />
+      </div>
+      <div class="form-group p-col-3" *ngIf="featureToggleService.isVisible('FUND.LP_GP_SPLIT')">
+        <label class="control-label"> {{ 'FUND.LP_GP_SPLIT' | translate }} </label>
+
+        <input
+          #LPGPSplit
+          input-validation
+          (invalidInput)="LPGPSplit.invalid = $event"
+          type="text"
+          pInputText
+          [(ngModel)]="fund.lpLgSplitPercent"
+        />
+      </div>
+    </div>
+
+    <div #ManagmtFees class="p-grid">
+      <div class="form-group p-col-6" *featureToggle="'FUND.MANAGEMENT_FEES'">
+        <label class="control-label"> {{ 'FUND.MANAGEMENT_FEES' | translate }}</label>
+        <input
+          input-validation
+          (invalidInput)="ManagmtFees.invalid = $event"
+          type="text"
+          pInputText
+          [(ngModel)]="fund.managementFees"
+        />
+      </div>
+
+      <div class="form-group p-col-6" *ngIf="featureToggleService.isVisible('FUND.CARRIED_INTEREST')">
+        <label class="control-label"> {{ 'FUND.CARRIED_INTEREST' | translate }}</label>
+
+        <input
+          #CarrIntrstArrgmnt
+          input-validation
+          (invalidInput)="CarrIntrstArrgmnt.invalid = $event"
+          type="text"
+          pInputText
+          [(ngModel)]="fund.carriedInterestArrangement"
+        />
+      </div>
+
+      <div class="form-group p-col-6" *ngIf="featureToggleService.isVisible('FUND.SHARE_VALUE')">
+        <label class="control-label">{{ 'FUND.SHARE_VALUE' | translate }}</label>
+        <input
+          (number)="fund.shareValuePerUnit = $event"
+          [stringToNumber]="fund.shareValuePerUnit != null ? fund.shareValuePerUnit.toString(10) : ''"
+          number-format
+          pInputText
+          type="text"
+        />
+      </div>
+    </div>
+
+    <app-form-renderer
+      [customForm]="customForm"
+      [autoLoad]="false"
+      [isStatic]="true"
+      [entityId]="getFundId()"
+      [staticFieldsetHTML_ID]="'Fund: Fees'"
+      [formScope]="'FUND_PROFILE'"
+      [data]="fund.submittedForm"
+      [submitted]="fundState.submitted"
+      (outputValue)="fund.submittedForm = $event"
+      (isValidOutput)="validCustomFields = $event"
+      fieldsLayout="form-group p-col-6"
+      class="custom-fields-wrapper"
+    ></app-form-renderer>
+  </p-fieldset>
+
+  <p-fieldset
+    class="p-col-6 sm-12 pull-left"
+    *ngIf="featureToggleService.isVisible('FUND.DATES')"
+    legend="{{ 'FUND.DATES' | translate }}"
+    id="dates"
+  >
+    <div class="p-grid">
+      <div class="form-group p-col-6" *ngIf="featureToggleService.isVisible('FUND.FIRST_CLOSING_DATE')">
+        <label class="control-label"> {{ 'FUND.FIRST_CLOSING_DATE' | translate }}</label>
+
+        <p-calendar
+          [(ngModel)]="fund.firstClosingDate"
+          [showIcon]="true"
+          dateFormat="dd/mm/yy"
+          appendTo="body"
+        ></p-calendar>
+      </div>
+      <div class="form-group p-col-6" *ngIf="featureToggleService.isVisible('FUND.LAST_CLOSING_DATE')">
+        <label class="control-label"> {{ 'FUND.LAST_CLOSING_DATE' | translate }}</label>
+
+        <p-calendar
+          [(ngModel)]="fund.lastClosingDate"
+          [showIcon]="true"
+          dateFormat="dd/mm/yy"
+          appendTo="body"
+        ></p-calendar>
+      </div>
+    </div>
+
+    <div class="p-grid">
+      <div class="form-group p-col-6" *ngIf="featureToggleService.isVisible('FUND.END_OF_COMMITMENT_PERIOD')">
+        <label class="control-label"> {{ 'FUND.END_OF_COMMITMENT_PERIOD' | translate }} </label>
+
+        <p-calendar
+          [(ngModel)]="fund.endOfCommitmentPeriodDate"
+          [showIcon]="true"
+          dateFormat="dd/mm/yy"
+          appendTo="body"
+        >
+        </p-calendar>
+      </div>
+
+      <div class="form-group p-col-6" *ngIf="featureToggleService.isVisible('FUND.END_OF_COMMITMENT')">
+        <label class="control-label">{{ 'FUND.END_OF_COMMITMENT' | translate }}</label>
+
+        <input
+          #EndCommPeriod
+          input-validation
+          (invalidInput)="EndCommPeriod.invalid = $event"
+          type="text"
+          pInputText
+          [(ngModel)]="fund.endOfCommitmentPeriodText"
+        />
+      </div>
+    </div>
+
+    <div class="p-grid">
+      <div class="form-group p-col-6" *ngIf="featureToggleService.isVisible('FUND.END_OF_FOLLOW_PERIOD')">
+        <label class="control-label">{{ 'FUND.END_OF_FOLLOW_PERIOD' | translate }}</label>
+
+        <p-calendar [(ngModel)]="fund.endOfFollowonPeriodDate" [showIcon]="true" dateFormat="dd/mm/yy" appendTo="body">
+        </p-calendar>
+      </div>
+      <div class="form-group p-col-6" *ngIf="featureToggleService.isVisible('FUND.END_OF_FOLLOW')">
+        <label class="control-label">{{ 'FUND.END_OF_FOLLOW' | translate }}</label>
+
+        <input
+          #EndFollowOnDesc
+          input-validation
+          (invalidInput)="EndFollowOnDesc.invalid = $event"
+          type="text"
+          pInputText
+          [(ngModel)]="fund.endOfFollowonPeriodText"
+        />
+      </div>
+    </div>
+
+    <div class="p-grid">
+      <div class="form-group p-col-6" *ngIf="featureToggleService.isVisible('FUND.FUND_TERM_DATE')">
+        <label class="control-label">{{ 'FUND.FUND_TERM_DATE' | translate }}</label>
+
+        <p-calendar
+          [(ngModel)]="fund.fundTermDate"
+          [showIcon]="true"
+          dateFormat="dd/mm/yy"
+          appendTo="body"
+        ></p-calendar>
+      </div>
+      <div class="form-group p-col-6" *ngIf="featureToggleService.isVisible('FUND.FUND_TERM_DESC')">
+        <label class="control-label"> {{ 'FUND.FUND_TERM_DESC' | translate }}</label>
+
+        <input
+          #FundTermDesc
+          input-validation
+          (invalidInput)="FundTermDesc.invalid = $event"
+          type="text"
+          pInputText
+          [(ngModel)]="fund.fundTermText"
+        />
+      </div>
+    </div>
+
+    <app-form-renderer
+      [customForm]="customForm"
+      [autoLoad]="false"
+      [isStatic]="true"
+      [entityId]="getFundId()"
+      [staticFieldsetHTML_ID]="'Fund: Dates'"
+      [formScope]="'FUND_PROFILE'"
+      [data]="fund.submittedForm"
+      [submitted]="fundState.submitted"
+      (outputValue)="fund.submittedForm = $event"
+      (isValidOutput)="validCustomFields = $event"
+      fieldsLayout="form-group p-col-6"
+      class="custom-fields-wrapper"
+    ></app-form-renderer>
+  </p-fieldset>
+
+  <app-form-renderer
+    [customForm]="customForm"
+    [autoLoad]="false"
+    [entityId]="getFundId()"
+    [formScope]="'FUND_PROFILE'"
+    [data]="fund.submittedForm"
+    [submitted]="fundState.submitted"
+    (outputValue)="fund.submittedForm = $event"
+    (isValidOutput)="validCustomFields = $event"
+    class="custom-fieldsets-wrapper"
+    fieldsetsLayout="p-col-6"
+  ></app-form-renderer>
+</div>
+<div class="p-col-12 p-grid no-padding footer-div">
+  <p-footer class="p-col-12">
+    <button
+      *ngIf="hasUpdateAccess()"
+      pButton
+      pRipple
+      type="button"
+      label="{{ 'BUTTON.CANCEL' | translate }}"
+      (click)="countriesTree.resetTree(); cancel()"
+      class="gray-btn"
+    ></button>
+    <button
+      *ngIf="hasUpdateAccess()"
+      pButton
+      pRipple
+      type="button"
+      label="{{ 'BUTTON.SAVE' | translate }}"
+      (click)="
+        saveFund(
+          FullName?.invalid ||
+            ShortName?.invalid ||
+            FundJuridiction?.invalid ||
+            DrpBox?.invalid ||
+            FullAddress?.invalid ||
+            Auditor?.invalid ||
+            Administrator?.invalid ||
+            LegalCounsel?.invalid ||
+            CarrIntrstArrgmnt?.invalid ||
+            EndCommPeriod?.invalid ||
+            EndFollowOnDesc?.invalid ||
+            FundTermDesc?.invalid ||
+            FRRegionDesc?.invalid ||
+            FeesCommPeriod?.invalid ||
+            CapFundExpense?.invalid ||
+            CapOrgExpense?.invalid ||
+            FeesPostComPeriod?.invalid ||
+            CapBrokenFees?.invalid ||
+            HurdleRate?.invalid ||
+            LPGPSplit?.invalid ||
+            (featureToggleService.isVisible('FUND.MANAGEMENT_FEES') && ManagmtFees?.invalid) ||
+            FRDescLF?.invalid ||
+            FRKeyPersons?.invalid ||
+            FRTargetCompProfile?.invalid ||
+            FRInvRange?.invalid ||
+            FRRiskMgmt?.invalid ||
+            FRCoInvPolicy?.invalid ||
+            FRCrossInvPolicy?.invalid ||
+            FROtherAct?.invalid ||
+            FRFollowOnFunds?.invalid ||
+            FRFundExpenses?.invalid ||
+            FRObservation?.invalid ||
+            invalidOverlapFundsDescriptions()
+        )
+      "
+      class="orange-btn"
+      id="save"
+    ></button>
+  </p-footer>
+</div>

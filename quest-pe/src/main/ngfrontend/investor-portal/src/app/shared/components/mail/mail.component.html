@@ -1,0 +1,41 @@
+<div style="width: 100%">
+  <input style="width: 80%" pInputText type="email" [(ngModel)]="newEmail" (ngModelChange)="validateEmail()" />
+  <button
+    *ngIf="!editMode"
+    class="btnadd"
+    pButton
+    type="button"
+    icon="pi pi-plus"
+    [disabled]="newEmail.length == 0 || !validmail"
+    (click)="add(newEmail)"
+  ></button>
+  <button
+    *ngIf="editMode"
+    class="btnadd"
+    pButton
+    type="button"
+    icon="pi pi-check"
+    [disabled]="newEmail.length == 0 || !validmail"
+    (click)="add(newEmail)"
+  ></button>
+</div>
+<div id="error" *ngIf="!validmail">
+  <span style="color: red">Invalid Email</span>
+</div>
+<ul class="emails">
+  <li *ngFor="let email of myemails; let i = index">
+    <a>
+      <i class="pi pi-check icon"></i>
+      {{ email }}
+      <button
+        class="btn"
+        class="btn btn-xs btn-default ui-button-danger"
+        pButton
+        type="button"
+        icon="pi pi-trash"
+        (click)="delete(i)"
+      ></button>
+      <button class="btn" pButton type="button" icon="pi pi-pencil" (click)="edit(email, i)"></button>
+    </a>
+  </li>
+</ul>

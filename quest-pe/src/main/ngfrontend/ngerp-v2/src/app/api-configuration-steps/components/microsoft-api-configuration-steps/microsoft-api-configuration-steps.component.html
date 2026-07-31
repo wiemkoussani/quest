@@ -1,0 +1,281 @@
+<div class="content">
+  <ol>
+    <li>
+      <p>
+        <a target="_blank" href="https://www.office.com/">Microsoft 365 admin center : </a>
+        <br />
+        -We need a user account that has admin role to set up the application,
+        <strong>( you need subscription to enable microsoft's APIs )</strong>
+        <br />
+        -Buy the "Microsoft 365 Business Standard" license to the user account,it should be listed after like in the
+        below image,
+      </p>
+      <img
+        alt="Server-to-Server OAuth app type"
+        loading="lazy"
+        width="800"
+        height="400"
+        decoding="async"
+        data-nimg="1"
+        src="assets/img/api_configuration_steps/azure/azure_img1.png"
+        class="documentation-figures"
+      />
+    </li>
+    <li>
+      <p>
+        Create a Microsoft Azure account using
+        <a target="_blank" href="https://portal.azure.com/"> Azure Portal </a> which will be used to create an app that
+        helps with authentication, to be able to communicate with Microsoft Teams API
+      </p>
+      <p>After loggin in, navigate to <strong>Azure Active Directory</strong></p>
+      <img
+        alt="Server-to-Server OAuth app type"
+        loading="lazy"
+        width="800"
+        height="400"
+        decoding="async"
+        data-nimg="1"
+        src="assets/img/api_configuration_steps/azure/azure_img2.png"
+        class="documentation-figures"
+      />
+    </li>
+    <li>
+      <p>Choose App registration menu, then new registration to create a new application.</p>
+      <img
+        alt="Server-to-Server OAuth app type"
+        loading="lazy"
+        width="800"
+        height="400"
+        decoding="async"
+        data-nimg="1"
+        src="assets/img/api_configuration_steps/azure/azure_img3.jpg"
+        class="documentation-figures"
+      />
+    </li>
+    <li>
+      <p>Give a name as you like to the application, and then pick as shown in the below image</p>
+      <img
+        alt="Server-to-Server OAuth app type"
+        loading="lazy"
+        width="800"
+        height="400"
+        decoding="async"
+        data-nimg="1"
+        src="assets/img/api_configuration_steps/azure/azure_img4.png"
+        class="documentation-figures"
+      />
+    </li>
+    <li>
+      <p>
+        After registering the application, you will be navigated to the application's overview panel. Copy the
+        <strong>Application (client) ID</strong> and the <strong>Directory (tenant) ID</strong> and paste them in these
+        fields:
+      </p>
+      <div class="form-group p-col-6">
+        <label id="clientId" class="control-label required">Application (client) ID</label>
+        <input
+          [(ngModel)]="clientId"
+          class="CDinput"
+          name="clientId"
+          pInputText
+          type="text"
+          [ngClass]="{ isInvalid: submitted && !clientId }"
+        />
+      </div>
+      <div class="form-group p-col-6">
+        <label id="tenantID" class="control-label required">Directory (tenant) ID</label>
+        <input
+          [(ngModel)]="tenantID"
+          class="CDinput"
+          name="tenantID"
+          [ngClass]="{ isInvalid: submitted && !tenantID }"
+          pInputText
+          type="text"
+        />
+      </div>
+      <div class="form-group p-col-6">
+        <label id="email" class="control-label required">Email used to login to Azure Portal</label>
+        <input
+          [(ngModel)]="email"
+          class="CDinput"
+          name="email"
+          [ngClass]="{ isInvalid: submitted && !email }"
+          pInputText
+          type="text"
+        />
+      </div>
+      <img
+        alt="Server-to-Server OAuth app type"
+        loading="lazy"
+        width="800"
+        height="400"
+        decoding="async"
+        data-nimg="1"
+        src="assets/img/api_configuration_steps/azure/azure_img5.jpg"
+        class="documentation-figures"
+      />
+    </li>
+    <li>
+      <p>
+        Now, navigate to <strong>Certificates & Secrets</strong> in the left sidebar, then click on
+        <strong>"+ New client secret"</strong> button, make the duration of the secret 24 months. <br />
+        Copy the created secret's <strong>VALUE</strong> ( not the ID ), and paste it here:
+        <br />
+        <strong>
+          if you navigate outside or reload the page, you won't be able to copy the value again, in that case, simply
+          create another secret
+        </strong>
+      </p>
+      <div class="form-group p-col-6">
+        <label id="secret" class="control-label required">Client secret value</label>
+        <input
+          [(ngModel)]="secretValue"
+          class="CDinput"
+          name="secret"
+          [ngClass]="{ isInvalid: submitted && !secretValue }"
+          pInputText
+          type="text"
+        />
+      </div>
+      <img
+        alt="Server-to-Server OAuth app type"
+        loading="lazy"
+        width="800"
+        height="400"
+        decoding="async"
+        data-nimg="1"
+        src="assets/img/api_configuration_steps/azure/azure_img6.jpg"
+        class="documentation-figures"
+      />
+    </li>
+
+    <li>
+      <p>
+        We will need to expose our application to be able to communicate with Microsoft Teams API so under
+        <strong>Expose an API</strong>, click on <strong>"+Add a scope"</strong> button and fill the fields like the
+        following :
+      </p>
+      <img
+        alt="Server-to-Server OAuth app type"
+        loading="lazy"
+        width="800"
+        height="400"
+        decoding="async"
+        data-nimg="1"
+        src="assets/img/api_configuration_steps/azure/azure_img7.png"
+        class="documentation-figures"
+      />
+    </li>
+
+    <li>
+      <p>
+        After creating the scope, click on <strong>"+Add a client application"</strong> to apply it to your application
+        using the <strong> client ID</strong>. So copy the <strong>Client ID</strong> again from the overview panel in
+        left sidebar and paste it.
+      </p>
+      <img
+        alt="Server-to-Server OAuth app type"
+        loading="lazy"
+        width="800"
+        height="400"
+        decoding="async"
+        data-nimg="1"
+        src="assets/img/api_configuration_steps/azure/azure_img8.png"
+        class="documentation-figures"
+      />
+    </li>
+
+    <li>
+      <p>
+        We are almost done,in order that Microsoft teams API accept certain request and to be allowed to use them, will
+        need to add certain API <strong>permissions</strong>. <br />
+        So, navigate to <strong>API permissions</strong> and click on <strong>"+ Add a permission"</strong>, a panel
+        will appear from the right side titled <strong>Request API permissions</strong>. Find
+        <strong>Microsoft Graph</strong> and click on it.
+      </p>
+      <img
+        alt="Server-to-Server OAuth app type"
+        loading="lazy"
+        width="800"
+        height="400"
+        decoding="async"
+        data-nimg="1"
+        src="assets/img/api_configuration_steps/azure/azure_img9.png"
+        class="documentation-figures"
+      />
+    </li>
+    <li>
+      <p>
+        Click on <strong>Delegated permissions</strong>, then search for these permissions in the search field to add
+        them. <br />
+        type <strong>calendar</strong> in search bar: pick all calendar permissions <br />
+        type <strong>profile</strong> in search bar: pick "profile" under OpenId permission category <br />
+        type <strong>offline_access</strong> in search bar: pick "offline_access" under OpenId permission category
+      </p>
+      <p>Finally, click on <strong>"Add permissions"</strong> button.</p>
+      <img
+        alt="Server-to-Server OAuth app type"
+        loading="lazy"
+        width="800"
+        height="400"
+        decoding="async"
+        data-nimg="1"
+        src="assets/img/api_configuration_steps/azure/azure_img10.png"
+        class="documentation-figures"
+      />
+      <img
+        alt="Server-to-Server OAuth app type"
+        loading="lazy"
+        decoding="async"
+        data-nimg="1"
+        src="assets/img/api_configuration_steps/azure/azure_img11.png"
+        class="documentation-figures"
+      />
+      <img
+        alt="Server-to-Server OAuth app type"
+        loading="lazy"
+        decoding="async"
+        data-nimg="1"
+        src="assets/img/api_configuration_steps/azure/azure_img12.png"
+        class="documentation-figures"
+      />
+    </li>
+    <li>
+      <p>
+        Same for contact, Click on <strong>Delegated permissions</strong>, then search for these permissions in the
+        search field to add them. <br />
+        type <strong>contact</strong> in search bar: pick all calendar permissions <br />
+      </p>
+      <p>Then, click on <strong>"Add permissions"</strong> button.</p>
+
+      <img
+        alt="Server-to-Server OAuth app type"
+        loading="lazy"
+        decoding="async"
+        data-nimg="1"
+        src="assets/img/api_configuration_steps/azure/azure_contact_permisions.png"
+        class="documentation-figures"
+      />
+    </li>
+    <li>
+      Give a name to this configuration.
+      <div class="form-group p-col-6">
+        <label id="configName" class="control-label required">Configuration Name</label>
+        <input
+          [(ngModel)]="configName"
+          class="CDinput"
+          name="configName"
+          pInputText
+          type="text"
+          [ngClass]="{ isInvalid: submitted && !configName }"
+        />
+      </div>
+    </li>
+  </ol>
+</div>
+
+<p-footer class="p-col-12 footer-dialog">
+  <button type="button" pButton label="cancel" class="gray-btn" (click)="closeWindow()"></button>
+
+  <button type="button" pButton label="save" class="orange-btn" (click)="save()"></button>
+</p-footer>

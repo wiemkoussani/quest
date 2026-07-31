@@ -1,0 +1,249 @@
+<p-toast></p-toast>
+<p-sidebar [visible]="displaySearch" position="right">
+  <div class="filter-section">
+    <div class="filter-header">
+      <button
+        title="close"
+        class="close-sidebar-btn"
+        type="button"
+        (click)="displaySearch = !displaySearch"
+        pButton
+        icon="pi pi-times"
+      ></button>
+      <div class="filter-title">
+        <span>Mass Mailing Filter</span>
+        <i class="pi pi-filter filter-icon"></i>
+      </div>
+    </div>
+    <form [formGroup]="contactsFilterForm">
+      <p-fieldset legend="{{ 'FILTER.CRITERIA' | translate }}">
+        <div class="p-col-12 no-padding">
+          <div class="p-grid">
+            <div class="form-group p-col-12">
+              <label class="control-label">{{ 'FILTER.FIRST_NAME' | translate }}</label>
+              <!-- [(ngModel)]="filter.firstName" #firstName="ngModel" -->
+              <input name="firstName" class="CDinput" type="text" pInputText formControlName="firstName" />
+            </div>
+            <div class="form-group p-col-12">
+              <label class="control-label">{{ 'FILTER.LAST_NAME' | translate }} </label>
+              <!-- [(ngModel)]="filter.lastName" #lastName="ngModel" -->
+              <input name="lastName" class="CDinput" type="text" pInputText formControlName="lastName" />
+            </div>
+            <div class="form-group p-col-12">
+              <label class="control-label">Type</label>
+              <contact-type-tree
+                #contactTypeTreeComponent
+                formControlName="types"
+                [defaultType]="defaultType"
+              ></contact-type-tree>
+            </div>
+            <div class="form-group p-col-12">
+              <label class="control-label">{{ 'FILTER.COUNTRY' | translate }}</label>
+
+              <country-tree #countryTreeComponent formControlName="locations"></country-tree>
+              <!-- <div #countriesTree='CountriesTree' countries-tree [editMode]="true"
+                                                                                                                                                                                             [(selectedElements)]="filter.locations"  [locations]="filter.locations" formControlName="locations"></div> -->
+              <!--<app-custom-tree class="country-autocomplete"z [locations]="filter.locations"  [withInput]=false (selectedCountries)="onSelectedCountries($event)" ></app-custom-tree>-->
+            </div>
+          </div>
+          <div class="p-grid">
+            <div class="form-group p-col-12">
+              <label class="control-label">{{ 'FILTER.EMPLOYED_BY' | translate }}</label>
+              <div class="p-inputgroup">
+                <span class="p-inputgroup-addon"><i class="fas fa-search"></i></span>
+                <!-- [(ngModel)]="filter.employedBy" -->
+                <p-autoComplete
+                  name="employedBy"
+                  #searchDirective="searchDirective"
+                  search-directive
+                  [suggestions]="searchDirective.searchResults"
+                  field="name"
+                  (completeMethod)="
+                    searchDirective.asyncSearch($event, searchService.searchInvestorsCompaniesOtherCompanies)
+                  "
+                  [forceSelection]="true"
+                  [multiple]="true"
+                  [size]="15"
+                  [minLength]="1"
+                  styleClass="input-width"
+                  formControlName="employedBy"
+                >
+                </p-autoComplete>
+              </div>
+            </div>
+            <div class="form-group p-col-12">
+              <label class="control-label">{{ 'CONTACTS.JOB_TITLE' | translate }}</label>
+              <p-autoComplete
+                name="jobTitle"
+                #SearchDirective="searchDirective"
+                search-directive
+                [suggestions]="SearchDirective.searchResults"
+                field="value"
+                (completeMethod)="SearchDirective.syncSearch($event, jobTitlesValue, 'value')"
+                formControlName="jobTitles"
+                [multiple]="true"
+                (onSelect)="selectContactJob($event)"
+                (onUnselect)="unSelectContactJob($event)"
+                [minLength]="1"
+                [dropdown]="true"
+              >
+              </p-autoComplete>
+              <div class="p-grid">
+                <div class="form-group p-col-6 other-job-container">
+                  <div *ngIf="isOtherJob">
+                    <input
+                      class="CDinput"
+                      formControlName="otherJobTitle"
+                      name="otherJobTitle"
+                      pInputText
+                      type="text"
+                    />
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="form-group p-col-12">
+              <label class="control-label">{{ 'FILTER.RELATED_TO' | translate }}</label>
+              <div class="p-inputgroup">
+                <span class="p-inputgroup-addon"><i class="fas fa-search"></i></span>
+                <!-- [(ngModel)]="filter.relatedTo" -->
+                <p-autoComplete
+                  name="relatedTo"
+                  #searchDirective="searchDirective"
+                  search-directive
+                  [suggestions]="searchDirective.searchResults"
+                  field="name"
+                  (completeMethod)="
+                    searchDirective.asyncSearch(
+                      $event,
+                      searchService.foundInvestorsCompaniesOtherCompaniesContactsTagsFunds
+                    )
+                  "
+                  [forceSelection]="true"
+                  [multiple]="true"
+                  [size]="15"
+                  [minLength]="1"
+                  styleClass="input-width"
+                  formControlName="relatedTo"
+                >
+                </p-autoComplete>
+              </div>
+            </div>
+            <div class="form-group p-col-12">
+              <label class="control-label">Tags</label>
+              <div class="p-inputgroup">
+                <span class="p-inputgroup-addon"><i class="fas fa-search"></i></span>
+                <!-- [(ngModel)]="filter.relatedTo" -->
+                <p-autoComplete
+                  name="tags"
+                  #searchDirective="searchDirective"
+                  search-directive
+                  [suggestions]="tagParam.filteredTag"
+                  field="name"
+                  (completeMethod)="searchTags($event)"
+                  [forceSelection]="true"
+                  [multiple]="true"
+                  [size]="15"
+                  [minLength]="1"
+                  styleClass="input-width"
+                  formControlName="tags"
+                >
+                </p-autoComplete>
+              </div>
+            </div>
+            <div class="form-group p-col-12">
+              <label class="control-label">{{ 'CONTACTS.FILTER_CATEGORY' | translate }}</label>
+              <div class="p-inputgroup" #input>
+                <span class="p-inputgroup-addon"></span>
+                <div class="tree-style">
+                  <div
+                    categories-tree
+                    [contactCategories]="categs"
+                    [isFromContactFilter]="true"
+                    [editMode]="true"
+                    [(selectedElements)]="selectedOptions"
+                    styleClass="input-width"
+                  ></div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="content-right btn-inline-input">
+            <button
+              #filterButton
+              type="button"
+              pButton
+              class="orange-btn"
+              label="{{ 'FILTER.LABEL' | translate }}"
+            ></button>
+            <button
+              type="button"
+              pButton
+              class="gray-btn"
+              (click)="resetFilter(); countryTreeComponent.resetTree(); contactTypeTreeComponent.resetTree()"
+              label="{{ 'FILTER.RESET' | translate }}"
+            ></button>
+          </div>
+        </div>
+      </p-fieldset>
+    </form>
+  </div>
+</p-sidebar>
+
+<div id="contactMailingListContainer" [ngClass]="{ hidden: data.ruleRelated == true }">
+  <div class="header-component p-grid">
+    <div class="p-col-6">
+      <label class="component-title">{{ 'CONTACTS.TITLE' | translate }}</label>
+    </div>
+  </div>
+  <p-toolbar>
+    <div>
+      <div id="contactMailingActions" class="p-toolbar-group-right">
+        <button
+          pButton
+          type="button"
+          label="{{ allContactsSelected() ? 'Unselect All' : 'Select All' }}"
+          Class="blue-border-btn filter-btn"
+          (click)="allContactsSelected() ? unselectAll() : selectAll()"
+        ></button>
+        <button
+          pButton
+          type="button"
+          label="{{ 'CONTACTS.FILTER' | translate }}"
+          icon="pi pi-filter"
+          Class="blue-border-btn filter-btn"
+          (click)="displaySearch = !displaySearch"
+        ></button>
+      </div>
+    </div>
+  </p-toolbar>
+
+  <div>
+    <div>
+      <q-table
+        id="contactMailingList"
+        [tableWithDefaultHeader]="false"
+        [value]="contacts"
+        [showSearchBar]="false"
+        [tableUtil]="tableUtil"
+        (td)="tableDirective = $event"
+      >
+        <ng-template qTemplate="" let-contact>
+          <td>
+            <label class="checkbox-label">
+              <input type="checkbox" class="center-checkbox" [(ngModel)]="checkContactList[contact.id]" /><span
+                class="checkbox-custom"
+              ></span
+            ></label>
+          </td>
+        </ng-template>
+        <ng-template qTemplate="firstName" let-contact>{{ contact.firstName }}</ng-template>
+        <ng-template qTemplate="lastName" let-contact>{{ contact.lastName }}</ng-template>
+        <ng-template qTemplate="email" let-contact>{{ contact.email }}</ng-template>
+        <ng-template qTemplate="company" let-contact>{{ contact.company }}</ng-template>
+        <ng-template qTemplate="type" let-contact>{{ contact.type }}</ng-template>
+        <ng-template qTemplate="jobTitle" let-contact>{{ contact.jobTitle?.value }}</ng-template>
+      </q-table>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,93 @@
+<div class="subject" [class.subject--has-chat]="(chat$ | async)?.length">
+  <div class="subject__hero">
+    <h1 class="subject__title">
+      <span class="subject__title-main">Your Report</span>
+      <span class="subject__title-sub">By Quest</span>
+    </h1>
+    <p class="subject__tagline">Your data, report-ready.</p>
+  </div>
+
+  <div class="subject__chat" *ngIf="chat$ | async as chat">
+    <div
+      class="bubble"
+      [class.bubble--user]="b.role === 'user'"
+      [class.bubble--assistant]="b.role === 'assistant'"
+      *ngFor="let b of chat; trackBy: trackBubble"
+    >
+      <p class="bubble__text">{{ b.text }}</p>
+      <div class="bubble__suggestions" *ngIf="b.role === 'assistant' && b.suggestions?.length">
+        <button
+          type="button"
+          class="chip"
+          *ngFor="let s of b.suggestions"
+          (click)="applySuggestion(s)"
+        >
+          {{ s }}
+        </button>
+      </div>
+    </div>
+
+    <div class="bubble bubble--assistant bubble--pending" *ngIf="generating$ | async">
+      <p class="bubble__text">…</p>
+    </div>
+  </div>
+
+  <div class="subject__input-wrap">
+    <input
+      #fileInput
+      type="file"
+      accept=".pptx,.docx"
+      class="subject__file-hidden"
+      (change)="onFileSelected($event)"
+    />
+    <button
+      class="subject__attach"
+      type="button"
+      title="Attach a PPTX template"
+      (click)="fileInput.click()"
+      [disabled]="(generating$ | async) === true"
+    >
+      <i class="pi pi-paperclip"></i>
+    </button>
+    <input
+      type="text"
+      class="subject__input"
+      [class.subject__input--with-attach]="true"
+      [(ngModel)]="prompt"
+      (keydown.enter)="send()"
+      [disabled]="(generating$ | async) === true"
+      autocomplete="off"
+      [placeholder]="attachedFile ? 'Describe the subject — e.g. IPAE II Q2 2025' : 'Describe the report you want — e.g. Annual report for IPAE II'"
+    />
+    <button
+      class="subject__send"
+      type="button"
+      (click)="send()"
+      [disabled]="!prompt.trim() || (generating$ | async) === true"
+    >
+      {{ (generating$ | async) ? 'Generating…' : 'Send' }}
+    </button>
+  </div>
+
+  <div class="subject__attachment" *ngIf="attachedFile">
+    <i class="pi pi-file"></i>
+    <span class="subject__attachment-name">{{ attachedFile.name }}</span>
+    <button
+      class="subject__attachment-remove"
+      type="button"
+      title="Remove"
+      (click)="removeFile()"
+      [disabled]="(generating$ | async) === true"
+    >
+      <i class="pi pi-times"></i>
+    </button>
+  </div>
+
+  <div class="subject__marker-hint" *ngIf="attachedFile">
+    <i class="pi pi-info-circle"></i>
+    <span>
+      Upload your template as-is — I'll detect the fields and propose <code>{{ '{{marks}}' }}</code> for you.
+      You'll review and edit the marks here, then fill the template in one click.
+    </span>
+  </div>
+</div>

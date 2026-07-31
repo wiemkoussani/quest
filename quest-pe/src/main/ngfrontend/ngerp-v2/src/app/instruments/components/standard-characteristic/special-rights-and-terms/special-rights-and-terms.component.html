@@ -1,0 +1,80 @@
+<div class="p-grid">
+  <div
+    *ngIf="
+      featureToggleService.isVisible('INSTRUMENT.STANDARD_CHARACTERISTICS.SPECIAL_RIGHTS_AND_TERMS.SPECIAL_RIGHT_TYPE')
+    "
+    class="form-group p-col-6"
+  >
+    <label class="control-label">
+      {{ 'INSTRUMENT.STANDARD_CHARACTERISTICS.SPECIAL_RIGHTS_AND_TERMS.SPECIAL_RIGHT_TYPE' | translate }}
+    </label>
+    <div>
+      <input [(ngModel)]="specialRightsAndTerms.specialRightType" class="CDinput" name="label" pInputText type="text" />
+    </div>
+  </div>
+
+  <div
+    *ngIf="
+      featureToggleService.isVisible(
+        'INSTRUMENT.STANDARD_CHARACTERISTICS.SPECIAL_RIGHTS_AND_TERMS.SPECIAL_RIGHT_COMMENTS'
+      )
+    "
+    class="form-group p-col-6"
+  >
+    <label class="control-label">
+      {{ 'INSTRUMENT.STANDARD_CHARACTERISTICS.SPECIAL_RIGHTS_AND_TERMS.SPECIAL_RIGHT_COMMENTS' | translate }}
+    </label>
+    <div>
+      <div [(text)]="specialRightsAndTerms.specialRightComment" class="p-grid" froala-directive></div>
+    </div>
+  </div>
+
+  <div
+    *ngIf="
+      featureToggleService.isVisible('INSTRUMENT.STANDARD_CHARACTERISTICS.SPECIAL_RIGHTS_AND_TERMS.SPECIAL_TERM_TYPE')
+    "
+    class="form-group p-col-6"
+  >
+    <label class="control-label">
+      {{ 'INSTRUMENT.STANDARD_CHARACTERISTICS.SPECIAL_RIGHTS_AND_TERMS.SPECIAL_TERM_TYPE' | translate }}
+    </label>
+    <div>
+      <input [(ngModel)]="specialRightsAndTerms.specialTermType" class="CDinput" name="label" pInputText type="text" />
+    </div>
+  </div>
+
+  <div
+    *ngIf="
+      featureToggleService.isVisible(
+        'INSTRUMENT.STANDARD_CHARACTERISTICS.SPECIAL_RIGHTS_AND_TERMS.SPECIAL_TERM_COMMENTS'
+      )
+    "
+    class="form-group p-col-6"
+  >
+    <label class="control-label">
+      {{ 'INSTRUMENT.STANDARD_CHARACTERISTICS.SPECIAL_RIGHTS_AND_TERMS.SPECIAL_TERM_COMMENTS' | translate }}
+    </label>
+    <div>
+      <div [(text)]="specialRightsAndTerms.specialTermComment" class="p-grid" froala-directive></div>
+    </div>
+  </div>
+
+  <p-footer class="p-col-12 footer-dialog">
+    <button
+      (click)="cancel()"
+      class="gray-btn"
+      label="{{ 'BUTTON.CANCEL' | translate }}"
+      pButton
+      pRipple
+      type="button"
+    ></button>
+    <button
+      (click)="save()"
+      class="orange-btn"
+      label="{{ 'BUTTON.SAVE' | translate }}"
+      pButton
+      pRipple
+      type="button"
+    ></button>
+  </p-footer>
+</div>

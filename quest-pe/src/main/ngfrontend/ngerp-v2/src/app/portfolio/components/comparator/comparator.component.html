@@ -1,0 +1,471 @@
+<p-toast></p-toast>
+<div class="p-grid filter-section comparator-filter">
+  <form name="form" #filterForm="ngForm" class="p-col-12 no-padding">
+    <div class="p-grid">
+      <div class="form-group p-col-4">
+        <label class="control-label">{{ 'TABLE.COMPANY' | translate }}</label>
+        <p-autoComplete
+          #searchDirective="searchDirective"
+          search-directive
+          name="Companies"
+          [(ngModel)]="checkedCompanies"
+          [suggestions]="searchDirective.searchResults"
+          field="name"
+          [forceSelection]="true"
+          (completeMethod)="searchDirective.syncSearch($event, loadedCompanies, 'name')"
+          [multiple]="true"
+          [size]="30"
+          [minLength]="1"
+          [dropdown]="true"
+          class="selected-item-with-icon"
+        >
+          <ng-template let-entry pTemplate="selectedItem">
+            <span
+              ><i class="fa fa-building-o"></i><span>{{ entry.name }}</span></span
+            >
+          </ng-template>
+          <ng-template let-entry pTemplate="item">
+            <div class="p-grid">
+              <div class="p-col-fixed" width="25px">
+                <span class="dropdown-icon">
+                  <i class="fa fa-building-o"></i>
+                </span>
+              </div>
+              <div class="p-col">
+                <span>{{ entry.name }}</span>
+              </div>
+            </div>
+          </ng-template>
+        </p-autoComplete>
+      </div>
+      <div class="form-group p-col-4">
+        <label class="control-label">{{ 'COMPANY.SECTOR' | translate }}</label>
+        <div
+          #sectorsTree="SectorsTree"
+          sectors-tree
+          [editMode]="config != undefined"
+          [(selectedElements)]="filterSectors"
+        ></div>
+      </div>
+      <div class="form-group p-col-4">
+        <label class="control-label">{{ 'TABLE.FUND' | translate }}</label>
+        <div class="p-inputgroup">
+          <span class="p-inputgroup-addon"><i class="fas fa-search"></i></span>
+          <p-autoComplete
+            name="Funds"
+            [(ngModel)]="checkedFunds"
+            [suggestions]="searchDirective.searchResults"
+            field="name"
+            [forceSelection]="true"
+            (completeMethod)="searchDirective.asyncSearch($event, searchService.searchFunds)"
+            [size]="30"
+            [minLength]="1"
+            [multiple]="true"
+          ></p-autoComplete>
+        </div>
+      </div>
+    </div>
+    <div class="p-grid">
+      <div class="form-group p-col-4">
+        <label class="control-label">{{ 'TABLE.COUNTRY' | translate }}</label>
+        <div
+          #countriesTree="CountriesTree"
+          countries-tree
+          [editMode]="config != undefined"
+          [(selectedElements)]="filterCountries"
+        ></div>
+      </div>
+      <div class="form-group p-col-4">
+        <label class="control-label">{{ 'TABLE.FINANCIAL_SECTOR' | translate }} </label>
+        <p-autoComplete
+          name="FinancialSectors"
+          [(ngModel)]="checkedFinancialSectors"
+          [suggestions]="searchDirective.searchResults"
+          field="label"
+          [forceSelection]="true"
+          (completeMethod)="searchDirective.syncSearch($event, loadedFinancialSectors, 'label')"
+          [size]="30"
+          [minLength]="1"
+          [dropdown]="true"
+          (onClear)="checkedFinancialSectors = null"
+        ></p-autoComplete>
+      </div>
+      <div class="form-group p-col-4 btn-inline-input">
+        <button
+          pButton
+          type="button"
+          label="{{ 'BUTTON.RESET' | translate }}"
+          (click)="reset(); sectorsTree.resetTree(); countriesTree.resetTree()"
+          class="gray-btn"
+        ></button>
+        <button
+          pButton
+          type="button"
+          label="{{ 'BUTTON.START' | translate }}"
+          class="orange-btn corner-btn"
+          [disabled]="sectorIsSelected()"
+          (click)="getComparatorCompanies()"
+        ></button>
+      </div>
+    </div>
+  </form>
+</div>
+
+<div class="p-col-12 no-padding">
+  <div class="header-component p-grid">
+    <div class="p-col-6">
+      <label class="component-title">{{ 'METRICS.COMPARATOR' | translate }}</label>
+    </div>
+    <div class="p-col-6" align="right">
+      <button
+        class="orange-border-btn"
+        icon="fa fa-plus"
+        type="button"
+        label="{{ 'COMPONENT_NAME.ADD_NEW_COLUMN' | translate }}"
+        pButton
+        (click)="addColumn()"
+      ></button>
+    </div>
+  </div>
+  <p-table [value]="rows" [columns]="cols" styleClass="comparator-table">
+    <ng-template pTemplate="header" let-columns>
+      <tr>
+        <th *ngFor="let col of columns; let i = index">
+          <div *ngIf="col.header">{{ col.header }}</div>
+          <div *ngIf="!col.header">
+            <div class="p-grid">
+              <div class="ui-inputgroup head-indicator">
+                <span class="close-indicator" (click)="deleteColumn(i)"><i class="fa fa-close"></i></span>
+                <p-dropdown
+                  [options]="types"
+                  placeholder="{{ 'METRICS.SELECT_TYPE' | translate }}"
+                  [(ngModel)]="selectedTypes[i]"
+                  (onChange)="onTypeChange(i)"
+                ></p-dropdown>
+              </div>
+            </div>
+          </div>
+        </th>
+      </tr>
+    </ng-template>
+    <ng-template pTemplate="body" let-rowData let-columns="columns" let-rowIndex="rowIndex">
+      <tr>
+        <td *ngFor="let col of columns; let i = index">
+          <div *ngIf="i == 0">{{ rowData.value }}</div>
+          <div *ngIf="i == 0 && rowIndex == 0" align="center" class="expand-tab">
+            <button
+              *ngIf="firstRowExpand"
+              pButton
+              iconPos="left"
+              icon="fa fa-chevron-right"
+              title="Minimize row"
+              (click)="firstRowExpand = !firstRowExpand"
+            ></button>
+            <button
+              *ngIf="!firstRowExpand"
+              pButton
+              iconPos="left"
+              icon="fa fa-chevron-down"
+              title="Expand row"
+              (click)="firstRowExpand = !firstRowExpand"
+            ></button>
+          </div>
+          <div *ngIf="!i == 0 && rowIndex == 0">
+            <div *ngIf="selectedTypes[i] === 'indicator'" class="indicator-block">
+              <p-dropdown
+                *ngIf="rowData.type === 'classic' && type === 'financial' && firstRowExpand"
+                styleClass="dropdown-style"
+                [options]="classicFinancialIndicators"
+                [(ngModel)]="ind[rowIndex][i]"
+                (onChange)="onFinancialOptionChanged(rowIndex, i)"
+                placeholder="{{ 'METRICS.INDICATOR' | translate }}"
+                [group]="true"
+                filter="true"
+              ></p-dropdown>
+              <p-dropdown
+                *ngIf="rowData.type === 'banking' && type === 'financial' && firstRowExpand"
+                styleClass="dropdown-style"
+                [options]="bankingFinancialIndicators"
+                [(ngModel)]="ind[rowIndex][i]"
+                (onChange)="onFinancialOptionChanged(rowIndex, i)"
+                placeholder="{{ 'METRICS.INDICATOR' | translate }}"
+                [group]="true"
+                filter="true"
+              ></p-dropdown>
+              <p-dropdown
+                *ngIf="rowData.type === 'insurance' && type === 'financial' && firstRowExpand"
+                styleClass="dropdown-style"
+                [options]="insuranceFinancialIndicators"
+                [(ngModel)]="ind[rowIndex][i]"
+                (onChange)="onFinancialOptionChanged(rowIndex, i)"
+                placeholder="{{ 'METRICS.INDICATOR' | translate }}"
+                [group]="true"
+                filter="true"
+              ></p-dropdown>
+              <p-dropdown
+                *ngIf="rowData.type === 'classic' && type === 'impactData' && firstRowExpand"
+                styleClass="dropdown-style"
+                [options]="classicImpactDataIndicators"
+                [(ngModel)]="ind[rowIndex][i]"
+                (onChange)="onImpactDataOptionChanged(rowIndex, i, 'indicator')"
+                placeholder="{{ 'METRICS.INDICATOR' | translate }}"
+                filter="true"
+              ></p-dropdown>
+              <p-dropdown
+                *ngIf="rowData.type === 'banking' && type === 'impactData' && firstRowExpand"
+                styleClass="dropdown-style"
+                [options]="bankingImpactDataIndicators"
+                [(ngModel)]="ind[rowIndex][i]"
+                (onChange)="onImpactDataOptionChanged(rowIndex, i, 'indicator')"
+                placeholder="{{ 'METRICS.INDICATOR' | translate }}"
+                filter="true"
+              ></p-dropdown>
+              <p-dropdown
+                *ngIf="rowData.type === 'insurance' && type === 'impactData' && firstRowExpand"
+                styleClass="dropdown-style"
+                [options]="insuranceImpactDataIndicators"
+                [(ngModel)]="ind[rowIndex][i]"
+                (onChange)="onImpactDataOptionChanged(rowIndex, i, 'indicator')"
+                placeholder="{{ 'METRICS.INDICATOR' | translate }}"
+                filter="true"
+              ></p-dropdown>
+              <p-dropdown
+                *ngIf="type === 'financial' && firstRowExpand"
+                styleClass="dropdown-style"
+                [options]="years"
+                [(ngModel)]="yrs[rowIndex][i]"
+                (onChange)="onFinancialOptionChanged(rowIndex, i)"
+                placeholder="{{ 'METRICS.YEARS' | translate }}"
+              ></p-dropdown>
+              <p-dropdown
+                *ngIf="type === 'impactData' && firstRowExpand"
+                styleClass="dropdown-style"
+                [options]="years"
+                [(ngModel)]="yrs[rowIndex][i]"
+                (onChange)="onImpactDataOptionChanged(rowIndex, i, 'year')"
+                placeholder="{{ 'METRICS.YEARS' | translate }}"
+              ></p-dropdown>
+              <p-dropdown
+                *ngIf="type === 'financial' && firstRowExpand"
+                styleClass="dropdown-style"
+                [options]="reports"
+                (onChange)="onFinancialOptionChanged(rowIndex, i)"
+                [(ngModel)]="reps[rowIndex][i]"
+                placeholder="{{ 'METRICS.REPORT' | translate }}"
+              ></p-dropdown>
+              <div class="drag" id="div{{ i }}" (drop)="drop($event, i)">
+                <span
+                  *ngIf="
+                    type === 'financial' &&
+                    ind[rowIndex][i] != null &&
+                    yrs[rowIndex][i] != null &&
+                    reps[rowIndex][i] != null
+                  "
+                  draggable="true"
+                  (dragstart)="drag($event, i)"
+                  id="{{ rowIndex }}drag{{ i }}"
+                  width="88"
+                  height="31"
+                  >{{ ind[rowIndex][i] }}-{{ yrs[rowIndex][i] }}-{{ reps[rowIndex][i] }}</span
+                >
+                <span
+                  *ngIf="type === 'impactData' && ind[rowIndex][i] != null && yrs[rowIndex][i] != null"
+                  draggable="true"
+                  (dragstart)="drag($event, i)"
+                  id="{{ rowIndex }}drag{{ i }}"
+                  width="88"
+                  height="31"
+                  >{{ ind[rowIndex][i] }} -{{ yrs[rowIndex][i] }}</span
+                >
+              </div>
+            </div>
+            <div
+              *ngIf="
+                selectedTypes[i] === 'ratio' || selectedTypes[i] === 'difference' || selectedTypes[i] === 'variation'
+              "
+            >
+              <div [ngClass]="{ hide: !firstRowExpand }" class="p-grid drag-drop-section">
+                <div
+                  name="firstDrop"
+                  id="{{ rowIndex }}fVal{{ i }}"
+                  #fVal
+                  class="p-col-6 drop"
+                  (drop)="drop($event)"
+                  (dragover)="allowDrop($event)"
+                  align="center"
+                >
+                  {{ 'METRICS.DROP_FIRST' | translate }}
+                </div>
+                <div
+                  name="secondDrop"
+                  id="{{ rowIndex }}sVal{{ i }}"
+                  #sVal
+                  class="p-col-6 drop"
+                  (drop)="drop($event)"
+                  (dragover)="allowDrop($event)"
+                  align="center"
+                >
+                  {{ 'METRICS.DROP_SECOND' | translate }}
+                </div>
+              </div>
+              <div class="drag">
+                <span
+                  *ngIf="type === 'financial' && selectedTypes[i] != null"
+                  draggable="true"
+                  (dragstart)="drag($event, i)"
+                  id="{{ rowIndex }}drag{{ i }}"
+                  width="88"
+                  height="31"
+                  >{{ selectedTypes[i] }}</span
+                >
+                <span
+                  *ngIf="type === 'impactData' && selectedTypes[i] != null"
+                  draggable="true"
+                  (dragstart)="drag($event, i)"
+                  id="{{ rowIndex }}drag{{ i }}"
+                  width="88"
+                  height="31"
+                  >{{ selectedTypes[i] }}</span
+                >
+              </div>
+            </div>
+          </div>
+          <div *ngIf="!i == 0 && rowIndex != 0">
+            <div>
+              <div *ngIf="selectedTypes[i] === 'indicator'" class="values-block">
+                <span *ngIf="values[rowIndex][i] == null" width="88" height="31">No data</span>
+                <span *ngIf="values[rowIndex][i] != null" width="88" height="31">{{
+                  values[rowIndex][i] | numberFormat
+                }}</span>
+              </div>
+              <div
+                *ngIf="
+                  selectedTypes[i] === 'ratio' || selectedTypes[i] === 'difference' || selectedTypes[i] === 'variation'
+                "
+              >
+                <div align="center">
+                  <p *ngIf="selectedTypes[i] === 'ratio'">{{ ratios[rowIndex][i] | numberFormat }}</p>
+                  <p *ngIf="selectedTypes[i] === 'difference'">{{ diffs[rowIndex][i] | numberFormat }}</p>
+                  <p *ngIf="selectedTypes[i] === 'variation'">{{ variations[rowIndex][i] | numberFormat }} %</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </td>
+      </tr>
+    </ng-template>
+  </p-table>
+  <div class="p-col-12" align="right">
+    <button
+      class="orange-btn"
+      type="button"
+      label="{{ 'BUTTON.SAVE_CONFIGURATION' | translate }}"
+      pButton
+      (click)="displayConfigDialog()"
+    ></button>
+  </div>
+</div>
+<p-fieldset legend="{{ 'METRICS.CHART' | translate }}" class="chartFieldset">
+  <div class="p-grid">
+    <div class="p-col-12 no-padding" *ngIf="dropBlock">
+      <div class="p-grid">
+        <div class="drag-drop-block">
+          <div
+            #chartY
+            id="AxeY"
+            class="axe AxeY"
+            (drop)="dropAxe($event)"
+            (dragover)="allowDrop($event)"
+            align="center"
+          >
+            <p id="AxeY">{{ 'METRICS.DROP_Y' | translate }}</p>
+          </div>
+          <div
+            #chartX
+            id="AxeX"
+            class="axe AxeX"
+            (drop)="dropAxe($event)"
+            (dragover)="allowDrop($event)"
+            align="center"
+          >
+            <p id="AxeX">{{ 'METRICS.DROP_X' | translate }}</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="p-col-12 chart-container" *ngIf="showChart" align="center">
+      <div class="p-grid">
+        <div
+          class="p-col-2"
+          id="chartY"
+          class="Ydrop"
+          (drop)="dropChartAxe($event)"
+          (dragover)="allowDrop($event)"
+        ></div>
+        <div class="p-col-10">
+          <highcharts-chart
+            [Highcharts]="Highcharts"
+            [constructorType]="chartConstructor"
+            [options]="chartOptions"
+            class="Highcharts"
+          >
+          </highcharts-chart>
+          <div
+            id="chartX"
+            align="center"
+            class="Xdrop"
+            (drop)="dropChartAxe($event)"
+            (dragover)="allowDrop($event)"
+          ></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</p-fieldset>
+
+<p-dialog
+  header="{{ 'BUTTON.SAVE_CONFIGURATION' | translate }}"
+  (onHide)="displayConfig = false; configName = ''; submitted = false; SaveForm.reset()"
+  [(visible)]="displayConfig"
+  appendTo="body"
+  (onShow)="dialog.moveOnTop()"
+  #dialog
+  draggable="true"
+  styleClass="dialog-style"
+>
+  <form #SaveForm="ngForm">
+    <div class="form-group">
+      <label class="control-label">{{ 'TABLE.NAME' | translate }}</label>
+      <input
+        #ConfigName="ngModel"
+        required
+        name="ConfigName"
+        type="text"
+        size="30"
+        pInputText
+        [(ngModel)]="configName"
+        [ngClass]="{ isInvalid: (submitted || ConfigName.dirty) && ConfigName.invalid }"
+      />
+      <div *ngIf="ConfigName.invalid && (submitted || ConfigName.dirty)" class="msg">
+        {{ 'REQUIRED.REQUIRED_CONFIGURATION_NAME' | translate }}
+      </div>
+    </div>
+  </form>
+  <p-footer>
+    <button
+      type="button"
+      pButton
+      (click)="displayConfig = false; configName = ''; submitted = false; SaveForm.reset()"
+      label="{{ 'BUTTON.CANCEL' | translate }}"
+      class="gray-btn"
+    ></button>
+    <button
+      type="button"
+      pButton
+      (click)="saveConfiguration()"
+      label="{{ 'BUTTON.SAVE' | translate }}"
+      class="orange-btn"
+    ></button>
+  </p-footer>
+</p-dialog>

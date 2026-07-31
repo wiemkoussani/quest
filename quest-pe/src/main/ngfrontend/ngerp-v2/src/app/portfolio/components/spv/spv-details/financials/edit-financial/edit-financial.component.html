@@ -1,0 +1,279 @@
+<div class="scroll">
+  <p-fieldset legend="General information">
+    <div class="p-grid">
+      <div class="form-group p-col-6">
+        <label class="control-label">Date</label>
+
+        <p-calendar [(ngModel)]="date" [showIcon]="true" dateFormat="dd/mm/yy"></p-calendar>
+      </div>
+
+      <div class="form-group p-col-6">
+        <label class="control-label">Currency</label>
+
+        <p-autoComplete
+          #searchDirective="searchDirective"
+          search-directive
+          name="currency"
+          [(ngModel)]="financial.currency"
+          [suggestions]="searchDirective.searchResults"
+          field="name"
+          [forceSelection]="true"
+          (completeMethod)="searchDirective.syncSearch($event, parameters, 'name')"
+          [size]="30"
+          [minLength]="1"
+          [dropdown]="true"
+        >
+        </p-autoComplete>
+      </div>
+    </div>
+    <div>
+      <label class="control-label">Documents</label>
+      <div document-upload [documents]="financial.documents"></div>
+    </div>
+  </p-fieldset>
+
+  <p-fieldset legend="Profit & Loss">
+    <div class="p-grid">
+      <div class="form-group p-col-6">
+        <label class="control-label">Dividends revenues</label>
+
+        <input
+          pInputText
+          number-format
+          name="dividendRevenue"
+          class="CDinput"
+          type="text"
+          (number)="financial.dividendRevenue = $event"
+          [stringToNumber]="financial.dividendRevenue != null ? financial.dividendRevenue.toString(10) : ''"
+        />
+      </div>
+      <div class="form-group p-col-6">
+        <label class="control-label">Interest revenues</label>
+        <input
+          pInputText
+          number-format
+          name="dividendRevenue"
+          class="CDinput"
+          type="text"
+          (number)="financial.interestRevenue = $event"
+          [stringToNumber]="financial.interestRevenue != null ? financial.interestRevenue.toString(10) : ''"
+        />
+      </div>
+      <div class="form-group p-col-6">
+        <label class="control-label">Realized/ unrealized capital gain</label>
+
+        <input
+          pInputText
+          number-format
+          name="dividendRevenue"
+          class="CDinput"
+          type="text"
+          (number)="financial.realizedUnrealizedCapitalGain = $event"
+          [stringToNumber]="
+            financial.realizedUnrealizedCapitalGain != null ? financial.realizedUnrealizedCapitalGain.toString(10) : ''
+          "
+        />
+      </div>
+      <div class="form-group p-col-6">
+        <label class="control-label">Professional fees</label>
+
+        <input
+          pInputText
+          number-format
+          name="dividendRevenue"
+          class="CDinput"
+          type="text"
+          (number)="financial.professionalFees = $event"
+          [stringToNumber]="financial.professionalFees != null ? financial.professionalFees.toString(10) : ''"
+        />
+      </div>
+      <div class="form-group p-col-6">
+        <label class="control-label">Financial cost</label>
+        <input
+          pInputText
+          number-format
+          name="dividendRevenue"
+          class="CDinput"
+          type="text"
+          (number)="financial.financialCost = $event"
+          [stringToNumber]="financial.financialCost != null ? financial.financialCost.toString(10) : ''"
+        />
+      </div>
+      <div class="form-group p-col-6">
+        <label class="control-label">Net income</label>
+
+        <input
+          pInputText
+          number-format
+          name="dividendRevenue"
+          class="CDinput"
+          type="text"
+          (number)="financial.netIncome = $event"
+          [stringToNumber]="financial.netIncome != null ? financial.netIncome.toString(10) : ''"
+        />
+      </div>
+    </div>
+  </p-fieldset>
+
+  <p-fieldset legend="Balance Sheet">
+    <div class="p-grid">
+      <div class="form-group p-col-6">
+        <label class="control-label">Investments in Equity</label>
+
+        <input
+          pInputText
+          number-format
+          name="dividendRevenue"
+          class="CDinput"
+          type="text"
+          (number)="financial.investmentInEquity = $event"
+          [stringToNumber]="financial.investmentInEquity != null ? financial.investmentInEquity.toString(10) : ''"
+        />
+      </div>
+      <div class="form-group p-col-6">
+        <label class="control-label">Investments in Debt</label>
+
+        <input
+          pInputText
+          number-format
+          name="dividendRevenue"
+          class="CDinput"
+          type="text"
+          (number)="financial.investmentInDebt = $event"
+          [stringToNumber]="financial.investmentInDebt != null ? financial.investmentInDebt.toString(10) : ''"
+        />
+      </div>
+
+      <div class="form-group p-col-6">
+        <label class="control-label">Receivables</label>
+
+        <input
+          pInputText
+          number-format
+          name="dividendRevenue"
+          class="CDinput"
+          type="text"
+          (number)="financial.receivables = $event"
+          [stringToNumber]="financial.receivables != null ? financial.receivables.toString(10) : ''"
+        />
+      </div>
+      <div class="form-group p-col-6">
+        <label class="control-label">Cash & Cash Equivalents</label>
+
+        <input
+          pInputText
+          number-format
+          name="dividendRevenue"
+          class="CDinput"
+          type="text"
+          (number)="financial.cashAndCashEquivalent = $event"
+          [stringToNumber]="financial.cashAndCashEquivalent != null ? financial.cashAndCashEquivalent.toString(10) : ''"
+        />
+      </div>
+
+      <div class="form-group p-col-6">
+        <label class="control-label">Total Assets</label>
+
+        <input
+          pInputText
+          number-format
+          name="dividendRevenue"
+          class="CDinput"
+          type="text"
+          (number)="financial.totalAsset = $event"
+          [stringToNumber]="financial.totalAsset != null ? financial.totalAsset.toString(10) : ''"
+        />
+      </div>
+    </div>
+    <div class="p-grid">
+      <div class="form-group p-col-6">
+        <label class="control-label">Capital</label>
+
+        <input
+          pInputText
+          number-format
+          name="dividendRevenue"
+          class="CDinput"
+          type="text"
+          (number)="financial.capital = $event"
+          [stringToNumber]="financial.capital != null ? financial.capital.toString(10) : ''"
+        />
+      </div>
+      <div class="form-group p-col-6">
+        <label class="control-label">Reserves</label>
+
+        <input
+          pInputText
+          number-format
+          name="dividendRevenue"
+          class="CDinput"
+          type="text"
+          (number)="financial.reserves = $event"
+          [stringToNumber]="financial.reserves != null ? financial.reserves.toString(10) : ''"
+        />
+      </div>
+      <div class="form-group p-col-6">
+        <label class="control-label">Total Shareholders Funds</label>
+
+        <input
+          pInputText
+          number-format
+          name="dividendRevenue"
+          class="CDinput"
+          type="text"
+          (number)="financial.totalShareholdersFunds = $event"
+          [stringToNumber]="
+            financial.totalShareholdersFunds != null ? financial.totalShareholdersFunds.toString(10) : ''
+          "
+        />
+      </div>
+      <div class="form-group p-col-6">
+        <label class="control-label">Debt</label>
+
+        <input
+          pInputText
+          number-format
+          name="dividendRevenue"
+          class="CDinput"
+          type="text"
+          (number)="financial.debt = $event"
+          [stringToNumber]="financial.debt != null ? financial.debt.toString(10) : ''"
+        />
+      </div>
+      <div class="form-group p-col-6">
+        <label class="control-label">Liabilities</label>
+
+        <input
+          pInputText
+          number-format
+          name="dividendRevenue"
+          class="CDinput"
+          type="text"
+          (number)="financial.otherLiabilities = $event"
+          [stringToNumber]="financial.otherLiabilities != null ? financial.otherLiabilities.toString(10) : ''"
+        />
+      </div>
+      <div class="form-group p-col-6">
+        <label class="control-label">Total Shareholders funds and liabilities</label>
+
+        <input
+          pInputText
+          number-format
+          name="dividendRevenue"
+          class="CDinput"
+          type="text"
+          (number)="financial.totalShareholdersFundsAndLiabilities = $event"
+          [stringToNumber]="
+            financial.totalShareholdersFundsAndLiabilities != null
+              ? financial.totalShareholdersFundsAndLiabilities.toString(10)
+              : ''
+          "
+        />
+      </div>
+    </div>
+  </p-fieldset>
+</div>
+<p-footer>
+  <button type="button" pButton (click)="cancelFinancial()" label="Cancel" class="gray-btn"></button>
+  <button type="submit" pButton (click)="submitFinancial()" label="Save" class="orange-btn"></button>
+</p-footer>

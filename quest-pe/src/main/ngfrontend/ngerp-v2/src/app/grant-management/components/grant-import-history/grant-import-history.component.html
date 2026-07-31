@@ -1,0 +1,108 @@
+<q-table [value]="histories" [showSearchBar]="true" [tableUtil]="tableUtil">
+  <ng-template qTemplate="receptionDate" let-history>{{
+    history.receptionDate | date : 'dd/MM/yyyy HH:mm:ss'
+  }}</ng-template>
+  <ng-template qTemplate="folderType" let-history>
+    <div [ngSwitch]="history.folderType">
+      <div *ngSwitchCase="'DECISION'">{{ 'GRANT.DECISION' | translate }}</div>
+      <div *ngSwitchCase="'UNLOCK_REQUEST'">{{ 'GRANT.UNLOCK_REQUEST' | translate }}</div>
+    </div>
+  </ng-template>
+  <ng-template qTemplate="grantStatus" let-history>
+    <div [ngSwitch]="history.grantStatus">
+      <div *ngSwitchCase="'DECISION'">{{ 'GRANT_PROCESS.DECISION' | translate }}</div>
+      <div *ngSwitchCase="'FIRST_UNLOCK_REQUEST'">{{ 'GRANT_PROCESS.FIRST_UNLOCK_REQUEST' | translate }}</div>
+      <div *ngSwitchCase="'SECOND_UNLOCK_REQUEST'">{{ 'GRANT_PROCESS.SECOND_UNLOCK_REQUEST' | translate }}</div>
+    </div>
+  </ng-template>
+  <ng-template qTemplate="finalStatus" let-history>
+    <div [ngSwitch]="history.finalStatus">
+      <div *ngSwitchCase="'FAILED'">
+        <span ngClass="failure">{{ 'GRANT.FAILED' | translate }}</span>
+      </div>
+      <div *ngSwitchCase="'SUCCESS'">
+        <span ngClass="success">{{ 'GRANT.SUCCESS' | translate }}</span>
+      </div>
+    </div>
+  </ng-template>
+  <ng-template qTemplate="type" let-history>
+    <div [ngSwitch]="history.type">
+      <div *ngSwitchCase="'MISSING_REQUIRED_FILE'">{{ 'GRANT.MISSING_REQUIRED_FILE' | translate }}</div>
+      <div *ngSwitchCase="'EXCEL_FILE_STRUCTURE'">{{ 'GRANT.EXCEL_FILE_STRUCTURE' | translate }}</div>
+      <div *ngSwitchCase="'PARAMETER_NOT_FOUND'">{{ 'GRANT.PARAMETER_NOT_FOUND' | translate }}</div>
+      <div *ngSwitchCase="'PARAMETER_DUPLICATED'">{{ 'GRANT.PARAMETER_DUPLICATED' | translate }}</div>
+      <div *ngSwitchCase="'MISSING_REQUIRED_FIELD'">{{ 'GRANT.MISSING_REQUIRED_FIELD' | translate }}</div>
+      <div *ngSwitchCase="'DATA_FORMAT_INVALID'">{{ 'GRANT.DATA_FORMAT_INVALID' | translate }}</div>
+      <div *ngSwitchCase="'ONGOING_PROCESS'">{{ 'GRANT.ONGOING_PROCESS' | translate }}</div>
+      <div *ngSwitchCase="'DECISION_FOLDER_NOT_YET_TREATED'">
+        {{ 'GRANT.DECISION_FOLDER_NOT_YET_TREATED' | translate }}
+      </div>
+      <div *ngSwitchCase="'INVALID_ENTITY_RELATION'">{{ 'GRANT.INVALID_ENTITY_RELATION' | translate }}</div>
+      <div *ngSwitchCase="'FOLDER_ACCESS_ATTEMPTS_EXCEEDED'">
+        {{ 'GRANT.FOLDER_ACCESS_ATTEMPTS_EXCEEDED' | translate }}
+      </div>
+      <div *ngSwitchCase="'FOLDER_WITH_UNKNOWN_PREFIX'">{{ 'GRANT.FOLDER_WITH_UNKNOWN_PREFIX' | translate }}</div>
+      <div *ngSwitchCase="'DATA_VALUE_INVALID'">{{ 'GRANT.DATA_VALUE_INVALID' | translate }}</div>
+      <div *ngSwitchCase="'FIRST_UNLOCK_REQUEST_NOT_YET_TREATED'">
+        {{ 'GRANT.FIRST_UNLOCK_REQUEST_NOT_YET_TREATED' | translate }}
+      </div>
+      <div *ngSwitchCase="'MODIFY_COMPANY_WITH_CATEGORY_INVESTOR_NOT_ALLOWED'">
+        {{ 'GRANT_IMPORT_EXCEPTIONS_HISTORY.COMPANY_WITH_CATEGORY_INVESTOR_EXISTS' | translate }}
+      </div>
+      <div *ngSwitchCase="'MODIFY_COMPANY_WITH_SICAR_TYPE_NOT_ALLOWED'">
+        {{ 'GRANT_IMPORT_EXCEPTIONS_HISTORY.COMPANY_WITH_TYPE_SICAR_EXISTS' | translate }}
+      </div>
+    </div>
+  </ng-template>
+  <ng-template qTemplate="details" let-history>
+    <div [ngSwitch]="history.type">
+      <div *ngSwitchCase="'MISSING_REQUIRED_FILE'">{{ history.details }}</div>
+      <div *ngSwitchCase="'EXCEL_FILE_STRUCTURE'">{{ history.details }}</div>
+      <div *ngSwitchCase="'PARAMETER_NOT_FOUND'">{{ getField(history) }} {{ 'GRANT.FIELD_NOT_FOUND' | translate }}</div>
+      <div *ngSwitchCase="'PARAMETER_DUPLICATED'">{{ getField(history) }} {{ 'GRANT.DUPLICATED' | translate }}</div>
+      <div *ngSwitchCase="'MISSING_REQUIRED_FIELD'">
+        {{ getField(history) }} {{ 'GRANT.FIELD_NOT_FOUND' | translate }}
+      </div>
+      <div *ngSwitchCase="'DATA_VALUE_INVALID'">
+        {{ getField(history) }} {{ 'GRANT.FIELD_DATE_VALUE_INVALID' | translate }}
+      </div>
+      <div *ngSwitchCase="'DATA_FORMAT_INVALID'">
+        <div *ngIf="history.foundLength != null && history.details == '16'">
+          {{ 'GRANT.INVALID_RIB_LENGTH' | translate }} {{ history.foundLength }}
+        </div>
+        <div *ngIf="history.foundLength != null && history.details == '5'">
+          {{ 'GRANT.INVALID_PHONE_LENGTH' | translate }} {{ history.foundLength }}
+        </div>
+        <div *ngIf="history.foundLength != null && history.details == '3'">
+          {{ 'GRANT.INVALID_CIN_PASSPORT_LENGTH' | translate }} {{ history.foundLength }}
+        </div>
+        <div *ngIf="history.expectedFormat != null">
+          {{ 'GRANT.INVALID_FORMAT' | translate }} {{ getField(history) }} {{ 'GRANT.EXPECTED_FORMAT' | translate }}
+          {{ history.expectedFormat }}
+        </div>
+      </div>
+      <div *ngSwitchCase="'ONGOING_PROCESS'">{{ history.details }}</div>
+      <div *ngSwitchCase="'DECISION_FOLDER_NOT_YET_TREATED'">{{ history.details }}</div>
+      <div *ngSwitchCase="'INVALID_ENTITY_RELATION'">
+        <div *ngIf="history.relatedEntity == 'COMPANY'">
+          {{ 'GRANT.COMPANY_ALREADY_LINKED_TO_PROMOTER' | translate }} {{ history.details }}
+        </div>
+        <div *ngIf="history.relatedEntity == 'PROJECT'">
+          {{ 'GRANT.PROJECT_ALREADY_LINKED_TO_COMPANY' | translate }} {{ history.details }}
+        </div>
+        <div *ngIf="history.relatedEntity == 'GRANT'">
+          {{ 'GRANT.GRANT_ALREADY_LINKED_TO_PROJECT' | translate }} {{ history.details }}
+        </div>
+      </div>
+      <div *ngSwitchCase="'MODIFY_COMPANY_WITH_CATEGORY_INVESTOR_NOT_ALLOWED'">
+        {{ 'GRANT_IMPORT_EXCEPTIONS_HISTORY.MODIFY_COMPANY_WITH_CATEGORY_INVESTOR_NOT_ALLOWED' | translate }}
+      </div>
+      <div *ngSwitchCase="'MODIFY_COMPANY_WITH_TYPE_SICAR_NOT_ALLOWED'">
+        {{ 'GRANT_IMPORT_EXCEPTIONS_HISTORY.MODIFY_COMPANY_WITH_TYPE_SICAR_NOT_ALLOWED' | translate }}
+      </div>
+    </div>
+  </ng-template>
+
+  <ng-template qTemplate="folderName" let-history>{{ history.folderName }}</ng-template>
+  <ng-template qTemplate="benefitDecisionNumber" let-history>{{ history.benefitDecisionNumber }}</ng-template>
+</q-table>

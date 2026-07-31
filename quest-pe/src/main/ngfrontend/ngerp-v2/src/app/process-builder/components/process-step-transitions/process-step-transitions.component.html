@@ -1,0 +1,40 @@
+<p-table *ngIf="steps.length > 0" [columns]="steps" [scrollable]="true" [value]="steps" scrollHeight="350px">
+  <ng-template let-columns pTemplate="header">
+    <tr>
+      <th>
+        <div>
+          <span class="bottom"> Previous </span>
+          <span class="top"> Next</span>
+          <div class="line"></div>
+        </div>
+      </th>
+      <th *ngFor="let col of columns">
+        <div align="center">
+          {{ col.label }}
+        </div>
+      </th>
+    </tr>
+  </ng-template>
+  <ng-template let-columns="columns" let-r="rowIndex" let-step pTemplate="body">
+    <tr>
+      <td>{{ step['label'] }}</td>
+      <td *ngFor="let col of columns; let c = index">
+        <div *ngIf="c !== r" align="center">
+          <p-checkbox
+            [(ngModel)]="adjacencyMatrix[r][c]['active']"
+            (onChange)="handleCheckboxChange(r, c, $event)"
+            binary="true"
+          ></p-checkbox>
+        </div>
+      </td>
+    </tr>
+  </ng-template>
+</p-table>
+<div *ngIf="steps.length == 0" class="p-col-12">
+  <div class="section-not-found">No steps Found</div>
+</div>
+<p-footer class="p-col-12 footer-dialog" align="right">
+  <button type="button" pButton (click)="cancel()" label="Cancel" class="gray-btn ui-button-secondary"></button>
+  <button type="button" pButton (click)="save()" label="Save" class="orange-btn"></button>
+</p-footer>
+<p-toast></p-toast>

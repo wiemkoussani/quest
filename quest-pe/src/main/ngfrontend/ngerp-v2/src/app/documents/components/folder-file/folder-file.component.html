@@ -1,0 +1,28 @@
+<div class="container">
+  <span class="file">
+    <div class="center">
+      <lord-icon
+        *ngIf="isFolder === true"
+        src="assets/icons/bgitlnnj.json"
+        trigger="hover"
+        target="div"
+        colors="primary:#4899c7,secondary:#ebe6ef"
+        class="folder-icon"
+      >
+      </lord-icon>
+      <lord-icon
+        *ngIf="isFolder === false"
+        src="assets/icons/document-hover.json"
+        trigger="hover"
+        target="div"
+        colors="primary:#4899c7,secondary:#ebe6ef"
+        class="folder-icon"
+      >
+      </lord-icon>
+    </div>
+    <div [ngClass]="isFolder ? 'center-2' : 'center'">
+      {{ col.name | slice : 0 : 9 }} <br />
+      {{ col.name | slice : 9 : 18 }} <br *ngIf="col.name.length <= 10" />
+    </div>
+  </span>
+</div>

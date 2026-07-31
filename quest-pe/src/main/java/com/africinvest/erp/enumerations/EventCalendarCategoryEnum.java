@@ -1,0 +1,5 @@
+package com.africinvest.erp.enumerations;
+
+public enum EventCalendarCategoryEnum {
+  ALERT, ACTIVITY, RECEIVABLE, AGM, FUND_DATE, EVENT, TASK, VALIDATION_REQUEST, MORE_INFORMATION_REQUEST, WORKFLOW, MANUAL, DELIVERABLE_TASK, PROCESS_TASK, WORK;
+}

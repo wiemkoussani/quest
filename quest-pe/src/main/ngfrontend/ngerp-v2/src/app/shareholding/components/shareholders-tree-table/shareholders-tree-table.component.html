@@ -1,0 +1,416 @@
+<p-toast></p-toast>
+<div class="section-not-found" *ngIf="shareholders.length == 0">
+  {{ 'COMPANY.NO_SHAREHOLDERS' | translate }}
+</div>
+
+<p-treeTable
+  *ngIf="shareholders.length > 0"
+  [rows]="10"
+  styleClass="tree-table-style"
+  [value]="treeNodes.data"
+  [paginator]="false"
+  [columns]="columns"
+  [totalRecords]="shareholders.length"
+  (onPage)="onPageChange($event)"
+  class="scrollable-table"
+>
+  <!--    <ng-template pTemplate="colgroup" let-columns>-->
+  <!--        <colgroup>-->
+  <!--            <col *ngFor="let column of columns" style="width:150px">-->
+  <!--        </colgroup>-->
+  <!--    </ng-template>-->
+
+  <ng-template pTemplate="header">
+    <tr>
+      <th class="th-1"></th>
+      <ng-container *ngFor="let column of columns">
+        <th colspan="2" class="th-2">
+          <div class="event-more-info-container" (click)="showPanel($event, column, op)">
+            <span
+              class="event-more-info"
+              tooltipPosition="bottom"
+              [pTooltip]="eventTypeEnumToLabel(column.header.event)"
+              >{{ eventTypeEnumToLabel(column.header.event) }}</span
+            >
+            <span
+              class="event-more-info"
+              tooltipPosition="bottom"
+              [pTooltip]="column.header.date | date : 'dd/MM/yyyy'"
+            >
+              {{ column.header.date | date : 'dd/MM/yyyy' }}
+            </span>
+          </div>
+          <span title="Delete" class="delete-event-btn" *ngIf="!readonly"
+            ><i class="fas fa-times" (click)="deleteEvent(column)"></i
+          ></span>
+        </th>
+      </ng-container>
+    </tr>
+    <tr>
+      <th class="th-3">
+        {{ 'COMPANY.CAPTABLE.SHAREHOLDERS' | translate }}
+        <button
+          pButton
+          class="add-share-btn"
+          icon="pi pi-plus"
+          *ngIf="!readOnly"
+          (click)="openAddShareholdersWindow()"
+          pTooltip="Add Shareholder"
+          tooltipPosition="bottom"
+        ></button>
+      </th>
+      <ng-container *ngFor="let column of columns; let columnIndex = index">
+        <th class="shares-container">
+          {{ 'COMPANY.CAPTABLE.SHARES' | translate }}
+        </th>
+        <th class="shares-container" (click)="selectEvent(column)">
+          <i class="pi pi-percentage"></i>
+          <div class="p-grid f-right">
+            <div class="p-col-12 no-margin icon-container">
+              <i
+                *ngIf="columnIndex === selectedColumn.index"
+                pTooltip="Show Chart"
+                tooltipPosition="bottom"
+                class="fas fa-chart-pie chart"
+              ></i>
+              <i
+                *ngIf="columnIndex !== selectedColumn.index"
+                pTooltip="Show Chart"
+                tooltipPosition="bottom"
+                class="fas fa-chart-pie"
+              ></i>
+            </div>
+          </div>
+        </th>
+      </ng-container>
+    </tr>
+  </ng-template>
+  <ng-template pTemplate="body" let-rowNode let-rowData let-index="rowIndex">
+    <tr (click)="consoleLog(rowData)">
+      <td class="td-1">
+        <p-treeTableToggler [rowNode]="rowNode"></p-treeTableToggler>
+        <span
+          class="shareholder-name"
+          [ngClass]="{
+            'rowData-level-children-padding': rowData.level == 0 && rowData.node.children.length == 0,
+            'none-padding': rowData.level != 0 && rowData.node.children.length != 0
+          }"
+          [pTooltip]="rowData.node.data['shareholder'].shareholderInfo.name"
+          tooltipPosition="bottom"
+          >{{ rowData.node.data['shareholder'].shareholderInfo.name }}</span
+        >
+        <span *ngIf="rowData.level == 0" class="delete-shareholder-btn"
+          ><i class="fas fa-times" *ngIf="!readonly" (click)="deleteShareholder(rowData)"></i
+        ></span>
+      </td>
+      <ng-container *ngFor="let col of columns">
+        <td class="td-2" pEditableColumn *ngIf="rowData.level < 0">
+          <p-cellEditor (focusin)="editCell = rowData.node.data[col.id].numberOfShares">
+            <ng-template pTemplate="input">
+              <input
+                (focusout)="sendEditSharesRequest(rowData.node.data[col.id], col, rowData.node.data.shareholder)"
+                (keydown.enter)="sendEditSharesRequest(rowData.node.data[col.id], col, rowData.node.data.shareholder)"
+                type="text"
+                [(ngModel)]="editCell"
+              />
+            </ng-template>
+            <ng-template pTemplate="output">
+              <div
+                class="no-padding"
+                (mouseenter)="styleByRecord.get(rowData.node.data[col.id].id).showPencil = true"
+                (mouseleave)="styleByRecord.get(rowData.node.data[col.id].id).showPencil = false"
+              >
+                <span
+                  *ngIf="rowData.node.data[col.id] != undefined"
+                  tooltipPosition="bottom"
+                  [pTooltip]="rowData.node.data[col.id].numberOfShares | number"
+                  >{{
+                    rowData.node.data[col.id] != undefined
+                      ? rowData.node.data[col.id].numberOfShares != null
+                        ? (rowData.node.data[col.id].numberOfShares | numberFormat)
+                        : '-'
+                      : '-'
+                  }}</span
+                >
+                <span *ngIf="rowData.node.data[col.id] == undefined">-</span>
+                <i
+                  *ngIf="
+                    rowData.node.data[col.id] != undefined && styleByRecord.get(rowData.node.data[col.id].id).showPencil
+                  "
+                  class="fas fa-pencil-alt"
+                ></i>
+              </div>
+            </ng-template>
+          </p-cellEditor>
+        </td>
+        <td class="td-3" *ngIf="rowData.level >= 0">
+          <span
+            *ngIf="rowData.node.data[col.id] != undefined"
+            tooltipPosition="bottom"
+            [pTooltip]="rowData.node.data[col.id].numberOfShares | number"
+            >{{
+              rowData.node.data[col.id] != undefined
+                ? rowData.node.data[col.id].numberOfShares != null
+                  ? (rowData.node.data[col.id].numberOfShares | numberFormat)
+                  : '-'
+                : '-'
+            }}</span
+          >
+          <span *ngIf="rowData.node.data[col.id] == undefined">-</span>
+        </td>
+        <td class="td-4">
+          {{
+            rowData.node.data[col.id] != undefined
+              ? rowData.node.data[col.id].sharesPercentage != null
+                ? (rowData.node.data[col.id].sharesPercentage / 100 | percent : '1.0-2')
+                : '-'
+              : '-'
+          }}
+        </td>
+      </ng-container>
+
+      <td
+        *ngIf="columns.length == 0 && treeNodes[0] == rowData"
+        [attr.rowspan]="shareholders.length"
+        class="section-not-found td-5"
+      >
+        No stocks has found. Please click on the <span><b>Add Events</b></span> button to add some stocks.
+      </td>
+    </tr>
+  </ng-template>
+  <ng-template *ngIf="footer.length > 0" pTemplate="footer" let-columns>
+    <tr class="amount-capital">
+      <th class="Total-title">{{ 'COMPANY.CAPTABLE.TOTAL' | translate }}</th>
+      <ng-container *ngFor="let total of footer">
+        <th class="Total-cont">{{ total.totalShares | number }}</th>
+        <th class="Total-cont th-4">{{ total.totalSharesPercentage / 100 | percent }}</th>
+      </ng-container>
+    </tr>
+    <tr class="amount-capital n2">
+      <th class="th-5">
+        {{ 'COMPANY.EVENT.AMOUNT' | translate }}
+      </th>
+      <ng-container *ngFor="let total of footer">
+        <!--                <td pEditableColumn colspan="2" style="background-color: #fff; color: #6d6d6d;width:150px;padding-left: 7px; border-right: 2px solid #b5b5b5;font-size: 11px;font-weight: normal;text-align: center">-->
+        <!--                    <p-cellEditor (focusin)="editCell = total.amount">-->
+        <!--                        <ng-template pTemplate="input">-->
+        <!--                            <input style="text-align: center" (focusout)="sendEditAmountRequest(total)" (keydown.enter)="sendEditAmountRequest(total)" type="text" [(ngModel)]="editCell">-->
+        <!--                        </ng-template>-->
+        <!--                        <ng-template pTemplate="output">-->
+        <!--                            <div class="no-padding" (mouseenter)="total.style.showPencil = true" (mouseleave)="total.style.showPencil = false">-->
+        <!--                                <span tooltipPosition="bottom" [pTooltip]="total.amount | number"> {{(total.amount == null)?'-':total.amount | numberFormat}}</span>  <i [ngStyle]="{'visibility': total.style.showPencil?'visible':'hidden'}" style="padding-left: 10px; color: #e5e5e5;" class="fas fa-pencil-alt"></i>-->
+        <!--                            </div>-->
+        <!--                        </ng-template>-->
+        <!--                    </p-cellEditor>-->
+        <!--                </td>-->
+        <td class="amount-capital-cont" colspan="2">
+          <div
+            class="no-padding"
+            (mouseenter)="total.style.showPencil = true"
+            (mouseleave)="total.style.showPencil = false"
+          >
+            <span tooltipPosition="bottom" [pTooltip]="total.amount | number">
+              {{ total.amount == null ? '-' : (total.amount | numberFormat) }}</span
+            >
+            <!--                        <i [ngStyle]="{'visibility': total.style.showPencil?'visible':'hidden'}" style="padding-left: 10px; color: #e5e5e5;" class="fas fa-pencil-alt"></i>-->
+          </div>
+        </td>
+      </ng-container>
+    </tr>
+    <tr class="tr-1">
+      <th class="th-6">
+        {{ 'COMPANY.EVENT.CAPITAL_STOCK' | translate }}
+      </th>
+      <ng-container *ngFor="let total of footer">
+        <td class="amount-capital-cont" colspan="2">
+          <div class="no-padding">
+            <span tooltipPosition="bottom" [pTooltip]="total.capitalStock | number">
+              {{ total.capitalStock == null ? '-' : (total.capitalStock | numberFormat) }}</span
+            >
+          </div>
+        </td>
+      </ng-container>
+    </tr>
+
+    <tr class="tr-1">
+      <th class="investment-status-title">{{ 'COMPANY.CAPTABLE.INVESTMENT_STATS' | translate }}</th>
+      <ng-container *ngFor="let total of footer">
+        <th class="investment-sub-title" colspan="2">
+          <div class="p-grid">
+            <div class="p-col-4 compny-cptble-1">{{ 'COMPANY.CAPTABLE.INVESTMENT_VALUATION' | translate }}</div>
+            <div class="p-col-4 compny-cptble-1">{{ 'COMPANY.CAPTABLE.PRICE_SHARE' | translate }}</div>
+            <div class="p-col-4 compny-cptble-2">{{ 'COMPANY.CAPTABLE.TOTAL_SHARES' | translate }}</div>
+          </div>
+        </th>
+      </ng-container>
+    </tr>
+    <tr>
+      <th class="investment-cont">
+        {{ 'COMPANY.CAPTABLE.PRE_EVENT' | translate }}
+      </th>
+      <ng-container *ngFor="let fo of footer">
+        <th class="investment-cont" colspan="2">
+          <div class="p-grid">
+            <div class="p-col-4 preinv\preshare">
+              <span [pTooltip]="fo.preInvestmentValuation | number">{{
+                fo.preInvestmentValuation != null ? (fo.preInvestmentValuation | numberFormat) : '-'
+              }}</span>
+            </div>
+            <div class="p-col-4 preinv\preshare">
+              <span [pTooltip]="fo.preSharePrice | number">{{
+                fo.preSharePrice != null ? (fo.preSharePrice | numberFormat) : '-'
+              }}</span>
+            </div>
+            <div class="p-col-4">
+              <span [pTooltip]="fo.preTotalShares | number">
+                {{ fo.preTotalShares != null ? (fo.preTotalShares | numberFormat) : '-' }}
+              </span>
+            </div>
+          </div>
+        </th>
+      </ng-container>
+    </tr>
+    <tr class="tr-2">
+      <th class="investment-cont">{{ 'COMPANY.CAPTABLE.POST_EVENT' | translate }}</th>
+      <ng-container *ngFor="let fo of footer">
+        <th class="investment-cont" colspan="2">
+          <div class="p-grid">
+            <div class="p-col-4 preinv\preshare">
+              <span [pTooltip]="fo.postInvestmentValuation | number">
+                {{ fo.postInvestmentValuation != null ? (fo.postInvestmentValuation | numberFormat) : '-' }}
+              </span>
+            </div>
+            <div class="p-col-4 preinv\preshare">
+              <span [pTooltip]="fo.postSharePrice | number">
+                {{ fo.postSharePrice != null ? (fo.postSharePrice | numberFormat) : '-' }}
+              </span>
+            </div>
+            <div class="p-col-4 pst-totalshare">
+              <span [pTooltip]="fo.postTotalShares | number">
+                {{ fo.postTotalShares != null ? (fo.postTotalShares | numberFormat) : '-' }}</span
+              ><br />
+              <ng-container *ngIf="fo.newShareIssued != 0 && fo.newShareIssued != null">
+                <span [pTooltip]="fo.newShareIssued | number" *ngIf="fo.newShareIssued > 0" class="newshareissue-1"
+                  >(+ {{ fo.newShareIssued != null ? (fo.newShareIssued | numberFormat) : '-' }} )
+                </span>
+                <span [pTooltip]="fo.newShareIssued | number" *ngIf="fo.newShareIssued < 0" class="newshareissue-2"
+                  >({{ fo.newShareIssued != null ? (fo.newShareIssued | numberFormat) : '-' }} )
+                </span>
+              </ng-container>
+              <ng-container *ngIf="fo.newShareIssued == 0 || fo.newShareIssued == null">
+                <div><span class="newshareissue-3">+/-</span></div>
+              </ng-container>
+            </div>
+          </div>
+        </th>
+      </ng-container>
+    </tr>
+  </ng-template>
+</p-treeTable>
+<div class="section-not-found" *ngIf="footer.length == 0">No event found</div>
+
+<p-overlayPanel #op class="panel-deal no-padding" styleClass="panel-deal no-padding">
+  <div class="titlePanel">
+    <label>{{ 'COMPANY.CAPTABLE.EVENT_PARAMETERS' | translate }}</label>
+  </div>
+
+  <ng-container *ngIf="selectedEvent?.eventType === 'STOCK' || selectedEvent?.eventType === 'CASHOUT'">
+    <div
+      *ngFor="let shareholdingSimpleParameter of selectedEvent?.header?.shareholdingSimpleParameters"
+      class="form-group size-item"
+    >
+      <label class="bold"> {{ shareholdingSimpleParameter.shareholderDetails.name }} </label>
+      {{ shareholdingSimpleParameter.amount | number }}
+    </div>
+  </ng-container>
+  <ng-container *ngIf="selectedEvent?.eventType === 'TRANSFER'">
+    <div class="form-group size-item">
+      <label class="bold">{{ 'COMPANY.EVENT.FROM' | translate }}</label>
+      {{ selectedEvent.header?.transferFrom?.name }}
+    </div>
+    <div class="form-group size-item">
+      <label class="bold">{{ 'COMPANY.EVENT.TO' | translate }}</label>
+      {{ selectedEvent.header?.transferTo?.name }}
+    </div>
+    <div class="form-group size-item">
+      <label class="bold">{{ 'COMPANY.CAPTABLE.SHARES' | translate }} </label>
+      {{ selectedEvent.header?.transferAmount }}
+    </div>
+  </ng-container>
+  <ng-container *ngIf="selectedEvent?.eventType === 'SPLIT'">
+    <div class="form-group size-item">
+      <label class="bold">{{ 'COMPANY.CAPTABLE.SHARES_SPLIT_COEFFICIENT' | translate }}</label>
+      {{ selectedEvent.header?.splitCoefficient }}
+    </div>
+  </ng-container>
+  <ng-container
+    *ngIf="
+      selectedEvent?.eventType === 'CONVERSION' ||
+      selectedEvent?.eventType === 'INCREASE' ||
+      selectedEvent?.eventType === 'INCORPORATION'
+    "
+  >
+    <div class="form-group size-item">
+      <label class="bold">{{ 'COMPANY.EVENT.PRICE_SHARE_LCY' | translate }}</label>
+      {{ selectedEvent.header?.conversionPrice | number }}
+    </div>
+    <div class="form-group size-item">
+      <label class="bold">{{ 'COMPANY.EVENT.AMOUNT' | translate }}</label>
+      {{ selectedEvent.amount | number }}
+    </div>
+    <div class="form-group size-item">
+      <label class="bold">{{ 'COMPANY.CAPTABLE.SHARES' | translate }}</label>
+      {{
+        selectedEvent.header?.conversionPrice != 0
+          ? (selectedEvent.amount / selectedEvent.header?.conversionPrice | number)
+          : ''
+      }}
+    </div>
+    <hr />
+    <div
+      *ngFor="let shareholdingCapitalIncreaseParameter of selectedEvent?.header?.shareholdingCapitalIncreaseParameters"
+      class="form-group size-item"
+    >
+      <label class="bold"> {{ shareholdingCapitalIncreaseParameter.shareholderDetails.name }} </label>
+      {{ shareholdingCapitalIncreaseParameter.numberOfShares | number }}
+    </div>
+  </ng-container>
+</p-overlayPanel>
+<!--<p-table *ngIf="shareholders.length > 0"-->
+<!--         [rows]="10"-->
+<!--         [style]="{width:'100%'}"-->
+<!--         [value]="linesStat"-->
+<!--         [scrollable]="true"-->
+<!--         [paginator]="true"-->
+<!--         [columns]="columnsStat"-->
+<!--         [totalRecords]="3"-->
+<!--         (onPage)="onPageChange($event)"-->
+<!--         scrollHeight="500px">-->
+<!--    <ng-template pTemplate="colgroup" let-columns>-->
+<!--        <colgroup>-->
+<!--            <col *ngFor="let column of columns" style="width:150px">-->
+<!--        </colgroup>-->
+<!--    </ng-template>-->
+<!--    <ng-template pTemplate="header">-->
+<!--        <tr>-->
+<!--            <th style="width:150px"></th>-->
+<!--            <ng-container *ngFor="let column of columns">-->
+<!--                <th style="width:150px;background-color: #3599cb; border-right: 1px solid #3599cb; text-align: right">-->
+<!--                    {{column.header.event}}-->
+<!--                </th>-->
+<!--                <th style="width:150px;background-color: #3599cb; border-left: 1px solid #6d6d6d; text-align: left">-->
+<!--                    {{column.header.date}}-->
+<!--                </th>-->
+<!--            </ng-container>-->
+
+<!--        </tr>-->
+<!--        <tr>-->
+<!--            <th style="width:150px">Stat</th>-->
+<!--            <ng-container *ngFor="let column of columns">-->
+<!--                <th style="width:34px;background-color: #93bddd; border-right: 1px solid #93bddd;">Investment Valuation</th>-->
+<!--                <th style="width:33px;border: 1px solid #93bddd;">Price/Share</th>-->
+<!--                <th style="width:33px;background-color: #93bddd; border-left: 1px solid #6d6d6d">Total Shares</th>-->
+<!--            </ng-container>-->
+<!--        </tr>-->
+<!--    </ng-template>-->
+<!--</p-table>-->

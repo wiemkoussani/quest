@@ -1,0 +1,22 @@
+<p-tabView (onChange)="onTabChange($event)" styleClass="tab-view deal-tabview">
+  <!-- <p-tabPanel header="{{'WORKFLOW.OVERVIEW_CONFIGURATION' |translate}}">
+      <div #OverviewConfiguration></div>
+    </p-tabPanel> -->
+
+  <p-tabPanel header="{{ 'WORKFLOW.CASHFLOW_CONFIGURATION' | translate }}">
+    <div #CashflowConfiguration></div>
+  </p-tabPanel>
+  <p-tabPanel header="{{ 'WORKFLOW.ABOUT_THE_COMPANY_CONFIGURATION' | translate }}">
+    <div #AboutTheCompanyConfiguration></div>
+  </p-tabPanel>
+  <p-tabPanel header="{{ 'WORKFLOW.ABOUT_DEAL_CONFIGURATION' | translate }}">
+    <div #AboutDealConfiguration></div>
+  </p-tabPanel>
+  <!--    <p-tabPanel *ngIf="positionService.isPositionActive()" header="{{ 'POSITION.POSITION_CONFIGURATION' | translate }}">-->
+  <p-tabPanel
+    [ngClass]="{ hidden: !positionService.isPositionActive() }"
+    [header]="positionService.isPositionActive() ? ('POSITION.POSITION_CONFIGURATION' | translate) : ''"
+  >
+    <div #PositionConfiguration></div>
+  </p-tabPanel>
+</p-tabView>

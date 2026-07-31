@@ -1,0 +1,100 @@
+<p-toast></p-toast>
+<div id="committeePresenceSection">
+  <div class="header-component p-grid">
+    <div class="p-col-6">
+      <label class="component-title">{{ 'COMMITTEE.PRESENCE_FORM' | translate }}</label>
+    </div>
+    <div class="p-col-6" align="right">
+      <button
+        id="addPresenceFormButton"
+        pButton
+        type="button"
+        label="{{ 'COMPONENT_NAME.ADD_PRESENCE_FORM' | translate }}"
+        (click)="addPresenceForm()"
+        class="orange-btn"
+      ></button>
+    </div>
+  </div>
+  <div class="section-not-found" *ngIf="PresForms.length == 0">
+    {{ 'COMMITTEE.NO_PRESENCE_FORM' | translate }}
+  </div>
+  <p-table
+    id="presenceFormsTable"
+    *ngIf="PresForms.length != 0"
+    #FormsTable
+    [value]="PresForms"
+    class="scrollable-table"
+    [paginator]="true"
+    [rows]="nbOfRows"
+    [totalRecords]="totalRecords"
+  >
+    <ng-template pTemplate="caption">
+      <div class="table-search-container">
+        <input
+          type="text"
+          pInputText
+          size="50"
+          [(ngModel)]="filterWord"
+          placeholder="{{ 'TABLE.SEARCH' | translate }}"
+          (keyup)="filterDataPage()"
+          class="table-search"
+        />
+      </div>
+    </ng-template>
+    <ng-template pTemplate="header">
+      <tr>
+        <th>{{ 'TABLE.NON_PERMANENT_MEMBER' | translate }}</th>
+        <th>{{ meetingType }}{{ 'TABLE.COMMITTEE_TITLE' | translate }}</th>
+        <th>{{ 'TABLE.TITLE' | translate }}</th>
+        <th>{{ 'TABLE.TOPIC' | translate }}</th>
+        <th class="tab-col-2btn"></th>
+      </tr>
+    </ng-template>
+    <ng-template pTemplate="body" let-presForm>
+      <tr (dblclick)="!data?.readOnly && !data?.isReadOnlyAccessRights ? editPresenceForm(presForm) : null">
+        <td>{{ presForm.nonPermanentMember.username }}</td>
+        <td>{{ presForm.exCommiteeTitle?.value }}</td>
+        <td>{{ presForm.privateEquityTitle }}</td>
+        <td>
+          <div *ngIf="presForm.topic != undefined" [froalaView]="presForm.topic"></div>
+        </td>
+        <td [ngClass]="featureToggleService.isVisible('AUDIT.VIEW_HISTORY') ? 'tab-col-3btn' : 'tab-col-2btn'">
+          <div id="presenceFormActions">
+            <button
+              pButton
+              *ngIf="!data?.readOnly"
+              class="orange-btn"
+              icon="fa fa-pencil"
+              class="icon-btn blue-border-btn"
+              (click)="editPresenceForm(presForm)"
+            ></button>
+
+            <button
+              *ngIf="!data?.isReadOnlyAccessRights"
+              pButton
+              class="icon-btn blue-border-btn"
+              (click)="showPanel($event, op)"
+              icon="fas fa fa-ellipsis-h"
+              pTooltip="More options"
+            ></button>
+          </div>
+          <p-overlayPanel #op class="panel-deal no-padding panel-snap" [ngStyle]="{ width: '400px' }">
+            <div
+              *ngIf="featureToggleService.isVisible('AUDIT.VIEW_HISTORY')"
+              (click)="viewHistory(presForm)"
+              class="more-buttons-container"
+            >
+              <button class="blue-border-btn icon-btn More-buttons" icon="pi pi-file" pButton type="button"></button>
+              <span class="More-buttons-text">Audit</span>
+            </div>
+            <div *ngIf="!data?.readOnly" (click)="deletePresenceForm(presForm)" class="more-buttons-container">
+              <button class="icon-btn blue-border-btn More-buttons" icon="pi pi-trash" pButton type="button"></button>
+
+              <span class="More-buttons-text">Delete</span>
+            </div>
+          </p-overlayPanel>
+        </td>
+      </tr>
+    </ng-template>
+  </p-table>
+</div>

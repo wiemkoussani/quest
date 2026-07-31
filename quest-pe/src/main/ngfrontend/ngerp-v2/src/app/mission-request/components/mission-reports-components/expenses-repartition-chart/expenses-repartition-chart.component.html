@@ -1,0 +1,14 @@
+<div class="section-not-found" *ngIf="expenses.length == 0">
+  {{ 'EXPENSE.NO_EXPENSE' | translate }}
+</div>
+<div [ngClass]="{ hidden: expenses.length == 0 }">
+  <highcharts-chart
+    [Highcharts]="Highcharts"
+    [constructorType]="chartConstructor"
+    [options]="chartOptions"
+    (chartInstance)="setChartInstance($event)"
+    [(update)]="updateFromInput"
+    class="highcharts"
+  >
+  </highcharts-chart>
+</div>

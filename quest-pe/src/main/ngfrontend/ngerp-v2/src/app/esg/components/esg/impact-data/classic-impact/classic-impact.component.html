@@ -1,0 +1,600 @@
+<p-toolbar>
+  <div class="ui-toolbar-group-left">
+    <button
+      *ngIf="displayNavigation"
+      [disabled]="previousNext?.previousImpactId == previousNext?.id"
+      (click)="showImpact(previousNext.previousImpactId)"
+      type="button"
+      class="icon-btn gray-border-btn"
+    >
+      <i class="fas fa-arrow-left"></i>
+    </button>
+    <button
+      *ngIf="displayNavigation"
+      [disabled]="previousNext?.nextImpactId == previousNext?.id"
+      (click)="showImpact(previousNext.nextImpactId)"
+      type="button"
+      class="icon-btn gray-border-btn"
+    >
+      <i class="fas fa-arrow-right"></i>
+    </button>
+  </div>
+  <div class="ui-toolbar-group-right">
+    <button
+      pButton
+      *ngIf="operation !== 'duplicate'"
+      type="button"
+      class="blue-border-btn"
+      (click)="duplicateImpact()"
+      label="{{ 'IMPACT_DATA.DUPLICATE' | translate }}"
+    ></button>
+  </div>
+</p-toolbar>
+<div class="p-grid">
+  <div class="p-col-6 sm-12">
+    <p-fieldset legend="{{ 'IMPACT_DATA.GENERAL' | translate }}">
+      <div class="p-grid">
+        <div class="form-group p-col-6">
+          <label class="control-label required">Type</label>
+          <input pInputText disabled [(ngModel)]="financialSector" type="text" />
+        </div>
+        <div class="form-group p-col-6">
+          <label class="control-label required">{{ 'IMPACT_DATA.LOCAL_CURRENCY' | translate }}</label>
+          <p-autoComplete
+            #SearchDirective="searchDirective"
+            search-directive
+            field="name"
+            [(ngModel)]="classicImpact.currency"
+            #currency="ngModel"
+            [dropdown]="true"
+            [forceSelection]="true"
+            (onClear)="classicImpact.currency = null"
+            [suggestions]="SearchDirective.searchResults"
+            (completeMethod)="SearchDirective.syncSearch($event, companyParams.currencies, 'name')"
+            [required]="true"
+          >
+          </p-autoComplete>
+          <!--<div *ngIf="currency.invalid && (currency.dirty||submitted)" class="msg">-->
+          <!--Currency is required-->
+          <!--</div>-->
+        </div>
+      </div>
+      <div class="p-grid">
+        <div class="form-group p-col-6">
+          <label class="control-label required">{{ 'IMPACT_DATA.YEAR' | translate }}</label>
+          <p-autoComplete
+            #SearchDirective="searchDirective"
+            search-directive
+            [(ngModel)]="selectedYear"
+            #year="ngModel"
+            [suggestions]="SearchDirective.searchResults"
+            field="displayName"
+            (completeMethod)="SearchDirective.syncSearch($event, years, 'displayName')"
+            [forceSelection]="true"
+            [dropdown]="true"
+            (onClear)="selectedYear = null"
+            [ngClass]="{ 'isInvalid-autocomplete': year.invalid && (year.dirty || submitted) }"
+            [required]="true"
+          >
+          </p-autoComplete>
+          <div *ngIf="year.invalid && (year.dirty || submitted)" class="msg">
+            {{ 'REQUIRED.REQUIRED_YEAR' | translate }}
+          </div>
+        </div>
+        <div class="form-group p-col-6 btn-inline-input">
+          <div class="p-inputgroup">
+            <p-radioButton
+              [name]="operation + 'Entry'"
+              value="ENTRY"
+              label="{{ 'IMPACT_DATA.ENTRY' | translate }}"
+              [(ngModel)]="classicImpact.entryOrExit"
+              (click)="selectEntryOrExit('ENTRY')"
+            ></p-radioButton>
+            <p-radioButton
+              [name]="operation + 'Exit'"
+              value="EXIT"
+              label="{{ 'IMPACT_DATA.EXIT' | translate }}"
+              [(ngModel)]="classicImpact.entryOrExit"
+              (click)="selectEntryOrExit('EXIT')"
+            ></p-radioButton>
+          </div>
+        </div>
+      </div>
+    </p-fieldset>
+    <p-fieldset legend="{{ 'IMPACT_DATA.EXPORTS_IMPORTS' | translate }}">
+      <div class="form-group p-grid">
+        <label class="control-label p-col-9">{{ 'IMPACT_DATA.EXPORTS_LCY' | translate }} </label>
+        <div class="p-col-3 no-padding">
+          <input
+            (number)="classicImpact.exports = $event"
+            [stringToNumber]="classicImpact.exports != null ? classicImpact.exports.toString(10) : '0'"
+            number-format
+            (keydown)="onDelete($event)"
+            pInputText
+            type="text"
+            name="exports"
+          />
+        </div>
+      </div>
+      <div class="form-group p-grid">
+        <label class="control-label p-col-9">{{ 'IMPACT_DATA.IMPORTS_LCY' | translate }} </label>
+        <div class="p-col-3 no-padding">
+          <input
+            (number)="classicImpact.imports = $event"
+            [stringToNumber]="classicImpact.imports != null ? classicImpact.imports.toString(10) : '0'"
+            number-format
+            (keydown)="onDelete($event)"
+            pInputText
+            type="text"
+            name="imports"
+          />
+        </div>
+      </div>
+    </p-fieldset>
+    <p-fieldset legend="{{ 'IMPACT_DATA.TRAINING' | translate }}">
+      <div class="form-group p-grid">
+        <label class="control-label p-col-9">{{ 'IMPACT_DATA.NUMBER_OF_EMPLOYEES' | translate }} </label>
+        <div class="p-col-3 no-padding">
+          <input
+            (number)="classicImpact.numberOfEmployeesReceivedTraining = $event"
+            [stringToNumber]="
+              classicImpact.numberOfEmployeesReceivedTraining != null
+                ? classicImpact.numberOfEmployeesReceivedTraining.toString(10)
+                : '0'
+            "
+            number-format
+            (keydown)="onDelete($event)"
+            pInputText
+            type="text"
+            name="numberOfEmployeesReceivedTraining"
+          />
+        </div>
+      </div>
+      <div class="form-group p-grid">
+        <label class="control-label p-col-9">{{ 'IMPACT_DATA.AMOUNT_INVESTED' | translate }} </label>
+        <div class="p-col-3 no-padding">
+          <input
+            (number)="classicImpact.amountInvestedInTraining = $event"
+            [stringToNumber]="
+              classicImpact.amountInvestedInTraining != null ? classicImpact.amountInvestedInTraining.toString(10) : '0'
+            "
+            number-format
+            (keydown)="onDelete($event)"
+            pInputText
+            type="text"
+            name="amountInvestedInTraining"
+          />
+        </div>
+      </div>
+    </p-fieldset>
+    <p-fieldset legend="{{ 'IMPACT_DATA.SALARIES' | translate }}">
+      <div class="form-group p-grid">
+        <label class="control-label p-col-9">{{ 'IMPACT_DATA.AMOUNT_WAGES' | translate }} </label>
+        <div class="p-col-3 no-padding">
+          <input
+            (number)="classicImpact.amountOfWagesPaid = $event"
+            [stringToNumber]="
+              classicImpact.amountOfWagesPaid != null ? classicImpact.amountOfWagesPaid.toString(10) : '0'
+            "
+            number-format
+            (keydown)="onDelete($event)"
+            pInputText
+            type="text"
+            name="amountOfWagesPaid"
+          />
+        </div>
+      </div>
+      <div class="form-group p-grid">
+        <label class="control-label p-col-9">{{ 'IMPACT_DATA.AVERAGE_ANNUAL' | translate }} </label>
+        <div class="p-col-3 no-padding">
+          <input
+            (number)="classicImpact.averageAnnualSalary = $event"
+            [stringToNumber]="
+              classicImpact.averageAnnualSalary != null ? classicImpact.averageAnnualSalary.toString(10) : '0'
+            "
+            number-format
+            (keydown)="onDelete($event)"
+            pInputText
+            type="text"
+            name="averageAnnualSalary"
+          />
+        </div>
+      </div>
+    </p-fieldset>
+    <p-fieldset legend="{{ 'IMPACT_DATA.TAXES' | translate }}">
+      <div class="form-group p-grid">
+        <label class="control-label p-col-9">{{ 'IMPACT_DATA.CORPORATE_TAXES' | translate }} </label>
+        <div class="p-col-3 no-padding">
+          <input
+            (number)="classicImpact.corporateTaxes = $event"
+            [stringToNumber]="classicImpact.corporateTaxes != null ? classicImpact.corporateTaxes.toString(10) : '0'"
+            number-format
+            (keydown)="onDelete($event)"
+            pInputText
+            type="text"
+            name="corporateTaxes"
+          />
+        </div>
+      </div>
+      <div class="form-group p-grid">
+        <label class="control-label p-col-9">{{ 'IMPACT_DATA.OTHER_PAYMENTS' | translate }} </label>
+        <div class="p-col-3 no-padding">
+          <input
+            (number)="classicImpact.taxesAndOtherPaymentsGovernment = $event"
+            [stringToNumber]="
+              classicImpact.taxesAndOtherPaymentsGovernment != null
+                ? classicImpact.taxesAndOtherPaymentsGovernment.toString(10)
+                : '0'
+            "
+            number-format
+            (keydown)="onDelete($event)"
+            pInputText
+            type="text"
+            name="taxesAndOtherPaymentsGovernment"
+          />
+        </div>
+      </div>
+    </p-fieldset>
+  </div>
+  <div class="p-col-6 sm-12">
+    <p-fieldset legend="{{ 'IMPACT_DATA.EMPLOYMENT' | translate }}">
+      <div class="form-group p-grid">
+        <label class="control-label p-col-9">{{ 'IMPACT_DATA.NUMBER_DIRECT_JOBS' | translate }} </label>
+        <div class="p-col-3 no-padding">
+          <input
+            (number)="classicImpact.numberOfDirectJobs = $event"
+            [stringToNumber]="
+              classicImpact.numberOfDirectJobs != null ? classicImpact.numberOfDirectJobs.toString(10) : '0'
+            "
+            number-format
+            (keydown)="onDelete($event)"
+            pInputText
+            type="text"
+            name="numberOfDirectJobs"
+          />
+        </div>
+      </div>
+      <div class="form-group p-grid">
+        <label class="control-label p-col-9">{{ 'IMPACT_DATA.NUMBER_PART_TIME' | translate }} </label>
+        <div class="p-col-3 no-padding">
+          <input
+            (number)="classicImpact.numberOfPartTimeSeasonalJobs = $event"
+            [stringToNumber]="
+              classicImpact.numberOfPartTimeSeasonalJobs != null
+                ? classicImpact.numberOfPartTimeSeasonalJobs.toString(10)
+                : '0'
+            "
+            number-format
+            (keydown)="onDelete($event)"
+            pInputText
+            type="text"
+            name="numberOfPartTimeSeasonalJobs"
+          />
+        </div>
+      </div>
+      <div class="form-group p-grid">
+        <label class="control-label p-col-9">{{ 'IMPACT_DATA.NUMBER_MANAGEMENT' | translate }} </label>
+        <div class="p-col-3 no-padding">
+          <input
+            (number)="classicImpact.numberOfManagementJobs = $event"
+            [stringToNumber]="
+              classicImpact.numberOfManagementJobs != null ? classicImpact.numberOfManagementJobs.toString(10) : '0'
+            "
+            number-format
+            (keydown)="onDelete($event)"
+            pInputText
+            type="text"
+            name="numberOfManagementJobs"
+          />
+        </div>
+      </div>
+      <div class="form-group p-grid">
+        <label class="control-label p-col-9">{{ 'IMPACT_DATA.NUMBER_EMPLOYEES_AGED_MORE' | translate }} </label>
+        <div class="p-col-3 no-padding">
+          <input
+            (number)="classicImpact.numberEmployeesAgedGTFifty = $event"
+            [stringToNumber]="
+              classicImpact.numberEmployeesAgedGTFifty != null
+                ? classicImpact.numberEmployeesAgedGTFifty.toString(10)
+                : '0'
+            "
+            number-format
+            (keydown)="onDelete($event)"
+            pInputText
+            type="text"
+            name="numberEmployeesAgedGTFifty"
+          />
+        </div>
+      </div>
+      <div class="form-group p-grid">
+        <label class="control-label p-col-9">{{ 'IMPACT_DATA.NUMBER_DISMISSALS' | translate }} </label>
+        <div class="p-col-3 no-padding">
+          <input
+            (number)="classicImpact.numberOfDismissals = $event"
+            [stringToNumber]="
+              classicImpact.numberOfDismissals != null ? classicImpact.numberOfDismissals.toString(10) : '0'
+            "
+            number-format
+            (keydown)="onDelete($event)"
+            pInputText
+            type="text"
+            name="numberOfDismissals"
+          />
+        </div>
+      </div>
+      <div class="form-group p-grid">
+        <label class="control-label p-col-9">{{ 'IMPACT_DATA.NUMBER_PERMANENT' | translate }} </label>
+        <div class="p-col-3 no-padding">
+          <input
+            (number)="classicImpact.numberOfPermanentJobs = $event"
+            [stringToNumber]="
+              classicImpact.numberOfPermanentJobs != null ? classicImpact.numberOfPermanentJobs.toString(10) : '0'
+            "
+            number-format
+            (keydown)="onDelete($event)"
+            pInputText
+            type="text"
+            name="numberOfPermanentJobs"
+          />
+        </div>
+      </div>
+      <div class="form-group p-grid">
+        <label class="control-label p-col-9">{{ 'IMPACT_DATA.NUMBER_WOMEN_EMPLOYED' | translate }} </label>
+        <div class="p-col-3 no-padding">
+          <input
+            (number)="classicImpact.numberOfWomenEmployed = $event"
+            [stringToNumber]="
+              classicImpact.numberOfWomenEmployed != null ? classicImpact.numberOfWomenEmployed.toString(10) : '0'
+            "
+            number-format
+            (keydown)="onDelete($event)"
+            pInputText
+            type="text"
+            name="numberOfWomenEmployed"
+          />
+        </div>
+      </div>
+      <div class="form-group p-grid">
+        <label class="control-label p-col-9">{{ 'IMPACT_DATA.NUMBER_WOMEN_HOLDING' | translate }} </label>
+        <div class="p-col-3 no-padding">
+          <input
+            (number)="classicImpact.numberWomenHoldingManagerialPositions = $event"
+            [stringToNumber]="
+              classicImpact.numberWomenHoldingManagerialPositions != null
+                ? classicImpact.numberWomenHoldingManagerialPositions.toString(10)
+                : '0'
+            "
+            number-format
+            (keydown)="onDelete($event)"
+            pInputText
+            type="text"
+            name="numberWomenHoldingManagerialPositions"
+          />
+        </div>
+      </div>
+      <div class="form-group p-grid">
+        <label class="control-label p-col-9">{{ 'IMPACT_DATA.NUMBER_EMPLOYEES_AGES_LESS_30' | translate }}</label>
+        <div class="p-col-3 no-padding">
+          <input
+            (number)="classicImpact.numberEmployeesAgedLTThirty = $event"
+            [stringToNumber]="
+              classicImpact.numberEmployeesAgedLTThirty != null
+                ? classicImpact.numberEmployeesAgedLTThirty.toString(10)
+                : '0'
+            "
+            number-format
+            (keydown)="onDelete($event)"
+            pInputText
+            type="text"
+            name="numberEmployeesAgedLTThirty"
+          />
+        </div>
+      </div>
+      <div class="form-group p-grid">
+        <label class="control-label p-col-9">{{ 'IMPACT_DATA.NUMBER_OF_WOMEN' | translate }}</label>
+        <div class="p-col-3 no-padding">
+          <input
+            (number)="classicImpact.numberOfWomenBoardCompany = $event"
+            [stringToNumber]="
+              classicImpact.numberOfWomenBoardCompany != null
+                ? classicImpact.numberOfWomenBoardCompany.toString(10)
+                : '0'
+            "
+            number-format
+            (keydown)="onDelete($event)"
+            pInputText
+            type="text"
+            name="numberOfWomenBoardCompany"
+          />
+        </div>
+      </div>
+    </p-fieldset>
+    <p-accordion styleClass="accordion-header-btn">
+      <p-accordionTab>
+        <p-header>
+          <div class="p-grid">
+            <div class="p-col-8 accordion-header-title">
+              {{ 'IMPACT_DATA.OTHER_INDICATORS' | translate }}
+            </div>
+            <div class="p-col-4 no-padding" align="right">
+              <button
+                pButton
+                class="orange-border-btn icon-btn"
+                icon="pi pi-plus"
+                (click)="addImpactIndicator()"
+              ></button>
+            </div>
+          </div>
+        </p-header>
+        <div class="section-not-found" *ngIf="otherIndicators.length == 0">
+          {{ 'IMPACT_DATA.NO_INDICATORS_FOUND' | translate }}
+        </div>
+        <p-table
+          #indicatorTable
+          *ngIf="otherIndicators.length != 0"
+          [columns]="colsOtherIndicator"
+          [value]="otherIndicators"
+          [scrollable]="true"
+          scrollHeight="6.25rem"
+          [totalRecords]="otherIndicators.length"
+          [paginator]="true"
+          [rows]="3"
+          (onPage)="onPageChange($event, 'indicator')"
+        >
+          <ng-template pTemplate="caption">
+            <div class="table-search-container">
+              <input
+                type="text"
+                pInputText
+                size="50"
+                [(ngModel)]="indicatorFilterWord"
+                placeholder="Search"
+                (keyup)="filterDataPage('indicator')"
+                class="table-search"
+              />
+            </div>
+          </ng-template>
+          <ng-template pTemplate="header" let-columns>
+            <tr>
+              <th *ngFor="let col of colsOtherIndicator" [pSortableColumn]="col.field">
+                {{ col.header }}
+                <p-sortIcon
+                  [field]="col.field"
+                  ariaLabel="Activate to sort"
+                  ariaLabelDesc="Activate to sort in descending order"
+                  ariaLabelAsc="Activate to sort in ascending order"
+                ></p-sortIcon>
+              </th>
+              <th class="tab-col-btn"></th>
+            </tr>
+          </ng-template>
+          <ng-template pTemplate="body" let-oi let-rowIndex="rowIndex">
+            <tr (dblclick)="editImpactIndicator(oi, rowIndex)">
+              <td>
+                {{ oi.indicator ? oi.indicator.name : '-' }}
+              </td>
+              <td>
+                {{ oi.value ? oi.value : ('-' | numberFormat) }}
+              </td>
+
+              <td class="tab-col-btn">
+                <button
+                  pButton
+                  icon="fa fa-pencil"
+                  class="icon-btn blue-border-btn"
+                  (click)="editImpactIndicator(oi, rowIndex)"
+                ></button>
+              </td>
+            </tr>
+          </ng-template>
+          <ng-template pTemplate="emptymessage" let-columns>
+            <tr class="no-record-found">
+              <td [attr.colspan]="2">
+                {{ 'TABLE.NO_RECORDS_FOUND' | translate }}
+              </td>
+            </tr>
+          </ng-template>
+        </p-table>
+      </p-accordionTab>
+      <p-accordionTab>
+        <p-header>
+          <div class="p-grid">
+            <div class="p-col-8 accordion-header-title">Accident</div>
+            <div class="p-col-4 no-padding" align="right">
+              <button
+                pButton
+                class="orange-border-btn icon-btn"
+                icon="pi pi-plus"
+                (click)="addImpactAccident()"
+              ></button>
+            </div>
+          </div>
+        </p-header>
+        <div class="section-not-found" *ngIf="impactAccidents.length == 0">
+          {{ 'IMPACT_DATA.NO_ACCIDENT_FOUND' | translate }}
+        </div>
+        <p-table
+          #accidentTable
+          *ngIf="impactAccidents.length != 0"
+          [columns]="colsImpactAccidents"
+          [value]="impactAccidents"
+          [scrollable]="true"
+          scrollHeight="6.25rem"
+          [totalRecords]="impactAccidents.length"
+          [paginator]="true"
+          [rows]="3"
+          (onPage)="onPageChange($event, 'accident')"
+        >
+          <ng-template pTemplate="caption">
+            <div class="table-search-container">
+              <input
+                type="text"
+                pInputText
+                size="50"
+                [(ngModel)]="accidentFilterWord"
+                placeholder="Search"
+                (keyup)="filterDataPage('accident')"
+                class="table-search"
+              />
+            </div>
+          </ng-template>
+          <ng-template pTemplate="header" let-columns>
+            <tr>
+              <th *ngFor="let col of colsImpactAccidents" [pSortableColumn]="col.field">
+                {{ col.header }}
+                <p-sortIcon
+                  [field]="col.field"
+                  ariaLabel="Activate to sort"
+                  ariaLabelDesc="Activate to sort in descending order"
+                  ariaLabelAsc="Activate to sort in ascending order"
+                ></p-sortIcon>
+              </th>
+              <th class="tab-col-btn"></th>
+            </tr>
+          </ng-template>
+          <ng-template pTemplate="body" let-ia let-rowIndex="rowIndex">
+            <tr (dblclick)="editImpactAccident(ia, rowIndex)">
+              <td>
+                {{ ia.indicator ? ia.indicator.accidentType : '-' }}
+              </td>
+              <td>
+                {{ ia.numberOfAccident ? ia.numberOfAccident : ('-' | numberFormat) }}
+              </td>
+              <td>
+                <div [froalaView]="ia.comment ? ia.comment : '-'"></div>
+              </td>
+
+              <td class="tab-col-btn">
+                <button
+                  pButton
+                  icon="fa fa-pencil"
+                  class="icon-btn blue-border-btn"
+                  (click)="editImpactAccident(ia, rowIndex)"
+                ></button>
+              </td>
+            </tr>
+          </ng-template>
+          <ng-template pTemplate="emptymessage" let-columns>
+            <tr class="no-record-found">
+              <td [attr.colspan]="2">
+                {{ 'TABLE.NO_RECORDS_FOUND' | translate }}
+              </td>
+            </tr>
+          </ng-template>
+        </p-table>
+      </p-accordionTab>
+    </p-accordion>
+  </div>
+</div>
+<p-footer>
+  <button type="button" pButton label="{{ 'BUTTON.CANCEL' | translate }}" (click)="cancel()" class="gray-btn"></button>
+  <button
+    type="submit"
+    pButton
+    (click)="saveClassicImpact()"
+    label="{{ 'BUTTON.SAVE' | translate }}"
+    class="orange-btn"
+  ></button>
+</p-footer>
+
+<p-toast></p-toast>

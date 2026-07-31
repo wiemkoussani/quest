@@ -1,0 +1,64 @@
+<p-table [value]="massMailInfoList" [responsive]="true" [scrollable]="true" scrollHeight="550px">
+  <ng-template pTemplate="header">
+    <tr class="center-div">
+      <th>Email Address</th>
+      <th>Email Body</th>
+      <th><div class="center-div">Sent</div></th>
+      <th><div class="center-div">Bounced</div></th>
+      <th><div class="center-div">Opened</div></th>
+    </tr>
+  </ng-template>
+  <ng-template pTemplate="body" let-massMailInfo>
+    <tr (dblclick)="openContactInfo(massMailInfo.contactId)">
+      <td>{{ massMailInfo.emailAddress }}</td>
+      <td>
+        <button
+          pButton
+          type="button"
+          icon="fas fa-eye"
+          class="icon-btn blue-border-btn"
+          (click)="preview(massMailInfo.contactId)"
+        ></button>
+      </td>
+      <td>
+        <div class="center-div">
+          <i
+            class="fas"
+            [ngClass]="{
+              'fa-check': massMailInfo?.batchMailReporter?.sent,
+              'fa-times': !massMailInfo?.batchMailReporter?.sent
+            }"
+            [style.color]="massMailInfo?.batchMailReporter?.sent ? 'green' : 'red'"
+          ></i>
+        </div>
+      </td>
+      <td>
+        <div class="center-div">
+          <i
+            class="fas"
+            [ngClass]="{
+              'fa-check': massMailInfo?.batchMailReporter?.bounced,
+              'fa-times': !massMailInfo?.batchMailReporter?.bounced
+            }"
+            [style.color]="massMailInfo?.batchMailReporter?.bounced ? 'green' : 'red'"
+          ></i>
+        </div>
+      </td>
+      <td>
+        <div class="center-div">
+          <i
+            class="fas"
+            [ngClass]="{
+              'fa-check': massMailInfo?.batchMailReporter?.opened,
+              'fa-times': !massMailInfo?.batchMailReporter?.opened
+            }"
+            [style.color]="massMailInfo?.batchMailReporter?.opened ? 'green' : 'red'"
+          ></i>
+        </div>
+      </td>
+    </tr>
+  </ng-template>
+</p-table>
+<p-footer class="p-col-12 footer-dialog">
+  <button type="button" pButton label="close" class="gray-btn" (click)="closeWindow()"></button>
+</p-footer>

@@ -1,0 +1,340 @@
+<page-loader show-loader="loaderPage"></page-loader>
+<scroll-top></scroll-top>
+<form name="roleForm" novalidate>
+<div class="header-view">
+	<h4 class="header-view_title">{{title}}</h4>
+</div>
+<div class="content-view height-all">	
+	<div class="row">
+		<div class="col-md-12">	
+			<div class="new-role-section">	
+				<label class="label-form">Role name <span class="required">*</span></label>
+				<input class="form-control text-width role-input" type="text" placeholder="Role name" name="roleName" ng-model="roleName" ng-change="validateRoleName()" required>
+				<i class="fa fa-user-secret icon-role" aria-hidden="true"></i>
+				<span class="required msg-error"  ng-show="roleAlreadyExists">Role Name is already exist</span>
+				<span class="required msg-error"  ng-show="roleForm.roleName.$invalid && !roleForm.roleName.$pristine">First name is required</span>
+			</div>
+			<!--------------- Fieldset Users --------------->
+			<fieldset class="role-fieldset">
+				<legend >Contacts</legend>
+			  	<div class="form-inline">
+			  	<div class="col-md-6">
+			  			<input type="checkbox" id="showContactModule" class="checkbox" ng-click="addOrRemoveOperation('showContactModule')" ng-checked="checkMethod('showContactModule')">
+						<label class="checkbox-label text_label label-form" for="showContactModule">Show module</label>  
+			  		</div>
+			  		<div class="col-md-6">
+			  			<input type="checkbox" ng-disabled="contactDisabled" id="addContact" class="checkbox" ng-click="addOrRemoveOperation('addContact')" ng-checked="checkMethod('addContact')" >
+						<label class="checkbox-label text_label label-form" for="addContact">Add/Edit contact</label>  
+			  		</div>
+			  		
+			  	</div>
+			  	<div class="form-inline">
+			  	<div class="col-md-6">
+			  			<input type="checkbox" ng-disabled="contactDisabled" id="addCompany" class="checkbox" ng-click="addOrRemoveOperation('addCompany')" ng-checked="checkMethod('addCompany')">
+						<label class="checkbox-label text_label label-form" for="addCompany">Add/Edit company</label>  
+			  		</div>
+			  		<div class="col-md-6">
+			  			<input type="checkbox" ng-disabled="contactDisabled" id="addActivity" class="checkbox" ng-click="addOrRemoveOperation('addActivity')" ng-checked="checkMethod('addActivity')">
+						<label class="checkbox-label text_label label-form" for="addActivity">Add/Edit activity</label>  
+			  		</div>
+			  	</div>
+			  	<div class="form-inline">
+			  	<div class="col-md-6">
+			  			<input type="checkbox" ng-disabled="contactDisabled" id="removeContact" class="checkbox" ng-click="addOrRemoveOperation('removeContact')" ng-checked="checkMethod('removeContact')">
+						<label class="checkbox-label text_label label-form" for="removeContact">Remove contact</label>  
+			  		</div>
+			  	<div class="col-md-6">
+				  		<input type="checkbox" ng-disabled="contactDisabled" id="exportToExcel" class="checkbox" ng-click="addOrRemoveOperation('exportContactsToExcel')" ng-checked="checkMethod('exportContactsToExcel')">
+						<label class="checkbox-label text_label label-form" for="exportToExcel">Export contacts to Excel</label>  
+				  	</div>
+			  	</div>
+			  	<div class="form-inline">
+			  	<div class="col-md-6">
+				  		<input type="checkbox" ng-disabled="contactDisabled" id="importContactsFromExcel" class="checkbox" ng-click="addOrRemoveOperation('importContactsFromExcel')" ng-checked="checkMethod('importContactsFromExcel')">
+						<label class="checkbox-label text_label label-form" for="importContactsFromExcel">Import contacts from Excel</label>  
+				 </div>
+				 <div class="col-md-6">
+				  		<input type="checkbox" ng-disabled="contactDisabled" id="removeActivity" class="checkbox" ng-click="addOrRemoveOperation('removeActivity')" ng-checked="checkMethod('removeActivity')">
+						<label class="checkbox-label text_label label-form" for="removeActivity">Remove activity</label>  
+				 </div>
+				 </div>
+			  </fieldset>
+			  <!-------------------- Fieldset Pipeline  ------------------->
+			  <fieldset class="role-fieldset">
+			  	<legend >Pipeline</legend>
+			  	<div class="form-inline">
+			  		<div class="col-md-6">
+			  			<input type="checkbox" id="showPipelineModule" class="checkbox" ng-click="addOrRemoveOperation('showPipelineModule')" ng-checked="checkMethod('showPipelineModule')">
+						<label class="checkbox-label text_label label-form" for="showPipelineModule">Show module</label>  
+			  		</div>
+			  		<div class="col-md-6">
+			  			<input ng-disabled="pipelineDisabled" type="checkbox" id="addDeal" class="checkbox" ng-click="addOrRemoveOperation('addDeal')" ng-checked="checkMethod('addDeal')">
+						<label class="checkbox-label text_label label-form" for="addDeal">Add/Edit Deal</label>  
+			  		</div>
+			  	</div>
+			  	<div class="form-inline">
+			  		<div class="col-md-6">
+			  			<input type="checkbox" id="removeDeal" class="checkbox" ng-click="addOrRemoveOperation('removeDeal')" ng-checked="checkMethod('removeDeal')">
+						<label class="checkbox-label text_label label-form" for="removeDeal">Remove Deal</label>  
+			  		</div>
+			  		<div class="col-md-6">
+			  			<input ng-disabled="pipelineDisabled" type="checkbox" id="exportDealsToExcel" class="checkbox" ng-click="addOrRemoveOperation('exportDealsToExcel')" ng-checked="checkMethod('exportDealsToExcel')">
+						<label class="checkbox-label text_label label-form" for="exportDealsToExcel">Export deals to excel</label>  
+			  		</div>
+			  	</div>
+			  </fieldset>
+			  <!------- Fieldset Portfolio---- -->
+			  	<fieldset class="role-fieldset">
+			  		<legend >Portfolio</legend>
+			  		<div class="form-inline">
+			  			<div class="col-md-6">
+			  				<input type="checkbox" id="showPortfolioModule" class="checkbox" ng-click="addOrRemoveOperation('showPortfolioModule')" ng-checked="checkMethod('showPortfolioModule')">
+							<label class="checkbox-label text_label label-form" for="showPortfolioModule">Show module</label>  
+			  			</div>
+			  			<div class="col-md-6">
+			  				<input type="checkbox" ng-disabled="portfolioDisabled" id="addActionPlan" class="checkbox" ng-click="addOrRemoveOperation('addActionPlan')" ng-checked="checkMethod('addActionPlan')">
+							<label class="checkbox-label text_label label-form" for="addActionPlan">Add/Edit action plan</label>  
+			  			</div>
+			  		 </div>
+			  		<div class="form-inline">
+			  			<div class="col-md-6">
+			  				<input type="checkbox" ng-disabled="portfolioDisabled" id="addAlert" class="checkbox" ng-click="addOrRemoveOperation('addAlert')" ng-checked="checkMethod('addAlert')">
+							<label class="checkbox-label text_label label-form" for="addAlert">Add/Edit Alert</label>  
+			  			</div>
+			  			<div class="col-md-6">
+			  				<input type="checkbox" ng-disabled="portfolioDisabled" id="addReceivable" class="checkbox" ng-click="addOrRemoveOperation('addReceivable')" ng-checked="checkMethod('addReceivable')">
+							<label class="checkbox-label text_label label-form" for="addReceivable">Add/Edit receivable</label>  
+			  			</div>
+			  		</div>
+			  		
+			  		<div class="form-inline">
+			  			<div class="col-md-6">
+			  				<input type="checkbox" ng-disabled="portfolioDisabled" id="importPortfolioCompaniesFromExcel" class="checkbox" ng-click="addOrRemoveOperation('importPortfolioCompaniesFromExcel')" ng-checked="checkMethod('importPortfolioCompaniesFromExcel')">
+							<label class="checkbox-label text_label label-form" for="importPortfolioCompaniesFromExcel">Import Portfolio Companies</label>  
+			  			</div>
+			  			<div class="col-md-6">
+			  				<input type="checkbox" ng-disabled="portfolioDisabled" id="exportActionPlansToExcel" class="checkbox" ng-click="addOrRemoveOperation('exportActionPlansToExcel')" ng-checked="checkMethod('exportActionPlansToExcel')">
+							<label class="checkbox-label text_label label-form" for="exportActionPlansToExcel">Export Action Plans to Excel</label>  
+			  			</div>
+			  		</div>
+			  		<div class="form-inline">
+			  			<div class="col-md-6">
+			  				<input type="checkbox" ng-disabled="portfolioDisabled" id="editPortfolioCompanies" class="checkbox" ng-click="addOrRemoveOperation('editPortfolioCompanies')" ng-checked="checkMethod('editPortfolioCompanies')">
+							<label class="checkbox-label text_label label-form" for="editPortfolioCompanies">Edit Portfolio Companies</label>  
+			  			</div>
+			  		</div>
+			  	</fieldset>
+			  <!------- Fieldset Funds---- -->
+			  	<fieldset class="role-fieldset">
+			  		<legend >Funds</legend>
+			  		<div class="form-inline">
+			  			<div class="col-md-6">
+			  				<input type="checkbox" id="showFundModule" class="checkbox" ng-click="addOrRemoveOperation('showFundModule')" ng-checked="checkMethod('showFundModule')">
+							<label class="checkbox-label text_label label-form" for="showFundModule">Show module</label>  
+			  			</div>
+			  			<div class="col-md-6">
+			  				<input type="checkbox" ng-disabled="fundDisabled" id="exportFundPortfolioToExcel" class="checkbox" ng-click="addOrRemoveOperation('exportFundPortfolioToExcel')" ng-checked="checkMethod('exportFundPortfolioToExcel')">
+							<label class="checkbox-label text_label label-form" for="exportFundPortfolioToExcel">Export fund Portfolio to Excel</label>  
+			  			</div>
+			  		 </div>
+			  		<div class="form-inline">
+			  			<div class="col-md-6">
+			  				<input type="checkbox" ng-disabled="fundDisabled" id="addFund" class="checkbox" ng-click="addOrRemoveOperation('addFund')" ng-checked="checkMethod('addFund')">
+							<label class="checkbox-label text_label label-form" for="addFund">Add/Edit fund</label>  
+			  			</div>
+			  			<div class="col-md-6">
+			  				<input type="checkbox" ng-disabled="fundDisabled" id="addFundCashflow" class="checkbox" ng-click="addOrRemoveOperation('addFundCashflow')" ng-checked="checkMethod('addFundCashflow')">
+							<label class="checkbox-label text_label label-form" for="addFundCashflow">Add/Edit Fund Cashflows</label>  
+			  			</div>
+			  		</div>
+			  		<div class="form-inline">
+			  			<div class="col-md-6">
+			  				<input type="checkbox" ng-disabled="fundDisabled" id="removeFund" class="checkbox" ng-click="addOrRemoveOperation('removeFund')" ng-checked="checkMethod('removeFund')">
+							<label class="checkbox-label text_label label-form" for="removeFund">Remove fund</label>  
+			  			</div>
+			  			<div class="col-md-6">
+			  				<input type="checkbox" ng-disabled="fundDisabled" id="exportFundCashflowToExcel" class="checkbox" ng-click="addOrRemoveOperation('exportFundCashflowToExcel')" ng-checked="checkMethod('exportFundCashflowToExcel')">
+							<label class="checkbox-label text_label label-form" for="exportFundCashflowToExcel">Export fund cashflow</label>  
+			  			</div>
+			  		</div>
+			  		<div class="form-inline">
+			  			<div class="col-md-6">
+			  				<input type="checkbox" ng-disabled="fundDisabled" id="removeFundCashflow" class="checkbox" ng-click="addOrRemoveOperation('removeFundCashflow')" ng-checked="checkMethod('removeFundCashflow')">
+							<label class="checkbox-label text_label label-form" for="removeFundCashflow">Remove fund cashflow</label>  
+			  			</div>
+			  		</div>
+			  	</fieldset>
+			  <!----------------------- Fieldset Fund Raising------------------>
+			  	<fieldset class="role-fieldset">
+			  	<legend >Fund raising</legend>
+			  	<div class="form-inline">
+			  	<div class="col-md-6">
+			  			<input type="checkbox" id="showFundRaisingModule" class="checkbox" ng-click="addOrRemoveOperation('showFundRaisingModule')" ng-checked="checkMethod('showFundRaisingModule')">
+						<label class="checkbox-label text_label label-form" for="showFundRaisingModule">Show module</label>  
+			  		</div>
+			  		<div class="col-md-6">
+			  			<input type="checkbox" ng-disabled="fundRaisingDisabled" id="addFundRaising" class="checkbox" ng-click="addOrRemoveOperation('addFundRaising')" ng-checked="checkMethod('addFundRaising')">
+						<label class="checkbox-label text_label label-form" for="addFundRaising">Add/Edit fund raising</label>  
+			  	</div>
+			  	</div>
+			  	<div class="form-inline">
+			  		<div class="col-md-6">
+			  			<input type="checkbox" ng-disabled="fundRaisingDisabled" id="addEvent" class="checkbox" ng-click="addOrRemoveOperation('addEvent')" ng-checked="checkMethod('addEvent')">
+						<label class="checkbox-label text_label label-form" for="addEvent">Add event</label>  
+			  		</div>
+			  		<div class="col-md-6">
+			  			<input type="checkbox" ng-disabled="fundRaisingDisabled" id="removeFundRaising" class="checkbox" ng-click="addOrRemoveOperation('removeFundRaising')" ng-checked="checkMethod('removeFundRaising')">
+						<label class="checkbox-label text_label label-form" for="removeFundRaising">Remove fund raising</label>  
+			  		</div>
+			  	</div>
+			  		<div class="form-inline">
+			  		<div class="col-md-6">
+			  			<input type="checkbox" ng-disabled="fundRaisingDisabled" id="exportFundRaisingToExcel" class="checkbox" ng-click="addOrRemoveOperation('exportFundRaisingToExcel')" ng-checked="checkMethod('exportFundRaisingToExcel')">
+						<label class="checkbox-label text_label label-form" for="exportFundRaisingToExcel">Export fund raising</label>  
+			  		</div>
+			  		<div class="col-md-6">
+			  			<input type="checkbox" ng-disabled="fundRaisingDisabled" id="removeEvent" class="checkbox" ng-click="addOrRemoveOperation('removeEvent')" ng-checked="checkMethod('removeEvent')">
+						<label class="checkbox-label text_label label-form" for="removeEvent">Remove event</label>  
+			  		</div>
+			  	</div>
+			  	</fieldset>
+			  	
+			  	<!----------------------- Fieldset Investor------------------>
+			  	<fieldset class="role-fieldset">
+			  	<legend >Investor</legend>
+			  	<div class="form-inline">
+			  	<div class="col-md-6">
+			  			<input type="checkbox" id="showInvestorModule" class="checkbox" ng-click="addOrRemoveOperation('showInvestorModule')" ng-checked="checkMethod('showInvestorModule')">
+						<label class="checkbox-label text_label label-form" for="showInvestorModule">Show module</label>  
+			  	</div>
+			  	<div class="col-md-6">
+			  			<input type="checkbox" ng-disabled="investorDisabled" id="exportInvestorsToExcel" class="checkbox" ng-click="addOrRemoveOperation('exportInvestorsToExcel')" ng-checked="checkMethod('exportInvestorsToExcel')">
+						<label class="checkbox-label text_label label-form" for="exportInvestorsToExcel">Export investors</label>  
+			  	</div>
+			  	</div>
+			  	<div class="form-inline">
+			  	<div class="col-md-6">
+			  			<input type="checkbox" ng-disabled="investorDisabled" id="addInvestor" class="checkbox" ng-click="addOrRemoveOperation('addInvestor')" ng-checked="checkMethod('addInvestor')">
+						<label class="checkbox-label text_label label-form" for="addInvestor">Add/Edit investor</label>  
+			  	</div>
+			  	<div class="col-md-6">
+			  			<input type="checkbox" ng-disabled="investorDisabled" id="importInvestorsFromExcel" class="checkbox" ng-click="addOrRemoveOperation('importInvestorsFromExcel')" ng-checked="checkMethod('importInvestorsFromExcel')">
+						<label class="checkbox-label text_label label-form" for="importInvestorsFromExcel">Import investors</label>  
+			  	</div>
+			  	</div>
+			  	<div class="form-inline">
+			  	<div class="col-md-6">
+			  			<input type="checkbox" ng-disabled="investorDisabled" id="removeInvestor" class="checkbox" ng-click="addOrRemoveOperation('removeInvestor')" ng-checked="checkMethod('removeInvestor')">
+						<label class="checkbox-label text_label label-form" for="removeInvestor">Remove investor</label>  
+			  	</div>
+			  	</div>
+			  	</fieldset>
+			  	
+			  <!-- Fieldset User Management -->
+			   <fieldset class="role-fieldset">
+			  		<legend >User management</legend>
+			  		<div class="form-inline">
+			  		<div class="col-md-6">
+			  			<input type="checkbox" id="showUserManagementModule" class="checkbox" ng-click="addOrRemoveOperation('showUserManagementModule')" ng-checked="checkMethod('showUserManagementModule')">
+						<label class="checkbox-label text_label label-form" for="showUserManagementModule">Show module</label>  
+			  		</div>
+			  			<div class="col-md-6">
+			  				<input type="checkbox" ng-disabled="userManagementDisabled" id="addUser" class="checkbox" ng-click="addOrRemoveOperation('addUser')" ng-checked="checkMethod('addUser')"> 
+							<label class="checkbox-label text_label label-form" for="addUser">Add user</label>  
+			  			</div>
+			  		</div>
+			  		<div class="form-inline">
+			  			<div class="col-md-6">
+			  				<input type="checkbox" ng-disabled="userManagementDisabled" id="updateProfile" class="checkbox" ng-click="addOrRemoveOperation('updateProfile')" ng-checked="checkMethod('updateProfile')">
+							<label class="checkbox-label text_label label-form" for="updateProfile">Update profile</label>  
+			  			</div>
+			  			<div class="col-md-6">
+			  				<input type="checkbox" ng-disabled="userManagementDisabled" id="addRole" class="checkbox" ng-click="addOrRemoveOperation('addRole')" ng-checked="checkMethod('addRole')">
+							<label class="checkbox-label text_label label-form" for="addRole">Add role</label>  
+			  			</div>
+			  		</div>
+			  		<div class="form-inline">
+			  			<div class="col-md-6">
+			  				<input type="checkbox" ng-disabled="userManagementDisabled" id="removeUser" class="checkbox" ng-click="addOrRemoveOperation('removeUser')" ng-checked="checkMethod('removeUser')">
+							<label class="checkbox-label text_label label-form" for="removeUser">Remove user</label>  
+			  			</div>
+			  			<div class="col-md-6">
+			  				<input type="checkbox" ng-disabled="userManagementDisabled" id="removeRole" class="checkbox" ng-click="addOrRemoveOperation('removeRole')" ng-checked="checkMethod('removeRole')">
+							<label class="checkbox-label text_label label-form" for="removeRole">Remove role</label>  
+			  			</div>
+			  		</div>
+			  		<div class="form-inline">
+			  			<div class="col-md-6">
+			  				<input type="checkbox" ng-disabled="userManagementDisabled" id="addPortalInvestor" class="checkbox" ng-click="addOrRemoveOperation('addPortalInvestor')" ng-checked="checkMethod('addPortalInvestor')">
+							<label class="checkbox-label text_label label-form" for="addPortalInvestor">Add portal investor</label>  
+			  			</div>
+			  			<div class="col-md-6">
+			  				<input type="checkbox" ng-disabled="userManagementDisabled" id="editRole" class="checkbox" ng-click="addOrRemoveOperation('editRole')" ng-checked="checkMethod('editRole')">
+							<label class="checkbox-label text_label label-form" for="editRole">Edit role</label>  
+			  			</div>
+			  		</div>
+			  		<div class="form-inline">
+			  			<div class="col-md-6">
+			  				<input type="checkbox" ng-disabled="userManagementDisabled" id="addPortalCompany" class="checkbox" ng-click="addOrRemoveOperation('addPortalCompany')" ng-checked="checkMethod('addPortalCompany')">
+							<label class="checkbox-label text_label label-form" for="addPortalCompany">Add portal company</label>  
+			  			</div>
+			  		</div>
+			  	</fieldset>
+			  	
+			  	<!-- Fieldset Outlook Plugin -->
+			   <fieldset class="role-fieldset">
+			  		<legend >Outlook plugin</legend>
+			  		<div class="form-inline">
+			  		<div class="col-md-6">
+			  			<input type="checkbox" id="showOutlookModule" class="checkbox" ng-click="addOrRemoveOperation('showOutlookModule')" ng-checked="checkMethod('showOutlookModule')">
+						<label class="checkbox-label text_label label-form" for="showOutlookModule">Show module</label>  
+			  		</div>
+			  		</div>
+			  	</fieldset>
+			  	
+			  	<!-- Fieldset Calendar -->
+			   <fieldset class="role-fieldset">
+			  		<legend >Calendar</legend>
+			  		<div class="form-inline">
+			  		<div class="col-md-6">
+			  			<input type="checkbox" id="showCalendarModule" class="checkbox" ng-click="addOrRemoveOperation('showCalendarModule')" ng-checked="checkMethod('showCalendarModule')">
+						<label class="checkbox-label text_label label-form" for="showCalendarModule">Show module</label>  
+			  		</div>
+			  		</div>
+			  	</fieldset>
+			  	
+			  	<!-----------fieldset Parameters -------------->
+			  	<fieldset class="role-fieldset">
+			  		<legend >Parameters</legend>
+			  		<div class="form-inline">
+			  		<div class="col-md-6">
+			  			<input type="checkbox" id="showParametersModule" class="checkbox" ng-click="addOrRemoveOperation('showParametersModule')" ng-checked="checkMethod('showParametersModule')">
+						<label class="checkbox-label text_label label-form" for="showParametersModule">Show module</label>  
+			  		</div>
+			  			<div class="col-md-6">
+			  				<input type="checkbox" ng-disabled="parametersDisabled" id="addParameters" class="checkbox" ng-click="addOrRemoveOperation('addParameters')"  ng-checked="checkMethod('addParameters')">
+							<label class="checkbox-label text_label label-form" for="addParameters">Add parameters</label>  
+			  			</div>
+			  		</div>
+			  		<div class="form-inline">
+			  			<div class="col-md-6">
+			  				<input type="checkbox" ng-disabled="parametersDisabled" id="editParameters" class="checkbox" ng-click="addOrRemoveOperation('editParameters')"  ng-checked="checkMethod('editParameters')">
+							<label class="checkbox-label text_label label-form" for="editParameters">Edit parameters</label>  
+			  			</div>
+			  			<div class="col-md-6">
+			  				<input type="checkbox" ng-disabled="parametersDisabled" id="removeParameters" class="checkbox" ng-click="addOrRemoveOperation('removeParameters')"  ng-checked="checkMethod('removeParameters')">
+							<label class="checkbox-label text_label label-form" for="removeParameters">Remove parameters</label>  
+			  			</div>
+			  		</div>
+			  	</fieldset>
+		</div>
+	</div>
+</div>
+<div class="footer-add-contact" ng-class="{'full-footer':state}">
+	<div class="form-group pull-right">
+   		<input type="button" class="btn btn-default btn-form btn-cancel" value="Cancel" ng-click="cancel()"/>
+   		<input ng-disabled="roleForm.$invalid ||roleAlreadyExists" type="button" class="btn btn-default btn-form btn-save" ng-click="save()" value="Save" />
+ 	</div>
+</div>
+</form>	
+<div notifybar class="notif-comp"></div>

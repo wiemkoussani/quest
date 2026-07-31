@@ -1,0 +1,48 @@
+<div id="dealSourceSelector" class="form-group p-col-12">
+  <label class="control-label required">{{ 'EDIT_DEAL_COMPANY_OVERVIEW.SOURCE_NAME' | translate }}</label>
+  <app-search-auto-complete
+    [searchableEntities]="searchingList"
+    [(model)]="dealSource.source"
+    [searchMethod]="searchService.foundFundsInvestorsOtherCompaniesContactsUsers"
+    [isFieldRequired]="true"
+    [shouldOpenWindow]="featureToggleService.isCompanyPortal()"
+  >
+  </app-search-auto-complete>
+</div>
+
+<div id="dealSourceType" class="form-group p-col-12">
+  <label class="control-label">{{ 'DEAL.SOURCE_TYPE' | translate }} </label>
+
+  <p-autoComplete
+    #searchDirective="searchDirective"
+    #sourceType="ngModel"
+    (completeMethod)="searchDirective.syncSearch($event, parameters, 'value')"
+    (onClear)="dealSource.sourceType = null"
+    [(ngModel)]="dealSource.sourceType"
+    [dropdown]="true"
+    [forceSelection]="true"
+    [minLength]="1"
+    [size]="15"
+    [suggestions]="searchDirective.searchResults"
+    field="value"
+    name="sourceType"
+    search-directive
+  ></p-autoComplete>
+  <!--
+      <div *ngIf="(submitted||sourceType.dirty) && sourceType.invalid"
+              class="msg">
+          {{'REQUIRED.REQUIRED_SOURCE_TYPE' |translate}}
+      </div>-->
+</div>
+
+<p-footer>
+  <button type="button" pButton (click)="cancel()" label="{{ 'BUTTON.CANCEL' | translate }}" class="gray-btn"></button>
+  <button
+    id="saveDealSource"
+    type="button"
+    pButton
+    (click)="save()"
+    label="{{ 'BUTTON.SAVE' | translate }}"
+    class="orange-btn"
+  ></button>
+</p-footer>

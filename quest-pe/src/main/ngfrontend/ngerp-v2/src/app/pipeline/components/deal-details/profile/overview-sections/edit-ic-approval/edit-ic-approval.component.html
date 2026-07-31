@@ -1,0 +1,273 @@
+<form #ICApproval="ngForm">
+  <div class="p-col-12">
+    <div class="overview">
+      <div class="p-grid p-align-center">
+        <div
+          class="form-group p-col-6"
+          *ngIf="!data.isCoIcApproval && data.overviewFieldsState['icApproval'].displayed"
+        >
+          <div class="p-grid btn-inline-input p-align-center">
+            <div id="icApprovalToggleButton" class="p-col-2 no-padding">
+              <p-inputSwitch [(ngModel)]="overviewIcApproval.icApproval" name="icApproval"></p-inputSwitch>
+            </div>
+            <label class="control-label p-col-10">{{ 'DEAL.IC_APPROVAL' | translate }}</label>
+          </div>
+        </div>
+        <div
+          class="form-group p-col-6"
+          *ngIf="data.overviewFieldsState['exchangeRate'].displayed && data.exchangeRate != null"
+        >
+          <div class="p-grid btn-inline-input">
+            <label class="control-label p-col-12"
+              >{{ 'DEAL.EXCHANGE_RATE' | translate }}{{ ' : ' + data.exchangeRate }}
+              <i [pTooltip]="'1 FCY = ' + data.exchangeRate + ' LCY'" class="pi pi-info-circle"></i>
+            </label>
+          </div>
+          <div
+            class="form-group p-col-6"
+            *ngIf="!data.overviewFieldsState['exchangeRate'].displayed || data.exchangeRate == null"
+          >
+            <div class="p-grid btn-inline-input">
+              <label class="control-label p-col-12">{{ 'DEAL.EXCHANGE_RATE' | translate }} Value Not Found!</label>
+            </div>
+          </div>
+        </div>
+        <div
+          class="form-group p-col-6"
+          *ngIf="!data.overviewFieldsState['exchangeRate'].displayed || data.exchangeRate == null"
+        >
+          <div class="p-grid btn-inline-input">
+            <label class="control-label p-col-12">{{ 'DEAL.EXCHANGE_RATE' | translate }} Value Not Found!</label>
+          </div>
+        </div>
+      </div>
+      <!-- try treetable -->
+      <p-treeTable
+        #icApprovalTable
+        [value]="data.icApprovalTree"
+        [columns]="icApprovalColumns"
+        [scrollable]="true"
+        styleClass="tree-table-style"
+        scrollHeight="21.875rem"
+        [rows]="6"
+        [totalRecords]="data.icApprovalInstrumentTypes.length"
+      >
+        <ng-template pTemplate="header">
+          <tr>
+            <th *ngFor="let col of icApprovalColumns">
+              {{ col.header }}
+            </th>
+          </tr>
+        </ng-template>
+        <ng-template pTemplate="body" let-rowNode let-rowData="rowData">
+          <tr
+            (dblclick)="consolLog(rowNode, rowData)"
+            *ngIf="
+              data.configurableFieldsMap.get(rowData.value)?.displayed ||
+              data.configurableFieldsMap.get(rowNode.parent?.data.value)?.displayed
+            "
+          >
+            <td>
+              <p-treeTableToggler [rowNode]="rowNode"></p-treeTableToggler>
+              <label
+                class="control-label"
+                [ngClass]="{ required: data.configurableFieldsMap.get(rowData.value)?.mandatory }"
+                >{{ rowData.value }}</label
+              >
+            </td>
+            <td pEditableColumn>
+              <p-cellEditor>
+                <ng-template pTemplate="input">
+                  <div *ngIf="rowNode.level == 0">
+                    <input
+                      (keydown)="onDelete($event)"
+                      (userInput)="setIcApprovalModelValue(rowData, 0, data.isCoIcApproval, $event)"
+                      [stringToNumber]="
+                        getIcApprovalModelValue(rowData, data.isCoIcApproval, 0) != null
+                          ? getIcApprovalModelValue(rowData, data.isCoIcApproval, 0).toString(10)
+                          : ''
+                      "
+                      name="quasiLcy"
+                      number-format
+                      pInputText
+                      type="text"
+                      (emptyNumber)="emptyIcApprovalsFieldsValidationMap.set(rowData.value + 'Lcy', $event)"
+                      [ngClass]="{
+                        'isInvalid-autocomplete':
+                          data.configurableFieldsMap.get(rowData.value)?.mandatory &&
+                          ((submitted && emptyIcApprovalsFieldsValidationMap.get(rowData.value + 'Lcy')) ||
+                            emptyIcApprovalsFieldsValidationMap.get(rowData.value + 'Lcy'))
+                      }"
+                    />
+                    <div
+                      *ngIf="
+                        data.configurableFieldsMap.get(rowData.value)?.mandatory &&
+                        ((submitted && emptyIcApprovalsFieldsValidationMap.get(rowData.value + 'Lcy')) ||
+                          emptyIcApprovalsFieldsValidationMap.get(rowData.value + 'Lcy'))
+                      "
+                      class="msg"
+                    >
+                      {{ rowData.value }} {{ 'REQUIRED.IS_REQUIRED' | translate }}
+                    </div>
+                  </div>
+                  <div *ngIf="rowNode.level == 1">
+                    <input
+                      (keydown)="onDelete($event)"
+                      (number)="
+                        setSubIcApprovalModelValue(rowData, rowNode.parent.data, 0, data.isCoIcApproval, $event)
+                      "
+                      (changedNumber)="updateIcApprovalModelValue(rowNode.parent.data, data.isCoIcApproval, 0)"
+                      [stringToNumber]="
+                        getSubIcApprovalModelValue(rowData, rowNode.parent.data, data.isCoIcApproval, 0) != null
+                          ? getSubIcApprovalModelValue(rowData, rowNode.parent.data, data.isCoIcApproval, 0).toString(
+                              10
+                            )
+                          : ''
+                      "
+                      name="quasiLcy"
+                      number-format
+                      pInputText
+                      type="text"
+                    />
+                  </div>
+                </ng-template>
+                <ng-template pTemplate="output">
+                  {{
+                    (rowNode.level == 0
+                      ? getIcApprovalModelValue(rowData, data.isCoIcApproval, 0)
+                      : getSubIcApprovalModelValue(rowData, rowNode.parent.data, data.isCoIcApproval, 0)
+                    ) | number
+                  }}
+                  <div
+                    *ngIf="
+                      data.configurableFieldsMap.get(rowData.value)?.mandatory &&
+                      ((submitted && emptyIcApprovalsFieldsValidationMap.get(rowData.value + 'Lcy')) ||
+                        emptyIcApprovalsFieldsValidationMap.get(rowData.value + 'Lcy'))
+                    "
+                    class="msg"
+                  >
+                    {{ rowData.value }} {{ 'REQUIRED.IS_REQUIRED' | translate }}
+                  </div>
+                </ng-template>
+              </p-cellEditor>
+            </td>
+            <td pEditableColumn *ngIf="hasAtLeastOneInstrumentFcy">
+              <p-cellEditor *ngIf="rowData.hasFcy || rowNode.parent?.data?.hasFcy">
+                <ng-template pTemplate="input">
+                  <div *ngIf="rowNode.level == 0">
+                    <input
+                      (keydown)="onDelete($event)"
+                      (userInput)="setIcApprovalModelValue(rowData, 1, data.isCoIcApproval, $event)"
+                      [stringToNumber]="
+                        getIcApprovalModelValue(rowData, data.isCoIcApproval, 1) != null
+                          ? getIcApprovalModelValue(rowData, data.isCoIcApproval, 1).toString(10)
+                          : ''
+                      "
+                      name="quasiLcy"
+                      number-format
+                      pInputText
+                      type="text"
+                      (emptyNumber)="emptyIcApprovalsFieldsValidationMap.set(rowData.value + 'Fcy', $event)"
+                      [ngClass]="{
+                        'isInvalid-autocomplete':
+                          data.configurableFieldsMap.get(rowData.value)?.mandatory &&
+                          ((submitted && emptyIcApprovalsFieldsValidationMap.get(rowData.value + 'Fcy')) ||
+                            emptyIcApprovalsFieldsValidationMap.get(rowData.value + 'Fcy'))
+                      }"
+                    />
+                    <div
+                      *ngIf="
+                        data.configurableFieldsMap.get(rowData.value)?.mandatory &&
+                        ((submitted && emptyIcApprovalsFieldsValidationMap.get(rowData.value + 'Fcy')) ||
+                          emptyIcApprovalsFieldsValidationMap.get(rowData.value + 'Fcy'))
+                      "
+                      class="msg"
+                    >
+                      {{ rowData.value }} {{ 'REQUIRED.IS_REQUIRED' | translate }}
+                    </div>
+                  </div>
+                  <div *ngIf="rowNode.level == 1">
+                    <input
+                      (keydown)="onDelete($event)"
+                      (number)="
+                        setSubIcApprovalModelValue(rowData, rowNode.parent.data, 1, data.isCoIcApproval, $event)
+                      "
+                      (changedNumber)="updateIcApprovalModelValue(rowNode.parent.data, data.isCoIcApproval, 1)"
+                      [stringToNumber]="
+                        getSubIcApprovalModelValue(rowData, rowNode.parent.data, data.isCoIcApproval, 1) != null
+                          ? getSubIcApprovalModelValue(rowData, rowNode.parent.data, data.isCoIcApproval, 1).toString(
+                              10
+                            )
+                          : ''
+                      "
+                      name="quasiLcy"
+                      number-format
+                      pInputText
+                      type="text"
+                    />
+                  </div>
+                </ng-template>
+                <ng-template pTemplate="output">
+                  {{
+                    (rowNode.level == 0
+                      ? getIcApprovalModelValue(rowData, data.isCoIcApproval, 1)
+                      : getSubIcApprovalModelValue(rowData, rowNode.parent.data, data.isCoIcApproval, 1)
+                    ) | number
+                  }}
+                  <div
+                    *ngIf="
+                      data.configurableFieldsMap.get(rowData.value)?.mandatory &&
+                      ((submitted && emptyIcApprovalsFieldsValidationMap.get(rowData.value + 'Fcy')) ||
+                        emptyIcApprovalsFieldsValidationMap.get(rowData.value + 'Fcy'))
+                    "
+                    class="msg"
+                  >
+                    {{ rowData.value }} {{ 'REQUIRED.IS_REQUIRED' | translate }}
+                  </div>
+                </ng-template>
+              </p-cellEditor>
+              <div *ngIf="!rowData.hasFcy && !rowNode.parent?.data?.hasFcy">-</div>
+            </td>
+          </tr>
+        </ng-template>
+        <ng-template pTemplate="footer" let-columns>
+          <tr>
+            <th class="footer">{{ 'TABLE.TOTAL' | translate }}</th>
+            <th class="footer">
+              {{
+                (data.isCoIcApproval ? icApprovalInstrumentTotals.coLcyTotal : icApprovalInstrumentTotals.lcyTotal)
+                  | number
+              }}
+            </th>
+            <th class="footer" *ngIf="hasAtLeastOneInstrumentFcy">
+              {{
+                (data.isCoIcApproval ? icApprovalInstrumentTotals.coFcyTotal : icApprovalInstrumentTotals.fcyTotal)
+                  | number
+              }}
+            </th>
+          </tr>
+        </ng-template>
+      </p-treeTable>
+      <!-- end -->
+    </div>
+  </div>
+</form>
+
+<p-footer id="generalFooter">
+  <button
+    type="button"
+    *ngIf="hasUpdateAccess"
+    (click)="cancel()"
+    pButton
+    label="{{ 'BUTTON.CANCEL' | translate }}"
+    class="gray-btn"
+  ></button>
+  <button
+    type="button"
+    *ngIf="hasUpdateAccess"
+    (click)="save()"
+    pButton
+    label="{{ 'BUTTON.SAVE' | translate }}"
+    class="orange-btn"
+  ></button>
+</p-footer>

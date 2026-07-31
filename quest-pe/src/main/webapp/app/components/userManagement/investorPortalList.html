@@ -1,0 +1,29 @@
+<page-loader show-loader="loaderPage"></page-loader>
+<scroll-top></scroll-top>
+<div class="container-fluid">
+	<div class="row">
+	  <div notifybar class="notif-comp"></div>	
+		<div class="header-view">
+			<h4 class="header-view_title">Investor Portal List</h4>
+			<div class="btn-group pull-right header-btns">
+				<button type="button" class="btn"  ng-click="addInvestor()" ng-if="HasAddPortalInvestorPermission">
+					<svg class="header-btn-icon"  xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20.8 18"><title>users-management</title><g id="Calque_2" data-name="Calque 2"><g id="Layer_1" data-name="Layer 1"><g id="_Groupe_" data-name="<Groupe>"><g id="_Groupe_2" data-name="<Groupe>"><path id="_Tracé_transparent_" data-name="<Tracé transparent>" d="M7.25,7.91A4,4,0,0,0,10.4,6.34a4,4,0,1,0,0-4.77A4,4,0,1,0,7.25,7.91Zm6.3-6A2.06,2.06,0,1,1,11.49,4,2.07,2.07,0,0,1,13.55,1.89Zm-6.3,0A2.06,2.06,0,1,1,5.18,4,2.07,2.07,0,0,1,7.25,1.89Z"></path></g><g id="_Groupe_3" data-name="<Groupe>"><path id="_Tracé_transparent_2" data-name="<Tracé transparent>" d="M13.55,9.8a7.26,7.26,0,0,0-3.15.72A7.25,7.25,0,0,0,0,17.05,1,1,0,0,0,.95,18H19.86a1,1,0,0,0,.95-.95A7.26,7.26,0,0,0,13.55,9.8ZM2,16.11a5.36,5.36,0,0,1,10.55,0Zm12.46,0a7.24,7.24,0,0,0-2.15-4.26,5.36,5.36,0,0,1,6.54,4.26Z"></path></g></g></g></g></svg>
+	  				<span>Add Investor </span>
+	  			</button>
+  			</div>
+		</div>
+		<!-- <div class="col-md-12">	
+			<label class="user-add" ng-click="addUser()">Add user  <i class="fa fa-user-plus" aria-hidden="true"></i></label>
+		</div> -->
+		<div class="col-md-12">	
+			<custom-grid theme="grid-theme" class="scrollable" id="usersGrid" column-defs="columnDefs" data="data" options="options" class="user-grid" ng-if="showGrid"></custom-grid> 
+		</div>
+	</div>
+</div>
+
+<div class="footer-add-contact" ng-class="{'full-footer':state}">
+	<div class="form-group pull-right">
+   		<input type="button" class="btn btn-default btn-form btn-cancel" value="Cancel" ng-click="cancel()"/>
+   		<input type="button" class="btn btn-default btn-form btn-save" value="Save"  ng-click="saveChanges()"/>
+ 		</div>
+</div>

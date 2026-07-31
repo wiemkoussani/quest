@@ -1,0 +1,120 @@
+<!-- Excel sheet indicator -->
+<ng-container *ngIf="isSupported() && isOfType(excelTypes, mimeType)">
+  <div id="sheetSelectorContainer" *ngIf="sheetList.length > 1" class="margin">
+    <label for="sheetSelector">Select Sheet: </label>
+    <select (change)="selectSheet($event.target.value)" id="sheetSelector">
+      <option *ngFor="let sheetName of sheetList" [value]="sheetName">{{ sheetName }}</option>
+    </select>
+  </div>
+</ng-container>
+<div id="documentViewerContainer" class="doc-viewer">
+  <div *ngIf="isLoading" class="loading-indicator">
+    <p-progressSpinner animationDuration=".5s" fill="var(--surface-ground)" strokeWidth="8" styleClass="w-4rem h-4rem">
+    </p-progressSpinner>
+  </div>
+  <div id="documentContent" class="margin">
+    <ng-container *ngIf="isSupported()">
+      <!-- PDF Viewer -->
+      <ng-container *ngIf="mimeType === 'application/pdf'">
+        <div class="pdf-container">
+          <pdf-viewer
+            [autoresize]="true"
+            [fit-to-page]="true"
+            [original-size]="false"
+            [render-text]="true"
+            [show-all]="true"
+            [src]="dataUrl"
+            style="display: block; width: 100%"
+          ></pdf-viewer>
+        </div>
+      </ng-container>
+      <!-- Doc Viewer -->
+      <ng-container *ngIf="isOfType(docTypes, mimeType)">
+        <div [innerHTML]="htmlContent" class="docx-content"></div>
+      </ng-container>
+      <!-- Csv Viewer -->
+      <ng-container *ngIf="mimeType === 'text/csv' && csvData.length > 0">
+        <table class="csv-table">
+          <thead>
+            <tr>
+              <th class="row-label"></th>
+              <th *ngFor="let columnLabel of columnLabels">{{ columnLabel }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let row of csvData; let rowIndex = index">
+              <th class="row-label">{{ rowIndex + 1 }}</th>
+              <td *ngFor="let cell of row">{{ cell }}</td>
+            </tr>
+          </tbody>
+        </table>
+      </ng-container>
+      <!-- Excel Viewer -->
+      <ng-container *ngIf="isOfType(excelTypes, mimeType)">
+        <br />
+        <div>
+          <table *ngIf="sheetContentsList[selectedSheetIndex] && columnLabels.length > 1" class="excel-table">
+            <tr>
+              <th *ngFor="let col of columnLabels">{{ col }}</th>
+            </tr>
+            <tr *ngFor="let row of sheetContentsList[selectedSheetIndex]; let i = index">
+              <td class="number-col">{{ i + 1 }}</td>
+              <ng-container *ngFor="let col of getRowColumnIterator(row); let j = index">
+                <td
+                  [attr.colspan]="row[j] != undefined && row[j].isMergedCell ? row[j].colGroupCount : 1"
+                  [attr.rowspan]="row[j] != undefined && row[j].isMergedCell ? row[j].rowGroupCount : 1"
+                  [ngClass]="{
+                    bold: row[j] != undefined ? row[j].bold : false,
+                    hidden: row[j] != undefined ? row[j].isMergedLinkedCell : false
+                  }"
+                  [style.background-color]="getBackgroundColor(row[j])"
+                  class="data-col"
+                >
+                  <span *ngIf="row[j] != undefined && (row[j].cellType === 0 || row[j].cellType === 2)">
+                    {{ row[j].value | number : '1.2-2' }}
+                  </span>
+                  <span *ngIf="row[j] != undefined && row[j].cellType === 1">
+                    {{ row[j].value }}
+                  </span>
+                </td>
+              </ng-container>
+            </tr>
+          </table>
+        </div>
+      </ng-container>
+      <!-- PowerPoint Viewer -->
+      <ng-container *ngIf="isOfType(pptTypes, mimeType) && pptxSlides.length > 0">
+        <div *ngFor="let slide of pptxSlides; let i = index">
+          <h3>Slide {{ i + 1 }}</h3>
+          <pre>{{ slide }}</pre>
+        </div>
+      </ng-container>
+      <!-- Image Viewer -->
+      <ng-container *ngIf="mimeType?.startsWith('image/')">
+        <div class="image-container">
+          <img [src]="imgUrl" alt="Image preview" />
+        </div>
+      </ng-container>
+      <!-- Text File Viewer -->
+      <ng-container *ngIf="mimeType === 'text/plain'">
+        <p-editor [(ngModel)]="textContent" [readonly]="true"></p-editor>
+      </ng-container>
+      <!-- Xml Viewer -->
+      <ng-container *ngIf="mimeType === 'text/xml'">
+        <pre>{{ xmlContent }}</pre>
+      </ng-container>
+    </ng-container>
+    <ng-container *ngIf="!isLoading && !isSupported()">
+      <p id="unsupportedFileState" class="inline-text">
+        Preview not available for this document type
+        <button
+          (click)="downloadFile()"
+          class="icon-btn blue-border-btn"
+          icon="fas fa-download"
+          pButton
+          pTooltip="Download this version"
+        ></button>
+      </p>
+    </ng-container>
+  </div>
+</div>

@@ -1,0 +1,60 @@
+<div class="p-grid">
+  <div class="form-group p-col-12" id="formShareholder">
+    <label class="control-label required"> {{ 'COMPANY.NAME' | translate }}</label>
+    <div class="p-inputgroup">
+      <p-autoComplete
+        name="shareholder"
+        [(ngModel)]="shareholder.shareholder"
+        [required]="true"
+        #searchDirective="searchDirective"
+        search-directive
+        [suggestions]="searchDirective.searchResults"
+        field="name"
+        (completeMethod)="searchName($event)"
+        [forceSelection]="true"
+        (onClear)="clearItem('Shareholder')"
+        [dropdown]="true"
+        [size]="30"
+        [minLength]="1"
+      >
+      </p-autoComplete>
+      <button
+        type="button"
+        pButton
+        icon="fas fa-user-plus"
+        class="icon-btn blue-border-btn"
+        pTooltip="{{ 'COMPONENT_NAME.ADD_CONTACT' | translate }}"
+        tooltipPosition="top"
+        contact-otherCompany-window-display
+        [dataInput]="windowDisplayConfig.CONTACT_SINGULAR_CONFIG"
+        [(entity)]="shareholder.shareholder"
+        id="addcontactShareholder"
+      ></button>
+
+      <button
+        type="button"
+        pButton
+        icon="far fa-building"
+        class="icon-btn blue-border-btn"
+        pTooltip="{{ 'COMPONENT_NAME.ADD_OTHER_COMPANY' | translate }}"
+        tooltipPosition="top"
+        contact-otherCompany-window-display
+        [dataInput]="windowDisplayConfig.OTHER_COMPANY_SINGULAR_CONFIG"
+        [(entity)]="shareholder.shareholder"
+        id="addcompanyShareholder"
+      ></button>
+    </div>
+  </div>
+</div>
+<p-footer>
+  <button type="button" pButton (click)="cancel()" label="{{ 'BUTTON.CANCEL' | translate }}" class="gray-btn"></button>
+  <button
+    type="button"
+    pButton
+    (click)="saveShareholder()"
+    label="{{ 'BUTTON.SAVE' | translate }}"
+    class="orange-btn"
+    id="saveShareholder"
+  ></button>
+</p-footer>
+<p-toast></p-toast>

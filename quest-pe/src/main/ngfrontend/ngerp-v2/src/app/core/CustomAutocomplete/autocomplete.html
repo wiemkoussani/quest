@@ -1,0 +1,150 @@
+<span [ngClass]="{'p-autocomplete p-component':true,'p-autocomplete-dd':dropdown,'p-autocomplete-multiple':multiple}" [ngStyle]="style" [class]="styleClass">
+
+          <input
+                  *ngIf="!multiple"
+                  #in
+                  [attr.type]="type"
+                  [attr.id]="inputId"
+                  [ngStyle]="inputStyle"
+                  [class]="inputStyleClass"
+                  autocomplete="off"
+                  [attr.required]="required"
+                  [ngClass]="'p-inputtext p-component  p-corner-all p-autocomplete-input'"
+                  [value]="inputFieldValue"
+                  (click)="onInputClick($event)"
+                  (input)="onInput($event)"
+                  (keydown)="onKeydown($event)"
+                  (keyup)="onKeyup($event)"
+                  (focus)="onInputFocus($event)"
+                  (blur)="onInputBlur($event)"
+                  (change)="onInputChange($event)"
+                  (paste)="onInputPaste($event)"
+                  [attr.placeholder]="placeholder"
+                  [attr.size]="size"
+                  [attr.maxlength]="maxlength"
+                  [attr.tabindex]="tabindex"
+                  [readonly]="readonly"
+                  [disabled]="disabled">
+
+          <ul *ngIf="multiple" #multiContainer class="p-autocomplete-multiple-container p-component p-inputtext  p-corner-all" [ngClass]="{'p-disabled':disabled,'p-focus':focus}" (click)="multiIn.focus()">
+                <li #token *ngFor="let val of value" class="p-autocomplete-token p-highlight p-corner-all">
+                    <span class="p-autocomplete-token-icon pi pi-fw pi-times" (click)="removeItem(token)" *ngIf="!disabled"></span>
+                    <span *ngIf="!selectedItemTemplate" class="p-autocomplete-token-label">{{field ? objectUtils.resolveFieldData(val, field): val}}</span>
+                    <ng-container *ngTemplateOutlet="selectedItemTemplate; context: {$implicit: val}"></ng-container>
+                </li>
+
+                <li class="p-autocomplete-input-token">
+                    <input #multiIn [attr.type]="type" [attr.id]="inputId" [disabled]="disabled" [attr.placeholder]="(value&&value.length ? null : placeholder)" [attr.tabindex]="tabindex" (input)="onInput($event)"  (click)="onInputClick($event)" (keydown)="onKeydown($event)" [readonly]="readonly" (keyup)="onKeyup($event)" (focus)="onInputFocus($event)" (blur)="onInputBlur($event)" (change)="onInputChange($event)" (paste)="onInputPaste($event)" autocomplete="off" [ngStyle]="inputStyle" [class]="inputStyleClass" >
+                </li>
+          </ul>
+
+          <i *ngIf="loading" class="p-autocomplete-loader pi pi-spinner pi-spin"></i>
+        <button #ddBtn type="button" pButton icon="pi pi-fw pi-caret-down" class="p-autocomplete-dropdown" [disabled]="disabled"
+        (click)="handleDropdownClick($event)" *ngIf="dropdown"></button>
+
+          <div #panel *ngIf="overlayVisible" class="p-autocomplete-panel p-component p-component-content p-corner-all ui-shadow" [style.max-height]="scrollHeight"  [@overlayAnimation]="'visible'" (@overlayAnimation.start)="onOverlayAnimationStart($event)" (@overlayAnimation.done)="onOverlayAnimationDone($event)">
+                <ul class="p-autocomplete-items p-autocomplete-list p-component-content p-component p-corner-all p-helper-reset">
+                    <!--Suggestions-->
+                    <!--<li *ngIf="suggestions.length >0 "><h4 style="background-color: #EEEEEE;text-align: center;">Contacts</h4></li>-->
+
+                    <!--<li *ngFor="let option of suggestions; let idx = index" [ngClass]="{'p-autocomplete-list-item p-corner-all':true,'p-highlight':(highlightOption==option)}"-->
+                        <!--(mouseenter)="highlightOption=option" (mouseleave)="highlightOption=null" (click)="handleSelectItem(option)">-->
+                        <!--<span *ngIf="!itemTemplate">{{field ? objectUtils.resolveFieldData(option, field) : option.firstName +' '+ option.lastName}}</span>-->
+                        <!--<ng-container *ngTemplateOutlet="itemTemplate; context: {$implicit: option, index: idx}"></ng-container>-->
+                    <!--</li>-->
+
+                    <!--CONTACTS-->
+                    <li *ngIf="contactSuggestions.length >0 ">
+                        <h4>Contacts</h4>
+                    </li>
+
+                    <li *ngFor="let option of contactSuggestions; let idx = index" [ngClass]="{'p-autocomplete-list-item p-corner-all':true,'p-highlight':(contactHighlightOption==option)}"
+                        (mouseenter)="contactHighlightOption=option" (mouseleave)="contactHighlightOption=null" (click)="handleSelectItem(option)">
+                        <span *ngIf="!itemTemplate">{{field ? objectUtils.resolveFieldData(option, field) : option.name}}</span>
+                        <ng-container *ngTemplateOutlet="itemTemplate; context: {$implicit: option, index: idx}"></ng-container>
+                    </li>
+
+                    <!--INVESTORS-->
+                    <li *ngIf="investorSuggestions.length >0 ">
+                        <h4>Investors</h4>
+                    </li>
+
+                    <li *ngFor="let option of investorSuggestions; let idx = index" [ngClass]="{'p-autocomplete-list-item p-corner-all':true,'p-highlight':(investorHighlightOption==option)}"
+                        (mouseenter)="investorHighlightOption=option" (mouseleave)="investorHighlightOption=null" (click)="handleSelectItem(option)">
+                        <span *ngIf="!itemTemplate">{{field ? objectUtils.resolveFieldData(option, field) : option.name}}</span>
+                        <ng-container *ngTemplateOutlet="itemTemplate; context: {$implicit: option, index: idx}"></ng-container>
+                    </li>
+
+                    <!--FUNDS-->
+                    <li *ngIf="fundSuggestions.length >0 ">
+                        <h4>Funds</h4>
+                    </li>
+
+                    <li *ngFor="let option of fundSuggestions; let idx = index" [ngClass]="{'p-autocomplete-list-item p-corner-all':true,'p-highlight':(fundHighlightOption==option)}"
+                        (mouseenter)="fundHighlightOption=option" (mouseleave)="fundHighlightOption=null" (click)="handleSelectItem(option)">
+                        <span *ngIf="!itemTemplate">{{field ? objectUtils.resolveFieldData(option, field) : option.name}}</span>
+                        <ng-container *ngTemplateOutlet="itemTemplate; context: {$implicit: option, index: idx}"></ng-container>
+                    </li>
+
+                    <!--FUNDRAISING-->
+                     <li *ngIf="fundRaisingSuggestions.length >0 ">
+                         <h4>FundRaisings</h4>
+                        </li>
+
+                    <li *ngFor="let option of fundRaisingSuggestions; let idx = index" [ngClass]="{'p-autocomplete-list-item p-corner-all':true,'p-highlight':(fundRaisingHighlightOption==option)}"
+                        (mouseenter)="fundRaisingHighlightOption=option" (mouseleave)="fundRaisingHighlightOption=null" (click)="handleSelectItem(option)">
+                        <span *ngIf="!itemTemplate">{{field ? objectUtils.resolveFieldData(option, field) : option.name}}</span>
+                        <ng-container *ngTemplateOutlet="itemTemplate; context: {$implicit: option, index: idx}"></ng-container>
+                    </li>
+
+                    <!--DEALS-->
+                    <li *ngIf="dealSuggestions.length">
+                        <h4>Deals</h4>
+                    </li>
+
+                    <li *ngFor="let option of dealSuggestions; let idx = index" [ngClass]="{'p-autocomplete-list-item p-corner-all':true,'p-highlight':(dealHighlightOption==option)}"
+                        (mouseenter)="dealHighlightOption=option" (mouseleave)="dealHighlightOption=null" (click)="handleSelectItem(option)">
+                        <span *ngIf="!itemTemplate">{{field ? objectUtils.resolveFieldData(option, field) : option.companyName + ' ( '+ option.fundShortName +' )'}}</span>
+                        <ng-container *ngTemplateOutlet="itemTemplate; context: {$implicit: option, index: idx}"></ng-container>
+                    </li>
+                    <!--Company-->
+                    <li *ngIf="companySuggestions.length >0 ">
+                        <h4>Company</h4>
+                    </li>
+
+                    <li *ngFor="let option of companySuggestions; let idx = index" [ngClass]="{'p-autocomplete-list-item p-corner-all':true,'p-highlight':(companyHighlightOption==option)}"
+                        (mouseenter)="companyHighlightOption=option" (mouseleave)="companyHighlightOption=null" (click)="handleSelectItem(option)">
+                        <span *ngIf="!itemTemplate">{{field ? objectUtils.resolveFieldData(option, field) : option.name}}</span>
+                        <ng-container *ngTemplateOutlet="itemTemplate; context: {$implicit: option, index: idx}"></ng-container>
+                    </li>
+                     <!--OTHER COMPANY-->
+                     <li *ngIf="otherCompanySuggestions.length">
+                         <h4>Other Company</h4></li>
+
+                     <li *ngFor="let option of otherCompanySuggestions; let idx = index" [ngClass]="{'p-autocomplete-list-item p-corner-all':true,'p-highlight':(otherCompanyHighlightOption==option)}"
+                         (mouseenter)="otherCompanyHighlightOption=option" (mouseleave)="otherCompanyHighlightOption=null" (click)="handleSelectItem(option)">
+                         <span *ngIf="!itemTemplate">{{field ? objectUtils.resolveFieldData(option, field) : option.name }}</span>
+                         <ng-container *ngTemplateOutlet="itemTemplate; context: {$implicit: option, index: idx}"></ng-container>
+                     </li>
+
+                      <!--SPV-->
+                    <li *ngIf="spvSuggestions.length >0 ">
+                        <h4>SPV</h4>
+                    </li>
+
+                    <li *ngFor="let option of spvSuggestions; let idx = index" [ngClass]="{'p-autocomplete-list-item p-corner-all':true,'p-highlight':(spvHighlightOption==option)}"
+                        (mouseenter)="spvHighlightOption=option" (mouseleave)="spvHighlightOption=null" (click)="handleSelectItem(option)">
+                        <span *ngIf="!itemTemplate">{{field ? objectUtils.resolveFieldData(option, field) : option.name}}</span>
+                        <ng-container *ngTemplateOutlet="itemTemplate; context: {$implicit: option, index: idx}"></ng-container>
+                    </li>
+                     <!--View all-->
+                     <li>
+                        <h4 class="v-all" (click)="viewAll()">View all</h4></li>
+
+                  <li *ngIf="noResults && emptyMessage" class="p-autocomplete-list-item p-corner-all">{{emptyMessage}}</li>
+
+
+
+                </ul>
+          </div>
+</span>

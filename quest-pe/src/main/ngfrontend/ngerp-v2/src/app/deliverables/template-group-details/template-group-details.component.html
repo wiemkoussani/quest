@@ -1,0 +1,47 @@
+<form #form="ngForm" id="formAddTemplate">
+  <div class="p-grid">
+    <div id="manageTemplateGroupNameSection" class="form-group p-col-12">
+      <label class="control-label required">Name </label>
+      <input
+        #name="ngModel"
+        input-validation
+        #Name
+        (invalidInput)="Name.invalid = $event"
+        name="name"
+        [(ngModel)]="group.name"
+        [class.isInvalid]="(submitted || name.dirty) && name.invalid"
+        required
+      />
+      <div *ngIf="(submitted || name.dirty) && name.invalid" class="msg">Name is required</div>
+    </div>
+
+    <div id="manageTemplateGroupSection" class="form-group p-col-12">
+      <label class="control-label">Templates</label>
+      <div class="p-inputgroup">
+        <div class="form-group p-col-12">
+          <p-autoComplete
+            #searchDirective="searchDirective"
+            search-directive
+            [suggestions]="searchDirective.searchResults"
+            field="name"
+            (completeMethod)="searchDirective.syncSearch($event, parameters.templates, 'name')"
+            [forceSelection]="true"
+            [dropdown]="true"
+            [multiple]="true"
+            [(ngModel)]="group.templates"
+            name="template"
+            [minLength]="1"
+            styleClass="autocomplete"
+            inputStyleClass="autocomplete-input"
+          >
+          </p-autoComplete>
+        </div>
+      </div>
+    </div>
+  </div>
+</form>
+<p-footer id="manageTemplateGroupActions">
+  <button (click)="closeWindow()" class="gray-btn" label="Cancel" pButton type="button"></button>
+  <button (click)="save(Name.invalid)" class="orange-btn" label="Save" pButton type="submit" id="savetemplate"></button>
+</p-footer>
+<p-toast></p-toast>

@@ -1,0 +1,18 @@
+<form #inputForm="ngForm">
+  <div class="inputContainer">
+    <div class="p-grid">
+      <div class="form-group p-col-12">
+        <label class="control-label required">Documents</label>
+        <div class="container">
+          <div
+            document-upload
+            (onUploadFinished)="uploadFinished()"
+            (onDocumentDelete)="uploadFinished()"
+            [documents]="documents"
+          ></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</form>
+<p-toast></p-toast>

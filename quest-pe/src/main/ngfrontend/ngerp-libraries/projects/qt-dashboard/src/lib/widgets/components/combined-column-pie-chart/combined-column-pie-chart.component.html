@@ -1,0 +1,10 @@
+<column-chart-drilldown [ngClass]="{'hidden': !amount}" #barChartDrilldownComponent [chartConfig]="chartConfig" [dataSource]="dataSource" [isLoading]="isLoading$">
+</column-chart-drilldown>
+
+<pie-chart-drilldown [ngClass]="{'hidden': amount}" #pieChartDrilldownComponent  [chartConfig]="chartConfig" [dataSource]="dataSource"  [isLoading]="isLoading$">
+</pie-chart-drilldown>
+
+<div class="item-buttons">
+  <p-selectButton [options]="views" [(ngModel)]="amount" (ngModelChange)="drillUp();reflow()"></p-selectButton>
+</div>
+

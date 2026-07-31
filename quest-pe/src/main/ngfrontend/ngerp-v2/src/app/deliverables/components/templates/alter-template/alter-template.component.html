@@ -1,0 +1,194 @@
+<form name="addTemplateForm" #addTemplateForm="ngForm" id="formAddTemplate">
+  <div class="p-grid scroll-container">
+    <div id="templateNameSection" class="p-col-12">
+      <label class="control-label required"> Template Name </label>
+      <div>
+        <input
+          [(ngModel)]="formTemplate.name"
+          #templateName="ngModel"
+          name="templateName"
+          class="CDinput"
+          type="text"
+          pInputText
+          required
+          [ngClass]="{ isInvalid: (isSaveBtnClicked || templateName.dirty) && templateName.invalid }"
+        />
+        <div *ngIf="templateName.invalid && (isSaveBtnClicked || templateName.dirty)" class="msg">
+          Template name is required
+        </div>
+      </div>
+    </div>
+    <div id="templateCategorySection" class="p-col-12">
+      <label class="control-label"> Template Category </label>
+      <div>
+        <p-dropdown
+          name="templateCategory"
+          [options]="categories"
+          [(ngModel)]="formTemplate.categoryParam"
+          optionLabel="value"
+        ></p-dropdown>
+      </div>
+    </div>
+    <div id="templateDescriptionSection" class="p-col-12">
+      <label class="control-label"> Template Description </label>
+      <div>
+        <div froala-directive [(text)]="formTemplate.description"></div>
+      </div>
+    </div>
+    <div id="templateLayoutSection" class="p-col-12 scroll">
+      <label class="control-label"> Template Layout </label>
+      <div class="p-grid">
+        <div
+          [ngClass]="{ 'layout-selected': layoutSelectionByIndex.get('FULLGROUP_FULLMETRIC') }"
+          class="p-col-6"
+          (click)="onLayoutSelect('FULLGROUP_FULLMETRIC')"
+        >
+          <mat-grid-list cols="1" rowHeight="50px">
+            <mat-grid-tile>
+              <hr />
+              <hr />
+              <hr />
+            </mat-grid-tile>
+            <mat-grid-tile>
+              <hr />
+              <hr />
+              <hr />
+            </mat-grid-tile>
+          </mat-grid-list>
+        </div>
+        <div
+          [ngClass]="{ 'layout-selected': layoutSelectionByIndex.get('FULLGROUP_HALFMETRIC') }"
+          class="p-col-6"
+          (click)="onLayoutSelect('FULLGROUP_HALFMETRIC')"
+        >
+          <mat-grid-list cols="1" rowHeight="50px">
+            <mat-grid-tile [colspan]="1">
+              <mat-grid-list cols="2" rowHeight="50px">
+                <mat-grid-tile [colspan]="1">
+                  <hr />
+                  <hr />
+                  <hr />
+                </mat-grid-tile>
+                <mat-grid-tile [colspan]="1">
+                  <hr />
+                  <hr />
+                  <hr />
+                </mat-grid-tile>
+              </mat-grid-list>
+            </mat-grid-tile>
+            <mat-grid-tile [colspan]="1">
+              <mat-grid-list cols="2" rowHeight="50px">
+                <mat-grid-tile [colspan]="1">
+                  <hr />
+                  <hr />
+                  <hr />
+                </mat-grid-tile>
+                <mat-grid-tile [colspan]="1">
+                  <hr />
+                  <hr />
+                  <hr />
+                </mat-grid-tile>
+              </mat-grid-list>
+            </mat-grid-tile>
+          </mat-grid-list>
+        </div>
+        <div
+          [ngClass]="{ 'layout-selected': layoutSelectionByIndex.get('HALFGROUP_FULLMETRIC') }"
+          class="p-col-6"
+          (click)="onLayoutSelect('HALFGROUP_FULLMETRIC')"
+        >
+          <mat-grid-list cols="2" rowHeight="50px">
+            <mat-grid-tile [colspan]="1">
+              <hr />
+              <hr />
+              <hr />
+            </mat-grid-tile>
+            <mat-grid-tile [colspan]="1">
+              <hr />
+              <hr />
+              <hr />
+            </mat-grid-tile>
+            <mat-grid-tile [colspan]="1">
+              <hr />
+              <hr />
+              <hr />
+            </mat-grid-tile>
+            <mat-grid-tile [colspan]="1">
+              <hr />
+              <hr />
+              <hr />
+            </mat-grid-tile>
+          </mat-grid-list>
+        </div>
+        <div
+          [ngClass]="{ 'layout-selected': layoutSelectionByIndex.get('HALFGROUP_HALFMETRIC') }"
+          class="p-col-6"
+          (click)="onLayoutSelect('HALFGROUP_HALFMETRIC')"
+        >
+          <mat-grid-list cols="2" rowHeight="50px">
+            <mat-grid-tile [colspan]="1">
+              <mat-grid-list cols="2" rowHeight="50px">
+                <mat-grid-tile [colspan]="1">
+                  <hr />
+                  <hr />
+                  <hr />
+                </mat-grid-tile>
+                <mat-grid-tile [colspan]="1">
+                  <hr />
+                  <hr />
+                  <hr />
+                </mat-grid-tile>
+              </mat-grid-list>
+            </mat-grid-tile>
+            <mat-grid-tile [colspan]="1">
+              <mat-grid-list cols="2" rowHeight="50px">
+                <mat-grid-tile [colspan]="1">
+                  <hr />
+                  <hr />
+                  <hr />
+                </mat-grid-tile>
+                <mat-grid-tile [colspan]="1">
+                  <hr />
+                  <hr />
+                  <hr />
+                </mat-grid-tile>
+              </mat-grid-list>
+            </mat-grid-tile>
+            <mat-grid-tile [colspan]="1">
+              <mat-grid-list cols="2" rowHeight="50px">
+                <mat-grid-tile [colspan]="1">
+                  <hr />
+                  <hr />
+                  <hr />
+                </mat-grid-tile>
+                <mat-grid-tile [colspan]="1">
+                  <hr />
+                  <hr />
+                  <hr />
+                </mat-grid-tile>
+              </mat-grid-list>
+            </mat-grid-tile>
+            <mat-grid-tile [colspan]="1">
+              <mat-grid-list cols="2" rowHeight="50px">
+                <mat-grid-tile [colspan]="1">
+                  <hr />
+                  <hr />
+                  <hr />
+                </mat-grid-tile>
+                <mat-grid-tile [colspan]="1">
+                  <hr />
+                  <hr />
+                  <hr />
+                </mat-grid-tile>
+              </mat-grid-list>
+            </mat-grid-tile>
+          </mat-grid-list>
+        </div>
+      </div>
+    </div>
+  </div>
+  <p-footer id="templateActions">
+    <button type="button" pButton (click)="cancel()" label="Cancel" class="gray-btn"></button>
+    <button type="submit" pButton (click)="saveTemplate()" class="orange-btn" label="Save" id="savetemplate"></button>
+  </p-footer>
+</form>

@@ -1,0 +1,750 @@
+<scroll-top></scroll-top>
+<div class="checklist">
+	<div class="header-view clearfx" style="margin-bottom:2px;">
+		<h4 class="header-view_title">Compliance checklist</h4>
+	</div>
+	<div class="container-fluid height-all">
+	<div notifybar class="notif-comp"></div>
+	<accordion id="compliance-checklist" title="Conflicts of interest and kyc/pep clearance" class="main-accordion">
+		<div class="form-inline clearfx">
+			<div class="form-group col-md-6 no-padding-right">
+		  		<label class="label-form label-width control-label">Company name</label>
+		  		<input class="form-control text-width" type="text" placeholder="Company name" name="companyName" ng-model="dealCheckListParameters.companyName" disabled/>
+		 	</div>
+		 	<div class="form-group col-md-6 no-padding-right">
+		  		<label class="label-form label-width control-label">Country</label>
+		  		<input class="form-control text-width" type="text" placeholder="Country" name="country" ng-model="dealCheckListParameters.country.name" disabled/>
+		 	</div>
+		</div>
+		<div class="form-inline clearfx">
+			<div class="form-group col-md-6 no-padding-right comp-select">
+		  		<label class="label-form label-width control-label">Activity<span class="required">*</span></label>
+		  		<ui-select multiple ng-model="dealCheckListParameters.activity" theme="bootstrap" sortable="true" close-on-select="false" ui-select-open-on-focus ng-disabled="true">
+					<ui-select-match placeholder="Internal participants">{{$item.name}}</ui-select-match>
+					<ui-select-choices repeat="activity in dealCheckListParameters.activity |  filter: {owner: $select.search}">
+						<span>{{activity.name}}</span>
+					</ui-select-choices>
+				</ui-select>
+		 	</div>
+		 	<div class="form-group col-md-6 no-padding-right editable-txt">
+						  		<label class="label-form control-label label-width"  >Dropbox Link</label>
+						    	<span class="edt-text" ng-if="!showEditLnk">
+						    		<input ng-model="dealCheckListParameters.dropboxLink" ng-if="dealCheckListParameters.dropboxLink" class="form-control edt-text-width" type="text" placeholder="Dropbox Link" name="dropboxLink"/>  
+						    		<span class="edt-actions">
+						    			<button class="btn btn-success" ng-click="editLink()"><i class="fa fa-check" aria-hidden="true"></i></button>
+						    			<button class="btn btn-danger" ng-click="editLink()"><i class="fa fa-times" aria-hidden="true"></i></button>
+						    		</span>
+						    	</span>
+						    	<span ng-if="showEditLnk">						    	
+							    	<span class="edt-link-label text-primary" >
+							    		{{!dealCheckListParameters.dropboxLink ? "" : dealCheckListParameters.dropboxLink }}					
+							    	</span>
+							    	<a ng-if="dealCheckListParameters.dropboxLink" href="{{dealCheckListParameters.dropboxLink}}" disabled="disabled" target="_blank"><i class="fa fa-external-link" aria-hidden="true"></i></a>
+						    	</span>
+		   </div>
+		</div>
+	</accordion>
+	<div class="col-md-6 section-left">	
+		<!-- ******************************************************************************************************* -->
+		<h4 class="section-title">1. Conflicts of Interests </h4>
+		<p class="rq">Have potential conflicts of interest been identified in connection with:</p>
+		<div class="form-group   clearfx" >
+	  		<label class="label-form checklist-item control-label">Other funds under management</label>
+	  		<span class="pull-right popover-answer">
+				<i class="fa fa-comment response-item" ng-class="{'filled-item':complianceCheckList.conflictsOfInterestsWithOtherFundsUnderManagement.comment.length > 0}" popover-trigger="'outsideClick'" aria-hidden="true" popover-placement="right" uib-popover-template="'conflictsOfInterestsWithOtherFundsUnderManagementComment.html'"></i>	  			
+	  		</span>
+	  		<span class="pull-right popover-answer">	  		
+				<i class="fa fa-question response-item" popover-trigger="'outsideClick'" ng-if="!complianceCheckList.conflictsOfInterestsWithOtherFundsUnderManagement.response" popover-placement="left" uib-popover-template="'conflictsOfInterestsWithOtherFundsUnderManagement.html'"></i>
+				<i class="fa fa-check response-item checked-answer" popover-trigger="'outsideClick'" ng-if="complianceCheckList.conflictsOfInterestsWithOtherFundsUnderManagement.response=='YES'" popover-placement="left" uib-popover-template="'conflictsOfInterestsWithOtherFundsUnderManagement.html'"></i>
+				<i class="fa fa-times response-item bg-no" popover-trigger="'outsideClick'" ng-if="complianceCheckList.conflictsOfInterestsWithOtherFundsUnderManagement.response=='NO'"  popover-placement="left" uib-popover-template="'conflictsOfInterestsWithOtherFundsUnderManagement.html'"></i>
+				<i class="fa fa-refresh response-item bg-ongoing" popover-trigger="'outsideClick'" ng-if="complianceCheckList.conflictsOfInterestsWithOtherFundsUnderManagement.response=='ONGOING'" popover-placement="left" uib-popover-template="'conflictsOfInterestsWithOtherFundsUnderManagement.html'"></i>
+				<i class="fa fa-ban response-item bg-na" popover-trigger="'outsideClick'" ng-if="complianceCheckList.conflictsOfInterestsWithOtherFundsUnderManagement.response=='N_A'" popover-placement="left" uib-popover-template="'conflictsOfInterestsWithOtherFundsUnderManagement.html'"></i>	  			
+	  		</span>
+	  		<script type="text/ng-template" id="conflictsOfInterestsWithOtherFundsUnderManagement.html">
+				<check-list-item name="conflictsOfInterestsWithOtherFundsUnderManagement" ng-model="complianceCheckList.conflictsOfInterestsWithOtherFundsUnderManagement.response" is-disabled="false"></check-list-item>
+    		</script>
+    		<script type="text/ng-template" id="conflictsOfInterestsWithOtherFundsUnderManagementComment.html">
+				<comment-item name="conflictsOfInterestsWithOtherFundsUnderManagementComment" ng-model="complianceCheckList.conflictsOfInterestsWithOtherFundsUnderManagement.comment" is-disabled="false"></comment-item>
+    		</script>
+		</div>
+		<!-- ******************************************************************************************************** -->
+		<div class="form-group   clearfx" >
+	  		<label class="label-form checklist-item control-label">Other investee companies</label>
+	  		<span class="pull-right popover-answer">
+				<i class="fa fa-comment response-item" ng-class="{'filled-item':complianceCheckList.conflictsOfInterestsWithOtherInvesteeCompanies.comment.length > 0}" popover-trigger="'outsideClick'" aria-hidden="true" popover-placement="right" uib-popover-template="'conflictsOfInterestsWithOtherInvesteeCompaniesComment.html'"></i>	  	
+	  		</span>
+	  		<span class="pull-right popover-answer">	  		
+	  			<i class="fa fa-question response-item" popover-trigger="'outsideClick'" ng-if="!complianceCheckList.conflictsOfInterestsWithOtherInvesteeCompanies.response" popover-placement="left" uib-popover-template="'conflictsOfInterestsWithOtherInvesteeCompanies.html'"></i>
+				<i class="fa fa-check response-item checked-answer" popover-trigger="'outsideClick'" ng-if="complianceCheckList.conflictsOfInterestsWithOtherInvesteeCompanies.response=='YES'" popover-placement="left" uib-popover-template="'conflictsOfInterestsWithOtherInvesteeCompanies.html'"></i>
+				<i class="fa fa-times response-item bg-no" popover-trigger="'outsideClick'" ng-if="complianceCheckList.conflictsOfInterestsWithOtherInvesteeCompanies.response=='NO'"  popover-placement="left" uib-popover-template="'conflictsOfInterestsWithOtherInvesteeCompanies.html'"></i>
+				<i class="fa fa-refresh response-item bg-ongoing" popover-trigger="'outsideClick'" ng-if="complianceCheckList.conflictsOfInterestsWithOtherInvesteeCompanies.response=='ONGOING'" popover-placement="left" uib-popover-template="'conflictsOfInterestsWithOtherInvesteeCompanies.html'"></i>
+				<i class="fa fa-ban response-item bg-na" popover-trigger="'outsideClick'" ng-if="complianceCheckList.conflictsOfInterestsWithOtherInvesteeCompanies.response=='N_A'" popover-placement="left" uib-popover-template="'conflictsOfInterestsWithOtherInvesteeCompanies.html'"></i>	  					
+	  		</span>
+	  		<script type="text/ng-template" id="conflictsOfInterestsWithOtherInvesteeCompanies.html">
+				<check-list-item name="conflictsOfInterestsWithOtherInvesteeCompanies" ng-model="complianceCheckList.conflictsOfInterestsWithOtherInvesteeCompanies.response" is-disabled="false"></check-list-item>
+    		</script>
+    		<script type="text/ng-template" id="conflictsOfInterestsWithOtherInvesteeCompaniesComment.html">
+				<comment-item name="conflictsOfInterestsWithOtherInvesteeCompaniesComment" ng-model="complianceCheckList.conflictsOfInterestsWithOtherInvesteeCompanies.comment" is-disabled="false"></comment-item>
+    		</script>
+		</div>
+		<!-- ********************************************************************************************************** -->
+		<div class="form-group   clearfx" >
+	  		<label class="label-form checklist-item control-label">Members of the staff</label>
+	  		<span class="pull-right popover-answer">
+				<i class="fa fa-comment response-item" ng-class="{'filled-item':complianceCheckList.conflictsOfInterestsWithMembersOfTheStaff.comment.length > 0}" popover-trigger="'outsideClick'" aria-hidden="true" popover-placement="right" uib-popover-template="'conflictsOfInterestsWithMembersOfTheStaffComment.html'"></i>	  			
+	  		</span>
+	  		<span class="pull-right popover-answer">	  		
+	  			<i class="fa fa-question response-item" popover-trigger="'outsideClick'" ng-if="!complianceCheckList.conflictsOfInterestsWithMembersOfTheStaff.response" popover-placement="left" uib-popover-template="'conflictsOfInterestsWithMembersOfTheStaff.html'"></i>
+				<i class="fa fa-check response-item checked-answer" popover-trigger="'outsideClick'" ng-if="complianceCheckList.conflictsOfInterestsWithMembersOfTheStaff.response=='YES'" popover-placement="left" uib-popover-template="'conflictsOfInterestsWithMembersOfTheStaff.html'"></i>
+				<i class="fa fa-times response-item bg-no" popover-trigger="'outsideClick'" ng-if="complianceCheckList.conflictsOfInterestsWithMembersOfTheStaff.response=='NO'"  popover-placement="left" uib-popover-template="'conflictsOfInterestsWithMembersOfTheStaff.html'"></i>
+				<i class="fa fa-refresh response-item bg-ongoing" popover-trigger="'outsideClick'" ng-if="complianceCheckList.conflictsOfInterestsWithMembersOfTheStaff.response=='ONGOING'" popover-placement="left" uib-popover-template="'conflictsOfInterestsWithMembersOfTheStaff.html'"></i>
+				<i class="fa fa-ban response-item bg-na" popover-trigger="'outsideClick'" ng-if="complianceCheckList.conflictsOfInterestsWithMembersOfTheStaff.response=='N_A'" popover-placement="left" uib-popover-template="'conflictsOfInterestsWithMembersOfTheStaff.html'"></i>	  					
+	  		</span>
+	  		<script type="text/ng-template" id="conflictsOfInterestsWithMembersOfTheStaff.html">
+				<check-list-item name="conflictsOfInterestsWithMembersOfTheStaff" ng-model="complianceCheckList.conflictsOfInterestsWithMembersOfTheStaff.response" is-disabled="false"></check-list-item>
+    		</script>
+    		<script type="text/ng-template" id="conflictsOfInterestsWithMembersOfTheStaffComment.html">
+				<comment-item name="conflictsOfInterestsWithMembersOfTheStaffComment" ng-model="complianceCheckList.conflictsOfInterestsWithMembersOfTheStaff.comment" is-disabled="false"></comment-item>
+    		</script>
+		</div>
+		<!-- ********************************************************************************************************** -->
+		<div class="form-group   clearfx" >
+	  		<label class="label-form checklist-item control-label">LPs of funds under management</label>
+	  		<span class="pull-right popover-answer">
+				<i class="fa fa-comment response-item" ng-class="{'filled-item':complianceCheckList.conflictsOfInterestsWithLPsOfFundsUnderManagement.comment.length > 0}" popover-trigger="'outsideClick'" aria-hidden="true" popover-placement="right" uib-popover-template="'conflictsOfInterestsWithLPsOfFundsUnderManagementComment.html'"></i>	  			
+	  		</span>
+	  		<span class="pull-right popover-answer">	  		
+	  			<i class="fa fa-question response-item" popover-trigger="'outsideClick'" ng-if="!complianceCheckList.conflictsOfInterestsWithLPsOfFundsUnderManagement.response" popover-placement="left" uib-popover-template="'conflictsOfInterestsWithLPsOfFundsUnderManagement.html'"></i>
+				<i class="fa fa-check response-item checked-answer" popover-trigger="'outsideClick'" ng-if="complianceCheckList.conflictsOfInterestsWithLPsOfFundsUnderManagement.response=='YES'" popover-placement="left" uib-popover-template="'conflictsOfInterestsWithLPsOfFundsUnderManagement.html'"></i>
+				<i class="fa fa-times response-item bg-no" popover-trigger="'outsideClick'" ng-if="complianceCheckList.conflictsOfInterestsWithLPsOfFundsUnderManagement.response=='NO'"  popover-placement="left" uib-popover-template="'conflictsOfInterestsWithLPsOfFundsUnderManagement.html'"></i>
+				<i class="fa fa-refresh response-item bg-ongoing" popover-trigger="'outsideClick'" ng-if="complianceCheckList.conflictsOfInterestsWithLPsOfFundsUnderManagement.response=='ONGOING'" popover-placement="left" uib-popover-template="'conflictsOfInterestsWithLPsOfFundsUnderManagement.html'"></i>
+				<i class="fa fa-ban response-item bg-na" popover-trigger="'outsideClick'" ng-if="complianceCheckList.conflictsOfInterestsWithLPsOfFundsUnderManagement.response=='N_A'" popover-placement="left" uib-popover-template="'conflictsOfInterestsWithLPsOfFundsUnderManagement.html'"></i>	  					
+	  		</span>
+	  		<script type="text/ng-template" id="conflictsOfInterestsWithLPsOfFundsUnderManagement.html">
+				<check-list-item name="conflictsOfInterestsWithLPsOfFundsUnderManagement" ng-model="complianceCheckList.conflictsOfInterestsWithLPsOfFundsUnderManagement.response" is-disabled="false"></check-list-item>
+    		</script>
+    		<script type="text/ng-template" id="conflictsOfInterestsWithLPsOfFundsUnderManagementComment.html">
+				<comment-item name="conflictsOfInterestsWithLPsOfFundsUnderManagementComment" ng-model="complianceCheckList.conflictsOfInterestsWithLPsOfFundsUnderManagement.comment" is-disabled="false"></comment-item>
+    		</script>
+		</div>
+		<!-- ********************************************************************************************************** -->
+		<div class="form-group   clearfx" >
+	  		<label class="label-form checklist-item control-label">Other? (Please specify)</label>
+	  		<span class="pull-right popover-answer">
+				<i class="fa fa-comment response-item" ng-class="{'filled-item':complianceCheckList.conflictsOfInterestsWithOther.comment.length > 0}" popover-trigger="'outsideClick'" aria-hidden="true" popover-placement="right" uib-popover-template="'conflictsOfInterestsWithOtherComment.html'"></i>	  			
+	  		</span>
+	  		<span class="pull-right popover-answer">	  		
+	  			<i class="fa fa-question response-item" popover-trigger="'outsideClick'" ng-if="!complianceCheckList.conflictsOfInterestsWithOther.response" popover-placement="left" uib-popover-template="'conflictsOfInterestsWithOther.html'"></i>
+				<i class="fa fa-check response-item checked-answer" popover-trigger="'outsideClick'" ng-if="complianceCheckList.conflictsOfInterestsWithOther.response=='YES'" popover-placement="left" uib-popover-template="'conflictsOfInterestsWithOther.html'"></i>
+				<i class="fa fa-times response-item bg-no" popover-trigger="'outsideClick'" ng-if="complianceCheckList.conflictsOfInterestsWithOther.response=='NO'"  popover-placement="left" uib-popover-template="'conflictsOfInterestsWithOther.html'"></i>
+				<i class="fa fa-refresh response-item bg-ongoing" popover-trigger="'outsideClick'" ng-if="complianceCheckList.conflictsOfInterestsWithOther.response=='ONGOING'" popover-placement="left" uib-popover-template="'conflictsOfInterestsWithOther.html'"></i>
+				<i class="fa fa-ban response-item bg-na" popover-trigger="'outsideClick'" ng-if="complianceCheckList.conflictsOfInterestsWithOther.response=='N_A'" popover-placement="left" uib-popover-template="'conflictsOfInterestsWithOther.html'"></i>	  					
+	  		</span>
+	  		<script type="text/ng-template" id="conflictsOfInterestsWithOther.html">
+				<check-list-item name="conflictsOfInterestsWithOther" ng-model="complianceCheckList.conflictsOfInterestsWithOther.response" is-disabled="false"></check-list-item>
+    		</script>
+    		
+    		<script type="text/ng-template" id="conflictsOfInterestsWithOtherComment.html">
+				<comment-item name="conflictsOfInterestsWithOtherComment" ng-model="complianceCheckList.conflictsOfInterestsWithOther.comment" is-disabled="false"></comment-item>
+    		</script>
+		</div>
+		<!-- ********************************************************************************************************** -->
+		<p class="checklist-item rq">If you responded "YES" to any of the above questions, please go to <b>section 3.</b></p>
+		<h4 class="section-title">2. Compliance / Risk assessment</h4>
+		<div class="form-group clearfx cmbx-comp no-padding-left" >
+	  		<label class="label-form checklist-item control-label">KYC Risk</label>
+	  		<ui-select class="pull-right" ng-model="complianceCheckList.kycRisk"  theme="selectize" title="KYC Risk" name="kycRisk" ng-disabled="false">
+				<ui-select-match placeholder="KYC Risk" ng-click="$select.clear($event)">{{$select.selected}}
+					                        <a title="Clear" id="cancel" class="fa fa-times clear-button" ng-click="$select.clear($event);"></a></ui-select-match>
+				</ui-select-match>
+				<ui-select-choices repeat="kyc in kycRisk | filter: $select.search">
+					<span ng-bind-html="kyc | highlight: $select.search"></span>
+				</ui-select-choices>
+	 		</ui-select>
+		</div>
+		<!-- ********************************************************************************************************** -->
+		<div class="form-group   clearfx" >
+	  		<label class="label-form checklist-item control-label">Was an Internet research made</label>
+	  		<span class="pull-right popover-answer">	  		
+	  			<i class="fa fa-question response-item" popover-trigger="'outsideClick'" ng-if="!complianceCheckList.wasAnInternetResearchMade.response" popover-placement="left" uib-popover-template="'wasAnInternetResearchMade.html'"></i>
+				<i class="fa fa-check response-item checked-answer" popover-trigger="'outsideClick'" ng-if="complianceCheckList.wasAnInternetResearchMade.response=='YES'" popover-placement="left" uib-popover-template="'wasAnInternetResearchMade.html'"></i>
+				<i class="fa fa-times response-item bg-no" popover-trigger="'outsideClick'" ng-if="complianceCheckList.wasAnInternetResearchMade.response=='NO'"  popover-placement="left" uib-popover-template="'wasAnInternetResearchMade.html'"></i>
+				<i class="fa fa-refresh response-item bg-ongoing" popover-trigger="'outsideClick'" ng-if="complianceCheckList.wasAnInternetResearchMade.response=='ONGOING'" popover-placement="left" uib-popover-template="'wasAnInternetResearchMade.html'"></i>
+				<i class="fa fa-ban response-item bg-na" popover-trigger="'outsideClick'" ng-if="complianceCheckList.wasAnInternetResearchMade.response=='N_A'" popover-placement="left" uib-popover-template="'wasAnInternetResearchMade.html'"></i>	  					
+	  		</span>
+	  		<script type="text/ng-template" id="wasAnInternetResearchMade.html">
+				<check-list-item name="wasAnInternetResearchMade" ng-model="complianceCheckList.wasAnInternetResearchMade.response" is-disabled="false"></check-list-item>
+    		</script>
+		</div>
+		<!-- ********************************************************************************************************** -->
+		<div class="form-group   clearfx" >
+	  		<label class="label-form checklist-item control-label">Was a World Compliance research made
+			<br/>(Please print the output of World Compliance in pdf)</label>
+	  		<span class="pull-right popover-answer">	  		
+	  			<i class="fa fa-question response-item" popover-trigger="'outsideClick'" ng-if="!complianceCheckList.wasWorldComplianceResearchMade.response" popover-placement="left" uib-popover-template="'wasWorldComplianceResearchMade.html'"></i>
+				<i class="fa fa-check response-item checked-answer" popover-trigger="'outsideClick'" ng-if="complianceCheckList.wasWorldComplianceResearchMade.response=='YES'" popover-placement="left" uib-popover-template="'wasWorldComplianceResearchMade.html'"></i>
+				<i class="fa fa-times response-item bg-no" popover-trigger="'outsideClick'" ng-if="complianceCheckList.wasWorldComplianceResearchMade.response=='NO'"  popover-placement="left" uib-popover-template="'wasWorldComplianceResearchMade.html'"></i>
+				<i class="fa fa-refresh response-item bg-ongoing" popover-trigger="'outsideClick'" ng-if="complianceCheckList.wasWorldComplianceResearchMade.response=='ONGOING'" popover-placement="left" uib-popover-template="'wasWorldComplianceResearchMade.html'"></i>
+				<i class="fa fa-ban response-item bg-na" popover-trigger="'outsideClick'" ng-if="complianceCheckList.wasWorldComplianceResearchMade.response=='N_A'" popover-placement="left" uib-popover-template="'wasWorldComplianceResearchMade.html'"></i>	  					
+	  		</span>
+	  		<script type="text/ng-template" id="wasWorldComplianceResearchMade.html">
+				<check-list-item name="wasWorldComplianceResearchMade" ng-model="complianceCheckList.wasWorldComplianceResearchMade.response" is-disabled="false"></check-list-item>
+    		</script>
+		</div>
+		<!-- ********************************************************************************************************** -->
+		<p class="rq">Have potential issues been identified with connection with:</p>
+		<div class="form-group   clearfx" >
+	  		<label class="label-form checklist-item control-label">Reputation of sponsors</label>
+	  		<span class="pull-right popover-answer">
+				<i class="fa fa-comment response-item" ng-class="{'filled-item':complianceCheckList.complianceRiskAssessmentWithReputationOfSponsors.comment.length > 0}" popover-trigger="'outsideClick'" aria-hidden="true"  popover-placement="right" uib-popover-template="'complianceRiskAssessmentWithReputationOfSponsorsComment.html'"></i>	  			
+	  		</span>
+	  		<span class="pull-right popover-answer">	  		
+	  			<i class="fa fa-question response-item" popover-trigger="'outsideClick'" ng-if="!complianceCheckList.complianceRiskAssessmentWithReputationOfSponsors.response" popover-placement="left" uib-popover-template="'complianceRiskAssessmentWithReputationOfSponsors.html'"></i>
+				<i class="fa fa-check response-item checked-answer" popover-trigger="'outsideClick'" ng-if="complianceCheckList.complianceRiskAssessmentWithReputationOfSponsors.response=='YES'" popover-placement="left" uib-popover-template="'complianceRiskAssessmentWithReputationOfSponsors.html'"></i>
+				<i class="fa fa-times response-item bg-no" popover-trigger="'outsideClick'" ng-if="complianceCheckList.complianceRiskAssessmentWithReputationOfSponsors.response=='NO'"  popover-placement="left" uib-popover-template="'complianceRiskAssessmentWithReputationOfSponsors.html'"></i>
+				<i class="fa fa-refresh response-item bg-ongoing" popover-trigger="'outsideClick'" ng-if="complianceCheckList.complianceRiskAssessmentWithReputationOfSponsors.response=='ONGOING'" popover-placement="left" uib-popover-template="'complianceRiskAssessmentWithReputationOfSponsors.html'"></i>
+				<i class="fa fa-ban response-item bg-na" popover-trigger="'outsideClick'" ng-if="complianceCheckList.complianceRiskAssessmentWithReputationOfSponsors.response=='N_A'" popover-placement="left" uib-popover-template="'complianceRiskAssessmentWithReputationOfSponsors.html'"></i>	  					
+	  		</span>
+	  		<script type="text/ng-template" id="complianceRiskAssessmentWithReputationOfSponsors.html">
+				<check-list-item name="complianceRiskAssessmentWithReputationOfSponsors" ng-model="complianceCheckList.complianceRiskAssessmentWithReputationOfSponsors.response" is-disabled="false"></check-list-item>
+    		</script>
+    		
+    		<script type="text/ng-template" id="complianceRiskAssessmentWithReputationOfSponsorsComment.html">
+				<comment-item name="complianceRiskAssessmentWithReputationOfSponsorsComment" ng-model="complianceCheckList.complianceRiskAssessmentWithReputationOfSponsors.comment" is-disabled="false"></comment-item>
+    		</script>
+		</div>
+		<!-- ********************************************************************************************************** -->
+		<div class="form-group   clearfx" >
+	  		<label class="label-form checklist-item control-label">Reputation of managers</label>
+	  		<span class="pull-right popover-answer">
+				<i class="fa fa-comment response-item" ng-class="{'filled-item':complianceCheckList.complianceRiskAssessmentWithReputationOfManagers.comment.length > 0}" popover-trigger="'outsideClick'" aria-hidden="true" popover-placement="right" uib-popover-template="'complianceRiskAssessmentWithReputationOfManagersComment.html'"></i>	  			
+	  		</span>
+	  		<span class="pull-right popover-answer">	  		
+	  			<i class="fa fa-question response-item" popover-trigger="'outsideClick'" ng-if="!complianceCheckList.complianceRiskAssessmentWithReputationOfManagers.response" popover-placement="left" uib-popover-template="'complianceRiskAssessmentWithReputationOfManagers.html'"></i>
+				<i class="fa fa-check response-item checked-answer" popover-trigger="'outsideClick'" ng-if="complianceCheckList.complianceRiskAssessmentWithReputationOfManagers.response=='YES'" popover-placement="left" uib-popover-template="'complianceRiskAssessmentWithReputationOfManagers.html'"></i>
+				<i class="fa fa-times response-item bg-no" popover-trigger="'outsideClick'" ng-if="complianceCheckList.complianceRiskAssessmentWithReputationOfManagers.response=='NO'"  popover-placement="left" uib-popover-template="'complianceRiskAssessmentWithReputationOfManagers.html'"></i>
+				<i class="fa fa-refresh response-item bg-ongoing" popover-trigger="'outsideClick'" ng-if="complianceCheckList.complianceRiskAssessmentWithReputationOfManagers.response=='ONGOING'" popover-placement="left" uib-popover-template="'complianceRiskAssessmentWithReputationOfManagers.html'"></i>
+				<i class="fa fa-ban response-item bg-na" popover-trigger="'outsideClick'" ng-if="complianceCheckList.complianceRiskAssessmentWithReputationOfManagers.response=='N_A'" popover-placement="left" uib-popover-template="'complianceRiskAssessmentWithReputationOfManagers.html'"></i>	  					
+	  		</span>
+	  		<script type="text/ng-template" id="complianceRiskAssessmentWithReputationOfManagers.html">
+				<check-list-item name="complianceRiskAssessmentWithReputationOfManagers" ng-model="complianceCheckList.complianceRiskAssessmentWithReputationOfManagers.response" is-disabled="false"></check-list-item>
+    		</script>
+    		
+    		<script type="text/ng-template" id="complianceRiskAssessmentWithReputationOfManagersComment.html">
+				<comment-item name="complianceRiskAssessmentWithReputationOfManagersComment" ng-model="complianceCheckList.complianceRiskAssessmentWithReputationOfManagers.comment" is-disabled="false"></comment-item>
+    		</script>
+		</div>
+		<!-- ********************************************************************************************************** -->
+		<div class="form-group   clearfx" >
+	  		<label class="label-form checklist-item control-label">The proper identification of all Ultimate Beneficial Owners (UBOs) holding 10% or more</label>
+	  		<span class="pull-right popover-answer">
+				<i class="fa fa-comment response-item" ng-class="{'filled-item':complianceCheckList.complianceRiskAssessmentWithProperIdentification.comment.length > 0}" popover-trigger="'outsideClick'" aria-hidden="true" popover-placement="right" uib-popover-template="'complianceRiskAssessmentWithProperIdentificationComment.html'"></i>	  			
+	  		</span>
+	  		<span class="pull-right popover-answer">	  		
+	  			<i class="fa fa-question response-item" popover-trigger="'outsideClick'" ng-if="!complianceCheckList.complianceRiskAssessmentWithProperIdentification.response" popover-placement="left" uib-popover-template="'complianceRiskAssessmentWithProperIdentification.html'"></i>
+				<i class="fa fa-check response-item checked-answer" popover-trigger="'outsideClick'" ng-if="complianceCheckList.complianceRiskAssessmentWithProperIdentification.response=='YES'" popover-placement="left" uib-popover-template="'complianceRiskAssessmentWithProperIdentification.html'"></i>
+				<i class="fa fa-times response-item bg-no" popover-trigger="'outsideClick'" ng-if="complianceCheckList.complianceRiskAssessmentWithProperIdentification.response=='NO'"  popover-placement="left" uib-popover-template="'complianceRiskAssessmentWithProperIdentification.html'"></i>
+				<i class="fa fa-refresh response-item bg-ongoing" popover-trigger="'outsideClick'" ng-if="complianceCheckList.complianceRiskAssessmentWithProperIdentification.response=='ONGOING'" popover-placement="left" uib-popover-template="'complianceRiskAssessmentWithProperIdentification.html'"></i>
+				<i class="fa fa-ban response-item bg-na" popover-trigger="'outsideClick'" ng-if="complianceCheckList.complianceRiskAssessmentWithProperIdentification.response=='N_A'" popover-placement="left" uib-popover-template="'complianceRiskAssessmentWithProperIdentification.html'"></i>	  					
+	  		</span>
+	  		<script type="text/ng-template" id="complianceRiskAssessmentWithProperIdentification.html">
+				<check-list-item name="complianceRiskAssessmentWithProperIdentification" ng-model="complianceCheckList.complianceRiskAssessmentWithProperIdentification.response" is-disabled="false"></check-list-item>
+    		</script>
+    		
+    		<script type="text/ng-template" id="complianceRiskAssessmentWithProperIdentificationComment.html">
+				<comment-item name="complianceRiskAssessmentWithProperIdentificationComment" ng-model="complianceCheckList.complianceRiskAssessmentWithProperIdentification.comment" is-disabled="false"></comment-item>
+    		</script>
+		</div>
+		<!-- ********************************************************************************************************** -->
+		<div class="form-group   clearfx" >
+	  		<label class="label-form checklist-item control-label"> The existence of PEP(s) among the UBOs</label>
+	  		<span class="pull-right popover-answer">
+				<i class="fa fa-comment response-item" ng-class="{'filled-item':complianceCheckList.complianceRiskAssessmentWithExistenceOfPEP.comment.length > 0}" popover-trigger="'outsideClick'" aria-hidden="true" popover-placement="right" uib-popover-template="'complianceRiskAssessmentWithExistenceOfPEPComment.html'"></i>	  			
+	  		</span>
+	  		<span class="pull-right popover-answer">	  		
+	  			<i class="fa fa-question response-item" popover-trigger="'outsideClick'" ng-if="!complianceCheckList.complianceRiskAssessmentWithExistenceOfPEP.response" popover-placement="left" uib-popover-template="'complianceRiskAssessmentWithExistenceOfPEP.html'"></i>
+				<i class="fa fa-check response-item checked-answer" popover-trigger="'outsideClick'" ng-if="complianceCheckList.complianceRiskAssessmentWithExistenceOfPEP.response=='YES'" popover-placement="left" uib-popover-template="'complianceRiskAssessmentWithExistenceOfPEP.html'"></i>
+				<i class="fa fa-times response-item bg-no" popover-trigger="'outsideClick'" ng-if="complianceCheckList.complianceRiskAssessmentWithExistenceOfPEP.response=='NO'"  popover-placement="left" uib-popover-template="'complianceRiskAssessmentWithExistenceOfPEP.html'"></i>
+				<i class="fa fa-refresh response-item bg-ongoing" popover-trigger="'outsideClick'" ng-if="complianceCheckList.complianceRiskAssessmentWithExistenceOfPEP.response=='ONGOING'" popover-placement="left" uib-popover-template="'complianceRiskAssessmentWithExistenceOfPEP.html'"></i>
+				<i class="fa fa-ban response-item bg-na" popover-trigger="'outsideClick'" ng-if="complianceCheckList.complianceRiskAssessmentWithExistenceOfPEP.response=='N_A'" popover-placement="left" uib-popover-template="'complianceRiskAssessmentWithExistenceOfPEP.html'"></i>	 
+	  		</span>
+	  		<script type="text/ng-template" id="complianceRiskAssessmentWithExistenceOfPEP.html">
+				<check-list-item name="complianceRiskAssessmentWithExistenceOfPEP" ng-model="complianceCheckList.complianceRiskAssessmentWithExistenceOfPEP.response" is-disabled="false"></check-list-item>
+    		</script>
+    		
+    		<script type="text/ng-template" id="complianceRiskAssessmentWithExistenceOfPEPComment.html">
+				<comment-item name="complianceRiskAssessmentWithExistenceOfPEPComment" ng-model="complianceCheckList.complianceRiskAssessmentWithExistenceOfPEP.comment" is-disabled="false"></comment-item>
+    		</script>
+		</div>
+		<!-- ********************************************************************************************************** -->
+		<div class="form-group   clearfx" >
+	  		<label class="label-form checklist-item control-label">Other? (Please specify)</label>
+	  		<span class="pull-right popover-answer">
+				<i class="fa fa-comment response-item" ng-class="{'filled-item':complianceCheckList.complianceRiskAssessmentWithOther.comment.length > 0}" popover-trigger="'outsideClick'" aria-hidden="true" popover-placement="right" uib-popover-template="'complianceRiskAssessmentWithOtherComment.html'"></i>	  			
+	  		</span>
+	  		<span class="pull-right popover-answer">	  		
+	  			<i class="fa fa-question response-item" popover-trigger="'outsideClick'" ng-if="!complianceCheckList.complianceRiskAssessmentWithOther.response" popover-placement="left" uib-popover-template="'complianceRiskAssessmentWithOther.html'"></i>
+				<i class="fa fa-check response-item checked-answer" popover-trigger="'outsideClick'" ng-if="complianceCheckList.complianceRiskAssessmentWithOther.response=='YES'" popover-placement="left" uib-popover-template="'complianceRiskAssessmentWithOther.html'"></i>
+				<i class="fa fa-times response-item bg-no" popover-trigger="'outsideClick'" ng-if="complianceCheckList.complianceRiskAssessmentWithOther.response=='NO'"  popover-placement="left" uib-popover-template="'complianceRiskAssessmentWithOther.html'"></i>
+				<i class="fa fa-refresh response-item bg-ongoing" popover-trigger="'outsideClick'" ng-if="complianceCheckList.complianceRiskAssessmentWithOther.response=='ONGOING'" popover-placement="left" uib-popover-template="'complianceRiskAssessmentWithOther.html'"></i>
+				<i class="fa fa-ban response-item bg-na" popover-trigger="'outsideClick'" ng-if="complianceCheckList.complianceRiskAssessmentWithOther.response=='N_A'" popover-placement="left" uib-popover-template="'complianceRiskAssessmentWithOther.html'"></i>	 
+	  		</span>
+	  		<script type="text/ng-template" id="complianceRiskAssessmentWithOther.html">
+				<check-list-item name="complianceRiskAssessmentWithOther" ng-model="complianceCheckList.complianceRiskAssessmentWithOther.response" is-disabled="false"></check-list-item>
+    		</script>
+    		
+    		<script type="text/ng-template" id="complianceRiskAssessmentWithOtherComment.html">
+				<comment-item name="complianceRiskAssessmentWithOtherComment" ng-model="complianceCheckList.complianceRiskAssessmentWithOther.comment" is-disabled="false"></comment-item>
+    		</script>
+		</div>
+		<!-- ********************************************************************************************************** -->
+		<p class="checklist-item rq">If the KYC risk is "High", or if you responded "YES" to any of the above questions, please go to <b>section 4</b></p>
+		<h4 class="section-title">3. Conflict of interests management</h4>
+		 <div class="form-group clearfx">					 
+			   <label class="label-form checklist-item-sm control-label">
+	  			Elaborate on the nature of the potential conflicts of interest
+<!-- 	  			<i class="fa fa-ellipsis-h more-information"  -->
+<!-- 	  			   uib-tooltip="Elaborate on the nature of the potential conflicts of interest." -->
+<!-- 	  			   tooltip-placement="top-left" -->
+<!-- 	  			   tooltip-trigger="'mouseenter'" -->
+<!--              	   aria-hidden="true"></i> -->
+	  			<br/>
+				<span class="sub-label">
+					(you can elaborate in a separate document)
+				</span>
+			</label>	
+				<div class="form-group pull-right no-padding-right">
+							<div class="froala-editor textarea-comp">
+						 		<textarea froala="froalaOptions" ng-model="complianceCheckList.elaborateOnNatureOfPotentialConflictsOfInterest"></textarea>
+								<a href ng-click="getTextEditor('elaborateOnNatureOfPotentialConflictsOfInterest')"><i class="fa fa-ellipsis-h text-editor" aria-hidden="true"   ></i></a>
+							</div>
+						<span class="required msg-error"
+						ng-if="deal.soughtTransaction.length > 7000">Text too long</span>
+						<span class="required msg-error"
+							ng-if="termsheet && !deal.soughtTransaction">This field is
+												required to go to the requested status</span>
+				</div>
+		 </div>
+		
+		<!-- ********************************************************************************************************** -->
+		 <div class="form-group clearfx">					 
+			  <label class="label-form checklist-item-sm control-label">
+	  			Proposed ways to deal with the potential conflict of interests
+<!-- 	  			<i class="fa fa-ellipsis-h more-information"  -->
+<!-- 	  			   uib-tooltip="Proposed ways to deal with the potential conflict of interests." -->
+<!-- 	  			   tooltip-placement="top-left" -->
+<!-- 	  			   tooltip-trigger="'mouseenter'" -->
+<!--              	   aria-hidden="true"></i> -->
+	  			<br/>
+	  			<span class="sub-label">	  			
+	  				(you can elaborate in a separate document)
+	  			</span>
+	  		    </label>
+				<div class="form-group pull-right no-padding-right">
+							<div class="froala-editor textarea-comp">
+						 		<textarea froala="froalaOptions" ng-model="complianceCheckList.proposedWaysToDealWithPotentialConflictOfInterests"></textarea>
+								<a href ng-click="getTextEditor('proposedWaysToDealWithPotentialConflictOfInterests')"><i class="fa fa-ellipsis-h text-editor" aria-hidden="true"   ></i></a>
+							</div>
+						<span class="required msg-error"
+						ng-if="deal.soughtTransaction.length > 7000">Text too long</span>
+						<span class="required msg-error"
+							ng-if="termsheet && !deal.soughtTransaction">This field is
+												required to go to the requested status</span>
+				</div>
+		 </div>
+		<!-- ********************************************************************************************************** -->
+		<h4 class="section-title">4. Compliance Issues</h4>
+		 <div class="form-group clearfx">					 
+			<label class="label-form checklist-item-sm control-label">
+	  			Name of the UBOs owning more than 10% of the capital
+<!-- 	  			<i class="fa fa-ellipsis-h more-information"  -->
+<!-- 	  			   uib-tooltip="Name of the UBOs owning more than 10% of the capital." -->
+<!-- 	  			   tooltip-placement="top-left" -->
+<!-- 	  			   tooltip-trigger="'mouseenter'" -->
+<!--              	   aria-hidden="true"></i> -->
+				<span class="sub-label">
+					(UBO= Ultimate Beneficial Owners)
+				</span>
+			 	
+	  		  </label>
+			  <div class="form-group pull-right no-padding-right">
+							<div class="froala-editor textarea-comp">
+						 		<textarea froala="froalaOptions" ng-model="complianceCheckList.nameOfUBOsOwningMoreThan10PercentOfCapital"></textarea>
+								<a href ng-click="getTextEditor('nameOfUBOsOwningMoreThan10PercentOfCapital')"><i class="fa fa-ellipsis-h text-editor" aria-hidden="true"   ></i></a>
+							</div>
+						<span class="required msg-error"
+						ng-if="deal.soughtTransaction.length > 7000">Text too long</span>
+						<span class="required msg-error"
+							ng-if="termsheet && !deal.soughtTransaction">This field is
+												required to go to the requested status</span>
+			  </div>
+		 </div>
+		<!-- ********************************************************************************************************** -->
+		 <div class="form-group clearfx">					 
+			<label class="label-form checklist-item-sm control-label">Findings 
+				<span class="sub-label">
+					(you can elaborate in a separate document)
+				</span>
+	  		</label>
+			  <div class="form-group pull-right no-padding-right">
+							<div class="froala-editor textarea-comp">
+						 		<textarea froala="froalaOptions" ng-model="complianceCheckList.findingsAboutCompany"></textarea>
+								<a href ng-click="getTextEditor('findingsAboutCompany')"><i class="fa fa-ellipsis-h text-editor" aria-hidden="true"   ></i></a>
+							</div>
+						<span class="required msg-error"
+						ng-if="deal.soughtTransaction.length > 7000">Text too long</span>
+						<span class="required msg-error"
+							ng-if="termsheet && !deal.soughtTransaction">This field is
+												required to go to the requested status</span>
+			  </div>
+		 </div>
+		<!-- ********************************************************************************************************** -->
+		 <div class="form-group clearfx">					 
+			<label class="label-form checklist-item-sm control-label">Reputational / KYC issues?
+	  		</label>
+			  <div class="form-group pull-right no-padding-right">
+							<div class="froala-editor textarea-comp">
+						 		<textarea froala="froalaOptions" ng-model="complianceCheckList.reputationalKYCIssues"></textarea>
+								<a href ng-click="getTextEditor('reputationalKYCIssues')"><i class="fa fa-ellipsis-h text-editor" aria-hidden="true"   ></i></a>
+							</div>
+						<span class="required msg-error"
+						ng-if="deal.soughtTransaction.length > 7000">Text too long</span>
+						<span class="required msg-error"
+							ng-if="termsheet && !deal.soughtTransaction">This field is
+												required to go to the requested status</span>
+			  </div>
+		 </div>
+		<!-- ********************************************************************************************************** -->
+		 <div class="form-group clearfx">					 
+			<label class="label-form checklist-item-sm control-label">PEP(s) issues?
+	  		</label>
+			  <div class="form-group pull-right no-padding-right">
+							<div class="froala-editor textarea-comp">
+						 		<textarea froala="froalaOptions" ng-model="complianceCheckList.pepIssues"></textarea>
+								<a href ng-click="getTextEditor('pepIssues')"><i class="fa fa-ellipsis-h text-editor" aria-hidden="true"   ></i></a>
+							</div>
+						<span class="required msg-error"
+						ng-if="deal.soughtTransaction.length > 7000">Text too long</span>
+						<span class="required msg-error"
+							ng-if="termsheet && !deal.soughtTransaction">This field is
+												required to go to the requested status</span>
+			  </div>
+		 </div>
+		<!-- ********************************************************************************************************** -->
+		 <div class="form-group clearfx">					 
+			<label class="label-form checklist-item-sm control-label">The following items must be addressed before the Final Clearance
+	  		</label>
+			  <div class="form-group pull-right no-padding-right">
+							<div class="froala-editor textarea-comp">
+						 		<textarea froala="froalaOptions" ng-model="complianceCheckList.complianceIssuesMustBeAddressedBeforeTheFinalClearance"></textarea>
+								<a href ng-click="getTextEditor('complianceIssuesMustBeAddressedBeforeTheFinalClearance')"><i class="fa fa-ellipsis-h text-editor" aria-hidden="true"   ></i></a>
+							</div>
+						<span class="required msg-error"
+						ng-if="deal.soughtTransaction.length > 7000">Text too long</span>
+						<span class="required msg-error"
+							ng-if="termsheet && !deal.soughtTransaction">This field is
+												required to go to the requested status</span>
+			  </div>
+		 </div>
+		<!-- ********************************************************************************************************** -->
+<!-- 		<div class="form-group   clearfx" > -->
+<!-- 	  		<label class="label-form checklist-item control-label">Clearance -->
+<!-- 	  		</label> -->
+<!-- 	  		<span class="pull-right">	  		 -->
+<!-- 		  		<input ng-disabled="false" ng-model="complianceCheckList.complianceIssuesClearance" class="form-control text-width check-item-text" type="text" placeholder="Clearance" name="clearance" /> -->
+<!-- 	  		</span> -->
+<!-- 		</div> -->
+		<!-- ********************************************************************************************************** -->
+<!-- 		<div class="form-group   clearfx" > -->
+<!-- 	  		<label class="label-form checklist-item control-label">Date -->
+<!-- 	  		</label> -->
+<!-- 	  		<span class="pull-right">	  		 -->
+<!-- 		  		<input ng-disabled="false" ng-model="complianceCheckList.complianceIssuesDate" type="text" class="form-control check-item-text date-contact text-width-date" uib-datepicker-popup="dd/MM/yyyy" ui-mask="99/99/9999" model-view-value="true" show-button-bar="false" datepicker-options="{showWeeks:false}"  name="complianceDate" is-open="opened1" popup-placement="bottom-left"/> -->
+<!-- 		        <span class="input-group-btn"> -->
+<!-- 		      	  <button type="button" class="btn btn-default btn-icon  " ng-click="opened1 = !opened1"> -->
+<!-- 		      	  	<i class="glyphicon glyphicon-calendar"></i> -->
+<!-- 		      	  </button> -->
+<!-- 		        </span> -->
+<!-- 	  		</span> -->
+<!-- 		</div> -->
+		<!-- ********************************************************************************************************** -->
+<!-- 		<div class="form-group   clearfx" > -->
+<!-- 	  		<label class="label-form checklist-item control-label">Fouding Partner name -->
+<!-- 	  		</label> -->
+<!-- 	  		<span class="pull-right">	  		 -->
+<!-- 		  		<input ng-disabled="false" ng-model="complianceCheckList.foudingPartnerName" class="form-control text-width check-item-text" type="text" placeholder="Fouding Partner name" name="clearance" /> -->
+<!-- 	  		</span> -->
+<!-- 		</div> -->
+		<!-- ********************************************************************************************************** -->
+<!-- 		<div class="form-group   clearfx" > -->
+<!-- 	  		<label class="label-form checklist-item-sm control-label">Should be submitted to the Compliance Officer -->
+<!-- 	  		</label> -->
+<!-- 	  		<span class="pull-right">	  		 -->
+<!-- 		  		<input ng-disabled="false" ng-model="complianceCheckList.shouldBeSubmittedToComplianceOfficer" class="form-control text-width check-item-text" type="text" placeholder="Should be submitted to the Compliance Officer" name="clearance11"/> -->
+<!-- 	  		</span> -->
+<!-- 		</div> -->
+		<!-- ********************************************************************************************************** -->
+	</div>
+	
+	<div class="col-md-6 no-padding-right">
+		<h4 class="section-title">5. Fund limits</h4>
+	    <div class="form-group clearfx">					 
+			    <label class="label-form checklist-item-sm control-label">What are the Fund’s country limits? What is the current % reached after the investment?</label>	
+				<div class="form-group pull-right no-padding-right">
+							<div class="froala-editor textarea-comp">
+						 		<textarea froala="froalaOptions" ng-model="complianceCheckList.whatAreTheFundCountryLimits"></textarea>
+								<a href ng-click="getTextEditor('whatAreTheFundCountryLimits')"><i class="fa fa-ellipsis-h text-editor" aria-hidden="true"   ></i></a>
+							</div>
+						<span class="required msg-error"
+						ng-if="deal.soughtTransaction.length > 7000">Text too long</span>
+						<span class="required msg-error"
+							ng-if="termsheet && !deal.soughtTransaction">This field is
+												required to go to the requested status</span>
+				</div>
+		</div>
+		<!-- ********************************************************************************************************** -->
+		    <div class="form-group clearfx">					 
+			    <label class="label-form checklist-item-sm control-label">What are the Fund’s country limits? What is the current % reached after the investment?</label>	
+				<div class="form-group pull-right no-padding-right">
+							<div class="froala-editor textarea-comp">
+						 		<textarea froala="froalaOptions" ng-model="complianceCheckList.whatIsTheFundSectorLimit"></textarea>
+								<a href ng-click="getTextEditor('whatIsTheFundSectorLimit')"><i class="fa fa-ellipsis-h text-editor" aria-hidden="true"   ></i></a>
+							</div>
+						<span class="required msg-error"
+						ng-if="deal.soughtTransaction.length > 7000">Text too long</span>
+						<span class="required msg-error"
+							ng-if="termsheet && !deal.soughtTransaction">This field is
+												required to go to the requested status</span>
+				</div>
+		    </div>
+		<!-- ********************************************************************************************************** -->
+		 <div class="form-group clearfx">					 
+			    <label class="label-form checklist-item-sm control-label">
+	  			What are the Fund’s minimum and maximum tickets? What is the amount of the investment?
+			    </label>	
+				<div class="form-group pull-right no-padding-right">
+							<div class="froala-editor textarea-comp">
+						 		<textarea froala="froalaOptions" ng-model="complianceCheckList.whatAreTheFundMinimumAndMaximumTickets"></textarea>
+								<a href ng-click="getTextEditor('whatAreTheFundMinimumAndMaximumTickets')"><i class="fa fa-ellipsis-h text-editor" aria-hidden="true"   ></i></a>
+							</div>
+						<span class="required msg-error"
+						ng-if="deal.soughtTransaction.length > 7000">Text too long</span>
+						<span class="required msg-error"
+							ng-if="termsheet && !deal.soughtTransaction">This field is
+												required to go to the requested status</span>
+				</div>
+		    </div>
+		<!-- ********************************************************************************************************** -->
+		 <div class="form-group clearfx">					 
+			    <label class="label-form checklist-item-sm control-label">
+	  			What is the maximum allowed % for a single investment per total funds size? How much does the Investment represent per the total size of the fund?
+			    </label>	
+				<div class="form-group pull-right no-padding-right">
+							<div class="froala-editor textarea-comp">
+						 		<textarea froala="froalaOptions" ng-model="complianceCheckList.maximumAllowedPercentForSingleInvestmentPerTotalFundsSize"></textarea>
+								<a href ng-click="getTextEditor('maximumAllowedPercentForSingleInvestmentPerTotalFundsSize')"><i class="fa fa-ellipsis-h text-editor" aria-hidden="true"   ></i></a>
+							</div>
+						<span class="required msg-error"
+						ng-if="deal.soughtTransaction.length > 7000">Text too long</span>
+						<span class="required msg-error"
+							ng-if="termsheet && !deal.soughtTransaction">This field is
+												required to go to the requested status</span>
+				</div>
+		    </div>
+		<!-- ********************************************************************************************************** -->
+		 <div class="form-group clearfx">					 
+			    <label class="label-form checklist-item-sm control-label">	
+			    In case of Co/Cross-Investment, what are the rules for Co/Cross-Investment for the Fund? Does the investment respect these rules?
+    			</label>	
+				<div class="form-group pull-right no-padding-right">
+							<div class="froala-editor textarea-comp">
+						 		<textarea froala="froalaOptions" ng-model="complianceCheckList.whatAreTheRulesForCoCrossInvestmentForTheFund"></textarea>
+								<a href ng-click="getTextEditor('whatAreTheRulesForCoCrossInvestmentForTheFund')"><i class="fa fa-ellipsis-h text-editor" aria-hidden="true"   ></i></a>
+							</div>
+						<span class="required msg-error"
+						ng-if="deal.soughtTransaction.length > 7000">Text too long</span>
+						<span class="required msg-error"
+							ng-if="termsheet && !deal.soughtTransaction">This field is
+												required to go to the requested status</span>
+				</div>
+		   </div>
+		<!-- ********************************************************************************************************** -->
+		 <div class="form-group clearfx">					 
+			    <label class="label-form checklist-item-sm control-label">Does the investment imply directly or indirectly any prohibited activity?</label>	
+				<div class="form-group pull-right no-padding-right">
+							<div class="froala-editor textarea-comp">
+						 		<textarea froala="froalaOptions" ng-model="complianceCheckList.doesInvestmentImplyDirectlyOrIndirectlyAnyProhibitedActivity"></textarea>
+								<a href ng-click="getTextEditor('doesInvestmentImplyDirectlyOrIndirectlyAnyProhibitedActivity')"><i class="fa fa-ellipsis-h text-editor" aria-hidden="true"   ></i></a>
+							</div>
+						<span class="required msg-error"
+						ng-if="deal.soughtTransaction.length > 7000">Text too long</span>
+						<span class="required msg-error"
+							ng-if="termsheet && !deal.soughtTransaction">This field is
+												required to go to the requested status</span>
+				</div>
+		  </div>
+		<!-- ********************************************************************************************************** -->
+		<div class="form-group clearfx cmbx-comp no-padding-left" >
+	  		<label class="label-form checklist-item control-label">Environmental Classification</label>
+	  		<ui-select class="pull-right" ng-model="complianceCheckList.environmentalClassification"  theme="selectize" title="Environmental Classification" name="environmentalClassification" ng-disabled="false">
+				<ui-select-match placeholder="Environmental Classification" ng-click="$select.clear($event)">{{$select.selected}}
+					                        <a title="Clear" id="cancel" class="fa fa-times clear-button" ng-click="$select.clear($event);"></a></ui-select-match>
+				</ui-select-match>
+				<ui-select-choices repeat="envClsf in environmentalClassification | filter: $select.search">
+					<span ng-bind-html="envClsf | highlight: $select.search"></span>
+				</ui-select-choices>
+	 		</ui-select>
+		</div>
+		<!-- ********************************************************************************************************** -->
+		<div class="form-group clearfx cmbx-comp no-padding-left" >
+	  		<label class="label-form checklist-item control-label">Governance Classification</label>
+	  		<ui-select class="pull-right" ng-model="complianceCheckList.governanceClassification"  theme="selectize" title="Governance Classification" name="governanceClassification" ng-disabled="false">
+				<ui-select-match placeholder="Governance Classification" ng-click="$select.clear($event)">{{$select.selected}}
+					                        <a title="Clear" id="cancel" class="fa fa-times clear-button" ng-click="$select.clear($event);"></a></ui-select-match>
+				</ui-select-match>
+				<ui-select-choices repeat="govClsf in governanceClassification | filter: $select.search">
+					<span ng-bind-html="govClsf | highlight: $select.search"></span>
+				</ui-select-choices>
+	 		</ui-select>
+		</div>
+		<!-- ********************************************************************************************************** -->
+		<h4 class="section-title">6. Clearance</h4>
+<!-- 		<div class="form-group   clearfx" > -->
+<!-- 	  		<label class="label-form checklist-item control-label">Founding Partner Name -->
+<!-- 	  		</label> -->
+<!-- 	  		<span class="pull-right">	  		 -->
+<!-- 		  		<input ng-model="complianceCheckList.foundingPartnerName" class="form-control text-width check-item-text" type="text" placeholder="Founding Partner Name" name="foundingPartnerName" ng-disabled="false"/> -->
+<!-- 	  		</span> -->
+<!-- 		</div> -->
+		<!-- ********************************************************************************************************** -->
+<!-- 		<div class="form-group clearfx" > -->
+<!-- 	  		<label class="label-form checklist-item control-label">Has the Compliance Dept. been notified</label> -->
+<!-- 	  		<span class="ch-radio-input pull-right">	  		 -->
+<!-- <!-- 		  		<input ng-model="complianceCheckList.hasComplianceDeptBeenNotified" class="form-control text-width check-item-text" type="text" placeholder="Has the Compliance Dept. been notified" name="foundingPartnerName" ng-disabled="true"/> --> 
+<!-- 				<input id="checkbox-1" class="radio" type="radio" name="optradio1" ng-value="true" ng-model="complianceCheckList.hasComplianceDeptBeenNotified"> -->
+<!-- 				<label for="checkbox-1" class="radio-label" >Yes</label> -->
+<!-- 				<input id="checkbox-2" class="radio" type="radio" name="optradio1" ng-value="false" ng-model="complianceCheckList.hasComplianceDeptBeenNotified"> -->
+<!-- 				<label for="checkbox-2" class="radio-label">No</label> -->
+<!-- 	  		</span> -->
+<!-- 		</div> -->
+		<!-- ********************************************************************************************************** -->
+<!-- 		<div class="form-group clearfx" > -->
+<!-- 	  		<label class="label-form checklist-item control-label">Is clearance from the Compliance Officer needed?</label> -->
+<!-- 	  		<span class="ch-radio-input pull-right"> -->
+<!-- 	  			<input id="checkbox-3" class="radio" type="radio" name="optradio2" ng-model="complianceCheckList.isClearanceFromComplianceOfficerNeeded" ng-value="true"> -->
+<!-- 				<label for="checkbox-3" class="radio-label" >Yes</label> -->
+<!-- 				<input id="checkbox-4" class="radio" type="radio" name="optradio2" ng-model="complianceCheckList.isClearanceFromComplianceOfficerNeeded" ng-value="false"> -->
+<!-- 				<label for="checkbox-4" class="radio-label">No</label> -->
+<!-- 	  		</span> -->
+<!-- 	  		<span class="pull-right">	  		
+<!-- 	  			<i class="fa fa-question response-item" popover-trigger="'outsideClick'" ng-if="!complianceCheckList.isClearanceFromComplianceOfficerNeeded.response" popover-placement="left" uib-popover-template="'isClearanceFromComplianceOfficerNeeded.html'"></i> -->
+<!-- 				<i class="fa fa-check response-item checked-answer" popover-trigger="'outsideClick'" ng-if="complianceCheckList.isClearanceFromComplianceOfficerNeeded.response=='YES'" popover-placement="left" uib-popover-template="'isClearanceFromComplianceOfficerNeeded.html'"></i> -->
+<!-- 				<i class="fa fa-times response-item bg-no" popover-trigger="'outsideClick'" ng-if="complianceCheckList.isClearanceFromComplianceOfficerNeeded.response=='NO'"  popover-placement="left" uib-popover-template="'isClearanceFromComplianceOfficerNeeded.html'"></i> -->
+<!-- 				<i class="fa fa-refresh response-item bg-ongoing" popover-trigger="'outsideClick'" ng-if="complianceCheckList.isClearanceFromComplianceOfficerNeeded.response=='ONGOING'" popover-placement="left" uib-popover-template="'isClearanceFromComplianceOfficerNeeded.html'"></i> -->
+<!-- 				<i class="fa fa-ban response-item bg-na" popover-trigger="'outsideClick'" ng-if="complianceCheckList.isClearanceFromComplianceOfficerNeeded.response=='N_A'" popover-placement="left" uib-popover-template="'isClearanceFromComplianceOfficerNeeded.html'"></i>	  -->
+<!-- 	  		</span> -->
+<!-- 			<script type="text/ng-template" id="isClearanceFromComplianceOfficerNeeded.html"> -->
+<!-- 				<check-list-item name="isClearanceFromComplianceOfficerNeeded" ng-model="complianceCheckList.isClearanceFromComplianceOfficerNeeded.response" is-disabled="true"></check-list-item> -->
+<!--     		</script> --> 
+<!-- 		</div> -->
+		<!-- ********************************************************************************************************** -->
+		 <div class="form-group clearfx">					 
+			    <label class="label-form checklist-item-sm control-label">	
+	  				The following items must be addressed before the Final Clearance
+    			</label>	
+				<div class="form-group pull-right no-padding-right">
+							<div class="froala-editor textarea-comp">
+						 		<textarea froala="froalaOptions" ng-model="complianceCheckList.clearanceMustBeAddressedBeforeTheFinalClearance"></textarea>
+								<a href ng-click="getTextEditor('clearanceMustBeAddressedBeforeTheFinalClearance')"><i class="fa fa-ellipsis-h text-editor" aria-hidden="true"   ></i></a>
+							</div>
+						<span class="required msg-error"
+						ng-if="deal.soughtTransaction.length > 7000">Text too long</span>
+						<span class="required msg-error"
+							ng-if="termsheet && !deal.soughtTransaction">This field is
+												required to go to the requested status</span>
+				</div>
+		   </div>
+		<!-- ********************************************************************************************************** -->
+		<div class="form-group clearfx" >
+	  		<label class="label-form checklist-item control-label">Date
+	  		</label>
+	  		<span class="pull-right">	  		
+		  		<input ng-disabled="false" ng-model="complianceCheckList.clearanceDate" type="text" class="form-control check-item-text date-contact text-width-date" uib-datepicker-popup="dd/MM/yyyy" ui-mask="99/99/9999" model-view-value="true" show-button-bar="false" datepicker-options="{showWeeks:false}" name="complianceDate" is-open="opened2" popup-placement="bottom-left" required/>
+		        <span class="input-group-btn">
+		      	  <button ng-disabled="false" type="button" class="btn btn-default btn-icon  " ng-click="opened2 = !opened2">
+		      	  	<i class="glyphicon glyphicon-calendar"></i>
+		      	  </button>
+		        </span>
+	  		</span>
+		</div>
+		<!-- ********************************************************************************************************** -->
+		<div class="form-group clearfx">
+	  		<label class="label-form checklist-item control-label">Compliance Officer name (if required)
+	  		</label>
+	  		<span class="pull-right">	  		
+		  		<input ng-disabled="false" ng-model="complianceCheckList.complianceOfficerName" class="form-control text-width check-item-text" type="text" placeholder="Compliance officer name" name="complianceOfficerName" />
+	  		</span>
+		</div>
+		<div class="form-group clearfx cmbx-comp no-padding-left" >
+	  		<label class="label-form checklist-item control-label">Clearance</label>
+	  		<ui-select class="pull-right" ng-model="complianceCheckList.clearance"  theme="selectize" title="Clearance" name="clearance" ng-disabled="false">
+				<ui-select-match placeholder="Clearance" ng-click="$select.clear($event)">{{$select.selected}}
+					                        <a title="Clear" id="cancel" class="fa fa-times clear-button" ng-click="$select.clear($event);"></a></ui-select-match>
+				</ui-select-match>
+				<ui-select-choices repeat="clrnce in clearance | filter: $select.search">
+					<span ng-bind-html="clrnce | highlight: $select.search"></span>
+				</ui-select-choices>
+	 		</ui-select>
+		</div>
+		
+		<!-- ************************************************************************************************************ -->
+		<div class="form-group   clearfx" >
+	  		<label class="label-form checklist-item control-label">Investment Officer name
+	  		</label>
+	  		<span class="pull-right">	  		
+		  		<input ng-disabled="false" ng-model="complianceCheckList.investmentOfficerName" class="form-control text-width check-item-text" type="text" placeholder="Investment Officer name" name="investmentOfficerName2" />
+	  		</span>
+		</div>
+		<h4 class="section-title">7. Documents</h4>
+		 <div class="form-group clearfx">					 
+			  <label class="label-width-modal control-label">Document</label>
+			<span class="btn modal-file">
+				<input type="file" name="activityDocuments" id="file" class="inputfile" multiple ng-model="filesToUpload[0].name"/>
+				<label for="file"><i class="fa fa-download" aria-hidden="true"></i> Choose a file ...</label> 
+				<button class="btn btn-default btn-upload" ng-disabled="filesToUpload.length==0" ng-click="uploadFiles()"><i  class="fa fa-upload btn-upload" aria-hidden="true"></i></button>
+			</span>
+			
+			<!-- files to upload  -->
+			<div class="progress-file" ng-repeat="file in filesToUpload">
+				<div>
+					<span>{{file.name}}</span>
+	                <i ng-click="removeFromUploader(file)" class="fa fa-trash delete-file" aria-hidden="true"></i>
+             		<progress style="width:413px;" value="{{file.loaded}}" max="{{file.size}}"></progress>
+	                <div class="file-size">
+	                	<span>{{file.humanSize}}</span>
+	                </div>
+				</div>
+             </div>
+             
+             
+             <!-- documents attached to this activity  -->
+             <div  class="progress-file"  ng-repeat="document in complianceCheckList.documents">
+             	<div>
+             		<span>{{document.name}}</span>
+             		<i class="fa fa-trash delete-file" aria-hidden="true" ng-click="deleteDocument(document.id)"></i>
+             		<a ng-href="/africinvest-erp/rest/erp/files/download/{{document.id}}">
+             			<i class="fa fa-download download-file" aria-hidden="true"></i>
+             		</a>
+             	</div>
+             </div>
+				</div>	
+	</div>
+	</div>
+	<div class="footer-add-contact" ng-class="{'full-footer':state}">
+		<div class="form-group pull-right">
+  			<input type="button" class="btn btn-default btn-form btn-cancel" value="{{cancel}}" ng-click="reject()"/>
+  			<input type="button" class="btn btn-default btn-form btn-save" value="Save" ng-click="save()"  />
+  			<input ng-show="validate" type="button" class="btn btn-default btn-form btn-validate" value="Validate" ng-click="valid()"/>
+		</div>
+	</div>
+</div>

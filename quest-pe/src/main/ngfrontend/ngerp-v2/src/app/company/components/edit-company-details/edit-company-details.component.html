@@ -1,0 +1,38 @@
+<app-custom-about-company #customAboutCompanyComponent [data]="data" (spinnerLoading)="updateSpinnerState($event)">
+  <div associatedDeals>
+    <app-associated-deals [data]="associatedDealDatas"></app-associated-deals>
+  </div>
+
+  <div companyHasGrant>
+    <label class="control-label">{{ 'COMPANY.HAS_GRANT' | translate }}</label>
+    <p-selectButton
+      disabled
+      [options]="yesNoOptions"
+      [(ngModel)]="data?.company.hasGrant"
+      optionLabel="label"
+      optionValue="value"
+    ></p-selectButton>
+  </div>
+
+  <div footer>
+    <p-footer id="editCompanyFooter" *ngIf="!data.isFillMandatoryMode && !data.data.readOnly">
+      <div class="p-col-12" align="right">
+        <button
+          pButton
+          type="button"
+          label="{{ 'CONTACTS.CANCEL' | translate }}"
+          (click)="cancel()"
+          class="gray-btn"
+        ></button>
+        <button
+          pButton
+          type="button"
+          label="{{ 'CONTACTS.SAVE' | translate }}"
+          (click)="saveCompany()"
+          id="savecompany"
+          class="orange-btn"
+        ></button>
+      </div>
+    </p-footer>
+  </div>
+</app-custom-about-company>

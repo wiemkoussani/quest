@@ -1,0 +1,418 @@
+<p-toast></p-toast>
+<div class="header-component p-grid">
+  <div class="p-offset-6 p-col-6" align="right">
+    <button
+      pButton
+      label="View History"
+      class="blue-btn"
+      *ngIf="!displayPositionConfig && featureToggleService.isVisible('AUDIT.VIEW_HISTORY')"
+      (click)="viewHistory()"
+      id="viewhistory"
+    ></button>
+    <button
+      pButton
+      label="Add Cashflow Field"
+      class="blue-btn"
+      *ngIf="displayPositionConfig"
+      (click)="addCashflowField()"
+      id="addCashflowField"
+    ></button>
+  </div>
+</div>
+
+<div class="Overview-Configuration-table" id="formparameterConfiguration">
+  <div *ngIf="displayOverviewConfig">
+    <p-table
+      #dt
+      [columns]="cols"
+      [value]="configurationData"
+      class="scrollable-table"
+      [globalFilterFields]="['label']"
+      (onFilter)="this.updateRowGroupMetaData($event.filteredValue)"
+    >
+      <ng-template pTemplate="caption">
+        <div *ngIf="showSearchBar != false" class="sm">
+          <input
+            tableSearch
+            type="text"
+            pInputText
+            size="50"
+            placeholder="{{ 'TABLE.SEARCH' | translate }}"
+            id="search1"
+            (input)="dt.filterGlobal($event.target.value, 'contains')"
+          />
+        </div>
+      </ng-template>
+
+      <ng-template pTemplate="header">
+        <tr>
+          <th class="th-1">Field</th>
+          <th
+            *ngFor="let col of cols"
+            [ngClass]="{ 'overview-width': isOverview == true, 'other-width': isOverview != true }"
+            title="{{ col.label }}"
+          >
+            {{ col.label | limitTo : 15 }}
+          </th>
+        </tr>
+      </ng-template>
+      <ng-template let-rowData let-rowIndex="rowIndex" pTemplate="body">
+        <tr *ngIf="rowGroupMetadata[rowData.relatedFieldSet].index === rowIndex" class="ui-widget-header">
+          <td class="td-1">
+            <span class="td-span">{{ rowData.relatedFieldSet | translate }}</span>
+          </td>
+        </tr>
+        <tr *featureToggle="rowData['visibilityKey']">
+          <td class="td-2">
+            {{ rowData['labelKey'] === null ? rowData['label'] : (rowData['labelKey'] | translate) }}
+          </td>
+
+          <td *ngFor="let col of cols; let c = index" class="tab-col-config-2btn n1">
+            <button
+              (click)="onChange(rowData, col, 'displayed')"
+              [disabled]="data?.readOnly"
+              [ngClass]="responseClassMap[rowData.dataMap.get(col.id.toString())['displayed']]"
+              class="icon-btn n1"
+              icon="{{ displayIconList[rowData.dataMap.get(col.id.toString())['displayed']] }}"
+              pButton
+              id="Visibleicon"
+            ></button>
+
+            <button
+              *ngIf="baseRequiredFieldKeysList.includes(rowData.labelKey)"
+              (click)="onChange(rowData, col, 'mandatory')"
+              [disabled]="true"
+              [ngClass]="'times'"
+              class="icon-btn"
+              icon="fa fa-star"
+              pButton
+              id="obligatoryicon"
+            ></button>
+            <button
+              *ngIf="!baseRequiredFieldKeysList.includes(rowData.labelKey)"
+              (click)="onChange(rowData, col, 'mandatory')"
+              [disabled]="!rowData.dataMap.get(col.id.toString())['displayed'] || data?.readOnly"
+              [ngClass]="responseClassMap['rq-' + rowData.dataMap.get(col.id.toString())['mandatory']]"
+              class="icon-btn"
+              icon="fa fa-star"
+              pButton
+              id="obligatoryicon"
+            ></button>
+          </td>
+          <!--                <td
+                                        style="text-align: center;">
+                                        &lt;!&ndash;<button (click)="viewHistory(rowData)" *ngIf='featureToggleService.isVisible("AUDIT.VIEW_HISTORY") && !data.readOnly'
+                                                class="ui-button-secondary"
+                                                class="gray-border-btn icon-btn " icon="pi pi-file"
+                                                pButton type="button"></button>&ndash;&gt;
+                                    </td>-->
+        </tr>
+      </ng-template>
+    </p-table>
+  </div>
+
+  <div *ngIf="displayCashFlowConfig">
+    <p-dropdown
+      [options]="instrumentTypesFilterOptions"
+      [(ngModel)]="instrumentType"
+      (ngModelChange)="getCashflowConfigurations()"
+    ></p-dropdown>
+    <p-table
+      [columns]="cols"
+      styleClass="table-style"
+      [value]="configurationData"
+      scrollDirection="horizontal"
+      class="scrollable-table frozen-table"
+    >
+      <ng-template pTemplate="frozenheader">
+        <tr class="tr">
+          <th class="th-2"></th>
+        </tr>
+      </ng-template>
+      <ng-template let-rowData pTemplate="frozenbody">
+        <tr *featureToggle="rowData['labelKey']"  class="tr-2">
+          <td class="label-column">
+            {{ rowData['labelKey'] === null ? rowData['label'] : (rowData['labelKey'] | translate) }}
+          </td>
+        </tr>
+      </ng-template>
+      <ng-template pTemplate="header">
+        <tr>
+          <th class="label-column" pFrozenColumn></th>
+          <th
+            *ngFor="let col of cols"
+            class="data-column"
+            [ngClass]="{ 'overview-width': isOverview == true, 'overview-width': isOverview != true }"
+            title="{{ col.label }}"
+          >
+            {{ col.label | limitTo : 15 }}
+          </th>
+        </tr>
+      </ng-template>
+      <ng-template let-index="rowIndex" let-rowData pTemplate="body">
+        <tr *featureToggle="rowData['labelKey']" class="tr-2">
+          <td class="label-column" pFrozenColumn>
+            {{ rowData['labelKey'] === null ? rowData['label'] : (rowData['labelKey'] | translate) }}
+          </td>
+          <td *ngFor="let col of cols; let c = index" class="data-column">
+            <button
+              (click)="onChange(rowData, col, 'displayed')"
+              [disabled]="data?.readOnly"
+              [ngClass]="responseClassMap[rowData.dataMap.get(col.id.toString())['displayed']]"
+              class="icon-btn"
+              icon="{{ displayIconList[rowData.dataMap.get(col.id.toString())['displayed']] }}"
+              pButton
+            ></button>
+            <button
+              (click)="onChange(rowData, col, 'mandatory')"
+              [disabled]="!rowData.dataMap.get(col.id.toString())['displayed'] || data?.readOnly"
+              [ngClass]="responseClassMap['rq-' + rowData.dataMap.get(col.id.toString())['mandatory']]"
+              class="icon-btn"
+              icon="fa fa-star"
+              pButton
+            ></button>
+          </td>
+          <!--<td
+                      style="text-align: center;">
+                        <button (click)="viewHistory(rowData)" *ngIf='featureToggleService.isEnaabledFields("viewHistory")'
+                                class="ui-button-secondary"
+                                class="gray-border-btn icon-btn " icon="pi pi-file"
+                                pButton type="button"></button>
+                    </td>-->
+        </tr>
+      </ng-template>
+    </p-table>
+  </div>
+
+  <div class="scroll-table" *ngIf="displayPositionConfig">
+    <p-dropdown
+      [options]="instrumentTypesFilterOptions"
+      [(ngModel)]="instrumentType"
+      (ngModelChange)="getPositionConfigurations()"
+    ></p-dropdown>
+    <p-table
+      [columns]="cols"
+      styleClass="table-style"
+      [value]="configurationData"
+      scrollDirection="flex"
+      class="scrollable-table frozen-table"
+    >
+      <ng-template pTemplate="frozenheader">
+        <tr class="tr">
+          <th class="th-2"></th>
+        </tr>
+      </ng-template>
+      <ng-template pTemplate="header">
+        <tr>
+          <th class="th-5" pFrozenColumn></th>
+          <th
+            *ngFor="let col of cols"
+            [ngClass]="{ 'overview-width': isOverview == true, 'overview-width': isOverview != true }"
+            title="{{ col.labelKey === null ? col.label : (col.labelKey | translate) }}"
+          >
+            {{ (col.labelKey === null ? col.label : (col.labelKey | translate)) | limitTo : 15 }}
+          </th>
+        </tr>
+      </ng-template>
+      <ng-template let-rowData let-rowIndex="rowIndex" pTemplate="body">
+        <tr *ngIf="rowGroupMetadata[rowData.transactionNature?.label].index === rowIndex" class="ui-widget-header">
+          <td class="td-5" pFrozenColumn>
+            <span class="td-span">{{ rowData.transactionNature?.label }}</span>
+          </td>
+          <td *ngFor="let col of cols" class="tab-col-config-2btn n1"></td>
+        </tr>
+        <tr *featureToggle="rowData.cashflowField['visibilityKey']" class="tr-2">
+          <td class="td-5" pFrozenColumn>
+            {{
+              rowData.cashflowField['labelKey'] === null
+                ? rowData.cashflowField['label']
+                : (rowData.cashflowField['labelKey'] | translate)
+            }}
+          </td>
+
+          <td *ngFor="let col of cols; let c = index" class="tab-col-config-2btn n1">
+            <!-- If positionLinkTypeEnum is FORMULA, show only the Formula button -->
+            <button
+              *ngIf="filterPositionLinksByType(rowData.positionFieldsLinks, col, 'FORMULA') > 0"
+              [disabled]="true"
+              class="icon-btn formula-btn n1 noBorder"
+              icon="fas fa-calculator"
+              pButton
+              [pTooltip]="getFormulaTooltip(rowData, col)"
+              tooltipPosition="top"
+              id="formulaicon"
+            ></button>
+
+            <!-- If positionLinkTypeEnum is not FORMULA, show Add and Reduce buttons -->
+            <ng-container *ngIf="filterPositionLinksByType(rowData.positionFieldsLinks, col, 'FORMULA') === 0">
+              <!-- Add Button -->
+              <button
+                [disabled]="false"
+                [ngClass]="{
+                  'add-active': filterPositionLinksByType(rowData.positionFieldsLinks, col, 'ADD') > 0,
+                  'add-inactive': filterPositionLinksByType(rowData.positionFieldsLinks, col, 'ADD') === 0
+                }"
+                (click)="changePositionLink(rowData, col, 'ADD')"
+                class="icon-btn n1 noBorder"
+                icon="fas fa-plus"
+                pButton
+                id="addicon"
+              ></button>
+
+              <!-- Reduce Button -->
+              <button
+                [disabled]="false"
+                [ngClass]="{
+                  'reduce-active': filterPositionLinksByType(rowData.positionFieldsLinks, col, 'REDUCE') > 0,
+                  'reduce-inactive': filterPositionLinksByType(rowData.positionFieldsLinks, col, 'REDUCE') === 0
+                }"
+                (click)="changePositionLink(rowData, col, 'REDUCE')"
+                class="icon-btn n1 noBorder"
+                icon="fas fa-minus"
+                pButton
+                id="reduceicon"
+              ></button>
+            </ng-container>
+          </td>
+        </tr>
+      </ng-template>
+    </p-table>
+  </div>
+
+  <div *ngIf="displayAboutCompanyConfig">
+    <p-table [columns]="cols" [value]="configurationData" class="scrollable-table">
+      <ng-template pTemplate="header">
+        <tr>
+          <th class="th-1">Field</th>
+          <th *ngFor="let col of cols" title="{{ col.environment }}">
+            {{ col.environment | limitTo : 15 }}
+          </th>
+        </tr>
+      </ng-template>
+      <ng-template let-rowData let-rowIndex="rowIndex" pTemplate="body">
+        <tr *ngIf="rowGroupMetadata[rowData.relatedFieldSet].index === rowIndex" class="ui-widget-header">
+          <td class="td-1">
+            <span class="td-span">{{ rowData.relatedFieldSet | translate }}</span>
+          </td>
+        </tr>
+        <tr *featureToggle="rowData['visibilityKey']">
+          <td class="td-2">
+            {{ rowData['labelKey'] === null ? rowData['label'] : (rowData['labelKey'] | translate) }}
+            <!-- {{rowData| json}} -->
+          </td>
+
+          <td *ngFor="let col of cols; let c = index" class="tab-col-config-2btn n1">
+            <button
+              (click)="onChange(rowData, col, 'displayed')"
+              [ngClass]="responseClassMap[rowData.dataMap.get(col.id.toString())['displayed']]"
+              class="icon-btn n1"
+              icon="{{ displayIconList[rowData.dataMap.get(col.id.toString())['displayed']] }}"
+              pButton
+              id="Visibleicon"
+            ></button>'
+
+            <button
+              *ngIf="baseRequiredFieldKeysList.includes(rowData.labelKey) && col.environment =='ERP' "
+              (click)="onChange(rowData, col, 'mandatory')"
+              [disabled]="true"
+              [ngClass]="'times'"
+              class="icon-btn"
+              icon="fa fa-star"
+              pButton
+              id="obligatoryicon"
+            ></button>
+            <button
+              *ngIf="!(baseRequiredFieldKeysList.includes(rowData.labelKey) && col.environment =='ERP' )"
+              (click)="onChange(rowData, col, 'mandatory')"
+              [disabled]="!rowData.dataMap.get(col.id.toString())['displayed'] || data?.readOnly"
+              [ngClass]="responseClassMap['rq-' + rowData.dataMap.get(col.id.toString())['mandatory']]"
+              class="icon-btn"
+              icon="fa fa-star"
+              pButton
+              id="obligatoryicon"
+            ></button>
+          </td>
+          <!--                <td
+                                            style="text-align: center;">
+                                            &lt;!&ndash;<button (click)="viewHistory(rowData)" *ngIf='featureToggleService.isEnabledFields("audit.viewHistory") && !data.readOnly'
+                                                    class="ui-button-secondary"
+                                                    class="gray-border-btn icon-btn " icon="pi pi-file"
+                                                    pButton type="button"></button>&ndash;&gt;
+                                        </td>-->
+        </tr>
+      </ng-template>
+    </p-table>
+  </div>
+
+  <div *ngIf="displayAboutDealConfig">
+    <p-table [columns]="cols" [value]="configurationData" class="scrollable-table">
+      <ng-template pTemplate="header">
+        <tr>
+          <th class="th-1">Field</th>
+          <th *ngFor="let col of cols" title="{{ col.environment }}">
+            {{ col.environment | limitTo : 15 }}
+          </th>
+        </tr>
+      </ng-template>
+      <ng-template let-rowData let-rowIndex="rowIndex" pTemplate="body">
+        <tr *ngIf="rowGroupMetadata[rowData.relatedFieldSet].index === rowIndex" class="ui-widget-header">
+          <td class="td-1">
+            <span class="td-span">{{ rowData.relatedFieldSet }}</span>
+          </td>
+        </tr>
+        <tr *featureToggle="rowData['visibilityKey']">
+          <td class="td-2">
+            {{ rowData['labelKey'] === null ? rowData['label'] : (rowData['labelKey'] | translate) }}
+            <!-- {{rowData| json}} -->
+          </td>
+
+          <td *ngFor="let col of cols; let c = index" class="tab-col-config-2btn n1">
+            <button
+              (click)="onChange(rowData, col, 'displayed')"
+              [ngClass]="responseClassMap[rowData.dataMap.get(col.id.toString())['displayed']]"
+              class="icon-btn n1"
+              icon="{{ displayIconList[rowData.dataMap.get(col.id.toString())['displayed']] }}"
+              pButton
+              id="Visibleicon"
+            ></button>
+
+            <button
+              (click)="onChange(rowData, col, 'mandatory')"
+              [disabled]="!rowData.dataMap.get(col.id.toString())['displayed'] || data?.readOnly"
+              [ngClass]="responseClassMap['rq-' + rowData.dataMap.get(col.id.toString())['mandatory']]"
+              class="icon-btn"
+              icon="fa fa-star"
+              pButton
+              id="obligatoryicon"
+            ></button>
+          </td>
+          <!--                <td
+                                            style="text-align: center;">
+                                            &lt;!&ndash;<button (click)="viewHistory(rowData)" *ngIf='featureToggleService.isEnabledFields("audit.viewHistory") && !data.readOnly'
+                                                    class="ui-button-secondary"
+                                                    class="gray-border-btn icon-btn " icon="pi pi-file"
+                                                    pButton type="button"></button>&ndash;&gt;
+                                        </td>-->
+        </tr>
+      </ng-template>
+    </p-table>
+  </div>
+</div>
+
+<p-footer align="right" class="p-col-12 footer-dialog">
+  <button
+    (click)="cancel()"
+    class="gray-btn p-button-secondary"
+    label="{{ 'BUTTON.CANCEL' | translate }}"
+    pButton
+    type="button"
+  ></button>
+  <button
+    (click)="save()"
+    class="orange-btn"
+    label="{{ 'BUTTON.SAVE' | translate }}"
+    pButton
+    type="button"
+    id="saveparametersConfiguration"
+  ></button>
+</p-footer>

@@ -1,0 +1,60 @@
+<form name="visitForm" novalidate>
+	<div class="modal-header">
+		<h5 class="modal-title">{{title}}</h5>
+		<i class="fa fa-times-circle close-btn" aria-hidden="true" ng-click="cancel()"></i>
+	</div>
+	<div class="modal-body">
+	
+		<div class="form-group form-inline form-elements modal-input-date ">	
+			<label class="label-width-modal control-label">Date<span class="required">*</span></label>
+			<input autofocus ="true" name="visitDate" type="text" class="form-control" ng-class="{'error-input':visitForm.visitDate.$error.required && !visitForm.visitDate.$pristine}" uib-datepicker-popup="dd/MM/yyyy" ui-mask="99/99/9999" ng-change="changeModal(visit.date)" model-view-value="true" show-button-bar="false" datepicker-options="dateOptions" ng-model="visit.date" popup-placement="bottom-left" is-open="opened" required />
+			<span class="input-group-btn">
+				<button type="button" class="btn btn-default" ng-click="opened = !opened"><i class="glyphicon glyphicon-calendar"></i></button>
+			</span> 
+			<i class="fa fa-exclamation-triangle icon-red" ng-if="visitForm.visitDate.$error.required && !visitForm.visitDate.$pristine" aria-hidden="true"></i>
+			<span class="required msg-error"  ng-show="visitForm.visitDate.$error.required && !visitForm.visitDate.$pristine">Visit date is required</span>
+		</div>
+		
+		<div class="form-group form-inline form-elements participants-select external-participant">	
+			<label class="label-width-modal control-label">Visit Made By</label> 
+			<div class="content-ui-select">
+				<ui-select multiple ng-model="visit.madeBy" theme="bootstrap" sortable="true" close-on-select="true" tab-hide-component=".ui-select-choices" custom-option='{"buttonText": "Add participant","control" : "addSummarizedContact()"}' ui-select-close-on-Tab ui-select-open-on-focus>
+					<ui-select-match placeholder="Visit Made By">{{$item.name}}</ui-select-match>
+					<ui-select-choices refresh="refreshMadeBy($select.search)" repeat="entity in madeByEntities |   filter:  $select.search">
+						<i class="fa fa-user"></i> 
+						<span>{{entity.name}}</span>
+					</ui-select-choices>
+				</ui-select>
+				<div class="linear-activity" ng-show="MadeByLoader">
+	    			<div class="indeterminate"></div>
+				</div>
+			</div>
+		</div>
+		
+		<div class="form-group form-inline form-elements " >
+			<label class="label-width-modal control-label">Visit/Questionnaire<span class="required">*</span></label>
+			<div class="modal-inputs">			
+				<input id="radio-1" class="radio" type="radio" name="optradio" value="Visit" ng-model="visit.visitQues" required>
+				<label for="radio-1" class="radio-label">Visit</label>
+				<input id="radio-2" class="radio" type="radio" name="optradio" value="Questionnaire"  ng-model="visit.visitQues" >
+				<label for="radio-2" class="radio-label">Questionnaire</label>
+			</div>
+		</div>
+		
+		<div class="form-group form-inline form-elements" >
+			<label class="label-width-modal control-label">Due Diligence / Monitoring<span class="required">*</span></label>
+			<div class="modal-inputs">
+				<input id="radio-3" class="radio" type="radio" name="optradio1" value="Due_Diligence" ng-model="visit.dueDilMon" required>
+				<label for="radio-3" class="radio-label">Due Diligence</label>
+		
+				<input id="radio-4" class="radio" type="radio" name="optradio1" value="Monitoring"  ng-model="visit.dueDilMon" >
+				<label for="radio-4" class="radio-label">Monitoring</label>
+			</div>
+		</div>
+
+	</div>
+	<div class="modal-footer">
+	 	<button type="button" class="btn btn-default"  ng-click="cancel()" >Cancel</button>
+		<button type="submit" ng-disabled="visitForm.$invalid" class="btn btn-complete" ng-click="save()">Save</button>
+	</div>
+</form>

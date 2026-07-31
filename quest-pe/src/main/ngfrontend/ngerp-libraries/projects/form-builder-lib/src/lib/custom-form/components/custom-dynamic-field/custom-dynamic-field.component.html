@@ -1,0 +1,16 @@
+<div class="dynamic-input">
+  <label
+    *ngIf="fieldInfo.fieldType !== 'checkbox'"
+    class="control-label"
+    [ngClass]="{ required: fieldInfo.required || isMandatoryOverview }"
+  >
+    {{ lang === 'en' ? fieldInfo.fieldName : fieldInfo.frenchFieldName }}
+
+    <i
+      *ngIf="fieldInfo.description !== null && fieldInfo.description !== ''"
+      [pTooltip]="fieldInfo.description"
+      class="pi pi-info-circle"
+    ></i>
+  </label>
+  <ng-template #customFieldRenderer></ng-template>
+</div>

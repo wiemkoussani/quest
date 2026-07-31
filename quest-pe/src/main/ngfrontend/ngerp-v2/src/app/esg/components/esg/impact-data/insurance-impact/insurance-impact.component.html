@@ -1,0 +1,1080 @@
+<div class="scroll">
+  <p-toolbar>
+    <div class="ui-toolbar-group-left">
+      <button
+        *ngIf="displayNavigation"
+        [disabled]="previousNext?.previousImpactId == previousNext?.id"
+        (click)="showImpact(previousNext.previousImpactId)"
+        type="button"
+        class="icon-btn gray-border-btn"
+      >
+        <i class="fas fa-arrow-left"></i>
+      </button>
+      <button
+        *ngIf="displayNavigation"
+        [disabled]="previousNext?.nextImpactId == previousNext?.id"
+        (click)="showImpact(previousNext.nextImpactId)"
+        type="button"
+        class="icon-btn gray-border-btn"
+      >
+        <i class="fas fa-arrow-right"></i>
+      </button>
+    </div>
+
+    <div class="ui-toolbar-group-right">
+      <button
+        *ngIf="operation !== 'duplicate'"
+        type="button"
+        pButton
+        class="blue-border-btn"
+        label="Duplicate"
+        class="blue-border-btn"
+        (click)="duplicateImpact()"
+      ></button>
+    </div>
+  </p-toolbar>
+
+  <div class="p-col-6 pull-left">
+    <p-fieldset legend="General">
+      <div class="p-grid">
+        <div class="form-group p-col-6">
+          <label class="control-label">Type <label class="required"></label> </label>
+          <div>
+            <input pInputText disabled [(ngModel)]="financialSector" type="text" />
+          </div>
+        </div>
+
+        <div class="form-group p-col-6">
+          <label class="control-label required">Local Currency</label>
+          <p-autoComplete
+            #SearchDirective="searchDirective"
+            search-directive
+            field="name"
+            [(ngModel)]="insuranceImpact.currency"
+            #currency="ngModel"
+            [dropdown]="true"
+            [forceSelection]="true"
+            (onClear)="insuranceImpact.currency = null"
+            [suggestions]="SearchDirective.searchResults"
+            (completeMethod)="SearchDirective.syncSearch($event, companyParams.currencies, 'name')"
+            [required]="true"
+          >
+          </p-autoComplete>
+          <!--<div *ngIf="currency.invalid && (currency.dirty||submitted)" class="msg">-->
+          <!--Currency is required-->
+          <!--</div>-->
+        </div>
+      </div>
+
+      <div class="p-grid">
+        <div class="form-group p-col-6">
+          <label class="control-label">Year <label class="required"></label></label>
+          <div class="auto-complete-header">
+            <p-autoComplete
+              #SearchDirective="searchDirective"
+              search-directive
+              [(ngModel)]="selectedYear"
+              #year="ngModel"
+              [suggestions]="SearchDirective.searchResults"
+              field="displayName"
+              (completeMethod)="SearchDirective.syncSearch($event, years, 'displayName')"
+              [forceSelection]="true"
+              [dropdown]="true"
+              (onClear)="selectedYear = null"
+              [ngClass]="{ 'isInvalid-autocomplete': year.invalid && (year.dirty || submitted) }"
+              [required]="true"
+            >
+            </p-autoComplete>
+            <div *ngIf="year.invalid && (year.dirty || submitted)" class="msg">Year is required</div>
+          </div>
+        </div>
+        <div class="form-group p-col-6 btn-inline-input">
+          <div class="p-inputgroup">
+            <p-radioButton
+              [name]="operation + 'Entry'"
+              value="ENTRY"
+              label="Entry"
+              [(ngModel)]="insuranceImpact.entryOrExit"
+              (click)="selectEntryOrExit('ENTRY')"
+            ></p-radioButton>
+            <p-radioButton
+              [name]="operation + 'Exit'"
+              value="EXIT"
+              label="Exit"
+              [(ngModel)]="insuranceImpact.entryOrExit"
+              (click)="selectEntryOrExit('EXIT')"
+            ></p-radioButton>
+          </div>
+        </div>
+      </div>
+    </p-fieldset>
+
+    <p-fieldset legend="Breakdown of Gross Premiums by client type" class="p-col no-padding">
+      <div class="p-grid">
+        <div class="form-group p-col-3">
+          <label class="control-label">Total Gross Premiums</label>
+
+          <div>
+            <input
+              (number)="insuranceImpact.totalGrossPremiums = $event"
+              [stringToNumber]="
+                insuranceImpact.totalGrossPremiums != null ? insuranceImpact.totalGrossPremiums.toString() : '0'
+              "
+              number-format
+              (keydown)="onDelete($event)"
+              pInputText
+              type="text"
+              name="totalGrossPremiums"
+            />
+          </div>
+        </div>
+
+        <div class="form-group p-col-9">
+          <label class="control-label">
+            % of clients that never had a relationship with an insurer before becoming our client</label
+          >
+
+          <div>
+            <input
+              (number)="insuranceImpact.percentage = $event"
+              [stringToNumber]="insuranceImpact.percentage != null ? insuranceImpact.percentage.toString() : '0'"
+              number-format
+              (keydown)="onDelete($event)"
+              pInputText
+              type="text"
+              name="percentage"
+            />
+          </div>
+        </div>
+      </div>
+
+      <div class="p-grid">
+        <div class="form-group p-col-6">
+          <label class="control-label">Gross Premiums - Life - Individuals</label>
+
+          <div>
+            <input
+              (number)="insuranceImpact.grossPremiumsLifeIndividuals = $event"
+              [stringToNumber]="
+                insuranceImpact.grossPremiumsLifeIndividuals != null
+                  ? insuranceImpact.grossPremiumsLifeIndividuals.toString()
+                  : '0'
+              "
+              number-format
+              (keydown)="onDelete($event)"
+              pInputText
+              type="text"
+              name="grossPremiumsLifeIndividuals"
+            />
+          </div>
+        </div>
+
+        <div class="form-group p-col-6">
+          <label class="control-label">Gross Premiums - Life - Corporates</label>
+
+          <div>
+            <input
+              (number)="insuranceImpact.grossPremiumsLifeCorporates = $event"
+              [stringToNumber]="
+                insuranceImpact.grossPremiumsLifeCorporates != null
+                  ? insuranceImpact.grossPremiumsLifeCorporates.toString()
+                  : '0'
+              "
+              number-format
+              (keydown)="onDelete($event)"
+              pInputText
+              type="text"
+              name="grossPremiumsLifeCorporates"
+            />
+          </div>
+        </div>
+      </div>
+
+      <div class="p-grid">
+        <div class="form-group p-col-6">
+          <label class="control-label">Gross Premiums - Non Life - Individuals</label>
+
+          <div>
+            <input
+              (number)="insuranceImpact.grossPremiumsNonLifeIndividuals = $event"
+              [stringToNumber]="
+                insuranceImpact.grossPremiumsNonLifeIndividuals != null
+                  ? insuranceImpact.grossPremiumsNonLifeIndividuals.toString()
+                  : '0'
+              "
+              number-format
+              (keydown)="onDelete($event)"
+              pInputText
+              type="text"
+              name="grossPremiumsNonLifeIndividuals"
+            />
+          </div>
+        </div>
+        <div class="form-group p-col-6">
+          <label class="control-label">Gross Premiums - Non Life - Corporates</label>
+
+          <div>
+            <input
+              (number)="insuranceImpact.grossPremiumsNonLifeCorporates = $event"
+              [stringToNumber]="
+                insuranceImpact.grossPremiumsNonLifeCorporates != null
+                  ? insuranceImpact.grossPremiumsNonLifeCorporates.toString()
+                  : '0'
+              "
+              number-format
+              (keydown)="onDelete($event)"
+              pInputText
+              type="text"
+              name="grossPremiumsNonLifeCorporates"
+            />
+          </div>
+        </div>
+      </div>
+    </p-fieldset>
+
+    <p-fieldset legend="Breakdown of Placements" class="p-col no-padding">
+      <div class="p-grid">
+        <div class="form-group p-col-4">
+          <label class="control-label">Public</label>
+          <div>
+            <input
+              (number)="insuranceImpact.breakdownPublic = $event"
+              [stringToNumber]="
+                insuranceImpact.breakdownPublic != null ? insuranceImpact.breakdownPublic.toString() : '0'
+              "
+              number-format
+              (keydown)="onDelete($event)"
+              pInputText
+              type="text"
+              name="breakdownPublic"
+            />
+          </div>
+        </div>
+
+        <div class="form-group p-col-4">
+          <label class="control-label">Banks</label>
+          <div>
+            <input
+              (number)="insuranceImpact.breakdownBanks = $event"
+              [stringToNumber]="
+                insuranceImpact.breakdownBanks != null ? insuranceImpact.breakdownBanks.toString() : '0'
+              "
+              number-format
+              (keydown)="onDelete($event)"
+              pInputText
+              type="text"
+              name="breakdownBanks"
+            />
+          </div>
+        </div>
+
+        <div class="form-group p-col-4">
+          <label class="control-label">Insurance</label>
+          <div>
+            <input
+              (number)="insuranceImpact.breakdownInsurance = $event"
+              [stringToNumber]="
+                insuranceImpact.breakdownInsurance != null ? insuranceImpact.breakdownInsurance.toString() : '0'
+              "
+              number-format
+              (keydown)="onDelete($event)"
+              pInputText
+              type="text"
+              name="breakdownInsurance"
+            />
+          </div>
+        </div>
+
+        <div class="form-group p-col-4">
+          <label class="control-label">Communication</label>
+          <div>
+            <input
+              (number)="insuranceImpact.breakdownCommunication = $event"
+              [stringToNumber]="
+                insuranceImpact.breakdownCommunication != null ? insuranceImpact.breakdownCommunication.toString() : '0'
+              "
+              number-format
+              (keydown)="onDelete($event)"
+              pInputText
+              type="text"
+              name="breakdownCommunication"
+            />
+          </div>
+        </div>
+
+        <div class="form-group p-col-4">
+          <label class="control-label">Real Estate</label>
+          <div>
+            <input
+              (number)="insuranceImpact.breakdownRealEstate = $event"
+              [stringToNumber]="
+                insuranceImpact.breakdownRealEstate != null ? insuranceImpact.breakdownRealEstate.toString() : '0'
+              "
+              number-format
+              (keydown)="onDelete($event)"
+              pInputText
+              type="text"
+              name="breakdownRealEstate"
+            />
+          </div>
+        </div>
+
+        <div class="form-group p-col-4">
+          <label class="control-label">Other Placements</label>
+          <div>
+            <input
+              (number)="insuranceImpact.breakdownOtherPlacements = $event"
+              [stringToNumber]="
+                insuranceImpact.breakdownOtherPlacements != null
+                  ? insuranceImpact.breakdownOtherPlacements.toString()
+                  : '0'
+              "
+              number-format
+              (keydown)="onDelete($event)"
+              pInputText
+              type="text"
+              name="breakdownOtherPlacements"
+            />
+          </div>
+        </div>
+      </div>
+    </p-fieldset>
+
+    <p-fieldset legend="Gross Premiums by client gender" class="p-col no-padding">
+      <div class="p-grid">
+        <div class="form-group p-col-6">
+          <label class="control-label">Men</label>
+          <div>
+            <input
+              (number)="insuranceImpact.grossPremiumsMen = $event"
+              [stringToNumber]="
+                insuranceImpact.grossPremiumsMen != null ? insuranceImpact.grossPremiumsMen.toString() : '0'
+              "
+              number-format
+              (keydown)="onDelete($event)"
+              pInputText
+              type="text"
+              name="grossPremiumsMen"
+            />
+          </div>
+        </div>
+
+        <div class="form-group p-col-6">
+          <label class="control-label">Women</label>
+          <div>
+            <input
+              (number)="insuranceImpact.grossPremiumsWomen = $event"
+              [stringToNumber]="
+                insuranceImpact.grossPremiumsWomen != null ? insuranceImpact.grossPremiumsWomen.toString() : '0'
+              "
+              number-format
+              (keydown)="onDelete($event)"
+              pInputText
+              type="text"
+              name="grossPremiumsWomen"
+            />
+          </div>
+        </div>
+      </div>
+    </p-fieldset>
+
+    <p-fieldset legend="Gross Premiums by client place of residence" class="p-col no-padding">
+      <div class="p-grid">
+        <div class="form-group p-col-6">
+          <label class="control-label">Rural</label>
+          <div>
+            <input
+              (number)="insuranceImpact.grossPremiumsRural = $event"
+              [stringToNumber]="
+                insuranceImpact.grossPremiumsRural != null ? insuranceImpact.grossPremiumsRural.toString() : '0'
+              "
+              number-format
+              (keydown)="onDelete($event)"
+              pInputText
+              type="text"
+              name="grossPremiumsRural"
+            />
+          </div>
+        </div>
+
+        <div class="form-group p-col-6">
+          <label class="control-label">Urban</label>
+          <div>
+            <input
+              (number)="insuranceImpact.grossPremiumsUrban = $event"
+              [stringToNumber]="
+                insuranceImpact.grossPremiumsUrban != null ? insuranceImpact.grossPremiumsUrban.toString() : '0'
+              "
+              number-format
+              (keydown)="onDelete($event)"
+              pInputText
+              type="text"
+              name="grossPremiumsUrban"
+            />
+          </div>
+        </div>
+      </div>
+    </p-fieldset>
+
+    <p-fieldset legend="Internal documentation for internal audit AFS" class="p-col no-padding">
+      <div class="p-grid">
+        <div class="form-group p-col-6">
+          <label class="control-label">Signed audited accounts</label>
+
+          <div class="p-grid">
+            <div class="p-col-6">
+              <p-radioButton
+                [name]="operation + 'SignedAuditedAccountsTrue'"
+                [value]="true"
+                label="Yes"
+                [(ngModel)]="insuranceImpact.signedAuditedAccounts"
+              ></p-radioButton>
+            </div>
+            <div class="p-col-6">
+              <p-radioButton
+                [name]="operation + 'SignedAuditedAccountsFalse'"
+                [value]="false"
+                label="No"
+                [(ngModel)]="insuranceImpact.signedAuditedAccounts"
+              ></p-radioButton>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-group p-col-6">
+          <label class="control-label">Confirmation letter from auditors</label>
+
+          <div class="p-grid">
+            <div class="p-col-6">
+              <p-radioButton
+                [name]="operation + 'confirmationLetterFromAuditorsTrue'"
+                [value]="true"
+                label="Yes"
+                [(ngModel)]="insuranceImpact.confirmationLetterFromAuditors"
+              ></p-radioButton>
+            </div>
+            <div class="p-col-6">
+              <p-radioButton
+                [name]="operation + 'confirmationLetterFromAuditorsFalse'"
+                [value]="false"
+                label="No"
+                [(ngModel)]="insuranceImpact.confirmationLetterFromAuditors"
+              ></p-radioButton>
+            </div>
+          </div>
+        </div>
+      </div>
+    </p-fieldset>
+
+    <p-fieldset legend="Geographical coverage" class="p-col-12 pull-left">
+      <div class="p-grid">
+        <div class="form-group p-col-6">
+          <label class="control-label">Number of inhouse branches</label>
+
+          <div>
+            <input
+              (number)="insuranceImpact.numberOfInhouseBranches = $event"
+              [stringToNumber]="
+                insuranceImpact.numberOfInhouseBranches != null
+                  ? insuranceImpact.numberOfInhouseBranches.toString()
+                  : '0'
+              "
+              number-format
+              (keydown)="onDelete($event)"
+              pInputText
+              type="text"
+              name="numberOfInhouseBranches"
+            />
+          </div>
+        </div>
+
+        <div class="form-group p-col-6">
+          <label class="control-label">Number of branches of brokers</label>
+
+          <div>
+            <input
+              (number)="insuranceImpact.numberOfBranchesOfBrokers = $event"
+              [stringToNumber]="
+                insuranceImpact.numberOfBranchesOfBrokers != null
+                  ? insuranceImpact.numberOfBranchesOfBrokers.toString()
+                  : '0'
+              "
+              number-format
+              (keydown)="onDelete($event)"
+              pInputText
+              type="text"
+              name="numberOfBranchesOfBrokers"
+            />
+          </div>
+        </div>
+
+        <div class="form-group p-col-12">
+          <label class="control-label"
+            >Number of branches (inhouse branches and broker branches) outside the capital city</label
+          >
+
+          <div>
+            <input
+              (number)="insuranceImpact.numberOfBranchesOutsideCapitalCity = $event"
+              [stringToNumber]="
+                insuranceImpact.numberOfBranchesOutsideCapitalCity != null
+                  ? insuranceImpact.numberOfBranchesOutsideCapitalCity.toString()
+                  : '0'
+              "
+              number-format
+              (keydown)="onDelete($event)"
+              pInputText
+              type="text"
+              name="numberOfBranchesOutsideCapitalCity"
+            />
+          </div>
+        </div>
+      </div>
+    </p-fieldset>
+
+    <p-fieldset legend="Breakdown of claims by client type" class="p-col-12 pull-left">
+      <div class="p-grid">
+        <div class="form-group p-col-6">
+          <label class="control-label">Claims Paid - Life - Individuals</label>
+
+          <div>
+            <input
+              (number)="insuranceImpact.claimsPaidLifeIndividuals = $event"
+              [stringToNumber]="
+                insuranceImpact.claimsPaidLifeIndividuals != null
+                  ? insuranceImpact.claimsPaidLifeIndividuals.toString()
+                  : '0'
+              "
+              number-format
+              (keydown)="onDelete($event)"
+              pInputText
+              type="text"
+              name="claimsPaidLifeIndividuals"
+            />
+          </div>
+        </div>
+
+        <div class="form-group p-col-6">
+          <label class="control-label">Claims Paid - Non Life - Individuals</label>
+
+          <input
+            (number)="insuranceImpact.claimsPaidNonLifeIndividuals = $event"
+            [stringToNumber]="
+              insuranceImpact.claimsPaidNonLifeIndividuals != null
+                ? insuranceImpact.claimsPaidNonLifeIndividuals.toString()
+                : '0'
+            "
+            number-format
+            (keydown)="onDelete($event)"
+            pInputText
+            type="text"
+            name="claimsPaidNonLifeIndividuals"
+          />
+        </div>
+      </div>
+
+      <div class="p-grid">
+        <div class="form-group p-col-6">
+          <label class="control-label">Claims Paid - Life - Collective</label>
+
+          <input
+            (number)="insuranceImpact.claimsPaidLifeCollective = $event"
+            [stringToNumber]="
+              insuranceImpact.claimsPaidLifeCollective != null
+                ? insuranceImpact.claimsPaidLifeCollective.toString()
+                : '0'
+            "
+            number-format
+            (keydown)="onDelete($event)"
+            pInputText
+            type="text"
+            name="claimsPaidLifeCollective"
+          />
+        </div>
+
+        <div class="form-group p-col-6">
+          <label class="control-label">Claims Paid - Non Life - Corporates</label>
+
+          <div>
+            <input
+              (number)="insuranceImpact.claimsPaidNonLifeCorporates = $event"
+              [stringToNumber]="
+                insuranceImpact.claimsPaidNonLifeCorporates != null
+                  ? insuranceImpact.claimsPaidNonLifeCorporates.toString()
+                  : '0'
+              "
+              number-format
+              (keydown)="onDelete($event)"
+              pInputText
+              type="text"
+              name="claimsPaidNonLifeCorporates"
+            />
+          </div>
+        </div>
+      </div>
+    </p-fieldset>
+  </div>
+  <div class="p-col-6 pull-left">
+    <p-fieldset legend="Other operational indicators" class="p-col-12 pull-left">
+      <div class="form-group p-grid">
+        <div class="p-col-9">
+          <label class="control-label">% of claims reimbursed within 15 days of submission of complete request</label>
+        </div>
+
+        <div class="p-col-3">
+          <input
+            (number)="insuranceImpact.percentageOfClaimsReimbursed = $event"
+            [stringToNumber]="
+              insuranceImpact.percentageOfClaimsReimbursed != null
+                ? insuranceImpact.percentageOfClaimsReimbursed.toString()
+                : '0'
+            "
+            number-format
+            (keydown)="onDelete($event)"
+            pInputText
+            type="text"
+            name="percentageOfClaimsReimbursed"
+          />
+        </div>
+      </div>
+
+      <div class="form-group p-grid">
+        <div class="p-col-9">
+          <label class="control-label">Number of Temporary employees</label>
+        </div>
+        <div class="p-col-3">
+          <input
+            (number)="insuranceImpact.numberOfTemporaryEmployees = $event"
+            [stringToNumber]="
+              insuranceImpact.numberOfTemporaryEmployees != null
+                ? insuranceImpact.numberOfTemporaryEmployees.toString()
+                : '0'
+            "
+            number-format
+            (keydown)="onDelete($event)"
+            pInputText
+            type="text"
+            name="numberOfTemporaryEmployees"
+          />
+        </div>
+      </div>
+
+      <div class="form-group p-grid">
+        <div class="p-col-9">
+          <label class="control-label">Number of Temporary Female employees</label>
+        </div>
+        <div class="p-col-3">
+          <input
+            (number)="insuranceImpact.numberOfTemporaryFemaleEmployees = $event"
+            [stringToNumber]="
+              insuranceImpact.numberOfTemporaryFemaleEmployees != null
+                ? insuranceImpact.numberOfTemporaryFemaleEmployees.toString()
+                : '0'
+            "
+            number-format
+            (keydown)="onDelete($event)"
+            pInputText
+            type="text"
+            name="numberOfTemporaryFemaleEmployees"
+          />
+        </div>
+      </div>
+
+      <div class="form-group p-grid">
+        <div class="p-col-9">
+          <label class="control-label">Number of departures</label>
+        </div>
+        <div class="p-col-3">
+          <input
+            (number)="insuranceImpact.numberOfDepartures = $event"
+            [stringToNumber]="
+              insuranceImpact.numberOfDepartures != null ? insuranceImpact.numberOfDepartures.toString() : '0'
+            "
+            number-format
+            (keydown)="onDelete($event)"
+            pInputText
+            type="text"
+            name="numberOfDepartures"
+          />
+        </div>
+      </div>
+
+      <div class="form-group p-grid">
+        <div class="p-col-9">
+          <label class="control-label"
+            >Total salaries paid (including social security, benefits…) : Full Time wages for female</label
+          >
+        </div>
+        <div class="p-col-3">
+          <input
+            (number)="insuranceImpact.fullTimeWagesFemale = $event"
+            [stringToNumber]="
+              insuranceImpact.fullTimeWagesForFemale != null ? insuranceImpact.fullTimeWagesForFemale.toString() : '0'
+            "
+            number-format
+            (keydown)="onDelete($event)"
+            pInputText
+            type="text"
+            name="fullTimeWagesForFemale"
+          />
+        </div>
+      </div>
+
+      <div class="form-group p-grid">
+        <div class="p-col-9">
+          <label class="control-label">Number of employees trained</label>
+        </div>
+        <div class="p-col-3">
+          <input
+            (number)="insuranceImpact.numberOfEmployeesTrained = $event"
+            [stringToNumber]="
+              insuranceImpact.numberOfEmployeesTrained != null
+                ? insuranceImpact.numberOfEmployeesTrained.toString()
+                : '0'
+            "
+            number-format
+            (keydown)="onDelete($event)"
+            pInputText
+            type="text"
+            name="numberOfEmployeesTrained"
+          />
+        </div>
+      </div>
+
+      <div class="form-group p-grid">
+        <div class="p-col-9">
+          <label class="control-label">Other taxes paid locally (VAT, withholding…) (as in cash flow statement)</label>
+        </div>
+        <div class="p-col-3">
+          <input
+            (number)="insuranceImpact.otherTaxesPaidLocally = $event"
+            [stringToNumber]="
+              insuranceImpact.otherTaxesPaidLocally != null ? insuranceImpact.otherTaxesPaidLocally.toString() : '0'
+            "
+            number-format
+            (keydown)="onDelete($event)"
+            pInputText
+            type="text"
+            name="otherTaxesPaidLocally"
+          />
+        </div>
+      </div>
+
+      <div class="form-group p-grid">
+        <div class="p-col-9">
+          <label class="control-label">List of memberships and partnerships (Smart Campaign, CGAP, Foundations…)</label>
+        </div>
+        <div class="p-col-3">
+          <input
+            [(ngModel)]="insuranceImpact.listOfMembershipsAndPartnerships"
+            pInputText
+            type="text"
+            name="listOfMembershipsAndPartnerships"
+          />
+        </div>
+      </div>
+
+      <div class="form-group p-grid">
+        <div class="p-col-9">
+          <label class="control-label">Number of Full Time employees</label>
+        </div>
+        <div class="p-col-3">
+          <input
+            (number)="insuranceImpact.numberOfFullTimeEmployees = $event"
+            [stringToNumber]="
+              insuranceImpact.numberOfFullTimeEmployees != null
+                ? insuranceImpact.numberOfFullTimeEmployees.toString()
+                : '0'
+            "
+            number-format
+            (keydown)="onDelete($event)"
+            pInputText
+            type="text"
+            name="numberOfFullTimeEmployees"
+          />
+        </div>
+      </div>
+
+      <div class="form-group p-grid">
+        <div class="p-col-9">
+          <label class="control-label">Number of Full Time Female employees</label>
+        </div>
+        <div class="p-col-3">
+          <input
+            (number)="insuranceImpact.numberOfFullTimeFemaleEmployees = $event"
+            [stringToNumber]="
+              insuranceImpact.numberOfFullTimeFemaleEmployees != null
+                ? insuranceImpact.numberOfFullTimeFemaleEmployees.toString()
+                : '0'
+            "
+            number-format
+            (keydown)="onDelete($event)"
+            pInputText
+            type="text"
+            name="numberOfFullTimeFemaleEmployees"
+          />
+        </div>
+      </div>
+
+      <div class="form-group p-grid">
+        <div class="p-col-9">
+          <label class="control-label">Number of jobs ceated during the year</label>
+        </div>
+        <div class="p-col-3">
+          <input
+            (number)="insuranceImpact.numberOfJobsCreatedDuringYear = $event"
+            [stringToNumber]="
+              insuranceImpact.numberOfJobsCreatedDuringYear != null
+                ? insuranceImpact.numberOfJobsCreatedDuringYear.toString()
+                : '0'
+            "
+            number-format
+            (keydown)="onDelete($event)"
+            pInputText
+            type="text"
+            name="numberOfJobsCreatedDuringYear"
+          />
+        </div>
+      </div>
+
+      <div class="form-group p-grid">
+        <div class="p-col-9">
+          <label class="control-label"
+            >Total salaries paid (including social security, benefits…) : Full Time wages</label
+          >
+        </div>
+        <div class="p-col-3">
+          <input
+            (number)="insuranceImpact.fullTimeWages = $event"
+            [stringToNumber]="insuranceImpact.fullTimeWages != null ? insuranceImpact.fullTimeWages.toString() : '0'"
+            number-format
+            (keydown)="onDelete($event)"
+            pInputText
+            type="text"
+            name="fullTimeWages"
+          />
+        </div>
+      </div>
+
+      <div class="form-group p-grid">
+        <div class="p-col-9">
+          <label class="control-label">Training expense</label>
+        </div>
+        <div class="p-col-3">
+          <input
+            (number)="insuranceImpact.trainingExpense = $event"
+            [stringToNumber]="
+              insuranceImpact.trainingExpense != null ? insuranceImpact.trainingExpense.toString() : '0'
+            "
+            number-format
+            (keydown)="onDelete($event)"
+            pInputText
+            type="text"
+            name="trainingExpense"
+          />
+        </div>
+      </div>
+
+      <div class="form-group p-grid">
+        <div class="p-col-9">
+          <label class="control-label">Income taxes (as in cash flow statement)</label>
+        </div>
+        <div class="p-col-3">
+          <input
+            (number)="insuranceImpact.incomeTaxes = $event"
+            [stringToNumber]="insuranceImpact.incomeTaxes != null ? insuranceImpact.incomeTaxes.toString() : '0'"
+            number-format
+            (keydown)="onDelete($event)"
+            pInputText
+            type="text"
+            name="incomeTaxes"
+          />
+        </div>
+      </div>
+
+      <div class="form-group p-grid">
+        <div class="p-col-9">
+          <label class="control-label">List of certifications and endorsements (ISO, HACCP, Labour standards…)</label>
+        </div>
+        <div class="p-col-3">
+          <input
+            [(ngModel)]="insuranceImpact.listOfCertificationsAndEndorsements"
+            pInputText
+            type="text"
+            name="listOfCertificationsAndEndorsements"
+          />
+        </div>
+      </div>
+    </p-fieldset>
+
+    <p-accordion styleClass="accordion-header-btn">
+      <p-accordionTab class="p-col-12 pull-left">
+        <p-header>
+          <div class="p-grid">
+            <div class="p-col-8 accordion-header-title">Other Indicators</div>
+            <div align="right" class="p-col-4 no-padding">
+              <button
+                (click)="addImpactIndicator()"
+                class="orange-border-btn icon-btn"
+                icon="pi pi-plus"
+                pButton
+              ></button>
+            </div>
+          </div>
+        </p-header>
+
+        <div *ngIf="otherIndicators.length == 0" class="section-not-found ng-star-inserted">
+          No Other indicator found
+        </div>
+
+        <p-table
+          #indicatorTable
+          *ngIf="otherIndicators.length > 0"
+          [columns]="colsOtherIndicator"
+          [value]="otherIndicators"
+          [scrollable]="true"
+          scrollHeight="100px"
+          [totalRecords]="otherIndicators.length"
+          [paginator]="true"
+          [rows]="3"
+          (onPage)="onPageChange($event, 'indicator')"
+        >
+          <ng-template pTemplate="caption">
+            <div class="table-search-container">
+              <input
+                type="text"
+                pInputText
+                size="50"
+                [(ngModel)]="indicatorFilterWord"
+                placeholder="Search"
+                (keyup)="filterDataPage('indicator')"
+                class="table-search"
+              />
+            </div>
+          </ng-template>
+          <ng-template pTemplate="header" let-columns>
+            <tr>
+              <th *ngFor="let col of colsOtherIndicator" [pSortableColumn]="col.field">
+                {{ col.header }}
+                <p-sortIcon [field]="'col.field'"></p-sortIcon>
+              </th>
+              <th class="tab-col-btn"></th>
+            </tr>
+          </ng-template>
+          <ng-template pTemplate="body" let-oi let-rowIndex="rowIndex">
+            <tr (dblclick)="editImpactIndicator(oi, rowIndex)">
+              <td>
+                {{ oi.indicator ? oi.indicator.name : '-' }}
+              </td>
+              <td>
+                {{ oi.value ? oi.value : ('-' | numberFormat) }}
+              </td>
+              <td class="tab-col-btn">
+                <button
+                  pButton
+                  icon="fa fa-pencil"
+                  class="icon-btn blue-border-btn"
+                  (click)="editImpactIndicator(oi, rowIndex)"
+                ></button>
+              </td>
+            </tr>
+          </ng-template>
+          <ng-template pTemplate="emptymessage" let-columns>
+            <tr class="no-record-found">
+              <td [attr.colspan]="2">No records found</td>
+            </tr>
+          </ng-template>
+        </p-table>
+      </p-accordionTab>
+
+      <p-accordionTab class="p-col-12 pull-left">
+        <p-header>
+          <div class="p-grid">
+            <div class="p-col-8 accordion-header-title">Accident</div>
+            <div align="right" class="p-col-4 no-padding">
+              <button
+                (click)="addImpactAccident()"
+                class="orange-border-btn icon-btn"
+                icon="pi pi-plus"
+                pButton
+              ></button>
+            </div>
+          </div>
+        </p-header>
+
+        <div *ngIf="impactAccidents.length == 0" class="section-not-found">No Accidents found</div>
+
+        <p-table
+          #accidentTable
+          *ngIf="impactAccidents.length > 0"
+          [columns]="colsImpactAccidents"
+          [value]="impactAccidents"
+          [scrollable]="true"
+          scrollHeight="6.25rem"
+          [totalRecords]="impactAccidents.length"
+          [paginator]="true"
+          [rows]="3"
+          (onPage)="onPageChange($event, 'accident')"
+        >
+          <ng-template pTemplate="caption">
+            <div class="table-search-container">
+              <input
+                type="text"
+                pInputText
+                size="50"
+                [(ngModel)]="accidentFilterWord"
+                placeholder="Search"
+                (keyup)="filterDataPage('accident')"
+                class="table-search"
+              />
+            </div>
+          </ng-template>
+          <ng-template pTemplate="header" let-columns>
+            <tr>
+              <th *ngFor="let col of colsImpactAccidents" [pSortableColumn]="col.field">
+                {{ col.header }}
+                <p-sortIcon [field]="'col.field'"></p-sortIcon>
+              </th>
+              <th class="tab-col-btn"></th>
+            </tr>
+          </ng-template>
+          <ng-template pTemplate="body" let-ia let-rowIndex="rowIndex">
+            <tr (dblclick)="editImpactAccident(ia, rowIndex)">
+              <td>
+                {{ ia.indicator ? ia.indicator.accidentType : '-' }}
+              </td>
+              <td>
+                {{ ia.numberOfAccident ? ia.numberOfAccident : ('-' | numberFormat) }}
+              </td>
+              <td>
+                <div [froalaView]="ia.comment ? ia.comment : '-'"></div>
+              </td>
+
+              <td class="tab-col-btn">
+                <button
+                  pButton
+                  icon="fa fa-pencil"
+                  class="icon-btn blue-border-btn"
+                  (click)="editImpactAccident(ia, rowIndex)"
+                ></button>
+              </td>
+            </tr>
+          </ng-template>
+
+          <ng-template pTemplate="emptymessage" let-columns>
+            <tr class="no-record-found">
+              <td [attr.colspan]="2">No records found</td>
+            </tr>
+          </ng-template>
+        </p-table>
+      </p-accordionTab>
+    </p-accordion>
+  </div>
+</div>
+
+<p-footer>
+  <button type="button" pButton label="Cancel" (click)="cancel()" class="gray-btn"></button>
+  <button type="submit" pButton (click)="saveInsuranceImpact()" label="Save" class="orange-btn"></button>
+</p-footer>
+
+<p-toast></p-toast>

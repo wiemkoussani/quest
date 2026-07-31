@@ -1,0 +1,312 @@
+<div class="p-grid">
+  <div class="p-col-12 p-toolbar">
+    <div class="p-col-6 no-padding" [hidden]="state.disabledFundTagFilter">
+      <div class="p-col-12 no-padding select-button-block">
+        <div class="form-group p-grid">
+          <!-- <div class="p-col-12 no-padding">
+              <label class="control-label">Funds</label>
+            </div> -->
+          <div class="p-col-12 no-padding">
+            <p-selectButton [options]="funds" [(ngModel)]="selectedFund" (onChange)="filterPortfolio()">
+            </p-selectButton>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div Class="header-container p-col-12" align="right">
+      <span *ngIf="!state.disabledFundTagFilter" class="cut-off-date">
+        <i class="fa fa-calendar cut-off-date-calendar" aria-hidden="true"></i>Cut-off Date
+        <span class="badge-info">{{ searchdate | date : 'dd/MM/yyyy' }}</span>
+      </span>
+
+      <button
+        type="button"
+        pButton
+        icon="fa fa-cloud-download"
+        (click)="exportPortfolios()"
+        class="blue-border-btn Export-btn"
+        pTooltip="Export"
+        tooltipPosition="top"
+      ></button>
+
+      <p-calendar
+        [(ngModel)]="searchdate"
+        [showIcon]="true"
+        dateFormat="dd/mm/yy"
+        [disabled]="state.disabledSearchDate"
+        *ngIf="state.disabledFundTagFilter"
+      >
+      </p-calendar>
+
+      <span style="margin-left: 35px" *ngIf="state.disabledFundTagFilter">
+        <p-selectButton [options]="types" [(ngModel)]="selectedCurrency" (onChange)="searchDealPortfolios()">
+        </p-selectButton>
+      </span>
+      <button
+        type="button"
+        pButton
+        label="Filter"
+        icon="pi pi-filter"
+        (click)="showFilterSection()"
+        class="blue-border-btn filter-btn"
+      ></button>
+    </div>
+  </div>
+</div>
+
+<div class="p-grid filter-section" [ngClass]="{ filterHidden: !state.filterOn }">
+  <div class="p-col-12">
+    <div class="p-grid">
+      <div class="p-col form-group" *ngIf="state.disabledFundTagFilter">
+        <div class="p-grid">
+          <label class="control-label">Fund</label>
+          <p-autoComplete
+            [(ngModel)]="filter.fund"
+            [suggestions]="suggestedFunds"
+            (completeMethod)="filterField($event, 'funds')"
+            field="shortName"
+            [minLength]="1"
+            [multiple]="true"
+            [dropdown]="true"
+          ></p-autoComplete>
+        </div>
+      </div>
+      <div class="p-col form-group">
+        <label class="control-label"> Countries</label>
+        <div
+          categories-tree
+          [treeType]="'Country'"
+          [onlyLowestLevel]="true"
+          [editMode]="true"
+          [(selectedElements)]="filter.countries"
+          (selectedElementsChange)="filterTable($event)"
+        ></div>
+      </div>
+      <div class="p-col form-group">
+        <label class="control-label"> Sectors</label>
+        <div
+          categories-tree
+          [treeType]="'Sector'"
+          [onlyLowestLevel]="true"
+          [editMode]="true"
+          [(selectedElements)]="filter.sector"
+          (selectedElementsChange)="filterTable($event)"
+        ></div>
+      </div>
+      <div class="p-col form-group">
+        <div class="p-grid">
+          <label class="control-label">Internal sector classification</label>
+          <p-autoComplete
+            [(ngModel)]="filter.africinvestSector"
+            [suggestions]="suggestedAfricinvestSectors"
+            (completeMethod)="filterField($event, 'africinvestSectors')"
+            field="value"
+            [minLength]="1"
+            [multiple]="true"
+            [dropdown]="true"
+          ></p-autoComplete>
+        </div>
+      </div>
+    </div>
+    <div class="p-grid">
+      <div class="p-col form-group">
+        <div class="p-grid">
+          <label class="control-label">Office in charge</label>
+          <p-autoComplete
+            [(ngModel)]="filter.offices"
+            [suggestions]="suggestedOffices"
+            (completeMethod)="filterField($event, 'offices')"
+            field="officeName"
+            [minLength]="1"
+            [multiple]="true"
+            [dropdown]="true"
+          ></p-autoComplete>
+        </div>
+      </div>
+      <div class="p-col form-group">
+        <label class="control-label">Invest start Date</label>
+        <div class="calendar">
+          <p-calendar
+            [style]="{ width: '100%' }"
+            [inputStyle]="{ width: '90%' }"
+            [(ngModel)]="filter.startInvestDate"
+            [showIcon]="true"
+            dateFormat="dd/mm/yy"
+          ></p-calendar>
+        </div>
+      </div>
+      <div class="p-col form-group">
+        <label class="control-label"> Invest end Date</label>
+        <div class="calendar">
+          <p-calendar
+            [style]="{ width: '100%' }"
+            [inputStyle]="{ width: '90%' }"
+            [(ngModel)]="filter.endInvestDate"
+            [showIcon]="true"
+            dateFormat="dd/mm/yy"
+          ></p-calendar>
+        </div>
+      </div>
+      <div class="p-col form-group">
+        <label class="control-label">Exit start Date</label>
+        <div class="calendar">
+          <p-calendar
+            [style]="{ width: '100%' }"
+            [inputStyle]="{ width: '90%' }"
+            [(ngModel)]="filter.startExitDate"
+            [showIcon]="true"
+            dateFormat="dd/mm/yy"
+          ></p-calendar>
+        </div>
+      </div>
+    </div>
+    <div class="p-grid">
+      <div class="p-col form-group">
+        <label class="control-label"> Exit end Date</label>
+        <div class="calendar">
+          <p-calendar
+            [style]="{ width: '100%' }"
+            [inputStyle]="{ width: '77%' }"
+            [(ngModel)]="filter.endExitDate"
+            [showIcon]="true"
+            dateFormat="dd/mm/yy"
+          ></p-calendar>
+        </div>
+      </div>
+      <div class="p-col form-group"></div>
+      <div class="p-col form-group"></div>
+    </div>
+    <div class="p-grid">
+      <div class="p-col-12 btn-inline-input no-padding no-margin">
+        <button pButton label="Reset" (click)="resetFilters()" type="button" class="gray-btn"></button>
+        <button pButton label="Filter" type="button" (click)="filterPortfolio()" class="orange-btn filter-btn"></button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="portfolio-table">
+  <p-table
+    #dealPortfolioTable
+    [value]="dealPortfolioList"
+    [(selection)]="selectedItems"
+    [paginator]="true"
+    [rows]="itemsPerPage"
+    [totalRecords]="totalRecords"
+    (onPage)="getPage($event)"
+    [resizableColumns]="true"
+    [scrollable]="true"
+  >
+    <ng-template pTemplate="header">
+      <tr>
+        <th class="company-col"></th>
+        <th class="funds-col"></th>
+        <th [attr.colspan]="colspan1"></th>
+        <th [attr.colspan]="colspan1_1" class="tab-red-block" style="text-align: center">
+          <button
+            pButton
+            class="icon-btn"
+            (click)="showHide('costOfInvestment')"
+            *ngIf="state.isCostOfInvestmentVisible"
+            icon="fa fa-minus-square-o"
+          ></button>
+          <button
+            pButton
+            class="icon-btn"
+            (click)="showHide('costOfInvestment')"
+            *ngIf="!state.isCostOfInvestmentVisible"
+            icon="fa fa-plus-square-o"
+          ></button>
+        </th>
+        <th [attr.colspan]="colspan2" class="tab-green-block" style="text-align: center">
+          <button
+            pButton
+            class="icon-btn"
+            (click)="showHide('realized')"
+            *ngIf="state.isRealizedVisible"
+            icon="fa fa-minus-square-o"
+          ></button>
+          <button
+            pButton
+            class="icon-btn"
+            (click)="showHide('realized')"
+            *ngIf="!state.isRealizedVisible"
+            icon="fa fa-plus-square-o"
+          ></button
+          >Realized
+        </th>
+        <th [attr.colspan]="colspan3" class="tab-red-block" style="text-align: center">
+          <button
+            pButton
+            class="icon-btn"
+            (click)="showHide('unrealized')"
+            *ngIf="state.isUnrealizedVisible"
+            icon="fa fa-minus-square-o"
+          ></button>
+          <button
+            pButton
+            class="icon-btn"
+            (click)="showHide('unrealized')"
+            *ngIf="!state.isUnrealizedVisible"
+            icon="fa fa-plus-square-o"
+          ></button
+          >Unrealized
+        </th>
+        <th [attr.colspan]="colspan4" class="tab-blue-block" style="text-align: center">Overall</th>
+        <th class="action" *ngIf="!state.disabledSearchDate"></th>
+      </tr>
+      <tr>
+        <th *ngFor="let col of cols" [pSortableColumn]="col.field" [class]="col.style" title="{{ col.title }}">
+          {{ col.header }}
+          <p-sortIcon
+            [field]="col.field"
+            ariaLabel="Activate to sort"
+            ariaLabelDesc="Activate to sort in descending order"
+            ariaLabelAsc="Activate to sort in ascending order"
+          >
+          </p-sortIcon>
+        </th>
+        <th class="action" *ngIf="!state.disabledSearchDate"></th>
+      </tr>
+    </ng-template>
+    <ng-template pTemplate="body" let-rowData let-columns="cols">
+      <tr>
+        <td *ngFor="let col of cols" [class]="col.style">
+          <span>{{ rowData[col.field] }}</span>
+        </td>
+        <td class="action">
+          <button
+            pButton
+            icon="fa fa-eye"
+            class="icon-btn blue-border-btn btn-view margin-left"
+            type="button"
+            (click)="showDetails(rowData)"
+            title="View company details"
+          ></button>
+        </td>
+      </tr>
+    </ng-template>
+    <ng-template pTemplate="footer" let-columns="cols">
+      <tr>
+        <th class="company-col">
+          <span>Totals (EUR)</span>
+        </th>
+        <ng-container *ngFor="let col of cols">
+          <th
+            *ngIf="col.skipForTotalsRow == null || col.skipForTotalsRow === false"
+            [ngClass]="{ 'total-row-cell': true }"
+            [class]="col.style"
+          >
+            {{ totals[col.field] }}
+          </th>
+        </ng-container>
+        <th class="action"></th>
+      </tr>
+    </ng-template>
+    <ng-template pTemplate="emptymessage" let-columns>
+      <tr>
+        <td [attr.colspan]="cols.length">No records found</td>
+      </tr>
+    </ng-template>
+  </p-table>
+</div>

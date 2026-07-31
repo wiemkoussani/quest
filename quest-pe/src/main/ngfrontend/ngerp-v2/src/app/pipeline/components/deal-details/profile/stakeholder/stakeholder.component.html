@@ -1,0 +1,130 @@
+<p-toast></p-toast>
+<div id="stakeholdersWindow" class="p-grid scroll">
+  <div class="p-col-12 stakeholder-container">
+    <div class="p-col-4 info-row-container">
+      <div class="info-row no-left-padding">
+        <label class="text-black n1 p-col"> <i class="fas fa-users"></i>&nbsp;&nbsp; Deal sources </label>
+        <button
+          id="addStakeholderBtn"
+          *ngIf="!data?.isReadOnlyAccessRights"
+          pButton
+          class="add-member p-col-2"
+          icon="fas fa-plus"
+          (click)="addDealSourceWindow()"
+        ></button>
+      </div>
+      <div class="p-grid member-name-container">
+        <div class="section-not-found" *ngIf="dealSources.length == 0">
+          {{ 'TABLE.NO_RECORDS_FOUND' | translate }}
+        </div>
+        <div class="p-grid name-container" *ngFor="let dealSource of dealSources; let index = index">
+          <label class="member-name p-col">
+            {{ dealSource.source.name }}
+            <span *ngIf="dealSource.sourceType">({{ dealSource.sourceType.value }})</span>
+          </label>
+          <span
+            tooltipPosition="right"
+            pTooltip="edit"
+            class="edit-name-btn p-col-1"
+            (click)="editDealSourceWindow(dealSource)"
+          >
+            <i class="fa fa-pencil"></i>
+          </span>
+          <span
+            *ngIf="!data?.isReadOnlyAccessRights"
+            tooltipPosition="right"
+            pTooltip="Delete"
+            class="delete-name-btn p-col-1"
+            (click)="deleteDealSource(dealSource.id, index)"
+          >
+            <i class="fas fa-times"></i>
+          </span>
+        </div>
+      </div>
+    </div>
+
+    <div class="p-col-4 info-row-container" *ngIf="featureToggleService.isVisible('COMPANY.AUDITORS')">
+      <div class="info-row no-left-padding">
+        <label class="text-black n1 p-col">
+          <i class="fas fa-users"></i>&nbsp;&nbsp;
+          {{ 'COMPANY.AUDITORS' | translate }}
+        </label>
+        <button pButton class="add-member p-col-2" icon="fas fa-edit" (click)="openAuditorsWindow()"></button>
+      </div>
+      <div class="p-grid member-name-container">
+        <div class="section-not-found" *ngIf="governanceView.auditorsList.length == 0">
+          {{ 'TABLE.NO_RECORDS_FOUND' | translate }}
+        </div>
+        <div class="p-grid text-black-container" *ngFor="let auditor of governanceView.auditorsList">
+          <label class="text-black p-col-2">
+            <img
+              width="32"
+              height="32"
+              class="user-img"
+              [src]="auditor.type === 'CONTACT' ? 'assets/img/user1.png' : 'assets/img/image.png'"
+              alt="Image"
+            />
+          </label>
+          <label class="member-name p-col">{{ auditor.name }}</label>
+        </div>
+      </div>
+    </div>
+    <div
+      class="p-col-4 info-row-container"
+      *ngFor="let stakeholdersByRole of stakeholdersByRoleList; let groupIndex = index"
+    >
+      <div class="info-row no-left-padding">
+        <label class="text-black n1 p-col">
+          <i class="fas fa-users"></i>&nbsp;&nbsp;
+          {{ stakeholdersByRole.role.value }}
+        </label>
+        <button
+          *ngIf="!data?.isReadOnlyAccessRights"
+          pButton
+          class="add-member p-col-2"
+          icon="fas fa-plus"
+          (click)="addStakeholder(stakeholdersByRole, groupIndex)"
+        ></button>
+      </div>
+      <div class="p-grid member-name-container">
+        <div class="section-not-found" *ngIf="stakeholdersByRole.stakeholders.length == 0">
+          {{ 'DEAL.NO_STAKEHOLDERS_FOUND' | translate }}
+        </div>
+        <div
+          class="p-grid text-black-container"
+          *ngFor="let stakeholder of stakeholdersByRole.stakeholders; let stakeholderIndex = index"
+        >
+          <label class="text-black p-col-2">
+            <img
+              width="32"
+              height="32"
+              class="user-img"
+              [src]="stakeholder.stakeholderInfo.type === 'CONTACT' ? 'assets/img/user1.png' : 'assets/img/image.png'"
+              alt="Image"
+            />
+          </label>
+          <label class="member-name p-col">{{ stakeholder.stakeholderInfo.name }}</label>
+
+          <span
+            tooltipPosition="right"
+            pTooltip="edit"
+            class="delete-name-btn p-col-1"
+            (click)="editStakeholder(stakeholdersByRole, groupIndex, stakeholderIndex)"
+          >
+            <i class="fa fa-pencil"></i>
+          </span>
+
+          <span
+            *ngIf="!data?.isReadOnlyAccessRights"
+            tooltipPosition="right"
+            pTooltip="Delete"
+            class="delete-name-btn p-col-1"
+            (click)="deleteStakeholder(stakeholdersByRole, groupIndex, stakeholderIndex)"
+          >
+            <i class="fas fa-times"></i>
+          </span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

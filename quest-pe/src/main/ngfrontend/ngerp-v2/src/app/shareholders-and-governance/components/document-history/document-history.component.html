@@ -1,0 +1,137 @@
+<p-toolbar>
+  <div class="p-toolbar-group-right">
+    <button
+      *ngIf="!data?.isReadOnlyAccessRights && !data?.readOnly"
+      pButton
+      pRipple
+      class="orange-btn"
+      label="{{ 'COMPONENT_NAME.ADD_DOCUMENT' | translate }}"
+      (click)="addDocument()"
+    ></button>
+    <button
+      pButton
+      (click)="showFilteredDates()"
+      label="History"
+      class="blue-border-btn"
+      *ngIf="documentHistoryParameters.filteredDocuments.length !== 0"
+    ></button>
+    <button
+      pTooltip="{{ 'SHAREHOLDER.AFFILIATES' | translate }}"
+      tooltipPosition="top"
+      pButton
+      type="button"
+      icon="fas fa-project-diagram"
+      Class="icon-btn gray-icon"
+      (click)="setAffiliateMode(true)"
+      *ngIf="isAffiliate"
+    ></button>
+    <button
+      pTooltip="{{ 'DEAL.DEAL_ITEMS.DOCUMENTS' | translate }}"
+      tooltipPosition="top"
+      pButton
+      type="button"
+      icon="fa fa-file-alt"
+      Class="icon-btn gray-icon"
+      (click)="setAffiliateMode(false)"
+      *ngIf="isAffiliate"
+    ></button>
+  </div>
+</p-toolbar>
+<div *ngIf="documentHistoryParameters.filterOn" class="p-col-12 filter-section">
+  <div class="p-grid">
+    <div class="p-col-auto">
+      <h5 class="sub-title">Document Dates</h5>
+    </div>
+    <div class="p-col" align="right">
+      <p-selectButton
+        [options]="documentHistoryParameters.documentsDates"
+        [(ngModel)]="documentHistoryParameters.selectedDate"
+        (onChange)="filterDocumentsByDate()"
+      ></p-selectButton>
+    </div>
+  </div>
+</div>
+<div class="section-not-found" *ngIf="documentHistoryParameters.filteredDocuments.length === 0">
+  {{ 'DOCUMENT.NO_DOCUMENT' | translate }}
+</div>
+
+<p-table
+  *ngIf="documentHistoryParameters.filteredDocuments.length !== 0"
+  [value]="documentHistoryParameters.filteredDocuments"
+  class="scrollable-table"
+>
+  <ng-template pTemplate="header" let-columns>
+    <tr>
+      <th [pSortableColumn]="'name'">
+        {{ 'TABLE.DOCUMENT_NAME' | translate }}
+        <p-sortIcon [field]="'name'"></p-sortIcon>
+      </th>
+      <th [pSortableColumn]="'relatedTo.name'">
+        {{ 'TABLE.RELATED_TO' | translate }}
+        <p-sortIcon [field]="'relatedTo.name'"></p-sortIcon>
+      </th>
+      <th [pSortableColumn]="'category.name'">
+        {{ 'TABLE.DOCUMENT_CATEGORY' | translate }}
+        <p-sortIcon [field]="'category.name'"></p-sortIcon>
+      </th>
+      <th [pSortableColumn]="'year'" class="year-col">
+        {{ 'TABLE.YEAR' | translate }}
+        <p-sortIcon [field]="'year'"></p-sortIcon>
+      </th>
+
+      <th [pSortableColumn]="'description'">
+        Description
+        <p-sortIcon [field]="'description'"></p-sortIcon>
+      </th>
+      <th class="tab-col-4btn"></th>
+    </tr>
+  </ng-template>
+  <ng-template pTemplate="body" let-item>
+    <tr (dblclick)="!data?.readOnly ? editDocument(item) : null">
+      <td>
+        {{ item?.name | limitTo : 50 }}
+      </td>
+      <td>
+        <div multiple-values-grid-column [valuesGridColumns]="item.relatedTo"></div>
+      </td>
+      <td>
+        <div multiple-values-grid-column [valuesGridColumns]="item.categories"></div>
+      </td>
+      <td class="year-col">
+        {{ item?.year }}
+      </td>
+      <td>
+        <div [froalaView]="item?.description"></div>
+      </td>
+      <td [ngClass]="featureToggleService.isVisible('AUDIT.VIEW_HISTORY') ? 'tab-col-4btn' : 'tab-col-3btn'">
+        <button
+          pButton
+          type="button"
+          icon="pi pi-pencil"
+          class="icon-btn blue-border-btn"
+          (click)="editDocument(item)"
+        ></button>
+        <button
+          pButton
+          (click)="downloadFile(item.id, item.name)"
+          class="icon-btn blue-border-btn"
+          icon="fas fa-download"
+        ></button>
+        <button
+          pButton
+          *ngIf="!data?.isReadOnlyAccessRights"
+          (click)="deleteDocument(item.id)"
+          class="icon-btn gray-border-btn"
+          icon="fa fa-trash"
+        ></button>
+        <button
+          pButton
+          class="gray-border-btn icon-btn"
+          icon="fa fa-file"
+          *ngIf="featureToggleService.isVisible('AUDIT.VIEW_HISTORY')"
+          (click)="viewHistory(item)"
+        ></button>
+      </td>
+    </tr>
+  </ng-template>
+</p-table>

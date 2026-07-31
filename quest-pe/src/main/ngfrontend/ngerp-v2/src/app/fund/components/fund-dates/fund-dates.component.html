@@ -1,0 +1,209 @@
+<div id="fundDateWelcome">
+  <div class="scroll-fund">
+    <p-fieldset legend="Dates" id="dates">
+      <div id="datesClosing" class="p-grid">
+        <div *ngIf="featureToggleService.isVisible('FUND.FIRST_CLOSING_DATE')" class="form-group p-col-6">
+          <label class="control-label"> {{ 'FUND.FIRST_CLOSING_DATE' | translate }}</label>
+          <p-calendar
+            [(ngModel)]="fund.firstClosingDate"
+            [showIcon]="true"
+            dateFormat="dd/mm/yy"
+            appendTo="body"
+          ></p-calendar>
+        </div>
+        <div *ngIf="featureToggleService.isVisible('FUND.LAST_CLOSING_DATE')" class="form-group p-col-6">
+          <label class="control-label"> {{ 'FUND.LAST_CLOSING_DATE' | translate }}</label>
+          <p-calendar
+            [(ngModel)]="fund.lastClosingDate"
+            [showIcon]="true"
+            dateFormat="dd/mm/yy"
+            appendTo="body"
+          ></p-calendar>
+        </div>
+      </div>
+
+      <div id="datesCommitment" class="p-grid">
+        <div *ngIf="featureToggleService.isVisible('FUND.END_OF_COMMITMENT_PERIOD')" class="form-group p-col-6">
+          <label class="control-label"> {{ 'FUND.END_OF_COMMITMENT_PERIOD' | translate }} </label>
+
+          <p-calendar
+            [(ngModel)]="fund.endOfCommitmentPeriodDate"
+            [showIcon]="true"
+            dateFormat="dd/mm/yy"
+            appendTo="body"
+          >
+          </p-calendar>
+        </div>
+
+        <div *ngIf="featureToggleService.isVisible('FUND.END_OF_COMMITMENT')" class="form-group p-col-6">
+          <label class="control-label">{{ 'FUND.END_OF_COMMITMENT' | translate }}</label>
+
+          <input
+            #EndCommPeriod
+            input-validation
+            (invalidInput)="EndCommPeriodInvalid = $event"
+            type="text"
+            pInputText
+            [(ngModel)]="fund.endOfCommitmentPeriodText"
+          />
+        </div>
+      </div>
+
+      <div id="datesFollowOn" class="p-grid">
+        <div *ngIf="featureToggleService.isVisible('FUND.END_OF_FOLLOW_PERIOD')" class="form-group p-col-6">
+          <label class="control-label">{{ 'FUND.END_OF_FOLLOW_PERIOD' | translate }}</label>
+
+          <p-calendar
+            [(ngModel)]="fund.endOfFollowonPeriodDate"
+            [showIcon]="true"
+            dateFormat="dd/mm/yy"
+            appendTo="body"
+          >
+          </p-calendar>
+        </div>
+        <div *ngIf="featureToggleService.isVisible('FUND.END_OF_FOLLOW')" class="form-group p-col-6">
+          <label class="control-label">{{ 'FUND.END_OF_FOLLOW' | translate }}</label>
+
+          <input
+            input-validation
+            (invalidInput)="EndFollowOnDescInvalid = $event"
+            type="text"
+            pInputText
+            [(ngModel)]="fund.endOfFollowonPeriodText"
+          />
+        </div>
+      </div>
+
+      <div id="datesTerm" class="p-grid">
+        <div *ngIf="featureToggleService.isVisible('FUND.FUND_TERM_DATE')" class="form-group p-col-6">
+          <label class="control-label">{{ 'FUND.FUND_TERM_DATE' | translate }}</label>
+          <p-calendar
+            [(ngModel)]="fund.fundTermDate"
+            [showIcon]="true"
+            dateFormat="dd/mm/yy"
+            appendTo="body"
+          ></p-calendar>
+        </div>
+        <div *ngIf="featureToggleService.isVisible('FUND.FUND_TERM_DESC')" class="form-group p-col-6">
+          <label class="control-label"> {{ 'FUND.FUND_TERM_DESC' | translate }}</label>
+          <input
+            input-validation
+            (invalidInput)="FundTermDescInvalid = $event"
+            type="text"
+            pInputText
+            [(ngModel)]="fund.fundTermText"
+          />
+        </div>
+      </div>
+      <div id="datesInception" class="p-grid">
+        <div *ngIf="featureToggleService.isVisible('FUND.INCESPTION_DATE')" class="form-group p-col-6">
+          <label class="control-label">{{ 'FUND.INCESPTION_DATE' | translate }}</label>
+
+          <p-calendar [(ngModel)]="fund.inceptionDate" [showIcon]="true" dateFormat="dd/mm/yy" appendTo="body">
+          </p-calendar>
+        </div>
+        <div *ngIf="featureToggleService.isVisible('FUND.DATE_OF_INCORPORATION')" class="form-group p-col-6">
+          <label class="control-label"> {{ 'FUND.DATE_OF_INCORPORATION' | translate }}</label>
+          <p-calendar
+            [(ngModel)]="fund.constitutionDate"
+            [showIcon]="true"
+            [disabled]="true"
+            dateFormat="dd/mm/yy"
+            appendTo="body"
+          ></p-calendar>
+        </div>
+      </div>
+      <div id="datesderived" class="p-grid">
+        <div
+          *ngIf="featureToggleService.isVisible('FUND.INCORPORATION_DATE_PLUS_18_MONTHS')"
+          class="form-group p-col-6"
+        >
+          <label class="control-label"> {{ 'FUND.INCORPORATION_DATE_PLUS_18_MONTHS' | translate }}</label>
+          <p-calendar
+            [(ngModel)]="fund.afterConstitutionDate"
+            [showIcon]="true"
+            [disabled]="true"
+            dateFormat="dd/mm/yy"
+            appendTo="body"
+          ></p-calendar>
+        </div>
+        <div *ngIf="featureToggleService.isVisible('FUND.LAST_SUBSCRIPTION_DATE')" class="form-group p-col-6">
+          <label class="control-label"> {{ 'FUND.LAST_SUBSCRIPTION_DATE' | translate }}</label>
+          <p-calendar
+            [(ngModel)]="fund.lastSubscriptionDate"
+            [showIcon]="true"
+            [disabled]="true"
+            dateFormat="dd/mm/yy"
+            appendTo="body"
+          ></p-calendar>
+        </div>
+      </div>
+      <div id="datesLiquidation" class="p-grid">
+        <div *ngIf="featureToggleService.isVisible('FUND.PRE_LIQUIDATION_OPENING_DATE')" class="form-group p-col-6">
+          <label class="control-label"> {{ 'FUND.PRE_LIQUIDATION_OPENING_DATE' | translate }}</label>
+          <p-calendar
+            [(ngModel)]="fund.preLiquidationOpeningDate"
+            (ngModelChange)="setpreLiquidationOpeningDate()"
+            [showIcon]="true"
+            dateFormat="dd/mm/yy"
+            appendTo="body"
+          ></p-calendar>
+        </div>
+      </div>
+      <app-form-renderer
+        [customForm]="customForm"
+        [autoLoad]="false"
+        [isStatic]="true"
+        [entityId]="getFundId()"
+        [staticFieldsetHTML_ID]="'Fund: Dates'"
+        [data]="fund.submittedForm"
+        [submitted]="fundState.submitted"
+        (outputValue)="fund.submittedForm = $event"
+        (isValidOutput)="validCustomFields = $event"
+        [customTabViewId]="customTabView.id"
+        [customFormModuleName]="'FUND'"
+        [customSectionName]="data?.customSectionName"
+        [relatedToEntity]="data?.relatedToEntity"
+        fieldsLayout="form-group p-col-6"
+        class="custom-fields-wrapper"
+      ></app-form-renderer>
+    </p-fieldset>
+    <app-form-renderer
+      [customForm]="customForm"
+      [autoLoad]="false"
+      [entityId]="getFundId()"
+      [data]="fund.submittedForm"
+      [submitted]="fundState.submitted"
+      (outputValue)="fund.submittedForm = $event"
+      (isValidOutput)="validCustomFields = $event"
+      [customTabViewId]="customTabView.id"
+      [customFormModuleName]="'FUND'"
+      [customSectionName]="data?.customSectionName"
+      [relatedToEntity]="data?.relatedToEntity"
+      class="custom-fieldsets-wrapper"
+      fieldsetsLayout="p-col-6"
+    ></app-form-renderer>
+  </div>
+
+  <p-footer>
+    <button
+      *ngIf="hasUpdateAccess()"
+      pButton
+      pRipple
+      type="button"
+      label="{{ 'BUTTON.CANCEL' | translate }}"
+      (click)="cancel()"
+      class="gray-btn"
+    ></button>
+    <button
+      *ngIf="hasUpdateAccess()"
+      pButton
+      pRipple
+      type="button"
+      label="{{ 'BUTTON.SAVE' | translate }}"
+      (click)="saveFundDates(EndCommPeriodInvalid || EndFollowOnDescInvalid || FundTermDescInvalid)"
+      class="orange-btn"
+      id="save"
+    ></button>
+  </p-footer>
+</div>

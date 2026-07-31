@@ -1,0 +1,257 @@
+<p-toast></p-toast>
+<div id="mainTermsWelcome">
+  <div class="scroll-fund">
+    <p-fieldset class="p-col-12 pull-left" legend="{{ 'FUND.TIME_COMMITMENT' | translate }}" id="mainterms">
+      <div id="fundKeyPersons" class="p-grid">
+        <div class="form-group p-col-6 pull-left">
+          <label class="control-label"> {{ 'FUND.KEY_PERSONS' | translate }} </label>
+          <app-search-auto-complete
+            [(model)]="fund.keyPerson"
+            [searchableEntities]="contactUserSearchEntities"
+            isMultipleSelection="true"
+          >
+          </app-search-auto-complete>
+        </div>
+
+        <div class="form-group p-col-6">
+          <label class="control-label">{{ 'FUND.TIME_COMMITMENT_KEY' | translate }} </label>
+          <div class="froala-max-width">
+            <div
+              #FRKeyPersons
+              (invalidPlainText)="FRKeyPersons.invalid = $event"
+              class="p-grid"
+              froala-directive
+              [(text)]="fund.timeCommitmentKeyPerson"
+            ></div>
+          </div>
+        </div>
+      </div>
+      <div id="fundComposition" class="p-grid">
+        <div class="form-group p-col-6 pull-left">
+          <label class="control-label">AC Composition</label>
+          <app-search-auto-complete
+            *featureToggle="'FUND.FUND_PROFILE.ACCOMPOSITION_AS_USER_CONTACT'"
+            [(model)]="fund.acComposition"
+            [searchableEntities]="contactUserSearchEntities"
+            isMultipleSelection="true"
+          >
+          </app-search-auto-complete>
+          <app-search-auto-complete
+            *featureToggle="'FUND.FUND_PROFILE.ACCOMPOSITION_AS_INVESTOR_CONTACT'"
+            [(model)]="fund.acComposition"
+            [searchableEntities]="investorContactSearchEntities"
+            isMultipleSelection="true"
+          >
+          </app-search-auto-complete>
+        </div>
+
+        <div class="form-group p-col-6 pull-left">
+          <label class="control-label">IC Composition</label>
+
+          <app-search-auto-complete
+            [(model)]="fund.icComposition"
+            [searchableEntities]="contactUserSearchEntities"
+            isMultipleSelection="true"
+          >
+          </app-search-auto-complete>
+        </div>
+      </div>
+      <div id="fundStrategy" class="p-grid">
+        <div class="form-group p-col-6">
+          <label class="control-label">{{ 'FUND.TARGET_COMPANIES' | translate }}</label>
+          <div class="froala-max-width">
+            <div
+              #FRTargetCompProfile
+              (invalidPlainText)="FRTargetCompProfile.invalid = $event"
+              class="p-grid"
+              froala-directive
+              [(text)]="fund.targetCompanyProfile"
+            ></div>
+          </div>
+        </div>
+
+        <div class="form-group p-col-6">
+          <label class="control-label">{{ 'FUND.INVESTMENT_RANGE' | translate }}</label>
+          <div class="froala-max-width">
+            <div
+              #FRInvRange
+              (invalidPlainText)="FRInvRange.invalid = $event"
+              class="p-grid"
+              froala-directive
+              [(text)]="fund.investmentRange"
+            ></div>
+          </div>
+        </div>
+      </div>
+      <div id="fundRisk" class="p-grid">
+        <div class="form-group p-col-6 pull-left">
+          <label class="control-label">{{ 'FUND.RISK_MANAGEMENT' | translate }}</label>
+
+          <div class="froala-max-width">
+            <div
+              #FRRiskMgmt
+              (invalidPlainText)="FRRiskMgmt.invalid = $event"
+              class="p-grid"
+              froala-directive
+              [(text)]="fund.riskManagement"
+            ></div>
+          </div>
+        </div>
+
+        <div class="form-group p-col-6 pull-left">
+          <label class="control-label">{{ 'FUND.CO_INVESTMENT_POLICY' | translate }}</label>
+
+          <div class="froala-max-width">
+            <div
+              #FRCoInvPolicy
+              (invalidPlainText)="FRCoInvPolicy.invalid = $event"
+              class="p-grid"
+              froala-directive
+              [(text)]="fund.coInvestmentPolicy"
+            ></div>
+          </div>
+        </div>
+      </div>
+      <div id="fundPolicies" class="p-grid">
+        <div class="form-group p-col-6">
+          <label class="control-label">{{ 'FUND.CROSS_INVESTMENT_POLICY' | translate }}</label>
+
+          <div class="froala-max-width">
+            <div
+              #FRCrossInvPolicy
+              (invalidPlainText)="FRCrossInvPolicy.invalid = $event"
+              class="p-grid"
+              froala-directive
+              [(text)]="fund.crossInvestmentPolicy"
+            ></div>
+          </div>
+        </div>
+
+        <div class="form-group p-col-6">
+          <label class="control-label"> {{ 'FUND.OTHER_ACTIVITIES' | translate }}</label>
+          <div class="froala-max-width">
+            <div
+              #FROtherAct
+              (invalidPlainText)="FROtherAct.invalid = $event"
+              class="p-grid"
+              froala-directive
+              [(text)]="fund.otherActivitiesManager"
+            ></div>
+          </div>
+        </div>
+      </div>
+      <div id="fundFinancials" class="p-grid">
+        <div class="form-group p-col-6 pull-left">
+          <label class="control-label"> {{ 'FUND.FOLLOW_ON_FUNDS' | translate }}</label>
+
+          <div class="froala-max-width">
+            <div
+              #FRFollowOnFunds
+              (invalidPlainText)="FRFollowOnFunds.invalid = $event"
+              class="p-grid"
+              froala-directive
+              [(text)]="fund.followOnFunds"
+            ></div>
+          </div>
+        </div>
+
+        <div class="form-group p-col-6 pull-left">
+          <label class="control-label"> {{ 'FUND.FUND_EXPENSES' | translate }}</label>
+
+          <div class="froala-max-width">
+            <div
+              #FRFundExpenses
+              (invalidPlainText)="FRFundExpenses.invalid = $event"
+              class="p-grid"
+              froala-directive
+              [(text)]="fund.fundExpenses"
+            ></div>
+          </div>
+        </div>
+      </div>
+
+      <div id="fundObservation" class="p-grid">
+        <div class="form-group p-col-6">
+          <label class="control-label"> Observation</label>
+          <div class="froala-max-width">
+            <div
+              #FRObservation
+              (invalidPlainText)="FRObservation.invalid = $event"
+              class="p-grid"
+              froala-directive
+              [(text)]="fund.observations"
+            ></div>
+          </div>
+        </div>
+      </div>
+
+      <app-form-renderer
+        [customForm]="customForm"
+        [autoLoad]="false"
+        [isStatic]="true"
+        [entityId]="getFundId()"
+        [staticFieldsetHTML_ID]="'Fund: Main Terms'"
+        [data]="fund.submittedForm"
+        [submitted]="fundState.submitted"
+        (outputValue)="fund.submittedForm = $event"
+        (isValidOutput)="validCustomFields = $event"
+        [customTabViewId]="customTabView.id"
+        [customFormModuleName]="'FUND'"
+        [customSectionName]="data?.customSectionName"
+        [relatedToEntity]="data?.relatedToEntity"
+        fieldsLayout="form-group p-col-6"
+        class="custom-fields-wrapper"
+      ></app-form-renderer>
+    </p-fieldset>
+    <app-form-renderer
+      [customForm]="customForm"
+      [autoLoad]="false"
+      [entityId]="getFundId()"
+      [data]="fund.submittedForm"
+      [submitted]="fundState.submitted"
+      (outputValue)="fund.submittedForm = $event"
+      (isValidOutput)="validCustomFields = $event"
+      [customTabViewId]="customTabView.id"
+      [customFormModuleName]="'FUND'"
+      [customSectionName]="data?.customSectionName"
+      [relatedToEntity]="data?.relatedToEntity"
+      class="custom-fieldsets-wrapper"
+      fieldsetsLayout="p-col-6"
+    ></app-form-renderer>
+  </div>
+
+  <p-footer>
+    <button
+      *ngIf="hasUpdateAccess()"
+      pButton
+      pRipple
+      type="button"
+      label="{{ 'BUTTON.CANCEL' | translate }}"
+      (click)="cancel()"
+      class="gray-btn"
+    ></button>
+    <button
+      *ngIf="hasUpdateAccess()"
+      pButton
+      pRipple
+      type="button"
+      label="{{ 'BUTTON.SAVE' | translate }}"
+      (click)="
+        saveFundMainTerms(
+          FRKeyPersons.invalid ||
+            FRTargetCompProfile.invalid ||
+            FRInvRange.invalid ||
+            FRRiskMgmt.invalid ||
+            FRCoInvPolicy.invalid ||
+            FRCrossInvPolicy.invalid ||
+            FROtherAct.invalid ||
+            FRFollowOnFunds.invalid ||
+            FRFundExpenses.invalid ||
+            FRObservation.invalid
+        )
+      "
+      class="orange-btn"
+      id="save"
+    ></button>
+  </p-footer>
+</div>

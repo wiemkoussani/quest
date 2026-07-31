@@ -1,0 +1,132 @@
+<div class="news-panel">
+
+  <!-- Header -->
+  <div class="news-panel-header">
+    <div class="news-panel-title">
+      <i class="fas fa-newspaper"></i>
+      <span>News — {{ companyName }}</span>
+    </div>
+    <div class="news-panel-actions">
+      <label class="news-date-filter">
+        <span>From</span>
+        <input
+          type="date"
+          class="news-date-input"
+          [value]="selectedFromDate"
+          [min]="minSelectableDate"
+          [max]="maxSelectableDate"
+          [disabled]="isLoading"
+          (change)="onFromDateChange($event)"
+        />
+      </label>
+      <button
+        pButton
+        pRipple
+        type="button"
+        label="Refresh"
+        icon="fas fa-sync-alt"
+        iconPos="left"
+        class="news-btn"
+        [loading]="isLoading"
+        (click)="fetchNews(true)"
+        [disabled]="isLoading"
+      ></button>
+    </div>
+  </div>
+
+  <!-- Loading skeleton -->
+  <div *ngIf="isLoading" class="news-skeleton-list">
+    <div class="news-loading-header">
+      <div class="news-loading-icon"><i class="fas fa-satellite-dish"></i></div>
+      <div class="news-loading-header-text">
+        <span class="news-loading-title">Hang tight</span>
+        <span class="news-loading-sub">We're scanning the web for news on <strong>{{ companyName }}</strong>. This can take a few minutes — results are worth the wait</span>
+        <span class="news-loading-dots"><span></span><span></span><span></span></span>
+      </div>
+    </div>
+    <div class="news-skeleton-card" *ngFor="let i of [1,2,3,4]">
+      <div class="skel-row">
+        <div class="skel skel-badge"></div>
+        <div class="skel skel-badge wide"></div>
+        <div class="skel skel-date"></div>
+      </div>
+      <div class="skel skel-title"></div>
+      <div class="skel skel-title narrow"></div>
+      <div class="skel skel-line"></div>
+    </div>
+  </div>
+
+  <!-- Error state -->
+  <div *ngIf="!isLoading && errorMessage" class="news-state news-error">
+    <i class="fas fa-exclamation-triangle"></i>
+    <span>{{ errorMessage }}</span>
+  </div>
+
+  <!-- Empty state -->
+  <div *ngIf="!isLoading && hasSearched && groups.length === 0 && !errorMessage" class="news-state news-empty">
+    <i class="fas fa-folder-open"></i>
+    <p>No articles found for <strong>{{ companyName }}</strong></p>
+    <span>Try refreshing or check back later.</span>
+  </div>
+
+  <!-- Idle state (no scrape triggered yet) -->
+  <div *ngIf="!isLoading && !hasSearched" class="news-state news-idle">
+    <i class="fas fa-satellite-dish"></i>
+    <p>Loading news for <strong>{{ companyName }}</strong>…</p>
+  </div>
+
+  <!-- Results grouped by date -->
+  <ng-container *ngIf="!isLoading && groups.length > 0">
+    <div class="news-results-meta">
+      <span class="news-count"><strong>{{ totalArticles }}</strong> article{{ totalArticles !== 1 ? 's' : '' }} found</span>
+    </div>
+
+    <div class="news-groups-scroll">
+      <ng-container *ngFor="let group of groups; trackBy: trackByLabel">
+        <!-- Date separator -->
+        <div class="news-date-separator">
+          <span class="news-date-label">{{ group.label }}</span>
+        </div>
+
+        <div class="news-cards-grid">
+          <div
+            *ngFor="let article of group.articles; trackBy: trackById"
+            class="news-card"
+            [ngClass]="getSignalClass(article.themes)"
+          >
+            <!-- Card top row -->
+            <div class="news-card-meta">
+              <span class="badge-source">{{ article.source }}</span>
+              <span class="badge-signal" [ngClass]="getSignalClass(article.themes)">
+                {{ getSignalLabel(article.themes) }}
+              </span>
+            </div>
+
+            <!-- Title -->
+            <a
+              [href]="article.url"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="news-card-title"
+              [title]="article.title"
+            >
+              {{ article.title }}
+            </a>
+
+            <!-- Summary -->
+            <p *ngIf="article.summary" class="news-card-summary">
+              {{ article.summary }}
+            </p>
+
+            <!-- Footer -->
+            <div class="news-card-footer">
+              <a [href]="article.url" target="_blank" rel="noopener noreferrer" class="news-read-more">
+                Read full article <i class="fas fa-external-link-alt"></i>
+              </a>
+            </div>
+          </div>
+        </div>
+      </ng-container>
+    </div>
+  </ng-container>
+</div>

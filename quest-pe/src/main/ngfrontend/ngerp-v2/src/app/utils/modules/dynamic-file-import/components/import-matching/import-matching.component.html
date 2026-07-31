@@ -1,0 +1,164 @@
+<div class="container">
+  <div class="p-grid p-align-end">
+    <p-fieldset class="p-col-4 p-mb-4 no-padding sm-12 fieldset" legend="Sheets">
+      <div class="p-grid">
+        <table class="static-table">
+          <thead>
+            <th>Include</th>
+            <th>Yes</th>
+            <th>No</th>
+          </thead>
+          <tbody>
+            <tr *ngFor="let sheet of sheets">
+              <th>{{ sheet.name }}</th>
+              <td>
+                <p-radioButton
+                  (onClick)="selectSheetsAndColumns(sheet)"
+                  [(ngModel)]="sheet.active"
+                  [value]="true"
+                  name="{{ sheet.index }}"
+                ></p-radioButton>
+              </td>
+              <td>
+                <p-radioButton
+                  (onClick)="selectSheetsAndColumns(sheet)"
+                  [(ngModel)]="sheet.active"
+                  [value]="false"
+                  name="{{ sheet.index }}"
+                ></p-radioButton>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </p-fieldset>
+    <div class="p-col-4"></div>
+    <p-fieldset class="p-col-4 p-mb-4 no-padding sm-12 fieldset" legend="Saved matching">
+      <div class="p-grid">
+        <table class="static-table">
+          <thead>
+            <th>Name</th>
+          </thead>
+          <tbody>
+            <tr *ngFor="let match of matchingConfigs">
+              <th>{{ match.name }}</th>
+              <td class="right">
+                <button
+                  (click)="deleteMatchingConfig(match.id)"
+                  class="icon-btn blue-border-btn"
+                  icon="fa fa-trash"
+                  pButton
+                ></button>
+              </td>
+              <td class="right">
+                <button
+                  (click)="getMatchingConfig(match)"
+                  class="icon-btn blue-border-btn"
+                  icon="fa fa-plus"
+                  pButton
+                ></button>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </p-fieldset>
+  </div>
+  <div class="p-grid">
+    <div class="p-col-4 center">
+      <div class="example-container">
+        <div class="columns">File Columns</div>
+        <div
+          #fileColumnsList="cdkDropList"
+          (cdkDropListDropped)="drop($event)"
+          [cdkDropListConnectedTo]="[selectedFileColumnsList]"
+          [cdkDropListData]="activeFileColumns"
+          cdkDropList
+          class="example-list p-col-12 scroll"
+        >
+          <div *ngFor="let column of activeFileColumns" cdkDrag class="example-box">
+            <span class="text-container">{{ column }}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <p-fieldset class="p-col-4 ml-1 mr-1 p no-padding sm-4" legend="Matching">
+      <div class="p-grid">
+        <table class="static-table">
+          <thead class="table-head">
+            <th class="center-text">File Column</th>
+            <th class="center-text n2">Quest Field</th>
+          </thead>
+          <tbody>
+            <tr class="td-center-container">
+              <td class="td-center">
+                <div
+                  #selectedFileColumnsList="cdkDropList"
+                  #fileColumnsScroll
+                  (cdkDropListDropped)="drop($event)"
+                  [cdkDropListConnectedTo]="[fileColumnsList]"
+                  [cdkDropListData]="selectedFileColumns"
+                  cdkDropList
+                  class="example-list min-height-list p-col-12"
+                >
+                  <div *ngFor="let column of selectedFileColumns; let i = index" cdkDrag class="example-box">
+                    <span class="text-container">{{ column }}</span>
+                    <span class="index">{{ i + 1 }}</span>
+                  </div>
+                </div>
+              </td>
+              <td class="td-center">
+                <div
+                  #selectedTemplateColumnsList="cdkDropList"
+                  #templateColumnsScroll
+                  (cdkDropListDropped)="drop($event)"
+                  [cdkDropListConnectedTo]="[templateColumnsList]"
+                  [cdkDropListData]="selectedTemplateColumns"
+                  cdkDropList
+                  class="example-list min-height-list p-col-12"
+                >
+                  <div *ngFor="let column of selectedTemplateColumns; let i = index" cdkDrag class="example-box">
+                    <span class="text-container" *ngIf="!isColumnRequired(column)">{{ column }}</span>
+                    <span class="text-container color-red" *ngIf="isColumnRequired(column)">{{ column + ' (*)' }}</span>
+                    <span class="index">{{ i + 1 }}</span>
+                  </div>
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </p-fieldset>
+
+    <div class="p-col-4 center">
+      <div class="example-container">
+        <div class="columns">Quest Fields</div>
+        <div
+          #templateColumnsList="cdkDropList"
+          (cdkDropListDropped)="drop($event)"
+          [cdkDropListConnectedTo]="[selectedTemplateColumnsList]"
+          [cdkDropListData]="templateColumns"
+          cdkDropList
+          class="example-list p-col-12 scroll"
+        >
+          <div *ngFor="let column of templateColumns" cdkDrag class="example-box">
+            <span *ngIf="!isColumnRequired(column)" class="text-container">{{ column }}</span>
+            <span *ngIf="isColumnRequired(column)" class="text-container">{{ column + ' (*)' }}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <p-footer class="p-col-12 p-mt-1 footer-dialog">
+    <button type="button" pButton label="initialize" class="orange-btn" (click)="initialize()"></button>
+    <button type="button" pButton label="autoMatch" class="orange-btn" (click)="autoMatch()"></button>
+    <button
+      type="button"
+      pButton
+      label="save matching configuration"
+      class="orange-btn"
+      (click)="saveMatchingConfig()"
+    ></button>
+  </p-footer>
+</div>

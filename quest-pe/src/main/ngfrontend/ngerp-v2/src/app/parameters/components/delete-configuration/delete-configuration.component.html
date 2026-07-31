@@ -1,0 +1,260 @@
+<p-toast></p-toast>
+<div id="formconfiguration" class="scroll">
+  <p-fieldset
+    class="configuration-by-entity"
+    legend="{{ 'ADMINISTRATION.ACCESS_MANAGEMENT.SETTINGS.CONFIGURATION_BY_ENTITY' | translate }}"
+  >
+    <p-tabView styleClass="dashboard-tab">
+      <p-tabPanel *ngFor="let entity of relatedEntites; let idx = index">
+        <ng-template pTemplate="header">
+          <span> {{ 'DELETE_CONFIGURATION_RELATED_ENTITES.' + relatedEntites[idx] | translate }}</span>
+        </ng-template>
+        <div class="p-grid p-col-12">
+          <div class="p-col-12 button-container">
+            <button
+              pButton
+              label="{{ 'AUDIT.VIEW_HISTORY' | translate }}"
+              class="blue-btn"
+              *ngIf="featureToggleService.isVisible('AUDIT.VIEW_HISTORY')"
+              (click)="viewHistory(entity)"
+              id="viewconfiguration"
+            ></button>
+          </div>
+          <div
+            [ngClass]="{
+              'form-group': true,
+              'p-col-6': !getConfigModelByType(entity)['deleteValidationRequired'],
+              'p-col-3': getConfigModelByType(entity)['deleteValidationRequired']
+            }"
+          >
+            <div class="p-grid">
+              <label class="control-label p-col-5">{{ 'CONFIGURATION.REQUIRED_DELETE_VALIDATION' | translate }}</label>
+            </div>
+            <div class="p-grid">
+              <div class="p-col-7 p-inputgroup">
+                <p-radioButton
+                  [(ngModel)]="getConfigModelByType(entity)['deleteValidationRequired']"
+                  [value]="true"
+                  inputId="preopt1"
+                  label="{{ 'ADMINISTRATION.ACCESS_MANAGEMENT.SETTINGS.CONFIGURATION_BY_ENTITY_YES' | translate }}"
+                  [name]="'delYes' + idx + radioName"
+                ></p-radioButton>
+                <p-radioButton
+                  (onClick)="handleUnrequiredValidation(entity, 'deletion')"
+                  [(ngModel)]="getConfigModelByType(entity)['deleteValidationRequired']"
+                  [value]="false"
+                  inputId="preopt2"
+                  label="{{ 'ADMINISTRATION.ACCESS_MANAGEMENT.SETTINGS.CONFIGURATION_BY_ENTITY_NO' | translate }}"
+                  [name]="'delNo' + idx + radioName"
+                ></p-radioButton>
+              </div>
+            </div>
+          </div>
+          <div *ngIf="getConfigModelByType(entity)['deleteValidationRequired']" class="form-group p-col-3">
+            <div class="p-grid">
+              <label class="control-label p-col-5">{{ 'CONFIGURATION.INCLUDE_SUPER_ADMIN_USERS' | translate }}</label>
+            </div>
+            <div class="p-grid">
+              <div class="p-col-7 p-inputgroup">
+                <p-radioButton
+                  [(ngModel)]="getConfigModelByType(entity)['includeSuperAdminForDeleteValidation']"
+                  [value]="true"
+                  inputId="preopt1"
+                  label="Yes"
+                  [name]="'delSupAdmYes' + idx + radioName"
+                ></p-radioButton>
+                <p-radioButton
+                  [(ngModel)]="getConfigModelByType(entity)['includeSuperAdminForDeleteValidation']"
+                  [value]="false"
+                  inputId="preopt2"
+                  label="No"
+                  [name]="'delSupAdmNo' + idx + radioName"
+                ></p-radioButton>
+              </div>
+            </div>
+          </div>
+          <div *ngIf="getConfigModelByType(entity)['deleteValidationRequired']" class="form-group p-col-6">
+            <label class="control-label"> {{ 'CONFIGURATION.REFFERED_USERS' | translate }} </label>
+            <div class="p-inputgroup">
+              <span class="p-inputgroup-addon"><i class="fas fa-search"></i></span>
+              <p-autoComplete
+                #EntityUser="ngModel"
+                #searchDirective="searchDirective"
+                search-directive
+                [multiple]="true"
+                (completeMethod)="searchDirective.asyncSearch($event, searchService.foundUsers, convertToName)"
+                [(ngModel)]="getConfigModelByType(entity)['deletionReferredUsers']"
+                [dropdown]="true"
+                [forceSelection]="true"
+                [minLength]="1"
+                [size]="15"
+                [suggestions]="searchDirective.searchResults"
+                field="name"
+                name="entityUser"
+                (onClear)="getConfigModelByType(entity)['deletionReferredUsers'] = []"
+                appendTo="body"
+              >
+              </p-autoComplete>
+            </div>
+          </div>
+        </div>
+        <div class="p-grid p-col-12">
+          <div
+            [ngClass]="{
+              'form-group': true,
+              'p-col-6': !getConfigModelByType(entity)['accessRightValidationRequired'],
+              'p-col-3': getConfigModelByType(entity)['accessRightValidationRequired']
+            }"
+          >
+            <div class="p-grid">
+              <label class="control-label">{{ 'CONFIGURATION.REQUIRED_ACCESS_RIGHT_VALIDATION' | translate }}</label>
+            </div>
+            <div class="p-grid">
+              <div class="p-col-7 p-inputgroup">
+                <p-radioButton
+                  [(ngModel)]="getConfigModelByType(entity)['accessRightValidationRequired']"
+                  [value]="true"
+                  inputId="fundOpt1"
+                  label="{{ 'ADMINISTRATION.ACCESS_MANAGEMENT.SETTINGS.CONFIGURATION_BY_ENTITY_YES' | translate }}"
+                  [name]="'RbacYes' + idx + radioName"
+                ></p-radioButton>
+                <p-radioButton
+                  (onClick)="handleUnrequiredValidation(entity, 'rbac')"
+                  [(ngModel)]="getConfigModelByType(entity)['accessRightValidationRequired']"
+                  [value]="false"
+                  inputId="fundOpt2"
+                  label="{{ 'ADMINISTRATION.ACCESS_MANAGEMENT.SETTINGS.CONFIGURATION_BY_ENTITY_NO' | translate }}"
+                  [name]="'RbacNo' + idx + radioName"
+                ></p-radioButton>
+              </div>
+            </div>
+          </div>
+          <div *ngIf="getConfigModelByType(entity)['accessRightValidationRequired']" class="form-group p-col-3">
+            <div class="p-grid">
+              <label class="control-label p-col-5">{{ 'CONFIGURATION.INCLUDE_SUPER_ADMIN_USERS' | translate }}</label>
+            </div>
+            <div class="p-grid">
+              <div class="p-col-7 p-inputgroup">
+                <p-radioButton
+                  [(ngModel)]="getConfigModelByType(entity)['includeSuperAdminForRbacValidation']"
+                  [value]="true"
+                  inputId="preopt1"
+                  label="Yes"
+                  [name]="'rbacSupAdmYes' + idx + radioName"
+                ></p-radioButton>
+                <p-radioButton
+                  [(ngModel)]="getConfigModelByType(entity)['includeSuperAdminForRbacValidation']"
+                  [value]="false"
+                  inputId="preopt2"
+                  label="No"
+                  [name]="'rbacSupAdmNo' + idx + radioName"
+                ></p-radioButton>
+              </div>
+            </div>
+          </div>
+          <div *ngIf="getConfigModelByType(entity)['accessRightValidationRequired']" class="form-group p-col-6">
+            <label class="control-label"> {{ 'CONFIGURATION.REFFERED_USERS' | translate }} </label>
+            <div class="p-inputgroup">
+              <span class="p-inputgroup-addon"><i class="fas fa-search"></i></span>
+              <p-autoComplete
+                #RBACUser="ngModel"
+                #searchDirective="searchDirective"
+                search-directive
+                [multiple]="true"
+                (completeMethod)="searchDirective.asyncSearch($event, searchService.foundUsers, convertToName)"
+                [(ngModel)]="getConfigModelByType(entity)['accessRightReferredUsers']"
+                [dropdown]="true"
+                [forceSelection]="true"
+                [minLength]="1"
+                [size]="15"
+                [suggestions]="searchDirective.searchResults"
+                field="name"
+                name="rbacUser"
+                (onClear)="getConfigModelByType(entity)['accessRightReferredUsers'] = []"
+                appendTo="body"
+              >
+              </p-autoComplete>
+            </div>
+          </div>
+        </div>
+        <p-fieldset
+          class="p-mt-4"
+          *ngIf="
+            getConfigModelByType(entity)['taskOpportunityValidationRequired'] &&
+            featureToggleService.isVisible('CONFIGURATION.EVALUATION_AND_VALIDATION_OPPORTUNITIES')
+          "
+          legend="{{ 'CONFIGURATION.EVALUATION_AND_VALIDATION_OPPORTUNITIES' | translate }}"
+        >
+          <div class="p-grid p-col-12">
+            <div class="p-col-3">
+              <label class="control-label"> {{ 'CONFIGURATION.PRIMARY_ASSESSMENT' | translate }}: </label>
+            </div>
+            <div class="form-group p-col-6">
+              <label class="control-label"> {{ 'CONFIGURATION.CONCERNED_USER' | translate }} </label>
+              <div class="p-inputgroup">
+                <span class="p-inputgroup-addon"><i class="fas fa-search"></i></span>
+                <p-autoComplete
+                  #searchDirective="searchDirective"
+                  search-directive
+                  [multiple]="true"
+                  (completeMethod)="searchDirective.asyncSearch($event, searchService.foundUsers, convertToName)"
+                  [(ngModel)]="getConfigModelByType(entity)['primaryAssessmentUsers']"
+                  [dropdown]="true"
+                  [forceSelection]="true"
+                  [minLength]="1"
+                  [size]="15"
+                  [suggestions]="searchDirective.searchResults"
+                  field="name"
+                  name="rbacUser"
+                  appendTo="body"
+                  (onClear)="getConfigModelByType(entity)['primaryAssessmentUsers'] = []"
+                >
+                </p-autoComplete>
+              </div>
+            </div>
+          </div>
+          <div class="p-grid p-col-12">
+            <div class="p-col-3">
+              <label class="control-label"> {{ 'CONFIGURATION.TOP_MANAGEMENT_DECISION' | translate }}: </label>
+            </div>
+            <div class="form-group p-col-6">
+              <label class="control-label"> {{ 'CONFIGURATION.CONCERNED_USER' | translate }} </label>
+              <div class="p-inputgroup">
+                <span class="p-inputgroup-addon"><i class="fas fa-search"></i></span>
+                <p-autoComplete
+                  #searchDirective="searchDirective"
+                  search-directive
+                  [multiple]="true"
+                  (completeMethod)="searchDirective.asyncSearch($event, searchService.foundUsers, convertToName)"
+                  [(ngModel)]="getConfigModelByType(entity)['topManagementUsers']"
+                  [dropdown]="true"
+                  [forceSelection]="true"
+                  [minLength]="1"
+                  [size]="15"
+                  [suggestions]="searchDirective.searchResults"
+                  field="name"
+                  name="rbacUser"
+                  appendTo="body"
+                  (onClear)="getConfigModelByType(entity)['topManagementUsers'] = []"
+                >
+                </p-autoComplete>
+              </div>
+            </div>
+          </div>
+        </p-fieldset>
+      </p-tabPanel>
+    </p-tabView>
+  </p-fieldset>
+</div>
+
+<p-footer class="p-col-12 footer-dialog">
+  <button type="button" pButton (click)="cancel()" label="{{ 'BUTTON.CANCEL' | translate }}" class="gray-btn"></button>
+  <button
+    type="button"
+    pButton
+    (click)="save()"
+    label="{{ 'BUTTON.SAVE' | translate }}"
+    class="orange-btn"
+    id="saveconfiguration"
+  ></button>
+</p-footer>

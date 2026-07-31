@@ -1,0 +1,100 @@
+<div class="header-component p-grid">
+  <div class="p-col-4">
+    <label class="component-title"> Deals list</label>
+  </div>
+  <div align="right" class="p-col-8">
+    <button (click)="addDeal()" class="orange-btn" label="Add New Deal" pButton type="button"></button>
+  </div>
+</div>
+<div class="section-not-found" *ngIf="dataNotFound">No Deals list found</div>
+<p-table
+  #Table
+  *ngIf="dealsList.length != 0"
+  [value]="dealsList"
+  [responsive]="true"
+  [scrollable]="true"
+  styleClass="p-mt-6"
+  [paginator]="false"
+  [rows]="20"
+  scrollHeight="650px"
+  [totalRecords]="totalRecords"
+  id="allTasks"
+>
+  <ng-template pTemplate="header">
+    <tr>
+      <th>Company</th>
+      <th>Fund(s)</th>
+      <th>Deal Status</th>
+      <th>Type</th>
+      <th>Sector(s)</th>
+      <th>City</th>
+      <th class="tab-col-2btn">
+        <p></p>
+      </th>
+    </tr>
+  </ng-template>
+  <ng-template pTemplate="body" let-deal>
+    <tr (dblclick)="showDealDetails(deal)">
+      <td>{{ deal.companyDetails?.shortName }}</td>
+      <td>{{ getDealFund(deal) }}</td>
+      <td>
+        <span class="badge badge-pill badge-warning" *ngIf="deal.statusOpportunity === 'REVALIDATION'">{{
+          'COMPANY_PORTAL.DEALS_TABLE.REVALIDATION' | translate
+        }}</span>
+        <span class="badge badge-pill in-progress" *ngIf="deal.statusOpportunity === 'NOT_ANSWERED'">{{
+          'PIPELINE.INVESTMENT_OPPORTUNITIES_HISTORY.STATUS_NOT_ANSWERED' | translate
+        }}</span>
+        <span class="badge badge-pill badge-danger" *ngIf="deal.statusOpportunity === 'REJECTED'">{{
+          'PIPELINE.INVESTMENT_OPPORTUNITIES_HISTORY.STATUS_REJECTED' | translate
+        }}</span>
+        <span class="badge badge-pill badge-success" *ngIf="deal.statusOpportunity === 'VALIDATED'">{{
+          'PIPELINE.INVESTMENT_OPPORTUNITIES_HISTORY.STATUS_VALIDATED' | translate
+        }}</span>
+      </td>
+
+      <td>
+        <span class="badge badge-pill badge-warning" *ngIf="deal.investmentType?.investmentType === 'CROSSINV'">{{
+          deal.investmentType?.value
+        }}</span>
+        <span class="badge badge-pill badge-danger" *ngIf="deal.investmentType?.investmentType === 'FOLLOWONINV'">{{
+          deal.investmentType?.value
+        }}</span>
+        <span class="badge badge-pill badge-success" *ngIf="deal.investmentType?.investmentType === 'COINV'">{{
+          deal.investmentType?.value
+        }}</span>
+        <span class="badge badge-pill badge-info" *ngIf="deal.investmentType?.investmentType === 'INITIALINV'">{{
+          deal.investmentType?.value
+        }}</span>
+      </td>
+
+      <td [pTooltip]="getCompanySectorNames(deal)" tooltipPosition="bottom">
+        {{ getCompanySectorNames(deal) | limitTo : '25' }}
+      </td>
+
+      <td>{{ deal.companyDetails?.fullAddress?.city }}</td>
+
+      <td class="tab-col-2btn">
+        <button class="icon-btn blue-border-btn" (click)="showDealDetails(deal)" id="showTask">
+          <i
+            class="fas"
+            [ngClass]="{
+              'fa-eye': deal.statusOpportunity != 'REVALIDATION',
+              ' fa-edit': deal.statusOpportunity == 'REVALIDATION'
+            }"
+          >
+          </i>
+        </button>
+        <button
+          pButton
+          class="icon-btn blue-border-btn"
+          icon="fas fa-history"
+          (click)="showDealStatusHistory(deal.id)"
+          id="showHistory"
+        ></button>
+      </td>
+    </tr>
+  </ng-template>
+</p-table>
+<div>
+  <p-paginator (onPageChange)="onPageChange($event)" [rows]="20" [totalRecords]="totalRecords"></p-paginator>
+</div>

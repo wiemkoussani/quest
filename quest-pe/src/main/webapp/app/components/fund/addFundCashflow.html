@@ -1,0 +1,248 @@
+<form name="fundCashflowForm" novalidate>
+	<div class="modal-header">
+		<h5 class="modal-title">{{titre}} </h5>
+		<i class="fa fa-times-circle close-btn" aria-hidden="true" ng-click="cancel()"></i>
+	</div>
+	<div class="modal-body fund-modal scrollable-modal">
+		<div class="form-inline clearfx">					 
+			<div class="form-group col-md-6 no-padding-right cmbx-comp no-caret">
+				<label class="label-width-modal control-label">Fund Name<span class="required">*</span></label>
+				<div class="content-ui-select">
+				    <ui-select on-select="checkFundAndCompanyValidation()" ng-model="fundCashflowToSave.fund" theme="selectize" title="" ng-disabled="isdisabled" name="fundName" ui-select-open-on-focus required>
+						<ui-select-match placeholder="Fund Name">{{$select.selected.name}}
+							            <a title="Clear" id="cancel" class="fa fa-times clear-button" ng-click="$select.clear($event);"></a></ui-select-match>
+						</ui-select-match>
+						<ui-select-choices refresh="refreshFundParameters($select.search)" repeat="fund in funds | filter: $select.search">
+						<i class="fa fa-money"></i>
+						   	<span ng-bind-html="fund.name | highlight: $select.search"></span>
+						</ui-select-choices>
+			  		</ui-select>
+			  		<span class="spinner-load-icon" ng-show="showSpinner">
+						<i class="fa fa-circle-o-notch fa-spin"></i>
+					</span>
+					<i class="fa fa-exclamation-triangle modal-spinner icon-red" ng-if="fundCashflowForm.fundName.$invalid && !fundCashflowForm.fundName.$pristine" aria-hidden="true"></i>
+				</div>
+				<span class="required msg-error" ng-show="fundCashflowForm.fundName.$invalid && !fundCashflowForm.fundName.$pristine">Fund name is required</span> 				
+  			</div>
+  			<div class="form-group col-md-6 no-padding-right cmbx-comp no-caret">
+				<label class="label-width-modal control-label">Company<span class="required">*</span></label>
+			   <div class="content-ui-select">
+				    <ui-select ng-model="fundCashflowToSave.company" on-select="checkFundAndCompanyValidation()" theme="selectize" ng-disabled="disabled"  title="" name="company" ui-select-open-on-focus required>
+						<ui-select-match placeholder="Company">{{$select.selected.name}}
+							         <a title="Clear" id="cancel" class="fa fa-times clear-button" ng-click="$select.clear($event);"></a></ui-select-match>
+						</ui-select-match>
+						<ui-select-choices refresh="refreshCompanyParameters($select.search)" repeat="company in companies | filter: $select.search">
+						<i class="fa " aria-hidden="true" ng-class="{'fa-briefcase':company.type == 'INVESTOR', 'fa-user' : company.type =='CONTACT',
+    					'fa-building-o' : company.type == 'COMPANY' || company.type == 'OTHER_COMPANY', 'fa-money' : company.type == 'FUND'}"></i>
+						   	<span ng-bind-html="company.name | highlight: $select.search"></span>
+						</ui-select-choices>
+			  		</ui-select>
+			  		<span class="spinner-load-icon" ng-show="showSpinnerCompany">
+						<i class="fa fa-circle-o-notch fa-spin"></i>
+					</span>	
+					<i class="fa fa-exclamation-triangle modal-spinner icon-red" ng-if="fundCashflowForm.company.$invalid && !fundCashflowForm.company.$pristine" aria-hidden="true"></i>
+				</div>		
+				<span class="required msg-error" ng-show="fundCashflowForm.company.$invalid && !fundCashflowForm.company.$pristine">Company name is required</span> 						
+				<span class="required msg-error" ng-show="!isDisabled && !fundCashflowForm.company.$pristine">Combination company/fund does not exist</span> 														
+  			</div>
+		</div>
+		
+		<div class="form-inline clearfx">					 
+			<div class="form-group col-md-6 no-padding-right cmbx-comp">
+				<label class="label-width-modal control-label">Transaction Nature<span class="required">*</span></label>
+			    <ui-select ng-model="fundCashflowToSave.transactionNature" on-select="selectMe()" theme="selectize" ng-disabled="disabled"  title="" name="transactionNature" ui-select-open-on-focus required>
+					<ui-select-match placeholder="Transaction Nature" ng-click="$select.clear($event)">{{$select.selected.code}}</ui-select-match>
+					<ui-select-choices repeat="type in fundCashflowParameters.investmentCashflowType | filter: $select.search">
+					   	<span ng-bind-html="type.code | highlight: $select.search"></span>
+					</ui-select-choices>
+		  		</ui-select>
+		  		<span class="required msg-error" ng-show="fundCashflowForm.transactionNature.$invalid && !fundCashflowForm.transactionNature.$pristine">Transaction nature is required</span> 								
+  			</div>
+  			<div class="form-group col-md-6 modal-input-date">
+				<label class="label-form label-width control-label">Date<span class="required">*</span></label>				 
+				<input name="date" ng-class="{'error-input':fundCashflowForm.date.$invalid && !fundCashflowForm.date.$pristine}" type="text" class="form-control" uib-datepicker-popup="dd/MM/yyyy" ui-mask="99/99/9999" ng-change="changeModal(deal.identificationDate)" model-view-value="true" show-button-bar="false" datepicker-options="dateOptions" ng-model="fundCashflowToSave.date" popup-placement="bottom-left" is-open="opened" required/>
+				<span class="input-group-btn">
+					<button type="button" class="btn btn-default calender" ng-click="opened = !opened"><i class="glyphicon glyphicon-calendar"></i></button>
+				</span>
+				<i class="fa fa-exclamation-triangle icon-red" ng-show="fundCashflowForm.date.$invalid && !fundCashflowForm.date.$pristine" aria-hidden="true"></i> 
+				<span class="required msg-error" ng-if="fundCashflowForm.date.$invalid && !fundCashflowForm.date.$pristine">Date is required</span>
+			</div>
+		</div>
+		
+		<div class="form-inline clearfx">	
+			<div class="form-group col-md-6 no-padding-right">
+				<label class="label-width-modal control-label">Amount in Fcy <span class="required">*</span></label>
+				<input class="form-control text-width-fund" ng-class="{'error-input':fundCashflowForm.amountInFcy.$error.required && !fundCashflowForm.amountInFcy.$pristine}" number-input type="text" placeholder="Amount in Fcy" name="amountInFcy" ng-model="fundCashflowToSave.amountInFcy" required/>
+				<i class="fa fa-exclamation-triangle icon-red" ng-show="fundCashflowForm.amountInFcy.$invalid && !fundCashflowForm.amountInFcy.$pristine" aria-hidden="true"></i> 
+				<span class="required msg-error" ng-if="fundCashflowForm.amountInFcy.$invalid && !fundCashflowForm.amountInFcy.$pristine">Amount in Fcy is required</span> 
+			</div>				 
+			<div class="form-group col-md-6 no-padding-right">
+				<label class="label-width-modal control-label">Amount in Lcy<span class="required">*</span></label>
+				<input class="form-control text-width-fund"   number-input ng-class="{'error-input':fundCashflowForm.amount.$error.required && !fundCashflowForm.amount.$pristine}"  type="text" placeholder="Amount in Lcy" name="amount" ng-model="fundCashflowToSave.amountInLcy" required/>
+				<i class="fa fa-exclamation-triangle icon-red" ng-show="fundCashflowForm.amount.$invalid && !fundCashflowForm.amount.$pristine" aria-hidden="true"></i> 
+				<span class="required msg-error" ng-if="fundCashflowForm.amount.$invalid && !fundCashflowForm.amount.$pristine">Amount in Lcy is required</span> 
+			</div>
+		</div>
+		
+		<div class="form-inline clearfx">	
+			<div class="form-group col-md-6 no-padding-right">
+				<label class="label-width-modal control-label">Exchange Rate </label>
+				<input class="form-control text-width-fund" ui-number-mask="3" type="text"  my-model-value="{{(fundCashflowToSave.amountInLcy / fundCashflowToSave.amountInFcy)| number:3 }}" placeholder="Exchange Rate" name="companyName" ng-model="fundCashflowToSave.exchangeRate" disabled/>
+			</div>
+			<div class="form-group col-md-6 no-padding-right">
+				<label class="label-width-modal control-label">Number Of Shares<span class="required" ng-show="!numberOfShares">*</span></label>
+				<input ng-disabled="numberOfShares" ng-class="{'error-input':fundCashflowForm.numberOfShares.$error.required && !fundCashflowForm.numberOfShares.$pristine}" class="form-control text-width-fund" number-input type="text" placeholder="Number Of Shares" name="numberOfShares" ng-model="fundCashflowToSave.numberOfShares" ng-required="!numberOfShares" required/>
+				<i class="fa fa-exclamation-triangle icon-red" ng-show="fundCashflowForm.numberOfShares.$invalid && !fundCashflowForm.numberOfShares.$pristine" aria-hidden="true"></i> 
+				<span class="required msg-error" ng-if="fundCashflowForm.numberOfShares.$invalid && !fundCashflowForm.numberOfShares.$pristine">Number of shares is required</span> 
+			</div>
+		</div>
+		
+		<div class="form-inline clearfx">					 
+			<div class="form-group col-md-6 no-padding-right">
+				<label class="label-width-modal control-label">Price Per Share<span class="required" ng-show="!pricePerShare">*</span></label>
+				<input ng-disabled="pricePerShare" class="form-control text-width-fund" ng-class="{'error-input':fundCashflowForm.pricePerShare.$error.required && !fundCashflowForm.pricePerShare.$pristine}" number-input type="text" placeholder="Price Per Share" name="pricePerShare" ng-model="fundCashflowToSave.pricePerShare" ng-required="!pricePerShare"/>
+				<i class="fa fa-exclamation-triangle icon-red" ng-show="fundCashflowForm.pricePerShare.$invalid && !fundCashflowForm.pricePerShare.$pristine" aria-hidden="true"></i> 
+				<span class="required msg-error" ng-if="fundCashflowForm.pricePerShare.$invalid && !fundCashflowForm.pricePerShare.$pristine">Price per share is required</span> 
+			</div>
+			<div class="form-group col-md-6 no-padding-right">
+				<label class="label-width-modal control-label">Nominal Value<span class="required" ng-show="!nominalValue">*</span></label>
+				<input ng-disabled="nominalValue" ng-class="{'error-input':fundCashflowForm.nominalValue.$error.required && !fundCashflowForm.nominalValue.$pristine}" class="form-control text-width-fund"   number-input type="text" placeholder="Nominal Value" name="nominalValue" ng-model="fundCashflowToSave.nominalValue" ng-required="!nominalValue"/>
+				<i class="fa fa-exclamation-triangle icon-red" ng-show="fundCashflowForm.nominalValue.$invalid && !fundCashflowForm.nominalValue.$pristine" aria-hidden="true"></i> 
+				<span class="required msg-error" ng-if="fundCashflowForm.nominalValue.$invalid && !fundCashflowForm.nominalValue.$pristine">Nominal value is required</span> 
+			</div>
+		</div>
+		<div class="form-inline clearfx">
+			<div class="form-group col-md-6 no-padding-right">
+				<label class="label-width-modal control-label">Avg Cost Price Per share<span class="required" ng-show="!avgCostPrice">*</span></label>
+				<input ng-disabled="avgCostPrice" ng-class="{'error-input':fundCashflowForm.avgCostPricePerShare.$error.required && !fundCashflowForm.avgCostPricePerShare.$pristine}" number-input class="form-control text-width-fund" type="text" placeholder="Avg Cost Price Per share" name="avgCostPricePerShare" ng-model="fundCashflowToSave.averageCostPricePerShare" ng-required="!avgCostPrice" required/>
+				<i class="fa fa-exclamation-triangle icon-red" ng-show="fundCashflowForm.avgCostPricePerShare.$invalid && !fundCashflowForm.avgCostPricePerShare.$pristine" aria-hidden="true"></i> 
+				<span class="required msg-error" ng-if="fundCashflowForm.avgCostPricePerShare.$invalid && !fundCashflowForm.avgCostPricePerShare.$pristine">Avg cost price per share is required</span> 
+			</div>
+			<div class="form-group col-md-6 no-padding-right">
+				<label class="label-width-modal control-label">Balance Loan<span class="required" ng-show="!balanceLoan">*</span></label>
+				<input ng-disabled="balanceLoan" ng-class="{'error-input':fundCashflowForm.balanceLoan.$error.required && !fundCashflowForm.balanceLoan.$pristine}"    number-input class="form-control text-width-fund" type="text" placeholder="Balance Loan" name="balanceLoan" ng-model="fundCashflowToSave.balanceLoan" ng-required="!balanceLoan" required/>
+				<i class="fa fa-exclamation-triangle icon-red" ng-show="fundCashflowForm.balanceLoan.$invalid && !fundCashflowForm.balanceLoan.$pristine" aria-hidden="true"></i> 
+				<span class="required msg-error" ng-if="fundCashflowForm.balanceLoan.$invalid && !fundCashflowForm.balanceLoan.$pristine">Balance loan is required</span> 
+			</div>					 			
+		</div>
+		
+		<div class="form-inline clearfx">					 
+			<div class="form-group col-md-6 no-padding-right">
+				<label class="label-width-modal control-label">Number of CB<span class="required" ng-show="!numbertOfCb">*</span></label>
+				<input ng-disabled="numbertOfCb" class="form-control text-width-fund" ng-class="{'error-input':fundCashflowForm.numberOfCB.$error.required && !fundCashflowForm.numberOfCB.$pristine}"   number-input type="text" placeholder="Number of CB" name="numberOfCB" ng-model="fundCashflowToSave.numberOfCB" ng-required="!numbertOfCb" required/>
+				<i class="fa fa-exclamation-triangle icon-red" ng-show="fundCashflowForm.numberOfCB.$invalid && !fundCashflowForm.numberOfCB.$pristine" aria-hidden="true"></i> 
+				<span class="required msg-error" ng-if="fundCashflowForm.numberOfCB.$invalid && !fundCashflowForm.numberOfCB.$pristine">Avg cost price per share is required</span> 
+			</div>
+			<div class="form-group col-md-6 no-padding-right">
+				<label class="label-width-modal control-label">Price Per CB<span class="required" ng-show="!pricePerCb">*</span></label>
+				<input ng-disabled="pricePerCb" ng-class="{'error-input':fundCashflowForm.pricePerCB.$error.required && !fundCashflowForm.pricePerCB.$pristine}" class="form-control text-width-fund"   number-input type="text" placeholder="Price Per CB" name="pricePerCB" ng-model="fundCashflowToSave.pricePerCB" ng-required="!pricePerCb" required/>
+				<i class="fa fa-exclamation-triangle icon-red" ng-show="fundCashflowForm.pricePerCB.$invalid && !fundCashflowForm.pricePerCB.$pristine" aria-hidden="true"></i> 
+				<span class="required msg-error" ng-if="fundCashflowForm.pricePerCB.$invalid && !fundCashflowForm.pricePerCB.$pristine">Price per CB is required</span> 
+			</div>
+		</div>
+		
+		<div class="form-inline clearfx">
+			<div class="form-group col-md-12 no-padding-right cmbx-comp">
+				<label class="label-width-modal control-label">Exit Type</label>
+			    <ui-select ng-disabled="exitType" ng-model="fundCashflowToSave.exitType" theme="selectize" ng-disabled="disabled"  title="" name="activityType" ui-select-open-on-focus >
+					<ui-select-match placeholder="Exit Type" ng-click="$select.clear($event)">{{$select.selected.value}}
+						                        <a title="Clear" id="cancel" class="fa fa-times clear-button" ng-click="$select.clear($event);"></a></ui-select-match>
+					</ui-select-match>
+					<ui-select-choices repeat="exit in fundCashflowParameters.exitType | filter: $select.search">
+					   	<span ng-bind-html="exit.value | highlight: $select.search"></span>
+					</ui-select-choices>
+		  		</ui-select>				
+  			</div>
+  			<div class="form-group col-md-6 no-padding-right cmbx-comp" >
+				<label class="label-width-modal control-label">Valuation Method</label>
+			    <ui-select ng-model="fundCashflowToSave.valuationMethod" on-select="selectMe()" theme="selectize" ng-disabled="!isValuation"   title="" name="valuationMethod" ui-select-open-on-focus>
+					<ui-select-match placeholder="Valuation Method" ng-click="$select.clear($event)">{{$select.selected.value}}
+						                        <a title="Clear" id="cancel" class="fa fa-times clear-button" ng-click="$select.clear($event);"></a></ui-select-match>
+					</ui-select-match>
+					<ui-select-choices repeat="type in fundCashflowParameters.valuationMethod | filter: $select.search">
+					   	<span ng-bind-html="type.value | highlight: $select.search"></span>
+					</ui-select-choices>
+		  		</ui-select>	
+		  		<span class="required msg-error" ng-show="fundCashflowForm.valuationMethod.$invalid && !fundCashflowForm.valuationMethod.$pristine">Valuation method is required</span> 											
+  			</div>
+		</div>
+		
+		<div class="form-inline clearfx">					 
+			<div class="form-group col-md-6 no-padding-right">
+				<label class="label-width-modal control-label">Pre-money Valuation</label>
+				<input ng-disabled="preMoneyValuation" class="form-control text-width-fund"   number-input type="text" placeholder="Pre-money Valuation" name="companyName" ng-model="fundCashflowToSave.preMoneyValuation" />
+			</div>
+			<div class="form-group col-md-6 no-padding-right">
+				<label class="label-width-modal control-label">Post-money Valuation</label>
+				<input ng-disabled="postMoneyValuation" class="form-control text-width-fund"   number-input type="text" placeholder="Post-money Valuation" name="companyName" ng-model="fundCashflowToSave.postMoneyValuation" />
+			</div>
+		</div>
+		
+		<div class="form-inline clearfx">					 
+			<div class="form-group col-md-6 no-padding-right">
+				<label class="label-width-modal control-label">Ebitda multiple</label>
+				<input ng-disabled="ebitda" class="form-control text-width-fund"   number-input type="text" placeholder="Ebitda multiple" name="companyName" ng-model="fundCashflowToSave.ebitdaMultiple" />
+			</div>
+			<div class="form-group col-md-6 no-padding-right">
+				<label class="label-width-modal control-label">PER</label>
+				<input ng-disabled="PER" class="form-control text-width-fund"   number-input type="text" placeholder="PER" name="companyName" ng-model="fundCashflowToSave.per" />
+			</div>
+		</div>
+		
+		<div class="form-inline clearfx">					 
+			<div class="form-group col-md-12 no-padding-right">
+				<label class="label-width-modal control-label">Price to book</label>
+				<input ng-disabled="priceToBook"   number-input class="form-control text-width-fund" type="text" placeholder="Price to book" name="companyName" ng-model="fundCashflowToSave.priceToBook" />
+			</div>
+		</div>
+		<div class="form-inline clearfx">					 
+			<div class="form-group col-md-12 no-padding-right large froala-modal" id="fund"  >
+				<label class="label-width-modal control-label">Description</label>
+				<div >
+<!-- 				<div style="overflow: auto;width: 79% !important;" ng-bind-html="fundCashflowToSave.desciption" ng-class="{'error-input': fundCashflowToSave.desciption.length > 1000}" class="form-control textarea-comp scroll-style" name="companyDescription" placeholder="Description" rows="4"></div> -->
+				<textarea   froala="froalaOptions" ng-model="fundCashflowToSave.desciption"></textarea>
+				<a href ng-click="getTextEditor('desciption')"><i class="fa fa-ellipsis-h text-editor cashflow"  aria-hidden="true"   ></i></a>
+				</div>
+<!-- 				<i class="fa fa-ellipsis-h text-editor cashflow" aria-hidden="true" ng-click="getTextEditor('desciption')"></i> -->
+<!-- 				<textarea class="form-control mdl-lg-textarea-comp" ng-class="{'error-input': fundCashflowToSave.desciption.length > 1000}" placeholder="Description" name="companyDescription" ng-model="fundCashflowToSave.desciption" ></textarea> -->
+				<span class="required msg-error"  ng-if="fundCashflowToSave.desciption.length > 7000">Text too long</span>
+			</div>
+		</div>
+		<div class="form-inline clearfx">
+		<div class="form-group col-md-12 no-padding-right form-inline form-elements">
+			<label class="label-width-modal control-label">Document</label>
+			<span class="btn modal-file fundCashflow-modal-file">
+				<input type="file" name="actionPlanDocuments" id="file" class="inputfile" multiple ng-model="filesToUpload[0].name"/>
+				<label for="file"><i class="fa fa-download" aria-hidden="true"></i> Choose a file ...</label> 
+				<button class="btn btn-default btn-upload" ng-disabled="filesToUpload.length==0" ng-click="uploadFiles()"><i  class="fa fa-upload btn-upload" aria-hidden="true"></i></button>
+			</span>
+			<!-- files to upload  -->
+			<div class="progress-file-pop" ng-repeat="file in filesToUpload">
+				<div>
+					<span>{{file.name}}</span>
+	                <i ng-click="removeFromUploader(file)" class="fa fa-trash delete-file" aria-hidden="true"></i>
+             		<progress style="width:595px;" value="{{file.loaded}}" max="{{file.size}}"></progress>
+	                <div class="file-size-modal">
+	                	<span>{{file.humanSize}}</span>
+	                </div>
+				</div>
+             </div>
+             <!-- documents attached to this activity  -->
+             <div  class="progress-file-pop"  ng-repeat="document in fundCashflowToSave.documents">
+             	<div>
+             		<span>{{document.name}}</span>
+             		<i class="fa fa-trash delete-file" aria-hidden="true" ng-click="deleteDocument(document.id)"></i>
+             		<a ng-href="/africinvest-erp/rest/erp/files/download/{{document.id}}">
+             			<i class="fa fa-download download-file" aria-hidden="true"></i>
+             		</a>
+             	</div>
+             </div>            
+		</div>
+		</div>
+	</div>
+	<div class="modal-footer">
+		<button class="btn btn-default" type="submit" ng-click="duplicate()" ng-show="showDuplicate">Duplicate</button>
+	 	<button type="button" class="btn btn-default" type="submit" ng-click="cancel()" >Cancel</button>
+		<button type="submit" ng-disabled="fundCashflowForm.$invalid || !isDisabled||fundCashflowToSave.desciption.length > 7000" class="btn btn-complete" type="submit"  ng-click="ok()">Save</button>
+	</div>
+</form>

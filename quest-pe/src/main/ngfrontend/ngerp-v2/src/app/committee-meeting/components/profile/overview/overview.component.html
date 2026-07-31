@@ -1,0 +1,32 @@
+<div class="p-grid">
+  <aside class="investor-menu-section p-col-2 scroll">
+    <p-accordion expandIcon="" collapseIcon="">
+      <ng-container *ngFor="let item of items; let itemIndex = index">
+        <ng-container *ngIf="item.visible">
+          <p-accordionTab [disabled]="item.disabled" (click)="executeCommand(item)" [selected]="itemIndex == 0">
+            <ng-template pTemplate="header">
+              <i class="{{ item.icon }}"></i>
+              <span class="menu-title">{{ item.label }}</span>
+              <i class="pi pi-angle-right" *ngIf="item.items != undefined && item.items.length > 0"></i>
+            </ng-template>
+            <ng-template pTemplate="content">
+              <ng-container *ngIf="item.expanded">
+                <p-menubar
+                  #menu
+                  *ngIf="item.items && item.items.length > 0"
+                  [model]="item.items"
+                  styleClass="investor-menu deal-details-menu"
+                >
+                </p-menubar>
+              </ng-container>
+            </ng-template>
+          </p-accordionTab>
+        </ng-container>
+      </ng-container>
+    </p-accordion>
+  </aside>
+
+  <div class="p-col-10 border no-padding">
+    <div #Container></div>
+  </div>
+</div>

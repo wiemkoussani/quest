@@ -1,0 +1,80 @@
+<div class="p-grid" id="formCertification">
+  <div class="form-group p-col-12">
+    <label class="control-label required">{{ 'TABLE.NAME' | translate }}</label>
+    <input
+      #Name
+      input-validation
+      (invalidInput)="Name.invalid = $event"
+      pInputText
+      required
+      #cName="ngModel"
+      name="cName"
+      [(ngModel)]="certification.name"
+      type="text"
+      [ngClass]="{ 'isInvalid-autocomplete': cName.invalid && (cName.dirty || submitted) }"
+    />
+    <div *ngIf="cName.invalid && (cName.dirty || submitted)" class="msg">
+      {{ 'REQUIRED.REQUIRED_NAME' | translate }}
+    </div>
+  </div>
+  <div class="form-group p-col-12">
+    <label [ngClass]="{ required: !certification.planned }" class="control-label"
+      >{{ 'TABLE.YEAR' | translate }}
+    </label>
+    <input
+      #Year
+      input-validation
+      (invalidInput)="Year.invalid = $event"
+      [required]="!certification.planned"
+      pInputText
+      #year="ngModel"
+      name="year"
+      [(ngModel)]="certification.year"
+      type="number"
+      [ngClass]="{ 'isInvalid-autocomplete': year.invalid && (year.dirty || submitted) }"
+    />
+    <div *ngIf="year.invalid && (year.dirty || submitted)" class="msg">
+      {{ 'REQUIRED.REQUIRED_YEAR' | translate }}
+    </div>
+  </div>
+</div>
+<div class="p-grid">
+  <div class="form-group p-col-6 btn-inline-input">
+    <p-checkbox binary="true" label="{{ 'ESG.PLANNED' | translate }}" [(ngModel)]="certification.planned"></p-checkbox>
+  </div>
+  <div *ngIf="certification.planned" class="form-group p-col-6">
+    <label class="control-label required">{{ 'ESG.FUTURE_YEAR' | translate }}</label>
+    <input
+      #FutureYear
+      input-validation
+      (invalidInput)="FutureYear.invalid = $event"
+      required
+      pInputText
+      #futureYear="ngModel"
+      name="futureYear"
+      type="number"
+      [(ngModel)]="certification.futureYear"
+    />
+    <div *ngIf="futureYear.invalid && (futureYear.dirty || submitted)" class="msg">
+      {{ 'REQUIRED.REQUIRED_FUTURE_YEAR' | translate }}
+    </div>
+  </div>
+</div>
+<p-footer>
+  <button
+    pButton
+    type="button"
+    class="orange-btn"
+    (click)="addCertificaion(certification, Name.invalid || Year.invalid)"
+    label="{{ 'BUTTON.SAVE' | translate }}"
+    id="saveCertification"
+  ></button>
+  <button
+    pButton
+    type="button"
+    class="gray-btn"
+    (click)="display = false"
+    label="{{ 'BUTTON.CANCEL' | translate }}"
+  ></button>
+</p-footer>
+<p-toast></p-toast>

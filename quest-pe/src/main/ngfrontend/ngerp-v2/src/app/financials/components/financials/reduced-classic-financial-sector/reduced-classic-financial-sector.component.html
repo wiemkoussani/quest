@@ -1,0 +1,137 @@
+<p-toast></p-toast>
+<p-accordion *ngIf="financials">
+  <p-accordionTab header="profit & Loss">
+    <table class="static-table financial-table checklist-tab">
+      <tbody>
+        <tr>
+          <td>Revenues</td>
+          <td>
+            <input
+              (number)="financials.revenues = $event"
+              [stringToNumber]="financials.revenues != null ? financials.revenues.toString(10) : '0'"
+              number-format
+              (keydown)="onDelete($event)"
+              pInputText
+              type="text"
+            />
+          </td>
+        </tr>
+        <tr>
+          <td>Profit Before Taxes</td>
+          <td>
+            <input
+              (number)="financials.profitBeforeTaxes = $event"
+              [stringToNumber]="financials.profitBeforeTaxes != null ? financials.profitBeforeTaxes.toString(10) : '0'"
+              number-format
+              (keydown)="onDelete($event)"
+              pInputText
+              type="text"
+            />
+          </td>
+        </tr>
+        <tr>
+          <td>EBITDA</td>
+          <td>
+            <input
+              (number)="financials.ebitda = $event"
+              [stringToNumber]="financials.ebitda != null ? financials.ebitda.toString(10) : '0'"
+              number-format
+              (keydown)="onDelete($event)"
+              pInputText
+              type="text"
+            />
+          </td>
+        </tr>
+        <tr>
+          <td>Net income of period</td>
+          <td>
+            <input
+              (number)="financials.netIncomeOfThePeriod = $event"
+              [stringToNumber]="
+                financials.netIncomeOfThePeriod != null ? financials.netIncomeOfThePeriod.toString(10) : '0'
+              "
+              number-format
+              (keydown)="onDelete($event)"
+              pInputText
+              type="text"
+            />
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </p-accordionTab>
+  <p-accordionTab header="Assets">
+    <table class="static-table financial-table checklist-tab">
+      <tbody>
+        <tr>
+          <td>Cash & Cash equivalent</td>
+          <td>
+            <input
+              (number)="financials.cashEquivalents = $event"
+              [stringToNumber]="financials.cashEquivalents != null ? financials.cashEquivalents.toString(10) : '0'"
+              number-format
+              (keydown)="onDelete($event)"
+              pInputText
+              type="text"
+            />
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </p-accordionTab>
+  <p-accordionTab header="Shareholders funds">
+    <table class="static-table financial-table checklist-tab">
+      <tbody>
+        <tr>
+          <td>Total Shareholders Funds</td>
+          <td>
+            <input
+              (number)="financials.totalShareholdersFunds = $event"
+              [stringToNumber]="
+                financials.totalShareholdersFunds != null ? financials.totalShareholdersFunds.toString(10) : '0'
+              "
+              number-format
+              (keydown)="onDelete($event)"
+              pInputText
+              type="text"
+            />
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </p-accordionTab>
+  <p-accordionTab header="Liabilities">
+    <table class="static-table financial-table checklist-tab">
+      <tbody>
+        <tr>
+          <td>Long Term Loans</td>
+          <td>
+            <input
+              (number)="financials.longTermLoans = $event"
+              [stringToNumber]="financials.longTermLoans != null ? financials.longTermLoans.toString(10) : '0'"
+              number-format
+              (keydown)="onDelete($event)"
+              pInputText
+              type="text"
+            />
+          </td>
+        </tr>
+        <tr>
+          <td>Overdraft and short terms loans</td>
+          <td>
+            <input
+              (number)="financials.overdraftAndShortTermLoans = $event"
+              [stringToNumber]="
+                financials.overdraftAndShortTermLoans != null ? financials.overdraftAndShortTermLoans.toString(10) : '0'
+              "
+              number-format
+              (keydown)="onDelete($event)"
+              pInputText
+              type="text"
+            />
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </p-accordionTab>
+</p-accordion>

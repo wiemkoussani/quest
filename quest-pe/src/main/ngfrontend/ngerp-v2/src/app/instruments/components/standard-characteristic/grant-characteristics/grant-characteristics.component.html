@@ -1,0 +1,77 @@
+<div class="p-grid">
+  <div
+    class="form-group p-col-6"
+    *ngIf="featureToggleService.isVisible('INSTRUMENT.STANDARD_CHARACTERISTICS.GRANT_CHARACTERISTICS.FROM')"
+  >
+    <label class="control-label">{{
+      'INSTRUMENT.STANDARD_CHARACTERISTICS.GRANT_CHARACTERISTICS.FROM' | translate
+    }}</label>
+    <p-calendar
+      #from="ngModel"
+      name="date"
+      dateFormat="dd/mm/yy"
+      [(ngModel)]="grantCharacteristics.fromDate"
+      [ngClass]="{
+        'isInvalid-autocomplete': (submitted || from.dirty) && from.invalid
+      }"
+      [showIcon]="true"
+    >
+    </p-calendar>
+  </div>
+
+  <div
+    class="form-group p-col-6"
+    *ngIf="featureToggleService.isVisible('INSTRUMENT.STANDARD_CHARACTERISTICS.GRANT_CHARACTERISTICS.TO')"
+  >
+    <label class="control-label">{{
+      'INSTRUMENT.STANDARD_CHARACTERISTICS.GRANT_CHARACTERISTICS.TO' | translate
+    }}</label>
+    <p-calendar
+      #to="ngModel"
+      name="date"
+      dateFormat="dd/mm/yy"
+      [(ngModel)]="grantCharacteristics.toDate"
+      [ngClass]="{
+        'isInvalid-autocomplete': (submitted || to.dirty) && to.invalid
+      }"
+      [showIcon]="true"
+    >
+    </p-calendar>
+  </div>
+
+  <div
+    class="form-group p-col-6"
+    *ngIf="featureToggleService.isVisible('INSTRUMENT.STANDARD_CHARACTERISTICS.GRANT_CHARACTERISTICS.INSTALMENT')"
+  >
+    <label class="control-label">
+      {{ 'INSTRUMENT.STANDARD_CHARACTERISTICS.GRANT_CHARACTERISTICS.INSTALMENT' | translate }}
+    </label>
+    <div>
+      <input pInputText [(ngModel)]="grantCharacteristics.instalment" name="label" class="CDinput" type="text" />
+    </div>
+  </div>
+
+  <div
+    class="form-group p-col-6"
+    *ngIf="featureToggleService.isVisible('INSTRUMENT.STANDARD_CHARACTERISTICS.GRANT_CHARACTERISTICS.MILESTONES')"
+  >
+    <label class="control-label">
+      {{ 'INSTRUMENT.STANDARD_CHARACTERISTICS.GRANT_CHARACTERISTICS.MILESTONES' | translate }}
+    </label>
+    <div>
+      <input pInputText [(ngModel)]="grantCharacteristics.milestones" name="label" class="CDinput" type="text" />
+    </div>
+  </div>
+
+  <div
+    class="form-group p-col-6"
+    *ngIf="featureToggleService.isVisible('INSTRUMENT.STANDARD_CHARACTERISTICS.GRANT_CHARACTERISTICS.COMMENTS')"
+  >
+    <label class="control-label">
+      {{ 'INSTRUMENT.STANDARD_CHARACTERISTICS.GRANT_CHARACTERISTICS.COMMENTS' | translate }}
+    </label>
+    <div>
+      <div class="p-grid" froala-directive [(text)]="grantCharacteristics.comments"></div>
+    </div>
+  </div>
+</div>

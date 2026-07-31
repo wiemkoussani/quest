@@ -1,0 +1,1 @@
+alter table Company modify rib varchar(255);

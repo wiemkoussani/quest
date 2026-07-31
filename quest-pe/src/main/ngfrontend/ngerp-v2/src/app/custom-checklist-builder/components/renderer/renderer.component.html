@@ -1,0 +1,17 @@
+<div id="checklistContainer" [ngClass]="{ scroll: mode === 'submit' && !data.taskId }">
+  <template #childrenViewContainerRef></template>
+</div>
+
+<p-footer id="footerChecklist" *ngIf="mode === 'submit' && !data.taskId" class="p-col-12 footer-dialog" align="right">
+  <button type="button" pButton pRipple (click)="cancel()" label="Cancel" class="gray-btn ui-button-secondary"></button>
+  <button type="button" pButton pRipple (click)="save()" label="Save" class="orange-btn"></button>
+  <button
+    *ngIf="this.data.mode != 0"
+    type="button"
+    pButton
+    pRipple
+    (click)="submit()"
+    label="Submit"
+    class="orange-btn"
+  ></button>
+</p-footer>

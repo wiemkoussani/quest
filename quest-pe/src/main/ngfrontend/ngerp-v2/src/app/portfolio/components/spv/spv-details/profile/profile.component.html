@@ -1,0 +1,749 @@
+<div>
+  <form name="form" id="formaddSPV">
+    <div class="p-grid profil scroll">
+      <div class="p-col-6 sm-12">
+        <p-fieldset legend="{{ 'LEGEND.PROFILE' | translate }}" id="Profile">
+          <div class="p-grid">
+            <div class="form-group p-col-6">
+              <label class="control-label required">
+                {{ 'SPV.LEGAL_NAME' | translate }}
+              </label>
+
+              <div>
+                <input
+                  #LegalName
+                  input-validation
+                  (invalidInput)="LegalName.invalid = $event"
+                  [(ngModel)]="spv.legalName"
+                  (ngModelChange)="nameChanged($event)"
+                  #legalName="ngModel"
+                  name="legalName"
+                  class="CDinput"
+                  type="text"
+                  pInputText
+                  required
+                  [ngClass]="{ isInvalid: (submitted || legalName.dirty) && legalName.invalid }"
+                />
+                <div *ngIf="legalName.invalid && (submitted || legalName.dirty)" class="msg">
+                  {{ 'SPV.LEGAL_NAME_IS_REQUIRED' | translate }}
+                </div>
+                <div *ngIf="isDuplicatedLegalName" class="msg">Legal Name already exists</div>
+              </div>
+            </div>
+            <div class="form-group p-col-6">
+              <label class="control-label required"> {{ 'SPV.SHORT_NAME' | translate }}</label>
+              <div>
+                <input
+                  #ShortName
+                  input-validation
+                  (invalidInput)="ShortName.invalid = $event"
+                  [(ngModel)]="spv.shortName"
+                  #shortName="ngModel"
+                  name="shortName"
+                  class="CDinput"
+                  type="text"
+                  pInputText
+                  required
+                  (ngModelChange)="validateExistence(false)"
+                  [ngClass]="{ isInvalid: (submitted || shortName.dirty) && shortName.invalid }"
+                />
+                <div *ngIf="shortName.invalid && (submitted || shortName.dirty)" class="msg">
+                  {{ 'SPV.SHORT_NAME_IS_REQUIRED' | translate }}
+                </div>
+                <div *ngIf="isDuplicatedShortName" class="msg">Short Name already exists</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="p-grid">
+            <div class="form-group p-col-6">
+              <label class="control-label"> {{ 'SPV.ADDRESS' | translate }}</label>
+              <div>
+                <div
+                  #FRAddress
+                  (invalidPlainText)="FRAddress.invalid = $event"
+                  froala-directive
+                  [(text)]="spv.address"
+                ></div>
+              </div>
+            </div>
+            <div class="form-group p-col-6">
+              <label class="control-label"> {{ 'SPV.DIRECTORS' | translate }}</label>
+              <div>
+                <app-search-auto-complete
+                  [searchableEntities]="searchContactUsers"
+                  [(model)]="spv.directors"
+                  [searchMethod]="searchService.searchContactUsers"
+                  [isMultipleSelection]="true"
+                >
+                </app-search-auto-complete>
+                <!--<div class="p-inputgroup">
+                                     <span class="p-inputgroup-addon"><i class="fas fa-search"></i></span>
+                                    <p-autoComplete #searchDirective='searchDirective' search-directive name="directors"
+                                        [(ngModel)]="spv.directors" [suggestions]="searchDirective.searchResults"
+                                        (completeMethod)="searchDirective.asyncSearch($event,searchService.searchContactUsers)"
+                                        field="name" [minLength]="1" [multiple]="true" class="selected-item-with-icon">
+                                        <ng-template let-entry pTemplate="selectedItem">
+                                            <span> <i class="fa fa-user"></i><span>{{entry.name}}</span></span>
+                                        </ng-template>
+                                        <ng-template let-director pTemplate="item">
+                                            <div class="p-col-12 no-padding">
+                                                <span class="dropdown-icon">
+                                                    <i class="fa fa-user"></i>
+                                                </span>
+                                                <span>{{director.name}}</span>
+                                            </div>
+                                        </ng-template>
+                                    </p-autoComplete>
+                                </div> -->
+              </div>
+            </div>
+          </div>
+          <div class="p-grid">
+            <div class="form-group p-col-6">
+              <label class="control-label">{{ 'SPV.ACTIVE' | translate }} {{ spv.active ? 'Yes' : 'No' }}</label>
+              <div>
+                <p-inputSwitch name="active" [(ngModel)]="spv.active"></p-inputSwitch>
+              </div>
+            </div>
+            <div class="form-group p-col-6">
+              <label class="control-label"> {{ 'SPV.AUTHORIZED_SIGNATORIES' | translate }}</label>
+
+              <div>
+                <app-search-auto-complete
+                  [searchableEntities]="searchContactUsers"
+                  [(model)]="spv.authorizedSignatories"
+                  [searchMethod]="searchService.searchContactUsers"
+                  [isMultipleSelection]="true"
+                >
+                </app-search-auto-complete>
+                <!-- <div class="p-inputgroup">
+                                    <span class="p-inputgroup-addon"><i class="fas fa-search"></i></span>
+                                    <p-autoComplete name="authorizedSignatories" [(ngModel)]="spv.authorizedSignatories"
+                                        [suggestions]="searchDirective.searchResults"
+                                        (completeMethod)="searchDirective.asyncSearch($event,searchService.searchContactUsers)"
+                                        field="name" [minLength]="1" [multiple]="true" class="selected-item-with-icon">
+                                        <ng-template let-entry pTemplate="selectedItem">
+                                            <span> <i class="fa fa-user"></i><span>{{entry.name}}</span></span>
+                                        </ng-template>
+                                        <ng-template let-authorizedSignatories pTemplate="item">
+                                            <div class="p-col-12 no-padding">
+                                                <span class="dropdown-icon">
+                                                    <i class="fa fa-user"></i>
+                                                </span>
+                                                <span>{{authorizedSignatories.name}}</span>
+                                            </div>
+                                        </ng-template>
+                                    </p-autoComplete>
+                                </div> -->
+              </div>
+            </div>
+          </div>
+          <div class="p-grid">
+            <div class="form-group p-col-6">
+              <label class="control-label">
+                {{ 'SPV.UNDER_OUR_CONTROL' | translate }}{{ spv.underOurControl ? 'Yes' : 'No' }}</label
+              >
+              <div>
+                <p-inputSwitch name="underControl" [(ngModel)]="spv.underOurControl"></p-inputSwitch>
+              </div>
+            </div>
+            <div class="form-group p-col-6">
+              <label class="control-label"> {{ 'SPV.MANAGED_INTERNALLY_BY' | translate }}</label>
+
+              <div>
+                <app-search-auto-complete
+                  [searchableEntities]="userEntity"
+                  [(model)]="spv.internalManagers"
+                  [searchMethod]="searchService.searchUsers"
+                  [isMultipleSelection]="true"
+                >
+                </app-search-auto-complete>
+                <!-- <div class="p-inputgroup">
+                                    <span class="p-inputgroup-addon"><i class="fas fa-search"></i></span>
+                                    <p-autoComplete #searchDirective='searchDirective' search-directive name="managers"
+                                        [(ngModel)]="spv.internalManagers" [suggestions]="searchDirective.searchResults"
+                                        (completeMethod)="searchDirective.asyncSearch($event,searchService.searchUsers)"
+                                        field="name" [minLength]="1" [multiple]="true" class="selected-item-with-icon">
+                                        <ng-template let-entry pTemplate="selectedItem">
+                                            <span> <i class="fa fa-user"></i><span>{{entry.name}}</span></span>
+                                        </ng-template>
+                                        <ng-template let-director pTemplate="item">
+                                            <div class="p-col-12 no-padding">
+                                                <span class="dropdown-icon">
+                                                    <i class="fa fa-user"></i>
+                                                </span>
+                                                <span>{{director.name}}</span>
+                                            </div>
+                                        </ng-template>
+                                    </p-autoComplete>
+                                </div> -->
+              </div>
+            </div>
+          </div>
+          <div class="p-grid">
+            <div class="form-group p-col-6">
+              <label class="control-label"> {{ 'SPV.JURIDICTION' | translate }}</label>
+
+              <div>
+                <input
+                  #Juridiction
+                  input-validation
+                  (invalidInput)="Juridiction.invalid = $event"
+                  [(ngModel)]="spv.juridiction"
+                  name="juridiction"
+                  class="CDinput"
+                  type="text"
+                  pInputText
+                />
+              </div>
+            </div>
+            <div class="form-group p-col-6">
+              <label class="control-label"> {{ 'SPV.TYPE_OF_LICENSE' | translate }}</label>
+
+              <div>
+                <div
+                  #License
+                  (invalidPlainText)="License.invalid = $event"
+                  froala-directive
+                  [(text)]="spv.typeOfLicense"
+                ></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="p-grid">
+            <div class="form-group p-col-12">
+              <label class="control-label"> {{ 'SPV.OBJECT' | translate }}</label>
+
+              <div>
+                <div
+                  #FRObject
+                  (invalidPlainText)="FRObject.invalid = $event"
+                  froala-directive
+                  [(text)]="spv.object"
+                ></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="p-grid">
+            <div class="form-group p-col-12">
+              <label class="control-label"> {{ 'SPV.LOCAL_ADMINISTRATOR_ROLE' | translate }}</label>
+              <div>
+                <div
+                  #FRLocalAdminRole
+                  (invalidPlainText)="FRLocalAdminRole.invalid = $event"
+                  froala-directive
+                  [(text)]="spv.localAdministratorRole"
+                ></div>
+              </div>
+            </div>
+          </div>
+        </p-fieldset>
+      </div>
+      <div class="p-col-6 sm-12">
+        <p-fieldset legend="{{ 'LEGEND.BANKING' | translate }}" id="Banking">
+          <div class="p-grid">
+            <div class="form-group p-col-6">
+              <label class="control-label"> {{ 'SPV.NAMES_SIGNATORIES_ON_BANK_ACCOUNTS' | translate }}</label>
+              <div>
+                <app-search-auto-complete
+                  [searchableEntities]="searchContactUsers"
+                  [(model)]="spv.namesSignatoriesOnBankAccounts"
+                  [searchMethod]="searchService.searchContactUsers"
+                  [isMultipleSelection]="true"
+                >
+                </app-search-auto-complete>
+                <!-- <div class="p-inputgroup">
+                                    <span class="p-inputgroup-addon"><i class="fas fa-search"></i></span>
+                                    <p-autoComplete name="namesSignatoriesOnBankAccounts"
+                                        [(ngModel)]="spv.namesSignatoriesOnBankAccounts"
+                                        [suggestions]="searchDirective.searchResults"
+                                        (completeMethod)="searchDirective.asyncSearch($event,searchService.searchContactUsers)"
+                                        field="name" [minLength]="1" [multiple]="true" class="selected-item-with-icon">
+                                        <ng-template let-entry pTemplate="selectedItem">
+                                            <span> <i class="fa fa-user"></i><span>{{entry.name}}</span></span>
+                                        </ng-template>
+                                        <ng-template let-namesSignatoriesOnBankAccounts pTemplate="item">
+                                            <div class="p-col-12 no-padding">
+                                                <span class="dropdown-icon">
+                                                    <i class="fa fa-user"></i>
+                                                </span>
+                                                <span>{{namesSignatoriesOnBankAccounts.name}}</span>
+                                            </div>
+                                        </ng-template>
+                                    </p-autoComplete>
+                                </div> -->
+              </div>
+            </div>
+            <div class="form-group p-col-6">
+              <label class="control-label"> {{ 'SPV.DESCRIPTION_SIGNATURE_RULE' | translate }}</label>
+
+              <div>
+                <div
+                  #FRDescSignRule
+                  (invalidPlainText)="FRDescSignRule.invalid = $event"
+                  froala-directive
+                  [(text)]="spv.descriptionSignatureRule"
+                ></div>
+              </div>
+            </div>
+          </div>
+          <div class="p-grid">
+            <div class="p-col-12">
+              <label class="control-label"> {{ 'SPV.RELATED_BANK_ACCOUNTS' | translate }}</label>
+              <button
+                pButton
+                pRipple
+                type="button"
+                label="{{ 'SPV.ADD_BANK_ACCOUNT' | translate }}"
+                class="orange-btn btn-add"
+                (click)="addBankAccount()"
+                id="addbankAccount"
+              ></button>
+            </div>
+          </div>
+          <div class="section-not-found" *ngIf="spv.bankAccounts.length == 0">
+            {{ 'SPV.NO_BANK_ACCOUNTS_FOUND' | translate }}
+          </div>
+          <p-table
+            #bank
+            *ngIf="spv.bankAccounts.length !== 0"
+            [value]="spv.bankAccounts"
+            class="Bank-Account-table"
+            [scrollable]="true"
+            scrollHeight="101px"
+            [totalRecords]="spv.bankAccounts.length"
+            (onPage)="onPageChange($event, 'bank account')"
+            [paginator]="true"
+            [rows]="5"
+          >
+            <ng-template pTemplate="caption">
+              <div class="table-search-container">
+                <input
+                  type="text"
+                  name="filterInp"
+                  pInputText
+                  size="50"
+                  [(ngModel)]="bankAccountFilterWord"
+                  placeholder="{{ 'TABLE.SEARCH' | translate }}"
+                  (keyup)="filterDataPage('bank account')"
+                  class="table-search"
+                />
+              </div>
+            </ng-template>
+            <ng-template pTemplate="header" let-columns>
+              <tr>
+                <th [pSortableColumn]="'beneficiaryName'">
+                  {{ 'SPV.BENEFICIARY_NAME' | translate }}
+                  <p-sortIcon [field]="'beneficiaryName'"></p-sortIcon>
+                </th>
+                <th [pSortableColumn]="'beneficiaryBank'">
+                  {{ 'SPV.BENEFICIARY_BANK' | translate }}
+                  <p-sortIcon [field]="'beneficiaryBank'"></p-sortIcon>
+                </th>
+                <th [pSortableColumn]="'ibanNumber'">
+                  {{ 'SPV.IBAN_NUMBER' | translate }}
+                  <p-sortIcon [field]="'ibanNumber'"></p-sortIcon>
+                </th>
+                <th [pSortableColumn]="'adress'">
+                  {{ 'SPV.BANKS_ADDRESS' | translate }}
+                  <p-sortIcon [field]="'adress'"></p-sortIcon>
+                </th>
+                <th [pSortableColumn]="'codeSWIFT'">
+                  {{ 'SPV.CODE_SWIFT' | translate }}
+                  <p-sortIcon [field]="'codeSWIFT'"></p-sortIcon>
+                </th>
+                <th class="action">
+                  {{ 'SPV.KYC_DOCUMENTS' | translate }}
+                </th>
+              </tr>
+            </ng-template>
+            <ng-template pTemplate="body" let-item>
+              <tr (dblclick)="editBankAccount(item.id)">
+                <td>
+                  <div [pTooltip]="item.name" tooltipPosition="top" tooltipStyleClass="style">
+                    {{ item?.beneficiaryName | limitTo : limitDocumentName }}
+                  </div>
+                </td>
+
+                <td>
+                  <div [pTooltip]="item.name" tooltipPosition="top" tooltipStyleClass="style">
+                    {{ item?.beneficiaryBank | limitTo : limitDocumentName }}
+                  </div>
+                </td>
+
+                <td>
+                  <div [pTooltip]="item.name" tooltipPosition="top" tooltipStyleClass="style">
+                    {{ item?.ibanNumber | limitTo : limitDocumentName }}
+                  </div>
+                </td>
+
+                <td>
+                  <div [pTooltip]="item.name" tooltipPosition="top" tooltipStyleClass="style">
+                    <span [innerHTML]="item.adress"></span>
+                  </div>
+                </td>
+
+                <td>
+                  <div [pTooltip]="item.name" tooltipPosition="top" tooltipStyleClass="style">
+                    {{ item?.codeSWIFT | limitTo : limitDocumentName }}
+                  </div>
+                </td>
+
+                <td class="action" *ngIf="!data?.readOnly">
+                  <button
+                    pTooltip="{{ 'TABLE.EDIT' | translate }}"
+                    tooltipPosition="top"
+                    (click)="editBankAccount(item.id)"
+                    class="btn-view"
+                  >
+                    <i class="fa fa-pencil" id="editbankAccount"></i>
+                  </button>
+                  <button
+                    pTooltip="{{ 'TABLE.DELETE' | translate }}"
+                    tooltipPosition="top"
+                    (click)="deleteBankAcc(item.id)"
+                    class="btn-view"
+                  >
+                    <i class="fa fa-trash" id="deletebankAccount"></i>
+                  </button>
+                </td>
+              </tr>
+            </ng-template>
+          </p-table>
+        </p-fieldset>
+
+        <p-fieldset legend="{{ 'LEGEND.KYC_DOC' | translate }}" id="KYCdocuments">
+          <div class="p-grid">
+            <div class="p-col-12">
+              <label class="control-label"> {{ 'SPV.RELATED_KYC_DOCUMENTS' | translate }}</label>
+              <button
+                pButton
+                pRipple
+                type="button"
+                label="{{ 'SPV.ADD_DOCUMENTS' | translate }}"
+                class="orange-btn btn-add"
+                (click)="addKycDocuments()"
+                id="adddocuments"
+              ></button>
+            </div>
+          </div>
+          <div class="section-not-found" *ngIf="spv.documents.length == 0">
+            {{ 'SPV.NO_KYC_DOCUMENTS_FOUND' | translate }}
+          </div>
+          <p-table
+            #kyc
+            *ngIf="spv.documents.length !== 0"
+            [value]="spv.documents"
+            [scrollable]="true"
+            scrollHeight="101px"
+            [totalRecords]="spv.documents.length"
+            (onPage)="onPageChange($event, 'kyc')"
+            [paginator]="true"
+            [rows]="5"
+          >
+            <ng-template pTemplate="caption">
+              <div class="table-search-container">
+                <input
+                  type="text"
+                  pInputText
+                  name="filterKyc"
+                  size="50"
+                  [(ngModel)]="kycFilterWord"
+                  placeholder="{{ 'TABLE.SEARCH' | translate }}"
+                  (keyup)="filterDataPage('kyc')"
+                  class="table-search"
+                />
+              </div>
+            </ng-template>
+            <ng-template pTemplate="header">
+              <tr>
+                <th [pSortableColumn]="'documentName'">
+                  Document Name
+                  <p-sortIcon [field]="'documentName'"></p-sortIcon>
+                </th>
+                <th [pSortableColumn]="'description'">
+                  Description
+                  <p-sortIcon [field]="'description'"></p-sortIcon>
+                </th>
+                <th class="tab-col-2btn">Operations</th>
+              </tr>
+            </ng-template>
+            <ng-template pTemplate="body" let-item>
+              <tr>
+                <td>
+                  <div [pTooltip]="item?.documentName" tooltipPosition="top" tooltipStyleClass="style">
+                    {{ stripHtmlTag(item?.documentName) | limitTo : limitDocumentName }}
+                  </div>
+                </td>
+                <td>
+                  <div [pTooltip]="item?.description" tooltipPosition="top" tooltipStyleClass="style">
+                    {{ stripHtmlTag(item?.description) | limitTo : limitDocumentName }}
+                  </div>
+                </td>
+                <td class="action" *ngIf="!data?.readOnly">
+                  <button
+                    pTooltip="{{ 'SPV.DOWNLOAD_THIS_FILE' | translate }}"
+                    tooltipPosition="top"
+                    (click)="downloadFile(item.id, item.name)"
+                    class="btn-view"
+                  >
+                    <i class="fas fa-download" id="downoladDocument"></i>
+                  </button>
+                  <button
+                    pTooltip="{{ 'SPV.DELETE_THIS_FILE' | translate }}"
+                    tooltipPosition="top"
+                    (click)="deleteKYCDocument(item.id)"
+                    class="btn-view"
+                  >
+                    <i class="fa fa-trash" id="deleteDocument"></i>
+                  </button>
+                </td>
+              </tr>
+            </ng-template>
+          </p-table>
+        </p-fieldset>
+      </div>
+    </div>
+    <!-- p-footer -->
+    <div class="p-grid p-dir-rev">
+      <p-footer>
+        <button
+          type="submit"
+          pButton
+          (click)="
+            onSubmit(
+              LegalName.invalid ||
+                ShortName.invalid ||
+                Juridiction.invalid ||
+                FRLocalAdminRole.invalid ||
+                FRDescSignRule.invalid ||
+                FRAddress.invalid ||
+                FRObject.invalid ||
+                License.invalid
+            )
+          "
+          label="{{ 'BUTTON.SAVE' | translate }}"
+          class="orange-btn btn-add"
+          id="saveaddSPV"
+        ></button>
+        <button
+          type="button"
+          pButton
+          label="{{ 'BUTTON.CANCEL' | translate }}"
+          (click)="hideDialogBankAccount()"
+          class="gray-btn"
+        ></button>
+      </p-footer>
+    </div>
+  </form>
+
+  <p-dialog
+    [header]="titleDialogBankAccount"
+    [(visible)]="isDialogAddBankAccountDisplayed"
+    [responsive]="true"
+    showEffect="fade"
+    [modal]="true"
+    height="auto"
+    [focusOnShow]="false"
+    appendTo="body"
+    (onShow)="dialog.moveOnTop()"
+    #dialog
+    draggable="true"
+    contentStyleClass="dialog-content-style"
+    styleClass="dialog-style dialog-adbnk-style-width spv-bank-dialog"
+    maskStyleClass="spv-bank-mask"
+  >
+    <form name="bankForm" #bankForm="ngForm" id="bankForm">
+      <div class="p-grid">
+        <div class="form-group p-col-6">
+          <label class="control-label required">
+            {{ 'SPV.BENEFICIARY_NAME' | translate }}
+          </label>
+
+          <div>
+            <input
+              #BenificiaryName
+              input-validation
+              (invalidInput)="BenificiaryName.invalid = $event"
+              [(ngModel)]="bankAccount.beneficiaryName"
+              #beneficiaryName="ngModel"
+              name="beneficiaryName"
+              class="CDinput"
+              type="text"
+              pInputText
+              required
+              [ngClass]="{ isInvalid: (submittedBankAccount || beneficiaryName.dirty) && beneficiaryName.invalid }"
+            />
+            <!-- <div *ngIf="beneficiaryName.invalid && beneficiaryName.dirty" class="required">
+                        Beneficiary name is required
+                    </div> -->
+            <div *ngIf="beneficiaryName.invalid && (submittedBankAccount || beneficiaryName.dirty)" class="msg">
+              {{ 'SPV.BENEFICIARY_NAME_IS_REQUIRED' | translate }}
+            </div>
+          </div>
+        </div>
+        <div class="form-group p-col-6">
+          <label class="control-label required">{{ 'SPV.BENEFICIARY_BANK' | translate }} </label>
+
+          <div>
+            <input
+              #BenificiaryBank
+              input-validation
+              (invalidInput)="BenificiaryBank.invalid = $event"
+              [(ngModel)]="bankAccount.beneficiaryBank"
+              #beneficiaryBank="ngModel"
+              name="beneficiaryBank"
+              class="CDinput"
+              type="text"
+              pInputText
+              required
+              [ngClass]="{ isInvalid: (submittedBankAccount || beneficiaryBank.dirty) && beneficiaryBank.invalid }"
+            />
+            <!-- <div *ngIf="beneficiaryBank.invalid && beneficiaryBank.dirty" class="required">
+                            Beneficiary bank is required
+                        </div> -->
+            <div *ngIf="beneficiaryBank.invalid && (submittedBankAccount || beneficiaryBank.dirty)" class="msg">
+              {{ 'SPV.BENEFICIARY_BANK_IS_REQUIRED' | translate }}
+            </div>
+          </div>
+        </div>
+        <div class="form-group p-col-6">
+          <label class="control-label required"> {{ 'SPV.IBAN_NUMBER' | translate }} </label>
+
+          <div>
+            <input
+              [(ngModel)]="bankAccount.ibanNumber"
+              #ibanNumber="ngModel"
+              name="IBANNumber"
+              class="CDinput"
+              type="text"
+              pInputText
+              required
+              pattern="[a-zA-Z0-9\s]+"
+              [ngClass]="{ isInvalid: (submittedBankAccount || ibanNumber.dirty) && ibanNumber.invalid }"
+            />
+            <div *ngIf="ibanNumber.invalid && (submittedBankAccount || ibanNumber.dirty)" class="msg">
+              {{ 'SPV.IBAN_NUMBER_IS_REQUIRED' | translate }}
+            </div>
+          </div>
+        </div>
+        <div class="form-group p-col-6">
+          <label class="control-label">{{ 'SPV.CODE_SWIFT' | translate }}</label>
+
+          <div>
+            <input [(ngModel)]="bankAccount.codeSWIFT" name="codeSWIFT" class="CDinput" type="text" pInputText />
+          </div>
+        </div>
+        <div class="form-group p-col-12">
+          <label class="control-label">{{ 'SPV.ADDRESS' | translate }}</label>
+          <div>
+            <div
+              #FRBankAddress
+              (invalidPlainText)="FRBankAddress.invalid = $event"
+              froala-directive
+              [(text)]="bankAccount.adress"
+            ></div>
+          </div>
+          <div class="form-group p-col-12">
+            <label class="control-label">Documents</label>
+            <div class="p-col-12">
+              <div
+                document-upload
+                [documents]="documentsBankAccount"
+                (onUploadFinished)="uploadBankAccountDocsFinishedEvent($event)"
+                (onDocumentsChange)="uploadBankAccountDocsFinishedEvent($event)"
+              ></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- p-footer -->
+        <p-footer>
+          <button
+            type="submit"
+            pButton
+            (click)="
+              submitBankAccount(
+                bankAccount.id,
+                BenificiaryName.invalid || BenificiaryBank.invalid || FRBankAddress.invalid
+              )
+            "
+            label="{{ 'BUTTON.SAVE' | translate }}"
+            class="orange-btn btn-add"
+            id="saveBankAccount"
+          ></button>
+          <button
+            type="button"
+            pButton
+            label="{{ 'BUTTON.CANCEL' | translate }}"
+            (click)="hideDialogBankAccount()"
+            class="gray-btn"
+          ></button>
+        </p-footer>
+      </div>
+    </form>
+  </p-dialog>
+  <p-dialog
+    header="Add Documents"
+    [(visible)]="isAddKycDocDisplayed"
+    [responsive]="true"
+    showEffect="fade"
+    [modal]="true"
+    height="auto"
+    [focusOnShow]="false"
+    appendTo="body"
+    (onShow)="dialog.moveOnTop()"
+    #dialog
+    draggable="true"
+    styleClass="dialog-style dialog-adbnk-style-width spv-kyc-dialog"
+    maskStyleClass="spv-kyc-mask"
+  >
+    <form name="docForm" #docKycForm="ngForm" id="documentForm">
+      <div class="p-grid">
+        <div class="p-col-12">
+          <label class="control-label">Documents</label>
+          <div
+            document-upload
+            [documents]="documentsKycForm"
+            (onUploadFinished)="uploadKycDocsFinishedEvent($event)"
+            (onDocumentsChange)="uploadKycDocsFinishedEvent($event)"
+          ></div>
+        </div>
+        <div class="p-col-12">
+          <label class="control-label">Description</label>
+          <div
+            #FRBankDoc
+            (invalidPlainText)="FRBankDoc.invalid = $event"
+            froala-directive
+            [(text)]="descriptionDocumentsKyc"
+          ></div>
+        </div>
+      </div>
+
+      <div class="p-grid p-dir-rev">
+        <p-footer>
+          <button
+            type="submit"
+            pButton
+            pRipple
+            (click)="submitKYCDocuments(documentsKycForm, FRBankDoc.invalid)"
+            label="{{ 'BUTTON.SAVE' | translate }}"
+            class="btn-add orange-btn"
+          ></button>
+          <button
+            type="button"
+            pButton
+            pRipple
+            label="{{ 'BUTTON.CANCEL' | translate }}"
+            (click)="hideKYCDocuments()"
+            class="gray-btn"
+            id="saveDocument"
+          ></button>
+        </p-footer>
+      </div>
+    </form>
+  </p-dialog>
+</div>

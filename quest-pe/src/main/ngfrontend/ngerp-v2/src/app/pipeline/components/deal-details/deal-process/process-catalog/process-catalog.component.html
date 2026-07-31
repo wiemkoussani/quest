@@ -1,0 +1,131 @@
+<p-table
+  id="processSelectionTable"
+  #dt
+  [value]="processList"
+  [columns]="cols"
+  [paginator]="true"
+  [rows]="itemPerPage"
+  [totalRecords]="totalRecords"
+  (onPage)="getPage($event)"
+  class="scrollable-table"
+>
+  <ng-template pTemplate="header">
+    <tr>
+      <th class="th">Selection</th>
+      <th *ngFor="let col of cols" [pSortableColumn]="col.field">
+        {{ col.header }}
+        <p-sortIcon
+          [field]="col.field"
+          ariaLabel="Activate to sort"
+          ariaLabelDesc="Activate to sort in descending order"
+          ariaLabelAsc="Activate to sort in ascending order"
+        ></p-sortIcon>
+      </th>
+      <th class="tab-col-btn"></th>
+    </tr>
+  </ng-template>
+  <ng-template pTemplate="body" let-process let-i="rowIndex">
+    <tr *ngIf="isWorkflowDefinitionMode && i == 0">
+      <td>
+        <p-radioButton [name]="'selectedProcess'" [value]="null" [(ngModel)]="selectedProcess"></p-radioButton>
+      </td>
+      <td>No {{ 'PROCESS_DEFINITION_DETAIL.PROCESS' | translate }}</td>
+      <td></td>
+      <td>
+        <div>Do not require {{ 'PROCESS_DEFINITION_DETAIL.PROCESS' | translate }}</div>
+      </td>
+
+      <td class="tab-col-btn" align="right">
+        <button pButton class="icon-btn gray-border-btn" icon="fas fa-ban"></button>
+      </td>
+    </tr>
+    <tr *ngIf="processList != null">
+      <td>
+        <p-radioButton
+          id="processSelectionRadio"
+          [name]="'selectedProcess'"
+          [value]="process"
+          [(ngModel)]="selectedProcess"
+        ></p-radioButton>
+      </td>
+      <td>{{ process.name }}</td>
+      <td>{{ process.workflow?.name }}</td>
+      <td>
+        <div [froalaView]="process.description"></div>
+      </td>
+      <td class="tab-col-btn" align="right">
+        <button
+          pButton
+          type="button"
+          icon="pi pi-eye"
+          class="icon-btn blue-border-btn"
+          (click)="op.toggle($event); previewProcess(process)"
+        ></button>
+      </td>
+    </tr>
+  </ng-template>
+</p-table>
+<ng-container>
+  <p-overlayPanel #op styleClass="panel-deal no-padding">
+    <div class="titlePanel">
+      <label>{{ 'PROCESS_DEFINITION_DETAIL.PROCESS' | translate }} Information</label>
+    </div>
+    <div class="form-group size-item scroll">
+      <ng-container *ngFor="let step of processPreview.processStepList; let i = index">
+        <div class="step-block">
+          <span class="bolder">Step {{ i + 1 }} - </span> {{ step.label | limitTo : 100 }}
+          <i *ngIf="step.label.length > 100" class="fas fa-ellipsis-h" [pTooltip]="step.label"></i>
+          <span class="step-valid" *ngIf="step.validators.length > 0">
+            <!--                                    <span style="padding: 0 0.8em 0 1.6em" pTooltip="Responsible for upload">{{artifact.uploaders.length}} <i class="fas fa-user-edit"></i></span>-->
+            <!--                                <span>{{(artifact.required)?'Mandatory':'Optional'}}</span>-->
+            <span class="padding" pTooltip="Responsible for validation"
+              >{{ step.validators.length }} <i class="fas fa-user-check"></i
+            ></span>
+            <span class="padding" pTooltip="Required Validations"
+              >{{ step.requiredValidations }} <i class="fas fa-check-double"></i>
+            </span>
+          </span>
+          <div>
+            <ng-container *ngFor="let artifact of step.artifacts; let j = index">
+              <span class="bold">Document {{ rankToLetter(j + 1) }} .</span> {{ artifact.label | limitTo : 70 }}
+              <i *ngIf="artifact.label.length > 70" class="fas fa-ellipsis-h" [pTooltip]="artifact.label"></i>
+              <span class="step-valid">
+                <span class="padding-2" pTooltip="Responsible for upload"
+                  >{{ artifact.uploaders.length }} <i class="fas fa-user-edit"></i
+                ></span>
+                <!--                                <span>{{(artifact.required)?'Mandatory':'Optional'}}</span>-->
+                <span class="padding" pTooltip="Responsible for validation"
+                  >{{ artifact.validators.length }} <i class="fas fa-user-check"></i
+                ></span>
+                <span class="padding" pTooltip="Required Validations"
+                  >{{ artifact.requiredValidations }} <i class="fas fa-check-double"></i>
+                </span>
+              </span>
+              <br />
+            </ng-container>
+          </div>
+        </div>
+      </ng-container>
+    </div>
+  </p-overlayPanel>
+</ng-container>
+<!-- <div *ngIf="submitted && this.selectedProcess.id==null" class="msg">  Workflow is required </div> -->
+<p-footer class="p-col-12 footer-dialog" align="right">
+  <button
+    *ngIf="!data.readOnly"
+    type="button"
+    pButton
+    (click)="cancel()"
+    label="{{ 'BUTTON.CANCEL' | translate }}"
+    class="gray-btn ui-button-secondary"
+  ></button>
+  <button
+    id="launchProcessButton"
+    *ngIf="!data.readOnly"
+    type="button"
+    pButton
+    (click)="launch()"
+    label="{{ 'BUTTON.SAVE' | translate }}"
+    class="orange-btn"
+  ></button>
+</p-footer>

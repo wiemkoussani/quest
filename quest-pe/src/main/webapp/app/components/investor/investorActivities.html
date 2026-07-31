@@ -1,0 +1,30 @@
+<page-loader show-loader="loaderPage"></page-loader>
+<div notifybar class="notif-comp"></div>
+<scroll-top></scroll-top>
+<div class="actions-view">
+	<span class="actions-view-container clearfx">
+    	<span class="actions-view-container clearfx">
+			
+			<div class="simulate-container pull-right" >
+				<div class="modal-input-date">
+					<span class="input-group-btn">
+						<button ng-hide="true"></button>
+						<button style="padding: 0 10px;" class="btn" ng-click="getAllActivities()" ng-class="{'activity-activated':!showFundRaisingActivities}">
+							All Activities
+						</button>
+						<button style="padding: 0 10px;" class="btn" ng-click="getFundRaisingActivities()" ng-class="{'activity-activated':showFundRaisingActivities}">
+							FR Activities
+						</button>
+					</span>
+				</div>		
+			</div>
+		</span>	
+		<button class="btn btn-default actions-btn" ng-click="addActivity()">
+				<i class="fa fa-user-plus" aria-hidden="true"></i>
+				Add activity			
+			</button>
+	</span>
+</div>
+<div class="actions-results">
+		<custom-grid theme="grid-theme" class="scrollable" ng-if="showGrid" id="activities" column-defs="activitiesColumnDefs" data="data" pagination-options="paginationOptions"  options="activitiesOptions" exporter-file-name="'Investor Activity'"></custom-grid>  				
+</div>

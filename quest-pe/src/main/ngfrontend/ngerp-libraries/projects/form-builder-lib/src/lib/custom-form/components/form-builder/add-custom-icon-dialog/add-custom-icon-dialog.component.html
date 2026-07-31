@@ -1,0 +1,20 @@
+<div class="p-col-8">
+  <input
+    type="text"
+    pInputText
+    size="50"
+    placeholder="{{ 'FORM_BUILDER.SEARCH' | translate }}"
+    id="search"
+    (input)="filterIcons($event.target.value)"
+  />
+</div>
+<div class="icon-container">
+  <div
+    *ngFor="let icon of filteredIcons"
+    class="icon-wrapper"
+    [ngClass]="{ 'selected-icon': selectedIcon === 'fa fa-' + icon.id }"
+    (click)="selectIcon('fa fa-' + icon.id)"
+  >
+    <i class="fa fa-{{ icon.id }} blue-icon"></i>
+  </div>
+</div>

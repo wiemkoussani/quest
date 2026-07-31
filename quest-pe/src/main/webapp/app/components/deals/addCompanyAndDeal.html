@@ -1,0 +1,452 @@
+<div notifybar class="notif-comp"></div>
+<form name="companyAndDealForm" novalidate>
+ <div class="container-fluid height-all">
+		  		<div notifybar class="notif-comp"></div>
+  <div class="row">
+		  		    <div class="header-view clearfx">
+		  				<h4 class="header-view_title">Add new company and a deal</h4>
+		  		    </div>
+		  		    	<div class="header-navigation">
+		  				<ul class="header-navigation_menu">
+		  					<li du-smooth-scroll="company" du-scrollspy offset="{{scrollToOffset}}" ng-click="scrollToContainer();" duration="700" >About the company</li>
+		  					<li	du-smooth-scroll="deal" du-scrollspy offset="{{scrollToOffset}}" ng-click="scrollToContainer();" duration="700">About the Deal</li>
+		  				</ul>
+		  			</div>	
+	<div class="content-view height-all clearfx ">	
+		<accordion  id="company" title="About the company" class="main-accordion">
+			<div class="form-inline clearfx">					 
+				<div class="form-group col-md-6 no-padding-right">
+					<label class="label-form label-width control-label">Name<span class="required">*</span></label>
+					<input class="form-control text-width" ng-class="{'error-input':companyAndDealForm.companyName.$invalid && !companyAndDealForm.companyName.$pristine}" type="text" placeholder="Name" name="companyName" ng-model="companyAndDeal.company.name" required/>
+					<i class="fa fa-exclamation-triangle icon-red" ng-if="companyAndDealForm.companyName.$invalid && !companyAndDealForm.companyName.$pristine" aria-hidden="true"></i>
+					<span class="required msg-error" ng-show="companyAndDealForm.companyName.$invalid && !companyAndDealForm.companyName.$pristine">Name is required</span> 
+				</div>
+			
+				<div class="form-group col-md-6 no-padding-right cmbx-comp">
+					<label class="label-form label-width control-label">Office in charge <span class="required">*</span></label>				 
+					<ui-select   ng-model="companyAndDeal.company.office" theme="selectize"   title="Office in charge" name="companyOffice" ui-select-open-on-focus required>
+				    	<ui-select-match placeholder="Office in charge">{{$select.selected.officeName}}
+                        <a title="Clear" id="cancel" class="fa fa-times clear-button" ng-click="$select.clear($event);"></a></ui-select-match>
+				    	<ui-select-choices repeat="office in companyAndDealParameters.offices | filter: {officeName: $select.search}">
+				      		<span>{{office.officeName}}</span>
+				    	</ui-select-choices>
+	  				</ui-select>
+					<span class="required msg-error" ng-show="companyAndDealForm.companyOffice.$invalid && !companyAndDealForm.companyOffice.$pristine">Office in charge is required</span> 
+				</div>
+			</div>
+			<div class="form-inline clearfx">					 
+				<div class="form-group col-md-6 no-padding-right">
+					<label class="label-form label-width control-label">Short Name<span class="required">*</span></label>
+					<input class="form-control text-width" ng-class="{'error-input':companyAndDealForm.shortName.$invalid && !companyAndDealForm.shortName.$pristine}"  ng-model="companyAndDeal.company.shortName" type="text" placeholder="Short name" name="shortName" required/>
+					<i class="fa fa-exclamation-triangle icon-red" ng-if="companyAndDealForm.shortName.$invalid && !companyAndDealForm.shortName.$pristine" aria-hidden="true"></i>
+	  				<span class="required msg-error" ng-show="companyAndDealForm.shortName.$invalid && !companyAndDealForm.shortName.$pristine">Short name is required</span> 
+				</div>
+				
+				<div class="form-group col-md-6 no-padding-right cmbx-comp no-caret">
+					<label class="label-form label-width control-label">Country / Region<span class="required">*</span></label>
+				    	<div class="content-ui-select">
+					<ui-select ng-model="companyAndDeal.company.country" theme="selectize" title="Country" name="country" ui-select-open-on-focus ui-select-close-on-Tab required>
+				    	<ui-select-match placeholder="Country" ng-click="$select.clear($event)">{{$select.selected.name}}
+                        <a title="Clear" id="cancel" class="fa fa-times clear-button" ng-click="$select.clear($event);"></a></ui-select-match>
+				    	</ui-select-match>
+				    	<ui-select-choices refresh="refreshCountryList($select.search)"  repeat="country in countries">
+				      		<span ng-bind-html="country.name | highlight: $select.search"></span>
+				    	</ui-select-choices>
+	  				</ui-select>
+	  				<span class="spinner-load-icon" ng-if="countrySpinner">
+			  			<i class="fa fa-circle-o-notch fa-spin"></i>
+		  			</span>
+		  			</div>
+	 					<span class="required msg-error" ng-show="companyAndDealForm.country.$invalid && !companyAndDealForm.country.$pristine">Country in charge is required</span> 
+				</div>
+			</div>
+				<div class="form-inline clearfx">					 
+				<div class="form-group col-md-6 no-padding-right">
+					<label class="label-form label-width control-label">Alias</label>
+					<input class="form-control text-width" ng-class="{'error-input':companyAndDealForm.alias.$invalid && !companyAndDealForm.alias.$pristine}"  ng-model="companyAndDeal.company.alias" type="text" placeholder="Alias" name="alias"/>
+					<i class="fa fa-exclamation-triangle icon-red" ng-if="companyAndDealForm.alias.$invalid && !companyAndDealForm.alias.$pristine" aria-hidden="true"></i>
+				</div>
+				
+				<div class="form-group col-md-6 no-padding-right">
+					<label class="label-form label-width control-label">Date of identification<span ></span></label>				 
+					<input  name="companyIdentificationDate" type="text"  class="form-control date-contact text-width-date" uib-datepicker-popup="dd/MM/yyyy" ui-mask="99/99/9999" model-view-value="true" show-button-bar="false" datepicker-options="{showWeeks:false}" ng-model="companyAndDeal.company.identificationDate" is-open="opened" required/>
+					<span class="input-group-btn">
+						<button type="button"  class="btn btn-default btn-icon" ng-click="opened = !opened"><i class="glyphicon glyphicon-calendar"></i></button>
+					</span>
+<!-- 					<i class="fa fa-exclamation-triangle form-new-deal icon-red" ng-if="companyAndDealForm.companyIdentificationDate.$invalid && !companyAndDealForm.companyIdentificationDate.$pristine" aria-hidden="true"></i> -->
+<!-- 					<span class="required msg-error" ng-show="companyAndDealForm.companyIdentificationDate.$invalid && !companyAndDealForm.companyIdentificationDate.$pristine">Date of identification is required</span>  -->
+				</div>
+				
+				
+				
+			</div>
+			
+			<div class="form-inline clearfx">					 
+				<div class="form-group col-md-6 no-padding-right cmbx-comp no-caret">
+					<label class="label-form label-width control-label">Parent group</label>
+					<div class="content-ui-select">
+					<ui-select ng-model="companyAndDeal.company.parentGroup" theme="selectize" tab-hide-component=".ui-select-choices" custom-option='{"buttonText": "Add other company","control" : "addCompanyAndRefreshParentGroup()"}' title="Parent group" name="companyParentGroup" ui-select-close-on-Tab ui-select-open-on-focus>
+				    	<ui-select-match placeholder="Parent group" ng-click="$select.clear($event)">{{$select.selected.name}}
+				    	   <a title="Clear" id="cancel" class="fa fa-times clear-button" ng-click="$select.clear($event);"></a></ui-select-match>
+				    	</ui-select-match>
+				    	<ui-select-choices refresh="refreshParentGroupParameters($select.search)"  repeat="office in parentGroupParameters | filter: {name : $select.search}">
+				    	<i class="fa " aria-hidden="true" ng-class="{'fa-briefcase':office.type == 'INVESTOR', 'fa-user' : office.type =='CONTACT',
+				    	'fa-building-o' : office.type == 'COMPANY' , 'fa fa-building' : office.type == 'OTHER_COMPANY', 'fa-money' : office.type == 'FUND'}"></i>
+				      		<span>{{office.name}}</span>
+				    	</ui-select-choices>
+	  				</ui-select>
+	  				<span class="spinner-load-icon" ng-if="parentGroupSpinner">
+			  			<i class="fa fa-circle-o-notch fa-spin"></i>
+		  			</span>
+		  			</div>
+	  				<span class="required msg-error" ng-show="companyAndDealForm.companyParentGroup.$invalid && !companyAndDealForm.companyParentGroup.$pristine">Parent group is required</span> 
+				</div>
+				
+					<div class="form-group col-md-6 no-padding-right cmbx-comp">
+					<label class="label-form label-width control-label">Sector (Africinvest) <span class="required">*</span></label>				 
+					<ui-select ng-model="companyAndDeal.company.africinvestSector" theme="selectize" title="Sector" name="sectorAfricInvest" ui-select-open-on-focus required>
+				    	<ui-select-match placeholder="Sector (Africinvest)">{{$select.selected.value}}
+                        <a title="Clear" id="cancel" class="fa fa-times clear-button" ng-click="$select.clear($event);"></a></ui-select-match>
+				    	<ui-select-choices repeat="sector in companyAndDealParameters.africinvestSectors | filter: {value: $select.search}">
+				      		<span>{{sector.value}}</span>
+				    	</ui-select-choices>
+	  				</ui-select>
+					<span class="required msg-error" ng-show="companyAndDealForm.sectorAfricInvest.$invalid && !companyAndDealForm.sectorAfricInvest.$pristine">Sector is required</span> 
+				</div>
+			</div>
+			
+			<div class="form-inline clearfx">	
+				<div class="form-group col-md-6 no-padding-right cmbx-comp">
+					<label class="label-form control-label label-width">Type of Financial Stat<span class="required">*</span></label>
+				    <ui-select ng-model="companyAndDeal.company.financialESGSector" theme="selectize" title="Type" name="type" ui-select-open-on-focus required>
+						<ui-select-match placeholder="Type">{{$select.selected.value}}
+                        <a title="Clear" id="cancel" class="fa fa-times clear-button" ng-click="$select.clear($event);"></a></ui-select-match>
+						</ui-select-match>
+						<ui-select-choices repeat="type in companyAndDealParameters.financialSectors| filter: $select.search">
+							<span ng-bind-html="type.value | highlight: $select.search"></span>
+						</ui-select-choices>
+					</ui-select>
+					<span class="required msg-error" ng-show="companyAndDealForm.type.$invalid && !companyAndDealForm.type.$pristine">Type of Financial Stat is required</span> 
+				</div>				 
+				<div class="form-group col-md-6 no-padding-right mdl-tree cmbx-comp  comp-select">
+					<label class="label-form label-width control-label">Sector (GICS)<span class="required">*</span></label>
+					<tree-sector-component show-percentage="showPercentage" show-last-level-sector="showLastLevelSector"  is-full-percentage-sector="isFullPercentageSector" sectors="companyAndDealParameters.sectors" model="companyAndDeal.company.sectors" is-required="true"></tree-sector-component>
+				    <span class="required msg-error" ng-if="companyAndDeal.sector.$invalid && !companyAndDeal.sector.$pristine">
+					Sector type is required</span>   
+				</div>
+				
+			</div>
+						
+			<div class="form-inline clearfx">					 
+				<div class="form-group col-md-12 no-padding-right">
+					<label class="label-form label-width control-label">Business description</label>
+ 					<div class="large froala-editor textarea-comp full">
+ 						<textarea froala="froalaOptions" ng-model="companyAndDeal.company.businessDescription"></textarea>
+ 						<a href ng-click="getTextEditor('businessDescription')"><i class="fa fa-ellipsis-h text-editor dealAndCompany deal-ellipsis" aria-hidden="true"   ></i></a>
+					</div>
+					<span class="required msg-error"  ng-if="companyAndDeal.company.businessDescription.length > 7000">Text too long</span>
+				</div>
+			</div>
+	
+		</accordion>
+		<accordion id="deal" title="About the Deal" class="main-accordion no-margin-top no-margin-bottom">
+			<div class="form-inline clearfx">					 
+				<div class="form-group col-md-6 no-padding-right cmbx-comp">
+					<label class="label-form label-width control-label">Investment type<span class="required">*</span></label>
+					<ui-select ng-model="companyAndDeal.deal.investmentType" theme="selectize" title="Investement type"  ng-change="selectInvestementType(companyAndDeal.deal.investmentType)" name="dealInvestementType" ui-select-open-on-focus required>
+						<ui-select-match placeholder="Investement Type">{{investmentTypes[$select.selected]}}
+                        <a title="Clear" id="cancel" class="fa fa-times clear-button" ng-click="$select.clear($event);"></a></ui-select-match>
+							<ui-select-choices repeat="type in investmentTypesKeys | filter: $select.search">
+								<span ng-bind-html="investmentTypes[type] | highlight: $select.search"></span>
+						</ui-select-choices>
+		  			</ui-select>
+	  				<span class="required msg-error" ng-show="companyAndDealForm.dealInvestementType.$invalid && !companyAndDealForm.dealInvestementType.$pristine">Investment type description is required</span> 
+				</div>
+				<div class="form-group col-md-6 no-padding-right cmbx-comp">
+					<label class="label-form label-width control-label">Source type<span class="required">*</span></label>				 
+					<ui-select ng-model="companyAndDeal.deal.sourceType" theme="selectize" title="Investment Type" name="dealSourceType" ui-select-open-on-focus required>
+				    	<ui-select-match placeholder="Source type">{{$select.selected.value}}
+                        <a title="Clear" id="cancel" class="fa fa-times clear-button" ng-click="$select.clear($event);"></a></ui-select-match>
+				    	<ui-select-choices repeat="source in companyAndDealParameters.sourceTypes| filter: $select.search">
+				      		<span ng-bind-html="source.value | highlight: $select.search"></span>
+				    	</ui-select-choices>
+	  				</ui-select>
+	  				<span class="required msg-error" ng-show="companyAndDealForm.dealSourceType.$invalid && !companyAndDealForm.dealSourceType.$pristine">Source type description is required</span> 
+				</div>
+			</div>
+			
+			<div class="form-inline clearfx">					 
+				<div class="form-group col-md-6 no-padding-right cmbx-comp">
+					<label class="label-form label-width control-label">Investing entity<span class="required">*</span></label>
+					<span ng-if="!divideInput">
+						<ui-select ng-model="companyAndDeal.deal.investments.firstInvestment.investmentEntity" theme="selectize" title="Investing entity" name="investingEntity" ui-select-open-on-focus required>
+					    	<ui-select-match placeholder="Investing entity">{{$select.selected.name}}
+                            <a title="Clear" id="cancel" class="fa fa-times clear-button" ng-click="$select.clear($event);"></a></ui-select-match>
+					    	<ui-select-choices repeat="fund in companyAndDealParameters.funds | filter: {name: $select.search}">
+					      		<span>{{fund.name}}</span>
+					    	</ui-select-choices>
+		  				</ui-select>
+					</span>
+					<span ng-if="divideInput" class="divide cmbx-comp-small">					
+						<ui-select  ng-model="companyAndDeal.deal.investments.firstInvestment.investmentEntity" theme="selectize" title="Fund 1" name="fund1" ui-select-open-on-focus required>
+					    	<ui-select-match placeholder="Fund 1">{{$select.selected.name}}
+                            <a title="Clear" id="cancel" class="fa fa-times clear-button" ng-click="$select.clear($event);"></a></ui-select-match>
+					    	<ui-select-choices repeat="fund in companyAndDealParameters.funds | filter: {name: $select.search}">
+					      		<span>{{fund.name}}</span>
+				    	</ui-select-choices>
+				    	</ui-select>
+				    	
+					    <ui-select ng-model="companyAndDeal.deal.investments.secondInvestment.investmentEntity" theme="selectize" title="Fund 2" name="fund2" ui-select-open-on-focus required>
+					    	<ui-select-match placeholder="Fund 2">{{$select.selected.name}}
+                            <a title="Clear" id="cancel" class="fa fa-times clear-button" ng-click="$select.clear($event);"></a></ui-select-match>
+					    	</ui-select-match>
+					    	<ui-select-choices repeat="fund in companyAndDealParameters.funds | filter: {name: $select.search}">
+					      		<span>{{fund.name}}</span>
+					    	</ui-select-choices>
+					    </ui-select>
+					</span>	
+					<span class="required msg-error"  ng-show="companyAndDeal.deal.investments.firstInvestment.investmentEntity && companyAndDeal.deal.investments.secondInvestment.investmentEntity && companyAndDeal.deal.investments.firstInvestment.investmentEntity.id == companyAndDeal.deal.investments.secondInvestment.investmentEntity.id">You cannot set the same Fund to both Investing Entity </span>
+				<span class="required msg-error" ng-show="companyAndDealForm.investingEntity.$invalid && !companyAndDealForm.investingEntity.$pristine || companyAndDealForm.fund2.$invalid && !companyAndDealForm.fund2.$pristine || companyAndDealForm.fund1.$invalid && !companyAndDealForm.fund1.$pristine">Investement entity is required</span> 
+				</div>
+				<div class="form-group col-md-6 no-padding-right">
+					<label class="label-form label-width control-label">Source name<span class="required">*</span></label>				 
+					<input class="form-control text-width" type="text" ng-class="{'error-input':companyAndDealForm.dealSourceName.$invalid && !companyAndDealForm.dealSourceName.$pristine}"  placeholder="Source name" name="dealSourceName" ng-model="companyAndDeal.deal.sourceName" required/>
+					<i class="fa fa-exclamation-triangle icon-red" ng-if="companyAndDealForm.dealSourceName.$invalid && !companyAndDealForm.dealSourceName.$pristine" aria-hidden="true"></i>
+					<span class="required msg-error" ng-show="companyAndDealForm.dealSourceName.$invalid && !companyAndDealForm.dealSourceName.$pristine">Source name is required</span> 
+				</div>
+			</div>
+			
+			<div class="form-inline clearfx">
+				<div class="form-group col-md-6 no-padding-right no-caret cmbx-comp">
+			  		<label class="label-form label-width control-label">Currency<span class="required">*</span></label>
+					<ui-select ng-model="companyAndDeal.deal.currency" theme="selectize" title="Currency" name="currency" ui-select-open-on-focus required>
+						<ui-select-match placeholder="Currency">{{$select.selected.name}}
+                        <a title="Clear" id="cancel" class="fa fa-times clear-button" ng-click="$select.clear($event);"></a></ui-select-match>
+						</ui-select-match>
+						<ui-select-choices repeat="currency in companyAndDealParameters.currencies | filter: $select.search">
+						<i class="fa fa-user"></i> 
+							<span ng-bind-html="currency.name | highlight: $select.search"></span>
+						</ui-select-choices>
+					</ui-select>
+					<i class="fa fa-exclamation-triangle icon-red" ng-show="companyAndDealForm.currency.$invalid && !companyAndDealForm.currency.$pristine" aria-hidden="true"></i>
+					<span class="required msg-error"  ng-if="companyAndDealForm.currency.$invalid && !companyAndDealForm.currency.$pristine">currency is required</span> 
+			 	</div>					 
+				
+<!-- 				<div class="form-group col-md-6 no-padding-right no-caret cmbx-comp"> -->
+<!-- 			  		<label class="label-form label-width control-label">Deal lead<span class="required">*</span></label> -->
+<!-- 					<ui-select ng-model="companyAndDeal.deal.dealLead" theme="selectize" title="Executive Manager" name="dealLeader" ui-select-open-on-focus required> -->
+<!-- 						<ui-select-match placeholder="Dead lead">{{$select.selected.firstName + " " + $select.selected.lastName}}</ui-select-match> -->
+<!-- 						<ui-select-choices repeat="user in dealTeamParameters.aiUsers | filter: $select.search"> -->
+<!-- 						<i class="fa fa-user"></i>  -->
+<!-- 							<span ng-bind-html="user.firstName +  '  '+ user.lastName | highlight: $select.search"></span> -->
+<!-- 						</ui-select-choices> -->
+<!-- 					</ui-select> -->
+<!-- 					<i class="fa fa-exclamation-triangle icon-red" ng-show="companyAndDealForm.teamLeader.$invalid && !companyAndDealForm.teamLeader.$pristine" aria-hidden="true"></i> -->
+<!-- 					<span class="required msg-error"  ng-if="companyAndDealForm.teamLeader.$invalid && !companyAndDealForm.teamLeader.$pristine">Team lead is required</span>  -->
+<!-- 			 	</div> -->
+				
+				<div class="form-group col-md-6 no-padding-right no-caret cmbx-comp">
+			  		<label class="label-form label-width control-label">Deal Owner<span></span></label>
+					<ui-select ng-model="companyAndDeal.deal.dealOwner"   theme="selectize" title="Deal owner" name="dealOwner" ui-select-open-on-focus >
+						<ui-select-match allow-clear="true" placeholder="Deal owner" ng-click="$select.clear($event)">{{$select.selected.firstName + " " + $select.selected.lastName}}
+                        <a title="Clear" id="cancel" class="fa fa-times clear-button" ng-click="$select.clear($event);"></a></ui-select-match>
+						</ui-select-match>
+						<ui-select-choices repeat="user in dealTeamParameters.aiUsers | filter: $select.search">
+						<i class="fa fa-user"></i> 
+							<span ng-bind-html="user.firstName +  '  '+ user.lastName | highlight: $select.search"></span>
+						</ui-select-choices>
+					</ui-select>
+					<i class="fa fa-exclamation-triangle icon-red" ng-show="companyAndDealForm.teamLeader.$invalid && !companyAndDealForm.dealOwner.$pristine" aria-hidden="true"></i>
+					<span class="required msg-error"  ng-if="companyAndDealForm.dealOwner.$invalid && !companyAndDealForm.dealOwner.$pristine">Deal owner is required</span> 
+			 	</div>
+				</div>
+				<div class="form-inline clearfx">
+				<div class="form-group col-md-6 no-padding-right">
+					<label class="label-form label-width control-label">Initial ticket (In K'Fcy)<span class="required">*</span></label>				 
+					<span ng-if="!divideInput">					
+						<input class="form-control text-width" number-input ng-model="companyAndDeal.deal.investments.firstInvestment.initialTicket" ng-class="{'error-input': companyAndDealForm.initialTicket.$invalid && !companyAndDealForm.initialTicket.$pristine}"  type="text" placeholder="Initial ticket" name="initialTicket" required/>
+						<i class="fa fa-exclamation-triangle icon-red" ng-if="companyAndDealForm.dealSize.$invalid && !companyAndDealForm.initialTicket.$pristine" aria-hidden="true"></i>
+					</span>
+					<div style="width:450px">
+					<span ng-if="divideInput" >					
+						<input style="width: 30.83%;" class="form-control text-width-divide" number-input ng-model="companyAndDeal.deal.investments.firstInvestment.initialTicket" ng-class="{'error-input':companyAndDealForm.initialTicket1.$invalid && !companyAndDealForm.initialTicket1.$pristine}"  type="text" placeholder="Initial Ticket 1" name="initialTicket1" required/>
+						<input style="width: 30.83%;" class="form-control text-width-divide" number-input ng-model="companyAndDeal.deal.investments.secondInvestment.initialTicket" ng-class="{'error-input':companyAndDealForm.initialTicket2.$invalid && !companyAndDealForm.initialTicket2.$pristine}" type="text" placeholder="Initial Ticket 2" name="initialTicket2" required/>
+					</span>
+					</div>
+					<span class="required msg-error" ng-show="companyAndDealForm.initialTicket.$invalid && !companyAndDealForm.initialTicket.$pristine || companyAndDealForm.initialTicket2.$invalid && !companyAndDealForm.initialTicket2.$pristine || companyAndDealForm.initialTicket1.$invalid && !companyAndDealForm.initialTicket1.$pristine">Initial Ticket is required</span> 
+					
+					
+				</div>
+					<div class="form-group col-md-6 no-padding-right">
+					<label class="label-form label-width control-label">Confidential <span class="required">*</span></label>
+					<div class="form-inline">					
+						<div class="radio-inputs">						
+							<div class="form-group">
+								<input id="checkbox-1" class="radio" type="radio" name="dealConfidential" value="true" ng-model="companyAndDeal.deal.confidential"  required >
+							    <label for="checkbox-1" class="radio-label" >Yes</label>
+							</div>
+							
+							<div class="form-group">
+								<input id="checkbox-2" class="radio" type="radio" name="dealConfidential" value="false" ng-model="companyAndDeal.deal.confidential" >
+								<label for="checkbox-2" class="radio-label">No</label>						
+							</div>
+						</div>
+					</div>	
+				</div>
+			 	
+			 	</div>
+			 	<div class="form-inline clearfx">
+			 	<div class="form-group col-md-6 no-padding-right">
+					<label class="label-form label-width control-label">Deal size (In K'Fcy)<span class="required">*</span></label>				 
+					<span ng-if="!divideInput">					
+						<input class="form-control text-width" number-input ng-model="companyAndDeal.deal.investments.firstInvestment.investmentSize" ng-class="{'error-input': companyAndDealForm.dealSize.$invalid && !companyAndDealForm.dealSize.$pristine}"  type="text" placeholder="Deal size" name="dealSize" required/>
+						<i class="fa fa-exclamation-triangle icon-red" ng-if="companyAndDealForm.dealSize.$invalid && !companyAndDealForm.dealSize.$pristine" aria-hidden="true"></i>
+					</span>
+					<div style="width:450px">
+					<span ng-if="divideInput" >					
+						<input style="width: 30.83%;" class="form-control text-width-divide" number-input ng-model="companyAndDeal.deal.investments.firstInvestment.investmentSize" ng-class="{'error-input':companyAndDealForm.dealSize1.$invalid && !companyAndDealForm.dealSize1.$pristine}"  type="text" placeholder="Deal size 1" name="dealSize1" required/>
+						<input style="width: 30.83%;" class="form-control text-width-divide" number-input ng-model="companyAndDeal.deal.investments.secondInvestment.investmentSize" ng-class="{'error-input':companyAndDealForm.dealSize2.$invalid && !companyAndDealForm.dealSize2.$pristine}" type="text" placeholder="Deal size 2" name="dealSize2" required/>
+					</span>
+					</div>
+					<span class="required msg-error" ng-show="companyAndDealForm.dealSize.$invalid && !companyAndDealForm.dealSize.$pristine || companyAndDealForm.dealSize2.$invalid && !companyAndDealForm.dealSize2.$pristine || companyAndDealForm.dealSize1.$invalid && !companyAndDealForm.dealSize1.$pristine">Deal size is required</span> 
+					
+				</div>
+				
+				</div>
+			
+		
+		</accordion>
+		<accordion id="modal-new-company" title="Deal Team" class="main-accordion " ng-if="companyAndDeal.deal.confidential === 'true'">
+			<div class="form-inline clearfx">
+				<div class="form-group col-md-6 no-padding-right no-caret cmbx-comp">
+			  		<label class="label-form label-width control-label">Executive manager<span class="required">*</span></label>
+					<ui-select ng-model="companyAndDeal.team.executiveManager" theme="selectize" title="Executive Manager" name="executiveManager" ui-select-open-on-focus required>
+						<ui-select-match placeholder="Executive manager">{{$select.selected.firstName + " " + $select.selected.lastName}}
+						<a title="Clear" id="cancel" class="fa fa-times clear-button" ng-click="$select.clear($event);"></a></ui-select-match>
+						</ui-select-match>
+						<ui-select-choices repeat="user in dealTeamParameters.aiUsers | filter: $select.search">
+						<i class="fa fa-user"></i> 
+							<span ng-bind-html="user.firstName +  '  '+ user.lastName | highlight: $select.search"></span>
+						</ui-select-choices>
+					</ui-select>
+					<i class="fa fa-exclamation-triangle icon-red" ng-show="companyAndDealForm.executiveManager.$invalid && !companyAndDealForm.executiveManager.$pristine" aria-hidden="true"></i>
+					<span class="required msg-error"  ng-if="companyAndDealForm.executiveManager.$invalid && !companyAndDealForm.executiveManager.$pristine">Executive manager is required</span> 
+			 	</div>
+			 	<div class="form-group col-md-6 no-padding-right no-caret cmbx-comp">
+			  		<label class="label-form label-width control-label">Legal officer<span class="required">*</span></label>
+					<ui-select ng-model="companyAndDeal.team.legalOfficer" theme="selectize" title="Executive Manager" name="legalOfficer" ui-select-open-on-focus required>
+						<ui-select-match placeholder="Legal officer">{{$select.selected.firstName + " " + $select.selected.lastName}}
+						 <a title="Clear" id="cancel" class="fa fa-times clear-button" ng-click="$select.clear($event);"></a></ui-select-match>	
+						</ui-select-match>
+						<ui-select-choices repeat="user in dealTeamParameters.aiUsers | filter: $select.search">
+						<i class="fa fa-user"></i> 
+							<span ng-bind-html="user.firstName +  '  '+ user.lastName | highlight: $select.search"></span>
+						</ui-select-choices>
+					</ui-select>
+					<i class="fa fa-exclamation-triangle icon-red" ng-show="companyAndDealForm.legalOfficer.$invalid && !companyAndDealForm.legalOfficer.$pristine" aria-hidden="true"></i>
+					<span class="required msg-error"  ng-if="companyAndDealForm.legalOfficer.$invalid && !companyAndDealForm.legalOfficer.$pristine">Legal officer is required</span> 
+			 	</div>
+			</div>
+			<div class="form-inline clearfx">
+				<div class="form-group col-md-6 no-padding-right no-caret cmbx-comp">
+			  		<label class="label-form label-width control-label">Team lead<span class="required">*</span></label>
+					<ui-select ng-model="companyAndDeal.team.teamLead" theme="selectize" title="Executive Manager" name="teamLeader" ui-select-open-on-focus required>
+						<ui-select-match placeholder="Team lead">{{$select.selected.firstName + " " + $select.selected.lastName}}
+						  <a title="Clear" id="cancel" class="fa fa-times clear-button" ng-click="$select.clear($event);"></a></ui-select-match>
+						</ui-select-match>
+						<ui-select-choices repeat="user in dealTeamParameters.aiUsers | filter: $select.search">
+						<i class="fa fa-user"></i> 
+							<span ng-bind-html="user.firstName +  '  '+ user.lastName | highlight: $select.search"></span>
+						</ui-select-choices>
+					</ui-select>
+					<i class="fa fa-exclamation-triangle icon-red" ng-show="companyAndDealForm.teamLeader.$invalid && !companyAndDealForm.teamLeader.$pristine" aria-hidden="true"></i>
+					<span class="required msg-error"  ng-if="companyAndDealForm.teamLeader.$invalid && !companyAndDealForm.teamLeader.$pristine">Team lead is required</span> 
+			 	</div>
+			 	<div class="form-group col-md-6 no-padding-right no-caret cmbx-comp">
+			  		<label class="label-form label-width control-label">ESG officer<span class="required">*</span></label>
+					<ui-select ng-model="companyAndDeal.team.esgOfficer" theme="selectize" title="Executive Manager" name="esgOfficer" ui-select-open-on-focus required>
+						<ui-select-match placeholder="ESG officer">{{$select.selected.firstName + " " + $select.selected.lastName}}
+                        <a title="Clear" id="cancel" class="fa fa-times clear-button" ng-click="$select.clear($event);"></a></ui-select-match>			
+						</ui-select-match>
+						<ui-select-choices repeat="user in dealTeamParameters.aiUsers | filter: $select.search">
+						<i class="fa fa-user"></i> 
+							<span ng-bind-html="user.firstName +  '  '+ user.lastName| highlight: $select.search"></span>
+						</ui-select-choices>
+					</ui-select>
+					<i class="fa fa-exclamation-triangle icon-red" ng-show="companyAndDealForm.esgOfficer.$invalid && !companyAndDealForm.esgOfficer.$pristine" aria-hidden="true"></i>
+					<span class="required msg-error"  ng-if="companyAndDealForm.esgOfficer.$invalid && !companyAndDealForm.esgOfficer.$pristine">ESG officer is required</span> 
+			 	</div>
+			</div>
+			<div class="form-inline clearfx">
+				<div class="form-group col-md-6 no-padding-right no-caret cmbx-comp">
+			  		<label class="label-form label-width control-label">Investment officer 1<span class="required">*</span></label>
+					<ui-select ng-model="companyAndDeal.team.investmentOfficer1" theme="selectize" title="Investement officier 1" name="investmentOfficer1" ui-select-open-on-focus required>
+						<ui-select-match placeholder="Investement officier 1">{{$select.selected.firstName + " " + $select.selected.lastName}}
+                        <a title="Clear" id="cancel" class="fa fa-times clear-button" ng-click="$select.clear($event);"></a></ui-select-match>
+						</ui-select-match>
+						<ui-select-choices repeat="user in dealTeamParameters.aiUsers | filter: $select.search">
+						<i class="fa fa-user"></i> 
+							<span ng-bind-html="user.firstName +  '  '+ user.lastName | highlight: $select.search"></span>
+						</ui-select-choices>
+					</ui-select>
+					<i class="fa fa-exclamation-triangle icon-red" ng-show="companyAndDealForm.investmentOfficer1.$invalid && !companyAndDealForm.investmentOfficer1.$pristine" aria-hidden="true"></i>
+					<span class="required msg-error"  ng-if="companyAndDealForm.investmentOfficer1.$invalid && !companyAndDealForm.investmentOfficer1.$pristine">Investement officier 1 is required</span> 
+			 	</div>
+			 	<div class="form-group col-md-6 no-padding-right no-caret cmbx-comp">
+			  		<label class="label-form label-width control-label">Compliance officer<span class="required">*</span></label>
+					<ui-select ng-model="companyAndDeal.team.complianceOfficer" theme="selectize" title="Compliance officer" name="complienceOfficer" ui-select-open-on-focus required>
+						<ui-select-match placeholder="Compliance officer">{{$select.selected.firstName + " " +  $select.selected.lastName}}
+                        <a title="Clear" id="cancel" class="fa fa-times clear-button" ng-click="$select.clear($event);"></a></ui-select-match>
+						</ui-select-match>
+						<ui-select-choices repeat="user in dealTeamParameters.aiUsers | filter: $select.search">
+						<i class="fa fa-user"></i> 
+							<span ng-bind-html="user.firstName +  '  '+ user.lastName | highlight: $select.search"></span>
+						</ui-select-choices>
+					</ui-select>
+					<i class="fa fa-exclamation-triangle icon-red" ng-show="companyAndDealForm.complienceOfficer.$invalid && !companyAndDealForm.complienceOfficer.$pristine" aria-hidden="true"></i>
+					<span class="required msg-error"  ng-if="companyAndDealForm.complienceOfficer.$invalid && !companyAndDealForm.complienceOfficer.$pristine">Compliance officer is required</span> 
+			 	</div>
+			</div>
+			<div class="form-inline clearfx">
+				<div class="form-group col-md-6 no-padding-right no-caret cmbx-comp">
+			  		<label class="label-form label-width control-label">Investment Officer 2<span class="required">*</span></label>
+					<ui-select ng-model="companyAndDeal.team.investmentOfficer2" theme="selectize" title="Investement officier " name="investmentOfficer2" ui-select-open-on-focus required>
+						<ui-select-match placeholder="Investement officier 2">{{$select.selected.firstName + " " + $select.selected.lastName}}
+					    <a title="Clear" id="cancel" class="fa fa-times clear-button" ng-click="$select.clear($event);"></a></ui-select-match>	
+						</ui-select-match>
+						<ui-select-choices repeat="user in dealTeamParameters.aiUsers | filter: $select.search">
+						<i class="fa fa-user"></i> 
+							<span ng-bind-html="user.firstName +  '  '+ user.lastName | highlight: $select.search"></span>
+						</ui-select-choices>
+					</ui-select>
+					<i class="fa fa-exclamation-triangle icon-red" ng-show="companyAndDealForm.investmentOfficer2.$invalid && !companyAndDealForm.investmentOfficer2.$pristine" aria-hidden="true"></i>
+					<span class="required msg-error"  ng-if="companyAndDealForm.investmentOfficer2.$invalid && !companyAndDealForm.investmentOfficer2.$pristine">Investement officier 2 is required</span> 
+			 	</div>
+			 	<div class="form-group col-md-6 no-padding-right no-caret cmbx-comp">
+			  		<label class="label-form label-width control-label">Fund officer<span class="required">*</span></label>
+					<ui-select ng-model="companyAndDeal.team.fundOfficer" theme="selectize" title="Compliance officer" name="fundOfficer" ui-select-open-on-focus required>
+						<ui-select-match placeholder="Fund officer">{{$select.selected.firstName + " " + $select.selected.lastName}}
+                        <a title="Clear" id="cancel" class="fa fa-times clear-button" ng-click="$select.clear($event);"></a></ui-select-match>						
+						</ui-select-match>
+						<ui-select-choices repeat="user in dealTeamParameters.aiUsers | filter: $select.search">
+						<i class="fa fa-user"></i> 
+							<span ng-bind-html="user.firstName +  '  '+ user.lastName | highlight: $select.search"></span>
+						</ui-select-choices>
+					</ui-select>
+					<i class="fa fa-exclamation-triangle icon-red" ng-show="companyAndDealForm.fundOfficer.$invalid && !companyAndDealForm.fundOfficer.$pristine" aria-hidden="true"></i>
+					<span class="required msg-error"  ng-if="companyAndDealForm.fundOfficer.$invalid && !companyAndDealForm.fundOfficer.$pristine">Fund officer is required</span> 
+			 	</div>
+			</div>
+		</accordion>
+	</div>
+		</div>
+		  		<scroll-top></scroll-top>
+		  	</div>
+	<div class="footer-add-contact" ng-class="{'full-footer':state}">
+	<div class="form-group pull-right">
+	 	<button type="button" class="btn btn-default btn-form btn-cancel"  ng-click="cancel()" >Cancel</button>
+		<button type="submit" ng-disabled="companyAndDeal.company.businessDescription.length > 7000 ||companyAndDealForm.$invalid || companyAndDeal.deal.investments.firstInvestment.investmentEntity && companyAndDeal.deal.investments.secondInvestment.investmentEntity && companyAndDeal.deal.investments.firstInvestment.investmentEntity.id == companyAndDeal.deal.investments.secondInvestment.investmentEntity.id || !isFullPercentageSector"class="btn btn-default btn-form btn-save" ng-click="save()">Save</button>
+	</div>
+
+	</div>
+</form>

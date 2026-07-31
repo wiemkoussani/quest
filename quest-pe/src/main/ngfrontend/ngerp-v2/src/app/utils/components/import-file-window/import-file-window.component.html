@@ -1,0 +1,99 @@
+<div class="p-grid">
+  <div class="p-col-12">
+    <div id="fileUploadSection" class="p-grid">
+      <div class="p-col-6">
+        <div
+          class="well my-drop-zone my-drop-zone-rounded"
+          [ngClass]="{ 'nv-file-over': hasBaseDropZoneOver }"
+          (dragover)="fileOverBase($event)"
+          (drop)="handleDrop($event, true)"
+          (click)="fileUploader.click()"
+          id="addtemplate"
+        >
+          <span>Add Templated file</span>
+          <input type="file" #fileUploader (change)="onFileChange($event, true)" />
+        </div>
+      </div>
+      <div *ngIf="isDynamic" class="p-col-6">
+        <div
+          class="well my-drop-zone my-drop-zone-rounded"
+          [ngClass]="{ 'nv-file-over': hasBaseDropZoneOver }"
+          (dragover)="fileOverBase($event)"
+          (drop)="handleDrop($event, false)"
+          (click)="fileUploader.click()"
+          id="addnonformatted"
+        >
+          <div *ngIf="type !== 'SHAREHOLDING'"><span>Add non formatted file</span></div>
+          <div *ngIf="type === 'SHAREHOLDING'"><span>Add Templated file Dynamic</span></div>
+          <input type="file" #fileUploader (change)="onFileChange($event, false)" />
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="p-col-12">
+    <div *ngIf="importFile !== undefined" class="p-grid">
+      <div class="file-name p-col-12">
+        <label>{{ importFile.name }}</label>
+      </div>
+      <div class="p-col-12">
+        <div class="p-grid">
+          <div class="p-col-11">
+            <p-progressBar [value]="progressValue"></p-progressBar>
+          </div>
+          <div class="p-col-1">
+            <button
+              class="ui-button-rounded ui-button-secondary blue-border-btn"
+              pButton
+              type="button"
+              icon="fa fa-times-circle"
+              (click)="deleteImportFile()"
+              class="blue-border-btn"
+            ></button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div id="externalImportSection" class="p-col-12" *ngIf="isContactImport()">
+    <div class="p-grid">
+      <div class="p-col-6">
+        <div
+          class="well my-drop-zone my-drop-zone-rounded"
+          [ngClass]="{ 'nv-file-over': hasBaseDropZoneOver }"
+          (dragover)="fileOverBase($event)"
+          (drop)="handleDrop($event, true)"
+          (click)="openContactGoogleWindow()"
+        >
+          <span>{{ translateItems.CONTACTS.IMPORT_GOOGLE | translate }}</span>
+        </div>
+      </div>
+      <div *ngIf="isDynamic" class="p-col-6">
+        <div
+          class="well my-drop-zone my-drop-zone-rounded"
+          [ngClass]="{ 'nv-file-over': hasBaseDropZoneOver }"
+          (dragover)="fileOverBase($event)"
+          (drop)="handleDrop($event, false)"
+          (click)="openContactoutlookWindow()"
+        >
+          <div *ngIf="type !== 'SHAREHOLDING'">
+            <span>{{ translateItems.CONTACTS.IMPORT_OUTLOOK | translate }}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="p-col-12" align="right">
+    <button
+      pButton
+      class="orange-btn"
+      type="button"
+      iconPos="left"
+      label="Import"
+      [disabled]="importFile === undefined"
+      (click)="importUploadedFile()"
+      id="import"
+    ></button>
+  </div>
+</div>

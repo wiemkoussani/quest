@@ -1,0 +1,46 @@
+<scroll-top></scroll-top>
+<form name="profileForm" novalidate>
+  	<div class="container-fluid height-all">
+  		<div notifybar class="notif-comp"></div>
+  		<div class="row">
+  			<div class="header-view">
+				<h4 class="header-view_title">Notifications</h4>
+			</div>  	
+			<div class="content-view height-all clearfx add-contact-container">
+			  
+			  <div class="notification-status clearfx no-margin-bottom">
+				  <span class="form-inline btn-group pull-right">
+					<button class="btn bth-default">All</button>
+					<button class="btn bth-default active">Read</button>
+				  	<button class="btn bth-default">unread</button>
+				  </span>
+			  </div>
+			  			  
+			  <ul class="notif-dropdown">
+			  <li class="notif-date">
+			  		<b>Today  </b>{{today|date:'mediumDate'}}
+			  		<button class="btn btn-default pull-right">
+			  			<svg class="icon-btn-mark" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" fill="#000000" version="1.1" x="0px" y="0px" viewBox="0 0 100 100" style="enable-background:new 0 0 100 100;" xml:space="preserve"><g><path d="M76.936,42.578l7.992,7.992L41.021,94.476L15.073,68.526l7.991-7.992l17.958,17.957L76.936,42.578z M76.936,37.054   L41.021,72.967L23.064,55.01L9.548,68.526L41.021,100l49.43-49.431L76.936,37.054z M76.936,5.524l7.992,7.992L41.021,57.422   L15.073,31.473l7.991-7.991l17.958,17.957L76.936,5.524z M76.936,0L41.021,35.914L23.064,17.957L9.548,31.473l31.473,31.474   l49.43-49.43L76.936,0z"/></g></svg>
+			  			Mark group as read
+			  		</button>
+			  </li>
+			  	<li ng-repeat="result in results" ng-class="{'not-opened':!result.opened}">
+			  		<span>
+				  		<i class="fa" ng-class="{'fa-exclamation-triangle text-warning':result.type.toLowerCase() == 'warning','fa-exclamation text-danger':result.type.toLowerCase() == 'danger', 'fa-check text-success':result.type.toLowerCase() == 'success'}"></i>
+				  		<span class="notif-title">{{result.title +", "}}</span>
+				  		<span>{{ result.description.toLowerCase()}}.</span>			  		
+			  		</span>
+			  		
+			  		<span ng-click="deleteNotification(result)">
+	        			<i class="glyphicon glyphicon-remove close-notif"></i>
+			  			<i class="fa fa-circle not-opened-ico" aria-hidden="true" ng-if="!result.opened"></i>
+	        		</span>
+			  	</li>
+			  	<li>
+			  		<button class="btn btn-default btn-more">More</button>
+			  	</li>	
+			  </ul>
+  			</div>
+  		</div>
+  	</div>
+</form>

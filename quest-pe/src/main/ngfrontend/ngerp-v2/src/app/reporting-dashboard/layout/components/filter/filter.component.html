@@ -1,0 +1,12 @@
+<div class="p-col-12 no-padding">
+  <deal-filter *ngIf="reportingType === reportingTypes.DEAL"></deal-filter>
+
+  <fund-raising-filter *ngIf="reportingType === reportingTypes.FUND_RAISING"></fund-raising-filter>
+
+  <cashflow-filter
+    *ngIf="reportingType === reportingTypes.INVESTMENT_CASHFLOW || reportingType === reportingTypes.INVESTOR_CASHFLOW"
+    [reportingType]="reportingType"
+  ></cashflow-filter>
+
+  <app-esg-action-plans-filter *ngIf="reportingType === reportingTypes.ESG_ACTION_PLANS"></app-esg-action-plans-filter>
+</div>

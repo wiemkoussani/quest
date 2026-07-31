@@ -1,0 +1,41 @@
+<q-table
+  [value]="ftiGrants"
+  [showSearchBar]="showSearchBar"
+  [tableUtil]="tableUtil"
+  (onEdit)="editDblClickEventHandler($event.entity)"
+>
+  <ng-template qTemplate="promoter" let-grant>{{ grant.promoter.firstName }} {{ grant.promoter.lastName }}</ng-template>
+  <ng-template qTemplate="company" let-grant>{{ grant.project.company.name }}</ng-template>
+  <ng-template qTemplate="declarationDepositCertificateNumber" let-grant
+    >{{ grant.project.declarationDepositCertificateNumber }}
+  </ng-template>
+  <ng-template qTemplate="benefitName" let-grant>{{ 'GRANT_TYPE.' + grant.benefitName | translate }}</ng-template>
+  <ng-template qTemplate="status" let-grant>
+    <div [ngSwitch]="grant.status">
+      <div *ngSwitchCase="'DECISION'">{{ 'GRANT_PROCESS.DECISION' | translate }}</div>
+      <div *ngSwitchCase="'FIRST_UNLOCK_REQUEST'">{{ 'GRANT.FIRST_PAYMENT_UNLOCKED' | translate }}</div>
+      <div *ngSwitchCase="'SECOND_UNLOCK_REQUEST'">{{ 'GRANT.SECOND_PAYMENT_UNLOCKED' | translate }}</div>
+    </div>
+  </ng-template>
+  <ng-template qTemplate="benefitGrantDecisionNumber" let-grant>{{ grant.benefitGrantDecisionNumber }}</ng-template>
+  <ng-template qTemplate="controlButtons" let-grant>
+    <td class="tab-col-2btn">
+      <button
+        pButton
+        type="button"
+        icon="pi pi-plus"
+        class="icon-btn blue-border-btn"
+        pTooltip="{{ 'GRANT.ADD_INFRASTRUCTURE_EXPENSES' | translate }}"
+        (click)="openAddInfrastructureExpensesWindow(grant)"
+        *ngIf="showAddInfrastructureExpensesButton(grant)"
+      ></button>
+      <button
+        pButton
+        type="button"
+        icon="pi pi-pencil"
+        class="icon-btn blue-border-btn"
+        (click)="editDblClickEventHandler(grant)"
+      ></button>
+    </td>
+  </ng-template>
+</q-table>

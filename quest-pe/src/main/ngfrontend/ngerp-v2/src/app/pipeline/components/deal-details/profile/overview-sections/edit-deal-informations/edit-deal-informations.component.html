@@ -1,0 +1,63 @@
+<form #DealInfo="ngForm">
+  <div class="p-grid scroll">
+    <app-overview-fields
+      [keys]="data.keys"
+      [overviewFieldsState]="data.overviewFieldsState"
+      [submitted]="submitted"
+      [overviewMainTerms]="overviewMainTerms"
+      (overviewMainTermsUpdated)="updateOverviewMainTerms($event)"
+      (invalidOverviewMainTermsSave)="invalidOverviewMainTermsSave = $event"
+      [companySize]="companySize"
+      (companySizeUpdated)="updateCompanySize($event)"
+      [multiples]="multiples"
+      (multiplesUpdated)="updateMultiples($event)"
+      (invalidMultiplesSave)="invalidMultiplesSave = $event"
+      [dealInfo]="dealInfo"
+      (dealInfoUpdated)="updateDealInfo($event)"
+      (invalidDealInfoSave)="invalidDealInfoSave = $event"
+      [cashInOut]="cashInOut"
+      (cashInOutUpdated)="updateCashInOut($event)"
+      [mainInformations]="mainInformations"
+      (mainInformationsUpdated)="updateMainInformations($event)"
+      [companyProfile]="companyProfile"
+      (companyProfileUpdated)="updateCompanyProfile($event)"
+      (invalidCompanyProfileSave)="invalidCompanyProfileSave = $event"
+      [data]="{ parameters: parameters, dealId: data.dealId }"
+    ></app-overview-fields>
+
+    <div *ngFor="let param of dealInfo.dealInfoparams; let i = index" class="form-group p-col-6">
+      <label class="control-label">{{ param.otherParameter.value }}</label>
+      <input [(ngModel)]="param.value" name="{{ 'dealParam' + i }}" pInputText type="text" />
+    </div>
+    <!--  <div *ngIf="overviewFieldsState['countriesOfOperations'].displayed" class="form-group p-col-12">
+                 <label [ngClass]="{'required': overviewFieldsState['countriesOfOperations'].mandatory}"
+                        class="control-label">{{'COMPANY.COUNTRIES_OF_OPERATION' |translate}}</label>
+                 <div #countriesTree (isValid)="invalidCountriesPer = $event"
+                      [(selectedElements)]="dealInfo.countriesOfOperations" [editMode]="true" [onlyLowestLevel]="true"
+                      [withPercentage]="true" countries-tree></div>
+                 <div *ngIf="!invalidCountriesPer" class="msg">{{'COMPANY.MESSAGE' |translate}}
+                 </div>
+                 <div *ngIf="overviewFieldsState['countriesOfOperations'].mandatory &&(submitted && dealInfo.countriesOfOperations.length==0)"
+                      class="msg">
+                     {{'DEAL.REQUIRED_COUNTRIES_OF_OPERATION' |translate}}
+                 </div>
+             </div> -->
+
+    <app-form-renderer
+      [entityId]="getDealId()"
+      (isValidOutput)="validCustomDealInfo = $event"
+      (outputValue)="dealInfo.customDealInfo = $event"
+      [data]="dealInfo.customDealInfo"
+      [formScope]="'OTHER_DEAL_INFO'"
+      [statusConfig]="customDealInfoConfig"
+      [submitted]="submitted"
+      class="form-renderer"
+    >
+    </app-form-renderer>
+  </div>
+</form>
+
+<p-footer>
+  <button (click)="cancel()" class="gray-btn" label="{{ 'BUTTON.CANCEL' | translate }}" pButton type="button"></button>
+  <button (click)="save()" class="orange-btn" label="{{ 'BUTTON.SAVE' | translate }}" pButton type="button"></button>
+</p-footer>

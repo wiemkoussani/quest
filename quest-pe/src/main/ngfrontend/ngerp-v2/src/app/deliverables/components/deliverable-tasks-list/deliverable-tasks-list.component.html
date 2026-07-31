@@ -1,0 +1,205 @@
+<div class="p-grid">
+  <div class="p-col-12 button-container">
+    <p-speedDial
+      id="deliverableTasksSpeedDial"
+      class="speedDial-container"
+      [model]="items"
+      direction="left"
+      pTooltip="Other Options"
+      tooltipPosition="top"
+      showIcon="pi pi-ellipsis-v"
+      hideIcon="pi pi-times"
+    ></p-speedDial>
+    <button
+      *ngIf="hasPermission('addTask')"
+      pButton
+      type="button"
+      label="{{ 'DELIVRABLES.ADD_TASK' | translate }}"
+      class="orange-btn"
+      (click)="displayTask()"
+      id="addDeliverableTask"
+    ></button>
+  </div>
+</div>
+<app-table-menu
+  (filterButtonClick)="displaySearch = !displaySearch"
+  [filterCounter]="totalOfFilteredElements"
+  [filterElements]="formControlProperties"
+  demoFilterId="deliverableTasksFilter"
+>
+</app-table-menu>
+<p-sidebar [(visible)]="displaySearch" position="right">
+  <div class="filter-section">
+    <div class="filer-header">
+      <button
+        title="close"
+        class="close-sidebar-btn"
+        type="button"
+        (click)="closeFilterSideBar()"
+        pButton
+        icon="pi pi-times"
+      ></button>
+      <div class="filter-title">
+        <span>Tasks Filter</span>
+        <i class="pi pi-filter filter-icon"> </i>
+      </div>
+    </div>
+    <p-fieldset legend="{{ 'FILTER.CRITERIA' | translate }}">
+      <form [formGroup]="filterForm">
+        <div class="p-grid">
+          <div class="p-col-12 form-group">
+            <label class="control-label">{{ 'TABLE.DEALS' | translate }}</label>
+            <p-autoComplete
+              #searchDirective="searchDirective"
+              search-directive
+              [suggestions]="searchDirective.searchResults"
+              field="dealName"
+              (completeMethod)="searchDirective.asyncSearch($event, searchService.searchDeals)"
+              formControlName="dealName"
+              [forceSelection]="true"
+              multiple="true"
+              styleClass="type-input"
+              [minLength]="1"
+              [dropdown]="true"
+              appendTo="body"
+            >
+              <ng-template let-selected pTemplate="selectedItem">
+                <span *ngIf="selected" class="selected-container">
+                  <img [src]="'assets/img/deal-icon.png'" class="image-container-selected" />
+                  <span class="selected">{{ selected.dealShortName || selected.companyName }}</span>
+                </span>
+              </ng-template>
+              <ng-template let-entry pTemplate="item">
+                <div class="p-grid search-content">
+                  <div class="p-col-fixed fixed-icon" width="25px">
+                    <span class="dropdown-icon">
+                      <i class="container"> <img src="assets/img/deal-icon.png" [ngClass]="'image-container'" /></i>
+                    </span>
+                  </div>
+                  <div class="p-col p-col-container">
+                    <span class="name-container">
+                      <span class="name">
+                        {{ entry.dealShortName }}
+                      </span>
+                      <i class="first-level-description">{{ entry.concreteStatus ?? 'Pipeline' }}</i>
+                    </span>
+                  </div>
+                </div>
+              </ng-template>
+            </p-autoComplete>
+          </div>
+          <div class="p-col-12 form-group">
+            <label class="control-label">{{ 'TABLE.DATE' | translate }}</label>
+            <p-calendar appendTo="body" formControlName="sendDate" [showIcon]="true" dateFormat="dd/mm/yy"></p-calendar>
+          </div>
+        </div>
+        <div align="right">
+          <div class="btn-inline-input no-padding">
+            <button
+              type="button"
+              pButton
+              class="gray-btn"
+              (click)="resetFilter()"
+              label="{{ 'FILTER.RESET' | translate }}"
+            ></button>
+            <button
+              type="button"
+              pButton
+              class="orange-btn"
+              (click)="onFilterClick()"
+              label="{{ 'FILTER.LABEL' | translate }}"
+            ></button>
+          </div>
+        </div>
+      </form>
+    </p-fieldset>
+  </div>
+</p-sidebar>
+<div>
+  <q-table id="deliverableTasksList" [showSearchBar]="false" (td)="tableDirective = $event" [tableUtil]="tableUtil">
+    <ng-template let-task qTemplate="name">{{ task.name }}</ng-template>
+    <ng-template let-task qTemplate="category">{{ task.category }}</ng-template>
+    <ng-template let-task qTemplate="period">{{ task.period }}</ng-template>
+    <ng-template let-task qTemplate="button">
+      <p-inputSwitch
+        class="task-disabled"
+        *ngIf="hasPermission('editTask')"
+        [(ngModel)]="task.disabled"
+        [disabled]="true"
+        (click)="handleChange($event, task)"
+      >
+      </p-inputSwitch>
+    </ng-template>
+    <ng-template let-task qTemplate="controlButtons">
+      <td class="tab-col-2btn">
+        <div id="deliverableTasksActions">
+          <button
+            pButton
+            class="orange-btn"
+            icon="fas fa-eye"
+            class="icon-btn blue-border-btn"
+            (click)="displayTaskDetails($event, task, op)"
+            id="showTask"
+          ></button>
+          <button
+            *ngIf="hasPermission('removeTask')"
+            pButton
+            class="gray-btn"
+            icon="fa fa-trash"
+            class="icon-btn gray-border-btn"
+            (click)="delete(task)"
+            id="deleteTask"
+          ></button>
+        </div>
+      </td>
+    </ng-template>
+  </q-table>
+</div>
+
+<p-overlayPanel #op class="panel-deal no-padding" styleClass="panel-deal">
+  <div class="titlePanel">
+    <label>Informations</label>
+  </div>
+  <div class="form-group size-item">
+    <label class="bold"> {{ 'DELIVRABLES.STATUS' | translate }} </label>
+    <span class="badge badge-pill badge-info" [ngClass]="getStateClass(selectedTask?.status)">{{
+      selectedTask?.status
+    }}</span>
+  </div>
+  <div class="form-group size-item" *ngIf="selectedTask.status == 'Pre-Sending'">
+    <label class="bold"> {{ 'DELIVRABLES.RESPONSIBLES' | translate }} </label>
+    <div class="textSection Desc" [froalaView]="selectedTask?.responsibles?.length + ' (Total) '"></div>
+    <div
+      *ngIf="selectedTask?.responsibles?.length > 0"
+      class="textSection Desc scroll"
+      [froalaView]="extractValidatorLabelList(selectedTask?.responsibles)"
+    ></div>
+  </div>
+
+  <div class="form-group size-item" *ngIf="selectedTask.status != 'Pre-Sending'">
+    <label class="bold"> {{ 'DELIVRABLES.COMPANIES' | translate }} </label>
+    {{ selectedTask?.companiesCount }}
+  </div>
+
+  <div class="form-group size-item" *ngIf="selectedTask.status != 'Pre-Sending'">
+    <label class="bold"> {{ 'DELIVRABLES.TEMPLATES#' | translate }} </label>
+    {{ selectedTask?.templatesCount }}
+  </div>
+
+  <div class="form-group size-item" *ngIf="selectedTask.status != 'Pre-Sending'">
+    <label class="bold">{{ 'DELIVRABLES.PERIOD_IDENTIFIERS' | translate }}</label>
+    <div class="textSection Desc" [froalaView]="selectedTask?.identifiers?.length + ' (Total) '"></div>
+    <div
+      *ngIf="selectedTask?.identifiers?.length > 0"
+      class="textSection Desc scroll"
+      [froalaView]="extractIdentifierLabelList(selectedTask?.identifiers)"
+    ></div>
+  </div>
+
+  <div class="form-group size-item" *ngIf="selectedTask.status != 'Pre-Sending'">
+    <label class="bold"> {{ 'DELIVRABLES.DELIVERABLE_TASKS' | translate }}</label>
+    <span class="company-details" (click)="viewCompaniesDetails(selectedTask)">
+      {{ 'DELIVRABLES.VIEW_DETAILS' | translate }}</span
+    >
+  </div>
+</p-overlayPanel>

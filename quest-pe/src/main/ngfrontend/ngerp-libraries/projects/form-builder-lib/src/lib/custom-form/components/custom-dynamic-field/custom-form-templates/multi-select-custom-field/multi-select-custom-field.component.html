@@ -1,0 +1,20 @@
+<p-autoComplete
+  #multi_select_input="ngModel"
+  [(ngModel)]="selectedOptions"
+  (completeMethod)="search($event)"
+  (ngModelChange)="sendData($event)"
+  [disabled]="isDisabled"
+  [dropdown]="true"
+  [forceSelection]="true"
+  [multiple]="true"
+  [ngClass]="{ isInvalid: (submitted || multi_select_input.dirty) && multi_select_input.invalid }"
+  [required]="fieldInfo.required || isMandatoryOverview"
+  [suggestions]="filteredSuggestions"
+  [field]="lang === 'fr' ? 'frenchOptionName' : 'optionName'"
+  appendTo="body"
+>
+</p-autoComplete>
+
+<div *ngIf="multi_select_input.invalid && (multi_select_input.dirty || submitted)" class="msg">
+  <div *ngIf="multi_select_input.errors?.['required']">This field is required.</div>
+</div>

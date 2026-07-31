@@ -1,0 +1,393 @@
+<page-loader show-loader="loaderPage"></page-loader>
+<scroll-top></scroll-top>
+<form name="companyForm" novalidate>
+	<div class="deal-management">
+		<div class="header-navigation">
+			
+			<div notifybar class="notif-comp"></div>
+	  		<ul class="header-navigation_menu">
+	  			<li du-smooth-scroll="main-informations" du-scrollspy offset="{{scrollToOffset}}" ng-click="scrollToContainer();" duration="700">Main information</li>
+	  			<li	du-smooth-scroll="activity" du-scrollspy offset="{{scrollToOffset}}" ng-click="scrollToContainer();" duration="700">Activity</li>
+	  			<li du-smooth-scroll="region" du-scrollspy offset="{{scrollToOffset}}" ng-click="scrollToContainer();" duration="700">Region</li>
+	  			<li du-smooth-scroll="dates" du-scrollspy offset="{{scrollToOffset}}" ng-click="scrollToContainer();" duration="700">Dates</li>
+	  			<li du-smooth-scroll="other-information" du-scrollspy offset="{{scrollToOffset}}" ng-click="scrollToContainer();" duration="700">Other information</li>
+	  			<li du-smooth-scroll="main-financials" du-scrollspy offset="{{scrollToOffset}}" ng-click="scrollToContainer();" duration="700">Main Financials</li>
+	  			<li du-smooth-scroll="deals" du-scrollspy offset="{{scrollToOffset}}" ng-click="scrollToContainer();" duration="700">Deals</li>
+	  		</ul>
+	  	</div>
+		<div>
+			<accordion id="main-informations" title="Main information" class="main-accordion">
+				<div class="form-inline clearfx">
+					<div class="form-group col-md-6 no-padding-right">
+				  		<label class="label-form label-width control-label">Name <span class="required">*</span></label>
+						<input class="form-control text-width" type="text"ng-class="{'error-input': companyForm.companyName.$invalid && !companyForm.companyName.$pristine}"  placeholder="Name" name="companyName" ng-model="company.name" required/>
+						<i class="fa fa-exclamation-triangle icon-red" ng-if="companyForm.companyName.$invalid && !companyForm.companyName.$pristine" aria-hidden="true"></i>
+						<span class="required msg-error"  ng-show="companyForm.companyName.$invalid && !companyForm.companyName.$pristine">Company name is required</span> 
+				 	</div>
+				 	<div class="form-group col-md-6 no-padding-right">
+				  		<label class="label-form control-label label-width">Short Name <span class="required">*</span></label>
+				    	<input class="form-control text-width" name="shortName" ng-class="{'error-input':companyForm.shortName.$invalid && !companyForm.shortName.$pristine}"  placeholder="Short Name" type="text" ng-model="company.shortName" required/>
+				 		<i class="fa fa-exclamation-triangle icon-red" ng-if="companyForm.shortName.$invalid && !companyForm.shortName.$pristine" aria-hidden="true"></i>
+						<span class="required msg-error"  ng-show="companyForm.shortName.$invalid && !companyForm.shortName.$pristine">Company short name is required</span> 
+				 	</div>
+				</div>
+				<div class="form-inline clearfx">
+					<div class="form-group col-md-6 no-padding-right">
+				  		<label class="label-form control-label label-width">Alias</label>
+				    	<input class="form-control text-width" name="alias" ng-class="{'error-input':companyForm.alias.$invalid && !companyForm.alias.$pristine}"  placeholder="Alias" type="text" ng-model="company.alias" />
+				 		<i class="fa fa-exclamation-triangle icon-red" ng-if="companyForm.alias.$invalid && !companyForm.alias.$pristine" aria-hidden="true"></i>
+				 	</div>
+				 	<div class="form-group col-md-6 no-padding-right cmbx-comp">
+				  		<label class="label-form control-label label-width">Company Status</label>
+				    	<input class="form-control text-width" type="text" name="companySatus" ng-value="companyStatus[company.status]" disabled>
+				 	</div>
+				</div>
+					<div class="form-inline clearfx">
+				 	
+				 	<div class="form-group col-md-6 no-padding-right cmbx-comp no-caret">
+				  		<label class="label-form label-width control-label">Parent group </label>
+				  		<div class="content-ui-select">	
+					  		<ui-select ng-model="company.parentGroup"  theme="selectize" title="Parent group" name="companyParentGroup" tab-hide-component=".ui-select-choices" custom-option='{"buttonText": "Add other company","control" : "addCompanyAndRefreshParentGroup()"}' title="Parent group" ui-select-open-on-focus>
+								<ui-select-match placeholder="Parent group" ng-click="$select.clear($event)">{{$select.selected.name}}
+			                        <a title="Clear" id="cancel" class="fa fa-times clear-button" ng-click="$select.clear($event);"></a></ui-select-match>
+								</ui-select-match>
+								<ui-select-choices refresh="refreshParentGroup($select.search)" repeat="company in parentGroupParameters | filter: $select.search">
+								<i class="fa " aria-hidden="true" ng-class="{'fa-briefcase':company.type == 'INVESTOR', 'fa-user' : company.type =='CONTACT',
+				    			'fa-building-o' : company.type == 'COMPANY' ,'fa fa-building' : company.type == 'OTHER_COMPANY', 'fa-money' : company.type == 'FUND'}"></i>	
+									<span ng-bind-html="company.name | highlight: $select.search"></span>
+								</ui-select-choices>
+		 					</ui-select>
+		 					<span class="spinner-load-icon" ng-show="showParentGroupSpinner">
+					  			<i class="fa fa-circle-o-notch fa-spin"></i>
+				  			</span> 
+			  			</div> 
+						<span class="required msg-error" ng-show="companyForm.companyParentGroup.$invalid && !companyForm.companyParentGroup.$pristine">Parent group is required</span> 
+				 	</div>
+				 	<div class="form-group col-md-6 no-padding-right cmbx-comp">
+				  		<label class="label-form label-width control-label">Monitoring category</label>
+				  		<ui-select ng-model="company.monitoringCategory" theme="selectize" title="Monitoring category" name="monitoringCategory" ui-select-open-on-focus>
+							<ui-select-match placeholder="Select monitoring category" ng-click="$select.clear($event)">{{$select.selected.value}}
+	                        <a title="Clear" id="cancel" class="fa fa-times clear-button" ng-click="$select.clear($event);"></a></ui-select-match>
+							</ui-select-match>
+							<ui-select-choices repeat="category in companyParameters.monitoringCategories | filter: $select.search">
+								<span ng-bind-html="category.value | highlight: $select.search"></span>
+							</ui-select-choices>
+	 					</ui-select>  
+				 	</div>
+				 	</div>
+				 	
+				</div>
+			</accordion>
+			
+			
+			<accordion id="activity" title="Activity" class="main-accordion">
+				<div class="form-inline clearfx">
+					<div class="form-group col-md-6 no-padding-right comp-select">
+						<label class="label-form label-width control-label">Sector (GICS) <span class="required">*</span></label>
+						<tree-sector-component  show-percentage="showPercentage" show-last-level-sector="showLastLevelSector"  is-full-percentage-sector="isFullPercentageSector" sectors="companyParameters.sectors" model="company.sectors" is-required="true" ></tree-sector-component>
+					    <span class="required msg-error" ng-if="companyForm.sector.$invalid && !companyForm.sector.$pristine">
+					    Sector type is required</span>  
+					</div>	
+					<div class="form-group col-md-6 no-padding-right cmbx-comp">
+						<label class="label-form label-width control-label">Africinvest Sector</label>
+				    	<ui-select ng-model="company.africinvestSector" theme="selectize" title="Africinvest Sector" name="africinvestSector" ui-select-open-on-focus>
+							<ui-select-match placeholder="Africinvest Sector" ng-click="$select.clear($event)">{{$select.selected.value}}
+	                        <a title="Clear" id="cancel" class="fa fa-times clear-button" ng-click="$select.clear($event);"></a></ui-select-match>
+							</ui-select-match>
+							<ui-select-choices repeat="country in companyParameters.africinvestSectors | filter: $select.search">
+								<span ng-bind-html="country.value | highlight: $select.search"></span>
+							</ui-select-choices>
+	 					</ui-select>
+				 	</div>					
+				</div>
+				<div class="form-inline clearfx">			
+					<div class="form-group col-md-6 no-padding-right cmbx-comp">
+						<label class="label-form control-label label-width">Financial/ESG Sector<span class="required">*</span></label>
+				    	<ui-select ng-model="company.financialESGSector" theme="selectize" title="Type" name="type" ui-select-open-on-focus required>
+							<ui-select-match placeholder="Type" ng-click="$select.clear($event)">{{$select.selected.value}}
+		                        <a title="Clear" id="cancel" class="fa fa-times clear-button" ng-click="$select.clear($event);"></a></ui-select-match>
+							</ui-select-match>
+							<ui-select-choices repeat="type in companyParameters.financialSectors| filter: $select.search">
+								<span ng-bind-html="type.value | highlight: $select.search"></span>
+							</ui-select-choices>
+						</ui-select>
+						<span class="required msg-error" ng-if="companyForm.type.$invalid && !companyForm.type.$pristine">Financial type is required</span>  
+					</div>	
+					<div class="form-group col-md-6 no-padding-right">
+					
+					</div>	
+					</div>
+					<div class="form-inline clearfx">
+					<div class="form-group col-md-12 no-padding-right">
+						<label class="label-form label-width control-label">Business description</label>
+ 						<div class="large froala-editor textarea-comp full">
+	 						<textarea froala="froalaOptions" ng-model="company.businessDescription"></textarea>
+	 						<a href ng-click="getTextEditor('businessDescription')"><i class="fa fa-ellipsis-h text-editor " aria-hidden="true"   ></i></a>
+						</div>
+					</div>				
+				</div>
+			</accordion>
+			
+			
+			<accordion id="region" title="Region" class="main-accordion">
+				 <div class="form-inline clearfx">
+					<div class="form-group col-md-6 no-padding-right cmbx-comp">
+						<label class="label-form label-width control-label">Office in charge <span class="required">*</span></label>
+				    	<ui-select ng-model="company.office" theme="selectize" title="Office in charge" name="companyOfficeInCharge" ui-select-open-on-focus required>
+							<ui-select-match placeholder="Office in charge" ng-click="$select.clear($event)">{{$select.selected.officeName}}
+			                        <a title="Clear" id="cancel" class="fa fa-times clear-button" ng-click="$select.clear($event);"></a></ui-select-match>
+							</ui-select-match>
+							<ui-select-choices repeat="office in companyParameters.offices | filter: $select.search">
+								<span ng-bind-html="office.officeName | highlight: $select.search"></span>
+							</ui-select-choices>
+	 					</ui-select>
+	 					<span class="required msg-error" ng-show="companyForm.companyOfficeInCharge.$invalid && !companyForm.companyOfficeInCharge.$pristine">Office in charge is required</span> 
+				 	</div>				
+					<div class="form-group col-md-6 no-padding-right cmbx-comp">
+						<label class="label-form label-width control-label">Country / Region<span class="required">*</span></label>
+				    	<ui-select ng-model="company.country" theme="selectize" title="Country" name="country" ui-select-open-on-focus required>
+							<ui-select-match placeholder="Country" ng-click="$select.clear($event)">{{$select.selected.name}}
+		                        <a title="Clear" id="cancel" class="fa fa-times clear-button" ng-click="$select.clear($event);"></a></ui-select-match>
+							</ui-select-match>
+							<ui-select-choices repeat="country in countries | filter: $select.search">
+								<span ng-bind-html="country.name | highlight: $select.search"></span>
+							</ui-select-choices>
+	 					</ui-select>
+	 					<span class="required msg-error" ng-show="companyForm.country.$invalid && !companyForm.country.$pristine">Country is required</span> 
+				 	</div>	
+				</div>
+				<div class="form-inline clearfx">
+					<div class="form-group col-md-6 no-padding-right comp-select">
+				  		<label class="label-form label-width control-label">Countries of operation<span class="required">*</span></label>
+				  		<tree-country-component  is-full-percentage-location="isFullPercentageLocation" show-last-level-country="showLastLevelCountry" show-percentage="showPercentage"   regions="companyParameters.countries" model="company.countriesOfOperations" show-percentage="showPercentage" is-required="true"></tree-country-component>	
+				 	    <span class="required msg-error" ng-if="companyForm.countryTree.$invalid && !companyForm.countryTree.$pristine">
+					    Countries of operation type is required</span>  
+				 	</div>
+					<div class="form-group col-md-6 no-padding-right">
+				  		<label class="label-form label-width control-label">Address</label>
+						<input class="form-control text-width" type="text" placeholder="Address" name="companyAddress" ng-model="company.address"/>  
+				 	</div>
+				</div>
+			</accordion>
+			
+			<accordion id="main-financials" title="Shareholding" class="main-accordion">
+				<div class="form-inline clearfx">
+					<div class="form-group col-md-12 no-padding-right">
+						<label class="label-form label-width control-label" title="to be filled for Pipeline Companies only">Indicative Shareholding</label>
+ 						<div class="large froala-editor textarea-comp full">
+	 						<textarea froala="froalaOptions" ng-model="company.shareholdingText"></textarea>
+	 						<a href ng-click="getTextEditor('shareholdingText')"><i class="fa fa-ellipsis-h text-editor " aria-hidden="true"   ></i></a>
+						</div>
+					</div>				
+				</div>
+			</accordion>
+			
+			
+			<accordion id="dates" title="Dates" class="main-accordion">
+				<div class="form-inline clearfx">
+					<div class="form-group col-md-6 no-padding-right">
+				  		<label class="label-form label-width control-label">Date of identification</label>
+				  	    <input type="text" class="form-control date-contact text-width-date" 
+				  	    uib-datepicker-popup="dd/MM/yyyy" ui-mask="99/99/9999" model-view-value="true" show-button-bar="false" datepicker-options="{showWeeks:false}" ng-model="company.identificationDate" 
+				  	    name="identificationDate" ng-class="{'error-input':companyForm.identificationDate.$invalid && !companyForm.identificationDate.$pristine}" is-open="opened1" popup-placement="bottom-left"/>
+				        <span class="input-group-btn">
+				      	  <button type="button" class="btn btn-default btn-icon" ng-click="opened1 = !opened1">
+				      	  	<i class="glyphicon glyphicon-calendar"></i>
+				      	  </button>
+				        </span>
+				        <i class="fa fa-exclamation-triangle input-date icon-red" ng-if="companyForm.identificationDate.$invalid && !companyForm.identificationDate.$pristine" aria-hidden="true"></i>
+				 	</div>
+					<div class="form-group col-md-6 no-padding-right">
+				  		<label class="label-form label-width control-label">Incorporation date</label>
+				  		<input type="text" class="form-control date-contact text-width-date" uib-datepicker-popup="dd/MM/yyyy" ui-mask="99/99/9999" model-view-value="true" show-button-bar="false" datepicker-options="{showWeeks:false}" ng-model="company.incorporationDate" name="dealIncorporationDate" is-open="opened2" popup-placement="bottom-left" />
+				        <span class="input-group-btn">
+				      	  <button type="button" class="btn btn-default btn-icon" ng-click="opened2 = !opened2">
+				      	  	<i class="glyphicon glyphicon-calendar"></i>
+				      	  </button>
+				        </span>
+				 	</div>
+				</div>
+				<div class="form-inline clearfx">
+					<div class="form-group col-md-12 no-padding-right">
+				  		<label class="label-form label-width control-label">Date of start activity</label>
+				  		<input type="text" class="form-control date-contact text-width-date" uib-datepicker-popup="dd/MM/yyyy" ui-mask="99/99/9999" model-view-value="true" show-button-bar="false" datepicker-options="{showWeeks:false}" ng-model="company.dateOfStartOfActivity" name="dealStartActivityDate" is-open="opened3" popup-placement="bottom-left" />
+				        <span class="input-group-btn">
+				      	  <button type="button" class="btn btn-default btn-icon" ng-click="opened3 = !opened3">
+				      	  	<i class="glyphicon glyphicon-calendar"></i>
+				      	  </button>
+				        </span>
+				 	</div>
+				</div>		
+			</accordion>
+			
+			
+			<accordion id="other-information" title="Other information" class="main-accordion">
+				<div class="form-inline clearfx">
+					<div class="form-group col-md-6 no-padding-right">
+				  		<label class="label-form label-width control-label">Website</label>
+				  		<input class="form-control text-width" type="text" placeholder="Website" name="website" ng-model="company.website" />
+				 	</div>
+				 	<div class="form-group col-md-6 no-padding-right cmbx-comp">
+				  		<label class="label-form label-width control-label">Legal form </label>
+				  		<ui-select ng-model="company.legalForm" theme="selectize" title="Legal form" name="companyLegalForm" ui-select-open-on-focus >
+							<ui-select-match placeholder="Legal form" ng-click="$select.clear($event)">{{$select.selected.value}}
+			                        <a title="Clear" id="cancel" class="fa fa-times clear-button" ng-click="$select.clear($event);"></a></ui-select-match>
+						    </ui-select-match>
+							<ui-select-choices repeat="legalForm in companyParameters.legalForms | filter: $select.search">
+								<span ng-bind-html="legalForm.value | highlight: $select.search"></span>
+							</ui-select-choices>
+	 					</ui-select>  
+				 	</div>
+				</div>
+				<div class="form-inline clearfx">
+				 	<div class="form-group col-md-6 no-padding-right cmbx-comp no-caret">
+				  		<label class="label-form label-width control-label">Auditors </label>
+				  		<div class="content-ui-select">	
+					  		<ui-select ng-model="company.auditors"  theme="selectize" title="auditors" name="Auditors" tab-hide-component=".ui-select-choices" custom-option='{"buttonText": "Add other company","control" : "addCompanyAndRefreshAuditors()"}' title="Auditors" ui-select-open-on-focus>
+								<ui-select-match placeholder="Auditors" ng-click="$select.clear($event)">{{$select.selected.name}}
+			                        <a title="Clear" id="cancel" class="fa fa-times clear-button" ng-click="$select.clear($event);"></a></ui-select-match>
+								</ui-select-match>
+								<ui-select-choices refresh="refreshAuditors($select.search)"  repeat="company in auditorsParameters | filter: $select.search">
+								<i class="fa " aria-hidden="true" ng-class="{'fa-briefcase':company.type == 'INVESTOR', 'fa-user' : company.type =='CONTACT',
+				    			'fa-building-o' : company.type == 'COMPANY' ,'fa fa-building' : company.type == 'OTHER_COMPANY', 'fa-money' : company.type == 'FUND'}"></i>	
+									<span ng-bind-html="company.name | highlight: $select.search"></span>
+								</ui-select-choices>
+		 					</ui-select>
+		 					<span class="spinner-load-icon" ng-show="showAuditorsSpinner">
+					  			<i class="fa fa-circle-o-notch fa-spin"></i>
+				  			</span> 
+			  			</div> 
+						<span class="required msg-error" ng-show="companyForm.Auditors.$invalid && !companyForm.Auditors.$pristine">Auditors is required</span> 
+				 	</div>
+				 	
+				 	<div class="form-group col-md-6 no-padding-right cmbx-comp">
+				  		<label class="label-form label-width control-label">E&S category </label>
+				  		<ui-select ng-model="company.eAndgCategory" theme="selectize" title="E&S category" name="companyCategory" ui-select-open-on-focus >
+							<ui-select-match placeholder="E&S category" ng-click="$select.clear($event)">{{$select.selected.value}}
+				                        <a title="Clear" id="cancel" class="fa fa-times clear-button" ng-click="$select.clear($event);"></a></ui-select-match>			
+							</ui-select-match>
+							<ui-select-choices repeat="category in companyParameters.eAndsCategories | filter: $select.search">
+								<span ng-bind-html="category.value | highlight: $select.search"></span>
+							</ui-select-choices>
+	 					</ui-select>  
+				 	</div>
+				 	<!-- <div class="form-group col-md-6 no-padding-right">
+				  		<input type="checkbox" id="check-1" class="checkbox"  ng-model="company.watchList"/>
+					    <label class="checkbox-label text_label" for="check-1">Watch List</label>
+				 	</div> -->
+				</div>
+				<div class="form-inline cleafx pg-upload-file">
+					
+				 	<div class="form-group col-md-6 no-padding-right">
+				  		<label class="label-width label-form control-label">Legal Files</label>
+						<span class="btn input-file">
+							<input type="file" name="activityDocuments" id="file" class="inputfile" multiple ng-model="filesToUpload[0].name"/>
+							<label for="file"><i class="fa fa-download" aria-hidden="true"></i> Choose a file ...</label> 
+							<button class="btn btn-default btn-upload" ng-disabled="filesToUpload.length==0" ng-click="uploadFiles()"><i  class="fa fa-upload btn-upload" aria-hidden="true"></i></button>		
+						</span>
+						
+						<!-- files to upload  -->
+						<div class="progress-file" ng-repeat="file in filesToUpload">
+								<span>{{file.name}}</span>
+				                <i ng-click="removeFromUploader(file)" class="fa fa-trash delete-file" aria-hidden="true"></i>
+			             		<progress value="{{file.loaded}}" max="{{file.size}}"></progress>
+				                <div class="file-size">
+				                	<span>{{file.humanSize}}</span>
+				                </div>
+			             </div>
+	
+						<!-- files to attached  -->
+						<div class="progress-file" ng-repeat="file in company.legalFiles">
+							<div class="form-group">
+			             		<span class="doc-title">{{file.name}}</span>					
+			             		<div class="pull-right doc-actions">
+				             		<i class="fa fa-trash delete-file" aria-hidden="true" ng-click="deleteDocument(file.id)"></i>
+				             		<a ng-href="/africinvest-erp/rest/erp/files/download/{{file.id}}">
+				             			<i class="fa fa-download download-file" aria-hidden="true"></i>
+				             		</a>
+			             		</div>
+			             	</div>
+			            </div>
+				 	</div>
+				</div>
+			</accordion>
+			
+			
+			<accordion id="main-financials" title="Main Financials (In Thousands)" class="main-accordion">
+				<div class="form-inline clearfx">
+					<div class="form-group col-md-6 no-padding-right cmbx-comp">
+				  		<label class="label-form label-width control-label">Currency</label>
+				  		<ui-select ng-model="company.currency" theme="selectize" title="Currency" name="currency" ui-select-open-on-focus>
+							<ui-select-match placeholder="Currency" ng-click="$select.clear($event)">{{$select.selected.name}}
+				                        <a title="Clear" id="cancel" class="fa fa-times clear-button" ng-click="$select.clear($event);"></a></ui-select-match>
+							</ui-select-match>
+							<ui-select-choices repeat="currency in companyParameters.currencies | filter: $select.search">
+								<span ng-bind-html="currency.name | highlight: $select.search"></span>
+							</ui-select-choices>
+	 					</ui-select>  
+				 	</div>
+				 	<div class="form-group col-md-6 no-padding-right cmbx-comp">
+				  		<label class="label-form label-width control-label">As of date</label>
+				  		<input type="text" class="form-control date-contact text-width-date" uib-datepicker-popup="dd/MM/yyyy" ui-mask="99/99/9999" ng-change="changeModalAsOfDate(mainFinancial.asOfDate)" model-view-value="true" show-button-bar="false" datepicker-options="{showWeeks:false}" ng-model="company.asOfDate" name="dealasOfDate" popup-placement="bottom-left" is-open="openAsOfDate" />
+				        <span class="input-group-btn">
+				      	  <button type="button" class="btn btn-default btn-icon" ng-click="openAsOfDate = !openAsOfDate">
+				      	  	<i class="glyphicon glyphicon-calendar"></i>
+				      	  </button>
+				        </span>
+				 	</div>
+				</div>
+				
+				<div class="form-inline clearfx">
+					<div class="form-group col-md-6 no-padding-right">
+				  		<label class="label-form label-width control-label">Turnover</label>
+						<input class="form-control text-width" number-input type="text" placeholder="Turnover" name="companyTurnover" ng-model="company.turnover"/>
+				 	</div>
+					<div class="form-group col-md-6 no-padding-right">
+				  		<label class="label-form label-width control-label">EBITDA</label>
+						<input class="form-control text-width" number-input type="text" placeholder="EBITDA" name="companyEBITDA" ng-model="company.ebitda"/>
+				 	</div>
+				</div>
+				
+				<div class="form-inline clearfx">
+					<div class="form-group col-md-6 no-padding-right">
+				  		<label class="label-form label-width control-label">Net income</label>
+				  		<input class="form-control text-width" number-input type="text" placeholder="Net income" name="companyNetIncome" ng-model="company.netIncome"/>
+				 	</div>
+					<div class="form-group col-md-6 no-padding-right">
+				  		<label class="label-form label-width control-label">Equity</label>
+						<input class="form-control text-width" number-input type="text" placeholder="Equity" name="companyEquity" ng-model="company.equity"/> 
+				 	</div>
+				</div>
+				
+				<div class="form-inline clearfx">
+					<div class="form-group col-md-6 no-padding-right">
+				  		<label class="label-form label-width control-label">Total assets</label>
+				  		<input class="form-control text-width" number-input type="text" placeholder="Total assets" name="companyTotalAssets" ng-model="company.totalAssets"/> 
+				 	</div>
+				 	<div class="form-group col-md-6 no-padding-right">
+				  		<label class="label-form label-width control-label">Net debt</label>
+				  		<input class="form-control text-width" number-input type="text" placeholder="Net debt" name="companyNetIncome" ng-model="company.netDebt"/>
+				 	</div>
+				</div>
+				<div class="form-inline clearfx">
+					<div class="form-group col-md-6 no-padding-right">
+				  		<label class="label-form label-width control-label">Number Of Employees</label>
+						<input class="form-control text-width" number-input type="text" placeholder="Number Of Employees" name="companyEquity" ng-model="company.numberOfEmployees"/> 
+				 	</div>
+				</div>
+			
+			</accordion>
+			
+			<accordion id="deals" title="Deals" class="main-accordion-small inner-grid" control="dealControl" disabled="company.status !== 'IN_PORTFOLIO'">
+				<custom-grid theme="grid-theme" class="scrollableSmall" options="options" id="dealGrid" column-defs="columnDefs" data="data" exporter-file-name="'Deals'"></custom-grid>
+			</accordion>	
+		</div>
+		<div class="footer-add-contact footer-add-margin" ng-class="{'full-footer':state}" >
+			<div class="form-group pull-right">
+  				<input type="button" class="btn btn-default btn-form btn-cancel" value="Cancel" ng-click="cancel()"/>
+  				<input ng-disabled="companyForm.$invalid||company.businessDescription.length > 7000 || !isFullPercentageLocation || !isFullPercentageSector "  type="button" class="btn btn-default btn-form btn-save" ng-click="save()" value="Save" />
+<!--   				<input ng-disabled="companyForm.$invalid " type="button" class="btn btn-default" ng-click="save()" value="Save" /> -->
+			</div>
+		</div>
+	</div>
+</form>		

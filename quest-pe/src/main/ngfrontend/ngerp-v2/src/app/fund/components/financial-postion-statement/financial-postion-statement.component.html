@@ -1,0 +1,157 @@
+<form #FREventForm="ngForm">
+  <div class="p-grid">
+    <div class="form-group p-col-6">
+      <span>Date</span>
+    </div>
+    <div align="right" class="form-group p-col-6">
+      <p-calendar
+        #IssueDate="ngModel"
+        [required]="true"
+        name="IssueDate"
+        [(ngModel)]="statement.issueDate"
+        dateFormat="dd/mm/yy"
+        [disabled]="data?.readOnly"
+        [ngClass]="{ 'isInvalid-autocomplete': (submitted || IssueDate.dirty) && IssueDate.invalid }"
+      ></p-calendar>
+      <div *ngIf="IssueDate.invalid && (submitted || IssueDate.dirty)" class="msg">Issue date is required</div>
+    </div>
+  </div>
+  <div class="p-grid scroll">
+    <div class="p-col-12">
+      <label class="bold">Assets</label>
+    </div>
+    <div class="p-col-8">
+      <label class="indicator">Financial assets at fair value through profit and loss</label>
+    </div>
+    <div class="p-col-4">
+      <input
+        type="text"
+        number-format
+        pInputText
+        name="num"
+        [readonly]="data?.readOnly"
+        (number)="statement.financialAssets = $event; onAssetsIndicatorChange()"
+        onfocus="this.select()"
+        (keydown)="onDelete($event)"
+        [stringToNumber]="statement.financialAssets != null ? statement.financialAssets.toString(10) : ''"
+      />
+    </div>
+    <div class="p-col-8">
+      <label class="indicator">Receivables and repayments</label>
+    </div>
+    <div class="p-col-4">
+      <input
+        type="text"
+        number-format
+        pInputText
+        name="num"
+        [readonly]="data?.readOnly"
+        (number)="statement.receivablesAndRepayments = $event; onAssetsIndicatorChange()"
+        onfocus="this.select()"
+        (keydown)="onDelete($event)"
+        [stringToNumber]="
+          statement.receivablesAndRepayments != null ? statement.receivablesAndRepayments.toString(10) : ''
+        "
+      />
+    </div>
+    <div class="p-col-8">
+      <label class="indicator">Capitalisation of formation expenses</label>
+    </div>
+    <div class="p-col-4">
+      <input
+        type="text"
+        number-format
+        pInputText
+        name="num"
+        [readonly]="data?.readOnly"
+        (number)="statement.capitalisationOfFormationExpenses = $event; onAssetsIndicatorChange()"
+        onfocus="this.select()"
+        (keydown)="onDelete($event)"
+        [stringToNumber]="
+          statement.capitalisationOfFormationExpenses != null
+            ? statement.capitalisationOfFormationExpenses.toString(10)
+            : ''
+        "
+      />
+    </div>
+    <div class="p-col-8">
+      <label class="indicator">Cash and cash equivalents</label>
+    </div>
+    <div class="p-col-4">
+      <input
+        type="text"
+        number-format
+        pInputText
+        name="num"
+        [readonly]="data?.readOnly"
+        (number)="statement.cashAndCashEquivalents = $event; onAssetsIndicatorChange()"
+        onfocus="this.select()"
+        (keydown)="onDelete($event)"
+        [stringToNumber]="statement.cashAndCashEquivalents != null ? statement.cashAndCashEquivalents.toString(10) : ''"
+      />
+    </div>
+    <div class="p-col-12 p-grid total">
+      <div class="p-col-8">
+        <label class="bold">Total - Assets</label>
+      </div>
+      <div align="center" class="p-col-4">
+        {{ statement.totalAssets | numberFormat }}
+      </div>
+    </div>
+    <div class="p-col-12 top-margin">
+      <label class="bold">Liabilities</label>
+    </div>
+    <div class="p-col-8">
+      <label class="indicator">Accrued expenses</label>
+    </div>
+    <div class="p-col-4">
+      <input
+        type="text"
+        number-format
+        pInputText
+        name="num"
+        [readonly]="data?.readOnly"
+        (number)="statement.accruedExpenses = $event; onLiabilitiesindicatorChange()"
+        onfocus="this.select()"
+        (keydown)="onDelete($event)"
+        [stringToNumber]="statement.accruedExpenses != null ? statement.accruedExpenses.toString(10) : ''"
+      />
+    </div>
+    <div class="p-col-8">
+      <label class="indicator">Payables</label>
+    </div>
+    <div class="p-col-4">
+      <input
+        type="text"
+        number-format
+        pInputText
+        name="num"
+        [readonly]="data?.readOnly"
+        (number)="statement.payables = $event; onLiabilitiesindicatorChange()"
+        onfocus="this.select()"
+        (keydown)="onDelete($event)"
+        [stringToNumber]="statement.payables != null ? statement.payables.toString(10) : ''"
+      />
+    </div>
+    <div class="p-col-12 p-grid total">
+      <div class="p-col-8">
+        <label class="bold">Total - Liabilities</label>
+      </div>
+      <div align="center" class="p-col-4">
+        {{ statement.totalLiabilities | numberFormat }}
+      </div>
+    </div>
+    <div class="p-col-12 p-grid total top-margin">
+      <div class="p-col-8">
+        <label class="bold">Net assets attributable to the partners</label>
+      </div>
+      <div align="center" class="p-col-4">
+        {{ statement.netAssets | numberFormat }}
+      </div>
+    </div>
+  </div>
+</form>
+<p-footer class="p-col-12 footer-dialog">
+  <button type="button" pButton pRipple (click)="cancel()" label="Cancel" class="gray-btn"></button>
+  <button type="button" pButton pRipple (click)="save()" label="Save" class="orange-btn"></button>
+</p-footer>

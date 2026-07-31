@@ -1,0 +1,65 @@
+<form #IndicatorsBox="ngForm">
+  <app-overview-fields
+    [keys]="data.keys"
+    [overviewFieldsState]="data.overviewFieldsState"
+    [submitted]="submitted"
+    [overviewMainTerms]="overviewMainTerms"
+    (overviewMainTermsUpdated)="updateOverviewMainTerms($event)"
+    (invalidOverviewMainTermsSave)="invalidOverviewMainTermsSave = $event"
+    [companySize]="companySize"
+    (companySizeUpdated)="updateCompanySize($event)"
+    [multiples]="multiples"
+    (multiplesUpdated)="updateMultiples($event)"
+    (invalidMultiplesSave)="invalidMultiplesSave = $event"
+    [dealInfo]="dealInfo"
+    (dealInfoUpdated)="updateDealInfo($event)"
+    (invalidDealInfoSave)="invalidDealInfoSave = $event"
+    [cashInOut]="cashInOut"
+    (cashInOutUpdated)="updateCashInOut($event)"
+    [mainInformations]="mainInformations"
+    (mainInformationsUpdated)="updateMainInformations($event); updateDealShortcut()"
+    [companyProfile]="companyProfile"
+    (companyProfileUpdated)="updateCompanyProfile($event)"
+    (invalidCompanyProfileSave)="invalidCompanyProfileSave = $event"
+    [data]="{ isCoInvestedDeal: isCoInvestedDeal, parameters: parameters }"
+    [showFundInChargeForCoinv]="true"
+  ></app-overview-fields>
+  <div class="form-group p-col-12" *ngIf="overviewFieldsState['office'].displayed">
+    <label class="control-label" [ngClass]="{ required: overviewFieldsState['office'].mandatory }">
+      {{ 'DEAL.OFFICE_IN_CHARGE' | translate }}
+    </label>
+    <p-autoComplete
+      #searchDirective="searchDirective"
+      search-directive
+      #Office="ngModel"
+      name="office"
+      [(ngModel)]="mainInformations.office"
+      [suggestions]="searchDirective.searchResults"
+      field="officeName"
+      [forceSelection]="true"
+      (completeMethod)="searchDirective.syncSearch($event, parameters.OfficesInCharge, 'officeName')"
+      [minLength]="1"
+      [dropdown]="true"
+      (onClear)="mainInformations.office = null"
+      [required]="overviewFieldsState['office'].mandatory"
+      [ngClass]="{
+        'isInvalid-autocomplete':
+          overviewFieldsState['office'].mandatory && (submitted || Office.dirty) && Office.invalid
+      }"
+    >
+    </p-autoComplete>
+    <div *ngIf="overviewFieldsState['office'].mandatory && (submitted || Office.dirty) && Office.invalid" class="msg">
+      {{ 'REQUIRED.REQUIRED_OFFICE_IN_CHARGE' | translate }}
+    </div>
+  </div>
+  <app-deal-overview-indicators-dialog
+    #overview
+    [submitted]="submitted"
+    [data]="data"
+  ></app-deal-overview-indicators-dialog>
+</form>
+
+<p-footer>
+  <button type="button" (click)="cancel()" pButton label="{{ 'BUTTON.CANCEL' | translate }}" class="gray-btn"></button>
+  <button type="button" (click)="save()" pButton label="{{ 'BUTTON.SAVE' | translate }}" class="orange-btn"></button>
+</p-footer>

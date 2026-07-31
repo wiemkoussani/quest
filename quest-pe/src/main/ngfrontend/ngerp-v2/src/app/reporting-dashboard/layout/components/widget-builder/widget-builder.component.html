@@ -1,0 +1,201 @@
+<div class="p-grid scroll-main">
+  <div class="p-col-4">
+    <p-fieldset legend="Date/Period">
+      <div class="p-grid container">
+        <div class="p-col-6">
+          <label class="control-label">Min</label>
+          <p-calendar
+            [(ngModel)]="filter.datePeriodFilter.interval.min"
+            [showIcon]="true"
+            dateFormat="dd/mm/yy"
+          ></p-calendar>
+        </div>
+        <div class="p-col-6">
+          <label class="control-label">Max</label>
+          <p-calendar
+            [(ngModel)]="filter.datePeriodFilter.interval.max"
+            [showIcon]="true"
+            dateFormat="dd/mm/yy"
+          ></p-calendar>
+        </div>
+        <div class="p-col-12">
+          <label class="control-label">Period/Date</label>
+          <p-autoComplete
+            #searchDirective="searchDirective"
+            search-directive
+            [suggestions]="searchDirective.searchResults"
+            (completeMethod)="searchDirective.simpleSyncSearch($event, params.periodTypes)"
+            [multiple]="true"
+            [dropdown]="true"
+            [size]="30"
+            [minLength]="1"
+            [forceSelection]="true"
+            (onClear)="filter.datePeriodFilter.selectedPeriodType = null"
+            [(ngModel)]="filter.datePeriodFilter.selectedPeriodType"
+            styleClass="autocomplete"
+          >
+          </p-autoComplete>
+        </div>
+        <div class="p-col-12">
+          <label class="control-label">Scenarios</label>
+          <p-autoComplete
+            name="scenario"
+            #Scenario="ngModel"
+            #searchDirective="searchDirective"
+            search-directive
+            [dropdown]="true"
+            [forceSelection]="true"
+            [(ngModel)]="filter.datePeriodFilter.selectedScenarios"
+            (completeMethod)="searchDirective.syncSearch($event, params.scenarios, 'value')"
+            field="value"
+            [suggestions]="searchDirective.searchResults"
+            (onClear)="filter.datePeriodFilter.selectedScenarios = null"
+            [multiple]="true"
+            required
+          >
+          </p-autoComplete>
+        </div>
+      </div>
+    </p-fieldset>
+  </div>
+  <div class="p-col-4">
+    <p-fieldset legend="Metrics">
+      <div class="scroll">
+        <p-tree
+          [value]="params.metricsByTemplateTree"
+          [(selection)]="filter.metricFilter.selectedMetrics"
+          selectionMode="checkbox"
+          [propagateSelectionDown]="true"
+          [propagateSelectionUp]="true"
+        >
+        </p-tree>
+      </div>
+    </p-fieldset>
+  </div>
+  <div class="p-col-4">
+    <p-fieldset legend="Companies">
+      <div class="p-col-12 container">
+        <label class="control-label">Companies</label>
+        <p-autoComplete
+          #sd="searchDirective"
+          search-directive
+          name="Companies"
+          [(ngModel)]="filter.companyFilter.selectedCompanies"
+          [suggestions]="sd.searchResults"
+          field="name"
+          [forceSelection]="true"
+          (completeMethod)="sd.asyncSearch($event, searchService.searchCompanies)"
+          [multiple]="true"
+          [size]="30"
+          [minLength]="1"
+          [dropdown]="true"
+          class="selected-item-with-icon"
+        >
+          <ng-template let-entry pTemplate="selectedItem">
+            <span>
+              <i class="fa fa-building-o"></i><span>{{ entry.name }}</span></span
+            >
+          </ng-template>
+          <ng-template let-entry pTemplate="item">
+            <div class="p-grid">
+              <div class="p-col-fixed">
+                <span class="dropdown-icon">
+                  <i class="fa fa-building-o"></i>
+                </span>
+              </div>
+              <div class="p-col">
+                <span>{{ entry.name }}</span>
+              </div>
+            </div>
+          </ng-template>
+        </p-autoComplete>
+      </div>
+    </p-fieldset>
+  </div>
+  <div class="p-col-2 p-offset-10 search-btn-container">
+    <span class="search-btn" (click)="fetchMetrics()"><i class="fas fa-search"></i> Search</span>
+  </div>
+  <div class="p-col-12">
+    <p-fieldset legend="Metrics Found">
+      <div class="p-grid scroll-metrics-found">
+        <ng-container *ngFor="let metric of foundMetrics">
+          <div
+            class="p-col-2 p-grid draggable-metric"
+            pDraggable="draggableCompanyMetric"
+            (onDragStart)="markDraggedMetric(metric)"
+            [pTooltip]="'Template: ' + metric.templateName"
+          >
+            <div class="p-col-6"><i class="fas fa-chart-line"></i> {{ metric.metricName }}</div>
+            <div class="p-col-6"><i class="far fa-building"></i> {{ metric.companyName }}</div>
+          </div>
+        </ng-container>
+      </div>
+    </p-fieldset>
+  </div>
+  <div class="p-col-12">
+    <p-fieldset legend="Widgets">
+      <div class="p-grid scroll-widgets">
+        <div class="p-col-12 no-padding chart-type">
+          <div class="p-grid no-padding">
+            <div class="p-col-3 font-size-sm">Chart Type</div>
+            <div class="p-col-9 font-size-sm">Chart Content</div>
+          </div>
+        </div>
+        <ng-container *ngFor="let chart of chartsDefinition; let i = index">
+          <div class="p-col-3" [ngClass]="{ 'index-odd-number': i % 2 > 0, 'index-even-number': i % 2 == 0 }">
+            <p-dropdown
+              placeholder="Choose"
+              [options]="params.chartTypes"
+              [ngModel]="chart.chartType"
+              (ngModelChange)="chart.chartType = $event"
+            >
+            </p-dropdown>
+          </div>
+          <div class="p-col-9" [ngClass]="{ 'index-odd-number': i % 2 > 0, 'index-even-number': i % 2 == 0 }">
+            <br />
+            <div class="p-grid">
+              <div *ngFor="let metric of chart.metrics" class="p-col-3 chart-metric">
+                <div class="p-grid" [pTooltip]="'Template: ' + metric.templateName">
+                  <div class="p-col-11 no-padding">
+                    <div class="p-grid">
+                      <div class="p-col-6 no-padding"><i class="fas fa-chart-line"></i> {{ metric.metricName }}</div>
+                      <div class="p-col-6 no-padding"><i class="far fa-building"></i> {{ metric.companyName }}</div>
+                    </div>
+                  </div>
+                  <div class="p-col-1 no-padding">
+                    <i class="fas fa-times delete-metric" (click)="removeMetric(metric, chart.metrics, chart)"></i>
+                  </div>
+                </div>
+              </div>
+              <div class="p-col-3 drop-metric" pDroppable="draggableCompanyMetric" (onDrop)="pushNewMetric(chart)">
+                <span class="font-size-lg">Drop Metrics Here</span>
+              </div>
+            </div>
+          </div>
+        </ng-container>
+        <div
+          class="p-col-12"
+          [ngClass]="{
+            'chartsDefinition-odd-length': chartsDefinition.length % 2 > 0,
+            'chartsDefinition-even-length': chartsDefinition.length % 2 == 0
+          }"
+        >
+          <br />
+          <div pDroppable="draggableCompanyMetric" (onDrop)="pushNewChart($event)">
+            <span class="font-size-lg">Drop Metrics Here</span>
+          </div>
+        </div>
+      </div>
+    </p-fieldset>
+  </div>
+</div>
+<p-footer class="p-col-12 footer-dialog" align="right">
+  <button
+    type="button"
+    pButton
+    (click)="cancel()"
+    label="{{ 'BUTTON.CANCEL' | translate }}"
+    class="gray-btn ui-button-secondary"
+  ></button>
+  <button type="button" pButton (click)="save()" label="{{ 'BUTTON.SAVE' | translate }}" class="orange-btn"></button>
+</p-footer>

@@ -1,0 +1,95 @@
+<form id="committeeTopicForm" #PF="ngForm">
+  <div class="p-grid">
+    <div
+      id="committeeTopicTitle"
+      class="form-group p-col-12"
+      *ngIf="featureToggleService.isApplicable('COMMITEE_AGENDA_MODE.TOPICS')"
+    >
+      <label class="control-label required">{{ 'COMMITTEE.TOPIC' | translate }}</label>
+      <input
+        #TopicValue
+        input-validation
+        (invalidInput)="TopicValue.invalid = $event"
+        type="text"
+        name="TopicValue"
+        #value="ngModel"
+        required
+        pInputText
+        [(ngModel)]="topic.topic"
+        [ngClass]="{ isInvalid: (submitted || value.dirty) && value.invalid }"
+      />
+      <div *ngIf="value.invalid && (submitted || value.dirty)" class="msg">
+        {{ 'REQUIRED.REQUIRED_TOPIC' | translate }}
+      </div>
+    </div>
+
+    <div
+      id="committeeTopicDeal"
+      class="form-group p-col-12"
+      *ngIf="featureToggleService.isApplicable('COMMITEE_AGENDA_MODE.DEAL_FOLLOWUPS')"
+    >
+      <label class="required control-label">{{ 'COMMITTEE.DEAL' | translate }}</label>
+      <div class="ui-inputgroup">
+        <p-autoComplete
+          #searchDirective="searchDirective"
+          search-directive
+          #DealTopic="ngModel"
+          name="deal"
+          [(ngModel)]="topic.deal"
+          [suggestions]="searchDirective.searchResults"
+          field="dealName"
+          [forceSelection]="true"
+          [multiple]="false"
+          (completeMethod)="searchDirective.syncSearch($event, deals, 'dealName')"
+          [minLength]="1"
+          (ngModelChange)="checkCommitteeTopicDealExistence($event)"
+          [dropdown]="true"
+          (onClear)="topic.deal = null"
+        >
+        </p-autoComplete>
+        <div *ngIf="submitted && topic.deal == null" class="msg">
+          {{ 'REQUIRED.REQUIRED_DEAL' | translate }}
+        </div>
+      </div>
+      <div *ngIf="duplicateDeal" class="msg">Topic deal already exists</div>
+    </div>
+    <div id="committeeTopicDescription" class="form-group p-col-12">
+      <label class="control-label">{{ 'COMMITTEE.DESCRIPTION' | translate }}</label>
+      <div
+        #Description
+        class="p-grid"
+        froala-directive
+        (invalidPlainText)="Description.invalid = $event"
+        [(text)]="topic.description"
+      ></div>
+    </div>
+  </div>
+</form>
+<p-footer>
+  <div>
+    <button
+      class="gray-btn"
+      type="button"
+      label="{{ 'BUTTON.CANCEL' | translate }}"
+      pButton
+      (click)="cancel()"
+    ></button>
+    <button
+      *featureToggle="'TABLE.TOPIC'"
+      class="orange-btn"
+      type="button"
+      label="{{ 'BUTTON.SAVE' | translate }}"
+      pButton
+      (click)="save(TopicValue.invalid || Description.invalid)"
+    ></button>
+    <button
+      id="saveTopic"
+      *featureToggle="'COMMITTEE.DEAL'"
+      class="orange-btn"
+      type="button"
+      label="{{ 'BUTTON.SAVE' | translate }}"
+      pButton
+      (click)="save(Description.invalid)"
+    ></button>
+  </div>
+</p-footer>

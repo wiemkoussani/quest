@@ -1,0 +1,68 @@
+<!-- <p-tabView styleClass="tab-view deal-tabview">
+  <p-tabPanel header="{{'WORKFLOW.ABOUT_DEAL' |translate}}" [selected]="true">
+    <template #dealFieldsContainerRef></template>
+  </p-tabPanel>
+
+  <p-tabPanel header="{{'WORKFLOW.ABOUT_COMPANY' |translate}}">
+    <template #companyFieldsContainerRef></template>
+  </p-tabPanel>
+</p-tabView> -->
+
+<p-tabView styleClass="tab-view deal-tabview">
+  <p-tabPanel header="{{ 'WORKFLOW.ABOUT_DEAL' | translate }}" [selected]="true">
+    <div class="scroll">
+      <div *ngFor="let section of aboutDealSections">
+        <p-fieldset [legend]="section.section" *ngIf="section.fields.length != 0">
+          <div class="p-grid">
+            <ng-container *ngFor="let field of section.fields">
+              <div
+                class="p-col-3"
+                *ngIf="
+                  (field.visibilityKey != null && featureToggleService.isVisible(field.visibilityKey)) ||
+                  field.visibilityKey == null
+                "
+              >
+                <p-checkbox binary="true" [(ngModel)]="field.mandatory"></p-checkbox>
+                {{ field.labelKey != null ? (field.labelKey | translate) : field.label }}
+              </div>
+            </ng-container>
+          </div>
+        </p-fieldset>
+      </div>
+    </div>
+  </p-tabPanel>
+
+  <p-tabPanel header="{{ 'WORKFLOW.ABOUT_COMPANY' | translate }}">
+    <div class="scroll">
+      <div *ngFor="let section of aboutCompanySections">
+        <p-fieldset [legend]="section.section | translate" *ngIf="section.fields.length != 0">
+          <div class="p-grid">
+            <ng-container *ngFor="let field of section.fields">
+              <div
+                class="p-col-3"
+                *ngIf="
+                  (field.visibilityKey != null && featureToggleService.isVisible(field.visibilityKey) == true) ||
+                  field.visibilityKey == null
+                "
+              >
+                <p-checkbox binary="true" [(ngModel)]="field.mandatory"></p-checkbox>
+                {{ field.labelKey != null ? (field.labelKey | translate) : field.label }}
+              </div>
+            </ng-container>
+          </div>
+        </p-fieldset>
+      </div>
+    </div>
+  </p-tabPanel>
+</p-tabView>
+
+<p-footer class="p-col-12 footer-dialog" align="right">
+  <button
+    type="button"
+    pButton
+    (click)="cancel()"
+    label="{{ 'BUTTON.CANCEL' | translate }}"
+    class="gray-btn ui-button-secondary"
+  ></button>
+  <button type="button" pButton (click)="save()" label="{{ 'BUTTON.SAVE' | translate }}" class="orange-btn"></button>
+</p-footer>

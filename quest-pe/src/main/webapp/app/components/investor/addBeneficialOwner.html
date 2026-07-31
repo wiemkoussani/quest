@@ -1,0 +1,53 @@
+<form name="beneficialOwnerForm">
+	<div class="modal-header">
+		<h5 class="modal-title">Add beneficial owner</h5>
+		<i class="fa fa-times-circle close-btn" aria-hidden="true" ng-click="cancel()"></i>
+	</div>
+	<div class="modal-body investor-modal">
+		<div class="form-group form-inline form-elements modal-autcomp no-margin-bottom company-col no-caret">	
+			<label class="label-width-modal control-label">Name <span class="required">*</span></label>
+			<div class="content-ui-select">
+				<ui-select ng-model="beneficial.name" theme="selectize" title="Name" name="beneficialName" tab-hide-component=".ui-select-choices" custom-option='{"buttonText": "Add contact","buttonText2": "Add Other Company","control" : "addSummarizedContact()" , "control2" : "addOtherCompany()"}' ui-select-open-on-focus required>
+				    <ui-select-match placeholder="Name">{{$select.selected.name}}
+			                   <a title="Clear" id="cancel" class="fa fa-times clear-button" ng-click="$select.clear($event);"></a></ui-select-match>
+				    </ui-select-match>
+				    <ui-select-choices refresh="refreshNameList($select.search)" repeat="item in nameListParameters  |   filter: $select.search">
+				    <i class="fa " aria-hidden="true" ng-class="{'fa-briefcase':item.type == 'INVESTOR', 'fa-user' : item.type =='CONTACT',
+				    'fa-building-o' : item.type == 'COMPANY' || item.type == 'OTHER_COMPANY', 'fa-money' : item.type == 'FUND'}"></i>
+				   		<span ng-bind-html="item.name | highlight: $select.search"></span>
+				    </ui-select-choices>
+	  			</ui-select>
+	  			<span class="spinner-load-icon modal-spinner" ng-show="showNameSpinner">
+			  		<i class="fa fa-circle-o-notch fa-spin"></i>
+		  		</span>
+		  		<i class="fa fa-exclamation-triangle modal-spinner icon-red" ng-if="beneficialOwnerForm.beneficialName.$invalid && !beneficialOwnerForm.beneficialName.$pristine" aria-hidden="true"></i>
+			</div>
+			<span class="required msg-error"  ng-if="beneficialOwnerForm.beneficialName.$invalid && !beneficialOwnerForm.beneficialName.$pristine">Name is required</span>
+		</div>
+		<div class="form-group form-inline form-elements">
+		    <label class="label-width-modal control-label"> % owned</label>
+			<input ng-model="beneficial.owned" min="0" max="100" ng-class="{'error-input':beneficialForm.hold.$invalid && !beneficialForm.hold.$pristine}" class="form-control" name="hold" type="number"/>
+		</div>
+		<div class="form-group form-inline form-elements">	
+			<label class="label-form label-width control-label">Person US <span class="required">*</span></label>
+				<div class="form-inline">					
+					<div class="radio-inputs">						
+						<div class="form-group">
+							<input id="checkbox-1" class="radio" type="radio" name="dealConfidential" value="true" ng-model="beneficial.usPerson"  required >
+							<label for="checkbox-1" class="radio-label" >Yes</label>
+						</div>
+							
+						<div class="form-group">
+							<input id="checkbox-2" class="radio" type="radio" name="dealConfidential" value="false" ng-model="beneficial.usPerson" required >
+							<label for="checkbox-2" class="radio-label">No</label>						
+						</div>
+						<span class="required msg-error"  ng-if="beneficialOwnerForm.dealConfidential.$invalid && !beneficialOwnerForm.dealConfidential.$pristine">Last name is required</span>
+					</div>
+				</div>	
+		</div>
+	</div>
+	<div class="modal-footer">
+	 	<button class="btn btn-default" type="submit" ng-click="cancel()" >Cancel</button>
+		<button  ng-disabled="beneficialOwnerForm.$invalid" class="btn btn-complete" type="submit"  ng-click="save()">Save</button>
+	</div>
+</form>

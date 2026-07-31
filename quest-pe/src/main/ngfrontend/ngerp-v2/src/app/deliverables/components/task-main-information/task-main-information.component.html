@@ -1,0 +1,76 @@
+<form name="FormApp" #addTaskForm="ngForm" id="taskDescriptionSection">
+  <div id="taskNameGroup" class="form-group p-col-12">
+    <label class="required control-label">{{ 'DELIVRABLES.TASK_LABEL' | translate }}</label>
+    <input
+      #TaskName
+      input-validation
+      (invalidInput)="TaskName.invalid = $event"
+      id="input"
+      #name="ngModel"
+      required
+      name="name"
+      type="text"
+      size="30"
+      pInputText
+      [(ngModel)]="task.name"
+      (onClear)="task.name = null"
+      [ngClass]="{ isInvalid: (submitted || name.dirty) && name.invalid }"
+    />
+    <div *ngIf="!name.valid && (submitted || name.dirty)" class="msg">
+      {{ 'REQUIRED.NAME.REQUIRED_NAME' | translate }}
+    </div>
+  </div>
+  <div id="templateSelectionModeGroup" class="p-grid">
+    <div class="p-col-4">
+      <label class="control-label">{{ 'DELIVRABLES.SELECT_TEMPLATES_SELECTION_MODE' | translate }} </label>
+    </div>
+    <div class="p-col-8 p-grid">
+      <div class="p-col-12 p-grid">
+        <p-radioButton
+          name="selectTemplateStrategy"
+          [value]="'Manually'"
+          [(ngModel)]="task.templateSelectionStrategy"
+          label="{{ 'DELIVRABLES.CUSTOM_SELECT_TEMPLATES' | translate }}"
+        ></p-radioButton>
+        <i class="fas fa-question-circle tip" pTooltip="{{ 'DELIVRABLES.SELECT_TEMPLATES_MANUALLY' | translate }}"></i>
+      </div>
+      <div class="p-col-12 p-grid">
+        <p-radioButton
+          name="selectTemplateStrategy"
+          [value]="'AutoSelect'"
+          [(ngModel)]="task.templateSelectionStrategy"
+          label="{{ 'DELIVRABLES.AUTO_SELECT_TEMPLATES_FROM_CONFIGURATION' | translate }}"
+        ></p-radioButton>
+        <i
+          class="fas fa-question-circle tip"
+          pTooltip="{{ 'DELIVRABLES.USE_PREDEFINED_CONFIGURATION' | translate }}"
+        ></i>
+      </div>
+    </div>
+  </div>
+  <div id="templateCategoryGroup" class="form-group p-col-12" *ngIf="task.templateSelectionStrategy == 'AutoSelect'">
+    <label class="required control-label">{{ 'DELIVRABLES.TEMPLATES_CATEGORIES' | translate }}</label>
+    <p-autoComplete
+      #searchDirective="searchDirective"
+      search-directive
+      #category="ngModel"
+      [required]="true"
+      name="category"
+      [(ngModel)]="task.categoryList"
+      [suggestions]="searchDirective.searchResults"
+      field="value"
+      [forceSelection]="true"
+      (completeMethod)="searchDirective.syncSearch($event, parameters.categories, 'value')"
+      (onClear)="task.categoryList = [null]"
+      [minLength]="1"
+      [dropdown]="true"
+      multiple="multiple"
+      [ngClass]="{ 'isInvalid-autocomplete': (submitted || category.dirty) && category.invalid }"
+      required
+    >
+    </p-autoComplete>
+    <div *ngIf="!category.valid && (submitted || category.dirty)" class="msg">
+      {{ 'DELIVRABLES.CATEGORY_IS_REQUIRED' | translate }}
+    </div>
+  </div>
+</form>

@@ -1,0 +1,16 @@
+<div class="content-tree">
+	<ui-select multiple ng-model="selectedSectors.result" name="sector"  theme="bootstrap" sortable="true" close-on-select="false" id="treeSector" ui-select-open-on-focus ng-required="true" required>
+		<ui-select-match placeholder="Select Sector"  ng-click="showInput()">{{$item.name}} <span ng-if="showPercentage"> {{$item.percent}}%</span> 	<input ng-if="showPercentage" type="number" min="0" ng-model="$item.percent" style="width:30px;height: 15px; display:inline-block;" ng-blur="addPercent($item)" ng-show="showInputPercentage" ></input>
+		</ui-select-match>
+		<ui-select-choices refresh="getPattern($select.search)" repeat="parameter in sectorList  | filter: {name:$select.search,level:4}" ui-disable-choice="existInList(parameter,selectedSectors.result)">
+			<span>{{parameter.name}}</span>
+		</ui-select-choices>
+	</ui-select>
+	<i class="fa local-icon" ng-class="{'fa-industry':!openTree,'fa-times close-icon':openTree}"  aria-hidden="true" ng-click="stateTreeControl()"></i>
+</div>
+
+<treecontrol class="tree-light" ng-class="{'animated fadeInUp':openTree}" tree-model="treeData" on-selection="showSelected(node)" ng-if="openTree">
+	{{node.name}} [{{node.level}}] 
+	<i class="fa fa-check" aria-hidden="true" ng-show="existInList(node,selectedSectors.result)"></i>
+	<input type="number" min="0" ng-if="showPercentage" ng-model="node.percent" ng-show="existInList(node,selectedSectors.result) && node.level==4" style="width:35px;height: 20px; display:inline-block;" ng-blur="addPercent(node)" ></input>
+</treecontrol>

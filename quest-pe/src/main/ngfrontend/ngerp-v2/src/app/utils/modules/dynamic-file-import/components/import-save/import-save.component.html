@@ -1,0 +1,50 @@
+<div class="p-grid">
+  <div class="p-col-4 p-mt-2">
+    <label class="control-label">Select action:</label>
+  </div>
+  <div class="p-col-8 p-grid">
+    <div class="p-col-12">
+      <p-radioButton
+        name="saveStrategy"
+        [value]="'saveAndContinue'"
+        [(ngModel)]="saveData"
+        label="Save ready to import entities and continue."
+      ></p-radioButton>
+    </div>
+    <div class="p-col-12">
+      <p-radioButton
+        name="saveStrategy"
+        [value]="'saveAndDiscard'"
+        [(ngModel)]="saveData"
+        label="Save ready to import entities and discard task."
+      ></p-radioButton>
+    </div>
+    <div class="p-col-12">
+      <p-radioButton
+        name="saveStrategy"
+        [value]="'saveAndSaveTask'"
+        [(ngModel)]="saveData"
+        label="Save ready to import entities and save task."
+      ></p-radioButton>
+      <div class="form-group" *ngIf="saveData === 'saveAndSaveTask'">
+        <label class="control-label">Task Name</label>
+        <input name="name" type="text" id="input1" size="30" pInputText [(ngModel)]="taskName" />
+      </div>
+    </div>
+    <div class="p-col-12">
+      <p-radioButton name="saveStrategy" [value]="'saveTask'" [(ngModel)]="saveData" label="Save task."></p-radioButton>
+      <div class="form-group" *ngIf="saveData === 'saveTask'">
+        <label class="control-label">Task Name</label>
+        <input name="name" type="text" id="input2" size="30" pInputText [(ngModel)]="taskName" />
+      </div>
+    </div>
+    <!--        <div class="p-col-12">-->
+    <!--            <p-radioButton name="selectTemplateStrategy" [value]="'AutoSelect'" [(ngModel)]="task.templateSelectionStrategy" label='{{"DELIVRABLES.AUTO_SELECT_TEMPLATES_FROM_CONFIGURATION"| translate}}'></p-radioButton>-->
+    <!--            <i class="fas fa-question-circle tip" pTooltip="t"></i>-->
+    <!--        </div>-->
+  </div>
+</div>
+
+<p-footer class="p-col-12 footer-dialog">
+  <button type="button" pButton label="save" class="orange-btn" (click)="save()"></button>
+</p-footer>

@@ -1,0 +1,152 @@
+<div class="container">
+  <div class="scroll">
+    <div class="field-container">
+      <p-fieldset legend="{{ 'ACCESS_RIGHTS.AUTHORIZED_ROLES' | translate }}">
+        <label class="control-label">{{ 'ACCESS_RIGHTS.ROLES' | translate }}</label>
+        <div class="p-inputgroup">
+          <span class="p-inputgroup-addon"><i class="fas fa-search"></i></span>
+          <p-autoComplete
+            #authRole="ngModel"
+            #searchDirective="searchDirective"
+            search-directive
+            (completeMethod)="searchDirective.syncSearch($event, params.roles, 'roleDto')"
+            [(ngModel)]="operationAccess.authorizedRoles"
+            [dropdown]="true"
+            [forceSelection]="true"
+            [minLength]="1"
+            [multiple]="true"
+            [size]="15"
+            [suggestions]="searchDirective.searchResults"
+            field="roleDto"
+            name="authRole"
+            [disabled]="isPublic() || data?.readOnly"
+            (onSelect)="getAuthorizedUsers()"
+            (onUnselect)="getAuthorizedUsers()"
+          >
+          </p-autoComplete>
+        </div>
+      </p-fieldset>
+    </div>
+    <div class="field-container">
+      <p-fieldset legend="{{ 'ACCESS_RIGHTS.WHITE_LIST' | translate }}">
+        <label class="control-label">{{ 'ACCESS_RIGHTS.MEMBERS' | translate }}</label>
+        <div class="p-inputgroup">
+          <span class="p-inputgroup-addon"><i class="fas fa-search"></i></span>
+          <p-autoComplete
+            *ngIf="!isPublic()"
+            #whiteList="ngModel"
+            (completeMethod)="searchDirective.syncSearch($event, users, 'fullName')"
+            [(ngModel)]="operationAccess.whiteListUsers"
+            [dropdown]="true"
+            [forceSelection]="true"
+            [minLength]="1"
+            [multiple]="true"
+            [size]="15"
+            [suggestions]="searchDirective.searchResults"
+            field="fullName"
+            name="whiteList"
+            [disabled]="isPublic() || data?.readOnly"
+            (onSelect)="getAuthorizedUsers()"
+            (onUnselect)="getAuthorizedUsers()"
+          >
+          </p-autoComplete>
+          <p-autoComplete
+            *ngIf="isPublic()"
+            #whiteList="ngModel"
+            (completeMethod)="searchDirective.syncSearch($event, users, 'fullName')"
+            [(ngModel)]="emptyWhiteList"
+            [dropdown]="true"
+            [forceSelection]="true"
+            [minLength]="1"
+            [multiple]="true"
+            [size]="15"
+            [suggestions]="searchDirective.searchResults"
+            field="fullName"
+            name="whiteList"
+            [disabled]="isPublic() || data?.readOnly"
+            (onSelect)="getAuthorizedUsers()"
+            (onUnselect)="getAuthorizedUsers()"
+          >
+          </p-autoComplete>
+        </div>
+      </p-fieldset>
+    </div>
+    <div class="field-container">
+      <p-fieldset legend="{{ 'ACCESS_RIGHTS.BLACK_LIST' | translate }}">
+        <label class="control-label">{{ 'ACCESS_RIGHTS.MEMBERS' | translate }}</label>
+        <div class="p-inputgroup">
+          <span class="p-inputgroup-addon"><i class="fas fa-search"></i></span>
+          <p-autoComplete
+            #blackList="ngModel"
+            (completeMethod)="searchDirective.syncSearch($event, params.blackListUsers, 'fullName')"
+            [(ngModel)]="operationAccess.blackListUsers"
+            [dropdown]="true"
+            [forceSelection]="true"
+            [minLength]="1"
+            [multiple]="true"
+            [size]="15"
+            [suggestions]="searchDirective.searchResults"
+            field="fullName"
+            name="blackList"
+            [disabled]="data?.readOnly"
+            (onSelect)="getAuthorizedUsers()"
+            (onUnselect)="getAuthorizedUsers()"
+          >
+          </p-autoComplete>
+        </div>
+      </p-fieldset>
+    </div>
+    <div class="field-container">
+      <p-fieldset legend="{{ 'ACCESS_RIGHTS.ALL_AUTHORIZED_USERS' | translate }}">
+        <p-table [value]="operationAccess.authorizedUsers" [scrollable]="true" scrollHeight="12.5rem">
+          <ng-template pTemplate="header">
+            <tr>
+              <th>{{ 'TABLE.FIRST_NAME' | translate }}</th>
+              <th>{{ 'TABLE.LAST_NAME' | translate }}</th>
+            </tr>
+          </ng-template>
+          <ng-template pTemplate="body" let-user>
+            <tr>
+              <td>{{ user.firstName }}</td>
+              <td>{{ user.lastName }}</td>
+            </tr>
+          </ng-template>
+        </p-table>
+        <div *ngIf="isDisplayMode()" class="p-grid">
+          <div *ngIf="userVariation.addedUsers?.length != 0" class="p-col-12">
+            <h3>{{ 'ACCESS_RIGHTS.ADDED_USERS' | translate }} :</h3>
+          </div>
+          <div *ngIf="userVariation.addedUsers?.length != 0" class="p-col-12 p-grid">
+            <div class="p-col-3" *ngFor="let user of userVariation.addedUsers; let index = index">
+              {{ user.fullName }}
+            </div>
+          </div>
+          <div *ngIf="userVariation.deletedUsers?.length != 0" class="p-col-12">
+            <h3>{{ 'ACCESS_RIGHTS.REMOVED_USERS' | translate }} :</h3>
+          </div>
+          <div *ngIf="userVariation.deletedUsers?.length != 0" class="p-col-12 p-grid">
+            <div class="p-col-3" *ngFor="let user of userVariation.deletedUsers; let index = index">
+              {{ user.fullName }}
+            </div>
+          </div>
+        </div>
+      </p-fieldset>
+    </div>
+  </div>
+</div>
+<p-footer *ngIf="!isDisplayMode()">
+  <button
+    type="button"
+    pButton
+    (click)="cancel()"
+    label="{{ 'BUTTON.CANCEL' | translate }}"
+    class="gray-btn ui-button-secondary"
+  ></button>
+  <button
+    type="button"
+    pButton
+    (click)="applyConfig()"
+    label="{{ 'BUTTON.APPLY' | translate }}"
+    class="orange-btn"
+  ></button>
+</p-footer>

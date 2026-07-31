@@ -1,0 +1,323 @@
+<form id="fundraisingForm" #f="ngForm" class="form-scroll">
+  <div id="fundraisingMainInfo" class="p-grid">
+    <div class="form-group p-col-6">
+      <label class="control-label required">{{ 'FUNDRAISING.FUND_NAME' | translate }}</label>
+      <app-search-auto-complete
+        [searchMethod]="searchService.searchFunds"
+        [(model)]="FROpportunity.fundName"
+        (onSelect)="checkFRExistence()"
+        [isDisabled]="data.fundRelated"
+        (onUnselect)="checkFRExistence()"
+        [searchableEntities]="searchEntitiesForDeal"
+        isFieldRequired="true"
+        [requireMessage]="'FUNDRAISING.FUND_NAME_REQUIRED' | translate"
+      >
+      </app-search-auto-complete>
+
+      <!-- <div class="p-inputgroup">
+                                            <span class="p-inputgroup-addon"><i class="fas fa-search"></i></span>
+                                          <p-autoComplete #searchDirective='searchDirective' search-directive #fund="ngModel" [required]="true" name="fund" [disabled]="data.fundRelated"
+                                            [(ngModel)]="FROpportunity.fundName" [suggestions]="searchDirective.searchResults" field="name"
+                                             (completeMethod)="searchDirective.asyncSearch($event,searchService.searchFunds)"
+                                            [forceSelection]="true" [minLength]="1" (onSelect)="checkFRExistence()"
+                                            [ngClass]="{ 'isInvalid-autocomplete': (state.submitted||fund.dirty) && fund.invalid }"
+                                            (onClear)="FROpportunity.fundName = null">
+                                          </p-autoComplete>f
+                                          </div>
+                                          <div *ngIf="fund.invalid && (state.submitted||fund.dirty)" class="msg">
+                                            {{"FUNDRAISING.FUND_NAME_REQUIRED" | translate}}
+                                          </div> -->
+      <div *ngIf="state.fundInvestorCombinationExist" class="msg">
+        {{ 'FUNDRAISING.FUNDRAISING_EXIST' | translate }}
+      </div>
+    </div>
+    <div class="form-group p-col-6" *ngIf="data.isInvestorVehicle == undefined">
+      <label class="control-label required">{{ 'FUNDRAISING.INVESTOR' | translate }}</label>
+      <!-- <app-search-auto-complete [searchMethod]=searchService.searchFunds  (onModelChange)="checkFRExistence();changeInvestor($event)" [isDisabled]="data.investorRelated" [searchableEntities]=searchEntitiesAll  [(model)]="FROpportunity.investor"> </app-search-auto-complete> -->
+      <div class="p-inputgroup">
+        <span class="p-inputgroup-addon"><i class="fas fa-search"></i></span>
+        <p-autoComplete
+          #investor="ngModel"
+          [required]="true"
+          [disabled]="data.investorRelated"
+          name="investor"
+          [(ngModel)]="FROpportunity.investor"
+          [suggestions]="searchDirective.searchResults"
+          field="investorEntity.name"
+          (completeMethod)="
+            searchDirective.asyncSearch($event, searchService.getParentInvestorSearchResults, null, [], groupInvestors)
+          "
+          [minLength]="1"
+          (onSelect)="checkFRExistence(); changeInvestor($event.value); changeInvestorVehicule($event.value)"
+          [forceSelection]="true"
+          [ngClass]="{ 'isInvalid-autocomplete': (state.submitted || investor.dirty) && investor.invalid }"
+          (onClear)="FROpportunity.investor = null"
+          group="true"
+        >
+          <ng-template let-selected pTemplate="selectedItem">
+            <span *ngIf="selected" class="selected-container">
+              <img [src]="'assets/img/user-1.png'" class="image-container-selected" />
+
+              <span class="selected">{{ selected.name }}</span>
+            </span>
+          </ng-template>
+
+          <ng-template let-entry pTemplate="item">
+            <div class="p-grid search-content">
+              <div class="p-col-fixed" width="25px">
+                <span class="dropdown-icon">
+                  <i class="container"> <img src="assets/img/investor-icon.png" [ngClass]="'image-container'" /></i>
+                </span>
+              </div>
+              <div class="p-col">
+                <span class="name-container">
+                  <span class="name">
+                    {{ entry.shortName }}
+                  </span>
+                  <!-- <i class="first-level-description">{{ getDescriptionUser(entry.assignee.id) }}</i> -->
+                </span>
+              </div>
+            </div>
+          </ng-template>
+        </p-autoComplete>
+      </div>
+      <div *ngIf="investor.invalid && (state.submitted || investor.dirty)" class="msg">
+        {{ 'FUNDRAISING.INVESTOR_REQUIRED' | translate }}
+      </div>
+      <div *ngIf="state.fundInvestorCombinationExist" class="msg">
+        {{ 'FUNDRAISING.FUNDRAISING_EXIST' | translate }}
+      </div>
+    </div>
+
+    <div
+      class="form-group p-col-6"
+      *ngIf="FROpportunity.investor != null || data.isInvestorVehicle || data.fundRaisingRelated || data.fundRelated"
+    >
+      <label class="control-label">{{ 'VEHICLES.INVESTOR_VEHICLE' | translate }}</label>
+      <div class="p-inputgroup">
+        <span class="p-inputgroup-addon"><i class="fas fa-search"></i></span>
+        <p-autoComplete
+          #investorVehicle="ngModel"
+          [required]="true"
+          [disabled]="data.isInvestorVehicle"
+          name="investorVehicle"
+          [(ngModel)]="FROpportunity.investorVehicle"
+          [suggestions]="searchDirective.searchResults"
+          field="name"
+          (completeMethod)="searchDirective.syncSearch($event, parameters.vehicles, 'name')"
+          [minLength]="1"
+          (onSelect)="checkFRExistence()"
+          [forceSelection]="true"
+          (onClear)="FROpportunity.investorVehicle = null; checkFRExistence()"
+        >
+        </p-autoComplete>
+      </div>
+      <div *ngIf="state.fundInvestorCombinationExist" class="msg">
+        {{ 'FUNDRAISING.FUNDRAISING_EXIST' | translate }}
+      </div>
+    </div>
+  </div>
+  <div id="fundraisingStatusSection" class="p-grid">
+    <div class="form-group p-col-6">
+      <label class="control-label required">{{ 'FUNDRAISING.FUNDRAISING_STATUS' | translate }}</label>
+      <p-autoComplete
+        #searchDirective="searchDirective"
+        search-directive
+        #FrStatus="ngModel"
+        [required]="true"
+        name="FrStatus"
+        [size]="15"
+        [(ngModel)]="FROpportunity.fundRaisingStatus"
+        [suggestions]="searchDirective.searchResults"
+        field="value"
+        [forceSelection]="true"
+        (completeMethod)="searchDirective.syncSearch($event, parameters.fundRaisingStatus, 'value')"
+        [minLength]="1"
+        [dropdown]="true"
+        [ngClass]="{ 'isInvalid-autocomplete': (state.submitted || FrStatus.dirty) && FrStatus.invalid }"
+        (onClear)="FROpportunity.fundRaisingStatus = null"
+      >
+      </p-autoComplete>
+      <div *ngIf="FrStatus.invalid && (state.submitted || FrStatus.dirty)" class="msg">
+        {{ 'FUNDRAISING.FUNDRAISING_STATUS_REQUIRED' | translate }}
+      </div>
+    </div>
+    <div class="form-group p-col-6">
+      <label class="control-label">{{ 'FUNDRAISING.FUNDRAISING_TEMP' | translate }}</label>
+      <p-autoComplete
+        name="FrTemperature"
+        [(ngModel)]="FROpportunity.temperature"
+        [suggestions]="searchDirective.searchResults"
+        field="value"
+        [forceSelection]="true"
+        (completeMethod)="searchDirective.syncSearch($event, parameters.temperature, 'value')"
+        [minLength]="1"
+        [dropdown]="true"
+        (onClear)="FROpportunity.temperature = null"
+      >
+      </p-autoComplete>
+    </div>
+  </div>
+  <div id="fundraisingContactsSection" class="p-grid">
+    <div class="form-group p-col-6">
+      <label class="control-label">{{ 'EVENT.LEADS' | translate }}</label>
+      <app-search-auto-complete
+        [isMultipleSelection]="true"
+        [searchableEntities]="searchableEntitiesUser"
+        [(model)]="FROpportunity.source"
+      >
+      </app-search-auto-complete>
+      <!-- <div class="p-inputgroup">
+                                            <span class="p-inputgroup-addon"><i class="fas fa-search"></i></span>
+                                            <p-autoComplete name="AfLeads" [(ngModel)]="FROpportunity.source" [suggestions]="searchDirective.searchResults"
+                                            (completeMethod)="searchDirective.asyncSearch($event,searchService.searchUsers)"
+                                              field="name" [minLength]="1" [multiple]="true" [forceSelection]="true" class="selected-item-with-icon">
+                                              <ng-template let-entry pTemplate="selectedItem">
+                                                      <span>
+                                                          <i *ngIf="entry.type==='FUND'" class="far fa-money-bill-alt"></i>
+                                                            <i *ngIf="entry.type==='INVESTOR'" class="fas fa-suitcase"></i>
+                                                            <i *ngIf="entry.type==='OTHER_COMPANY'||entry.type==='COMPANY'" class="far fa-building"></i>
+                                                            <i *ngIf="entry.type==='CONTACT'||entry.type==='USER'" class="fa fa-user"></i>
+                                                      <span>{{entry.name}}</span></span>
+                                              </ng-template>
+                                              <ng-template let-entry pTemplate="item">
+                                                  <div class="p-grid">
+                                                      <div class="p-col-fixed" width="25px">
+                                                        <span class="dropdown-icon">
+                                                            <i *ngIf="entry.type==='FUND'" class="far fa-money-bill-alt"></i>
+                                                            <i *ngIf="entry.type==='INVESTOR'" class="fas fa-suitcase"></i>
+                                                            <i *ngIf="entry.type==='OTHER_COMPANY'||entry.type==='COMPANY'" class="far fa-building"></i>
+                                                            <i *ngIf="entry.type==='CONTACT'||entry.type==='USER'" class="fa fa-user"></i>
+                                                        </span>
+                                                      </div>
+                                                      <div class="p-col">
+                                                        <span>{{entry.name}}</span>
+                                                      </div>
+                                                    </div>
+                                              </ng-template>
+                                            </p-autoComplete>
+                                          </div> -->
+    </div>
+    <div class="form-group p-col-6">
+      <label class="control-label">{{ 'FUNDRAISING.LEAD_CONTACTS' | translate }}</label>
+      <app-search-auto-complete
+        [isMultipleSelection]="true"
+        [searchableEntities]="searchableEntitiesContact"
+        [(model)]="FROpportunity.leadContacts"
+      >
+      </app-search-auto-complete>
+
+      <!-- <div class="p-inputgroup">
+                                            <span class="p-inputgroup-addon"><i class="fas fa-search"></i></span>
+                                            <p-autoComplete name="leads" [(ngModel)]="FROpportunity.leadContacts" [suggestions]="searchDirective.searchResults"
+                                            (completeMethod)="searchDirective.asyncSearch($event,searchService.getContactsSearchResults,setName)"
+                                              field="name" [minLength]="1" [multiple]="true" [forceSelection]="true" class="selected-item-with-icon">
+                                              <ng-template let-entry pTemplate="selectedItem">
+                                                      <span>  <i class="fa fa-user"></i> <span>{{entry.name}}</span></span>
+                                              </ng-template>
+                                              <ng-template let-contact pTemplate="item">
+                                                  <div class="p-grid">
+                                                      <div class="p-col-fixed" width="25px">
+                                                        <span class="dropdown-icon">
+                                                          <i class="fa fa-user"></i>
+                                                        </span>
+                                                      </div>
+                                                      <div class="p-col">
+                                                        <span>{{contact.firstName}} {{contact.lastName}}</span>
+                                                      </div>
+                                                    </div>
+                                               </ng-template>
+                                            </p-autoComplete>
+                                            <button type="button" pButton icon="fas fa-user-plus" class="icon-btn blue-border-btn" pTooltip="Add Contact"
+                                              tooltipPosition="top" contact-otherCompany-window-display [dataInput]="windowDisplayConfig.CONTACT_MULTIPLE_CONFIG" [(entity)]="FROpportunity.leadContacts"id="addContact"></button>
+                                          </div> -->
+    </div>
+  </div>
+  <div id="fundraisingAmountSection" class="p-grid">
+    <div class="form-group p-col-6">
+      <label class="control-label required">{{ 'FUNDRAISING.AMOUNT' | translate }}</label>
+      <input
+        (number)="FROpportunity.amount = $event"
+        [stringToNumber]="FROpportunity.amount != null ? FROpportunity.amount.toString(10) : ''"
+        number-format
+        (keydown)="onDelete($event)"
+        pInputText
+        type="text"
+        (emptyNumber)="state.emptyAmount = $event"
+        [ngClass]="{ isInvalid: (state.submitted && state.emptyAmount) || state.emptyAmount }"
+      />
+      <div *ngIf="state.emptyAmount || (state.submitted && state.emptyAmount)" class="msg">
+        {{ 'FUNDRAISING.AMOUNT_REQUIRED' | translate }}
+      </div>
+    </div>
+
+    <div class="form-group p-col-3">
+      <label class="control-label">{{ 'FUNDRAISING.HIGH' | translate }}</label>
+      <input
+        (number)="FROpportunity.high = $event"
+        [stringToNumber]="FROpportunity.high != null ? FROpportunity.high.toString(10) : ''"
+        number-format
+        (keydown)="onDelete($event)"
+        pInputText
+        type="text"
+      />
+    </div>
+    <div class="form-group p-col-3">
+      <label class="control-label">{{ 'FUNDRAISING.LOW' | translate }}</label>
+      <input
+        (number)="FROpportunity.low = $event"
+        [stringToNumber]="FROpportunity.low != null ? FROpportunity.low.toString(10) : ''"
+        number-format
+        (keydown)="onDelete($event)"
+        pInputText
+        type="text"
+      />
+    </div>
+
+    <div [ngClass]="{ 'form-group p-col-6': true, hidden: !data.editMode }">
+      <label class="control-label">{{ 'FUNDRAISING.APPROACH' | translate }}</label>
+      <div
+        (invalidPlainText)="state.invalidApproach = $event"
+        class="p-grid"
+        froala-directive
+        [(text)]="FROpportunity.approach"
+      ></div>
+    </div>
+    <div class="form-group p-col-6">
+      <label class="control-label">{{ 'FUNDRAISING.PLACEMENT_AGENT' | translate }}</label>
+      <app-search-auto-complete
+        [searchMethod]="searchService.searchContactsOtherCompanies"
+        [isMultipleSelection]="true"
+        [searchableEntities]="searchableEntitiesCompanyContact"
+        [(model)]="FROpportunity.placementAgent"
+      >
+      </app-search-auto-complete>
+      <!-- <div class="p-inputgroup">
+                                            <span class="p-inputgroup-addon"><i class="fas fa-search"></i></span>
+                                            <p-autoComplete name="placementAgent" [(ngModel)]="FROpportunity.placementAgent" #searchDirective='searchDirective' search-directive
+                                              [suggestions]="searchDirective.searchResults" field="name" (completeMethod)="searchDirective.asyncSearch($event,searchService.searchContactsOtherCompanies)"
+                                              [forceSelection]="true" [multiple]="true" [size]="15" [minLength]="1" class="selected-item-with-icon">
+                                              <ng-template let-entry pTemplate="selectedItem">
+                                                      <span>  <i class="fa fa-user"></i> <span>{{entry.name}}</span></span>
+                                              </ng-template>
+                                              <ng-template let-entry pTemplate="item">
+                                                <div class="p-grid">
+                                                  <div class="p-col-fixed" width="25px">
+                                                    <span class="dropdown-icon">
+                                                      <i class="fa fa-user"></i>
+                                                    </span>
+                                                  </div>
+                                                  <div class="p-col">
+                                                    <span>{{entry.name}}</span>
+                                                  </div>
+                                                </div>
+                                              </ng-template>
+                                            </p-autoComplete>
+                                            <button type="button" pButton icon="fas fa-user-plus" class="icon-btn blue-border-btn" pTooltip="Add Contact"
+                                              tooltipPosition="top" contact-otherCompany-window-display [dataInput]="windowDisplayConfig.CONTACT_MULTIPLE_CONFIG" [(entity)]="FROpportunity.placementAgent"id="addContact2"></button>
+                                              <button type="button" pButton icon="far fa-building" class="icon-btn blue-border-btn" pTooltip="Add Other Company"
+                                               tooltipPosition="top" contact-otherCompany-window-display [dataInput]="windowDisplayConfig.OTHER_COMPANY_MULTIPLE_CONFIG" [(entity)]="FROpportunity.placementAgent"id="addcompany"></button>
+                                          </div> -->
+    </div>
+  </div>
+</form>

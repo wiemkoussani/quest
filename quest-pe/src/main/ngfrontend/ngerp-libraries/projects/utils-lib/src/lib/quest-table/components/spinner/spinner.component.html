@@ -1,0 +1,11 @@
+<table appShark *ngIf="isSpinnerLoading">
+  <td>
+    <br *ngFor="let elem of brNumber" />
+    <ngx-spinner [bdColor]="'rgba(0, 0, 0, 0.4)'" [color]="'#cae6fc'" [fullScreen]="false" [name]="spinnerUniqueName">
+      <img
+        [src]="featureToggleService.getCssClass('img-logo') ?? 'assets/img/logo.bis.png'"
+        [ngClass]="['spinner-icon', iconClass]"
+      />
+    </ngx-spinner>
+  </td>
+</table>

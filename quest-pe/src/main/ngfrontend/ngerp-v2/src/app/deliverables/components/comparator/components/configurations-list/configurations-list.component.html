@@ -1,0 +1,43 @@
+<div class="header-component p-grid">
+  <div class="p-col-7">
+    <label class="component-title">{{ data.category }} Configurations</label>
+  </div>
+  <div class="p-col-5" align="right">
+    <button
+      pButton
+      type="button"
+      label="{{ 'DELIVRABLES.ADD_FINANCIAL_CONFIG' | translate }}"
+      class="orange-btn"
+      (click)="loadComparatorConfig()"
+    ></button>
+  </div>
+</div>
+<div class="section-not-found" *ngIf="configs.length == 0">
+  {{ 'DELIVRABLES.NO_CONFIG_FOUND' | translate }}
+</div>
+<div *ngIf="configs.length != 0">
+  <p-table [value]="configs" [paginator]="true" [rows]="10">
+    <ng-template pTemplate="header">
+      <tr>
+        <th>{{ 'NAME.NAME' | translate }}</th>
+        <th class="tab-col-btn"></th>
+      </tr>
+    </ng-template>
+    <ng-template pTemplate="body" let-config>
+      <tr>
+        <td>{{ config.name }}</td>
+        <td class="tab-col-btn">
+          <button
+            pButton
+            icon="fa fa-eye"
+            type="button"
+            title="{{ 'DELIVRABLES.OPEN_CONFIG' | translate }}"
+            class="icon-btn blue-border-btn"
+            (click)="loadComparatorConfig(config)"
+          ></button>
+        </td>
+      </tr>
+    </ng-template>
+  </p-table>
+</div>
+<div #component></div>
